@@ -1,0 +1,55 @@
+import { NgModule, ModuleWithProviders } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { GridComponent } from './grid.component';
+import { CellrenderComponent } from './cellrender/cellrender.component';
+import { GridService } from '../../services/grid/grid.service';
+import { AgGridModule } from 'ag-grid-angular';
+import {
+  DXCDialogModule, DxcPaginatorModule, DXCSelectModule, DxcBoxModule,
+  DxcCheckboxModule, DXCInputTextModule, DxcButtonModule
+} from 'dxc-ngx-cdk';
+import {
+  MatMenuModule, MatListModule, MatSelectModule, MatChipsModule,
+  MatAutocompleteModule, MatInputModule, MatIconModule, MatTooltipModule
+} from '@angular/material';
+import { HttpClientModule } from '@angular/common/http';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { SearchComponent } from '../search/search.component';
+import { PaginatorModule } from '../paginator/paginator.module';
+import { Helper  } from '../../helpers/grid/helper';
+
+@NgModule({
+  declarations: [GridComponent, CellrenderComponent, SearchComponent],
+  imports: [
+    CommonModule,
+    CommonModule,
+    BrowserAnimationsModule,
+    FormsModule,
+    ReactiveFormsModule,
+    HttpClientModule,
+    MatIconModule,
+    MatInputModule,
+    MatAutocompleteModule,
+    MatChipsModule,
+    MatSelectModule,
+    MatListModule,
+    MatMenuModule,
+    MatTooltipModule,
+    DxcCheckboxModule, DXCInputTextModule, DxcButtonModule,
+    DxcBoxModule,
+    DXCSelectModule,
+    DXCDialogModule,
+    PaginatorModule,
+    AgGridModule.withComponents([]),
+  ],
+  exports: [GridComponent]
+})
+export class GridModule {
+  static forRoot(): ModuleWithProviders {
+    return {
+      ngModule: GridModule,
+      providers: [GridService, Helper]
+    };
+  }
+}

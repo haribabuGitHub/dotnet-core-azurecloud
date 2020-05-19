@@ -1,0 +1,137 @@
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.logo {
+  width: 175px;
+  height: 46px;
+  background: url(../../../../assets/images/dxclogo.png) no-repeat;
+  background-position: center center;
+  margin: 0 auto;
+}
+
+.navbar {
+  background: #fff;
+  height: 50px;
+  padding: 0.1% 0 0.1% 0;
+  box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04)
+}
+
+.navbar .navbar-contents {
+  display: flex;
+  flex-grow: 1;
+  justify-content: space-between
+}
+
+.navbar #notificationDropdown {
+  width: 260px;
+  padding: 1.5rem;
+  height: 280px;
+  right: 15px
+}
+
+.navbar #iconMenuDropdown {
+  width: 240px;
+  padding: 1.5rem;
+  height: 290px
+}
+
+.navbar .icon-menu-item {
+  width: 90px;
+  display: inline-block;
+  text-align: center;
+  margin-bottom: 1.7rem;
+  color: #6d6d6d
+}
+
+.navbar .icon-menu-item i {
+  font-size: 32px;
+  line-height: 42px
+}
+
+.navbar .icon-menu-item span {
+  text-align: center;
+  padding: 0 10px;
+  line-height: 14px
+}
+
+.navbar .icon-menu-item:focus,
+.navbar .icon-menu-item:hover {
+  color: #145388
+}
+
+.navbar .menu-button-mobile {
+  color: #8f8f8f;
+  text-align: center;
+  margin-left: 15px
+}
+
+.navbar .menu-button-mobile svg {
+  height: 12px;
+  fill: #3a3a3a
+}
+
+.navbar .header-icon:hover {
+  color: #145388
+}
+
+.navbar .header-icon#fullScreenButton i:last-of-type {
+  display: none
+}
+
+.navbar .navbar-left {
+  flex-basis: 40%
+}
+
+.navbar .navbar-right {
+  flex-basis: 40%;
+  text-align: right
+}
+
+.navbar .navbar-right .user {
+  margin-right: 60px
+}
+
+
+.navbar .header-icon#notificationButton .count {
+  font-size: 9px;
+  color: #145388;
+  border: 1px solid #145388;
+  border-radius: 10px;
+  position: absolute;
+  width: 18px;
+  height: 15px;
+  text-align: center;
+  font-weight: 700;
+  top: -4px;
+  right: 2px;
+  line-height: 14px
+}
+
+
+.navbar .user {
+  color: #878787;
+  position: relative
+}
+
+.navbar .user img {
+  margin-left: 10px;
+  border-radius: 30px;
+  width: 29px
+}
+
+.navbar .user .name {
+  color: #878787
+}
+
+.navbar .header-icon {
+  font-size: 16px;
+  color: #8f8f8f;
+  padding-left: .6rem;
+  padding-right: .6rem;
+  vertical-align: initial
+}

@@ -1,0 +1,264 @@
+import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, AfterViewInit, ViewEncapsulation } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
+import { MatAutocompleteSelectedEvent, MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
+import { MatChipInputEvent } from '@angular/material/chips';
+import { Observable } from 'rxjs';
+import { map, startWith, debounceTime, distinctUntilChanged, switchMap, filter, catchError, finalize } from 'rxjs/operators';
+import { LookupService } from '../../../services/lookup/lookup.service';
+import {  EventType, RowSelectionType } from '../../../models/grid/grid.model';
+import { IRequest, EMethod } from '../../../models/startup/configuration.model';
+import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
+import { Helper } from '../../../helpers/grid/helper';
+import { GridService } from '../../../services/grid/grid.service';
+import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
+
+@Component({
+  selector: 'assureclaims-common-baselookup',
+  templateUrl: './baselookup.component.html',
+  styleUrls: ['./baselookup.component.scss'],
+  encapsulation: ViewEncapsulation.None
+})
+export class BaselookupComponent<T> implements OnInit, AfterViewInit {
+  @ViewChild('searchInput', { read: ElementRef, static: false }) searchInput: ElementRef<HTMLInputElement>;
+  @ViewChild('input', { static: false }) searchInput2: MatAutocompleteTrigger;
+  @ViewChild('auto', { static: false }) matAutocomplete: MatAutocomplete;
+  @ViewChild('lookupformfield', { read: ElementRef, static: false }) lookupformfield: ElementRef;
+  @ViewChild('gridTemplate1', { read: ElementRef, static: false }) gridTemplate1: ElementRef;
+
+  @Input('id') id: string;
+  @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
+  @Input('mode') mode: Mode = Mode.SELECT;
+  @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
+  @Input('label') label: string;
+  @Input('key') key: string;
+  @Input('required') required: boolean;
+  @Input('sourcerequest') codeRequest: IRequest;
+  @Input('resourcerequest') resourceRequest: IRequest;
+  @Input('displayfn') displayFn: (input: any) => '';
+  @Output()
+  resultChange: EventEmitter<T | Array<T>> = new EventEmitter<T | Array<T>>();
+
+  @Output() lookupEvent: EventEmitter<EAction> = new EventEmitter<EAction>();
+
+
+  @Input()
+  get result() {
+    return this.resultValue;
+  }
+
+  set result(val) {
+    this.setResult(val);
+    this.resultChange.emit(this.resultValue);
+  }
+
+
+  resultValue;
+  isPanelOpen = false;
+  visible = true;
+  selectable = true;
+  removable = true;
+  separatorKeysCodes: number[] = [ENTER, COMMA];
+  lookupCtrl = new FormControl();
+  filteredOptions: Observable<T[]>;
+  lookupTypeValues = ELookupType;
+  lookupModeValues = Mode;
+  chipwidth = 172;
+  displayValue = '';
+  hideTemplateBox = false;
+  RowSelectionTypeValues = RowSelectionType;
+  gridModeValues = GridMode;
+  calcRight = undefined;
+  calcBottom = undefined;
+
+  constructor(private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
+    console.log('this.type', this.lookupType);
+
+  }
+
+  ngOnInit() {
+    if (this.lookupType === this.lookupTypeValues.SINGLE) {
+      this.removable = false;
+    }
+    this.configureFilteredOptions();
+    this.lookupEvent.emit(Action.ONLOAD);
+  }
+
+  ngAfterViewInit(): void {
+    if (this.lookupType === this.lookupTypeValues.SINGLE) {
+      this.calcWidth();
+    }
+  }
+
+  gridEventResponse = (ev) => {
+    switch (ev.eventtype) {
+      case EventType.CLICK:
+        this.setResult(ev.data);
+        this.lookupEvent.emit(Action.ADD);
+        this.isPanelOpen = !this.isPanelOpen;
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  open = (event) => {
+    this.hideTemplateBox = false;
+    setTimeout(() => {
+      this.isPanelOpen = !this.isPanelOpen;
+      this.calcGridWidth();
+    }, 0);
+  }
+
+  openPanelList = (event) => {
+    setTimeout(() => {
+      this.searchInput2.openPanel();
+    }, 0);
+  }
+
+  calcWidth = () => {
+    // tslint:disable-next-line: radix
+    if (this.lookupformfield && this.lookupformfield.nativeElement && this.lookupformfield.nativeElement.offsetWidth) {
+      this.chipwidth = (this.lookupformfield.nativeElement.offsetWidth - 42);
+    }
+    // console.log(this.myDiv.nativeElement.innerHTML);
+  }
+
+  chipmouseEnter = () => {
+    this.removable = true;
+  }
+  chipmouseLeave = () => {
+    this.removable = false;
+  }
+
+  add(event: MatChipInputEvent): void {
+    const input = event.input;
+    const value = event.value;
+
+    if ((value || '').trim()) {
+      this.result.push(value.trim());
+    }
+
+    if (input) {
+      input.value = '';
+    }
+    this.lookupCtrl.setValue(null);
+    this.lookupEvent.emit(Action.ADD);
+  }
+
+  remove(code: any): void {
+    switch (this.lookupType) {
+      case this.lookupTypeValues.MULTI:
+        const index = this.result.indexOf(code);
+        if (index >= 0) {
+          this.result.splice(index, 1);
+        }
+        break;
+      default:
+        this.hideTemplateBox = false;
+        this.result = typeof (T);
+        this.lookupDisplayFn(this.result);
+        break;
+    }
+    this.lookupEvent.emit(Action.REMOVE);
+  }
+
+  selected(event: MatAutocompleteSelectedEvent): void {
+    this.result = (event.option.value as T);
+    this.searchInput.nativeElement.value = '';
+    this.lookupCtrl.setValue(null);
+    this.hideTemplateBox = true;
+    this.lookupEvent.emit(Action.ADD);
+  }
+
+  panelOpen(): void {
+    //// this.isPanelOpen = true;
+    this.isPanelOpen = false;
+  }
+
+  panelClose(): void {
+    //// this.isPanelOpen = false;
+  }
+
+  lookupDisplayFn = (item: T) => {
+    if (this.displayFn) {
+      this.displayValue = this.displayFn(item);
+      return this.displayValue;
+    }
+  }
+
+  rowSelection = () => {
+    this.result = this.commonServiceEvent.gridSelectedRows.toArray();
+    this.isPanelOpen = false;
+    this.lookupEvent.emit(Action.ADD);
+  }
+
+  calcGridWidth = () => {
+    setTimeout(() => {
+      if (this.gridTemplate1 && this.gridTemplate1.nativeElement && this.gridTemplate1.nativeElement.offsetLeft) {
+        this.calcRight = (window.innerWidth - this.gridTemplate1.nativeElement.offsetLeft) < 850 ?
+          0 : this.gridTemplate1.nativeElement.offsetLeft;
+      }
+      if (this.gridTemplate1 && this.gridTemplate1.nativeElement && this.gridTemplate1.nativeElement.offsetTop) {
+        this.calcBottom = (window.innerHeight) - (this.gridTemplate1.nativeElement.offsetTop) < 250 ?
+          '150px' : this.gridTemplate1.nativeElement.offsetTop + 'px';
+      }
+
+    }, 0);
+  }
+  private _filter(val: string): Observable<T[]> {
+    return this.lookupService.getData(this.codeRequest)
+      .pipe(
+        map(response => response.list.filter(option => {
+          return this.displayFn(option);
+        }))
+      );
+  }
+
+  private setResult(val) {
+    switch (this.lookupType) {
+      case ELookupType.MULTI:
+        if (!this.resultValue) {
+          this.resultValue = [];
+        }
+        if (val.constructor === Array) {
+          val.forEach(element => {
+            const filteredValue = this.resultValue.filter((x) => x.id === element.id);
+            if (!filteredValue) {
+              this.resultValue.push(element);
+              this.lookupDisplayFn(element);
+            }
+          });
+        } else {
+          const filteredValue = this.resultValue.filter((x) => x.id === val.id);
+          if (!filteredValue) {
+            this.resultValue.push(val);
+            this.lookupDisplayFn(val);
+          }
+        }
+        break;
+      default:
+        this.resultValue = val;
+        this.lookupDisplayFn(val);
+        break;
+    }
+  }
+
+  private configureFilteredOptions() {
+
+    if (this.mode === Mode.SELECT) {
+      this.filteredOptions = this._filter('');
+    } else {
+      this.filteredOptions = this.lookupCtrl.valueChanges.pipe(
+        debounceTime(400),
+        distinctUntilChanged(),
+        switchMap((value) => {
+          return this._filter(value || '');
+        }),
+        finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
+      );
+    }
+  }
+
+}

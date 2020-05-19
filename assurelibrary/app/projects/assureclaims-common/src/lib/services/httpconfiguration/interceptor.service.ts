@@ -1,0 +1,70 @@
+import { Injectable, Injector } from '@angular/core';
+import { HttpInterceptor, HttpHeaders, HttpResponse, HttpErrorResponse, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map, filter, tap } from 'rxjs/operators';
+import { LocalStorageService } from 'angular-2-local-storage';
+import { MessageService } from '../toaster/message.service';
+import { LoaderService } from '../spinner/loader.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class InterceptorService implements HttpInterceptor {
+  private _localstorage;
+  private _logService;
+  constructor(
+    private injector: Injector,
+  ) {
+    // setTimeout(() => this._logService = this.injector.get(MessageService));
+
+  }
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+
+    const _loaderService = this.injector.get(LoaderService);
+    // const _logService= this.injector.get(MessageService);
+
+
+    if (!request.url.endsWith('.json')) {
+      _loaderService.show();
+    }
+
+    const header = new HttpHeaders();
+    const headerJson = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Authorization': 'bearer ' + ((localStorage.getItem('session') == null) ?
+                                        localStorage.getItem('rma.csc.com.session').replace(/\"/g, '') : ''),
+      'clientId': '' + localStorage.getItem('clientId') == null ? localStorage.getItem('rma.csc.com') : '0'
+    };
+    const headersConfig = new HttpHeaders(headerJson);
+
+    request = request.clone({
+      headers: headersConfig
+    });
+
+    return next.handle(request).pipe(
+      tap(ev => {
+        if (ev.type !== 0 && !request.url.endsWith('.json')) {
+          _loaderService.hide();
+        }
+        if (ev instanceof HttpResponse) {
+          console.log('processing response', ev);
+        }
+      }, error => {
+        if (error instanceof HttpErrorResponse) {
+          console.log('Processing http error', error);
+          if (error.url.indexOf('config.json') < 0) {
+            // tslint:disable-next-line: no-shadowed-variable
+            const header: string = error.status + ': ' + error.statusText;
+            const message: string = error.error;
+            //    _logService.Error(message, header);
+          }
+        }
+
+      })
+    );
+
+
+  }
+
+}

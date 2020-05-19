@@ -1,0 +1,47 @@
+@import '~@angular/material/prebuilt-themes/indigo-pink.css';
+
+html {
+  width: 100%;
+  height: 100%;
+  background: #f8f8f8
+}
+
+:root {
+  --theme-color-1: #145388;
+  --theme-color-2: #2a93d5;
+  --theme-color-3: #6c90a1;
+  --theme-color-4: #365573;
+  --theme-color-5: #47799a;
+  --theme-color-6: #8e9599;
+  --theme-color-1-10: rgba(20, 83, 136, 0.1);
+  --theme-color-2-10: rgba(42, 147, 213, 0.1);
+  --theme-color-3-10: rgba(108, 144, 161, 0.1);
+  --theme-color-4-10: rgba(54, 85, 115, 0.1);
+  --theme-color-5-10: rgba(71, 121, 154, 0.1);
+  --theme-color-6-10: rgba(142, 149, 153, 0.1);
+  --primary-color: #3a3a3a;
+  --foreground-color: white;
+  --separator-color: #d7d7d7
+}
+
+body {
+  font-family: Nunito, sans-serif;
+  font-size: .8rem;
+  font-weight: 400;
+  color: #3a3a3a;
+  background: #f8f8f8
+}
+
+body.background {
+  height: 100%
+}
+
+body.background main {
+  margin: 0 !important;
+  height: 100%
+}
+
+body.background main .container {
+  height: 100%
+}
+
