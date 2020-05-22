@@ -1,15 +1,29 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatTabsModule, MatIconModule } from '@angular/material';
+
+import { CheckboxModule, TextinputModule } from 'assureclaims-common';
+import { ThemeService} from 'dxc-ngx-cdk';
 
 import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
+import { ListComponent } from '../utilities/list/list.component';
+import { GeneralsystemparameterComponent } from './generalsystemparameter/generalsystemparameter.component';
+import { ReactiveFormsModule } from '@angular/forms';
+
 
 
 @NgModule({
-  declarations: [UtilitiesComponent],
+  declarations: [UtilitiesComponent, GeneralsystemparameterComponent, ListComponent],
   imports: [
     CommonModule,
-    UtilitiesRoutingModule
-  ]
+    MatTabsModule,
+    MatIconModule,
+    UtilitiesRoutingModule,
+    CheckboxModule,
+    TextinputModule,
+    ReactiveFormsModule
+  ],
+  providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })
 export class UtilitiesModule { }

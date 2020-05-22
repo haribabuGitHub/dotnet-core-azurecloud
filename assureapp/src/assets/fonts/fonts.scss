@@ -1,0 +1,121 @@
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-LightItalic.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-LightItalic.woff') format('woff');
+//   font-weight: 300;
+//   font-style: italic;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-Light.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-Light.woff') format('woff');
+//   font-weight: 300;
+//   font-style: normal;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-SemiBoldItalic.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-SemiBoldItalic.woff') format('woff');
+//   font-weight: 600;
+//   font-style: italic;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-Italic.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-Italic.woff') format('woff');
+//   font-weight: normal;
+//   font-style: italic;
+// }
+
+/* fallback */
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');
+}
+
+.material-icons {
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  width: 34px;
+  height: 34px;
+  display: inline-block;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  border-radius: 2px;
+  text-align: center;
+  cursor: pointer;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'liga';
+  font-family: 'Material Icons';
+  line-height: 1.295;
+  padding: 0%;
+}
+
+
+@font-face {
+  font-family: 'Open Sans1';
+  src: url('/fonts/open-sans/OpenSans-BoldItalic.woff2') format('woff2'),
+    url('/fonts/open-sans/OpenSans-BoldItalic.woff') format('woff');
+  font-weight: bold;
+  font-style: italic;
+}
+
+// @font-face {
+//   font-family: 'Material Icons';
+//   font-style: normal;
+//   font-weight: 400;
+//   font-display: block;
+//   src: url(https://fonts.gstatic.com/s/materialicons/v50/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2');
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-Regular.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-Regular.woff') format('woff');
+//   font-weight: normal;
+//   font-style: normal;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-ExtraBold.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-ExtraBold.woff') format('woff');
+//   font-weight: 800;
+//   font-style: normal;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-SemiBold.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-SemiBold.woff') format('woff');
+//   font-weight: 600;
+//   font-style: normal;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-Bold.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-Bold.woff') format('woff');
+//   font-weight: bold;
+//   font-style: normal;
+// }
+
+// @font-face {
+//   font-family: 'Open Sans';
+//   src: url('../fonts/open-sans/OpenSans-ExtraBoldItalic.woff2') format('woff2'),
+//     url('../fonts/open-sans/OpenSans-ExtraBoldItalic.woff') format('woff');
+//   font-weight: 800;
+//   font-style: italic;
+// }

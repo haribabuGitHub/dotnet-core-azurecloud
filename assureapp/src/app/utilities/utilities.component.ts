@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-utilities',
@@ -6,8 +7,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./utilities.component.scss']
 })
 export class UtilitiesComponent implements OnInit {
-
-  constructor() { }
+  txtSearch = '';
+  constructor(route: ActivatedRoute) {
+  }
 
   ngOnInit() {
   }

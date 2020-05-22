@@ -1,0 +1,61 @@
+<form [formGroup]="generalsettingForm" (ngSubmit)="submit()">
+  <div style="padding: 1.2em;">
+    <div class="row">
+      <div class="col-12">
+        <h5>General System Parameter Setup</h5>
+      </div>
+    </div>
+    <mat-tab-group animationDuration="900ms">
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">settings_system_daydream</mat-icon> System Settings
+        </ng-template>
+        <div style="display: flex;">
+          <div class="card col-md-3" style="padding: .25em;">
+            <app-list [list]="section" (selectEvent)="selectedSection()"></app-list>
+          </div>
+          <div class="col-md-9">
+            <assureclaims-common-textinput (onChange)="onChange()"
+            [parent]="generalsettingForm"
+            ></assureclaims-common-textinput>
+          </div>
+        </div>
+
+      </mat-tab>
+      <mat-tab>
+
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">local_mall</mat-icon> Funds Settings
+        </ng-template>Funds Settings
+      </mat-tab>
+      <mat-tab>
+
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">person_outline</mat-icon> Employee Settings
+        </ng-template>Employee Settings
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;"> event_note</mat-icon> Diaries / Text Fields
+        </ng-template>Diaries / Text Fields
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">policy</mat-icon> Policy Interface Settings
+        </ng-template>Policy Interface Settings
+      </mat-tab>
+    </mat-tab-group>
+
+  </div>
+
+</form>
+
+
+
+<ng-template #claimsetting>
+  <div class="row">
+    <div class="col-md-3">
+      <assureclaims-common-checkbox></assureclaims-common-checkbox>
+    </div>
+  </div>
+</ng-template>
