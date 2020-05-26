@@ -1,10 +1,5 @@
-<div [formGroup]="parent">
-  <dxc-input-text label="Input label" [suffixIconSrc]="suffixIconSrc" 
-  [prefixIconSrc]="prefixIconSrc" [(value)]="value"
+<div>
+  <dxc-input-text label="" [suffixIconSrc]="suffixIconSrc" [prefixIconSrc]="prefixIconSrc" [(value)]="value"
     (onChange)="onChanges($event)" (onBlur)="onBlurs($event)" (onClickSuffix)="onClickSuffixs()"
-    (onClickPrefix)="onClickPrefixs()" formControlName="name"></dxc-input-text>
-  <div class="error" *ngIf="invalidDetect">
-     name is required
-  </div>
-
+    (onClickPrefix)="onClickPrefixs()"></dxc-input-text>
 </div>

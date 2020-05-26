@@ -112,7 +112,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    debugger;
     this.calcStyle();
     console.log(this.field);
   }
@@ -937,7 +936,6 @@ function exportToColumn(params) {
 }
 
 function isFirstColumn(params) {
-  debugger;
   const displayedColumns = params.columnApi.getAllDisplayedColumns();
   const thisIsFirstColumn = displayedColumns[0] === params.column;
   return thisIsFirstColumn;

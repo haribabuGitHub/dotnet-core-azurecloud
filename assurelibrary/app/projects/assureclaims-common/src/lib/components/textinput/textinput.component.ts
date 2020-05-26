@@ -1,13 +1,25 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
+import { Component, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { FormGroup, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'assureclaims-common-textinput',
   templateUrl: './textinput.component.html',
-  styleUrls: ['./textinput.component.scss']
+  styleUrls: ['./textinput.component.scss'],
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => TextinputComponent),
+      multi: true
+    }
+  ]
 })
-export class TextinputComponent implements OnInit {
-  @Input() parent: FormGroup;
+export class TextinputComponent implements OnInit, ControlValueAccessor {
+  // public textboxForm: FormGroup = new FormGroup({
+  //   textboxctrl: new FormControl('', [Validators.required])
+  // });
+
+  // @Input() parent: FormGroup;
 
   @Input() public prefix: string;
   @Input() public suffix: string;
@@ -34,10 +46,15 @@ export class TextinputComponent implements OnInit {
 
   constructor() { }
 
+  public onTouched: () => void = () => { };
+  public onChangeRegister = (val) => { };
+
+
   ngOnInit() {
   }
 
   onChanges = (value) => {
+    this.onChangeRegister(value);
     this.onChange.emit(value);
   }
 
@@ -50,12 +67,25 @@ export class TextinputComponent implements OnInit {
   }
 
   onBlurs = (value) => {
+    this.onChangeRegister(value);
     this.onBlur.emit(value);
   }
-  get invalidDetect() {
-    return (
-      this.parent
-      .get('name').hasError('required') && this.parent.get('name').touched
-    );
+
+
+
+  writeValue(val: any): void {
+    this.value = val;
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChangeRegister = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(boolv: boolean): void {
+    this.disabled = boolv;
   }
 }

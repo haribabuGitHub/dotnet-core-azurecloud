@@ -1,19 +1,25 @@
-import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { ICodes } from '../../../models/lookup/lookup.model';
 import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 
 
 @Component({
   selector: 'assureclaims-common-code-lookup',
   templateUrl: './codelookup.component.html',
-  styleUrls: ['./codelookup.component.scss']
+  styleUrls: ['./codelookup.component.scss'],
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => CodeLookupComponent),
+    multi: true
+  }]
 })
-export class CodeLookupComponent extends BaseComponent {
+export class CodeLookupComponent extends BaseComponent implements ControlValueAccessor {
   resultValue: ICodes | Array<ICodes>;
   @ViewChild('appFoo', { static: false }) appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
 
@@ -26,6 +32,7 @@ export class CodeLookupComponent extends BaseComponent {
   @Input('isrequired') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
+  @Input('disabled') disabled: false;
   @Output()
   resultChange: EventEmitter<ICodes | Array<ICodes>> = new EventEmitter<ICodes | Array<ICodes>>();
 
@@ -37,8 +44,12 @@ export class CodeLookupComponent extends BaseComponent {
   set result(val) {
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
+    this.registerOnChangeFn(this.resultValue);
   }
 
+
+  registerOnChangeFn = (val) => { };
+  registerOnTouchFn = () => { };
 
   constructor() {
     super();
@@ -57,11 +68,26 @@ export class CodeLookupComponent extends BaseComponent {
   }
 
   displayFn = (code: ICodes) => {
-    if (code.shortCode || code.desc) {
+    if (code && (code.shortCode || code.desc)) {
       return code.shortCode + ' ' + code.desc;
     } else {
       return '';
     }
   }
 
+  writeValue(val: any): void {
+    this.resultValue = val;
+  }
+
+  registerOnChange(fn: any): void {
+    this.registerOnChangeFn = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.registerOnTouchFn = fn;
+  }
+
+  setDisabledState(boolV): void {
+    this.disabled = boolV;
+  }
 }

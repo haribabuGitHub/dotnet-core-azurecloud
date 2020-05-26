@@ -14,7 +14,6 @@ import {
 } from '@angular/material';
 import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SearchComponent } from '../search/search.component';
 import { PaginatorModule } from '../paginator/paginator.module';
 import { Helper  } from '../../helpers/grid/helper';
@@ -24,7 +23,6 @@ import { Helper  } from '../../helpers/grid/helper';
   imports: [
     CommonModule,
     CommonModule,
-    BrowserAnimationsModule,
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
