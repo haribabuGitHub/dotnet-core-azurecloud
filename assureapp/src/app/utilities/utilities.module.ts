@@ -1,8 +1,8 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatIconModule } from '@angular/material';
+import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule } from '@angular/material';
 
-import { CheckboxModule, TextinputModule, DropdownModule, LookupModule } from 'assureclaims-common';
+import { CheckboxModule, TextinputModule, DropdownModule, LookupModule, RadioModule } from 'assureclaims-common';
 import { ThemeService} from 'dxc-ngx-cdk';
 
 import { UtilitiesRoutingModule } from './utilities-routing.module';
@@ -19,11 +19,13 @@ import { ReactiveFormsModule } from '@angular/forms';
     CommonModule,
     MatTabsModule,
     MatIconModule,
+    MatRadioModule,
     UtilitiesRoutingModule,
     CheckboxModule,
     TextinputModule,
     DropdownModule,
     LookupModule,
+    RadioModule,
     ReactiveFormsModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],

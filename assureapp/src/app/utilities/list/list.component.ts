@@ -11,11 +11,9 @@ export class ListComponent implements OnInit, OnChanges {
   constructor() { }
 
   ngOnInit() {
-    debugger;
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    debugger;
   }
   selected = (item) => {
     this.selectEvent.emit(item);

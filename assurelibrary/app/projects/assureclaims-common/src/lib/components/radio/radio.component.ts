@@ -1,11 +1,17 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, forwardRef, SimpleChanges } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'assureclaims-common-radio',
   templateUrl: './radio.component.html',
-  styleUrls: ['./radio.component.scss']
+  styleUrls: ['./radio.component.scss'],
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => RadioComponent),
+    multi: true
+  }]
 })
-export class RadioComponent implements OnInit {
+export class RadioComponent implements OnInit, ControlValueAccessor {
   @Input() checked: boolean;
   @Input() theme: string;
   @Input() disableRipple: boolean;
@@ -14,18 +20,56 @@ export class RadioComponent implements OnInit {
   @Input() name: string;
   @Input() required: boolean | string;
   @Input() labelPosition: string;
-  @Output() checkedChange: EventEmitter<any>;
   @Input() margin: string;
   @Input() size: string;
+  @Input() value: string;
 
-  constructor() { }
+  @Output() onChange: EventEmitter<any>;
+  renderedChecked: boolean;
+
+  constructor() {
+    this.onChange = new EventEmitter();
+  }
+  registerOnChangeFn = (val) => { };
+  registerOnTouchFn = () => { };
 
   ngOnInit() {
-    this.checkedChange = new EventEmitter();
+    this.renderedChecked = this.checked;
   }
 
   onCheckedChange = (value) => {
-    this.checkedChange.emit(value);
+    this.registerOnChangeFn(value);
+    this.onChange.emit(value);
   }
 
+  onValueChange($event: any) {
+    this.onChange.emit($event.source.checked);
+
+    if (this.checked === undefined || this.checked === null) {
+      this.renderedChecked = $event.source.checked;
+    } else {
+      $event.source.checked = this.renderedChecked;
+      $event.source._inputElement.nativeElement.checked = this.renderedChecked;
+    }
+  }
+  public ngOnChanges(changes: SimpleChanges): void {
+    this.renderedChecked = this.checked;
+  }
+
+
+  writeValue(val: any): void {
+    this.checked = val;
+  }
+
+  registerOnChange(fn: any): void {
+    this.registerOnChangeFn = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.registerOnTouchFn = fn;
+  }
+
+  setDisabledState(boolV): void {
+    this.disabled = boolV;
+  }
 }

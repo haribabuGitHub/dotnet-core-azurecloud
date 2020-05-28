@@ -12,7 +12,7 @@
         </ng-template>
         <div style="display: flex;">
           <div class="card col-md-3" style="padding: .25em;">
-            <app-list [list]="section" (selectEvent)="selectedSection($event)"></app-list>
+            <app-list [list]="systemSectionList" (selectEvent)="selectedSection($event)"></app-list>
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'claimsetting'">
@@ -20,23 +20,994 @@
                 <div class="col-md-4">
                   <label class="control-label">Autoselect Policy on Claim</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="autoSelectPolicyClaim">
+                    formControlName="autoSelectPolicy">
                   </assureclaims-common-checkbox>
                 </div>
                 <div class="col-md-4">
                   <label class="control-label">Default Employment Dept. To Claim Dept. for NEW WC Claims</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="defaultEmployementDept">
+                    formControlName="defaultDept">
                   </assureclaims-common-checkbox>
                 </div>
+                <div class="col-md-4">
+                  <label class="control-label">Add Adjuster as Person Involved
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="addAdjAsPI">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label class="control-label">Display Claimant Name in MDI
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useClaimantName">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label">Add Claimant as Person Involved
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="addClaimantPI">
+                  </assureclaims-common-checkbox>
+                </div>
+
+
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label">Auto Populate Claim Date Reported
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useAutoClaimReported">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="row">
+                  <div class="col-md-12">
+                    <mat-radio-group aria-label="Select an option">
+                      <assureclaims-common-radio label="Populate Claim Date Reported with Date of Claim"
+                        labelPosition="after" (onChange)="onChange()" formControlName="rbAutoAssignClaimReported"
+                        value="3">
+                      </assureclaims-common-radio>
+                      <assureclaims-common-radio label="Populate Claim Date Reported with Date of System"
+                        labelPosition="after" (onChange)="onChange()" formControlName="rbAutoAssignClaimReported"
+                        value="2">
+                      </assureclaims-common-radio>
+                    </mat-radio-group>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label">Auto Populate Department
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="autoPopulateDpt">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label class="control-label">Department For Auto Population
+                  </label>
+                  Orgh Control is missing
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Canvas Document Type" class="control-label">Canvas Document Type</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="canvasDocumentType">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Don't Default Time Fields" class="control-label">Don't Default Time Fields</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="defaultTime">
+                  </assureclaims-common-checkbox>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="Use Unit Stat" class="control-label">Use Unit Stat
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="unitStat">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Acknowledgement/Closed Claim Letter" class="control-label">
+                    Acknowledgement/Closed Claim Letter</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="brS2FeeTbl">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Use FL WC Max Rate" class="control-label">Use FL WC Max Rate</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useFlWCMaxRate">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Auto FROI ACORD" class="control-label">Auto FROI ACORD</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="autoFROIACORDFlag">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+
+                <div class="row">
+                  <div class="col-md-12">
+                    <label for="Auto Assign Adjuster" class="control-label">
+                      Auto Assign Adjuster</label>
+                    <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                      formControlName="useAutoAdj">
+                    </assureclaims-common-checkbox>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-12">
+                    <label for="Date/Time Assigned" class="control-label">
+                      Date/Time Assigned</label>
+                    <mat-radio-group aria-label="Select an option">
+                      <assureclaims-common-radio label="Date/Time Assigned" labelPosition="after"
+                        (onChange)="onChange()" formControlName="rbAutoAssignAdj" value="1">
+                      </assureclaims-common-radio>
+                      <assureclaims-common-radio label="Work Items" labelPosition="after" (onChange)="onChange()"
+                        formControlName="rbAutoAssignAdj" value="2">
+                      </assureclaims-common-radio>
+                    </mat-radio-group>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'emailsetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="SMTP Mail Server" class="control-label">SMTP Mail Server</label>
+                  <assureclaims-common-textinput formControlName="smtpSvr" aria-disabled="true" disabled="true">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Size Limit(in MB) for Files that can be emailed
+                  using Outlook" class="control-label">Size Limit(in MB) for Files that can be emailed
+                    using Outlook</label>
+                  <assureclaims-common-textinput formControlName="fileSizeLimitForOutlook">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'eventsetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Event Number Prefix" class="control-label">Event Number Prefix
+                  </label>
+                  <assureclaims-common-textinput formControlName="evPrefix">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Org. Level for Event Caption" class="control-label">Org. Level for Event Caption</label>
+                  <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
+                    formControlName="evCaptionLevel"></assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label for="Include Year In Event Number" class="control-label">Include Year In Event Number</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="evIncludeYearFlag">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use PSO Reporting System" class="control-label">Use PSO Reporting System</label>
+                  <assureclaims-common-textinput formControlName="usePSOReportingSys">
+                  </assureclaims-common-textinput>
+                </div>
+
+                <div class="col-md-4">
+                  <label for="Use PSO Reporting System" class="control-label">Use PSO Reporting System</label>
+                  <assureclaims-common-textinput formControlName="usePSOReportingSys">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Event Types Excluded in PSO Reporting System" class="control-label">Event Types Excluded
+                    in PSO Reporting System</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="psoEventTypes">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="col-md-4">
+                    <label for="Use Quality Management for Events" class="control-label">Use Quality Management for
+                      Events</label>
+                    <assureclaims-common-textinput formControlName="useQualityMgt">
+                    </assureclaims-common-textinput>
+                  </div>
+
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'generalsetting'">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Search on Short Code & Code Description" class="control-label">Search on Short Code & Code
+                    Description</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="searchCodeDescription">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Lookup Typeahead Min Length (Entity)" class="control-label">Lookup Typeahead Min Length
+                    (Entity) </label>
+                  <assureclaims-common-textinput formControlName="typeaheadLengthEnitity">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Lookup Typeahead Min Length (Others)" class="control-label">Lookup Typeahead Min Length
+                    (Others)</label>
+                  <assureclaims-common-textinput formControlName="typeaheadLengthOthers">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Multiple Insurers for Policy" class="control-label">Multiple Insurers for Policy</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="multipleInsurer">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Multiple Re-Insurers for Policy" class="control-label">Multiple Re-Insurers for Policy
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="multipleReInsurer">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Multiple Re-Insurers for Policy" class="control-label">Multiple Re-Insurers for Policy
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="multipleReInsurer">
+                  </assureclaims-common-checkbox>
+                </div>
+
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'polciysetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Filter Policy based on LOB" class="control-label">Filter Policy based on LOB
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="usePolicyLOBFilter">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enable Insured Department (Claim Level) for Policy Verification" class="control-label">Enable Insured Department (Claim Level) for Policy Verification
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useInsuredClaimDept">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Show Jurisdiction in Policy Tracking" class="control-label">Show Jurisdiction in Policy Tracking
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="showJurisdiction">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <mat-radio-group aria-label="Select an option">
+                    <assureclaims-common-radio label="Event State"
+                      labelPosition="after" (onChange)="onChange()" formControlName="state" value="1">
+                    </assureclaims-common-radio>
+                    <assureclaims-common-radio label="Search External Policies Based on Event Date"
+                      labelPosition="after" (onChange)="onChange()" formControlName="state" value="2">
+                    </assureclaims-common-radio>
+                  </mat-radio-group>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'securitysetting'">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Broker Firm in BES" class="control-label">Broker Firm in BES</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useBrokerBES">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Use Single Sign On" class="control-label">Use Single Sign On</label>
+                  <assureclaims-common-checkbox formControlName="useSSO">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Jurisdictions Implementing SSN Privacy (Comma separated State Codes)"
+                    class="control-label">Jurisdictions Implementing SSN Privacy (Comma separated State Codes)</label>
+                  <assureclaims-common-textinput formControlName="privacySettingsText">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'maintenancesetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Autonumber Vehicle ID(VIN)" class="control-label">Autonumber Vehicle ID(VIN)</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="autoNumberVeh">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Include Physician Med. and Employee in Physician Search" class="control-label">
+                    Include Physician Med. and Employee in Physician Search</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="physicianSearchFlag">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Org. Level for Time Zone validation" class="control-label">Org. Level for Time Zone
+                    validation</label>
+                  <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
+                    formControlName="orgTimeZoneLevel"></assureclaims-common-dropdown>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Autonumber Property ID (PIN)" class="control-label">Autonumber Property ID (PIN)</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="autoNumPin">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enable Multiple Addresses for Entities" class="control-label">Enable Multiple Addresses
+                    for Entities</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useMultipleAddresses">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enable Add/Modify Addresses" class="control-label">Enable Add/Modify Addresses</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="addModifyAddress">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Multiple Body Parts and Injury/Illness Mapping" class="control-label">Use Multiple
+                    Body Parts and Injury/Illness Mapping</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="mulBodyInjIllMapping">
+                  </assureclaims-common-checkbox>
+                </div>
+
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Filter Entity by Effective Date" class="control-label">Filter Entity by Effective
+                    Date</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="statusActive">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'pagelimit'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Code List" class="control-label">Code List
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="codeList">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enhanced Notes" class="control-label">Enhanced Notes
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="resultEnhNot">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Search Results and Look Ups" class="control-label">Search Results and Look Ups
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="resultLkpUp">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Quick Look Ups" class="control-label">Quick Look Ups
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="resultQuickLkpUp">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Payee Check Review" class="control-label">Payee Check Review
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="resultPayeeCheckReview">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Document Attachment List" class="control-label">Document Attachment List
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="docList">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+
+                <div class="col-md-4">
+                  <label for="Payment history limit" class="control-label">Payment history limit
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="paymentHistory">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Diary List" class="control-label">Diary List
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="diaryList">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Recent Events limit" class="control-label">Recent Events limit
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="recentEvents">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Adjuster Transfer" class="control-label">Adjuster Transfer
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="adjusterTransfer">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Recent Conversation Enhanced Notes limit" class="control-label">Recent Conversation
+                    Enhanced Notes limit
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="recentNotesConversation">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Recent Conversation Attachments limit" class="control-label">Recent Conversation
+                    Attachments limit
+                  </label>
+                  <assureclaims-common-textinput (onChange)="onChange()"
+                    formControlName="recentAttachmentsConversation">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">person_outline</mat-icon> Employee Settings
+        </ng-template>
+        <div style="display: flex">
+
+          <div class="card col-md-3" style="padding: .25em;">
+            <app-list [list]="employeeSectionList" (selectEvent)="selectedSection($event)"></app-list>
+          </div>
+          <div class="col-md-9">
+            <ng-container *ngIf="selectedSectionName === 'empgeneralsetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="WC Employee Number Prefix" class="control-label">WC Employee Number Prefix</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="masterBankAcc">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Autonumber Blank WC Employee Numbers (new employee entry only)"
+                    class="control-label">Autonumber Blank WC Employee Numbers (new employee entry only)</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="autoNumBankEmp">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Exclude Holidays from Work Loss/Restricted Days Calculation" class="control-label">Exclude
+                    Holidays from Work Loss/Restricted Days Calculation</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="excludeHolidays">
+                  </assureclaims-common-checkbox>
+                </div>
+
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Allow Edit of WC/DI Employee Numbers" class="control-label">Allow Edit of WC/DI Employee
+                    Numbers</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowEditWCEmp">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Ignore SSN Checking" class="control-label">Ignore SSN Checking</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="ignoreSSNChecking">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'empworkshift'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Shift 1:" class="control-label">Shift 1:</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift1Name">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Start" class="control-label">Start</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift1Start">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="End" class="control-label">End</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift1End">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Shift 2:" class="control-label">Shift 2:</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift2Name">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Start" class="control-label">Start</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift2Start">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="End" class="control-label">End</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift2End">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Shift 3:" class="control-label">Shift 3:</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift3Name">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Start" class="control-label">Start</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift3Start">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="End" class="control-label">End</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift3End">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'empworksdays'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Sunday" class="control-label">Sunday</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="workSun">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Monday" class="control-label">Monday</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="workMon">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Tuesday" class="control-label">Tuesday</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="workTue">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Wednesday" class="control-label">Wednesday</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="workWed">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Thursday" class="control-label">Thursday</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="workThu">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Friday" class="control-label">Friday</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="workFri">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Saturday" class="control-label">Saturday</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="workSat">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;"> event_note</mat-icon> Diaries / Text Fields
+        </ng-template>
+        <div style="display:flex">
+          <div class="card col-md-3" style="padding: .25em;">
+            <app-list [list]="diaryTextSectionList" (selectEvent)="selectedSection($event)"></app-list>
+          </div>
+          <div class="col-md-9">
+            <ng-container *ngIf="selectedSectionName === 'diarysetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Attached Diaries Globally Visible" class="control-label">Attached Diaries Globally
+                    Visible</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="attchDiaryVis">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Delete All diaries Related to Claim when Claim is closed" class="control-label">Delete All
+                    diaries Related to Claim when Claim is closed</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="deleteAllClaimDiaries">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Allow Global Peek for Diaries" class="control-label">Allow Global Peek for Diaries</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowDiaryPeek">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Level of Org. Hierarchy Displayed in Diary List" class="control-label">Level of Org.
+                    Hierarchy Displayed in Diary List</label>
+                  <assureclaims-common-dropdown (onChange)="onChange()" formControlName="diaryOrgLvl"
+                    [options]="orghLevel">
+                  </assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label for="Auto Launch Diary (Non-Powerview)" class="control-label">Auto Launch Diary
+                    (Non-Powerview)</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="autoLaunchDiary">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Allow Task Description Filter" class="control-label">Allow Task Description Filter</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowTaskDescriptionFilter">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+
+                <div class="col-md-4">
+                  <label for="Default Assigned to in Create Diary to Current User" class="control-label">Default
+                    "Assigned
+                    to" in Create Diary to Current User</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="defAssignedTo">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Freeze Diary Completion Date" class="control-label">Freeze Diary Completion Date</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="freezeDiaryCompletionDate">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Adjuster Assignment Auto Diary" class="control-label">Adjuster Assignment Auto
+                    Diary</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="adjAssignmentAutoDiary">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Current Date for Completed Diaries" class="control-label">Use Current Date for
+                    Completed
+                    Diaries</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="currentDateForDiaries">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Adjuster Assignment Auto Diary On Claim" class="control-label">Adjuster Assignment Auto
+                    Diary On Claim</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="adjAssignAutoDiaryClm">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Notify Task Assigner of Completion" class="control-label">Notify Task Assigner of
+                    Completion</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="notifyAssignerOfCompletion">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Restrict Required Diaries" class="control-label">Restrict Required Diaries</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="restrictRequiredDiary">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'freetextSetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Date Stamp Free Text" class="control-label">Date Stamp Free Text</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="dateStampText">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Freeze Free Text Entries" class="control-label">Freeze Free Text Entries</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="freezeFreeText">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Don't Allow Edit of Date Stamp in Free Text Areas" class="control-label">Don't Allow Edit
+                    of
+                    Date Stamp in Free Text Areas</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowEditDateStamp">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Freeze Event Description" class="control-label">Freeze Event Description</label>
+                  <assureclaims-common-dropdown (onChange)="onChange()" formControlName="freezEventDesc"
+                    [options]="orghLevel">
+                  </assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label for="Auto Launch Diary (Non-Powerview)" class="control-label">Date Stamp Event / Location
+                    Description</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="dateEventDesc">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Freeze Location Description" class="control-label">Freeze Location Description</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="freezLocDesc">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Legacy Comments" class="control-label">Use Legacy Comments</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useLegacyComments">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Freeze Supplemental Free Text Entries" class="control-label">Freeze Supplemental Free Text
+                    Entries</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="freezeSuppFreeText">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Freeze Pay to the Order of" class="control-label">Freeze Pay to the Order of</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="freezePayOrderFreeText">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Show Date Stamp on HTML Text" class="control-label">Show Date Stamp on HTML Text</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="dateStampHTMLText">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Set Memo Height" class="control-label">Set Memo Height</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="memoHeight">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'adjtextsetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Don't Allow Edit of Adjuster Text Date" class="control-label">Don't Allow Edit of Adjuster
+                    Text Date</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowEditDateAdjuster">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'noteSetting'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Freeze Existing Notes" class="control-label">Freeze Existing Notes</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="freezeExistingNotes">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Sort First" class="control-label">Sort First</label>
+                  <assureclaims-common-dropdown (onChange)="onChange()" [options]="noteSortOptions"
+                    formControlName="enhanceNotesPrintOrder1">
+                  </assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label for="Sort Second" class="control-label">Sort Second</label>
+                  <assureclaims-common-dropdown (onChange)="onChange()" [options]="noteSortOptions"
+                    formControlName="enhanceNotesPrintOrder2">
+                  </assureclaims-common-dropdown>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Sort Third" class="control-label">Sort Third</label>
+                  <assureclaims-common-dropdown (onChange)="onChange()" [options]="noteSortOptions"
+                    formControlName="enhanceNotesPrintOrder3">
+                  </assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label
+                    for="Hours for which Enhanced Notes are editable (Zero will mean notes will be editable for infinite number of hours)"
+                    class="control-label">Hours for which Enhanced Notes are editable (Zero will mean notes will be
+                    editable for infinite number of hours)</label>
+                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="enhNoteTime">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <assureclaims-common-textinput (onChange)="onChange()" readOnly="true"
+                    formControlName="txtDaysnHours">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Give editing rights only to the user who has created the note" class="control-label">Give
+                    editing rights only to the user who has created the note</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="enhNoteEditRight">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Show Policy Enhanced Notes in Claim" class="control-label">Show Policy Enhanced Notes in
+                    Claim</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="enhNotePolicyInClaim">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Allow Notes at the Claimant level" class="control-label">Allow Notes at the Claimant
+                    level</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowNotesAtClaimant">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Allow Editing of Exported Pdf Report" class="control-label">Allow Editing of Exported Pdf
+                    Report</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowEditingOfEnhNotesPdfReport">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Password for Editing Exported Pdf Report" class="control-label">Password for Editing
+                    Exported Pdf Report</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="enhNotesPDFReportEditingPassword">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">policy</mat-icon> Assure Claims Module
+        </ng-template>
+        <div style="display:flex">
+
+          <div class="card col-md-3" style="padding: .25em;">
+            <app-list [list]="assureClaimModuleSectionList" (selectEvent)="selectedSection($event)"></app-list>
+          </div>
+          <div class="col-md-9">
+            <ng-container *ngIf="selectedSectionName === 'brsmodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label" for="Use Bill Review System (BRS)
+                  ">Use Bill Review System (BRS)
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useBRS">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label" for="Use CLUE Reporting">Use CLUE Reporting</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useCLUEReportingFields">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'timeexpensemodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label" for="Use Time and Expense">Use Time and Expense</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useTnE" >
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label" for="Bank Account">Bank Account</label>
+                  <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
+                    formControlName="bankAccount" [options]="bankOptions">
+                  </assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label class="control-label" for="Rate Org Level">Rate Org Level</label>
+                  <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
+                    formControlName="rateOrgLvl" [options]="rateOrgLevel">
+                  </assureclaims-common-dropdown>
+                </div>
+                <div class="col-md-4">
+                  <label class="control-label" for="Show All Transaction Types for Invoice Detail">Show All Transaction Types for Invoice Detail</label>
+                  <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
+                    formControlName="useAllTransTypes">
+                  </assureclaims-common-dropdown>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label" for="Use CLUE Reporting">Use CLUE Reporting</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useCLUEReportingFields">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">
+              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Use Case Management</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
                     formControlName="useCaseMgt">
                   </assureclaims-common-checkbox>
                 </div>
-              </div>
-              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Use General Claim
                   </label>
@@ -51,6 +1022,8 @@
                     formControlName="useNonOccClaim">
                   </assureclaims-common-checkbox>
                 </div>
+              </div>
+              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Use Property Claim
                   </label>
@@ -58,8 +1031,6 @@
                     formControlName="usePropertyClaim">
                   </assureclaims-common-checkbox>
                 </div>
-              </div>
-              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Use Vehicle Accident Claim
                   </label>
@@ -74,6 +1045,8 @@
                     formControlName="useWorkerClaim">
                   </assureclaims-common-checkbox>
                 </div>
+              </div>
+              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Use Health Claim
                   </label>
@@ -81,8 +1054,6 @@
                     formControlName="useHealthClaim">
                   </assureclaims-common-checkbox>
                 </div>
-              </div>
-              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Use Life Claim
                   </label>
@@ -90,80 +1061,18 @@
                     formControlName="useLifeClaim">
                   </assureclaims-common-checkbox>
                 </div>
-                <div class="col-md-4">
-                  <label class="control-label">Add Adjuster as Person Involved
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="adjPersonInv">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label class="control-label">Display Claimant Name in MDI
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="claimantInMDI">
-                  </assureclaims-common-checkbox>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-4">
-                  <label class="control-label">Add Claimant as Person Involved
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="claimantAsPersonInvolved">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label class="control-label">Auto Populate Claim Date Reported
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="autoPopulateClaimDate">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label class="control-label">Populate Claim Date Reported with Date of Claim
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="populateClaimDateReported">
-                  </assureclaims-common-checkbox>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-4">
-                  <label class="control-label">Populate Claim Date Reported with Date of System
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="populateClaimDateReportedWithDateOfSystem">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label class="control-label">Auto Populate Department
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="autoPopulateDept">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label class="control-label">Department For Auto Population
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="deptAutoPopulation">
-                  </assureclaims-common-checkbox>
-                </div>
               </div>
             </ng-container>
-
-
             <ng-container *ngIf="selectedSectionName === 'datacollectionsetting'">
               <div class="row">
                 <div class="col-md-4">
                   <label for="Use Data Collection" class="control-label">Use Data Collection</label>
                   <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="licenceOptions"
-                    formControlName="dataCollection"></assureclaims-common-dropdown>
+                    formControlName="useIncidentCollection"></assureclaims-common-dropdown>
                 </div>
               </div>
             </ng-container>
-            <ng-container *ngIf="selectedSectionName === 'documentSetting'">
+            <ng-container *ngIf="selectedSectionName === 'documentsettingmodule'">
               <div class="row">
                 <div class="col-md-4">
                   <label for="Use Document Search" class="control-label">Use Document Search</label>
@@ -171,16 +1080,9 @@
                     formControlName="useDocumentSearch">
                   </assureclaims-common-checkbox>
                 </div>
-                <div class="col-md-4">
-                  <label for="Canvas Document Type" class="control-label">Canvas Document Type</label>
-                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-                    [resourcerequest]="resourceRequest" formControlName="canvasDocumentType">
-                  </assureclaims-common-code-lookup>
-                </div>
               </div>
             </ng-container>
-            <ng-container *ngIf="selectedSectionName === 'emailsetting'">
+            <ng-container *ngIf="selectedSectionName === 'emailsettingmodule'">
               <div class="row">
                 <div class="col-md-4">
                   <label for="Use Outlook To Send Emails" class="control-label">Use Outlook To Send Emails
@@ -196,70 +1098,22 @@
                     formControlName="useProgressNoteOutlook">
                   </assureclaims-common-checkbox>
                 </div>
-                <div class="col-md-4">
-                  <label for="SMTP Mail Server" class="control-label">SMTP Mail Server</label>
-                  <assureclaims-common-textinput formControlName="smtpMailServer" aria-disabled="true" disabled="true">
-                  </assureclaims-common-textinput>
-                </div>
-              </div>
-              <div class="row">
-                <label for="SMTP Mail Server" class="control-label">Size Limit(in MB) for Files that can be emailed
-                  using Outlook</label>
-                <assureclaims-common-textinput formControlName="sizeLimitOutlook">
-                </assureclaims-common-textinput>
               </div>
             </ng-container>
-            <ng-container *ngIf="selectedSectionName === 'eventsetting'">
+            <ng-container *ngIf="selectedSectionName === 'billingmodule'">
               <div class="row">
-                <div class="col-md-4">
-                  <label for="Event Number Prefix" class="control-label">Event Number Prefix
-                  </label>
-                  <assureclaims-common-textinput formControlName="eventNumberPrefix">
-                  </assureclaims-common-textinput>
-                </div>
-                <div class="col-md-4">
-                  <label for="Org. Level for Event Caption" class="control-label">Org. Level for Event Caption</label>
-                  <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
-                    formControlName="orgLevelEventCaption"></assureclaims-common-dropdown>
-                </div>
-                <div class="col-md-4">
-                  <label for="Include Year In Event Number" class="control-label">Include Year In Event Number</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="yearInEventNumber">
-                  </assureclaims-common-checkbox>
-                </div>
-              </div>
-              <div class="row">
-                <div col-md-4>
-                  <label for="Use PSO Reporting System" class="control-label">Use PSO Reporting System</label>
-                  <assureclaims-common-textinput formControlName="usePSOSystem">
-                  </assureclaims-common-textinput>
-                </div>
-
-                <div col-md-4>
-                  <label for="Event Types Excluded in PSO Reporting System" class="control-label">Event Types Excluded
-                    in PSO Reporting System</label>
-                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-                    [resourcerequest]="resourceRequest" formControlName="eventTypeExcludedPSO">
-                  </assureclaims-common-code-lookup>
-                </div>
-              </div>
-            </ng-container>
-            <ng-container *ngIf="selectedSectionName === 'generalsetting'">
-              <div class="row">
-                <div class="col-md-4">
-                  <label for="Don't Default Time Fields" class="control-label">Don't Default Time Fields</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="noDefaultTime">
-                  </assureclaims-common-checkbox>
-                </div>
                 <div class="col-md-4">
                   <label for="Use Billing System" class="control-label">Use Billing System</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="useBillingSystem">
+                    formControlName="billingFlag">
                   </assureclaims-common-checkbox>
                 </div>
+
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'vssmodule'">
+              <div class="row">
+
                 <div class="col-md-4">
                   <label for="Enable VSS" class="control-label">Enable VSS</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
@@ -267,13 +1121,246 @@
                   </assureclaims-common-checkbox>
                 </div>
               </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'activitylogmodule'">
               <div class="row">
                 <div class="col-md-4">
-                  <label for="Enable VSS" class="control-label">Enable VSS</label>
+                  <label for="Enable Activity Log" class="control-label">
+                    Enable Activity Log</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="enableVSS">
+                    formControlName="enableClaimActivityLog">
                   </assureclaims-common-checkbox>
                 </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'scripteditormodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Script Editor" class="control-label">Use Script Editor</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useScriptEditor">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'ruleenginemodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Rule Engine" class="control-label">
+                    Use Rule Engine</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useRuleEngine">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="selectedSectionName === 'polciyinterfcemodule'">
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="Use Policy System Interface" class="control-label">Use Policy System Interface</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="usePolicyInterface">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Allow Internal Policy Search" class="control-label">Allow Internal Policy Search</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowPolicySearch">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="No Required fields for Policy Download Search" class="control-label">No Required fields
+                    for
+                    Policy Download Search</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="noReqFieldsForPolicySearch">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Fetch Records on policy search" class="control-label">Fetch Records on policy
+                    search</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="policySearchCount">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <mat-radio-group aria-label="Select an option">
+                    <assureclaims-common-radio label="Search External Policies Based on Claim Date"
+                      labelPosition="after" (onChange)="onChange()" formControlName="policyCvgType" value="0">
+                    </assureclaims-common-radio>
+                    <assureclaims-common-radio label="Search External Policies Based on Event Date"
+                      labelPosition="after" (onChange)="onChange()" formControlName="policyCvgType" value="1">
+                    </assureclaims-common-radio>
+                  </mat-radio-group>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Code Mapping" class="control-label">
+                    Use Code Mapping</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useCodeMapping">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Upload Check Total instead of Funds Amount" class="control-label">
+                    Upload Check Total instead of Funds Amount</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="uploadCheckTotal">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Show Media View Button" class="control-label">
+                    Show Media View Button</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="showMediaViewButton">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Open External Policy in Point" class="control-label">
+                    Open External Policy in Point</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="openPointPolicy">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Allow AutoLogin from External Policy System " class="control-label">
+                    Allow AutoLogin from External Policy System</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="allowAutoLogin">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enable TPA Access (only applies with Business Entity Security)" class="control-label">
+                    Enable TPA Access (only applies with Business Entity Security)</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="enableTPAAccess">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+
+            </ng-container>
+
+            <ng-container *ngIf="selectedSectionName === 'ofacmodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="OFAC Check for Payees and Entities" class="control-label">OFAC Check for Payees and
+                    Entities</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="doOfacCheck">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Patriot Protector Web Service URL" class="control-label">
+                    Patriot Protector Web Service URL</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="p2Url">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Patriot Protector Web Service Login" class="control-label">Patriot Protector Web Service
+                    Login</label>
+                  control is missing
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">policy</mat-icon> Third Party Module
+        </ng-template>
+        <div style="display:flex">
+          <div class="card col-md-3" style="padding: .25em;">
+            <app-list [list]="thirdPartySectionList" (selectEvent)="selectedSection($event)"></app-list>
+          </div>
+          <div class="col-md-9">
+            <ng-container *ngIf="selectedSectionName === 'imagerightmodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Image Right Interface" class="control-label">Use Image Right Interface</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useImgRight">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="List ImageRight files in rmA (requires webservice)" class="control-label">
+                    List ImageRight files in rmA (requires webservice)</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useImgRightWebService">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'viewpostmodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Enable Viewpost Interface" class="control-label">Enable Viewpost Interface</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="rmxVPEnable">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <label for="Viewpost Bulk API URL" class="control-label">Viewpost Bulk API URL</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="vpapiurl">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-6">
+                  <label for="Viewpost Authentication Token" class="control-label">Viewpost Authentication Token</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="vpAuthToken">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use TPA Import" class="control-label">Use TPA Import</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useTPA">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Use NMVTIS Reported Fields" class="control-label">
+                    Use NMVTIS Reported Fields</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useNMVTISReqFields">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Available TPA(s)" class="control-label">
+                    Available TPA(s)</label>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Claims Desktop" class="control-label">
+                    Use Claims Desktop</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useCDTIntegration">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-4">
+                  <label for="Claims Desktop URL" class="control-label">
+                    Claims Desktop URL</label>
+                  <assureclaims-common-textinput formControlName="cdtIntegrationURL"></assureclaims-common-textinput>
+                </div>
+              </div>
+
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'stratawaremodule'">
+              <div class="row">
                 <div class="col-md-4">
                   <label for="Use StrataWare" class="control-label">Use StrataWare</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
@@ -288,125 +1375,385 @@
                   </assureclaims-common-checkbox>
                 </div>
               </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'odgmodule'">
               <div class="row">
                 <div class="col-md-4">
-                  <label for="Search on Short Code & Code Description" class="control-label">Search on Short Code & Code
-                    Description</label>
+                  <label for="Enable ODG Return To Work Interface(RTW)" class="control-label">Enable ODG Return To Work
+                    Interface(RTW)</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="searchShortCodeAndDesc">
+                    formControlName="odgrtwEnable">
                   </assureclaims-common-checkbox>
                 </div>
+              </div>
+              <div class="row">
                 <div class="col-md-4">
-                  <label for="Use Unit Stat" class="control-label">Use Unit Stat
-                  </label>
+                  <label for="ODG Return To Work (RTW) API URL" class="control-label">ODG Return To Work (RTW) API
+                    URL</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgrtwapiurl">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="ODG Return To Work (RTW) Token" class="control-label">ODG Return To Work (RTW)
+                    Token</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgrtwAuthToken">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enable Reserves Analytics" class="control-label">Enable Reserves Analytics</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgrcenable">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Reserves Analytics API URL" class="control-label">Reserves Analytics API URL</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgrcapiurl">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Reserves Analytics Token" class="control-label">Reserves Analytics Token</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgrcauthtoken">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Enable ODG MT Guidelines" class="control-label">Enable ODG MT Guidelines</label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="useUnitStat">
+                    formControlName="odgmtGuidelinesEnable">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="ODG MT API URL" class="control-label">ODG MT API URL</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgrmturl">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="ODG MT User Name" class="control-label">ODG MT User Name</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgmtUserName">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="ODG MT Password" class="control-label">ODG MT Password</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="odgmtPwd">
                   </assureclaims-common-checkbox>
                 </div>
               </div>
             </ng-container>
-            <ng-container *ngIf="selectedSectionName === 'maintenancesetting'">
+            <ng-container *ngIf="selectedSectionName === 'digital360module'">
               <div class="row">
                 <div class="col-md-4">
-                  <label for="Autonumber Vehicle ID(VIN)" class="control-label">Autonumber Vehicle ID(VIN)</label>
+                  <label for="Use Digital 360 Integration" class="control-label">Use Digital 360 Integration
+                  </label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="autoNumberVehicleId">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label for="Include Physician Med. and Employee in Physician Search" class="control-label">
-                    Include Physician Med. and Employee in Physician Search</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="IncPhysEmployeeSearch">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label for="Org. Level for Time Zone validation" class="control-label">Org. Level for Time Zone
-                    validation</label>
-                  <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
-                    formControlName="orgLevelTimeZone"></assureclaims-common-dropdown>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col-md-4">
-                  <label for="Autonumber Property ID (PIN)" class="control-label">Autonumber Property ID (PIN)</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="autoPropertyId">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label for="Enable Multiple Addresses for Entities" class="control-label">Enable Multiple Addresses
-                    for Entities</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="enableMultiAddress">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label for="Enable Add/Modify Addresses" class="control-label">Enable Add/Modify Addresses</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="enableAddModifyAddress">
+                    formControlName="useDigital360">
                   </assureclaims-common-checkbox>
                 </div>
               </div>
               <div class="row">
                 <div class="col-md-4">
-                  <label for="Use Multiple Body Parts and Injury/Illness Mapping" class="control-label">Use Multiple
-                    Body Parts and Injury/Illness Mapping</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="useMultiBodyPartsInjuryIllnessMapping">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
-                  <label for="Lookup Typeahead Min Length (Entity)" class="control-label">Lookup Typeahead Min Length
-                    (Entity) </label>
-                  <assureclaims-common-textinput formControlName="entityLookupTypeHeadMinLength">
+                  <label for="Digital 360 Url" class="control-label">Digital 360 Url
+                  </label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="digital360Url">
                   </assureclaims-common-textinput>
                 </div>
                 <div class="col-md-4">
-                  <label for="Lookup Typeahead Min Length (Others)" class="control-label">Lookup Typeahead Min Length
-                    (Others)</label>
-                  <assureclaims-common-textinput formControlName="otherLookupTypeHeadMinLength">
+                  <label for="Digital 360 User Id" class="control-label">Digital 360 User Id</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="digital360UserId">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Digital 360 Password" class="control-label">Digital 360 Password</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="digital360Password">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Organization Id" class="control-label">Organization Id</label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="digital360OrganizationId">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Template Id" class="control-label">Template Id
+                  </label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="digital360TemplateId">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Event Type" class="control-label">Event Type</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="eventTypeCode360">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Event Status" class="control-label">Event Status</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="eventStatusCode360">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Department" class="control-label">Department
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="departmentCode360">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Policy Lob for General Claim" class="control-label">Policy Lob for General Claim</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="policyLobCodeGC360">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Claim Type for General Claim" class="control-label">Claim Type for General Claim</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="claimTypeCodeGC360">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Policy Lob for Vehicle Accident" class="control-label">Policy Lob for Vehicle Accident
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="policyLobCodeVA360">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Claim Type for Vehicle Accident" class="control-label">Claim Type for Vehicle Accident
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="claimTypeCodeVA360">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Claim Status" class="control-label">Claim Status
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="claimStatusCode360">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'scopemodule'">
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Use Scope" class="control-label">Use Scope
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useScope">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Scope Url" class="control-label">Scope Url
+                  </label>
+                  <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+                    formControlName="scopeUrl">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Event Type" class="control-label">Event Type</label>
+
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Event Status" class="control-label">Event Status</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="eventStatusCode">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Department" class="control-label">Department
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="departmentCode">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Create Claim" class="control-label">Create Claim
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="createClaim">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Claim Lob" class="control-label">Claim Lob</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="claimLob">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Policy Lob" class="control-label">Policy Lob</label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="policyLobCode">
+                  </assureclaims-common-code-lookup>
+                </div>
+                <div class="col-md-4">
+                  <label for="Claim Type" class="control-label">Claim Type
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+              <div class="row">
+
+                <div class="col-md-4">
+                  <label for="Claim Status" class="control-label">Claim Status
+                  </label>
+                  <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+                    [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+                  </assureclaims-common-code-lookup>
+                </div>
+              </div>
+
+            </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'xybionsettingmodule'">
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="Use Xybion MBR" class="control-label">Use Xybion MBR</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="xybionMBREnable">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <label for="Xybion MBR Bank Account" class="control-label">Xybion MBR Bank Account</label>
+                  <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
+                    [options]="xybionBankOptions" formControlName="xybionMBRBankAccXyb">
+                  </assureclaims-common-dropdown>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Xybion Reserve Type" class="control-label">Xybion Reserve Type</label>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Transaction Type" class="control-label">Xybion Reserve Type</label>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Reserve Sub Type" class="control-label">Xybion Reserve Type</label>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Xybion MBR URL" class="control-label">Xybion Reserve Type</label>
+                  <assureclaims-common-textinput formControlName="xybionMBRURL"></assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion MBR User Name" class="control-label">Xybion MBR User Name</label>
+                  <assureclaims-common-textinput formControlName="xybionMBRUserName"></assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion MBR Password" class="control-label">Xybion MBR Password</label>
+                  <assureclaims-common-textinput formControlName="xybionMBRPassword"></assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Xybion Download Status" class="control-label">Xybion Download Status</label>
+                  <assureclaims-common-textinput formControlName="xybionMBRDownloadStatus">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Upload Status" class="control-label">Xybion Upload Status</label>
+                  <assureclaims-common-textinput formControlName="xybionMBRUploadStatus">
+                  </assureclaims-common-textinput>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <label for="Use Xybion Document System" class="control-label">Use Xybion Document System</label>
+                  <assureclaims-common-checkbox labelPosition="after" formControlName="useXybionDocumentInterface">
+                  </assureclaims-common-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label for="Xybion Document Base Url" class="control-label">Xybion Document Base Url</label>
+                  <assureclaims-common-textinput formControlName="xybionDocumentBaseUrl">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Document User Id" class="control-label">Xybion Document User Id</label>
+                  <assureclaims-common-textinput formControlName="XybionDocumentUserName">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Document Password" class="control-label">Xybion Document Password</label>
+                  <assureclaims-common-textinput formControlName="xybionDocumentPassword">
                   </assureclaims-common-textinput>
                 </div>
               </div>
               <div class="row">
                 <div class="col-md-4">
-                  <label for="Filter Entity by Effective Date" class="control-label">Filter Entity by Effective
-                    Date</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="filterEntityByEffectiveDate">
-                  </assureclaims-common-checkbox>
+                  <label for="Xybion Document Query Id" class="control-label">Xybion Document Query Id</label>
+                  <assureclaims-common-textinput formControlName="xybionDocumentQuery">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Document Root Folder Id" class="control-label">Xybion Document Root Folder
+                    Id</label>
+                  <assureclaims-common-textinput formControlName="xybionDocumentRootFolder">
+                  </assureclaims-common-textinput>
+                </div>
+                <div class="col-md-4">
+                  <label for="Xybion Document Third Party Identifier" class="control-label">Xybion Document Third Party
+                    Identifier</label>
+                  <assureclaims-common-textinput formControlName="XybionThirdPartIdentifier">
+                  </assureclaims-common-textinput>
                 </div>
               </div>
             </ng-container>
           </div>
         </div>
-
-      </mat-tab>
-      <mat-tab>
-
-        <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">local_mall</mat-icon> Funds Settings
-        </ng-template>Funds Settings
-      </mat-tab>
-      <mat-tab>
-
-        <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">person_outline</mat-icon> Employee Settings
-        </ng-template>Employee Settings
-      </mat-tab>
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;"> event_note</mat-icon> Diaries / Text Fields
-        </ng-template>Diaries / Text Fields
-      </mat-tab>
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon style="margin-right: 10px;">policy</mat-icon> Policy Interface Settings
-        </ng-template>Policy Interface Settings
       </mat-tab>
     </mat-tab-group>
-
   </div>
-
 </form>
