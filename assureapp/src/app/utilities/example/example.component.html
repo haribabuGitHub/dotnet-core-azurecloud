@@ -1,0 +1,47 @@
+<div class="" >
+  <assureclaims-common-grid [gridid]="gridid" [paging]="true" [resource]="apiResource"
+    (gridEvent)="gridEventResponse($event)"
+    [gridrequest]="gridRequest"
+    [serversidefilter]="true"></assureclaims-common-grid>
+</div>
+<!-- <div style="width: 25%;">
+<button mat-raised-button color="primary" (click)="open()">Primary</button>
+  dsfffffffffffffffffffffdsdff
+  short {{result.shortCode}} desc {{result.desc}}
+  <assureclaims-common-code-lookup mode="select"  [(result)]="result"></assureclaims-common-code-lookup>
+</div> -->
+<div>
+  <button mat-raised-button color="primary" (click)="open()">Primary</button>
+  <!-- <assureclaims-common-code-lookup mode="select" [lookuptype]="lookupType.MULTI"  [(result)]="result1"></assureclaims-common-code-lookup> -->
+  <div style="width: 100%; display: flex; margin-left: -15px; margin-right: -15px;">
+    <div style="width: 24%;">
+      SINGLE -------------- SELECT
+      <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.SINGLE"
+        [(result)]="result" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+      </assureclaims-common-code-lookup>
+
+    </div>
+    <div style="width: 24%;">
+      SINGLE -------------- GRID
+      <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.SELECT" [lookuptype]="lookupType.SINGLE"
+        [(result)]="result1" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+      </assureclaims-common-code-lookup>
+
+    </div>
+    <div style="width: 24%;">
+
+      MULTI --------------------- SELECT
+      <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT"
+      [lookuptype]="lookupType.MULTI" [sourcerequest]="gridRequest"
+        [(result)]="result1">
+      </assureclaims-common-code-lookup>
+
+    </div>
+    <div id="id12" style="width: 24%;">
+      MULTI -------------------- GRID
+      <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [lookuptype]="lookupType.MULTI"
+        [(result)]="result1" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+      </assureclaims-common-code-lookup>
+    </div>
+
+  </div>

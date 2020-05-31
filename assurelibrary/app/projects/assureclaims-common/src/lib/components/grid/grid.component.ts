@@ -138,7 +138,8 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     this.gridColumnApi = params.columnApi;
     this.gridService.getData(this.gridRequest).subscribe((response) => {
       this.gridOptions.rowData = response.list;
-      this.gridOptions.columnDefs = JSON.parse(response.state).columns;
+      this.gridOptions.columnDefs = (response.state && response.state['columns'])
+        ? response.state['columns'] : JSON.parse(response.state).columns;
       this.columnVisibiltyOptions = this.processColumnVisibiltyState(this.gridOptions.columnDefs);
       this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);

@@ -51,7 +51,9 @@ export class RadioComponent implements OnInit, ControlValueAccessor {
       $event.source.checked = this.renderedChecked;
       $event.source._inputElement.nativeElement.checked = this.renderedChecked;
     }
+    this.onCheckedChange(this.renderedChecked);
   }
+
   public ngOnChanges(changes: SimpleChanges): void {
     this.renderedChecked = this.checked;
   }

@@ -1,0 +1,30 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ConfigurationsetupService  } from 'assureclaims-common';
+@Injectable({
+  providedIn: 'root'
+})
+export class AppInitializer {
+  rmaConfig: any = {};
+  constructor(private http: HttpClient, private configService: ConfigurationsetupService) {
+
+  }
+  loadConfig() {
+    return this.http
+      .get('../rmacommon/config.json')
+      .toPromise()
+      .then((data: any) => {
+        this.configService.config(data);
+      })
+      .catch((err: any) => {
+        this.configService.config({
+          RMASERVER: '',
+          TIMEOUT: '90',
+          AUTHENTICATIONKEY: `a1WuztmA0oJKzv3N2JNvbWUBalcZ6/pIXWSNY+Ie7evkH
+          ea089/pUH3xO6P6PXFH1pq3tituSAHYT6jlLCn8ELh59OxNmT8wwLeABoUq3dx9CVPEK3YcXUWGWZFM0cWtdUo9UuhpxrJzIQkOy2nJeKzjCqBFZKcFIjgR59rSTXs=`,
+          RMAHELPLINK: 'https://rmahelp.csc-rmcl.com/Riskmasterhelp/'
+        });
+        console.log('Error', err);
+      });
+  }
+}

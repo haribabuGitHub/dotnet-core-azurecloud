@@ -31,7 +31,7 @@ export class AssureclaimsCommonModule {
   static forRoot(): ModuleWithProviders {
     return {
       ngModule: AssureclaimsCommonModule,
-      providers: [HttpcallService, LoaderService, ConfigurationsetupService]
+      providers: [HttpcallService, LoaderService, ConfigurationsetupService, InterceptorService]
     };
   }
 }

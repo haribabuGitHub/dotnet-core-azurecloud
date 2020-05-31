@@ -24,12 +24,6 @@
                   </assureclaims-common-checkbox>
                 </div>
                 <div class="col-md-4">
-                  <label class="control-label">Default Employment Dept. To Claim Dept. for NEW WC Claims</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="defaultDept">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="col-md-4">
                   <label class="control-label">Add Adjuster as Person Involved
                   </label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
@@ -52,33 +46,6 @@
                     formControlName="addClaimantPI">
                   </assureclaims-common-checkbox>
                 </div>
-
-
-              </div>
-              <div class="row">
-                <div class="col-md-4">
-                  <label class="control-label">Auto Populate Claim Date Reported
-                  </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="useAutoClaimReported">
-                  </assureclaims-common-checkbox>
-                </div>
-                <div class="row">
-                  <div class="col-md-12">
-                    <mat-radio-group aria-label="Select an option">
-                      <assureclaims-common-radio label="Populate Claim Date Reported with Date of Claim"
-                        labelPosition="after" (onChange)="onChange()" formControlName="rbAutoAssignClaimReported"
-                        value="3">
-                      </assureclaims-common-radio>
-                      <assureclaims-common-radio label="Populate Claim Date Reported with Date of System"
-                        labelPosition="after" (onChange)="onChange()" formControlName="rbAutoAssignClaimReported"
-                        value="2">
-                      </assureclaims-common-radio>
-                    </mat-radio-group>
-                  </div>
-                </div>
-              </div>
-              <div class="row">
                 <div class="col-md-4">
                   <label class="control-label">Auto Populate Department
                   </label>
@@ -92,6 +59,7 @@
                   Orgh Control is missing
                 </div>
               </div>
+
               <div class="row">
                 <div class="col-md-4">
                   <label for="Canvas Document Type" class="control-label">Canvas Document Type</label>
@@ -137,29 +105,51 @@
                 </div>
               </div>
               <div class="row">
-
-                <div class="row">
-                  <div class="col-md-12">
-                    <label for="Auto Assign Adjuster" class="control-label">
-                      Auto Assign Adjuster</label>
-                    <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                      formControlName="useAutoAdj">
-                    </assureclaims-common-checkbox>
-                  </div>
+                <div class="col-md-4">
+                  <label for="Auto Assign Adjuster" class="control-label">
+                    Auto Assign Adjuster</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useAutoAdj">
+                  </assureclaims-common-checkbox>
                 </div>
-                <div class="row">
-                  <div class="col-md-12">
-                    <label for="Date/Time Assigned" class="control-label">
-                      Date/Time Assigned</label>
-                    <mat-radio-group aria-label="Select an option">
-                      <assureclaims-common-radio label="Date/Time Assigned" labelPosition="after"
-                        (onChange)="onChange()" formControlName="rbAutoAssignAdj" value="1">
-                      </assureclaims-common-radio>
-                      <assureclaims-common-radio label="Work Items" labelPosition="after" (onChange)="onChange()"
-                        formControlName="rbAutoAssignAdj" value="2">
-                      </assureclaims-common-radio>
-                    </mat-radio-group>
-                  </div>
+                <div class="col-md-8" style="padding: 28px;">
+                  <mat-radio-group aria-label="Select an option" formControlName="rbAutoAssignAdj">
+                    <assureclaims-common-radio label="Date/Time Assigned" labelPosition="after" (onChange)="onChange()"
+                       value="1" style="padding: 20px;">
+                    </assureclaims-common-radio>
+                    <assureclaims-common-radio label="Work Items" labelPosition="after" (onChange)="onChange()"
+                       value="2">
+                    </assureclaims-common-radio>
+                  </mat-radio-group>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label">Auto Populate Claim Date Reported
+                  </label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="useAutoClaimReported">
+                  </assureclaims-common-checkbox>
+                </div>
+                <div class="col-md-8" style="padding: 22px;">
+                  <mat-radio-group aria-label="Select an option" formControlName="rbAutoAssignClaimReported">
+                    <assureclaims-common-radio label="Populate Claim Date Reported with Date of Claim"
+                      labelPosition="after" (onChange)="onChange()"
+                      value="3" style="padding-right: 20px;">
+                    </assureclaims-common-radio>
+                    <assureclaims-common-radio label="Populate Claim Date Reported with Date of System"
+                      labelPosition="after" (onChange)="onChange()"
+                      value="2">
+                    </assureclaims-common-radio>
+                  </mat-radio-group>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <label class="control-label">Default Employment Dept. To Claim Dept. for NEW WC Claims</label>
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+                    formControlName="defaultDept">
+                  </assureclaims-common-checkbox>
                 </div>
               </div>
             </ng-container>
@@ -289,7 +279,8 @@
                   </assureclaims-common-checkbox>
                 </div>
                 <div class="col-md-4">
-                  <label for="Enable Insured Department (Claim Level) for Policy Verification" class="control-label">Enable Insured Department (Claim Level) for Policy Verification
+                  <label for="Enable Insured Department (Claim Level) for Policy Verification"
+                    class="control-label">Enable Insured Department (Claim Level) for Policy Verification
                   </label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
                     formControlName="useInsuredClaimDept">
@@ -298,7 +289,8 @@
               </div>
               <div class="row">
                 <div class="col-md-4">
-                  <label for="Show Jurisdiction in Policy Tracking" class="control-label">Show Jurisdiction in Policy Tracking
+                  <label for="Show Jurisdiction in Policy Tracking" class="control-label">Show Jurisdiction in Policy
+                    Tracking
                   </label>
                   <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
                     formControlName="showJurisdiction">
@@ -308,8 +300,8 @@
               <div class="row">
                 <div class="col-md-12">
                   <mat-radio-group aria-label="Select an option">
-                    <assureclaims-common-radio label="Event State"
-                      labelPosition="after" (onChange)="onChange()" formControlName="state" value="1">
+                    <assureclaims-common-radio label="Event State" labelPosition="after" (onChange)="onChange()"
+                      formControlName="state" value="1">
                     </assureclaims-common-radio>
                     <assureclaims-common-radio label="Search External Policies Based on Event Date"
                       labelPosition="after" (onChange)="onChange()" formControlName="state" value="2">
@@ -408,7 +400,8 @@
                 <div class="col-md-4">
                   <label for="Code List" class="control-label">Code List
                   </label>
-                  <assureclaims-common-textinput (onChange)="onChange()" formControlName="codeList">
+                  <assureclaims-common-textinput
+                  suffixIconSrc="../assets/images/check_circle_outline-black-18dp.svg" (onChange)="onChange()" formControlName="codeList">
                   </assureclaims-common-textinput>
                 </div>
                 <div class="col-md-4">
@@ -944,8 +937,7 @@
                   <label class="control-label" for="Use Bill Review System (BRS)
                   ">Use Bill Review System (BRS)
                   </label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="useBRS">
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useBRS">
                   </assureclaims-common-checkbox>
                 </div>
               </div>
@@ -964,8 +956,7 @@
               <div class="row">
                 <div class="col-md-4">
                   <label class="control-label" for="Use Time and Expense">Use Time and Expense</label>
-                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                    formControlName="useTnE" >
+                  <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useTnE">
                   </assureclaims-common-checkbox>
                 </div>
               </div>
@@ -983,7 +974,8 @@
                   </assureclaims-common-dropdown>
                 </div>
                 <div class="col-md-4">
-                  <label class="control-label" for="Show All Transaction Types for Invoice Detail">Show All Transaction Types for Invoice Detail</label>
+                  <label class="control-label" for="Show All Transaction Types for Invoice Detail">Show All Transaction
+                    Types for Invoice Detail</label>
                   <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
                     formControlName="useAllTransTypes">
                   </assureclaims-common-dropdown>

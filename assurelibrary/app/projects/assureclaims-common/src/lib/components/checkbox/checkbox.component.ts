@@ -43,7 +43,7 @@ export class CheckboxComponent implements OnInit, ControlValueAccessor {
 
 
   writeValue(val: any): void {
-    this.value = val;
+    this.checked = val;
   }
 
   registerOnChange(fn: any): void {
