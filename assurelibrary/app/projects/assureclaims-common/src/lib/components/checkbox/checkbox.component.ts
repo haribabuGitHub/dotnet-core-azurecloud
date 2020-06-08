@@ -34,12 +34,12 @@ export class CheckboxComponent implements OnInit, ControlValueAccessor {
   }
 
   onChange = () => {
-    this.onChecked();
+    this.onChecked(this.checked);
     this.checkedChange.emit();
   }
 
   onTouched = () => { };
-  onChecked = () => { };
+  onChecked = (value) => { };
 
 
   writeValue(val: any): void {

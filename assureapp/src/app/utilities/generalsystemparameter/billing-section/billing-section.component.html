@@ -1,0 +1,13 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+<div class="row">
+  <div class="col-md-4">
+    <label for="Use Billing System" class="control-label">Use Billing System</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="billingFlag">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+
+</div>
+</div>

@@ -1,0 +1,67 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Enable Viewpost Interface" class="control-label">Enable Viewpost Interface</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="rmxVPEnable">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <label for="Viewpost Bulk API URL" class="control-label">Viewpost Bulk API URL</label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="vpapiurl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label for="Viewpost Authentication Token" class="control-label">Viewpost Authentication Token</label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="vpAuthToken">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use TPA Import" class="control-label">Use TPA Import</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useTPA">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Use NMVTIS Reported Fields" class="control-label">
+        Use NMVTIS Reported Fields</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="useNMVTISReqFields">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Available TPA(s)" class="control-label">
+        Available TPA(s)</label>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use Claims Desktop" class="control-label">
+        Use Claims Desktop</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useCDTIntegration">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Claims Desktop URL" class="control-label">
+        Claims Desktop URL</label>
+      <div>
+        <assureclaims-common-textinput formControlName="cdtIntegrationURL"></assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+</div>

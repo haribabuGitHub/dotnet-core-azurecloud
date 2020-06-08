@@ -1,11 +1,39 @@
+import { DocumentSectionComponent } from './generalsystemparameter/document-section/document-section.component';
+import { ScriptEditorSectionComponent } from './generalsystemparameter/script-editor-section/script-editor-section.component';
+import { XybionSectionComponent } from './generalsystemparameter/xybion-section/xybion-section.component';
+import { ScopeSectionComponent } from './generalsystemparameter/scope-section/scope-section.component';
+import { Digital360SectionComponent } from './generalsystemparameter/digital360-section/digital360-section.component';
+import { StratawareSectionComponent } from './generalsystemparameter/strataware-section/strataware-section.component';
+import { ViewPostSectionComponent } from './generalsystemparameter/view-post-section/view-post-section.component';
+import { ImageRightSectionComponent } from './generalsystemparameter/image-right-section/image-right-section.component';
+import { OfacSectionComponent } from './generalsystemparameter/ofac-section/ofac-section.component';
+import { PolicyInterfaceSectionComponent } from
+  './generalsystemparameter/policy-sections/policy-interface-section/policy-interface-section.component'
+import { RuleEngineSectionComponent } from './generalsystemparameter/rule-engine-section/rule-engine-section.component';
+import { ActivityLogSectionComponent } from './generalsystemparameter/activity-log-section/activity-log-section.component';
+import { VssSectionComponent } from './generalsystemparameter/vss-section/vss-section.component';
+import { BillingSectionComponent } from './generalsystemparameter/billing-section/billing-section.component';
+import { EmailModuleSectionComponent } from './generalsystemparameter/email-sections/email-module-section/email-module-section.component';
+import { DataColectionSectionComponent } from './generalsystemparameter/data-colection-section/data-colection-section.component';
+import { LobSectionComponent } from './generalsystemparameter/lob-section/lob-section.component';
+import { ClueReportingSectionComponent } from './generalsystemparameter/clue-reporting-section/clue-reporting-section.component';
+import { BrsSectionComponent } from './generalsystemparameter/brs-section/brs-section.component';
+import { NotesSectionComponent } from './generalsystemparameter/notes-section/notes-section.component';
+import { AdjusterTextSectionComponent } from './generalsystemparameter/adjuster-text-section/adjuster-text-section.component';
+import { FreeTextSectionComponent } from './generalsystemparameter/free-text-section/free-text-section.component';
+import { DiarySectionComponent } from './generalsystemparameter/diary-section/diary-section.component';
+import { EmployeeWorkDaysSectionComponent } from './generalsystemparameter/employee-work-days-section/employee-work-days-section.component';
+import { EmployeeWorkShiftSectionComponent } from './generalsystemparameter/employee-work-shift-section/employee-work-shift-section.component';
 import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule } from '@angular/material';
+import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule } from '@angular/material';
 
-import { CheckboxModule, TextinputModule, DropdownModule, LookupModule,
-  RadioModule, GridModule } from 'assureclaims-common';
-import { ThemeService} from 'dxc-ngx-cdk';
+import {
+  CheckboxModule, TextinputModule, DropdownModule, LookupModule,
+  RadioModule, GridModule, DialogModule
+} from 'assureclaims-common';
+import { ThemeService } from 'dxc-ngx-cdk';
 
 import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
@@ -13,17 +41,45 @@ import { ListComponent } from '../utilities/list/list.component';
 import { GeneralsystemparameterComponent } from './generalsystemparameter/generalsystemparameter.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ExampleComponent } from './example/example.component';
+import { ClaimsectionComponent } from './generalsystemparameter/claim-section/claimsection.component';
+import { EmailsectionComponent } from './generalsystemparameter/email-sections/email-section/emailsection.component';
+import { EventsectionComponent } from './generalsystemparameter/event-section/eventsection.component';
+import { GeneralsectionComponent } from './generalsystemparameter/general-section/generalsection.component';
+import { PolicysectionComponent } from './generalsystemparameter/policy-sections/policy-section/policysection.component';
+import { SecuritysectionComponent } from './generalsystemparameter/security-section/securitysection.component';
+import { MaintenancesectionComponent } from './generalsystemparameter/maintenance-section/maintenancesection.component';
+import { RecordlimitsectionComponent } from './generalsystemparameter/recordlimit-section/recordlimitsection.component';
+import { EmployeegeneralSectionComponent } from './generalsystemparameter/employee-general-section/employeegeneral-section.component';
+import { OdgSectionComponent } from './generalsystemparameter/odg-section/odg-section.component';
+import { ActivationcodeComponent } from './activationcode/activationcode/activationcode.component';
+import { TaskManagerSectionComponent } from './generalsystemparameter/task-manager-section/task-manager-section.component';
 
 
 
 @NgModule({
-  declarations: [UtilitiesComponent, GeneralsystemparameterComponent, ListComponent, ExampleComponent],
+  declarations: [UtilitiesComponent, GeneralsystemparameterComponent,
+    ListComponent, ExampleComponent, ClaimsectionComponent,
+    EmailsectionComponent, EventsectionComponent,
+    GeneralsectionComponent, PolicysectionComponent,
+    SecuritysectionComponent, MaintenancesectionComponent,
+    RecordlimitsectionComponent, EmployeegeneralSectionComponent,
+    EmployeeWorkShiftSectionComponent, DiarySectionComponent, FreeTextSectionComponent,
+    AdjusterTextSectionComponent, NotesSectionComponent, BrsSectionComponent,
+    ClueReportingSectionComponent, LobSectionComponent, DataColectionSectionComponent,
+    EmailModuleSectionComponent, BillingSectionComponent, VssSectionComponent, ActivityLogSectionComponent,
+    ScriptEditorSectionComponent, RuleEngineSectionComponent, PolicyInterfaceSectionComponent,
+    OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,
+    OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
+    XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent, ClueReportingSectionComponent, ActivationcodeComponent, TaskManagerSectionComponent
+  ],
   imports: [
     CommonModule,
     HttpClientModule,
+    MatButtonModule,
     MatTabsModule,
     MatIconModule,
     MatRadioModule,
+    MatProgressSpinnerModule,
     UtilitiesRoutingModule,
     CheckboxModule,
     TextinputModule,
@@ -31,6 +87,7 @@ import { ExampleComponent } from './example/example.component';
     LookupModule,
     RadioModule,
     GridModule,
+    DialogModule,
     ReactiveFormsModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],

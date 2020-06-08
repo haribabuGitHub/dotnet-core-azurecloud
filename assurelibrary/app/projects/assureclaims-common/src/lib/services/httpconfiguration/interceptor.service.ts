@@ -31,10 +31,13 @@ export class InterceptorService implements HttpInterceptor {
     const header = new HttpHeaders();
     const headerJson = {
       'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': 'bearer ' + ((localStorage.getItem('session') == null) ?
-                                        localStorage.getItem('rma.csc.com.session').replace(/\"/g, '') : ''),
-      'clientId': '' + localStorage.getItem('clientId') == null ? localStorage.getItem('rma.csc.com') : '0'
+      Accept: 'application/json',
+      Authorization: 'bearer ' + ((localStorage.getItem('session') == null) ?
+        localStorage.getItem('rma.csc.com.session').replace(/\"/g, '') : ''),
+      clientId: '' + localStorage.getItem('clientId') == null ?
+        localStorage.getItem('rma.csc.com') : '0',
+      userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
+      dsnName: localStorage.getItem('rma.csc.com.dsnName').replace(/\"/g, ''),
     };
     const headersConfig = new HttpHeaders(headerJson);
 

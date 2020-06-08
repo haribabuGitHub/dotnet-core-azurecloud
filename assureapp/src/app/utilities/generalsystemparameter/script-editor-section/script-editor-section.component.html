@@ -1,0 +1,12 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use Script Editor" class="control-label">Use Script Editor</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useScriptEditor">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

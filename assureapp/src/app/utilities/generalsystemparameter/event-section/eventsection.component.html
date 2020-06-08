@@ -1,0 +1,53 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Event Number Prefix" class="control-label">Event Number Prefix
+      </label>
+      <div>
+        <assureclaims-common-textinput formControlName="evPrefix">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Org. Level for Event Caption" class="control-label">Org. Level for Event Caption</label>
+      <div>
+        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
+          formControlName="evCaptionLevel"></assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Include Year In Event Number" class="control-label">Include Year In Event Number</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="evIncludeYearFlag">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use PSO Reporting System" class="control-label">Use PSO Reporting System</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" pos formControlName="usePSOReportingSys">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Use Quality Management for Events" class="control-label">Use Quality Management for
+        Events</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useQualityMgt">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Event Types Excluded in PSO Reporting System" class="control-label">Event Types Excluded
+        in PSO Reporting System</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="psoEventTypes">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+</div>

@@ -8,6 +8,13 @@ import { DXCDialogModule } from 'dxc-ngx-cdk';
   imports: [
     CommonModule,
     DXCDialogModule
-  ]
+  ],
+  exports: [DialogComponent]
 })
-export class DialogModule { }
+export class DialogModule {
+  static forRoot() {
+    return {
+      ngModule: DialogModule
+    };
+  }
+}

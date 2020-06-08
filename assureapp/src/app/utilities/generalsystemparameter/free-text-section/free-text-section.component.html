@@ -1,0 +1,102 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+<div class="row">
+  <div class="col-md-4">
+    <label for="Date Stamp Free Text" class="control-label">Date Stamp Free Text</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="dateStampText">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Freeze Free Text Entries" class="control-label">Freeze Free Text Entries</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="freezeFreeText">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Don't Allow Edit of Date Stamp in Free Text Areas" class="control-label">Don't Allow Edit
+      of
+      Date Stamp in Free Text Areas</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="allowEditDateStamp">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-4">
+    <label for="Freeze Event Description" class="control-label">Freeze Event Description</label>
+    <div>
+      <assureclaims-common-dropdown (onChange)="onChange()" formControlName="freezEventDesc"
+        [options]="orghLevel">
+      </assureclaims-common-dropdown>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Auto Launch Diary (Non-Powerview)" class="control-label">Date Stamp Event / Location
+      Description</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="dateEventDesc">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Freeze Location Description" class="control-label">Freeze Location Description</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="freezLocDesc">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-4">
+    <label for="Use Legacy Comments" class="control-label">Use Legacy Comments</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="useLegacyComments">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Freeze Supplemental Free Text Entries" class="control-label">Freeze Supplemental Free Text
+      Entries</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="freezeSuppFreeText">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Freeze Pay to the Order of" class="control-label">Freeze Pay to the Order of</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="freezePayOrderFreeText">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-4">
+    <label for="Show Date Stamp on HTML Text" class="control-label">Show Date Stamp on HTML Text</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="dateStampHTMLText">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Set Memo Height" class="control-label">Set Memo Height</label>
+    <div>
+      <assureclaims-common-textinput (onChange)="onChange()" formControlName="memoHeight">
+      </assureclaims-common-textinput>
+    </div>
+  </div>
+</div>
+</div>

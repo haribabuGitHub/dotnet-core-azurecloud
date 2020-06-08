@@ -1,0 +1,39 @@
+<assureclaims-common-dialog #activationdialog [isCloseVisible]="isCloseVisible"
+  (onCloseClick)="closeActivationDialog()">
+  <div class="modal-content" style="position: inherit;">
+    <div class="modal-header">
+      Activation Code - {{label}}
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-12">
+          <a (click)="activationCodeBlurEvent($event)">
+            <span class="material-icons" style="font-size: 32px;">
+              check_circle_outline
+            </span>
+          </a>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12">
+          <label for="{{label}}" class="control-label">{{label}}</label>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-11">
+          <div>
+            <assureclaims-common-textinput [value]="''" [suffixIconSrc]="suffixIcon"
+              assistiveText="Hint: Insert licence key to use this feature." aria-disabled="true" disabled="true"
+              size="fillParent">
+            </assureclaims-common-textinput>
+          </div>
+        </div>
+        <div class="col-md-1" style="text-align: center;
+        top: 14px;">
+          <mat-spinner strokeWidth="2" value="100" ProgressSpinnerMode="indeterminate" diameter="20">
+          </mat-spinner>
+        </div>
+      </div>
+    </div>
+  </div>
+</assureclaims-common-dialog>

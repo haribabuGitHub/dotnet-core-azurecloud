@@ -1,0 +1,103 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Freeze Existing Notes" class="control-label">Freeze Existing Notes</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="freezeExistingNotes">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Sort First" class="control-label">Sort First</label>
+      <div>
+        <assureclaims-common-dropdown (onChange)="onChange()" [options]="noteSortOptions"
+          formControlName="enhanceNotesPrintOrder1">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Sort Second" class="control-label">Sort Second</label>
+      <div>
+        <assureclaims-common-dropdown (onChange)="onChange()" [options]="noteSortOptions"
+          formControlName="enhanceNotesPrintOrder2">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Sort Third" class="control-label">Sort Third</label>
+      <div>
+        <assureclaims-common-dropdown (onChange)="onChange()" [options]="noteSortOptions"
+          formControlName="enhanceNotesPrintOrder3">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label
+        for="Hours for which Enhanced Notes are editable (Zero will mean notes will be editable for infinite number of hours)"
+        class="control-label">Hours for which Enhanced Notes are editable (Zero will mean notes will be
+        editable for infinite number of hours)</label>
+      <div>
+        <assureclaims-common-textinput (onChange)="onChange()" formControlName="enhNoteTime">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <assureclaims-common-textinput (onChange)="onChange()" readOnly="true" formControlName="txtDaysnHours">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Give editing rights only to the user who has created the note" class="control-label">Give
+        editing rights only to the user who has created the note</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="enhNoteEditRight">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Show Policy Enhanced Notes in Claim" class="control-label">Show Policy Enhanced Notes in
+        Claim</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="enhNotePolicyInClaim">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Allow Notes at the Claimant level" class="control-label">Allow Notes at the Claimant
+        level</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="allowNotesAtClaimant">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Allow Editing of Exported Pdf Report" class="control-label">Allow Editing of Exported Pdf
+        Report</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="allowEditingOfEnhNotesPdfReport">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Password for Editing Exported Pdf Report" class="control-label">Password for Editing
+        Exported Pdf Report</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="enhNotesPDFReportEditingPassword">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

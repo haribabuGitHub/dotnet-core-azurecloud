@@ -1,23 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
-import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from './helper.service';
 
-const gridRequest: IRequest = {
-  url: '/RiskmasterAPI/codes/list',
-  methodtype: EMethod.POST,
-  params: new HttpParams()
-    .set('gridId', 'codelookuptext1')
-    .set('start', '0')
-    .set('view', 'user'),
-};
-
-const resourceRequest: IRequest = {
-  url: '/RiskmasterAPI/resources/pages/9122',
-  methodtype: EMethod.GET
-};
 
 
 @Component({
@@ -27,47 +12,44 @@ const resourceRequest: IRequest = {
   providers: [GeneralsystemparameterService]
 })
 export class GeneralsystemparameterComponent implements OnInit {
+  loadSpinner = false;
   systemSectionList: List<any>;
   employeeSectionList: List<any>;
   diaryTextSectionList: List<any>;
   assureClaimModuleSectionList: List<any>;
   thirdPartySectionList: List<any>;
-  licenceOptions: List<any>;
-  orghLevel: List<any>;
-  noteSortOptions: List<any>;
   xybionBankOptions: List<any>;
   bankOptions: List<any>;
   rateOrgLevel: List<any>;
   selectedSectionName = 'claimsetting';
+  visible = false;
 
-  constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService) { }
-  lookupMode = Mode;
-  GridModeValues = GridMode;
-  lookupType = ELookupType;
-  canvasDocumentModelRequest = gridRequest;
-  resourceRequest = resourceRequest;
+  @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
   public generalsettingForm: FormGroup;
 
-  submit = () => {
 
+  constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService) { }
+
+  submit = () => {
+    const setting = this.generalsettingForm.getRawValue();
+    this.helper.save(setting).subscribe((response) => {
+
+    })
   }
 
   ngOnInit() {
+    this.bindControlOptions();
     this.generalsettingForm = this.helper.createFormBuilder();
+
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
+      this.bindControl();
     });
 
-    debugger;
-    this.systemSectionList = this.helper.getOptions('systemSectionList');
-    this.employeeSectionList = this.helper.getOptions('employeeSectionList');
-    this.diaryTextSectionList = this.helper.getOptions('diaryTextSectionList');
-    this.assureClaimModuleSectionList = this.helper.getOptions('assureClaimModuleSectionList');
-    this.thirdPartySectionList = this.helper.getOptions('thirdPartySectionList');
-    this.licenceOptions = this.helper.getOptions('licenceOptions');
-    this.orghLevel = this.helper.getOptions('orghLevel');
-    this.orghLevel = this.helper.getOptions('orghLevel');
-    this.noteSortOptions = this.helper.getOptions('noteSortOptions');
+    this.visible = true;
+  }
+  bindControl() {
+
   }
 
   selectedSection = (item) => {
@@ -76,5 +58,13 @@ export class GeneralsystemparameterComponent implements OnInit {
 
   onChange = () => {
 
+  }
+
+  bindControlOptions = () => {
+    this.systemSectionList = this.helper.getsystemSectionList();
+    this.employeeSectionList = this.helper.getemployeeSectionList();
+    this.diaryTextSectionList = this.helper.getdDiaryTextSectionList();
+    this.assureClaimModuleSectionList = this.helper.getclaimModuleSectionList();
+    this.thirdPartySectionList = this.helper.getThidPartySectionList();
   }
 }

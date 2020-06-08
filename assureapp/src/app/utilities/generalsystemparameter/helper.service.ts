@@ -1,15 +1,15 @@
 import { List } from 'immutable';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { HttpcallService } from 'assureclaims-common';
+import { HttpcallService, ConfigurationsetupService } from 'assureclaims-common';
 
 @Injectable()
 export class GeneralsystemparameterService {
   generalsettingForm: FormGroup;
 
-  constructor(private serviceRequest: HttpcallService, private fb: FormBuilder) { }
-
+  constructor(private config: ConfigurationsetupService,
+    private serviceRequest: HttpcallService, private fb: FormBuilder) { }
   createFormBuilder() {
     this.generalsettingForm = this.fb.group({
       autoSelectPolicy: [false],
@@ -43,7 +43,7 @@ export class GeneralsystemparameterService {
       orgTimeZoneLevel: [false],
       autoNumPin: [false],
       useMultipleAddresses: [false],
-      addModifyAddress: [false],
+      addModifyAddress: [{ value: false, disabled: true }],
       mulBodyInjIllMapping: [false],
       statusActive: [false],
       codeList: [10],
@@ -72,6 +72,9 @@ export class GeneralsystemparameterService {
       shift3Name: [0],
       shift3Start: [0],
       shift3End: [0],
+      taskManagerDiary: [-1],
+      taskManagerEmail: [false],
+      taskMgrJobFiles: [false],
       workSun: [false],
       workMon: [false],
       workTue: [false],
@@ -114,14 +117,14 @@ export class GeneralsystemparameterService {
       enhNotePolicyInClaim: [false],
       allowNotesAtClaimant: [2],
       allowEditingOfEnhNotesPdfReport: [0],
-      enhNotesPDFReportEditingPassword: [0],
-      useGeneralClaim: [false],
-      useNonOccClaim: [false],
-      usePropertyClaim: [false],
-      useVehicleClaim: [false],
-      useWorkerClaim: [false],
-      useHealthClaim: [false],
-      useLifeClaim: [false],
+      enhNotesPDFReportEditingPassword: [{ value: false, disabled: true }],
+      useGCLOB: [false],
+      useDILOB: [false],
+      usePCLOB: [false],
+      useVALOB: [false],
+      useWCLOB: [false],
+      useHCLOB: [false],
+      useLCLOB: [false],
       useCaseMgt: [false],
       useIncidentCollection: [false],
       useDocumentSearch: [false],
@@ -203,10 +206,11 @@ export class GeneralsystemparameterService {
       useBrokerBES: [false],
       privacySettingsText: [false],
       useSSO: [false],
+      useSSOActivationCode: [''],
       useImgRight: [false],
       useImgRightWebService: [false],
       multipleInsurer: [false],
-      multipleReInsurer: [false],
+      multipleReInsurer: [{ value: false, disabled: true }],
       usePolicyLOBFilter: [false],
       showJurisdiction: [false],
       state: [false],
@@ -221,9 +225,43 @@ export class GeneralsystemparameterService {
     return this.generalsettingForm;
   }
 
+  getNotesOptions() {
+    const noteSortOptions = List<any>([{ label: '--Select--', value: 0 }, { label: 'Activity Date', value: 1 },
+    { label: 'Date Time Created', value: 2 }, { label: 'Note Type', value: 3 }]);
+    return noteSortOptions;
 
-  getOptions(searchKey) {
 
+
+  }
+
+  getPolicySearchOptions() {
+    const policySearchOptions = List<any>([
+      { label: 'Search External Policies Based on Claim Date', value: 0 },
+      { label: 'Search External Policies Based on Event Date', value: 1 }]);
+    return policySearchOptions;
+
+
+  }
+
+  getAssignAdjusterOption() {
+    const assignAdjusterOption = List<any>([
+      { label: 'None', value: 0 },
+      { label: 'Date/Time Assigned', value: 1 },
+      { label: 'Work Items', value: 2 }
+    ]);
+    return assignAdjusterOption;
+  }
+
+  getAutoPopulateClaimDateRptOption() {
+    const autoPoulateOptions = List<any>([
+      { label: 'None', value: 0 },
+      { label: 'Populate Claim Date Reported with Date of Claim', value: 2 },
+      { label: 'Populate Claim Date Reported with Date of System', value: 3 }
+    ]);
+    return autoPoulateOptions;
+  }
+
+  getsystemSectionList() {
     const systemSectionList = List<any>([
       { name: 'claimsetting', title: 'Claim' },
       { name: 'emailsetting', title: 'E-Mail' },
@@ -231,18 +269,20 @@ export class GeneralsystemparameterService {
       { name: 'generalsetting', title: 'General' },
       { name: 'maintenancesetting', title: 'Maintenance' },
       { name: 'securitysetting', title: 'Security' },
-      { name: 'pagelimit', title: 'Page Limit' }
+      { name: 'pagelimit', title: 'Page Limit' },
+      { name: 'taskmanagersetting', title: 'Task Manager Settings' }
     ]);
+    return systemSectionList;
+  }
 
+  getemployeeSectionList() {
     const employeeSectionList = List<any>([{ name: 'empgeneralsetting', title: 'General Setting' },
     { name: 'empworkshift', title: 'Work Shift' },
     { name: 'empworksdays', title: 'Work Days' }]);
+    return employeeSectionList;
+  }
 
-    const diaryTextSectionList = List<any>([{ name: 'diarySetting', title: 'Diary Settings' },
-    { name: 'freetextSetting', title: 'Free Text' },
-    { name: 'adjtextsetting', title: 'Adjuster Text' },
-    { name: 'noteSetting', title: 'Enhanced Notes' }]);
-
+  getclaimModuleSectionList() {
     const assureClaimModuleSectionList = List<any>([
       { name: 'activitylogmodule', title: 'Activity Log' },
       { name: 'billingmodule', title: 'Billing' },
@@ -256,6 +296,19 @@ export class GeneralsystemparameterService {
       { name: 'scripteditormodule', title: 'Script Editor' },
       { name: 'vssmodule', title: 'VSS' }
     ]);
+    return assureClaimModuleSectionList;
+  }
+
+  getdDiaryTextSectionList() {
+    const diaryTextSectionList = List<any>([{ name: 'diarySetting', title: 'Diary Settings' },
+    { name: 'freetextSetting', title: 'Free Text' },
+    { name: 'adjtextsetting', title: 'Adjuster Text' },
+    { name: 'noteSetting', title: 'Enhanced Notes' }]);
+    return diaryTextSectionList;
+  }
+
+
+  getThidPartySectionList() {
 
     const thirdPartySectionList = List<any>([
       { name: 'digital360module', title: 'Digital 360' },
@@ -265,25 +318,36 @@ export class GeneralsystemparameterService {
       { name: 'viewpostmodule', title: 'View Post' },
       { name: 'xybionsettingmodule', title: 'Xybion' },
     ]);
+    return thirdPartySectionList;
+  }
 
-    const licenceOptions = List<any>(
-      [{ label: 'Off', value: 0 }, { label: 'Evaluation', value: -1 }, { label: 'Licence', value: -2 }]);
-
-    const orghLevel = List<any>([{ label: 'None', value: 0 }, { label: 'Client', value: 1005 },
-    { label: 'Company', value: 1006 },
-    { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
-    { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
-    { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }]);
-
+  getXybionOptionList() {
     const xybionBankOptions = List<any>([{ label: 'ew', value: 5 }, { label: 'ICIC', value: 3 },
     { label: 'MKEFTBankAcc', value: 4 },
     { label: 'new bank Dec19', value: 7 },
     { label: 'yer', value: 6 }])
+    return xybionBankOptions;
+  }
 
-    const noteSortOptions = List<any>([{ label: '--Select--', value: 0 }, { label: 'Activity Date', value: 1 },
-    { label: 'Date Time Created', value: 2 }, { label: 'Note Type', value: 3 }]);
+  getLicenceOptions() {
+    const licenceOptions = List<any>(
+      [{ label: 'Off', value: 0 }, { label: 'Evaluation', value: -1 }, { label: 'Licence', value: -2 }]);
+    return licenceOptions;
+  }
 
-    return [searchKey];
+  getOrghLevelOptions() {
+    return [
+      { label: 'None', value: 0 },
+      { label: 'Client', value: 1005 },
+      { label: 'Company', value: 1006 },
+      { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
+      { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
+      { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }];
+  }
+
+  getTaskEmailNotificationOption() {
+    return [{ label: 'None', value: -1 }, { label: 'For tasks executed with error', value: 0 },
+    { label: 'For all Task Status', value: 1 }]
   }
 
   setFormBuilder(value) {
@@ -291,6 +355,43 @@ export class GeneralsystemparameterService {
   }
 
   getSettings(): Observable<any> {
-    return this.serviceRequest.get('https://systemuserlist.getsandbox.com/generalsetting');
+    const url = this.config.configservice.RMASERVER + '/GeneralSystemParameter/';
+    return this.serviceRequest.get(url);
   }
+
+  save(setting): Observable<any> {
+    const url = this.config.configservice.RMASERVER + '/GeneralSystemParameter/';
+    return this.serviceRequest.post(url, setting);
+  }
+
+}
+
+// function conditionalValidator(predicate?, validator?) {
+
+//   return (formControl => {
+//     if (!formControl.parent) {
+//       return null;
+//     }
+//     const a = formControl.parent.get('multipleInsurer').value;
+//     if (a) {
+//       debugger;
+//       ///return Validators.(formControl);
+//        formControl.disable();
+//       ///formControl.enable(); //Validators.required(formControl);
+
+//     } else {
+//        formControl.enable();
+//     }
+//     return null;
+//   })
+// }
+
+function ageRangeValidator(controlName: string): ValidatorFn {
+  return (control: AbstractControl): { [key: string]: boolean } | null => {
+    if (control.value !== undefined &&
+      control.value) {
+      return { 'ageRange': true };
+    }
+    return null;
+  };
 }

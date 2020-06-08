@@ -1,0 +1,70 @@
+import { GeneralsystemparameterService } from './../helper.service';
+import { List } from 'immutable';
+import { FormGroup } from '@angular/forms';
+import { Component, OnInit, Input } from '@angular/core';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
+import { HttpParams } from '@angular/common/http';
+
+const gridRequest: IRequest = {
+  url: '/RiskmasterAPI/codes/list',
+  methodtype: EMethod.POST,
+  params: new HttpParams()
+    .set('gridId', 'codelookuptext1')
+    .set('start', '0')
+    .set('view', 'user'),
+};
+
+const resourceRequest: IRequest = {
+  url: '/RiskmasterAPI/resources/pages/9122',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-claimsection',
+  templateUrl: './claimsection.component.html',
+  styleUrls: ['./claimsection.component.scss']
+})
+export class ClaimsectionComponent implements OnInit {
+  @Input() parentFormGroup: FormGroup;
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
+  canvasDocumentModelRequest = gridRequest;
+  resourceRequest = resourceRequest;
+  autoPopulateClaimDateRptOption: List<any>;
+  assignAdjusterOption: any;
+
+  constructor(private helper: GeneralsystemparameterService) { }
+
+  ngOnInit() {
+    this.autoPopulateClaimDateRptOption = this.helper.getAutoPopulateClaimDateRptOption();
+    this.assignAdjusterOption = this.helper.getAssignAdjusterOption();
+
+  }
+
+  onChange = () => { };
+
+  bindControl = () => {
+    this.parentFormGroup.get('useGCLOB').valueChanges.subscribe((val) => {
+      if (val) {
+        // this.activationCodeDetails.label = 'Use General Claim';
+        // this.activationCodeDetails.controlName = 'useGCLOB';
+        // this.activationCodeDetails.activationCode = '';
+        // this.openActionCode = true;
+      }
+    });
+    this.parentFormGroup.get('useDILOB').valueChanges.subscribe((val) => {
+
+    });
+    this.parentFormGroup.get('usePCLOB').valueChanges.subscribe((val) => {
+
+    });
+    this.parentFormGroup.get('useVALOB').valueChanges.subscribe((val) => {
+
+    });
+    this.parentFormGroup.get('useWCLOB').valueChanges.subscribe((val) => {
+
+    });
+
+  }
+}

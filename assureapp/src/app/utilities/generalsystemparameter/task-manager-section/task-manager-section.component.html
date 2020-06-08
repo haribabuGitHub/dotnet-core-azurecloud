@@ -1,0 +1,37 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Task Manager Auto Diary" class="control-label">Task Manager Auto Diary
+      </label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="taskManagerDiary">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Send Task Manager Email Notification" class="control-label">Send Task Manager Email
+        Notification</label>
+      <div>
+        <assureclaims-common-dropdown labelPosition="after" formControlName="taskManagerEmail"
+          [options]="taskManagerEmailOptions">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Select users to send email Notification for task manager jobs" class="control-label">Select users to
+        send email Notification for task manager jobs</label>
+      <div>
+        User Lookup is missing
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Do Not Send Job Files in Email" class="control-label">Do Not Send Job Files in Email</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="taskMgrJobFiles">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

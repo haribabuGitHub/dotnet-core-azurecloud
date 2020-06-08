@@ -1,0 +1,13 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use Rule Engine" class="control-label">
+        Use Rule Engine</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useRuleEngine">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

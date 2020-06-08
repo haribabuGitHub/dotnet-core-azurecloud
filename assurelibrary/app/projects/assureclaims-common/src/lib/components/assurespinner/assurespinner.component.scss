@@ -1,0 +1,30 @@
+.spinner-wrapper {
+  text-align: center;
+  justify-content: center;
+  position: absolute;
+  z-index: 99999;
+  width: 99.9%;
+  height: 99.9%;
+  background: rgba(153, 153, 153, 0.6);
+}
+
+.spinner-wrapper-preview {
+  position: absolute;
+  z-index: 999999;
+  top: 3%;
+  left: 40%;
+}
+
+.spinner>div {
+  width: 11px;
+  height: 11px;
+  background-color: #2462B9;
+  border-radius: 100%;
+  display: inline-block;
+  -webkit-animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+  animation: sk-bouncedelay 1.4s infinite ease-in-out both;
+}
+
+.marginspinner{
+  margin-top: 40vh;
+}

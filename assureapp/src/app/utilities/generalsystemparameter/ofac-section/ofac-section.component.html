@@ -1,0 +1,26 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="OFAC Check for Payees and Entities" class="control-label">OFAC Check for Payees and
+        Entities</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="doOfacCheck">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Patriot Protector Web Service URL" class="control-label">
+        Patriot Protector Web Service URL</label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="p2Url">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Patriot Protector Web Service Login" class="control-label">Patriot Protector Web Service
+        Login</label>
+      control is missing
+    </div>
+  </div>
+</div>

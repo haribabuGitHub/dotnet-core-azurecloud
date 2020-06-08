@@ -1,3 +1,4 @@
+import { MessageService } from './services/toaster/message.service';
 import { NgModule, ModuleWithProviders, Input } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
@@ -31,7 +32,8 @@ export class AssureclaimsCommonModule {
   static forRoot(): ModuleWithProviders {
     return {
       ngModule: AssureclaimsCommonModule,
-      providers: [HttpcallService, LoaderService, ConfigurationsetupService, InterceptorService]
+      providers: [HttpcallService, LoaderService, MessageService,
+        ConfigurationsetupService, InterceptorService]
     };
   }
 }

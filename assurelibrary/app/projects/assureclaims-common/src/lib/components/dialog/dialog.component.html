@@ -1,3 +1,4 @@
 <dxc-dialog [overlay]="overlay" [padding]="padding" [isCloseVisible]="isCloseVisible"
   (onCloseClick)="onCloseHandler($event)" (onBackgroundClick)="onBackgroundClickHandler($event)">
+  <ng-content></ng-content>
 </dxc-dialog>

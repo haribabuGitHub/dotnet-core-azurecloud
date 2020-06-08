@@ -1,0 +1,126 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-12">
+      <label for="Use Xybion MBR" class="control-label">Use Xybion MBR</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="xybionMBREnable">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <label for="Xybion MBR Bank Account" class="control-label">Xybion MBR Bank Account</label>
+      <div>
+        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" [options]="xybionBankOptions"
+          formControlName="xybionMBRBankAccXyb">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Xybion Reserve Type" class="control-label">Xybion Reserve Type</label>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Transaction Type" class="control-label">Xybion Reserve Type</label>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Reserve Sub Type" class="control-label">Xybion Reserve Type</label>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Xybion MBR URL" class="control-label">Xybion Reserve Type</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionMBRURL"></assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion MBR User Name" class="control-label">Xybion MBR User Name</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionMBRUserName"></assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion MBR Password" class="control-label">Xybion MBR Password</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionMBRPassword"></assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Xybion Download Status" class="control-label">Xybion Download Status</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionMBRDownloadStatus">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Upload Status" class="control-label">Xybion Upload Status</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionMBRUploadStatus">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-12">
+      <label for="Use Xybion Document System" class="control-label">Use Xybion Document System</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useXybionDocumentInterface">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Xybion Document Base Url" class="control-label">Xybion Document Base Url</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionDocumentBaseUrl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Document User Id" class="control-label">Xybion Document User Id</label>
+      <div>
+        <assureclaims-common-textinput formControlName="XybionDocumentUserName">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Document Password" class="control-label">Xybion Document Password</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionDocumentPassword">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Xybion Document Query Id" class="control-label">Xybion Document Query Id</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionDocumentQuery">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Document Root Folder Id" class="control-label">Xybion Document Root Folder
+        Id</label>
+      <div>
+        <assureclaims-common-textinput formControlName="xybionDocumentRootFolder">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Xybion Document Third Party Identifier" class="control-label">Xybion Document Third Party
+        Identifier</label>
+      <div>
+        <assureclaims-common-textinput formControlName="XybionThirdPartIdentifier">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Broker Firm in BES" class="control-label">Broker Firm in BES</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useBrokerBES">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Use Single Sign On" class="control-label">Use Single Sign On</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useSSO">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Jurisdictions Implementing SSN Privacy (Comma separated State Codes)"
+        class="control-label">Jurisdictions Implementing SSN Privacy (Comma separated State Codes)</label>
+      <div>
+        <assureclaims-common-textinput formControlName="privacySettingsText">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+</div>
+<app-activationcode *ngIf="isVisible" label="Use Single Sign On" [value]="ssoValue" name="useSSO"
+(onClose)="closeClick($event)"></app-activationcode>

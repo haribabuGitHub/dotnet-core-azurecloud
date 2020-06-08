@@ -1,0 +1,107 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use Scope" class="control-label">Use Scope
+      </label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useScope">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Scope Url" class="control-label">Scope Url
+      </label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="scopeUrl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Event Type" class="control-label">Event Type</label>
+
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Event Status" class="control-label">Event Status</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="eventStatusCode">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Department" class="control-label">Department
+      </label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="departmentCode">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Create Claim" class="control-label">Create Claim
+      </label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="createClaim">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Claim Lob" class="control-label">Claim Lob</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimLob">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Policy Lob" class="control-label">Policy Lob</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="policyLobCode">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Claim Type" class="control-label">Claim Type
+      </label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+
+    <div class="col-md-4">
+      <label for="Claim Status" class="control-label">Claim Status
+      </label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+</div>

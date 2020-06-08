@@ -1,0 +1,23 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use Image Right Interface" class="control-label">Use Image Right Interface</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useImgRight">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="List ImageRight files in rmA (requires webservice)" class="control-label">
+        List ImageRight files in rmA (requires webservice)</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="useImgRightWebService">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

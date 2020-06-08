@@ -1,0 +1,22 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+<div class="row">
+  <div class="col-md-4">
+    <label for="Use Outlook To Send Emails" class="control-label">Use Outlook To Send Emails
+    </label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="useOutlook">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Use Progress Note Using Outlook" class="control-label">Use Progress Note Using
+      Outlook</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="useProgressNoteOutlook">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+</div>

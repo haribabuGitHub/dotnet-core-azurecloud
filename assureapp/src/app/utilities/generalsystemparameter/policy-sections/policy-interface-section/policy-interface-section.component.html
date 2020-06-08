@@ -1,0 +1,110 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-12">
+      <label for="Use Policy System Interface" class="control-label">Use Policy System Interface</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="usePolicyInterface">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Allow Internal Policy Search" class="control-label">Allow Internal Policy Search</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="allowPolicySearch">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="No Required fields for Policy Download Search" class="control-label">No Required fields
+        for
+        Policy Download Search</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="noReqFieldsForPolicySearch">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Fetch Records on policy search" class="control-label">Fetch Records on policy
+        search</label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+          formControlName="policySearchCount">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-12">
+      <!-- <mat-radio-group aria-label="Select an option">
+        <assureclaims-common-radio label="Search External Policies Based on Claim Date" labelPosition="after"
+          (onChange)="onChange()" formControlName="policyCvgType" value="0">
+        </assureclaims-common-radio>
+        <assureclaims-common-radio label="Search External Policies Based on Event Date" labelPosition="after"
+          (onChange)="onChange()" formControlName="policyCvgType" value="1">
+        </assureclaims-common-radio>
+      </mat-radio-group> -->
+      <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="getPolicySearchOptions"
+      formControlName="policyCvgType">
+    </assureclaims-common-dropdown>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Use Code Mapping" class="control-label">
+        Use Code Mapping</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useCodeMapping">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Upload Check Total instead of Funds Amount" class="control-label">
+        Upload Check Total instead of Funds Amount</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="uploadCheckTotal">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Show Media View Button" class="control-label">
+        Show Media View Button</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+          formControlName="showMediaViewButton">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Open External Policy in Point" class="control-label">
+        Open External Policy in Point</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="openPointPolicy">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Allow AutoLogin from External Policy System " class="control-label">
+        Allow AutoLogin from External Policy System</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="allowAutoLogin">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Enable TPA Access (only applies with Business Entity Security)" class="control-label">
+        Enable TPA Access (only applies with Business Entity Security)</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="enableTPAAccess">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

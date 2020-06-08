@@ -1,0 +1,130 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+<div class="row">
+  <div class="col-md-4">
+    <label for="Attached Diaries Globally Visible" class="control-label">Attached Diaries Globally
+      Visible</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="attchDiaryVis">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Delete All diaries Related to Claim when Claim is closed" class="control-label">Delete All
+      diaries Related to Claim when Claim is closed</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="deleteAllClaimDiaries">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Allow Global Peek for Diaries" class="control-label">Allow Global Peek for Diaries</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="allowDiaryPeek">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-4">
+    <label for="Level of Org. Hierarchy Displayed in Diary List" class="control-label">Level of Org.
+      Hierarchy Displayed in Diary List</label>
+    <div>
+      <assureclaims-common-dropdown (onChange)="onChange()" formControlName="diaryOrgLvl"
+        [options]="orghLevel">
+      </assureclaims-common-dropdown>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Auto Launch Diary (Non-Powerview)" class="control-label">Auto Launch Diary
+      (Non-Powerview)</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="autoLaunchDiary">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Allow Task Description Filter" class="control-label">Allow Task Description Filter</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="allowTaskDescriptionFilter">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+<div class="row">
+
+  <div class="col-md-4">
+    <label for="Default Assigned to in Create Diary to Current User" class="control-label">Default
+      "Assigned
+      to" in Create Diary to Current User</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="defAssignedTo">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Freeze Diary Completion Date" class="control-label">Freeze Diary Completion Date</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="freezeDiaryCompletionDate">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Adjuster Assignment Auto Diary" class="control-label">Adjuster Assignment Auto
+      Diary</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="adjAssignmentAutoDiary">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-4">
+    <label for="Use Current Date for Completed Diaries" class="control-label">Use Current Date for
+      Completed
+      Diaries</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="currentDateForDiaries">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Notify Task Assigner of Completion" class="control-label">Notify Task Assigner of
+      Completion</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="notifyAssignerOfCompletion">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="Adjuster Assignment Auto Diary On Claim" class="control-label">Adjuster Assignment Auto
+      Diary On Claim</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="adjAssignAutoDiaryClm">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+
+</div>
+<div class="row">
+  <div class="col-md-4">
+    <label for="Restrict Required Diaries" class="control-label">Restrict Required Diaries</label>
+    <div>
+      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        formControlName="restrictRequiredDiary">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+
+</div>
