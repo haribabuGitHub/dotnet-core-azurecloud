@@ -1,0 +1,8 @@
+{
+  "ConnectionStrings": {
+    "RMXSecurity": "Driver={SQL Server};Server=INPC03GK1M\\SQLSERVER;Database=ACD_SEC;UID=sa;PWD=csc123@CSC;",
+    "SessionDataSource": "Driver={SQL Server};Server=INPC03GK1M\\SQLSERVER;Database=ACD_SES;UID=sa;PWD=csc123@CSC;",
+    "ViewDataSource": "Driver={SQL Server};Server=INPC03GK1M\\SQLSERVER;Database=ACD_VIEW;UID=sa;PWD=csc123@CSC;",
+    "TaskManagerDataSource": "Driver={SQL Server};Server=INPC03GK1M\\SQLSERVER;Database=ACD_TM;UID=sa;PWD=csc123@CSC;"
+  }
+}

@@ -1,0 +1,688 @@
+using System;
+using System.Xml;
+using Claims.Common;
+using Claims.ExceptionTypes;
+using Claims.BusinessAdaptor.Common;
+using Claims.Application.RMUtilities;  
+
+namespace Claims.BusinessAdaptor.RMUtilities
+{
+	
+	/// <summary>	
+	///	This class is used to call the application layer component for RM Utilities
+	///	which implements the functionality of System Parameter Setup data.
+	/// </summary>
+	public class SystemParameterAdaptor:BusinessAdaptorBase
+	{
+		#region Constructor
+		/// <summary>
+		/// Default Constructor
+		/// </summary>
+		public SystemParameterAdaptor(){}
+
+		#endregion
+
+		#region Public Methods
+
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.Get() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+			SystemParameter objSys=null; 			
+			try
+			{
+                //Ashish Ahuja
+				//objSys = new SystemParameter(connectionString);
+                objSys = new SystemParameter(connectionString, userLogin.UserId, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objSys.Get(p_objXmlIn);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+				p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
+				return false;
+			}
+		}
+
+        //rgupta221 JIRA RMA-35024
+        /// <summary>
+        /// Get Custom Hierarchy List
+        /// </summary>
+        /// <param name="p_objXmlIn">Xml In</param>
+        /// <param name="p_objXmlOut">Xml Out</param>
+        /// <param name="p_objErrOut">Error Message </param>
+        /// <returns></returns>
+        public bool GetCustomHierarchyLists(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, userLogin.UserId, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.GetCustomHierarchyLists(p_objXmlIn);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+        //rgupta221 JIRA RMA-35024
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.Save() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+            SystemParameter objSys = null; 		
+			try
+			{
+                //gagnihotri MITS 11995 Changes made for Audit table
+				//objSys = new SystemParameter(connectionString);
+                objSys = new SystemParameter(connectionString,userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objSys.Save(p_objXmlIn);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+				p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.Save.Error", base.ClientId),BusinessAdaptorErrorType.Error);
+				return false;
+			}
+		}
+
+
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseCaseMgt() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool UseCaseMgt(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+			SystemParameter objSys=null; 			
+			try
+			{
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objSys.UseCaseMgt(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+				p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseCaseMgt.Error", base.ClientId),BusinessAdaptorErrorType.Error);
+				return false;
+			}
+		}
+
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseScriptEditor() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool UseScriptEditor(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+			SystemParameter objSys=null; 			
+			try
+			{
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objSys.UseScriptEditor(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+				p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseScriptEditor.Error", base.ClientId),BusinessAdaptorErrorType.Error);
+				return false;
+			}
+		}
+
+
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseClaimDelTool() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseClaimDelTool(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseClaimDelTool(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseClaimDelTool.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseCarrierClaims() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseCarrierClaims(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseCarrierClaims(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseCarrierClaims.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Author: Sumit Kumar
+        /// Date : 02/07/2010
+        /// Description: Method to activate BRS
+        ///	This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseBRS() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///	The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseBRS(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseBRS(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseBRS.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Author: Sumit Kumar
+        /// Date : 02/07/2010
+        /// Description: Method to activate Lines of Business (GC,DI,PC,VA and WC)
+        ///	This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseLOB() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///	The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseLOB(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;
+            XmlNode objNode = null;
+            string sLOB = string.Empty;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objNode = p_objXmlIn.SelectSingleNode("//control[@name='LOB']");
+                if (objNode != null)
+                    sLOB = objNode.InnerText;
+                
+                p_objXmlOut = objSys.UseLOB(p_objXmlIn,sLOB, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.Use" + sLOB +"LOB.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseEnhPol() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool UseEnhPol(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+			SystemParameter objSys=null; 			
+			try
+			{
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objSys.UseEnhPol(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+				p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseEnhPol.Error", base.ClientId),BusinessAdaptorErrorType.Error);
+				return false;
+			}
+		}
+
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UsePolicyBilling() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UsePolicyBilling(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UsePolicyBilling(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UsePolicyBilling.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseIncidentCollection() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool UseIncidentCollection(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseIncidentCollection(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseIncidentCollection.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        ///Raman Bhatia:R8: Use Media View Setting : July 05 2011
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseMediaViewInterface() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+		
+		 public bool UsePSOReportingSys(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UsePSOReportingSys(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UsePSOReportingSys.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+		        
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseSSO() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseSSO(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseSSO(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseSSO.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+        //***************************************************
+
+        public bool UseRuleEngine(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseRuleEngine(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseRuleEngine.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+        #endregion
+
+        public bool UseToken(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseToken(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseToken.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        public bool UseMedicalManagement(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseMedicalManagement(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseMedicalManagement.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        public bool UseDocumentSearch(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseDocumentSearch(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseDocumentSearch.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseODGMTAndRTW() method.		      
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		      
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseODGMT(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			      
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseODGMT(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseODGMTAndRTW.Err", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+        /// <summary>
+        /// ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseODGRTW() method.	
+        /// </summary>
+        /// <param name="p_objXmlIn"></param>
+        /// <param name="p_objXmlOut"></param>
+        /// <param name="p_objErrOut"></param>
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseODGRTW(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			      
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseODGRTW(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseODGMTAndRTW.Err", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+        
+        public bool UseTempAccess(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseTempAccess(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseTempAccess.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+
+ public bool UseXybionMBR(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null; 			      
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseXybionMBR(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseXybion.Err", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+        
+        /// <summary>
+        /// This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseODGRC() method.	
+
+        /// </summary>
+        /// <param name="p_objXmlIn"></param>
+        /// <param name="p_objXmlOut"></param>
+        /// <param name="p_objErrOut"></param>
+
+       
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseODGRC(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;			      
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseODGRC(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseODGRC.Err", base.ClientId), BusinessAdaptorErrorType.Error);
+
+                return false;
+            }
+        }
+
+
+    }
+}
