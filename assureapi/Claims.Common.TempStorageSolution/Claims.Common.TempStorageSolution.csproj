@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <ApplicationIcon />
+    <OutputType>Library</OutputType>
+    <StartupObject />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--<PackageReference Include="Oracle.DataAccess.x86" Version="2.112.1" />-->
+    <PackageReference Include="Oracle.ManagedDataAccess" Version="19.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Common.Globalization\Claims.Common.Globalization.csproj" />
+    <ProjectReference Include="..\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+  </ItemGroup>
+  
+ </Project>

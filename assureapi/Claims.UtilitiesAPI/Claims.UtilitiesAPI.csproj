@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.2" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="3.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BusinessAdaptorLayer\Claims.BusinessAdaptor.Common\Claims.BusinessAdaptor.Common.csproj" />
+    <ProjectReference Include="..\BusinessAdaptorLayer\Claims.BusinessAdaptor.RMUtilities\Claims.BusinessAdaptor.RMUtilities.csproj" />
+    <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
+    <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
+    <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
+  </ItemGroup>
+</Project>

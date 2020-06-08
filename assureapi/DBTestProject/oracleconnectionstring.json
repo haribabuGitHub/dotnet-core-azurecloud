@@ -1,0 +1,8 @@
+{
+  "ConnectionStrings": {
+    "RMXSecurity": "Driver={Oracle in OraClient12Home1};Server=ORCL11GQA;DBQ=ORCL11GQA;UID=UXDEV_SP1SEC;PWD=UXDEV_SP1SEC1;",
+    "SessionDataSource": "Driver={Oracle in OraClient12Home1};Server=ORCL11GQA;DBQ=ORCL11GQA;UID=UXDEV_SESSION;PWD=UXDEV_SESSION1;",
+    "ViewDataSource": "Driver={Oracle in OraClient12Home1};Server=qautfml;DBQ=qautfml;UID=UXDEV_SP1VIEW;PWD=UXDEV_SP1VIEW1;",
+    "TaskManagerDataSource": "Driver={Oracle in OraClient12Home1};Server=ORCL11GQA;DBQ=ORCL11GQA;UID=UXDEV_SP5TM1;PWD=UXDEV_SP5TM1;"
+  }
+}
