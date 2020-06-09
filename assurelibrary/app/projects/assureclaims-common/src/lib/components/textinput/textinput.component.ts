@@ -43,6 +43,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Output() public onClickPrefix: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onBlur: EventEmitter<any> = new EventEmitter<any>();
+  @Output() public valueChange: EventEmitter<string> = new EventEmitter<string>();
 
   constructor() { }
 
@@ -54,6 +55,8 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   }
 
   onChanges = (value) => {
+    this.value = value;
+    this.valueChange.emit(value);
     this.onChangeRegister(value);
     this.onChange.emit(value);
   }
@@ -67,6 +70,8 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   }
 
   onBlurs = (value) => {
+    this.value = value;
+    this.valueChange.emit(value);
     this.onChangeRegister(value);
     this.onBlur.emit(value);
   }

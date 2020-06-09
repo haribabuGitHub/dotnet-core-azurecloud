@@ -1,3 +1,4 @@
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ActivationcodeService } from './../activationcode.service';
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 
@@ -19,7 +20,10 @@ export class ActivationcodeComponent implements OnInit {
   @Input() isCloseVisible: true;
   @Input() value: false;
   @Output() onClose: EventEmitter<IActivateCode>;
+  public licenceActivationForm: FormGroup;
 
+  activationCodeVal = 'tese';
+  isInvlaidCode = false;
   suffixIcon = '../assets/images/visibility-black-18dp.svg';
   activationCode: IActivateCode = { value: true, activationCode: '', moduleName: '' };
   loadSpinner = false;
@@ -27,11 +31,14 @@ export class ActivationcodeComponent implements OnInit {
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
 
 
-  constructor(private helper: ActivationcodeService) {
+  constructor(private helper: ActivationcodeService, private fb: FormBuilder) {
     this.onClose = new EventEmitter<IActivateCode>();
   }
 
   ngOnInit() {
+    this.licenceActivationForm = this.fb.group({
+      activationCodeVal: [false, Validators.required]
+    });
     this.activationCode.moduleName = this.name;
     this.activationCode.value = this.value;
   }
@@ -39,24 +46,28 @@ export class ActivationcodeComponent implements OnInit {
   closeActivationDialog = () => {
     this.suffixIcon = '../assets/images/visibility-black-18dp.svg';
     this.activationCode.activationCode = '';
-    this.activationCode.value =  false;
+    this.activationCode.value = false;
     this.onClose.emit(this.activationCode);
   }
 
   activationCodeBlurEvent = (value) => {
     let el = this.field.nativeElement.querySelector('.suffixElement');
-    if (value && value !== '') {
+
+    if (this.licenceActivationForm.invalid || !this.licenceActivationForm.controls.activationCodeVal.valid) {
+      return false;
+    }
+
+    if (this.activationCodeVal !== undefined && this.activationCodeVal !== '') {
       this.loadSpinner = true;
-      this.activationCode.activationCode = value;
+      this.activationCode.activationCode = this.activationCodeVal;
       this.helper.activateModuleLicence(this.activationCode).subscribe((response) => {
         this.loadSpinner = false;
-        //// this.generalsettingForm.get(this.activationCodeDetails.controlName).setValue(false);
-        this.activationCode.value = response;
-        if (response !== undefined && response) {
+        this.activationCode.value = response.isValidCode;
+        if (response !== undefined && response.isValidCode) {
           this.onClose.emit(this.activationCode);
+          this.isInvlaidCode = false;
         } else {
-          el.style.color = 'red';
-          this.suffixIcon = '../assets/images/error_outline-black-18dp.svg';
+          this.isInvlaidCode = true;
         }
       });
     } else {

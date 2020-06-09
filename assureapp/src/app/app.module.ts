@@ -5,8 +5,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { AppComponent } from './app.component';
 
-import { AssureclaimsCommonModule, InterceptorService, HttpcallService } from 'assureclaims-common';
+import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast } from 'assureclaims-common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { ToastrModule } from 'ngx-toastr';
 export function startupServiceFactory(startupService: AppInitializer) {
   return (): Promise<any> => {
     return startupService.loadConfig();
@@ -14,15 +15,17 @@ export function startupServiceFactory(startupService: AppInitializer) {
 }
 
 @NgModule({
+  // entryComponents:[ MessageToast],
   declarations: [
-    AppComponent
+    AppComponent,
   ],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
     HttpClientModule,
     AssureclaimsCommonModule,
-    CoreModule.forRoot()
+    CoreModule.forRoot(),
+    // ToastrModule.forRoot({toastComponent: MessageToast}),
   ],
   providers: [AppInitializer,
     {

@@ -1,3 +1,4 @@
+import { MessageToast } from './services/toaster/message.component';
 import { MessageService } from './services/toaster/message.service';
 import { NgModule, ModuleWithProviders, Input } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -8,16 +9,21 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { InterceptorService } from './services/httpconfiguration/interceptor.service';
 import { LoaderService } from './services/spinner/loader.service';
 import { ConfigurationsetupService } from './services/startup/configurationsetup.service';
+import { ToastrModule, ToastContainerModule } from 'ngx-toastr';
 
 @NgModule({
   declarations: [
+    MessageToast
   ],
+  entryComponents: [MessageToast],
   imports: [
     CommonModule,
     BrowserAnimationsModule,
     FormsModule,
     ReactiveFormsModule,
-    HttpClientModule
+    HttpClientModule,
+    ToastrModule.forRoot({ toastComponent: MessageToast }),
+    ToastContainerModule
   ],
   providers: [HttpcallService,
     InterceptorService,
@@ -26,7 +32,7 @@ import { ConfigurationsetupService } from './services/startup/configurationsetup
       useClass: InterceptorService,
       multi: true,
     }],
-  exports: [HttpClientModule]
+  exports: [HttpClientModule, MessageToast]
 })
 export class AssureclaimsCommonModule {
   static forRoot(): ModuleWithProviders {

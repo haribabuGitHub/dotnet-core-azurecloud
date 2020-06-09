@@ -1,7 +1,8 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <label class="control-label">Autoselect Policy on Claim</label>
+      <!-- <label class="control-label">Autoselect Policy on Claim</label> -->
+      <assureclaims-common-label text="Autoselect Policy on Claima"></assureclaims-common-label>
       <div>
         <div>
           <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
@@ -86,7 +87,8 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label class="control-label">Default Employment Dept. To Claim Dept. for NEW WC Claims</label>
+      <!-- <label class="control-label">Default Employment Dept. To Claim Dept. for NEW WC Claims</label> -->
+      <assureclaims-common-label text="Default Employment Dept. To Claim Dept. for NEW WC Claims"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="defaultDept">
         </assureclaims-common-checkbox>
