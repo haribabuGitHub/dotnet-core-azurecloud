@@ -215,7 +215,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("FileSizeLimitForOutlook", "SIZE_LIMIT_OUTLOOK");
             arrSystemFields.Add("OrgTimeZoneLevel", "ORG_TIMEZONE_LEVEL");
             arrSystemFields.Add("TaskManagerDiary", "TASK_MGR_DIARY");
-            arrSystemFields.Add("TaskManagerEmail", "TASK_MGR_EMAIL");
+            //arrSystemFields.Add("TaskManagerEmail", "TASK_MGR_EMAIL");
             arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES"); 
             arrSystemFields.Add("AutoNumPin", "AUTO_NUM_PIN");
             arrSystemFields.Add("UseEntityApproval", "USE_ENTITY_APPROVAL");
@@ -680,58 +680,26 @@ namespace Claims.Application.RMUtilities
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ADJ_AUTOASSIGN_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoAdj']");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
                     if (objElm != null)
                     {
-                        if (iDbData == 0)
-                        {
-                            objElm.InnerText = "";
-                        }
-                        else if (iDbData == 1 || iDbData == 2)
-                        {
-                            objElm.InnerText = "True";
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
-                            if (objElm != null)
-                            {
-                                objElm.InnerText = iDbData.ToString();
-                            }
-                        }
+                        objElm.InnerText = iDbData.ToString();
                     }
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='RPT_DATE_AUTO_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoClaimReported']");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
                     if (objElm != null)
                     {
-                        if (iDbData == 0)
-                        {
-                            objElm.InnerText = "";
-                        }
-                        else if (iDbData == 1 || iDbData == 2)
-                        {
-                            objElm.InnerText = "True";
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
-                            if (objElm != null)
-                            {
-                                objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();
-                            }
-                        }
+                        objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();                        
                     }
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TM_EMAIL_NOTI'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                     if (objElm != null)
                     {
-                        if (objElm.InnerText == true.ToString())
-                        {
-
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                            if (objElm != null)
-                            {
-                                objElm.InnerText = iDbData.ToString();
-                            }
-                        }
+                        objElm.InnerText = iDbData.ToString();
                         //// GetTMUserNameList(ref p_objXmlDocument);
                     }
 
@@ -1420,17 +1388,12 @@ namespace Claims.Application.RMUtilities
                         sParamValue = (0).ToString();
 
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoAdj']");
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == true.ToString())
-                            {
-                                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
-                                if (objElm != null && (objElm.InnerText == (1).ToString() || objElm.InnerText == (2).ToString()))
-                                {
-                                    sParamValue = objElm.InnerText;
-                                }
-                            }
+                            if(!string.IsNullOrEmpty(objElm.InnerText))
+                                sParamValue = objElm.InnerText;
+
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ADJ_AUTOASSIGN_FLAG'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
 
@@ -1442,24 +1405,15 @@ namespace Claims.Application.RMUtilities
                         dictParams.Clear();
                         strSQL.Clear();
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoClaimReported']");
-                        if (objElm != null)
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
+                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
                         {
-                            if (objElm.InnerText == true.ToString())
+                            if (objElm.InnerText == (3).ToString())
                             {
-                                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
-                                if (objElm != null)
-                                {
-                                    if (objElm.InnerText == (3).ToString())
-                                    {
-                                        objElm.InnerText = (1).ToString();
-                                    }
-                                }
-                                if (objElm != null && (objElm.InnerText == (1).ToString() || objElm.InnerText == (2).ToString()))
-                                {
-                                    sParamValue = objElm.InnerText;
-                                }
+                                objElm.InnerText = (1).ToString();
                             }
+                            sParamValue = objElm.InnerText;
+
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'RPT_DATE_AUTO_FLAG'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
 
@@ -1471,28 +1425,16 @@ namespace Claims.Application.RMUtilities
                         dictParams.Clear();
                         strSQL.Clear();
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']") != null)
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                        if (objElm != null)
                         {
-                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
                             if (!string.IsNullOrEmpty(objElm.InnerText))
                             {
-                                if (objElm.InnerText == true.ToString())
-                                {
-                                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                                    if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
-                                    {
-                                        sParamValue = objElm.InnerText;
-                                    }
-                                    else
-                                    {
-                                        sParamValue = "0";
-                                    }
-                                }
+                                sParamValue = objElm.InnerText;
                             }
                             else
                             {
-                                sParamValue = "1";
+                                sParamValue = "0";
                             }
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TM_EMAIL_NOTI'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
@@ -1508,14 +1450,11 @@ namespace Claims.Application.RMUtilities
                         dictParams.Clear();
                         strSQL.Clear();
                         objCon.ExecuteNonQuery("DELETE FROM TM_EMAIL_NOTIFICATION_USERLIST");
-                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']") != null)
+                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification") != null)
                         {
-                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
-                            if (!string.IsNullOrEmpty(objElm.InnerText))
+                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                            if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
                             {
-                                if (objElm.InnerText == true.ToString())
-                                {
                                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdStr']");
                                     if (objElm != null)
                                     {
@@ -1541,7 +1480,6 @@ namespace Claims.Application.RMUtilities
                                         }
 
                                     }
-                                }
                             }
                         }
                         ///// GetTMUserNameList(ref p_objXmlDocument);
@@ -2992,7 +2930,7 @@ namespace Claims.Application.RMUtilities
                     {
                         sDisplayName = "";
                         iUserId = objReader.GetInt("USER_ID");
-                        iIsGroup = objReader.GetInt("IS_GROUP");
+                        iIsGroup = objReader.GetInt32("IS_GROUP");
                         if (iIsGroup == -1)
                             sGroupName = GetGroupName(iUserId, ConnectString);
                         else

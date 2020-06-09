@@ -214,13 +214,7 @@ namespace Claims.UtilitiesAPI.Helpers
             if (objGeneralSystemParameter.UseGCLOB && string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode)) {
                 objActivationCodeParams.ModuleName = "UseGCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseGCLobActivationCode;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-
-            if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode))
-            {
-                objActivationCodeParams.ModuleName = "UseGCLOB";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseGCLobActivationCode;
+                objActivationCodeParams.LobShortCode = "GC";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -228,6 +222,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "USEDILOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDILobActivationCode;
+                objActivationCodeParams.LobShortCode = "DI";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -235,13 +230,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "USEPCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UsePCLobActivationCode;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-
-            if (objGeneralSystemParameter.UsePCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePCLobActivationCode))
-            {
-                objActivationCodeParams.ModuleName = "USEPCLOB";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UsePCLobActivationCode;
+                objActivationCodeParams.LobShortCode = "PC";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -249,6 +238,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "USEVALOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseVALobActivationCode;
+                objActivationCodeParams.LobShortCode = "VA";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -256,6 +246,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "USEWCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseWCLobActivationCode;
+                objActivationCodeParams.LobShortCode = "WC";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -263,6 +254,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "USEHCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseHCLobActivationCode;
+                objActivationCodeParams.LobShortCode = "HC";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -270,6 +262,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "USELCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseLCLobActivationCode;
+                objActivationCodeParams.LobShortCode = "LC";
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -691,6 +684,11 @@ namespace Claims.UtilitiesAPI.Helpers
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     switch (objReader.GetString("RESOURCE_KEY"))
                     {
+                        case "autoPopulateClaimList:option0":
+                            objItem.value = 0;
+                            objItem.name = objReader.GetString("RESOURCE_VALUE");
+                            lstItem.Add(objItem);
+                            break;
                         case "autoPopulateClaimList:option1":
                             objItem.value = 3;
                             objItem.name = objReader.GetString("RESOURCE_VALUE");
@@ -779,8 +777,13 @@ namespace Claims.UtilitiesAPI.Helpers
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     switch (objReader.GetString("RESOURCE_KEY"))
                     {
-                        case "taskManagerEmailList:option1":
+                        case "taskManagerEmailList:option0":
                             objItem.value = 0;
+                            objItem.name = objReader.GetString("RESOURCE_VALUE");
+                            lstItem.Add(objItem);
+                            break;
+                        case "taskManagerEmailList:option1":
+                            objItem.value = 1;
                             objItem.name = objReader.GetString("RESOURCE_VALUE");
                             lstItem.Add(objItem);
                             break;

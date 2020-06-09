@@ -68,7 +68,14 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         private IConfiguration configKeys;
 
+        /// <summary>
+        /// User Name
+        /// </summary>
         private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name
+        /// </summary>
         private string dsnName = string.Empty;
 
         /// <summary>

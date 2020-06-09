@@ -1,0 +1,77 @@
+﻿using Claims.Model;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Claims.ResourceAPI.Helpers
+{
+    public class ResourceProvider
+    {
+        private static Dictionary<string, Dictionary<string, string>> resourceCache = new Dictionary<string, Dictionary<string, string>>();
+
+        private static object synObj = new object();
+
+        private static string[] sDataSeparator = { "|^|" };
+
+        /// <summary>
+        /// Gets the resources for page.
+        /// </summary>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="userLanguageCode">The user language code.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <returns></returns>
+        public Dictionary<string, string> GetResourcesForPage(int pageId, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
+        {
+            Dictionary<string, string> resCacheByKey = null;
+            Dictionary<string, string> resources = new Dictionary<string, string>();
+            Dictionary<string, string> resCacheByKeyPage = null;
+            if (resourceCache.ContainsKey(userLanguageCode))
+            {
+                resCacheByKey = resourceCache[userLanguageCode];
+
+                resCacheByKey = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string)
+                                        .ToDictionary(dict => dict.Key, dict => dict.Value);
+                if (resCacheByKey != null && resCacheByKey.Count > 0)
+                {
+                    resCacheByKey.ToList().ForEach(keyValue => resources.Add(keyValue.Key.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries).Last(), keyValue.Value));
+                    return resources;
+                }
+            }
+
+            lock (synObj)
+            {
+                bool IsPageKeyExit = false;
+                Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(pageId, userLanguageCode, clientId, configKeys, ConnectionStringKeys);
+                if (resourceCache.ContainsKey(userLanguageCode))
+                {
+                    resCacheByKey = resourceCache[userLanguageCode];
+                    resCacheByKeyPage = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string)
+                                        .ToDictionary(dict => dict.Key, dict => dict.Value);
+                    if (resCacheByKeyPage.Count == 0)
+                    {
+                        IsPageKeyExit = true;
+                        resourcesValuesFromDB.ToList().ForEach(keyValue =>
+                        {
+                            if (!resCacheByKey.ContainsKey(keyValue.Key))
+                            {
+                                resCacheByKey.Add(keyValue.Key, keyValue.Value);
+                            }
+                        });
+                    }
+                }
+                else
+                {
+                    resourceCache.Add(userLanguageCode, resourcesValuesFromDB);
+                }
+                if (IsPageKeyExit)
+                {
+                    resourcesValuesFromDB.ToList().ForEach(keyValue => resources.Add(keyValue.Key.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries).Last(), keyValue.Value));
+                }
+            }
+
+            return resources;
+        }
+    }
+}
