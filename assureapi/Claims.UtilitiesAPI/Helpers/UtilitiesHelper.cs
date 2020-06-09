@@ -8,7 +8,7 @@ using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
-using System.Text;
+using Claims.ResourceAPI.Helpers;
 
 namespace Claims.UtilitiesAPI.Helpers
 {
@@ -487,395 +487,357 @@ namespace Claims.UtilitiesAPI.Helpers
         private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
             dynamic objItem = null;
-            DbReader objReader = null;
-            string name = string.Empty;
-            string value = string.Empty;
-            
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "incidentCollection"))
+            int pageId = 574;
+
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "incidentCollection" , pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "incidentCollection:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "incidentCollection:option2":
-                            objItem.value = -1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "incidentCollection:option3":
-                            objItem.value = -2;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "incidentCollection:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "incidentCollection:option2":
+                        objItem.value = -1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "incidentCollection:option3":
+                        objItem.value = -2;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.IncidentCollectionList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "orgLevel"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "orgLevel", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "orgLevel:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option2":
-                            objItem.value = 1005;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option3":
-                            objItem.value = 1006;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option4":
-                            objItem.value = 1007;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option5":
-                            objItem.value = 1008;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option6":
-                            objItem.value = 1009;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option7":
-                            objItem.value = 1010;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option8":
-                            objItem.value = 1011;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option9":
-                            objItem.value = 1012;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "orgLevel:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option2":
+                        objItem.value = 1005;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option3":
+                        objItem.value = 1006;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option4":
+                        objItem.value = 1007;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option5":
+                        objItem.value = 1008;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option6":
+                        objItem.value = 1009;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option7":
+                        objItem.value = 1010;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option8":
+                        objItem.value = 1011;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option9":
+                        objItem.value = 1012;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.OrgLevelList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "claimLob"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "claimLob", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "claimLob:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "claimLob:option2":
-                            objItem.value = 241;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "claimLob:option3":
-                            objItem.value = 242;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "claimLob:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "claimLob:option2":
+                        objItem.value = 241;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "claimLob:option3":
+                        objItem.value = 242;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.ClaimLobList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "ehnNotesSortList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "ehnNotesSortList", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "ehnNotesSortList:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "ehnNotesSortList:option2":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "ehnNotesSortList:option3":
-                            objItem.value = 2;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "ehnNotesSortList:option4":
-                            objItem.value = 3;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "ehnNotesSortList:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "ehnNotesSortList:option2":
+                        objItem.value = 1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "ehnNotesSortList:option3":
+                        objItem.value = 2;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "ehnNotesSortList:option4":
+                        objItem.value = 3;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.EhnNotesSortOrderList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "finHistoryEvalList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "finHistoryEvalList", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "finHistoryEvalList:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "finHistoryEvalList:option2":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;                        
-                        default:
-                            break;
-                    }
+                    case "finHistoryEvalList:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "finHistoryEvalList:option2":
+                        objItem.value = 1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.FinHistoryEvalList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;            
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "autoPopulateClaimList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "autoPopulateClaimList", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "autoPopulateClaimList:option0":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoPopulateClaimList:option1":
-                            objItem.value = 3;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoPopulateClaimList:option2":
-                            objItem.value = 2;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "autoPopulateClaimList:option0":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoPopulateClaimList:option1":
+                        objItem.value = 3;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoPopulateClaimList:option2":
+                        objItem.value = 2;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.AutoPopulateClaimList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "searchExternalPolicyList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "searchExternalPolicyList", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "searchExternalPolicyList:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "searchExternalPolicyList:option2":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "searchExternalPolicyList:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "searchExternalPolicyList:option2":
+                        objItem.value = 1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.SearchExternalPolicyList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "orderBankAccountList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "orderBankAccountList", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "orderBankAccountList:option1":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orderBankAccountList:option2":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orderBankAccountList:option3":
-                            objItem.value = 2;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "orderBankAccountList:option4":
-                            objItem.value = 3;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "orderBankAccountList:option1":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orderBankAccountList:option2":
+                        objItem.value = 1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orderBankAccountList:option3":
+                        objItem.value = 2;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "orderBankAccountList:option4":
+                        objItem.value = 3;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.OrderBankAccountList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "taskManagerEmailList"))
-            {
-                while (objReader.Read())
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "jurisInPolicyTrackingList", pageId);
+            
+                foreach(var item in resoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
+                    switch (item.Key)
                     {
                         case "taskManagerEmailList:option0":
                             objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
+                            objItem.name = item.Value;
                             lstItem.Add(objItem);
                             break;
                         case "taskManagerEmailList:option1":
                             objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
+                            objItem.name = item.Value;
                             lstItem.Add(objItem);
                             break;
                         case "taskManagerEmailList:option2":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
+                            objItem.value = 2;
+                            objItem.name = item.Value;
                             lstItem.Add(objItem);
                             break;
                         default:
                             break;
                     }
                 }
-            }
             objGeneralSystemParameter.TaskManagerEmailList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "jurisInPolicyTrackingList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "jurisInPolicyTrackingList", pageId);
+            foreach (var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "jurisInPolicyTrackingList:option0":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "jurisInPolicyTrackingList:option1":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "jurisInPolicyTrackingList:option2":
-                            objItem.value = 2;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "jurisInPolicyTrackingList:option0":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "jurisInPolicyTrackingList:option1":
+                        objItem.value = 1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "jurisInPolicyTrackingList:option2":
+                        objItem.value = 2;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.JurisInPolicyTrackingList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
+            resoureItem.Clear();
 
-            using (objReader = GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "autoAssignAdjusterList"))
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "autoAssignAdjusterList", pageId);
+            foreach(var item in resoureItem)
             {
-                while (objReader.Read())
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (objReader.GetString("RESOURCE_KEY"))
-                    {
-                        case "autoAssignAdjusterList:option0":
-                            objItem.value = 0;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoAssignAdjusterList:option1":
-                            objItem.value = 1;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoAssignAdjusterList:option2":
-                            objItem.value = 2;
-                            objItem.name = objReader.GetString("RESOURCE_VALUE");
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "autoAssignAdjusterList:option0":
+                        objItem.value = 0;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoAssignAdjusterList:option1":
+                        objItem.value = 1;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoAssignAdjusterList:option2":
+                        objItem.value = 2;
+                        objItem.name = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
             }
             objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            objItem = null;
         }
-
-        private DbReader GetResourceValues(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys, string resourceKey) 
-        {
-            StringBuilder sbSql = new StringBuilder();
-            Dictionary<string, object> dictParam = new Dictionary<string, object>();
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(configKeys, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
-            dictParam.Add("NativeLanguage", objUserLogin.objUser.NlsCode);
-            dictParam.Add("PageId", 574);
-            dictParam.Add("LanguageCode", sBaseLangCode);
-            sbSql.Append("SELECT CASE WHEN LR2.LOCAL_RESOURCE_ID IS NOT NULL THEN LR2.LOCAL_RESOURCE_ID ELSE LR1.LOCAL_RESOURCE_ID END AS LOCAL_RESOURCE_ID,CASE WHEN LR2.RESOURCE_KEY IS NOT NULL THEN LR2.RESOURCE_KEY ELSE LR1.RESOURCE_KEY END AS RESOURCE_KEY, CASE WHEN LR2.RESOURCE_VALUE IS NOT NULL THEN LR2.RESOURCE_VALUE ELSE LR1.RESOURCE_VALUE END AS RESOURCE_VALUE");
-            sbSql.AppendFormat(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_ID = LR2.PAGE_ID AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
-            sbSql.AppendFormat(" AND LR2.LANGUAGE_ID=~NativeLanguage~ WHERE LR1.PAGE_ID = ~PageId~ AND LR1.LANGUAGE_ID=~LanguageCode~ AND LR1.RESOURCE_KEY like '%{0}%'", resourceKey);
-            return DbFactory.ExecuteReader(ConnectionStringKeys.ViewDataSource, sbSql.ToString(), dictParam);
-        }        
     }
 }

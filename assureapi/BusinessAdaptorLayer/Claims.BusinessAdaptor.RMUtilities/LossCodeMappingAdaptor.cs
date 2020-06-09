@@ -274,7 +274,8 @@ namespace Claims.BusinessAdaptor.RMUtilities
             try
             {
                 objLossCodeMapping = new LossCodeMapping(connectionString, configKeys, connectionStringKeys);
-                sFileContent = objLossCodeMapping.ExportMapping(iPolicySystemId, base.GetSessionObject().SessionId);
+                //sFileContent = objLossCodeMapping.ExportMapping(iPolicySystemId, base.GetSessionObject().SessionId);
+                sFileContent = objLossCodeMapping.ExportMapping(iPolicySystemId, base.userID.ToString()); //SessionId is no longer used.
                 return true;
             }
                         catch (Exception p_objException)

@@ -1,4 +1,6 @@
-﻿using Claims.Model;
+﻿using Claims.Common;
+using Claims.Db;
+using Claims.Model;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -19,15 +21,18 @@ namespace Claims.ResourceAPI.Helpers
         /// Gets the resources for page.
         /// </summary>
         /// <param name="pageId">The page identifier.</param>
+        /// <param name="pageName">The Page Name</param>
         /// <param name="userLanguageCode">The user language code.</param>
         /// <param name="clientId">The client identifier.</param>
+        /// <param name="configKeys">Configuration Keys</param>
+        /// <param name="ConnectionStringKeys">Connection String Keys</param>
         /// <returns></returns>
-        public Dictionary<string, string> GetResourcesForPage(int pageId, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
+        internal Dictionary<string, string> GetResourcesForPage(int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
         {
             Dictionary<string, string> resCacheByKey = null;
             Dictionary<string, string> resources = new Dictionary<string, string>();
             Dictionary<string, string> resCacheByKeyPage = null;
-            if (resourceCache.ContainsKey(userLanguageCode))
+            if (pageId > 0 && resourceCache.ContainsKey(userLanguageCode))
             {
                 resCacheByKey = resourceCache[userLanguageCode];
 
@@ -43,7 +48,7 @@ namespace Claims.ResourceAPI.Helpers
             lock (synObj)
             {
                 bool IsPageKeyExit = false;
-                Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(pageId, userLanguageCode, clientId, configKeys, ConnectionStringKeys);
+                Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName,  userLanguageCode, clientId, configKeys, ConnectionStringKeys);
                 if (resourceCache.ContainsKey(userLanguageCode))
                 {
                     resCacheByKey = resourceCache[userLanguageCode];

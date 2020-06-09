@@ -144,11 +144,35 @@ namespace Claims.ResourceAPI.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("pages/{pageId:int}")]
-        public IActionResult GeneralSystemParameter([FromRoute]int pageId)
+        public IActionResult GetResourceByPageId([FromRoute]int pageId)
         {
-            ResourceProvider resourceProvider = new ResourceProvider();            
-            return new OkObjectResult(resourceProvider.GetResourcesForPage(pageId, this.LanguageCode, this.ClientId, configKeys, ConnectionStringKeys));
+            try
+            {
+                ResourceProvider resourceProvider = new ResourceProvider();
+                return new OkObjectResult(resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, configKeys, ConnectionStringKeys));
+            }
+            catch(Exception ex)
+            {
+                return this.Ok("Error : " + ex.Message);
+            }
         }
 
+        /// <summary>
+        /// Gets Resources by Page Id
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("pages/{pageName:alpha}")]
+        public IActionResult GetResourceByPageName([FromRoute]string pageName)
+        {
+            try { 
+            ResourceProvider resourceProvider = new ResourceProvider();
+            return new OkObjectResult(resourceProvider.GetResourcesForPage(default(int), pageName, this.LanguageCode, this.ClientId, configKeys, ConnectionStringKeys));
+            }
+            catch (Exception ex)
+            {
+                return this.Ok("Error : " + ex.Message);
+            }
+        }
     }
 }
