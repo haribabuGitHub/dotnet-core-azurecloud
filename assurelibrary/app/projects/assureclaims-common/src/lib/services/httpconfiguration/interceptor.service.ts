@@ -12,20 +12,19 @@ import { LoaderService } from '../spinner/loader.service';
 export class InterceptorService implements HttpInterceptor {
   private _localstorage;
   private _logService;
+  private _loaderService;
   constructor(
     private injector: Injector,
   ) {
-    // setTimeout(() => this._logService = this.injector.get(MessageService));
-
+    this._loaderService = this.injector.get(LoaderService);
+    this._logService = this.injector.get(MessageService);
   }
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-
-    const _loaderService = this.injector.get(LoaderService);
-    // const _logService= this.injector.get(MessageService);
-
+    debugger;
+    console.log(this._logService.Success);
 
     if (!request.url.endsWith('.json')) {
-      _loaderService.show();
+      this._loaderService.show();
     }
 
     const header = new HttpHeaders();
@@ -48,7 +47,9 @@ export class InterceptorService implements HttpInterceptor {
     return next.handle(request).pipe(
       tap(ev => {
         if (ev.type !== 0 && !request.url.endsWith('.json')) {
-          _loaderService.hide();
+          this._loaderService.hide();
+        } else if (ev.type === 2 && !request.url.endsWith('.json')) {
+          this._logService.Error(ev);
         }
         if (ev instanceof HttpResponse) {
           console.log('processing response', ev);
@@ -60,7 +61,8 @@ export class InterceptorService implements HttpInterceptor {
             // tslint:disable-next-line: no-shadowed-variable
             const header: string = error.status + ': ' + error.statusText;
             const message: string = error.error;
-            //    _logService.Error(message, header);
+            this._loaderService.hide();
+            this._logService.Error(message, header);
           }
         }
 

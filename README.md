@@ -3,7 +3,7 @@
 
 ### Access ###
 
-We can access or clone AssureClaimsDev repository via HTTPS or SSH url.
+We can access or clone AssureClaimsDev repository via HTTPS or SSH url..
 
 * HTTPS - Create Personal Access Token and copy in system for usage as github password. Your DXC global
 shortname will be github username to connect with AssureClaimsDev repository via HTTPS path, git@github.dxc.com:insurance/AssureClaimsDev.git.

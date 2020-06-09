@@ -1,3 +1,4 @@
+import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 
@@ -8,9 +9,11 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class FreeTextSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
-  constructor() { }
+  orghLevel: any;
+  constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+    this.orghLevel = this.helper.getOrghLevelOptions();
   }
 
 }

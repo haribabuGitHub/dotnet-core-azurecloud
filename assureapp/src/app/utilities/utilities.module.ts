@@ -1,3 +1,4 @@
+import { ShowErrorsComponent } from './error-template.component';
 import { DocumentSectionComponent } from './generalsystemparameter/document-section/document-section.component';
 import { ScriptEditorSectionComponent } from './generalsystemparameter/script-editor-section/script-editor-section.component';
 import { XybionSectionComponent } from './generalsystemparameter/xybion-section/xybion-section.component';
@@ -31,7 +32,7 @@ import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgre
 
 import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
-  RadioModule, GridModule, DialogModule
+  RadioModule, GridModule, DialogModule, LabelModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -39,7 +40,7 @@ import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
 import { ListComponent } from '../utilities/list/list.component';
 import { GeneralsystemparameterComponent } from './generalsystemparameter/generalsystemparameter.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ExampleComponent } from './example/example.component';
 import { ClaimsectionComponent } from './generalsystemparameter/claim-section/claimsection.component';
 import { EmailsectionComponent } from './generalsystemparameter/email-sections/email-section/emailsection.component';
@@ -70,7 +71,9 @@ import { TaskManagerSectionComponent } from './generalsystemparameter/task-manag
     ScriptEditorSectionComponent, RuleEngineSectionComponent, PolicyInterfaceSectionComponent,
     OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
-    XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent, ClueReportingSectionComponent, ActivationcodeComponent, TaskManagerSectionComponent
+    XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
+    ClueReportingSectionComponent, ActivationcodeComponent, TaskManagerSectionComponent,
+    ShowErrorsComponent
   ],
   imports: [
     CommonModule,
@@ -88,7 +91,9 @@ import { TaskManagerSectionComponent } from './generalsystemparameter/task-manag
     RadioModule,
     GridModule,
     DialogModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    FormsModule,
+    LabelModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })

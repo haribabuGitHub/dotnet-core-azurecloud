@@ -4,36 +4,42 @@
     <div class="modal-header">
       Activation Code - {{label}}
     </div>
-    <div class="modal-body">
-      <div class="row">
-        <div class="col-md-12">
-          <a (click)="activationCodeBlurEvent($event)">
-            <span class="material-icons" style="font-size: 32px;">
-              check_circle_outline
-            </span>
-          </a>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-12">
-          <label for="{{label}}" class="control-label">{{label}}</label>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-11">
-          <div>
-            <assureclaims-common-textinput [value]="''" [suffixIconSrc]="suffixIcon"
-              assistiveText="Hint: Insert licence key to use this feature." aria-disabled="true" disabled="true"
-              size="fillParent">
-            </assureclaims-common-textinput>
+    <form [formGroup]="licenceActivationForm" (ngSubmit)="submit()">
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-12">
+            <a (click)="activationCodeBlurEvent($event)" disabled="licenceActivationForm.invalid">
+              <span class="material-icons" style="font-size: 32px;">
+                check_circle_outline
+              </span>
+            </a>
           </div>
         </div>
-        <div class="col-md-1" style="text-align: center;
+        <div class="row">
+          <div class="col-md-12">
+            <label for="{{label}}" class="control-label">{{label}}</label>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-11">
+            <div>
+              <assureclaims-common-textinput formControlName="activationCodeVal"
+                assistiveText="Hint: Insert licence key to use this feature." aria-disabled="true" disabled="true"
+                size="fillParent" required="true">
+              </assureclaims-common-textinput>
+              <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
+            </div>
+          </div>
+          <div class="col-md-1" style="text-align: center;
         top: 14px;">
-          <mat-spinner strokeWidth="2" value="100" ProgressSpinnerMode="indeterminate" diameter="20">
-          </mat-spinner>
+            <span class="material-icons" style="color: red" *ngIf="isInvlaidCode">
+              error_outline
+            </span>
+            <mat-spinner strokeWidth="2" value="100" ProgressSpinnerMode="indeterminate" diameter="20">
+            </mat-spinner>
+          </div>
         </div>
       </div>
-    </div>
+    </form>
   </div>
 </assureclaims-common-dialog>

@@ -4,7 +4,7 @@
     <div class="col-md-4">
       <label class="control-label">Use Case Management</label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useCaseMgt">
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useCaseMgmt">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -71,3 +71,6 @@
   </div>
 
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
+[name]="moduleName"
+(onClose)="closeClick($event)"></app-activationcode>
