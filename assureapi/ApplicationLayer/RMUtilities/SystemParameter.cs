@@ -1177,10 +1177,17 @@ namespace Claims.Application.RMUtilities
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             DbCommand objCmd = null;
             SysSettings objSysSetting = null;
+            string defaultTime = "0.0";
             try
             {
                 XMLDoc = p_objXmlDocument;
                 XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
+                if (objElm != null && objElm.InnerText==string.Empty) {
+                    objElm.InnerText = defaultTime;
+                }
+
                 if (xCheckControlCount == null || xCheckControlCount.Count == 0)
                 {
                     SaveDigital360Settings(p_objXmlDocument);
@@ -1755,7 +1762,10 @@ namespace Claims.Application.RMUtilities
                             objElm.InnerText = strTemp;
 
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name='PSOEventTypes']");
-                        objElm.AppendChild(objNode);
+                        if (objElm != null) {
+                            objElm.RemoveChild(objElm.FirstChild);
+                            objElm.AppendChild(objNode); 
+                        }
 
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='MultiCovgPerClm']");
                         if (objElm != null)
@@ -2987,6 +2997,7 @@ namespace Claims.Application.RMUtilities
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='lstEmailUsers']");
                 if(objElm != null)
                 {
+                    objElm.RemoveChild(objElm.FirstChild);
                     objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);
                     objElm.AppendChild(objNode);
                 }

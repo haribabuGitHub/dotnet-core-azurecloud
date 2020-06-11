@@ -33,7 +33,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The selected claim link.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SelectedClaimLink")]
-        public string SelectedClaimLink { get; set; }
+        public int SelectedClaimLink { get; set; }
 
         /// <summary>
         /// Gets or sets the row identifier.
@@ -548,7 +548,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The TypeaheadLengthEnitity.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TypeaheadLengthEnitity']")]
-        public string TypeaheadLengthEnitity { get; set; }
+        public int TypeaheadLengthEnitity { get; set; }
 
 		/// <summary>
         /// Gets or sets the TypeaheadLengthOthers.
@@ -557,7 +557,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The TypeaheadLengthOthers.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TypeaheadLengthOthers']")]
-        public string TypeaheadLengthOthers { get; set; }
+        public int TypeaheadLengthOthers { get; set; }
 
 		/// <summary>
         /// Gets or sets the MaxDiscTier.
@@ -566,7 +566,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The MaxDiscTier.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MaxDiscTier']")]
-        public string MaxDiscTier { get; set; }
+        public int MaxDiscTier { get; set; }
 
 		/// <summary>
         /// Gets or sets the MaxDiscounts.
@@ -575,7 +575,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The MaxDiscounts.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MaxDiscounts']")]
-        public string MaxDiscounts { get; set; }
+        public int MaxDiscounts { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [use PSOReportingSys].
@@ -679,7 +679,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The Strataware User ID.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StratawareUserID']")]
-        public string StratawareUserID { get; set; }
+        public int StratawareUserID { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [Use EntityRole].
@@ -715,7 +715,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The EnhancedNotes Threshold.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnhancedNotesThreshold']")]
-        public string EnhancedNotesThreshold { get; set; }
+        public int EnhancedNotesThreshold { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [use SearchCode Description].
@@ -875,7 +875,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The FinHis.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/FinHis")]
-        public string FinHis { get; set; }
+        public int FinHis { get; set; }
 
 		/// <summary>
         /// Gets or sets the SMPT Server.
@@ -938,7 +938,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The FileSize Limit For Outlook.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FileSizeLimitForOutlook']")]
-        public string FileSizeLimitForOutlook { get; set; }
+        public int FileSizeLimitForOutlook { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [Enable FAS].
@@ -1055,7 +1055,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The CodeList.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='CodeList']")]
-        public string CodeList { get; set; }
+        public int CodeList { get; set; }
 
         /// <summary>
         /// Gets or sets the ResultLkpUp.
@@ -1064,7 +1064,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ResultLkpUp.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultLkpUp']")]
-        public string ResultLkpUp { get; set; }
+        public int ResultLkpUp { get; set; }
 
         /// <summary>
         /// Gets or sets the ResultEnhNot.
@@ -1073,10 +1073,10 @@ namespace Claims.UtilitiesAPI.Models
         /// The ResultEnhNot.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultEnhNot']")]
-        public string ResultEnhNot { get; set; }
+        public int ResultEnhNot { get; set; }
 
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultQuickLkpUp']")]
-        public string ResultQuickLkpUp { get; set; }
+        public int ResultQuickLkpUp { get; set; }
 
         /// <summary>
         /// Gets or sets the ResultPayeeCheckReview.
@@ -1085,7 +1085,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ResultPayeeCheckReview.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultPayeeCheckReview']")]
-        public string ResultPayeeCheckReview { get; set; }
+        public int ResultPayeeCheckReview { get; set; }
 
         /// <summary>
         /// Gets or sets the DocList.
@@ -1094,7 +1094,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The DocList.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DocList']")]
-        public string DocList { get; set; }
+        public int DocList { get; set; }
 
         /// <summary>
         /// Gets or sets the PaymentHistory.
@@ -1103,7 +1103,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The PaymentHistory.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PaymentHistory']")]
-        public string PaymentHistory { get; set; }
+        public int PaymentHistory { get; set; }
 
         /// <summary>
         /// Gets or sets the DiaryList.
@@ -1112,7 +1112,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The DiaryList.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DiaryList']")]
-        public string DiaryList { get; set; }
+        public int DiaryList { get; set; }
 
         /// <summary>
         /// Gets or sets the RecentEvents.
@@ -1121,7 +1121,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The RecentEvents.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentEvents']")]
-        public string RecentEvents { get; set; }
+        public int RecentEvents { get; set; }
 
         /// <summary>
         /// Gets or sets the AdjusterTransfer.
@@ -1130,7 +1130,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The AdjusterTransfer.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AdjusterTransfer']")]
-        public string AdjusterTransfer { get; set; }
+        public int AdjusterTransfer { get; set; }
 
         /// <summary>
         /// Gets or sets the RecentNotesConversation.
@@ -1139,7 +1139,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The RecentNotesConversation.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentNotesConversation']")]
-        public string RecentNotesConversation { get; set; }
+        public int RecentNotesConversation { get; set; }
 
         /// <summary>
         /// Gets or sets the orgtiRecentAttachmentsConversationmezonelevel.
@@ -1148,7 +1148,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The RecentAttachmentsConversation.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentAttachmentsConversation']")]
-        public string RecentAttachmentsConversation { get; set; }
+        public int RecentAttachmentsConversation { get; set; }
 
         /// <summary>
         /// Gets or sets the type of the base currency.
@@ -1485,7 +1485,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The UseDigital360.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDigital360']")]
-        public string UseDigital360 { get; set; }
+        public bool UseDigital360 { get; set; }
 
         /// <summary>
         /// Gets or sets the Digital360Url.
@@ -1710,7 +1710,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ClaimLinkLevel.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ClaimLinkLevel']/@value")]
-        public string ClaimLinkLevel { get; set; }
+        public int ClaimLinkLevel { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [AccOwnrFnds].
@@ -2241,7 +2241,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The DenDiaries.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DenDiaries']")]
-        public string DenDiaries { get; set; }
+        public bool DenDiaries { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [AdjAssignAutoDiaryClm].
@@ -2367,7 +2367,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The MemoHeight.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MemoHeight']")]
-        public string MemoHeight { get; set; }
+        public int MemoHeight { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [AllowEditDateAdjuster].
@@ -2565,7 +2565,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The PolicySearchCount.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicySearchCount']")]
-        public string PolicySearchCount { get; set; }
+        public int PolicySearchCount { get; set; }
 
         /// <summary>
         /// Gets or sets the PolicyCvgType.
