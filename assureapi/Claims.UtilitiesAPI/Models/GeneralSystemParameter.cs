@@ -60,7 +60,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ev caption level.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EvCaptionLevel']")]
-        public string EvCaptionLevel { get; set; }
+        public int EvCaptionLevel { get; set; }
 
         /// <summary>
         /// Gets or sets the ev include year flag.
@@ -169,7 +169,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The Use Incident Collection.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseIncidentCollection']")]
-        public string UseIncidentCollection { get; set; }
+        public int UseIncidentCollection { get; set; }
 
         /// <summary>
         /// Activation code to enable Incident Collection setting
@@ -314,7 +314,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The rb automatic assign adj.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignAdj")]
-        public string RBAutoAssignAdj { get; set; }
+        public int RBAutoAssignAdj { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [show jurisdiction].
@@ -341,7 +341,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The state.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/State")]
-        public string State { get; set; }
+        public int State { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [physician search flag].
@@ -359,7 +359,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The org time zone level.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OrgTimeZoneLevel']")]
-        public string OrgTimeZoneLevel { get; set; }
+        public int OrgTimeZoneLevel { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use multiple addresses].
@@ -534,7 +534,7 @@ namespace Claims.UtilitiesAPI.Models
         ///   <c>true</c> if [use Temp Access]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseTempAccess']")]
-        public string UseTempAccess { get; set; }
+        public int UseTempAccess { get; set; }
 
         /// <summary>
         /// Activation code to enable Temporary Access setting
@@ -600,7 +600,16 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventTypes']/PSOEventType", RowNodeName = "EventType")]
         public List<Dictionary<string, string>> PSOEventTypes { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the PSO EventId.
+        /// </summary>
+        /// <value>
+        /// The PSO EventId.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventId']")]
+        public string PSOEventId { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use ClaimantName ].
         /// </summary>
         /// <value>
@@ -616,9 +625,9 @@ namespace Claims.UtilitiesAPI.Models
         ///   <c>true</c> if [Enable ClaimActivityLog]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableClaimActivityLog']")]
-        public bool EnableClaimActivityLog { get; set; }
+        public bool EnableClaimActivityLog { get; set; }        
 
-		/// <summary>
+        /// <summary>
         /// Gets or sets a value indicating whether [Add ClaimantPI].
         /// </summary>
         /// <value>
@@ -733,7 +742,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The AutoAssignClaimReported.
         /// </value>		
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignClaimReported")]
-        public string RBAutoAssignClaimReported { get; set; }
+        public int RBAutoAssignClaimReported { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [use FNOLReserve].
@@ -1010,7 +1019,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The RateOrgLvl.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RateOrgLvl']")]
-        public string RateOrgLvl { get; set; }
+        public int RateOrgLvl { get; set; }
 
 		/// <summary>
         /// Gets or sets the BankAccount.
@@ -1019,7 +1028,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The BankAccount.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='BankAccount']")]
-        public string BankAccount { get; set; }
+        public int BankAccount { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [use AllTransTypes].
@@ -1270,7 +1279,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The XybionMBRBankAccXyb.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRBankAccXyb']")]
-        public string XybionMBRBankAccXyb { get; set; }
+        public int XybionMBRBankAccXyb { get; set; }
 
         /// <summary>
         /// Gets or sets the XybionMBRReserveTypeCodeXyb.
@@ -1629,7 +1638,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ClaimLob.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimLob']")]
-        public string ClaimLob { get; set; }
+        public int ClaimLob { get; set; }
 
         /// <summary>
         /// Gets or sets the orgtiEventTypeCodemezonelevel.
@@ -1836,7 +1845,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ClaimLinkLevel.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='OrgBillRevFee']/@value")]
-        public string OrgBillRevFee { get; set; }
+        public int OrgBillRevFee { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [Allow VoidClearedPmts].
@@ -1935,7 +1944,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The OrderBankAcct.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/OrderBankAcct")]
-        public string OrderBankAcct { get; set; }
+        public int OrderBankAcct { get; set; }
 
         /// <summary>
         /// Gets or sets the MasterBankAcc.
@@ -2160,7 +2169,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The DiaryOrgLvl.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DiaryOrgLvl']")]
-        public string DiaryOrgLvl { get; set; }
+        public int DiaryOrgLvl { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [AutoLaunchDiary].
@@ -2394,7 +2403,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The EnhanceNotesPrintOrder1.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhanceNotesPrintOrder1']")]
-        public string EnhanceNotesPrintOrder1 { get; set; }
+        public int EnhanceNotesPrintOrder1 { get; set; }
 
         /// <summary>
         /// Gets or sets the EnhanceNotesPrintOrder2.
@@ -2403,7 +2412,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The EnhanceNotesPrintOrder2.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhanceNotesPrintOrder2']")]
-        public string EnhanceNotesPrintOrder2 { get; set; }
+        public int EnhanceNotesPrintOrder2 { get; set; }
 
         /// <summary>
         /// Gets or sets the EnhanceNotesPrintOrder3.
@@ -2412,7 +2421,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The EnhanceNotesPrintOrder3.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhanceNotesPrintOrder3']")]
-        public string EnhanceNotesPrintOrder3 { get; set; }
+        public int EnhanceNotesPrintOrder3 { get; set; }
 
         /// <summary>
         /// Gets or sets the EnhNoteTime.
@@ -2478,15 +2487,6 @@ namespace Claims.UtilitiesAPI.Models
         public bool TaskManagerDiary { get; set; }
 
         /// <summary>
-        /// Gets or sets the hdUpdateTasks.
-        /// </summary>
-        /// <value>
-        /// The hdUpdateTasks.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='hdUpdateTasks']")]
-        public string hdUpdateTasks { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [TaskMgrJobFiles].
         /// </summary>
         /// <value>
@@ -2502,7 +2502,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The TMEmailNotification.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/TMEmailNotification")]
-        public string TMEmailNotification { get; set; }
+        public int TMEmailNotification { get; set; }
 
         /// <summary>
         /// Gets or sets the lstEmailUsers.
@@ -2510,8 +2510,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The lstEmailUsers.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='lstEmailUsers']")]
-        public string lstEmailUsers { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='lstEmailUsers']/lstEmailUser", RowNodeName = "TMUser")]
+        public List<Dictionary<string, string>> TMEmailUsersList { get; set; }
 
         /// <summary>
         /// Gets or sets the TMUserIdStr.
@@ -2520,61 +2520,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The TMUserIdStr.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdStr']")]
-        public string TMUserIdStr { get; set; }
-
-        /// <summary>
-        /// Gets or sets the TMUserStr.
-        /// </summary>
-        /// <value>
-        /// The TMUserStr.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserStr']")]
-        public string TMUserStr { get; set; }
-
-        /// <summary>
-        /// Gets or sets the hdnTMUserStr.
-        /// </summary>
-        /// <value>
-        /// The hdnTMUserStr.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMUserStr']")]
-        public string hdnTMUserStr { get; set; }
-
-        /// <summary>
-        /// Gets or sets the hdnTMGroupStr.
-        /// </summary>
-        /// <value>
-        /// The hdnTMGroupStr.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMGroupStr']")]
-        public string hdnTMGroupStr { get; set; }
-
-        /// <summary>
-        /// Gets or sets the hdnTMLstGroups.
-        /// </summary>
-        /// <value>
-        /// The hdnTMLstGroups.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMLstGroups']")]
-        public string hdnTMLstGroups { get; set; }
-
-        /// <summary>
-        /// Gets or sets the hdnTMLstUsers.
-        /// </summary>
-        /// <value>
-        /// The hdnTMLstUsers.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMLstUsers']")]
-        public string hdnTMLstUsers { get; set; }
-
-        /// <summary>
-        /// Gets or sets the hdnlstDisplayUserList.
-        /// </summary>
-        /// <value>
-        /// The hdnlstDisplayUserList.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnlstDisplayUserList']")]
-        public string hdnlstDisplayUserList { get; set; }
+        public string TMUserId { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UsePolicyInterface].
@@ -2628,7 +2574,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The PolicyCvgType.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/PolicyCvgType")]
-        public string PolicyCvgType { get; set; }
+        public int PolicyCvgType { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UseCodeMapping].
@@ -2701,14 +2647,6 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='RMXLSSEnable']")]
         public bool RMXLSSEnable { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PSOEventTypeCodes.
-        /// </summary>
-        /// <value>
-        /// The PSOEventTypeCodes.
-        /// </value>
-        public List<Codes> PSOEventTypeCodes { get; set; }
 
         /// <summary>
         /// Gets or sets the LanguageFormatList.

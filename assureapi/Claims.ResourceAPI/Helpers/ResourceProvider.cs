@@ -52,8 +52,7 @@ namespace Claims.ResourceAPI.Helpers
                 if (resourceCache.ContainsKey(userLanguageCode))
                 {
                     resCacheByKey = resourceCache[userLanguageCode];
-                    resCacheByKeyPage = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string)
-                                        .ToDictionary(dict => dict.Key, dict => dict.Value);
+                    resCacheByKeyPage = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string).ToDictionary(dict => dict.Key, dict => dict.Value);
                     if (resCacheByKeyPage.Count == 0)
                     {
                         IsPageKeyExit = true;

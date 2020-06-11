@@ -20,7 +20,6 @@ namespace Claims.UtilitiesAPI.Helpers
             SetOrghInfo(generalSystemParameter.OrgBillLevelEntityId, objCache);
             SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
             SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
-            SetCodeListInfo(generalSystemParameter.PSOEventTypes, generalSystemParameter, objCache);
             GetGeneralSystemParameterListItems(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
         }
 
@@ -50,27 +49,6 @@ namespace Claims.UtilitiesAPI.Helpers
                 codes.Id = Convert.ToInt32(codes.Desc);
                 codes.Desc = objCache.GetCodeDesc(codes.Id);
                 codes.ShortCode = objCache.GetShortCode(codes.Id);
-            }
-        }
-
-        internal void SetCodeListInfo(List<Dictionary<string, string>> sourceCode, GeneralSystemParameter generalSystemParameter, LocalCache objCache)
-        {
-            Codes objCode = null;
-            if(object.ReferenceEquals(generalSystemParameter.PSOEventTypeCodes, null))
-                generalSystemParameter.PSOEventTypeCodes = new List<Codes>();
-
-            foreach (var code in sourceCode)
-            {
-                if (code.ContainsKey("value"))
-                {
-                    objCode = new Codes
-                    {
-                        Desc = code["value"],
-                        Id = 0
-                    };
-                    SetCodeInfo(objCode, objCache);
-                    generalSystemParameter.PSOEventTypeCodes.Add(objCode);
-                }
             }
         }
 
@@ -211,7 +189,7 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
             ActivationCodeParams objActivationCodeParams = new ActivationCodeParams();
-            if (objGeneralSystemParameter.UseGCLOB && string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode)) {
+            if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode)) {
                 objActivationCodeParams.ModuleName = "UseGCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseGCLobActivationCode;
                 objActivationCodeParams.LobShortCode = "GC";
@@ -301,7 +279,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.UseIncidentCollection != "0" && !string.IsNullOrEmpty(objGeneralSystemParameter.UseIncidentCollectionActivationCode))
+            if (objGeneralSystemParameter.UseIncidentCollection != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.UseIncidentCollectionActivationCode))
             {
                 objActivationCodeParams.ModuleName = "USEINCIDENTCOLLECTION";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseIncidentCollectionActivationCode;
@@ -336,7 +314,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.UseTempAccess != "0" && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTempAccessActivationCode))
+            if (objGeneralSystemParameter.UseTempAccess != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTempAccessActivationCode))
             {
                 objActivationCodeParams.ModuleName = "USETEMPACCESS";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseTempAccessActivationCode;
@@ -753,7 +731,7 @@ namespace Claims.UtilitiesAPI.Helpers
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "jurisInPolicyTrackingList", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "taskManagerEmailList", pageId);
             
                 foreach(var item in resoureItem)
                 {

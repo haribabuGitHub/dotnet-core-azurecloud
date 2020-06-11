@@ -391,10 +391,10 @@ namespace Claims.Application.RMUtilities
                                         
                                         break;
 									case "checkbox":
-                                        
-										
-                                        sFieldValue = objXmlElement.InnerText.ToLower() == "true" ? "-1" : "0";
-                                        
+										if (Conversion.ConvertStrToBool(objXmlElement.InnerText))
+											sFieldValue = "-1";
+										else
+											sFieldValue = "0";
                                         break;
 									case "date":
                                         
