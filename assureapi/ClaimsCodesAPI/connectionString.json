@@ -1,0 +1,9 @@
+{
+  "ConnectionStrings": {
+    "RMXSecurity": "Driver={SQL Server};Server=DESKTOP-9832I9F\\INR8KBN6M;Database=rmA_Sec_UX;UID=sa;PWD=Dxc$9491;",
+    "SessionDataSource": "Driver={SQL Server};Server=DESKTOP-9832I9F\\INR8KBN6M;Database=rmA_Session_UX;UID=sa;PWD=Dxc$9491;",
+    "ViewDataSource": "Driver={SQL Server};Server=DESKTOP-9832I9F\\INR8KBN6M;Database=rmA_Views_UX;UID=sa;PWD=Dxc$9491;",
+    "TaskManagerDataSource": "Driver={SQL Server};Server=DESKTOP-9832I9F\\INR8KBN6M;Database=rmA_TM_UX;UID=sa;PWD=Dxc$9491;"
+  }
+}
+
