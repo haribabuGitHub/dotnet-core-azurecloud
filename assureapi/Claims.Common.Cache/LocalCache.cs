@@ -2244,7 +2244,7 @@ namespace Claims.Common
         /// </summary>
         /// <param name="p_iTableID">TABLE_ID for which the SYSTEM_TABLE_NAME is required</param>
         /// <returns>System table name</returns>
-        public string GetSystemLoginName(int userId, int dsnId, string secConnStr, int p_iClientId)
+        public string GetSystemLoginName(int userId, int dsnId, string secConnStr, int p_iClientId=0)
         {
             string sTableName = string.Empty;
             object objTableName = null;

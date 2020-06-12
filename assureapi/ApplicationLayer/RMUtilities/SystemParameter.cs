@@ -62,20 +62,6 @@ namespace Claims.Application.RMUtilities
 			  {"AutoLaunchDiary","AUTO_LAUNCH_DIARY"},
 			{"DefAssignedTo","DEFAULT_ASSIGNED_TO"},
             {"DenDiaries","REVIEWED_DIARIES_DEN"},
-			{"AccOwnrFnds","ACC_LINK_FLAG"},
-			{"SubBankAcc","USE_SUB_ACCOUNT"},
-			{"AssignSubAcc","ASSIGN_SUB_ACCOUNT"},
-			{"AccDepositBal","NO_SUB_DEP_CHECK"},
-			{"FltrOthrPpl","FILTER_OTH_PEOPLE"},
-			{"ShowResOrphns","RES_SHOW_ORPHANS"},
-			{"PrvntBckDtng","PREV_RES_BACKDATING"},
-			{"PrvntModfyngRes","PREV_RES_MODIFYZERO"},
-			{"PrvntBelowPaidRes","PREV_RES_BELOWPAID"},
-			{"UseMasterBankAcc","USE_MAST_BANK_ACCT"},
-			{"UseResFilter","USE_RES_FILTER"},
-            {"BillReviewFee","USE_BILL_REV_FEE"},
-            {"OrgBillRevFee","ORG_BILL_REV_FEE"},
-             {"OrgBillLevelEntityId","ORG_BILL_REV_FEE_EID"},
 			{"ClaimLetterFlag","CLM_LTR_FLAG"}, 
 			{"AutoFROIACORDFlag","AUTO_FROIACORD_FLAG"}, 
 			{"PhysicianSearchFlag","HOSP_PHYS_ANY_ENT"},
@@ -99,7 +85,6 @@ namespace Claims.Application.RMUtilities
 			{"WorkThu","WORK_THU"},
 			{"WorkFri","WORK_FRI"},
 			{"WorkSat","WORK_SAT"},
-
 			{"AttchDiaryVis","ATTACH_DIARY_VIS"},
 			{"AllowDiaryPeek","ALLOW_GLOBAL_PEEK"},
 			{"DiaryOrgLvl","DIARY_ORG_LEVEL"},							  
@@ -119,7 +104,6 @@ namespace Claims.Application.RMUtilities
 			{"AllowTaskDescriptionFilter","ALLOW_TD_FILTER"},
 			{"EnhNoteTime","ENH_NOTE_TIME_LIMIT"},
 			{"EnhNoteEditRight","ENH_NOTE_EDT_RIGHTS"},
-			{"AutoCrtWrkLossRest","CREATE_WL_RES_RCDS"},
 			{"UseLegacyComments","USE_LEGACY_COMMENTS"}, 
 			{"RMXLSSEnable","RMX_LSS_ENABLE"},
             {"FreezeDiaryCompletionDate", "FREEZE_DIARY_COMPLETION_DT"},
@@ -215,11 +199,10 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("FileSizeLimitForOutlook", "SIZE_LIMIT_OUTLOOK");
             arrSystemFields.Add("OrgTimeZoneLevel", "ORG_TIMEZONE_LEVEL");
             arrSystemFields.Add("TaskManagerDiary", "TASK_MGR_DIARY");
-            //arrSystemFields.Add("TaskManagerEmail", "TASK_MGR_EMAIL");
+            arrSystemFields.Add("TaskManagerEmail", "TASK_MGR_EMAIL");
             arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES"); 
             arrSystemFields.Add("AutoNumPin", "AUTO_NUM_PIN");
             arrSystemFields.Add("UseEntityApproval", "USE_ENTITY_APPROVAL");
-            arrSystemFields.Add("ShowLSSInvoice", "SHOW_LSS_INVOICE");
             arrSystemFields.Add("UsePolicyLOBFilter", "USE_POLICY_LOB");
             arrSystemFields.Add("UseBRS", "USE_BRS");
             arrSystemFields.Add("UseGCLOB", "USE_GC_LOB");
@@ -236,12 +219,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("TypeaheadLengthEnitity", "TYPEAHEAD_ENTITY");
             arrSystemFields.Add("DoOfacCheck", "DO_OFAC_CHECK");
             arrSystemFields.Add("ResultPayeeCheckReview", "RECORDS_PAYEE_REVIEW");
-            arrSystemFields.Add("AllowVoidClearedPmts", "ALLOW_VOID_CLRD_PMTS");
-            arrSystemFields.Add("LSSChecksOnHold", "LSS_CHECKS_ON_HOLD");
-            arrSystemFields.Add("AddPersonInvolvedAsPayeeType", "PI_AS_PAYEE_TYPE");
-            arrSystemFields.Add("AddOrgHierarchyAsPayeeType", "ORG_HIER_PAYEE_TYPE");
-            arrSystemFields.Add("IsPayeeAddressSelect", "PAYEE_ADDRESS_SELECT");
-            arrSystemFields.Add("AutoReadyToPrint", "AUTO_READY_TO_PRINT");
             arrSystemFields.Add("FreezeSuppFreeText", "FREEZE_SUP_TEXT_FLAG");
             arrSystemFields.Add("FreezePayOrderFreeText", "FREEZE_PAY_TEXT_FLAG");
             arrSystemFields.Add("DateStampHTMLText", "DATE_STAMP_HTML");
@@ -251,8 +228,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("AutoPopulateDpt", "AUTO_POPU_DPT");
             arrSystemFields.Add("AutoFillDpteid", "AUTO_POPU_DPT_ID");
             arrSystemFields.Add("EnhNotePolicyInClaim", "ENH_NOTE_POL_CLAIM");
-            arrSystemFields.Add("BaseCurrencyType", "BASE_CURRENCY_CODE");
-            arrSystemFields.Add("UseMultiCurrency", "USE_MULTI_CURRENCY");
             arrSystemFields.Add("UseClaimantName", "USE_CLAIMANT_NAME");
             arrSystemFields.Add("EnableVSS", "ENABLE_VSS");
             arrSystemFields.Add("AdjAssignmentAutoDiary", "ADJ_ASIGN_AUTO_DIARY"); 
@@ -298,7 +273,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseImgRightWebService", "USE_IMAGE_RIGHT_WS");
             arrSystemFields.Add("AllowAutoLogin", "ALLOW_AUTO_LOGIN");  
             arrSystemFields.Add("AddModifyAddress", "ADD_ADDRESS_FLAG");  
-            arrSystemFields.Add("AllowSummaryForBookedReserve", "ALW_SMR_BOOKED_RES");
             arrSystemFields.Add("AllowEditingOfEnhNotesPdfReport", "ENH_NOTE_PDF_EDITING"); 
             arrSystemFields.Add("EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD"); 
             arrSystemFields.Add("UseDigital360", "USE_DIGITAL_360");
@@ -323,8 +297,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ClaimLob", "CLAIM_LOB");
 
             arrSystemFields.Add("PolicyLobCode", "POLICY_LOB_CODE");
-
-
             arrSystemFields.Add("EventTypeCode360", "EVENT_TYPE_CODE_360");
 
             arrSystemFields.Add("EventStatusCode360", "EVT_STATUS_CODE_360");
@@ -344,8 +316,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseRuleEngine", "USE_RULE_ENGINE");
             arrSystemFields.Add("UseMedicalManagement", "USE_MED_MNGMT");
             arrSystemFields.Add("UseDocumentSearch", "IS_ELASTIC_ENABLED");
-            arrSystemFields.Add("CheckUserLimit", "CHK_MAN_PAY_LIMITS");
-            arrSystemFields.Add("PayeeOrder", "CHK_PAYEE_ORDER");
             arrSystemFields.Add("EnhancedNotesThreshold", "ENH_NOTE_LIMIT");
             arrSystemFields.Add("RmxVPEnable", "RMX_VP_ENABLE");
             arrSystemFields.Add("VPAuthToken", "VP_AUTH_TOKEN");
@@ -696,10 +666,29 @@ namespace Claims.Application.RMUtilities
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TM_EMAIL_NOTI'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
                     if (objElm != null)
                     {
-                        objElm.InnerText = iDbData.ToString();
+                        if (Conversion.ConvertStrToBool(objElm.InnerText))
+                        {
+                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                            if (objElm != null)
+                            {
+                                if (iDbData == 0)
+                                    objElm.InnerText = "1";
+                                else
+                                    objElm.InnerText = "2";
+                            }
+                        }
+                        else
+                        {
+                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                            if (objElm != null)
+                            {
+                                objElm.InnerText = "0";
+                            }
+                        }
+
                         GetTMUserNameList(ref p_objXmlDocument);
                     }
 
@@ -852,7 +841,7 @@ namespace Claims.Application.RMUtilities
                     objTempElement = p_objXmlDocument.CreateElement("EnhPolicyStatus");
                     objTempElement.InnerText = Convert.ToString(iDbData);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-                    p_objXmlDocument = LoadTandEBankAcc(p_objXmlDocument);
+                    //p_objXmlDocument = LoadTandEBankAcc(p_objXmlDocument);
 
                     objTaskMgr = new TaskManager(m_iClientId, configKeys, connectionStrings);
                     objTaskMgr.GetTasksForTaskMgrDiary(null, out blnIsTaskExist);
@@ -975,20 +964,6 @@ namespace Claims.Application.RMUtilities
 
                     objElm = null;
 
-                    iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='STRATAWARE_USER_ID'"), out bReturn);
-                    if (iDbData > 0)
-                    {
-                        objUserlogin = new UserLogin(iDbData, m_iClientId, configKeys, connectionStrings);
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='StratawareUserName']");
-
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = objUserlogin.objUser.FirstName + " " + objUserlogin.objUser.LastName;
-                        }
-
-                    }
-
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_ROLE'"), out blnSuccess);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
                     if (objElm != null)
@@ -1045,7 +1020,6 @@ namespace Claims.Application.RMUtilities
 
                         sValues = sValues + objRowTxt.InnerText + "|" + Convert.ToString(objRead.GetInt32("TABLE_ID")) + "*";
                         objTempElement.AppendChild(objLstRow);
-
                     }
 
 
@@ -1178,16 +1152,35 @@ namespace Claims.Application.RMUtilities
             DbCommand objCmd = null;
             SysSettings objSysSetting = null;
             string defaultTime = "0.0";
+            string defaultValues = "True";
             try
             {
-                XMLDoc = p_objXmlDocument;
-                XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");
+                XMLDoc = p_objXmlDocument;                
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
                 if (objElm != null && objElm.InnerText==string.Empty) {
                     objElm.InnerText = defaultTime;
                 }
 
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                if (objElm != null)
+                {
+                    if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                        defaultValues = "False";
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
+                    objElm.InnerText = defaultValues;
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
+                if (objElm != null)
+                {
+                    if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                        defaultValues = "False";
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowJurisdiction']");
+                    objElm.InnerText = defaultValues;
+                }
+
+                XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");
                 if (xCheckControlCount == null || xCheckControlCount.Count == 0)
                 {
                     SaveDigital360Settings(p_objXmlDocument);
@@ -1441,13 +1434,17 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                         if (objElm != null)
                         {
+                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                             if (!string.IsNullOrEmpty(objElm.InnerText))
                             {
-                                sParamValue = objElm.InnerText;
+                                if(objElm.InnerText == "1")
+                                    sParamValue = "0";
+                                else
+                                    sParamValue = "1";
                             }
                             else
                             {
-                                sParamValue = "0";
+                                sParamValue = "1";
                             }
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TM_EMAIL_NOTI'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
@@ -1465,6 +1462,7 @@ namespace Claims.Application.RMUtilities
                         objCon.ExecuteNonQuery("DELETE FROM TM_EMAIL_NOTIFICATION_USERLIST");
                         if ((XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification") != null)
                         {
+                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                             if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
                             {
@@ -1813,7 +1811,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='StrataWare']");
                         if (objElm != null)
                         {
-                            if (!string.Equals(objElm.InnerText, "True", StringComparison.InvariantCultureIgnoreCase))
+                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='EnableSingleuser'");
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
@@ -1825,7 +1823,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnableSingleuser']");
                         if (objElm != null)
                         {
-                            if (!string.Equals(objElm.InnerText, "True", StringComparison.InvariantCultureIgnoreCase))
+                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
                             }
@@ -2082,7 +2080,7 @@ namespace Claims.Application.RMUtilities
                     switch (sControlType)
                     {
                         case "checkbox":
-                            if (sValue.Equals("-1") || sValue.Equals("1") || sValue.Equals("True"))
+                            if (Conversion.ConvertStrToBool(sValue))
                                 objXmlElement.InnerText = "True";
                             else
                                 objXmlElement.InnerText = "";
@@ -2598,74 +2596,6 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.FinHistChange.Err", m_iClientId), p_objEx);
-            }
-        }
-
-        /// <summary>
-        /// Get the Time and Expense details
-        /// </summary>
-        /// <param name="p_objXmlDocument">Input xml structure document</param>
-        private XmlDocument LoadTandEBankAcc(XmlDocument p_objXmlDocument)
-        {
-            int iFlag = 0;
-            string sSQL = "";
-            DbReader objRdr = null;
-            XmlElement objBankAccElm = null;
-            XmlNode objNod = null;
-            try
-            {
-                objNod = p_objXmlDocument.SelectSingleNode("//control[@name='SubBankAcc']");
-                if (objNod != null)
-                    
-                    if (objNod.InnerText == "False")
-                    {
-                        using (objRdr = DbFactory.GetDbReader(ConnectString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
-                        {
-                            if (objRdr.Read())
-                                iFlag = objRdr.GetInt16("USE_SUB_ACCOUNT");
-                        }
-                    }
-                    else
-                    {
-                        iFlag = Conversion.ConvertStrToInteger(objNod.InnerText);
-                    }
-               
-                if (iFlag == 0)
-                    sSQL = "SELECT ACCOUNT_NAME,ACCOUNT_ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
-                else
-                    sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
-                
-                objBankAccElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BankAccount']");
-                objBankAccElm.InnerText = "";
-                if (objBankAccElm != null)
-                {
-                    using (objRdr = DbFactory.GetDbReader(ConnectString, sSQL))
-                    {
-                        if (objRdr.Read())
-                        {
-                            if (iFlag == 0)
-                            {
-                                objBankAccElm.SetAttribute("value", objRdr.GetString("ACCOUNT_NAME"));
-                                objBankAccElm.InnerText = objRdr.GetInt32("ACCOUNT_ID").ToString();
-                            }
-                            else
-                            {
-                                objBankAccElm.SetAttribute("value", objRdr.GetString("SUB_ACC_NAME"));
-                                objBankAccElm.InnerText = objRdr.GetInt32("SUB_ROW_ID").ToString();
-                            }
-                        }
-                    }
-                }
-                return p_objXmlDocument;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objBankAccElm = null;
-                objNod = null;
             }
         }
 

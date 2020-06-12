@@ -17,68 +17,40 @@ namespace Claims.UtilitiesAPI.Helpers
         internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
-            SetOrghInfo(generalSystemParameter.OrgBillLevelEntityId, objCache);
             SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
             SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
-            GetGeneralSystemParameterListItems(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
-        }
-
-        internal void SetOrghInfo(Codes codes, LocalCache objCache)
-        {
-            if (codes.Id == 0 && codes.Desc != string.Empty)
-            {
-                if (codes.Desc == "-1")
-                {
-                    codes.Desc = "0";
-                }
-                codes.Id = Convert.ToInt32(codes.Desc);
-                codes.Desc = objCache.GetEntityLastName(codes.Id);
-                codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
-            }
-            else
-            {
-                codes.Desc = objCache.GetEntityLastName(codes.Id);
-                codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
-            }
-        }
-
-        internal void SetCodeInfo(Codes codes, LocalCache objCache)
-        {
-            if (codes.Id == 0 && codes.Desc != string.Empty)
-            {
-                codes.Id = Convert.ToInt32(codes.Desc);
-                codes.Desc = objCache.GetCodeDesc(codes.Id);
-                codes.ShortCode = objCache.GetShortCode(codes.Id);
-            }
-        }
-
-        internal void GetGeneralSystemParameterListItems(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUser, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
-        {
-            LoadTandEBankAcc(objGeneralSystemParameter, objUser);
-			GetLanguageFormats(objGeneralSystemParameter, objUser);
-            LoadDropDownLists(objGeneralSystemParameter, objUser, configKeys, ConnectionStringKeys);
-		}       
+            SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
+            LoadTandEBankAcc(generalSystemParameter, userLogin);
+            LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
+        }        
 
         internal void LoadTandEBankAcc(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin)
         {
+            int iFlag = 0;
             string sSQL = string.Empty;
             DbReader objRdr = null;
             List<IDictionary<string, object>> lstBankAccount = new List<IDictionary<string, object>>();
             dynamic objBankAccount = null;
             try
             {
-                if (objGeneralSystemParameter.SubBankAcc)
-                    sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
-                else
+                using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
+                {
+                    if (objRdr.Read())
+                        iFlag = objRdr.GetInt16("USE_SUB_ACCOUNT");
+                }
+
+                if (iFlag == 0)
                     sSQL = "SELECT ACCOUNT_NAME,ACCOUNT_ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
+                else
+                    sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
 
                 using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
                 {
                     while (objRdr.Read())
                     {
                         objBankAccount = new ExpandoObject() as IDictionary<string, object>;
-                        objBankAccount.name = objRdr.GetString(0);
-                        objBankAccount.value = objRdr.GetInt32(1).ToString();
+                        objBankAccount.name = objRdr.GetString("ACCOUNT_NAME");
+                        objBankAccount.value = objRdr.GetInt32("ACCOUNT_ID");
                         lstBankAccount.Add(objBankAccount);
                     }
                 }
@@ -88,100 +60,6 @@ namespace Claims.UtilitiesAPI.Helpers
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", objUserLogin.ClientId), p_objEx);
-            }
-        }        
-
-        private void GetLanguageFormats(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin)
-		{
-            DbReader objRead = null;           
-            string sCountryRowId = string.Empty;
-            int iDefaultCountry = 0;
-            List<RegionalFormat> lstRegionalFormat = new List<RegionalFormat>();
-            RegionalFormat objRegionalFormat = null;
-            string tempString = string.Empty;
-            try
-            {
-                iDefaultCountry = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, " SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'DEFAULT_COUNTRY'"), objUserLogin.ClientId);
-
-                string sSQL = "select CODE_ID,SHORT_CODE,CODE_DESC from CODES_TEXT where CODE_ID in (select CODE_ID from CODES where TABLE_ID=(select TABLE_ID from GLOSSARY where SYSTEM_TABLE_NAME='COUNTRY') and deleted_flag='0')";
-                using (objRead = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                {
-                    while (objRead.Read())
-                    {
-                        objRegionalFormat = new RegionalFormat();
-                        objRegionalFormat.RowId = objRead.GetInt("CODE_ID");
-                        sCountryRowId = objRegionalFormat.RowId.ToString();
-                        objRegionalFormat.CountryName = Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")) + " " + Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC"));
-
-                        tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT ZIPCODE_FORMATDESC FROM ZIPCODE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
-                        if (tempString == "0")
-                            tempString = string.Empty;
-                        objRegionalFormat.ZipCodeFormat = tempString;
-
-                        tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT PHONE_FORMATDESC FROM PHONE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
-                        if (tempString == "0")
-                            tempString = string.Empty;
-                        objRegionalFormat.PhoneFormat = tempString;
-
-                        string sSql = string.Format("SELECT SSN_FORMATDESC, MASK_LENGTH, MASK_DIRECTION FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", sCountryRowId);
-                        string sSSNDesc = string.Empty;
-                        string sMaskDirection = "";
-                        int iMaskLength = 0;
-                        using (DbReader dbr = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql))
-                        {
-                            while (dbr.Read())
-                            {
-                                if (sSSNDesc == string.Empty)
-                                    sSSNDesc = dbr.GetString("SSN_FORMATDESC");
-                                else
-                                    sSSNDesc = sSSNDesc + " , " + dbr.GetString("SSN_FORMATDESC");
-                                iMaskLength = dbr.GetInt16("MASK_LENGTH");
-                                sMaskDirection = dbr.GetString("MASK_DIRECTION");
-                            }
-                        }
-                        objRegionalFormat.SSNFormat = (sSSNDesc == "0") ? string.Empty : sSSNDesc;
-
-                        if (string.IsNullOrEmpty(sMaskDirection))
-                            objRegionalFormat.MaskDirection = "Left";
-                        else
-                            objRegionalFormat.MaskDirection = sMaskDirection == "L" ? "Left" : "Right";
-
-                        if (iMaskLength == 0)
-                            iMaskLength = 5;
-                        objRegionalFormat.MaskLength = iMaskLength;
-
-                        bool bUseGST = false;
-                        bool bAutoCalcDescAdj = false;
-                        int iGSTLenght = 0;
-                        double dblGSTRate = 0;
-                        using (DbReader objGSTRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GST_SETTING WHERE COUNTRY_ID=" + sCountryRowId))
-                        {
-                            if (objGSTRdr.Read())
-                            {
-                                bAutoCalcDescAdj = Conversion.ConvertObjToBool(objGSTRdr.GetValue("AUTO_DESC_ADJ"), objUserLogin.ClientId);
-                                bUseGST = Conversion.ConvertObjToBool(objGSTRdr.GetValue("USE_GST"), objUserLogin.ClientId);
-                                dblGSTRate = Conversion.ConvertObjToDouble(objGSTRdr.GetValue("GST_RATE"), objUserLogin.ClientId);
-                                iGSTLenght = Conversion.ConvertObjToInt(objGSTRdr.GetValue("GSTN_LENGTH"), objUserLogin.ClientId);
-                            }
-                        }
-                        objRegionalFormat.UseGST = bUseGST;
-                        objRegionalFormat.AutoCalcDescAdj = bAutoCalcDescAdj;
-                        objRegionalFormat.GSTNLength = iGSTLenght;
-                        objRegionalFormat.GSTRate = dblGSTRate.ToString() + "%";
-
-                        if (iDefaultCountry == Conversion.ConvertStrToInteger(sCountryRowId))
-                            objRegionalFormat.DefaultCountry = true;
-                        else
-                            objRegionalFormat.DefaultCountry = false;
-
-                        lstRegionalFormat.Add(objRegionalFormat);
-                    }
-                }
-                objGeneralSystemParameter.LanguageFormatList = lstRegionalFormat;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SystemParameter.GetLanguageFormats.Err", objUserLogin.ClientId), p_objEx);
             }
         }
 
@@ -697,40 +575,6 @@ namespace Claims.UtilitiesAPI.Helpers
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "orderBankAccountList", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "orderBankAccountList:option1":
-                        objItem.value = 0;
-                        objItem.name = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orderBankAccountList:option2":
-                        objItem.value = 1;
-                        objItem.name = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orderBankAccountList:option3":
-                        objItem.value = 2;
-                        objItem.name = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orderBankAccountList:option4":
-                        objItem.value = 3;
-                        objItem.name = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-            objGeneralSystemParameter.OrderBankAccountList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "taskManagerEmailList", pageId);
             
                 foreach(var item in resoureItem)
@@ -816,6 +660,46 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
             }
             objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
+        }
+
+        private void SetUserInfo(GeneralSystemParameter objGeneralSystemParameter, int stratawareUserId, int dsnId, string secConStr, LocalCache objCache)
+        {
+            Codes userCode = new Codes();
+            if (stratawareUserId > 0)
+            {
+                userCode.Id = Convert.ToInt32(stratawareUserId);
+                userCode.Desc = objCache.GetSystemLoginName(stratawareUserId, dsnId, secConStr);
+            }
+            objGeneralSystemParameter.StratawareUserName = userCode;
+        }
+
+        private void SetOrghInfo(Codes codes, LocalCache objCache)
+        {
+            if (codes.Id == 0 && codes.Desc != string.Empty)
+            {
+                if (codes.Desc == "-1")
+                {
+                    codes.Desc = "0";
+                }
+                codes.Id = Convert.ToInt32(codes.Desc);
+                codes.Desc = objCache.GetEntityLastName(codes.Id);
+                codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
+            }
+            else
+            {
+                codes.Desc = objCache.GetEntityLastName(codes.Id);
+                codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
+            }
+        }
+
+        private void SetCodeInfo(Codes codes, LocalCache objCache)
+        {
+            if (codes.Id == 0 && codes.Desc != string.Empty)
+            {
+                codes.Id = Convert.ToInt32(codes.Desc);
+                codes.Desc = objCache.GetCodeDesc(codes.Id);
+                codes.ShortCode = objCache.GetShortCode(codes.Id);
+            }
         }
     }
 }

@@ -289,15 +289,6 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='AutoFROIACORDFlag']")]
         public bool AutoFROIACORDFlag { get; set; }
 
-        ///// <summary>
-        ///// Gets or sets a value indicating whether [use automatic adj].
-        ///// </summary>
-        ///// <value>
-        /////   <c>true</c> if [use automatic adj]; otherwise, <c>false</c>.
-        ///// </value>
-        //[Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseAutoAdj']")]
-        //public bool UseAutoAdj { get; set; }
-
         /// <summary>
         /// Gets or sets a value indicating whether [use entity approval].
         /// </summary>
@@ -669,8 +660,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Strataware User Name.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StratawareUserName']")]
-        public string StratawareUserName { get; set; }
+        public Codes StratawareUserName { get; set; }
 
 		/// <summary>
         /// Gets or sets the Strataware User ID.
@@ -1030,7 +1020,16 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='BankAccount']")]
         public int BankAccount { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the BankAccountList.
+        /// </summary>
+        /// <value>
+        /// The List of Banks.
+        /// </value>
+        public List<IDictionary<string, object>> BankAccountList { get; set; }
+
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use AllTransTypes].
         /// </summary>
         /// <value>
@@ -1067,14 +1066,20 @@ namespace Claims.UtilitiesAPI.Models
         public int ResultLkpUp { get; set; }
 
         /// <summary>
-        /// Gets or sets the ResultEnhNot.
+        /// Gets or sets the Result EnhNot Count.
         /// </summary>
         /// <value>
-        /// The ResultEnhNot.
+        /// The Result EnhNot Count.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultEnhNot']")]
         public int ResultEnhNot { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Result QuickLkpUp Count.
+        /// </summary>
+        /// <value>
+        /// The Result QuickLkpUp Count.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultQuickLkpUp']")]
         public int ResultQuickLkpUp { get; set; }
 
@@ -1149,15 +1154,6 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentAttachmentsConversation']")]
         public int RecentAttachmentsConversation { get; set; }
-
-        /// <summary>
-        /// Gets or sets the type of the base currency.
-        /// </summary>
-        /// <value>
-        /// The type of the base currency.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='BaseCurrencyType']")]
-        public Codes BaseCurrencyType { get; set; }
 
         /// <summary>
         /// Gets or sets the CPUrl.
@@ -1713,240 +1709,6 @@ namespace Claims.UtilitiesAPI.Models
         public int ClaimLinkLevel { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [AccOwnrFnds].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [AccOwnrFnds]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AccOwnrFnds']")]
-        public bool AccOwnrFnds { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [PrvntBckDtng].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [PrvntBckDtng]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrvntBckDtng']")]
-        public bool PrvntBckDtng { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [use SubBankAcc].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use SubBankAcc]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='SubBankAcc']")]
-        public bool SubBankAcc { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [PrvntModfyngRes].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [PrvntModfyngRes]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrvntModfyngRes']")]
-        public bool PrvntModfyngRes { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [AssignSubAcc].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [AssignSubAcc]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AssignSubAcc']")]
-        public bool AssignSubAcc { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [PrvntBelowPaidRes].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [PrvntBelowPaidRes]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrvntBelowPaidRes']")]
-        public bool PrvntBelowPaidRes { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [AccDepositBal].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [AccDepositBal]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AccDepositBal']")]
-        public bool AccDepositBal { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [FltrOthrPpl].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [FltrOthrPpl]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FltrOthrPpl']")]
-        public bool FltrOthrPpl { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [use MasterBankAcc].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use MasterBankAcc]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseMasterBankAcc']")]
-        public bool UseMasterBankAcc { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [ShowResOrphns].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [ShowResOrphns]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ShowResOrphns']")]
-        public bool ShowResOrphns { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [AutoCrtWrkLossRest].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [AutoCrtWrkLossRest]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AutoCrtWrkLossRest']")]
-        public bool AutoCrtWrkLossRest { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [use ResFilter].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use ResFilter]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseResFilter']")]
-        public bool UseResFilter { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [Show LSSInvoice].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [Show LSSInvoice]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ShowLSSInvoice']")]
-        public bool ShowLSSInvoice { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [use BillReviewFee].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use BillReviewFee]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='BillReviewFee']")]
-        public bool BillReviewFee { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimLinkLevel.
-        /// </summary>
-        /// <value>
-        /// The ClaimLinkLevel.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='OrgBillRevFee']/@value")]
-        public int OrgBillRevFee { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [Allow VoidClearedPmts].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [Allow VoidClearedPmts]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowVoidClearedPmts']")]
-        public bool AllowVoidClearedPmts { get; set; }
-
-        /// <summary>
-        /// Gets or sets the OrgBillLevelEntityId.
-        /// </summary>
-        /// <value>
-        /// The OrgBillLevelEntityId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='OrgBillLevelEntityId']")]
-        public Codes OrgBillLevelEntityId { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [Add PersonInvolved As PayeeType].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [Add PersonInvolved As PayeeType]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddPersonInvolvedAsPayeeType']")]
-        public bool AddPersonInvolvedAsPayeeType { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [LSSChecksOnHold].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [LSSChecksOnHold]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='LSSChecksOnHold']")]
-        public bool LSSChecksOnHold { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [Add OrgHierarchy As PayeeType].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [Add OrgHierarchy As PayeeType]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddOrgHierarchyAsPayeeType']")]
-        public bool AddOrgHierarchyAsPayeeType { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [Is PayeeAddress Select].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [Is PayeeAddress Select]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IsPayeeAddressSelect']")]
-        public bool IsPayeeAddressSelect { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [Allow Summary For BookedReserve].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [Allow Summary For BookedReserve]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowSummaryForBookedReserve']")]
-        public bool AllowSummaryForBookedReserve { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [AutoReadyToPrint].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [AutoReadyToPrint]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoReadyToPrint']")]
-        public bool AutoReadyToPrint { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [CheckUserLimit].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [CheckUserLimit]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CheckUserLimit']")]
-        public bool CheckUserLimit { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [PayeeOrder].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [PayeeOrder]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PayeeOrder']")]
-        public bool PayeeOrder { get; set; }
-
-        /// <summary>
-        /// Gets or sets the OrderBankAcct.
-        /// </summary>
-        /// <value>
-        /// The OrderBankAcct.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/OrderBankAcct")]
-        public int OrderBankAcct { get; set; }
-
-        /// <summary>
         /// Gets or sets the MasterBankAcc.
         /// </summary>
         /// <value>
@@ -2496,6 +2258,15 @@ namespace Claims.UtilitiesAPI.Models
         public bool TaskMgrJobFiles { get; set; }
 
         /// <summary>
+        /// TaskManager Email Flag
+        /// </summary>
+        /// /// <value>
+        ///   <c>true</c> if [TaskManager Email Notification Enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerEmail']")]
+        public bool TaskManagerEmailFlag { get; set; }
+
+        /// <summary>
         /// Gets or sets the TMEmailNotification.
         /// </summary>
         /// <value>
@@ -2631,15 +2402,6 @@ namespace Claims.UtilitiesAPI.Models
         public bool EnableTPAAccess { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [UseMultiCurrency].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [UseMultiCurrency]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseMultiCurrency']")]
-        public bool UseMultiCurrency { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [RMXLSSEnable].
         /// </summary>
         /// <value>
@@ -2655,15 +2417,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The LanguageFormatList.
         /// </value>
         public List<RegionalFormat> LanguageFormatList { get; set; }
-
-        /// <summary>
-        /// Gets or sets the BankAccountList.
-        /// </summary>
-        /// <value>
-        /// The BankAccountList.
-        /// </value>
-        public List<IDictionary<string, object>> BankAccountList { get; set; }
-
+        
         /// <summary>
         /// Gets or sets the IncidentCollectionList.
         /// </summary>
@@ -2719,14 +2473,6 @@ namespace Claims.UtilitiesAPI.Models
         /// The SearchExternalPolicyList.
         /// </value>
         public List<IDictionary<string, object>> SearchExternalPolicyList { get; set; }
-
-        /// <summary>
-        /// Gets or sets the OrderBankAccountList.
-        /// </summary>
-        /// <value>
-        /// The OrderBankAccountList.
-        /// </value>
-        public List<IDictionary<string, object>> OrderBankAccountList { get; set; }
 
         /// <summary>
         /// Gets or sets the TaskManagerEmailList.
