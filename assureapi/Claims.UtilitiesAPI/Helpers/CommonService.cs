@@ -235,31 +235,12 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (!adaptor.BypassSecurity)
             {
-                sessionKeySupplied = xmlAuth.InnerText;
-                SessionManager oSession = SessionManager.LoadSession(sessionKeySupplied, iClientId, ConnectionStringKeys);
-                if (oSession == null) // If user not in session'
-                {
-                    throw new Exception(Globalization.GetString("Riskmaster.WebService.Common.CallerNotAuthorized", iClientId));
-                }
-                else
-                {
-                    //oUserLogin = new UserLogin("csc", "RMA_POLICY", iClientId, ConnectionStringKeys.RMXSecurity);                    
-                    //oUserLogin = new UserLogin(iClientId, ConnectionStringKeys.RMXSecurity);
-                    //oUserLogin = (UserLogin)Utilities.BinaryDeserialize(oSession.GetBinaryItem(AppConstants.SESSION_OBJ_USER));
+                systemErrors = new BusinessAdaptorErrors(m_userLogin, iClientId);
+                IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
 
-                    systemErrors = new BusinessAdaptorErrors(m_userLogin, iClientId);
-                    IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
-
-                    if (pBusAdaptor != null)
-                    {
-                        if (m_userLogin != null)
-                            pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
-                        
-                        if (oSession != null)
-                        {
-                            pBusAdaptor.SetSessionObject(oSession);
-                        }
-                    }
+                if (pBusAdaptor != null && m_userLogin != null)
+                {
+                        pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
                 }
             }
             else

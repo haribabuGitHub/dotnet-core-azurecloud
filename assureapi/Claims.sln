@@ -63,6 +63,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Models", "Claims.Mod
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Settings", "Claims.Settings\Claims.Settings.csproj", "{98A8AF7C-6B49-4430-8606-1747BB4DD8DC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Claims.ResourceAPI", "Claims.ResourceAPI\Claims.ResourceAPI.csproj", "{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -181,6 +183,10 @@ Global
 		{98A8AF7C-6B49-4430-8606-1747BB4DD8DC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{98A8AF7C-6B49-4430-8606-1747BB4DD8DC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{98A8AF7C-6B49-4430-8606-1747BB4DD8DC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

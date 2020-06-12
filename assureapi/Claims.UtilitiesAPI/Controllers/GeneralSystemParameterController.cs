@@ -87,7 +87,7 @@ namespace Claims.UtilitiesAPI.Controllers
                         return this.Ok(base.Errors[0].ErrorDescription);
                     }
                     return new OkObjectResult(generalSystemParameter);
-                }
+               }
             }
             catch(Exception e)
             {
@@ -122,7 +122,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     if (!activationCodeParams.IsValidCode)
                     {
                         APIMessage objApiMessage = new APIMessage();
-                        objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", ClientId);
+                        objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", ClientId, configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
                         objApiMessage.Type = MessageType.ERROR;
                         generalSystemParameter.Errors.Add(objApiMessage);
                         return new OkObjectResult(generalSystemParameter);
@@ -164,7 +164,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 if (!objActivationCodeParams.IsValidCode)
                 {
                     APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", ClientId);
+                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", ClientId,  configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
                     objApiMessage.Type = MessageType.ERROR;
                     objActivationCodeParams.Errors.Add(objApiMessage);
                 }

@@ -313,15 +313,15 @@ namespace Claims.Application.RMUtilities
 						break;
 				}
 
-				objConn = DbFactory.GetDbConnection(m_sConnString);
-				objConn.Open(); 
-				rdr = objConn.ExecuteReader(sSQL);
-
-				///Fetch the RowId
-				if (rdr.Read())
-					lNewID = rdr.GetInt(0);
-				rdr.Close();
-				objConn.Dispose(); 
+				using (objConn = DbFactory.GetDbConnection(m_sConnString))
+				{
+					objConn.Open();
+					using (rdr = objConn.ExecuteReader(sSQL))
+					{
+						if (rdr.Read())
+							lNewID = rdr.GetInt(0);
+					}
+				}
 				
 				//Only if New Unique ID is not 0 and New Unique ID different than old one
 				if (lNewID != 0 && lNewID != m_lKeyFieldValue)
@@ -330,13 +330,9 @@ namespace Claims.Application.RMUtilities
 				}
 				Get();
 			}
-			finally
+			catch (Exception ex)
 			{
-                if (rdr != null)
-                {
-                    rdr.Close();
-                    rdr.Dispose();
-                }
+				throw ex;
 			}
 		}
 
@@ -351,208 +347,199 @@ namespace Claims.Application.RMUtilities
 			string sSql = string.Empty;
 			string sFieldNames = string.Empty;
 			string sFieldValues = string.Empty; 
-			DbConnection objConn = null;
-            
+			DbConnection objConn = null;  
             LocalCache objCache = null;
-           
             DbWriter writer = null;
             string sFieldName, sFieldValue;	
 			try
 			{
-                objConn = DbFactory.GetDbConnection(m_sConnString);
-                writer = DbFactory.GetDbWriter(objConn);
-                writer.Tables.Add(this.m_sTableName);
-                objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
-				if(!ValidateXml())
-					throw new Exception("Unable to validate the Input XML"); 
-			
-				objXmlNodeList = m_objXmlDoc.GetElementsByTagName("control");
-			
-				m_lKeyFieldValue = GetKeyFieldValue();
-
-				if(m_lKeyFieldValue >0 || m_sKeyFieldValue !="")
-				{				
-					foreach(XmlElement objXmlElement in objXmlNodeList)
-					{
-						if(!m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))//For labels and other unwanted controls in UI to be ignored
-							continue;
-					
-						if(m_FieldList[objXmlElement.GetAttribute("name")].ToString() != m_sKeyField)//removed blank check as check box can be innertext can be empty
-						{
-							if(m_FieldList[objXmlElement.GetAttribute("name")].ToString() != m_sKeyField)
-							{
-								sControlType= objXmlElement.GetAttribute("type").Trim().ToLower();
-								switch(sControlType)
-								{
-									case "radio":
-									case "combobox":
-                                        
-                                        sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
-                                        
-                                        break;
-									case "checkbox":
-                                        
-										
-                                        sFieldValue = objXmlElement.InnerText.ToLower() == "true" ? "-1" : "0";
-                                        
-                                        break;
-									case "date":
-                                        
-                                        sFieldValue = Conversion.GetDate(objXmlElement.InnerText);
-                                        
-										break;
-									case "time":
-                                        
-                                        sFieldValue = Conversion.GetTime(objXmlElement.InnerText);
-                                        
-										break;
-									case "code":
-                                        
-                                        sFieldValue = objXmlElement.GetAttribute("codeid");
-                                        
-										break;
-									case "orgh":
-                                        
-                                        sFieldValue = objXmlElement.GetAttribute("codeid");
-                                        
-										break;
-                                    case "numeric":
-                                        sFieldValue = objXmlElement.InnerText == "" ? "0" : objXmlElement.InnerText;
-                                        
-                                        break;
-									default:
-                                        
-                                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
-                                        
-										break;
-								}
-                                
-                                sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
-                                writer.Fields.Add(sFieldName, sFieldValue);
-                                
-							}
-						}                        
-					}
-                    
-					
-                    if(writer.Fields.Count>0)
-					{
-						
-                            writer.Fields.Add("UPDATED_BY_USER", m_sUserName);
-                            writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                            WhereClause = string.Format("{0}={1}", this.m_sKeyField, m_lKeyFieldValue);
-                      
-						if(m_sWhereClause!="")
-						{
-                            
-                            if (WhereClause.Length > 0)
-                                WhereClause = WhereClause + " AND " + m_sWhereClause;
-                            else
-                                WhereClause =  m_sWhereClause;
-                            
-						}
-                        writer.Where.Add(WhereClause);
-					}
-                    
-				}
-				else
+				using (objConn = DbFactory.GetDbConnection(m_sConnString))
 				{
-                    m_lKeyFieldValue = Claims.Common.Utilities.GetNextUID(m_sConnString, m_sTableName, m_iClientId);
+					writer = DbFactory.GetDbWriter(objConn);
+					writer.Tables.Add(this.m_sTableName);
+					if (!ValidateXml())
+						throw new Exception("Unable to validate the Input XML");
 
-					foreach(XmlElement objXmlElement in objXmlNodeList)
-					{	
-						if(!m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))//For labels and other unwanted controls in UI to be ignored
-							continue;
+					objXmlNodeList = m_objXmlDoc.GetElementsByTagName("control");
 
-						if(m_FieldList[objXmlElement.GetAttribute("name")] != null)
+					m_lKeyFieldValue = GetKeyFieldValue();
+
+					if (m_lKeyFieldValue > 0 || m_sKeyFieldValue != "")
+					{
+						foreach (XmlElement objXmlElement in objXmlNodeList)
 						{
-							if(m_FieldList[objXmlElement.GetAttribute("name")].ToString() == m_sKeyField)
+							if (!m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))//For labels and other unwanted controls in UI to be ignored
+								continue;
+
+							if (m_FieldList[objXmlElement.GetAttribute("name")].ToString() != m_sKeyField)//removed blank check as check box can be innertext can be empty
 							{
-                                
-								
-                                sFieldName = Convert.ToString(this.m_FieldList[objXmlElement.GetAttribute("name")]);
-                                sFieldValue = Convert.ToString(m_lKeyFieldValue);
-                                writer.Fields.Add(sFieldName, sFieldValue);
-                                
-							}
-							else if(objXmlElement.InnerText.Trim() != string.Empty)
-							{
-								sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
-								switch(sControlType)
+								if (m_FieldList[objXmlElement.GetAttribute("name")].ToString() != m_sKeyField)
 								{
-									case "radio":
-									case "combobox":
-                                        
-                                        sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
-                                        
-										break;
-									case "checkbox":
-                                        
-                                        if (objXmlElement.InnerText.ToLower().Trim().Equals("true"))
-                                           
-                                            sFieldValue = String.Format("{0},", "-1");
-                                        else
-                                            
-                                            sFieldValue = String.Format("{0},", "0");
-                                        
-										break;
-									case "date":
-                                        
-                                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" :  Conversion.GetDate(objXmlElement.InnerText);
-                                        
-										break;
-									case "time":
-                                        
-                                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" :  Conversion.GetTime(objXmlElement.InnerText);
-                                        
-										break;
-									case "code":
-                                        
-                                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-                                        
-										break;
-									case "orgh":
-                                        
-                                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-                                        
-										break;
-									default:
-                                        
-                                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" :  objXmlElement.InnerText;
-                                        
-										break;
+									sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
+									switch (sControlType)
+									{
+										case "radio":
+										case "combobox":
+
+											sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
+
+											break;
+										case "checkbox":
+											if (Conversion.ConvertStrToBool(objXmlElement.InnerText))
+												sFieldValue = "-1";
+											else
+												sFieldValue = "0";
+											break;
+										case "date":
+
+											sFieldValue = Conversion.GetDate(objXmlElement.InnerText);
+
+											break;
+										case "time":
+
+											sFieldValue = Conversion.GetTime(objXmlElement.InnerText);
+
+											break;
+										case "code":
+
+											sFieldValue = objXmlElement.GetAttribute("codeid");
+
+											break;
+										case "orgh":
+
+											sFieldValue = objXmlElement.GetAttribute("codeid");
+
+											break;
+										case "numeric":
+											sFieldValue = objXmlElement.InnerText == "" ? "0" : objXmlElement.InnerText;
+
+											break;
+										default:
+
+											sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
+
+											break;
+									}
+
+									sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
+									writer.Fields.Add(sFieldName, sFieldValue);
+
 								}
-                                
-                                sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
-                                writer.Fields.Add(sFieldName, sFieldValue);
 							}
 						}
-					}
 
-                    if(writer.Fields.Count>0)
+
+						if (writer.Fields.Count > 0)
+						{
+
+							writer.Fields.Add("UPDATED_BY_USER", m_sUserName);
+							writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+							WhereClause = string.Format("{0}={1}", this.m_sKeyField, m_lKeyFieldValue);
+
+							if (m_sWhereClause != "")
+							{
+
+								if (WhereClause.Length > 0)
+									WhereClause = WhereClause + " AND " + m_sWhereClause;
+								else
+									WhereClause = m_sWhereClause;
+
+							}
+							writer.Where.Add(WhereClause);
+						}
+
+					}
+					else
 					{
+						m_lKeyFieldValue = Claims.Common.Utilities.GetNextUID(m_sConnString, m_sTableName, m_iClientId);
 
-                        writer.Fields.Add("UPDATED_BY_USER", m_sUserName);
-                        writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+						foreach (XmlElement objXmlElement in objXmlNodeList)
+						{
+							if (!m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))//For labels and other unwanted controls in UI to be ignored
+								continue;
+
+							if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
+							{
+								if (m_FieldList[objXmlElement.GetAttribute("name")].ToString() == m_sKeyField)
+								{
+
+
+									sFieldName = Convert.ToString(this.m_FieldList[objXmlElement.GetAttribute("name")]);
+									sFieldValue = Convert.ToString(m_lKeyFieldValue);
+									writer.Fields.Add(sFieldName, sFieldValue);
+
+								}
+								else if (objXmlElement.InnerText.Trim() != string.Empty)
+								{
+									sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
+									switch (sControlType)
+									{
+										case "radio":
+										case "combobox":
+
+											sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
+
+											break;
+										case "checkbox":
+
+											if (objXmlElement.InnerText.ToLower().Trim().Equals("true"))
+
+												sFieldValue = String.Format("{0},", "-1");
+											else
+
+												sFieldValue = String.Format("{0},", "0");
+
+											break;
+										case "date":
+
+											sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetDate(objXmlElement.InnerText);
+
+											break;
+										case "time":
+
+											sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetTime(objXmlElement.InnerText);
+
+											break;
+										case "code":
+
+											sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+
+											break;
+										case "orgh":
+
+											sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+
+											break;
+										default:
+
+											sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
+
+											break;
+									}
+
+									sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
+									writer.Fields.Add(sFieldName, sFieldValue);
+								}
+							}
+						}
+
+						if (writer.Fields.Count > 0)
+						{
+
+							writer.Fields.Add("UPDATED_BY_USER", m_sUserName);
+							writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+						}
 					}
-				}		
-                if (writer.Fields.Count > 0)
-                {
-                    writer.Execute();
-                }
-                objCache.RemoveAnyKeyFromCache("SYSINF_ORACLE_CASE_INS");
+					if (writer.Fields.Count > 0)
+					{
+						writer.Execute();
+					}
+				}
+				using(objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings))objCache.RemoveAnyKeyFromCache("SYSINF_ORACLE_CASE_INS");
 			}
-			finally
+			catch(Exception ex)
 			{
-				objXmlNodeList = null;
-                
-                if (objCache != null)
-                    objCache.Dispose();
-				if(objConn!=null)
-				{
-					objConn.Dispose();
-					objConn=null;
-				}
+				throw ex;
 			}
 		}
 		
@@ -593,75 +580,67 @@ namespace Claims.Application.RMUtilities
 						sSQL = sSQL + " WHERE " + m_sWhereClause;
 				}
 
-				objConn = DbFactory.GetDbConnection(m_sConnString);
-				objConn.Open(); 
-				objDbReader = objConn.ExecuteReader(sSQL); 
-				if (objDbReader != null)
+				using (objConn = DbFactory.GetDbConnection(m_sConnString))
 				{
-					if(objDbReader.Read())
+					objConn.Open();
+					using (objDbReader = objConn.ExecuteReader(sSQL))
 					{
-						foreach(string sName in m_FieldList.Keys)
+						if (objDbReader != null)
 						{
-							sValue = objDbReader[m_FieldList[sName].ToString()].ToString();
-							objNodeList = m_objXmlDoc.GetElementsByTagName("control");
-							foreach(XmlElement objXmlElement in objNodeList)
+							if (objDbReader.Read())
 							{
-								if(objXmlElement.GetAttribute("name") == sName)
+								foreach (string sName in m_FieldList.Keys)
 								{
-									sControlType=objXmlElement.GetAttribute("type").ToLower();
-									switch(sControlType)
+									sValue = objDbReader[m_FieldList[sName].ToString()].ToString();
+									objNodeList = m_objXmlDoc.GetElementsByTagName("control");
+									foreach (XmlElement objXmlElement in objNodeList)
 									{
-										case "checkbox":
-											if (sValue.Equals("-1") || sValue.Equals("1") || sValue.Equals("True"))
-												objXmlElement.InnerText = "True";
-											else
-												objXmlElement.InnerText = "";
-											break;
-											//Radio button and combo are same except appearance
-										case "radio":
-										case "combobox":
-											objXmlElement.SetAttribute("value",sValue);  
-											break;
-										case "date":
-											objXmlElement.InnerText = Conversion.GetDBDateFormat(sValue,"d"); 
-											break;
-										case "time":
-											objXmlElement.InnerText = Conversion.GetDBTimeFormat(sValue,"t"); 
-											break;
-										case "code":
-											objXmlElement.SetAttribute("codeid",sValue);
-                                            objXmlElement.InnerText = UTILITY.GetCode(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);    
-											break;
-										case "orgh":
-											objXmlElement.SetAttribute("codeid",sValue);
-                                            objXmlElement.InnerText = UTILITY.GetOrg(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
-											break;
-										default:
-											objXmlElement.InnerText = sValue;
-											break;
+										if (objXmlElement.GetAttribute("name") == sName)
+										{
+											sControlType = objXmlElement.GetAttribute("type").ToLower();
+											switch (sControlType)
+											{
+												case "checkbox":
+													if (sValue.Equals("-1") || sValue.Equals("1") || sValue.Equals("True"))
+														objXmlElement.InnerText = "True";
+													else
+														objXmlElement.InnerText = "";
+													break;
+												//Radio button and combo are same except appearance
+												case "radio":
+												case "combobox":
+													objXmlElement.SetAttribute("value", sValue);
+													break;
+												case "date":
+													objXmlElement.InnerText = Conversion.GetDBDateFormat(sValue, "d");
+													break;
+												case "time":
+													objXmlElement.InnerText = Conversion.GetDBTimeFormat(sValue, "t");
+													break;
+												case "code":
+													objXmlElement.SetAttribute("codeid", sValue);
+													objXmlElement.InnerText = UTILITY.GetCode(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
+													break;
+												case "orgh":
+													objXmlElement.SetAttribute("codeid", sValue);
+													objXmlElement.InnerText = UTILITY.GetOrg(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
+													break;
+												default:
+													objXmlElement.InnerText = sValue;
+													break;
+											}
+										}
 									}
-								}	                            
+								}
 							}
 						}
 					}
-					objDbReader.Close();
 				}
-				objConn.Dispose(); 
 				LoadChildXml(); 
 			}
-			finally
+			catch(Exception ex)
 			{
-				if(objDbReader != null)
-				{
-					objDbReader.Dispose();
-					objDbReader=null;
-				}
-				if(objConn!= null)
-				{
-					objConn.Dispose();
-					objConn=null;
-				}
-				objNodeList = null;
+				throw ex;
 			}
 		}
 		
@@ -675,20 +654,17 @@ namespace Claims.Application.RMUtilities
 			DbConnection objConn = null;
 			try
 			{
-				m_lKeyFieldValue = GetKeyFieldValue();		
-				objConn = DbFactory.GetDbConnection(m_sConnString);
-				objConn.Open(); 
-				objConn.ExecuteNonQuery(String.Format("DELETE FROM {0} WHERE {1} = {2}",m_sTableName,m_sKeyField,m_lKeyFieldValue)); 
-				objConn.Dispose();
+				m_lKeyFieldValue = GetKeyFieldValue();
+				using (objConn = DbFactory.GetDbConnection(m_sConnString))
+				{
+					objConn.Open();
+					objConn.ExecuteNonQuery(String.Format("DELETE FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, m_lKeyFieldValue));
+				}
 				return true;
 			}
-			finally
+			catch (Exception ex)
 			{
-				if(objConn!=null)
-				{
-					objConn.Dispose();
-					objConn=null;
-				}
+				throw ex;
 			}
 		}
 
@@ -780,17 +756,19 @@ namespace Claims.Application.RMUtilities
 						if(objElm.GetAttribute("name") == m_arrChild[i,0])
 						{
 							sSQL = String.Format("SELECT {0} , {1} FROM {2} WHERE {3}",m_arrChild[i,1],m_arrChild[i,2],m_arrChild[i,3],m_arrChild[i,4]);
-                            objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId);
-							foreach(DataRow objRow in objDs.Tables[0].Rows)
+							using (objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId))
 							{
-								string sDesc = DbRow.GetStringField(objRow,m_arrChild[i,2]).ToLower();
-								long lValue = DbRow.GetLngField(objRow,m_arrChild[i,1]);
-								if (lValue == 0)
-									sDesc ="None";							
-								objNewElm = XMLDoc.CreateElement("option");
-								objNewElm.SetAttribute("value", lValue.ToString());
-								objNewElm.InnerText = UTILITY.CamelCase(sDesc);
-								objElm.AppendChild(objNewElm);
+								foreach (DataRow objRow in objDs.Tables[0].Rows)
+								{
+									string sDesc = DbRow.GetStringField(objRow, m_arrChild[i, 2]).ToLower();
+									long lValue = DbRow.GetLngField(objRow, m_arrChild[i, 1]);
+									if (lValue == 0)
+										sDesc = "None";
+									objNewElm = XMLDoc.CreateElement("option");
+									objNewElm.SetAttribute("value", lValue.ToString());
+									objNewElm.InnerText = UTILITY.CamelCase(sDesc);
+									objElm.AppendChild(objNewElm);
+								}
 							}
 						}
 					}
@@ -800,11 +778,6 @@ namespace Claims.Application.RMUtilities
 			{
 				objNodeList = null;
 				objNewElm = null;
-				if(objDs!=null)
-				{
-					objDs.Dispose();
-					objDs=null;
-				}
 			}
 		}
 	}

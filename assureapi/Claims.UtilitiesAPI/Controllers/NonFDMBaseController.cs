@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Xml.Linq;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Claims.UtilitiesAPI.Models;
 using Claims.BusinessAdaptor.Common;
@@ -16,7 +14,6 @@ using Claims.UtilitiesAPI.Helpers;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Extensions.Configuration;
 using Claims.Model;
-using Claims.Security.Encryption;
 using System.Web;
 
 namespace Claims.UtilitiesAPI.Controllers
@@ -68,7 +65,14 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         private IConfiguration configKeys;
 
+        /// <summary>
+        /// User Name
+        /// </summary>
         private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name
+        /// </summary>
         private string dsnName = string.Empty;
 
         /// <summary>
@@ -261,13 +265,10 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <exception cref="System.Exception"></exception>
         public string CallCWSService(string MessageTemplate)
         {
-            string sessionId = string.Empty;
             string sReturn = string.Empty;
             try
             {
-                sessionId = this.GetSessionId();
                 CommonService cs = new CommonService(UserLogin, configKeys, ConnectionStringKeys);
-                MessageTemplate = this.ChangeMessageValue(MessageTemplate, "//Message/Authorization", sessionId);
                 XElement xmlTree = XElement.Parse(MessageTemplate);
                 xmlTree.Add(new XElement("ClientId", this.ClientId));
                 sReturn = cs.ProcessRequest(xmlTree.ToString());
@@ -312,11 +313,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
             return sReturn;
         }
-        protected virtual string GetSessionId()
-        {
-            return CommonHelpers.TryGetSessionId(AuthenticationToken, configKeys, ConnectionStringKeys, this.ClientId);
-        }
-
+        
         /// <summary>
         /// Binds the data to control.
         /// </summary>

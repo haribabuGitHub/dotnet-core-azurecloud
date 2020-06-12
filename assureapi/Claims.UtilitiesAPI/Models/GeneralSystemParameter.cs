@@ -33,7 +33,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The selected claim link.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SelectedClaimLink")]
-        public string SelectedClaimLink { get; set; }
+        public int SelectedClaimLink { get; set; }
 
         /// <summary>
         /// Gets or sets the row identifier.
@@ -60,7 +60,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The ev caption level.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EvCaptionLevel']")]
-        public string EvCaptionLevel { get; set; }
+        public int EvCaptionLevel { get; set; }
 
         /// <summary>
         /// Gets or sets the ev include year flag.
@@ -169,7 +169,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The Use Incident Collection.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseIncidentCollection']")]
-        public string UseIncidentCollection { get; set; }
+        public int UseIncidentCollection { get; set; }
 
         /// <summary>
         /// Activation code to enable Incident Collection setting
@@ -290,15 +290,6 @@ namespace Claims.UtilitiesAPI.Models
         public bool AutoFROIACORDFlag { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [use automatic adj].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use automatic adj]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseAutoAdj']")]
-        public bool UseAutoAdj { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [use entity approval].
         /// </summary>
         /// <value>
@@ -314,7 +305,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The rb automatic assign adj.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignAdj")]
-        public string RBAutoAssignAdj { get; set; }
+        public int RBAutoAssignAdj { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [show jurisdiction].
@@ -341,7 +332,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The state.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/State")]
-        public string State { get; set; }
+        public int State { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [physician search flag].
@@ -359,7 +350,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The org time zone level.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OrgTimeZoneLevel']")]
-        public string OrgTimeZoneLevel { get; set; }
+        public int OrgTimeZoneLevel { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use multiple addresses].
@@ -397,6 +388,12 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UsePolicyLOBFilter']")]
         public bool UsePolicyLOBFilter { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use BRS].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use BRS]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseBRS']")]
         public bool UseBRS { get; set; }
 
@@ -405,6 +402,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseBRSActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use GC].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use GC]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseGCLOB']")]
         public bool UseGCLOB { get; set; }
 
@@ -413,6 +416,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseGCLobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use DI].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use DI]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDILOB']")]
         public bool UseDILOB { get; set; }
 
@@ -421,6 +430,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseDILobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use PC].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use PC]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UsePCLOB']")]
         public bool UsePCLOB { get; set; }
 
@@ -429,6 +444,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UsePCLobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use VA].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use VA]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseVALOB']")]
         public bool UseVALOB { get; set; }
 
@@ -437,6 +458,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseVALobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use WC].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use WC]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseWCLOB']")]
         public bool UseWCLOB { get; set; }
 
@@ -445,9 +472,21 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseWCLobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [Add AdjAsPI].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Add AdjAsPI]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddAdjAsPI']")]
         public bool AddAdjAsPI { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use HC].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use HC]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseHCLOB']")]
         public bool UseHCLOB { get; set; }
 
@@ -456,6 +495,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseHCLobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use LC].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use LC]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseLCLOB']")]
         public bool UseLCLOB { get; set; }
 
@@ -464,29 +509,71 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseLCLobActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use MulBodyInjIllMapping].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use MulBodyInjIllMapping]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MulBodyInjIllMapping']")]
         public bool MulBodyInjIllMapping { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use Temp Access].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use Temp Access]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseTempAccess']")]
-        public string UseTempAccess { get; set; }
+        public int UseTempAccess { get; set; }
 
         /// <summary>
         /// Activation code to enable Temporary Access setting
         /// </summary>
         public string UseTempAccessActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets the TypeaheadLengthEnitity.
+        /// </summary>
+        /// <value>
+        /// The TypeaheadLengthEnitity.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TypeaheadLengthEnitity']")]
-        public string TypeaheadLengthEnitity { get; set; }
+        public int TypeaheadLengthEnitity { get; set; }
 
+		/// <summary>
+        /// Gets or sets the TypeaheadLengthOthers.
+        /// </summary>
+        /// <value>
+        /// The TypeaheadLengthOthers.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TypeaheadLengthOthers']")]
-        public string TypeaheadLengthOthers { get; set; }
+        public int TypeaheadLengthOthers { get; set; }
 
+		/// <summary>
+        /// Gets or sets the MaxDiscTier.
+        /// </summary>
+        /// <value>
+        /// The MaxDiscTier.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MaxDiscTier']")]
-        public string MaxDiscTier { get; set; }
+        public int MaxDiscTier { get; set; }
 
+		/// <summary>
+        /// Gets or sets the MaxDiscounts.
+        /// </summary>
+        /// <value>
+        /// The MaxDiscounts.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MaxDiscounts']")]
-        public string MaxDiscounts { get; set; }
+        public int MaxDiscounts { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use PSOReportingSys].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use PSOReportingSys]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UsePSOReportingSys']")]
         public bool UsePSOReportingSys { get; set; }
 
@@ -495,69 +582,200 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UsePSOReportingSysActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets the PSOEventTypes.
+        /// </summary>
+        /// <value>
+        /// The PSOEventTypes.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventTypes']/PSOEventType", RowNodeName = "EventType")]
         public List<Dictionary<string, string>> PSOEventTypes { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PSO EventId.
+        /// </summary>
+        /// <value>
+        /// The PSO EventId.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventId']")]
+        public string PSOEventId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [use ClaimantName ].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use ClaimantName ]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseClaimantName']")]
         public bool UseClaimantName { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [Enable ClaimActivityLog].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Enable ClaimActivityLog]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableClaimActivityLog']")]
-        public bool EnableClaimActivityLog { get; set; }
+        public bool EnableClaimActivityLog { get; set; }        
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [Add ClaimantPI].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Add ClaimantPI]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddClaimantPI']")]
         public bool AddClaimantPI { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [StatusActive].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [StatusActive]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StatusActive']")]
         public bool StatusActive { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use StrataWare].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use StrataWare]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StrataWare']")]
         public bool StrataWare { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [Enable Singleuser].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Enable Singleuser]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableSingleuser']")]
         public bool EnableSingleuser { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StratawareUserName']")]
-        public string StratawareUserName { get; set; }
+		/// <summary>
+        /// Gets or sets the Strataware User Name.
+        /// </summary>
+        /// <value>
+        /// The Strataware User Name.
+        /// </value>
+        public Codes StratawareUserName { get; set; }
 
+		/// <summary>
+        /// Gets or sets the Strataware User ID.
+        /// </summary>
+        /// <value>
+        /// The Strataware User ID.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StratawareUserID']")]
-        public string StratawareUserID { get; set; }
+        public int StratawareUserID { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [Use EntityRole].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Use EntityRole]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseEntityRole']")]
         public bool UseEntityRole { get; set; }
 
+		/// <summary>
+        /// Gets or sets the Strataware Consumer Url.
+        /// </summary>
+        /// <value>
+        /// The Strataware Consumer Url.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='StratawareConsumerUrl']")]
         public string StratawareConsumerUrl { get; set; }
 
+		/// <summary>
+        /// Gets or sets the StratwareServiceUrl.
+        /// </summary>
+        /// <value>
+        /// The StratwareServiceUrl.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='StratwareServiceUrl']")]
         public string StratwareServiceUrl { get; set; }
 
+		/// <summary>
+        /// Gets or sets the EnhancedNotes Threshold.
+        /// </summary>
+        /// <value>
+        /// The EnhancedNotes Threshold.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnhancedNotesThreshold']")]
-        public string EnhancedNotesThreshold { get; set; }
+        public int EnhancedNotesThreshold { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use SearchCode Description].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use SearchCode Description]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='SearchCodeDescription']")]
         public bool SearchCodeDescription { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use InsuredClaimDept].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use InsuredClaimDept]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseInsuredClaimDept']")]
         public bool UseInsuredClaimDept { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseAutoClaimReported']")]
-        public bool UseAutoClaimReported { get; set; }
-
+        /// <summary>
+        /// Gets or sets RBAutoAssignClaimReported.
+        /// </summary>
+        /// <value>
+        /// The AutoAssignClaimReported.
+        /// </value>		
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignClaimReported")]
-        public string RBAutoAssignClaimReported { get; set; }
+        public int RBAutoAssignClaimReported { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use FNOLReserve].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use FNOLReserve]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FNOLReserve']")]
         public bool FNOLReserve { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use UnitStat].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use UnitStat]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UnitStat']")]
         public bool UnitStat { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [AutoPopulate Dpt].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AutoPopulate Dpt]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoPopulateDpt']")]
         public bool AutoPopulateDpt { get; set; }
 
+		/// <summary>
+        /// Gets or sets the AutoFill Dpteid.
+        /// </summary>
+        /// <value>
+        /// The AutoFill Dpteid.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoFillDpteid']")]
         public Codes AutoFillDpteid { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use SSO].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use SSO]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseSSO']")]
         public bool UseSSO { get; set; }
 
@@ -566,6 +784,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseSSOActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use RuleEngine].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use RuleEngine]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseRuleEngine']")]
         public bool UseRuleEngine { get; set; }
 
@@ -574,9 +798,21 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseRuleEngineActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use CLUEReportingFields].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use CLUEReportingFields]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCLUEReportingFields']")]
         public bool UseCLUEReportingFields { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use Token].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use Token]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseToken']")]
         public bool UseToken { get; set; }
 
@@ -585,9 +821,21 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseTokenActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets the Canvas DocumentType.
+        /// </summary>
+        /// <value>
+        /// The Canvas DocumentType.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CanvasDocumentType']")]
         public Codes CanvasDocumentType { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use DocumentSearch].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use DocumentSearch]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDocumentSearch']")]
         public bool UseDocumentSearch { get; set; }
 
@@ -596,6 +844,12 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseDocumentSearchActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use MedicalManagement].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use MedicalManagement]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseMedicalManagement']")]
         public bool UseMedicalManagement { get; set; }
 
@@ -604,144 +858,408 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseMedicalManagementActivationCode { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FinHis.
+        /// </summary>
+        /// <value>
+        /// The FinHis.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/FinHis")]
-        public string FinHis { get; set; }
+        public int FinHis { get; set; }
 
+		/// <summary>
+        /// Gets or sets the SMPT Server.
+        /// </summary>
+        /// <value>
+        /// The SMPT Server.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='SmtpSvr']")]
         public string SmtpSvr { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [Do OfacCheck].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Do OfacCheck]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DoOfacCheck']")]
         public bool DoOfacCheck { get; set; }
 
+		/// <summary>
+        /// Gets or sets the P2Url.
+        /// </summary>
+        /// <value>
+        /// The P2Url.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='P2Url']")]
         public string P2Url { get; set; }
 
+		/// <summary>
+        /// Gets or sets the P2Login.
+        /// </summary>
+        /// <value>
+        /// The P2Login.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='P2Login']")]
         public string P2Login { get; set; }
 
+		/// <summary>
+        /// Gets or sets the P2Pass.
+        /// </summary>
+        /// <value>
+        /// The P2Pass.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='P2Pass']")]
         public string P2Pass { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use QualityMgt].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use QualityMgt]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseQualityMgt']")]
         public bool UseQualityMgt { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FileSize Limit For Outlook.
+        /// </summary>
+        /// <value>
+        /// The FileSize Limit For Outlook.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FileSizeLimitForOutlook']")]
-        public string FileSizeLimitForOutlook { get; set; }
+        public int FileSizeLimitForOutlook { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [Enable FAS].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Enable FAS]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableFAS']")]
         public bool EnableFAS { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FileLocationSelection.
+        /// </summary>
+        /// <value>
+        /// The FileLocationSelection.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FileLocationSelection']")]
         public string FileLocationSelection { get; set; }
 
+		/// <summary>
+        /// Gets or sets the SharedLocation.
+        /// </summary>
+        /// <value>
+        /// The SharedLocation.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='SharedLocation']")]
         public string SharedLocation { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FASServer.
+        /// </summary>
+        /// <value>
+        /// The FASServer.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FASServer']")]
         public string FASServer { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FASUserId.
+        /// </summary>
+        /// <value>
+        /// The FASUserId.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FASUserId']")]
         public string FASUserId { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FASPassword.
+        /// </summary>
+        /// <value>
+        /// The FASPassword.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FASPassword']")]
         public string FASPassword { get; set; }
 
+		/// <summary>
+        /// Gets or sets the FASFolder.
+        /// </summary>
+        /// <value>
+        /// The FASFolder.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FASFolder']")]
         public string FASFolder { get; set; }
 
+		/// <summary>
+        /// Gets or sets a value indicating whether [use Time andExpense].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use Time and Expense]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseTnE']")]
         public bool UseTnE { get; set; }
 
+		/// <summary>
+        /// Gets or sets the RateOrgLvl.
+        /// </summary>
+        /// <value>
+        /// The RateOrgLvl.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RateOrgLvl']")]
-        public string RateOrgLvl { get; set; }
+        public int RateOrgLvl { get; set; }
 
+		/// <summary>
+        /// Gets or sets the BankAccount.
+        /// </summary>
+        /// <value>
+        /// The BankAccount.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='BankAccount']")]
-        public string BankAccount { get; set; }
+        public int BankAccount { get; set; }
 
+        /// <summary>
+        /// Gets or sets the BankAccountList.
+        /// </summary>
+        /// <value>
+        /// The List of Banks.
+        /// </value>
+        public List<IDictionary<string, object>> BankAccountList { get; set; }
+
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [use AllTransTypes].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use AllTransTypes]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseAllTransTypes']")]
         public bool UseAllTransTypes { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PrivacySettingsText.
+        /// </summary>
+        /// <value>
+        /// The PrivacySettingsText.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrivacySettingsText']")]
         public string PrivacySettingsText { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='CodeList']")]
-        public string CodeList { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultLkpUp']")]
-        public string ResultLkpUp { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultEnhNot']")]
-        public string ResultEnhNot { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultQuickLkpUp']")]
-        public string ResultQuickLkpUp { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultPayeeCheckReview']")]
-        public string ResultPayeeCheckReview { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DocList']")]
-        public string DocList { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PaymentHistory']")]
-        public string PaymentHistory { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DiaryList']")]
-        public string DiaryList { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentEvents']")]
-        public string RecentEvents { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AdjusterTransfer']")]
-        public string AdjusterTransfer { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentNotesConversation']")]
-        public string RecentNotesConversation { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentAttachmentsConversation']")]
-        public string RecentAttachmentsConversation { get; set; }
-
         /// <summary>
-        /// Gets or sets the type of the base currency.
+        /// Gets or sets the CodeList.
         /// </summary>
         /// <value>
-        /// The type of the base currency.
+        /// The CodeList.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='BaseCurrencyType']")]
-        public Codes BaseCurrencyType { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='CodeList']")]
+        public int CodeList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ResultLkpUp.
+        /// </summary>
+        /// <value>
+        /// The ResultLkpUp.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultLkpUp']")]
+        public int ResultLkpUp { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Result EnhNot Count.
+        /// </summary>
+        /// <value>
+        /// The Result EnhNot Count.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ResultEnhNot']")]
+        public int ResultEnhNot { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Result QuickLkpUp Count.
+        /// </summary>
+        /// <value>
+        /// The Result QuickLkpUp Count.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultQuickLkpUp']")]
+        public int ResultQuickLkpUp { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ResultPayeeCheckReview.
+        /// </summary>
+        /// <value>
+        /// The ResultPayeeCheckReview.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ResultPayeeCheckReview']")]
+        public int ResultPayeeCheckReview { get; set; }
+
+        /// <summary>
+        /// Gets or sets the DocList.
+        /// </summary>
+        /// <value>
+        /// The DocList.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DocList']")]
+        public int DocList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the PaymentHistory.
+        /// </summary>
+        /// <value>
+        /// The PaymentHistory.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PaymentHistory']")]
+        public int PaymentHistory { get; set; }
+
+        /// <summary>
+        /// Gets or sets the DiaryList.
+        /// </summary>
+        /// <value>
+        /// The DiaryList.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DiaryList']")]
+        public int DiaryList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RecentEvents.
+        /// </summary>
+        /// <value>
+        /// The RecentEvents.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentEvents']")]
+        public int RecentEvents { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AdjusterTransfer.
+        /// </summary>
+        /// <value>
+        /// The AdjusterTransfer.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AdjusterTransfer']")]
+        public int AdjusterTransfer { get; set; }
+
+        /// <summary>
+        /// Gets or sets the RecentNotesConversation.
+        /// </summary>
+        /// <value>
+        /// The RecentNotesConversation.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentNotesConversation']")]
+        public int RecentNotesConversation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the orgtiRecentAttachmentsConversationmezonelevel.
+        /// </summary>
+        /// <value>
+        /// The RecentAttachmentsConversation.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RecentAttachmentsConversation']")]
+        public int RecentAttachmentsConversation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CPUrl.
+        /// </summary>
+        /// <value>
+        /// The CPUrl.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='CPUrl']")]
         public string CPUrl { get; set; }
 
+        /// <summary>
+        /// Gets or sets the orgtimeCPUserIDzonelevel.
+        /// </summary>
+        /// <value>
+        /// The CPUserID.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='CPUserID']")]
         public string CPUserID { get; set; }
 
+        /// <summary>
+        /// Gets or sets the CPPass.
+        /// </summary>
+        /// <value>
+        /// The CPPass.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='CPPass']")]
         public string CPPass { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [use TPA].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use TPA]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseTPA']")]
         public bool UseTPA { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [use NMVTISReqFields].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use NMVTISReqFields]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseNMVTISReqFields']")]
         public bool UseNMVTISReqFields { get; set; }
 
+        /// <summary>
+        /// Gets or sets the UseDCIReportingFields.
+        /// </summary>
+        /// <value>
+        /// The UseDCIReportingFields.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDCIReportingFields']")]
         public string UseDCIReportingFields { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [RmxVPEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [RmxVPEnable]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RmxVPEnable']")]
         public bool RmxVPEnable { get; set; }
 
+        /// <summary>
+        /// Gets or sets the VPAPIURL.
+        /// </summary>
+        /// <value>
+        /// The VPAPIURL.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='VPAPIURL']")]
         public string VPAPIURL { get; set; }
 
+        /// <summary>
+        /// Gets or sets the VPAuthToken.
+        /// </summary>
+        /// <value>
+        /// The VPAuthToken.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='VPAuthToken']")]
         public string VPAuthToken { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [use CDTIntegration].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use CDTIntegration]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCDTIntegration']")]
         public bool UseCDTIntegration { get; set; }
 
+        /// <summary>
+        /// Gets or sets the CDTIntegrationURL.
+        /// </summary>
+        /// <value>
+        /// The CDTIntegrationURL.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CDTIntegrationURL']")]
         public string CDTIntegrationURL { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [XybionMBREnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [XybionMBREnable]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBREnable']")]
         public bool XybionMBREnable { get; set; }
 
@@ -750,33 +1268,93 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string XybionMBREnableActivationCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRBankAccXyb.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRBankAccXyb.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRBankAccXyb']")]
-        public string XybionMBRBankAccXyb { get; set; }
+        public int XybionMBRBankAccXyb { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRReserveTypeCodeXyb.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRReserveTypeCodeXyb.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRReserveTypeCodeXyb']")]
         public Codes XybionMBRReserveTypeCodeXyb { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRTransTypeCodeXyb.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRTransTypeCodeXyb.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRTransTypeCodeXyb']")]
         public Codes XybionMBRTransTypeCodeXyb { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRReserveSubTypeCodeXyb.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRReserveSubTypeCodeXyb.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRReserveSubTypeCodeXyb']")]
         public Codes XybionMBRReserveSubTypeCodeXyb { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRURL.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRURL.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRURL']")]
         public string XybionMBRURL { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRUserName.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRUserName.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRUserName']")]
         public string XybionMBRUserName { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRPassword.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRPassword.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRPassword']")]
         public string XybionMBRPassword { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRDownloadStatus.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRDownloadStatus.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRDownloadStatus']")]
         public string XybionMBRDownloadStatus { get; set; }
 
+        /// <summary>
+        /// Gets or sets the XybionMBRUploadStatus.
+        /// </summary>
+        /// <value>
+        /// The XybionMBRUploadStatus.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRUploadStatus']")]
         public string XybionMBRUploadStatus { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [ODGRTWEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ODGRTWEnable]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRTWEnable']")]
         public bool ODGRTWEnable { get; set; }
 
@@ -785,12 +1363,30 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string ODGRTWEnableActivationCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGRTWAPIURL.
+        /// </summary>
+        /// <value>
+        /// The ODGRTWAPIURL.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRTWAPIURL']")]
         public string ODGRTWAPIURL { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGRTWAuthToken.
+        /// </summary>
+        /// <value>
+        /// The ODGRTWAuthToken.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRTWAuthToken']")]
         public string ODGRTWAuthToken { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [ODGRCENABLE].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ODGRCENABLE]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRCENABLE']")]
         public bool ODGRCENABLE { get; set; }
 
@@ -799,12 +1395,30 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string ODGRCENABLEActivationCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGRCAPIURL.
+        /// </summary>
+        /// <value>
+        /// The ODGRCAPIURL.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRCAPIURL']")]
         public string ODGRCAPIURL { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGRCAUTHTOKEN.
+        /// </summary>
+        /// <value>
+        /// The ODGRCAUTHTOKEN.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRCAUTHTOKEN']")]
         public string ODGRCAUTHTOKEN { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [ODGMTGuidelinesEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ODGMTGuidelinesEnable]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGMTGuidelinesEnable']")]
         public bool ODGMTGuidelinesEnable { get; set; }
 
@@ -813,182 +1427,302 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string ODGMTGuidelinesEnableActivationCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGRMTURL.
+        /// </summary>
+        /// <value>
+        /// The ODGRMTURL.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRMTURL']")]
         public string ODGRMTURL { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGMTUserName.
+        /// </summary>
+        /// <value>
+        /// The ODGMTUserName.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGMTUserName']")]
         public string ODGMTUserName { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ODGMTPwd.
+        /// </summary>
+        /// <value>
+        /// The ODGMTPwd.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGMTPwd']")]
         public string ODGMTPwd { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [use ClaimDelTool].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use ClaimDelTool]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='UseClaimDelTool']")]
         public bool UseClaimDelTool { get; set; }
 
+        /// <summary>
+        /// Gets or sets the UseClaimDelToolActivationCode.
+        /// </summary>
+        /// <value>
+        /// The UseClaimDelToolActivationCode.
+        /// </value>
         /// <summary>
         /// Activation code to enable Claim Deletion Tool setting
         /// </summary>
         public string UseClaimDelToolActivationCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the UseDigital360.
+        /// </summary>
+        /// <value>
+        /// The UseDigital360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDigital360']")]
-        public string UseDigital360 { get; set; }
+        public bool UseDigital360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Digital360Url.
+        /// </summary>
+        /// <value>
+        /// The Digital360Url.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Url']")]
         public string Digital360Url { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Digital360UserId.
+        /// </summary>
+        /// <value>
+        /// The Digital360UserId.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360UserId']")]
         public string Digital360UserId { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Digital360Password.
+        /// </summary>
+        /// <value>
+        /// The Digital360Password.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Password']")]
         public bool Digital360Password { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Digital360OrganizationId.
+        /// </summary>
+        /// <value>
+        /// The Digital360OrganizationId.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360OrganizationId']")]
         public string Digital360OrganizationId { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Digital360TemplateId.
+        /// </summary>
+        /// <value>
+        /// The Digital360TemplateId.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360TemplateId']")]
         public string Digital360TemplateId { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EventTypeCode360.
+        /// </summary>
+        /// <value>
+        /// The EventTypeCode360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventTypeCode360']")]
         public Codes EventTypeCode360 { get; set; } //to test
 
+        /// <summary>
+        /// Gets or sets the EventStatusCode360.
+        /// </summary>
+        /// <value>
+        /// The EventStatusCode360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventStatusCode360']")]
         public Codes EventStatusCode360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the DepartmentCode360.
+        /// </summary>
+        /// <value>
+        /// The DepartmentCode360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DepartmentCode360']")]
         public Codes DepartmentCode360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PolicyLobCodeGC360.
+        /// </summary>
+        /// <value>
+        /// The PolicyLobCodeGC360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCodeGC360']")]
         public Codes PolicyLobCodeGC360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimTypeCodeGC360.
+        /// </summary>
+        /// <value>
+        /// The ClaimTypeCodeGC360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCodeGC360']")]
         public Codes ClaimTypeCodeGC360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PolicyLobCodeVA360.
+        /// </summary>
+        /// <value>
+        /// The PolicyLobCodeVA360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCodeVA360']")]
         public Codes PolicyLobCodeVA360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimTypeCodeVA360.
+        /// </summary>
+        /// <value>
+        /// The ClaimTypeCodeVA360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCodeVA360']")]
         public Codes ClaimTypeCodeVA360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimStatusCode360.
+        /// </summary>
+        /// <value>
+        /// The ClaimStatusCode360.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimStatusCode360']")]
         public Codes ClaimStatusCode360 { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [use Scope].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use Scope]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseScope']")]
         public bool UseScope { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [use CreateClaim].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use CreateClaim]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CreateClaim']")]
         public bool CreateClaim { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ScopeUrl.
+        /// </summary>
+        /// <value>
+        /// The ScopeUrl.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ScopeUrl']")]
         public string ScopeUrl { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimLob.
+        /// </summary>
+        /// <value>
+        /// The ClaimLob.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimLob']")]
-        public string ClaimLob { get; set; }
+        public int ClaimLob { get; set; }
 
+        /// <summary>
+        /// Gets or sets the orgtiEventTypeCodemezonelevel.
+        /// </summary>
+        /// <value>
+        /// The EventTypeCode.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventTypeCode']")]
         public Codes EventTypeCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PolicyLobCode.
+        /// </summary>
+        /// <value>
+        /// The PolicyLobCode.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCode']")]
         public Codes PolicyLobCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EventStatusCode.
+        /// </summary>
+        /// <value>
+        /// The EventStatusCode.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventStatusCode']")]
         public Codes EventStatusCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the DepartmentCode.
+        /// </summary>
+        /// <value>
+        /// The DepartmentCode.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DepartmentCode']")]
         public Codes DepartmentCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimTypeCode.
+        /// </summary>
+        /// <value>
+        /// The ClaimTypeCode.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCode']")]
         public Codes ClaimTypeCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimStatusCode.
+        /// </summary>
+        /// <value>
+        /// The ClaimStatusCode.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimStatusCode']")]
         public Codes ClaimStatusCode { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [EnableCustomHierarchy].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [EnableCustomHierarchy]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnableCustomHierarchy']")]
         public bool EnableCustomHierarchy { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimLinkLevel.
+        /// </summary>
+        /// <value>
+        /// The ClaimLinkLevel.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ClaimLinkLevel']/@value")]
-        public string ClaimLinkLevel { get; set; }
+        public int ClaimLinkLevel { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AccOwnrFnds']")]
-        public bool AccOwnrFnds { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrvntBckDtng']")]
-        public bool PrvntBckDtng { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='SubBankAcc']")]
-        public bool SubBankAcc { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrvntModfyngRes']")]
-        public bool PrvntModfyngRes { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AssignSubAcc']")]
-        public bool AssignSubAcc { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='PrvntBelowPaidRes']")]
-        public bool PrvntBelowPaidRes { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AccDepositBal']")]
-        public bool AccDepositBal { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FltrOthrPpl']")]
-        public bool FltrOthrPpl { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseMasterBankAcc']")]
-        public bool UseMasterBankAcc { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ShowResOrphns']")]
-        public bool ShowResOrphns { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AutoCrtWrkLossRest']")]
-        public bool AutoCrtWrkLossRest { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseResFilter']")]
-        public bool UseResFilter { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ShowLSSInvoice']")]
-        public bool ShowLSSInvoice { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='BillReviewFee']")]
-        public bool BillReviewFee { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='OrgBillRevFee']/@value")]
-        public string OrgBillRevFee { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowVoidClearedPmts']")]
-        public bool AllowVoidClearedPmts { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='OrgBillLevelEntityId']")]
-        public Codes OrgBillLevelEntityId { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddPersonInvolvedAsPayeeType']")]
-        public bool AddPersonInvolvedAsPayeeType { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='LSSChecksOnHold']")]
-        public bool LSSChecksOnHold { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddOrgHierarchyAsPayeeType']")]
-        public bool AddOrgHierarchyAsPayeeType { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IsPayeeAddressSelect']")]
-        public bool IsPayeeAddressSelect { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowSummaryForBookedReserve']")]
-        public bool AllowSummaryForBookedReserve { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoReadyToPrint']")]
-        public bool AutoReadyToPrint { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CheckUserLimit']")]
-        public bool CheckUserLimit { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PayeeOrder']")]
-        public bool PayeeOrder { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/group/OrderBankAcct")]
-        public string OrderBankAcct { get; set; }
-
+        /// <summary>
+        /// Gets or sets the MasterBankAcc.
+        /// </summary>
+        /// <value>
+        /// The MasterBankAcc.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='MasterBankAcc']")]
         public string MasterBankAcc { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AutoNum BankEmp].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AutoNum BankEmp]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AutoNumBankEmp']")]
         public bool AutoNumBankEmp { get; set; }
 
@@ -1001,281 +1735,767 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='ExcludeHolidays']")]
         public bool ExcludeHolidays { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowEditWCEmp].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowEditWCEmp]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowEditWCEmp']")]
         public bool AllowEditWCEmp { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [IgnoreSSNChecking].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [IgnoreSSNChecking]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='IgnoreSSNChecking']")]
         public bool IgnoreSSNChecking { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift1Name.
+        /// </summary>
+        /// <value>
+        /// The Shift1Name.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='Shift1Name']")]
         public string Shift1Name { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift1Start.
+        /// </summary>
+        /// <value>
+        /// The Shift1Start.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift1Start']")]
         public string Shift1Start { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift1End.
+        /// </summary>
+        /// <value>
+        /// The Shift1End.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift1End']")]
         public string Shift1End { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift2Name.
+        /// </summary>
+        /// <value>
+        /// The Shift2Name.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift2Name']")]
         public string Shift2Name { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift2Start.
+        /// </summary>
+        /// <value>
+        /// The Shift2Start.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift2Start']")]
         public string Shift2Start { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift2End.
+        /// </summary>
+        /// <value>
+        /// The Shift2End.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift2End']")]
         public string Shift2End { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift3Name.
+        /// </summary>
+        /// <value>
+        /// The Shift3Name.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift3Name']")]
         public string Shift3Name { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift3Start.
+        /// </summary>
+        /// <value>
+        /// The Shift3Start.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift3Start']")]
         public string Shift3Start { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Shift3End.
+        /// </summary>
+        /// <value>
+        /// The Shift3End.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Shift3End']")]
         public string Shift3End { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkSun].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkSun]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkSun']")]
         public bool WorkSun { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkMon].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkMon]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkMon']")]
         public bool WorkMon { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkTue].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkTue]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkTue']")]
         public bool WorkTue { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkWed].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkWed]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkWed']")]
         public bool WorkWed { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkThu].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkThu]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkThu']")]
         public bool WorkThu { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkFri].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkFri]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkFri']")]
         public bool WorkFri { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [WorkSat].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [WorkSat]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='WorkSat']")]
         public bool WorkSat { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AttchDiaryVis].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AttchDiaryVis]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AttchDiaryVis']")]
         public bool AttchDiaryVis { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [DeleteAllClaimDiaries].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DeleteAllClaimDiaries]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DeleteAllClaimDiaries']")]
         public bool DeleteAllClaimDiaries { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowDiaryPeek].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowDiaryPeek]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowDiaryPeek']")]
         public bool AllowDiaryPeek { get; set; }
 
+        /// <summary>
+        /// Gets or sets the DiaryOrgLvl.
+        /// </summary>
+        /// <value>
+        /// The DiaryOrgLvl.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DiaryOrgLvl']")]
-        public string DiaryOrgLvl { get; set; }
+        public int DiaryOrgLvl { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AutoLaunchDiary].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AutoLaunchDiary]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AutoLaunchDiary']")]
         public bool AutoLaunchDiary { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [Allow TaskDescription Filter].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Allow TaskDescription Filter]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowTaskDescriptionFilter']")]
         public bool AllowTaskDescriptionFilter { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [DefAssignedTo].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DefAssignedTo]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DefAssignedTo']")]
         public bool DefAssignedTo { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezeDiaryCompletionDate].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezeDiaryCompletionDate]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FreezeDiaryCompletionDate']")]
         public bool FreezeDiaryCompletionDate { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AdjAssignmentAutoDiary].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AdjAssignmentAutoDiary]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AdjAssignmentAutoDiary']")]
         public bool AdjAssignmentAutoDiary { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [CurrentDateForDiaries].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [CurrentDateForDiaries]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CurrentDateForDiaries']")]
         public bool CurrentDateForDiaries { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimantLength.
+        /// </summary>
+        /// <value>
+        /// The ClaimantLength.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimantLength']")]
         public string ClaimantLength { get; set; }
 
+        /// <summary>
+        /// Gets or sets the DenDiaries.
+        /// </summary>
+        /// <value>
+        /// The DenDiaries.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DenDiaries']")]
-        public string DenDiaries { get; set; }
+        public bool DenDiaries { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AdjAssignAutoDiaryClm].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AdjAssignAutoDiaryClm]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AdjAssignAutoDiaryClm']")]
         public bool AdjAssignAutoDiaryClm { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [NotifyAssignerOfCompletion].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [NotifyAssignerOfCompletion]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='NotifyAssignerOfCompletion']")]
         public bool NotifyAssignerOfCompletion { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [RestrictRequiredDiary].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [RestrictRequiredDiary]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RestrictRequiredDiary']")]
         public bool RestrictRequiredDiary { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [DateStampText].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DateStampText]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DateStampText']")]
         public bool DateStampText { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezeFreeText].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezeFreeText]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FreezeFreeText']")]
         public bool FreezeFreeText { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowEditDateStamp].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowEditDateStamp]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowEditDateStamp']")]
         public bool AllowEditDateStamp { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezEventDesc].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezEventDesc]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FreezEventDesc']")]
         public bool FreezEventDesc { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [DateEventDesc].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DateEventDesc]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='DateEventDesc']")]
         public bool DateEventDesc { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezLocDesc].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezLocDesc]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FreezLocDesc']")]
         public bool FreezLocDesc { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [UseLegacyComments].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UseLegacyComments]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseLegacyComments']")]
         public bool UseLegacyComments { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezeSuppFreeText].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezeSuppFreeText]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FreezeSuppFreeText']")]
         public bool FreezeSuppFreeText { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezePayOrderFreeText].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezePayOrderFreeText]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FreezePayOrderFreeText']")]
         public bool FreezePayOrderFreeText { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [DateStampHTMLText].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DateStampHTMLText]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DateStampHTMLText']")]
         public bool DateStampHTMLText { get; set; }
 
+        /// <summary>
+        /// Gets or sets the MemoHeight.
+        /// </summary>
+        /// <value>
+        /// The MemoHeight.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='MemoHeight']")]
-        public string MemoHeight { get; set; }
+        public int MemoHeight { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowEditDateAdjuster].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowEditDateAdjuster]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowEditDateAdjuster']")]
         public bool AllowEditDateAdjuster { get; set; }
 
+        /// <summary>
+        /// Gets or sets the hdAction.
+        /// </summary>
+        /// <value>
+        /// The hdAction.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='hdAction']")]
         public string hdAction { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [FreezeExistingNotes].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [FreezeExistingNotes]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='FreezeExistingNotes']")]
         public bool FreezeExistingNotes { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EnhanceNotesPrintOrder1.
+        /// </summary>
+        /// <value>
+        /// The EnhanceNotesPrintOrder1.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhanceNotesPrintOrder1']")]
-        public string EnhanceNotesPrintOrder1 { get; set; }
+        public int EnhanceNotesPrintOrder1 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EnhanceNotesPrintOrder2.
+        /// </summary>
+        /// <value>
+        /// The EnhanceNotesPrintOrder2.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhanceNotesPrintOrder2']")]
-        public string EnhanceNotesPrintOrder2 { get; set; }
+        public int EnhanceNotesPrintOrder2 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EnhanceNotesPrintOrder3.
+        /// </summary>
+        /// <value>
+        /// The EnhanceNotesPrintOrder3.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhanceNotesPrintOrder3']")]
-        public string EnhanceNotesPrintOrder3 { get; set; }
+        public int EnhanceNotesPrintOrder3 { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EnhNoteTime.
+        /// </summary>
+        /// <value>
+        /// The EnhNoteTime.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhNoteTime']")]
         public string EnhNoteTime { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [EnhNoteEditRight].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [EnhNoteEditRight]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhNoteEditRight']")]
         public bool EnhNoteEditRight { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [EnhNotePolicyInClaim].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [EnhNotePolicyInClaim]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnhNotePolicyInClaim']")]
         public bool EnhNotePolicyInClaim { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowNotesAtClaimant].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowNotesAtClaimant]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowNotesAtClaimant']")]
         public bool AllowNotesAtClaimant { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowEditingOfEnhNotesPdfReport].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowEditingOfEnhNotesPdfReport]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowEditingOfEnhNotesPdfReport']")]
         public bool AllowEditingOfEnhNotesPdfReport { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EnhNotesPDFReportEditingPassword.
+        /// </summary>
+        /// <value>
+        /// The EnhNotesPDFReportEditingPassword.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnhNotesPDFReportEditingPassword']")]
         public string EnhNotesPDFReportEditingPassword { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [TaskManagerDiary].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [TaskManagerDiary]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerDiary']")]
         public bool TaskManagerDiary { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='hdUpdateTasks']")]
-        public string hdUpdateTasks { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerEmail']")]
-        public bool TaskManagerEmail { get; set; }
-
+        /// <summary>
+        /// Gets or sets a value indicating whether [TaskMgrJobFiles].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [TaskMgrJobFiles]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskMgrJobFiles']")]
         public bool TaskMgrJobFiles { get; set; }
 
+        /// <summary>
+        /// TaskManager Email Flag
+        /// </summary>
+        /// /// <value>
+        ///   <c>true</c> if [TaskManager Email Notification Enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TaskManagerEmail']")]
+        public bool TaskManagerEmailFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the TMEmailNotification.
+        /// </summary>
+        /// <value>
+        /// The TMEmailNotification.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/TMEmailNotification")]
-        public string TMEmailNotification { get; set; }
+        public int TMEmailNotification { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='lstEmailUsers']")]
-        public string lstEmailUsers { get; set; }
+        /// <summary>
+        /// Gets or sets the lstEmailUsers.
+        /// </summary>
+        /// <value>
+        /// The lstEmailUsers.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='lstEmailUsers']/lstEmailUser", RowNodeName = "TMUser")]
+        public List<Dictionary<string, string>> TMEmailUsersList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the TMUserIdStr.
+        /// </summary>
+        /// <value>
+        /// The TMUserIdStr.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdStr']")]
-        public string TMUserIdStr { get; set; }
+        public string TMUserId { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserStr']")]
-        public string TMUserStr { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMUserStr']")]
-        public string hdnTMUserStr { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMGroupStr']")]
-        public string hdnTMGroupStr { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMLstGroups']")]
-        public string hdnTMLstGroups { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnTMLstUsers']")]
-        public string hdnTMLstUsers { get; set; }
-
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='hdnlstDisplayUserList']")]
-        public string hdnlstDisplayUserList { get; set; }
-
+        /// <summary>
+        /// Gets or sets a value indicating whether [UsePolicyInterface].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UsePolicyInterface]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UsePolicyInterface']")]
         public bool UsePolicyInterface { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [UseStagingPolicySystem].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UseStagingPolicySystem]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseStagingPolicySystem']")]
         public bool UseStagingPolicySystem { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowPolicySearch].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowPolicySearch]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowPolicySearch']")]
         public bool AllowPolicySearch { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [NoReqFieldsForPolicySearch].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [NoReqFieldsForPolicySearch]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='NoReqFieldsForPolicySearch']")]
         public bool NoReqFieldsForPolicySearch { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PolicySearchCount.
+        /// </summary>
+        /// <value>
+        /// The PolicySearchCount.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicySearchCount']")]
-        public string PolicySearchCount { get; set; }
+        public int PolicySearchCount { get; set; }
 
+        /// <summary>
+        /// Gets or sets the PolicyCvgType.
+        /// </summary>
+        /// <value>
+        /// The PolicyCvgType.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/PolicyCvgType")]
-        public string PolicyCvgType { get; set; }
+        public int PolicyCvgType { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [UseCodeMapping].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UseCodeMapping]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCodeMapping']")]
         public bool UseCodeMapping { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [UploadCheckTotal].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UploadCheckTotal]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UploadCheckTotal']")]
         public bool UploadCheckTotal { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [ShowMediaViewButton].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ShowMediaViewButton]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ShowMediaViewButton']")]
         public bool ShowMediaViewButton { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [OpenPointPolicy].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [OpenPointPolicy]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OpenPointPolicy']")]
         public bool OpenPointPolicy { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [AllowAutoLogin].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowAutoLogin]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AllowAutoLogin']")]
         public bool AllowAutoLogin { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether [EnableTPAAccess].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [EnableTPAAccess]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableTPAAccess']")]
         public bool EnableTPAAccess { get; set; }
 
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseMultiCurrency']")]
-        public bool UseMultiCurrency { get; set; }
-
+        /// <summary>
+        /// Gets or sets a value indicating whether [RMXLSSEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [RMXLSSEnable]; otherwise, <c>false</c>.
+        /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='RMXLSSEnable']")]
         public bool RMXLSSEnable { get; set; }
 
-        public List<Codes> PSOEventTypeCodes { get; set; }
-
+        /// <summary>
+        /// Gets or sets the LanguageFormatList.
+        /// </summary>
+        /// <value>
+        /// The LanguageFormatList.
+        /// </value>
         public List<RegionalFormat> LanguageFormatList { get; set; }
-
-        public List<IDictionary<string, object>> BankAccountList { get; set; }
-
+        
+        /// <summary>
+        /// Gets or sets the IncidentCollectionList.
+        /// </summary>
+        /// <value>
+        /// The IncidentCollectionList.
+        /// </value>
         public List<IDictionary<string, object>> IncidentCollectionList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the OrgLevelList.
+        /// </summary>
+        /// <value>
+        /// The OrgLevelList.
+        /// </value>
         public List<IDictionary<string, object>> OrgLevelList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the ClaimLobList.
+        /// </summary>
+        /// <value>
+        /// The ClaimLobList.
+        /// </value>
         public List<IDictionary<string, object>> ClaimLobList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the EhnNotesSortOrderList.
+        /// </summary>
+        /// <value>
+        /// The EhnNotesSortOrderList.
+        /// </value>
         public List<IDictionary<string, object>> EhnNotesSortOrderList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the FinHistoryEvalList.
+        /// </summary>
+        /// <value>
+        /// The FinHistoryEvalList.
+        /// </value>
         public List<IDictionary<string, object>> FinHistoryEvalList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the AutoPopulateClaimList.
+        /// </summary>
+        /// <value>
+        /// The AutoPopulateClaimList.
+        /// </value>
         public List<IDictionary<string, object>> AutoPopulateClaimList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the SearchExternalPolicyList.
+        /// </summary>
+        /// <value>
+        /// The SearchExternalPolicyList.
+        /// </value>
         public List<IDictionary<string, object>> SearchExternalPolicyList { get; set; }
 
-        public List<IDictionary<string, object>> OrderBankAccountList { get; set; }
-
+        /// <summary>
+        /// Gets or sets the TaskManagerEmailList.
+        /// </summary>
+        /// <value>
+        /// The TaskManagerEmailList.
+        /// </value>
         public List<IDictionary<string, object>> TaskManagerEmailList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the JurisInPolicyTrackingList.
+        /// </summary>
+        /// <value>
+        /// The JurisInPolicyTrackingList.
+        /// </value>
         public List<IDictionary<string, object>> JurisInPolicyTrackingList { get; set; }
 
+        /// <summary>
+        /// Gets or sets the AutoAssignAdjusterList.
+        /// </summary>
+        /// <value>
+        /// The AutoAssignAdjusterList.
+        /// </value>
         public List<IDictionary<string, object>> AutoAssignAdjusterList { get; set; }
     }
 }

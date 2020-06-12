@@ -62,20 +62,6 @@ namespace Claims.Application.RMUtilities
 			  {"AutoLaunchDiary","AUTO_LAUNCH_DIARY"},
 			{"DefAssignedTo","DEFAULT_ASSIGNED_TO"},
             {"DenDiaries","REVIEWED_DIARIES_DEN"},
-			{"AccOwnrFnds","ACC_LINK_FLAG"},
-			{"SubBankAcc","USE_SUB_ACCOUNT"},
-			{"AssignSubAcc","ASSIGN_SUB_ACCOUNT"},
-			{"AccDepositBal","NO_SUB_DEP_CHECK"},
-			{"FltrOthrPpl","FILTER_OTH_PEOPLE"},
-			{"ShowResOrphns","RES_SHOW_ORPHANS"},
-			{"PrvntBckDtng","PREV_RES_BACKDATING"},
-			{"PrvntModfyngRes","PREV_RES_MODIFYZERO"},
-			{"PrvntBelowPaidRes","PREV_RES_BELOWPAID"},
-			{"UseMasterBankAcc","USE_MAST_BANK_ACCT"},
-			{"UseResFilter","USE_RES_FILTER"},
-            {"BillReviewFee","USE_BILL_REV_FEE"},
-            {"OrgBillRevFee","ORG_BILL_REV_FEE"},
-             {"OrgBillLevelEntityId","ORG_BILL_REV_FEE_EID"},
 			{"ClaimLetterFlag","CLM_LTR_FLAG"}, 
 			{"AutoFROIACORDFlag","AUTO_FROIACORD_FLAG"}, 
 			{"PhysicianSearchFlag","HOSP_PHYS_ANY_ENT"},
@@ -99,7 +85,6 @@ namespace Claims.Application.RMUtilities
 			{"WorkThu","WORK_THU"},
 			{"WorkFri","WORK_FRI"},
 			{"WorkSat","WORK_SAT"},
-
 			{"AttchDiaryVis","ATTACH_DIARY_VIS"},
 			{"AllowDiaryPeek","ALLOW_GLOBAL_PEEK"},
 			{"DiaryOrgLvl","DIARY_ORG_LEVEL"},							  
@@ -119,7 +104,6 @@ namespace Claims.Application.RMUtilities
 			{"AllowTaskDescriptionFilter","ALLOW_TD_FILTER"},
 			{"EnhNoteTime","ENH_NOTE_TIME_LIMIT"},
 			{"EnhNoteEditRight","ENH_NOTE_EDT_RIGHTS"},
-			{"AutoCrtWrkLossRest","CREATE_WL_RES_RCDS"},
 			{"UseLegacyComments","USE_LEGACY_COMMENTS"}, 
 			{"RMXLSSEnable","RMX_LSS_ENABLE"},
             {"FreezeDiaryCompletionDate", "FREEZE_DIARY_COMPLETION_DT"},
@@ -219,7 +203,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES"); 
             arrSystemFields.Add("AutoNumPin", "AUTO_NUM_PIN");
             arrSystemFields.Add("UseEntityApproval", "USE_ENTITY_APPROVAL");
-            arrSystemFields.Add("ShowLSSInvoice", "SHOW_LSS_INVOICE");
             arrSystemFields.Add("UsePolicyLOBFilter", "USE_POLICY_LOB");
             arrSystemFields.Add("UseBRS", "USE_BRS");
             arrSystemFields.Add("UseGCLOB", "USE_GC_LOB");
@@ -236,12 +219,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("TypeaheadLengthEnitity", "TYPEAHEAD_ENTITY");
             arrSystemFields.Add("DoOfacCheck", "DO_OFAC_CHECK");
             arrSystemFields.Add("ResultPayeeCheckReview", "RECORDS_PAYEE_REVIEW");
-            arrSystemFields.Add("AllowVoidClearedPmts", "ALLOW_VOID_CLRD_PMTS");
-            arrSystemFields.Add("LSSChecksOnHold", "LSS_CHECKS_ON_HOLD");
-            arrSystemFields.Add("AddPersonInvolvedAsPayeeType", "PI_AS_PAYEE_TYPE");
-            arrSystemFields.Add("AddOrgHierarchyAsPayeeType", "ORG_HIER_PAYEE_TYPE");
-            arrSystemFields.Add("IsPayeeAddressSelect", "PAYEE_ADDRESS_SELECT");
-            arrSystemFields.Add("AutoReadyToPrint", "AUTO_READY_TO_PRINT");
             arrSystemFields.Add("FreezeSuppFreeText", "FREEZE_SUP_TEXT_FLAG");
             arrSystemFields.Add("FreezePayOrderFreeText", "FREEZE_PAY_TEXT_FLAG");
             arrSystemFields.Add("DateStampHTMLText", "DATE_STAMP_HTML");
@@ -251,8 +228,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("AutoPopulateDpt", "AUTO_POPU_DPT");
             arrSystemFields.Add("AutoFillDpteid", "AUTO_POPU_DPT_ID");
             arrSystemFields.Add("EnhNotePolicyInClaim", "ENH_NOTE_POL_CLAIM");
-            arrSystemFields.Add("BaseCurrencyType", "BASE_CURRENCY_CODE");
-            arrSystemFields.Add("UseMultiCurrency", "USE_MULTI_CURRENCY");
             arrSystemFields.Add("UseClaimantName", "USE_CLAIMANT_NAME");
             arrSystemFields.Add("EnableVSS", "ENABLE_VSS");
             arrSystemFields.Add("AdjAssignmentAutoDiary", "ADJ_ASIGN_AUTO_DIARY"); 
@@ -298,7 +273,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseImgRightWebService", "USE_IMAGE_RIGHT_WS");
             arrSystemFields.Add("AllowAutoLogin", "ALLOW_AUTO_LOGIN");  
             arrSystemFields.Add("AddModifyAddress", "ADD_ADDRESS_FLAG");  
-            arrSystemFields.Add("AllowSummaryForBookedReserve", "ALW_SMR_BOOKED_RES");
             arrSystemFields.Add("AllowEditingOfEnhNotesPdfReport", "ENH_NOTE_PDF_EDITING"); 
             arrSystemFields.Add("EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD"); 
             arrSystemFields.Add("UseDigital360", "USE_DIGITAL_360");
@@ -323,8 +297,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ClaimLob", "CLAIM_LOB");
 
             arrSystemFields.Add("PolicyLobCode", "POLICY_LOB_CODE");
-
-
             arrSystemFields.Add("EventTypeCode360", "EVENT_TYPE_CODE_360");
 
             arrSystemFields.Add("EventStatusCode360", "EVT_STATUS_CODE_360");
@@ -344,8 +316,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseRuleEngine", "USE_RULE_ENGINE");
             arrSystemFields.Add("UseMedicalManagement", "USE_MED_MNGMT");
             arrSystemFields.Add("UseDocumentSearch", "IS_ELASTIC_ENABLED");
-            arrSystemFields.Add("CheckUserLimit", "CHK_MAN_PAY_LIMITS");
-            arrSystemFields.Add("PayeeOrder", "CHK_PAYEE_ORDER");
             arrSystemFields.Add("EnhancedNotesThreshold", "ENH_NOTE_LIMIT");
             arrSystemFields.Add("RmxVPEnable", "RMX_VP_ENABLE");
             arrSystemFields.Add("VPAuthToken", "VP_AUTH_TOKEN");
@@ -680,42 +650,18 @@ namespace Claims.Application.RMUtilities
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ADJ_AUTOASSIGN_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoAdj']");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
                     if (objElm != null)
                     {
-                        if (iDbData == 0)
-                        {
-                            objElm.InnerText = "";
-                        }
-                        else if (iDbData == 1 || iDbData == 2)
-                        {
-                            objElm.InnerText = "True";
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
-                            if (objElm != null)
-                            {
-                                objElm.InnerText = iDbData.ToString();
-                            }
-                        }
+                        objElm.InnerText = iDbData.ToString();
                     }
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='RPT_DATE_AUTO_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoClaimReported']");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
                     if (objElm != null)
                     {
-                        if (iDbData == 0)
-                        {
-                            objElm.InnerText = "";
-                        }
-                        else if (iDbData == 1 || iDbData == 2)
-                        {
-                            objElm.InnerText = "True";
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
-                            if (objElm != null)
-                            {
-                                objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();
-                            }
-                        }
+                        objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();                        
                     }
 
                     objElm = null;
@@ -723,16 +669,27 @@ namespace Claims.Application.RMUtilities
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
                     if (objElm != null)
                     {
-                        if (objElm.InnerText == true.ToString())
+                        if (Conversion.ConvertStrToBool(objElm.InnerText))
                         {
-
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                             if (objElm != null)
                             {
-                                objElm.InnerText = iDbData.ToString();
+                                if (iDbData == 0)
+                                    objElm.InnerText = "1";
+                                else
+                                    objElm.InnerText = "2";
                             }
                         }
-                        //// GetTMUserNameList(ref p_objXmlDocument);
+                        else
+                        {
+                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                            if (objElm != null)
+                            {
+                                objElm.InnerText = "0";
+                            }
+                        }
+
+                        GetTMUserNameList(ref p_objXmlDocument);
                     }
 
                     objElm = null;
@@ -884,11 +841,10 @@ namespace Claims.Application.RMUtilities
                     objTempElement = p_objXmlDocument.CreateElement("EnhPolicyStatus");
                     objTempElement.InnerText = Convert.ToString(iDbData);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-                    p_objXmlDocument = LoadTandEBankAcc(p_objXmlDocument);
+                    //p_objXmlDocument = LoadTandEBankAcc(p_objXmlDocument);
 
                     objTaskMgr = new TaskManager(m_iClientId, configKeys, connectionStrings);
                     objTaskMgr.GetTasksForTaskMgrDiary(null, out blnIsTaskExist);
-                    p_objXmlDocument.SelectSingleNode("//control[@name='hdUpdateTasks']").InnerText = blnIsTaskExist.ToString();
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RMXLSSEnable']");
                     if (objElm != null && objElm.InnerText != "True")
                     {
@@ -912,6 +868,11 @@ namespace Claims.Application.RMUtilities
 
                     objElm.SetAttribute("codeid", strTemp);
                     objElm.AppendChild(objNode);
+
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventId']");
+                    if (objElm != null)
+                        objElm.InnerText = strTemp;
+
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOCLIST_USER_LIMIT'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DocList']");
                     if (objElm != null)
@@ -1003,20 +964,6 @@ namespace Claims.Application.RMUtilities
 
                     objElm = null;
 
-                    iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='STRATAWARE_USER_ID'"), out bReturn);
-                    if (iDbData > 0)
-                    {
-                        objUserlogin = new UserLogin(iDbData, m_iClientId, configKeys, connectionStrings);
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='StratawareUserName']");
-
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = objUserlogin.objUser.FirstName + " " + objUserlogin.objUser.LastName;
-                        }
-
-                    }
-
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_ROLE'"), out blnSuccess);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
                     if (objElm != null)
@@ -1073,7 +1020,6 @@ namespace Claims.Application.RMUtilities
 
                         sValues = sValues + objRowTxt.InnerText + "|" + Convert.ToString(objRead.GetInt32("TABLE_ID")) + "*";
                         objTempElement.AppendChild(objLstRow);
-
                     }
 
 
@@ -1141,12 +1087,12 @@ namespace Claims.Application.RMUtilities
         /// Gets the PSO excluded Event type
         /// </summary>
         /// <returns>Xml containing the Event types</returns>
-        private XmlDocument GetPSOEventType(ref string strCodeId)//asif
+        private XmlDocument GetPSOEventType(ref string strCodeId)
         {
             XmlDocument objDOM = null;
             XmlElement objElemParent = null;
             XmlElement objElemTemp = null;
-            string sSQL = "";
+            string sSQL = string.Empty;
             DbReader objReader = null;
             try
             {
@@ -1161,7 +1107,9 @@ namespace Claims.Application.RMUtilities
                     while (objReader.Read())
                     {
                         objElemTemp = objDOM.CreateElement("EventType");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE")));
+                        objElemTemp.SetAttribute("id", Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE")));
+                        objElemTemp.SetAttribute("shortCode", objReader.GetString("SHORT_CODE"));
+                        objElemTemp.SetAttribute("desc", objReader.GetString("CODE_DESC"));
                         objElemTemp.InnerText = objReader.GetString("SHORT_CODE") + " " + objReader.GetString("CODE_DESC");
                         objDOM.FirstChild.AppendChild(objElemTemp);
                         strCodeId = strCodeId + " " + Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE"));
@@ -1203,9 +1151,35 @@ namespace Claims.Application.RMUtilities
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             DbCommand objCmd = null;
             SysSettings objSysSetting = null;
+            string defaultTime = "0.0";
+            string defaultValues = "True";
             try
             {
-                XMLDoc = p_objXmlDocument;
+                XMLDoc = p_objXmlDocument;                
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
+                if (objElm != null && objElm.InnerText==string.Empty) {
+                    objElm.InnerText = defaultTime;
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                if (objElm != null)
+                {
+                    if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                        defaultValues = "False";
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
+                    objElm.InnerText = defaultValues;
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
+                if (objElm != null)
+                {
+                    if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                        defaultValues = "False";
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowJurisdiction']");
+                    objElm.InnerText = defaultValues;
+                }
+
                 XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");
                 if (xCheckControlCount == null || xCheckControlCount.Count == 0)
                 {
@@ -1299,7 +1273,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseCaseMgmt']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
@@ -1308,7 +1282,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseToken']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TOKEN'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
@@ -1376,7 +1350,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDCIReportingFields']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_DCI_FIELDS'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_DCI_FIELDS'");
@@ -1386,7 +1360,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseCLUEReportingFields']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
@@ -1395,7 +1369,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
@@ -1404,7 +1378,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'ENB_CUSTOM_HIERARHCY'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'ENB_CUSTOM_HIERARHCY'");
@@ -1420,17 +1394,12 @@ namespace Claims.Application.RMUtilities
                         sParamValue = (0).ToString();
 
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoAdj']");
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == true.ToString())
-                            {
-                                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
-                                if (objElm != null && (objElm.InnerText == (1).ToString() || objElm.InnerText == (2).ToString()))
-                                {
-                                    sParamValue = objElm.InnerText;
-                                }
-                            }
+                            if(!string.IsNullOrEmpty(objElm.InnerText))
+                                sParamValue = objElm.InnerText;
+
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ADJ_AUTOASSIGN_FLAG'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
 
@@ -1442,24 +1411,15 @@ namespace Claims.Application.RMUtilities
                         dictParams.Clear();
                         strSQL.Clear();
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAutoClaimReported']");
-                        if (objElm != null)
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
+                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
                         {
-                            if (objElm.InnerText == true.ToString())
+                            if (objElm.InnerText == (3).ToString())
                             {
-                                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
-                                if (objElm != null)
-                                {
-                                    if (objElm.InnerText == (3).ToString())
-                                    {
-                                        objElm.InnerText = (1).ToString();
-                                    }
-                                }
-                                if (objElm != null && (objElm.InnerText == (1).ToString() || objElm.InnerText == (2).ToString()))
-                                {
-                                    sParamValue = objElm.InnerText;
-                                }
+                                objElm.InnerText = (1).ToString();
                             }
+                            sParamValue = objElm.InnerText;
+
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'RPT_DATE_AUTO_FLAG'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
 
@@ -1471,24 +1431,16 @@ namespace Claims.Application.RMUtilities
                         dictParams.Clear();
                         strSQL.Clear();
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']") != null)
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                        if (objElm != null)
                         {
                             objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
                             if (!string.IsNullOrEmpty(objElm.InnerText))
                             {
-                                if (objElm.InnerText == true.ToString())
-                                {
-                                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                                    if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
-                                    {
-                                        sParamValue = objElm.InnerText;
-                                    }
-                                    else
-                                    {
-                                        sParamValue = "0";
-                                    }
-                                }
+                                if(objElm.InnerText == "1")
+                                    sParamValue = "0";
+                                else
+                                    sParamValue = "1";
                             }
                             else
                             {
@@ -1508,14 +1460,12 @@ namespace Claims.Application.RMUtilities
                         dictParams.Clear();
                         strSQL.Clear();
                         objCon.ExecuteNonQuery("DELETE FROM TM_EMAIL_NOTIFICATION_USERLIST");
-                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']") != null)
+                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification") != null)
                         {
                             objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
-                            if (!string.IsNullOrEmpty(objElm.InnerText))
+                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                            if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
                             {
-                                if (objElm.InnerText == true.ToString())
-                                {
                                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdStr']");
                                     if (objElm != null)
                                     {
@@ -1541,10 +1491,9 @@ namespace Claims.Application.RMUtilities
                                         }
 
                                     }
-                                }
                             }
                         }
-                        ///// GetTMUserNameList(ref p_objXmlDocument);
+                        GetTMUserNameList(ref p_objXmlDocument);
 
                         sParamValue = (0).ToString();
                         dictParams.Clear();
@@ -1554,15 +1503,7 @@ namespace Claims.Application.RMUtilities
                         {
                             objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']");
-                            if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText == true.ToString())
-                            {
-
-                                sParamValue = "-1";
-                            }
-                            else
-                            {
-                                sParamValue = "0";
-                            }
+                            sParamValue = Conversion.ConvertStrToBool(objElm.InnerText) ? "-1" : "0";
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TASK_MGR_JOBFILES'", "~STR_PARM_VALUE~"));
                             dictParams.Add("STR_PARM_VALUE", sParamValue);
 
@@ -1617,7 +1558,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseScriptEditor']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
@@ -1626,7 +1567,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                         if (objElm != null)
                         {
-                            if (string.Compare(objElm.InnerText, "True", true) == 0)
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'PSO_REP_FLAG'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'PSO_REP_FLAG'");
@@ -1768,7 +1709,7 @@ namespace Claims.Application.RMUtilities
                         if (objElm != null)
                         {
 
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'QUALITY_MGT_FLAG'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'QUALITY_MGT_FLAG'");
@@ -1777,7 +1718,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAllTransTypes']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_ALL_TRANS_TYPES'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_ALL_TRANS_TYPES'");
@@ -1788,19 +1729,18 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BRS2FeeTbl']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'BRS_2ND_TBL'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'BRS_2ND_TBL'");
 
-                        }
+                        }                        
 
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name='PSOEventTypes']");
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventId']");
                         objCon.ExecuteNonQuery("DELETE from SYS_EVENT_TYPE_PSO");
                         if (objElm != null)
                         {
-                            string strEventTypes = objElm.GetAttribute("codeid");
+                            string strEventTypes = objElm.InnerText;
                             string[] straEventTypes = strEventTypes.Split(' ');
                             foreach (string strEventType in straEventTypes)
                             {
@@ -1816,14 +1756,19 @@ namespace Claims.Application.RMUtilities
                         string strTemp = string.Empty;
                         objDocTemp = GetPSOEventType(ref strTemp);
                         objNode = p_objXmlDocument.ImportNode(objDocTemp.DocumentElement, true);
+                        if(objElm!=null)
+                            objElm.InnerText = strTemp;
 
-                        objElm.SetAttribute("codeid", strTemp);
-                        objElm.AppendChild(objNode);
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name='PSOEventTypes']");
+                        if (objElm != null) {
+                            objElm.RemoveChild(objElm.FirstChild);
+                            objElm.AppendChild(objNode); 
+                        }
 
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='MultiCovgPerClm']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = 0,USE_RSV_WK = 0 WHERE LINE_OF_BUS_CODE IN (241,242,243,845,847)");
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME IN ('USE_DI_LOB','USE_PC_LOB','USE_VA_LOB')");
@@ -1866,7 +1811,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='StrataWare']");
                         if (objElm != null)
                         {
-                            if (!string.Equals(objElm.InnerText, "True", StringComparison.InvariantCultureIgnoreCase))
+                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='EnableSingleuser'");
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
@@ -1878,7 +1823,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnableSingleuser']");
                         if (objElm != null)
                         {
-                            if (!string.Equals(objElm.InnerText, "True", StringComparison.InvariantCultureIgnoreCase))
+                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
                             }
@@ -1890,7 +1835,7 @@ namespace Claims.Application.RMUtilities
                         if (objElm != null)
                         {
 
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                                 objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
@@ -1901,7 +1846,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='UseMultiCurrency']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "True")
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='USE_BRS'");
 
@@ -1998,7 +1943,10 @@ namespace Claims.Application.RMUtilities
                                 sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
                                 break;
                             case "checkbox":
-                                sValue = objNode.InnerText.ToLower() == "true" ? "-1" : "0";
+                                if (Conversion.ConvertStrToBool(objNode.InnerText))
+                                    sValue = "-1";
+                                else
+                                    sValue = "0";
                                 break;
                             case "date":
                                 sValue = Conversion.GetDate(objNode.InnerText);
@@ -2132,7 +2080,7 @@ namespace Claims.Application.RMUtilities
                     switch (sControlType)
                     {
                         case "checkbox":
-                            if (sValue.Equals("-1") || sValue.Equals("1") || sValue.Equals("True"))
+                            if (Conversion.ConvertStrToBool(sValue))
                                 objXmlElement.InnerText = "True";
                             else
                                 objXmlElement.InnerText = "";
@@ -2191,7 +2139,10 @@ namespace Claims.Application.RMUtilities
                                 sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
                                 break;
                             case "checkbox":
-                                sValue = objNode.InnerText.ToLower() == "true" ? "-1" : "0";
+                                if (Conversion.ConvertStrToBool(objNode.InnerText))
+                                    sValue = "-1";
+                                else
+                                    sValue = "0";
                                 break;
                             case "date":
                                 sValue = Conversion.GetDate(objNode.InnerText);
@@ -2649,74 +2600,6 @@ namespace Claims.Application.RMUtilities
         }
 
         /// <summary>
-        /// Get the Time and Expense details
-        /// </summary>
-        /// <param name="p_objXmlDocument">Input xml structure document</param>
-        private XmlDocument LoadTandEBankAcc(XmlDocument p_objXmlDocument)
-        {
-            int iFlag = 0;
-            string sSQL = "";
-            DbReader objRdr = null;
-            XmlElement objBankAccElm = null;
-            XmlNode objNod = null;
-            try
-            {
-                objNod = p_objXmlDocument.SelectSingleNode("//control[@name='SubBankAcc']");
-                if (objNod != null)
-                    
-                    if (objNod.InnerText == "False")
-                    {
-                        using (objRdr = DbFactory.GetDbReader(ConnectString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
-                        {
-                            if (objRdr.Read())
-                                iFlag = objRdr.GetInt16("USE_SUB_ACCOUNT");
-                        }
-                    }
-                    else
-                    {
-                        iFlag = Conversion.ConvertStrToInteger(objNod.InnerText);
-                    }
-               
-                if (iFlag == 0)
-                    sSQL = "SELECT ACCOUNT_NAME,ACCOUNT_ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
-                else
-                    sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
-                
-                objBankAccElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BankAccount']");
-                objBankAccElm.InnerText = "";
-                if (objBankAccElm != null)
-                {
-                    using (objRdr = DbFactory.GetDbReader(ConnectString, sSQL))
-                    {
-                        if (objRdr.Read())
-                        {
-                            if (iFlag == 0)
-                            {
-                                objBankAccElm.SetAttribute("value", objRdr.GetString("ACCOUNT_NAME"));
-                                objBankAccElm.InnerText = objRdr.GetInt32("ACCOUNT_ID").ToString();
-                            }
-                            else
-                            {
-                                objBankAccElm.SetAttribute("value", objRdr.GetString("SUB_ACC_NAME"));
-                                objBankAccElm.InnerText = objRdr.GetInt32("SUB_ROW_ID").ToString();
-                            }
-                        }
-                    }
-                }
-                return p_objXmlDocument;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objBankAccElm = null;
-                objNod = null;
-            }
-        }
-
-        /// <summary>
         /// Checks for the Use Incident Collection password
         /// </summary>
         /// <param name="p_objXmlDoc">Xml Document with data to save</param>
@@ -2972,102 +2855,82 @@ namespace Claims.Application.RMUtilities
             int iIsGroup = 0;
             string sLogin_Username = string.Empty;
             string sConcateUserList = string.Empty;
-
             string sTMUserIdStr = "";
-            string sTMUserStr = "";
-            string shdnTMUserStr = "";
-            string shdnTMGroupStr = "";
-            string slstDisplayUserList = "";
             string sDisplayName = "";
-            string sDisplayValue = "";
+            XmlDocument objDOM = new XmlDocument();
+            XmlElement objElemTemp = null;
+            XmlElement objElemParent = null;
+            XmlNode objNode = null;
             try
             {
                
                 objCon = DbFactory.GetDbConnection(ConnectString);
                 objCon.Open();
-                sSql = "SELECT * FROM TM_EMAIL_NOTIFICATION_USERLIST";
+                sSql = "SELECT * FROM TM_EMAIL_NOTIFICATION_USERLIST";                
+                objElemParent = objDOM.CreateElement("lstEmailUser");
+                objDOM.AppendChild(objElemParent);
                 using (DbReader objReader = Claims.Db.DbFactory.ExecuteReader(ConnectString, sSql))
                 {
                     while (objReader.Read())
                     {
+                        objElemTemp = objDOM.CreateElement("TMUser");
                         sDisplayName = "";
                         iUserId = objReader.GetInt("USER_ID");
-                        iIsGroup = objReader.GetInt("IS_GROUP");
+                        iIsGroup = objReader.GetInt32("IS_GROUP");
                         if (iIsGroup == -1)
                             sGroupName = GetGroupName(iUserId, ConnectString);
                         else
                             sLogin_Username = GetUserName(iUserId);
                         sDisplayName = iIsGroup == -1 ? sGroupName : sLogin_Username;
-                        sDisplayValue = iIsGroup == -1 ? "G" + iUserId.ToString() : "U" + iUserId.ToString();
-                        if (string.IsNullOrEmpty(slstDisplayUserList))
-                            slstDisplayUserList = sDisplayValue + "_" + sDisplayName;
-                        else
-                            slstDisplayUserList = slstDisplayUserList + "," + sDisplayValue + "_" + sDisplayName;
                         if (string.IsNullOrEmpty(sTMUserIdStr))
                         {
                             if (iIsGroup == -1)
+                            {
                                 sTMUserIdStr = "G" + iUserId.ToString();
+                                objElemTemp.SetAttribute("value", iUserId.ToString());
+                                objElemTemp.SetAttribute("usertype", "G");
+                                objElemTemp.SetAttribute("title", sDisplayName);
+                            }
                             else
+                            {
                                 sTMUserIdStr = "U" + iUserId.ToString();
+                                objElemTemp.SetAttribute("value", iUserId.ToString());
+                                objElemTemp.SetAttribute("usertype", "U");
+                                objElemTemp.SetAttribute("title", sDisplayName);
+                            }
                         }
                         else
                         {
                             if (iIsGroup == -1)
-
+                            {
                                 sTMUserIdStr = sTMUserIdStr + " G" + iUserId.ToString();
+                                objElemTemp.SetAttribute("value", iUserId.ToString());
+                                objElemTemp.SetAttribute("usertype", "G");
+                                objElemTemp.SetAttribute("title", sDisplayName);
+                            }
                             else
+                            {
                                 sTMUserIdStr = sTMUserIdStr + " U" + iUserId.ToString();
-                        }
-                        if (string.IsNullOrEmpty(sTMUserStr))
-                            sTMUserStr = sGroupName;
-                        else
-                            sTMUserStr = sTMUserStr + " " + sGroupName;
-                        if (iIsGroup == 0)
-                        {
-                            if (string.IsNullOrEmpty(shdnTMUserStr))
-                            {
-                                shdnTMUserStr = "U" + iUserId.ToString();
-                            }
-                            else
-                            {
-                                shdnTMUserStr = shdnTMUserStr + ",U" + iUserId.ToString();
+                                objElemTemp.SetAttribute("value", iUserId.ToString());
+                                objElemTemp.SetAttribute("usertype", "U");
+                                objElemTemp.SetAttribute("title", sDisplayName);
                             }
                         }
-                        else
-                        {
-                            if (string.IsNullOrEmpty(shdnTMUserStr))
-                            {
-                                shdnTMGroupStr = "G" + iUserId.ToString();
-                            }
-                            else
-                            {
-                                shdnTMGroupStr = shdnTMUserStr + ",G" + iUserId;
-                            }
-
-                        }
-
+                        objDOM.FirstChild.AppendChild(objElemTemp);
                     } 
                 }
-
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='hdnlstDisplayUserList']");
-                if (objElm != null)
-                    objElm.InnerText = slstDisplayUserList;
-
+                
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdStr']");
                 if (objElm != null)
                     objElm.InnerText = sTMUserIdStr;
 
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserStr']");
-                if (objElm != null)
-                    objElm.InnerText = sTMUserStr;
-
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='hdnTMUserStr']");
-                if (objElm != null)
-                    objElm.InnerText = shdnTMUserStr;
-
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='hdnTMGroupStr']");
-                if (objElm != null)
-                    objElm.InnerText = shdnTMGroupStr;
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='lstEmailUsers']");
+                if(objElm != null)
+                {
+                    objElm.RemoveChild(objElm.FirstChild);
+                    objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);
+                    objElm.AppendChild(objNode);
+                }
 
             }
             catch (Exception ex)

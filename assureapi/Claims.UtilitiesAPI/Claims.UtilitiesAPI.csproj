@@ -6,8 +6,9 @@
 
   <ItemGroup>
     <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.2" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="3.1.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyModel" Version="3.1.4" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,6 +17,13 @@
     <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
+    <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Claims.ResourceAPI">
+      <HintPath>..\Claims.ResourceAPI\bin\Debug\netcoreapp3.1\Claims.ResourceAPI.dll</HintPath>
+    </Reference>
   </ItemGroup>
 </Project>

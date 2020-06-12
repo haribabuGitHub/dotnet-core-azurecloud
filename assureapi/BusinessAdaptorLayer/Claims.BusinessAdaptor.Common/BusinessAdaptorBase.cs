@@ -1,9 +1,6 @@
-﻿using Claims.Common;
-using Claims.ExceptionTypes;
-using Claims.Security;
+﻿using Claims.Security;
 using Claims.Model;
 using Microsoft.Extensions.Configuration;
-using System;
 using System.Xml;
 
 namespace Claims.BusinessAdaptor.Common
@@ -32,8 +29,6 @@ namespace Claims.BusinessAdaptor.Common
         protected string m_connectionString = "";
         protected string m_securityConnectionString = "";
         protected string m_loginName = "";
-        private SessionManager m_oSession = null;
-        private UserSession m_objUserSession = null;
         protected int m_LangCode = 0;
         private int m_ClientId = 0;
 
@@ -163,96 +158,6 @@ namespace Claims.BusinessAdaptor.Common
                 m_ConnectionStringKeys = ConnectionStringKeys;
                 //RMConfigurationManager.GetPaperVisionSettings(m_connectionString, m_ClientId); To Do .NET Core Implementation //To do - >Net Core implementaion
             }
-        }
-
-        #region Legacy Session Management
-        public void SetSessionObject(SessionManager oSession)
-        {
-            m_oSession = oSession;
-        }
-
-        public SessionManager GetSessionObject()
-        {
-            if (m_oSession == null)
-            {
-                throw new RMAppException(Globalization.GetString("CacheNoSessionFailure", m_ClientId));
-            }
-
-            return m_oSession;
-        }
-        #endregion
-
-        #region RMX New Session Management
-        /// <summary>
-        /// Instantiates the BusinessAdaptor layer with UserSession 
-        /// rather than the legacy SessionManager class
-        /// </summary>
-        /// <param name="objUserSession"></param>
-        public void SetSessionObject(UserSession objUserSession)
-        {
-            m_objUserSession = objUserSession;
-        }
-
-
-        /// <summary>
-        /// Retrieves the UserSession instance 
-        /// rather than the legacy SessionManager class
-        /// </summary>
-        /// <returns></returns>
-        public UserSession GetUserSession()
-        {
-            return m_objUserSession;
-        }
-        #endregion
-
-        /// <summary>
-        /// Retrieves a named object from session, deserializes it and returns it.
-        /// Note that exceptions may be thrown directly from this function if any failure occurs.
-        /// It is imperative that it be called within a try/catch block.
-        /// </summary>
-        /// <param name="sObjectName">Name of object to return. Usually defined as a constant in the class that is being requested.</param>
-        /// <returns>Deserialized object. Must be cast to expected time.</returns>
-        public Object getCachedObject(string sObjectName)
-        {
-            m_oSession = GetSessionObject();
-            return Utilities.BinaryDeserialize(m_oSession.GetBinaryItem(sObjectName));
-        }
-        /// <summary>
-        /// Stores a named object into session. Handles serialization automatically..
-        /// Note that exceptions may be thrown directly from this function if any failure occurs.
-        /// It is imperative that it be called within a try/catch block.
-        /// </summary>
-        /// <param name="sObjectName">Name of object to return. Usually defined as a constant in the class that is being requested.</param>
-        public void setCachedObject(string sObjectName, Object obj)
-        {
-            m_oSession = GetSessionObject();
-            m_oSession.SetBinaryItem(sObjectName, Utilities.BinarySerialize(obj), ClientId);
-
-            return;
-        }
-
-        /// <summary>
-        /// Removes a named binary object from session.
-        /// </summary>
-        /// <param name="sObjectName">Name of object to return. Usually defined as a constant in the class that is being requested.</param>
-        public void removeCachedObject(string sObjectName)
-        {
-            m_oSession = GetSessionObject();
-            m_oSession.RemoveBinaryItem(sObjectName);
-
-            return;
-        }
-
-
-        /// <summary>
-        /// Returns true if cached named object exists.
-        /// </summary>
-        /// <param name="sObjectName">Name of cached object.</param>
-        /// <returns>true if object exists.</returns>
-        public bool cachedObjectExists(string sObjectName)
-        {
-            m_oSession = GetSessionObject();
-            return m_oSession.BinaryItems.ContainsKey(sObjectName);
         } 
     }
 }
