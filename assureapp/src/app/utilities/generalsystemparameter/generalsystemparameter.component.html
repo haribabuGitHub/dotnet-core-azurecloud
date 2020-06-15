@@ -1,29 +1,14 @@
 <form [formGroup]="generalsettingForm" (ngSubmit)="submit()">
   <div style="padding: 1.2em;">
     <div class="row">
-      <div class="col-md-4 button-flex-container">
-        <div class="button-container" style="padding: 0% 0.2% 0% 0.2%">
-          <button mat-mini-fab color="primary" style="background-color: #101010;">
-            <mat-icon style="margin-bottom: 8px;">save</mat-icon>
-          </button>
-        </div>
-        <div class="button-container" style="padding: 0% 0.2% 0% 0.2%;">
-          <button mat-mini-fab color="primary" style="background-color: #101010;">
-            <mat-icon style="margin-bottom: 8px;">create</mat-icon>
-          </button>
-        </div>
-        <div class="button-container" style="padding: 0% 0.2% 0% 0.2%;">
-          <button mat-mini-fab color="primary" style="background-color: #101010;">
-            <mat-icon style="margin-bottom: 8px;">description</mat-icon>
-          </button>
-        </div>
-        <div class="button-container" style="padding: 0% 0.2% 0% 0.2%;">
-          <button mat-mini-fab color="primary" style="background-color: #101010;">
-            <mat-icon style="margin-bottom: 8px;">attach_file</mat-icon>
+      <div class="col-md-4">
+        <div>
+          <button mat-mini-fab class="btnIcon">
+            <mat-icon style="margin-bottom: 8px;" class="mat-icon">save</mat-icon>
           </button>
         </div>
       </div>
-      <div class="col-md-8" style="text-align: center;">
+      <div class="col-md-8">
         <h5>General System Parameter Setup</h5>
       </div>
     </div>
@@ -38,31 +23,38 @@
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'claimsetting'">
-              <app-claimsection [parentFormGroup]="generalsettingForm"></app-claimsection>
+              <app-claimsection [resources]="resources" [onLoad]="isFormDataLoaded"
+                [parentFormGroup]="generalsettingForm"></app-claimsection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'emailsetting'">
-              <app-emailsection [parentFormGroup]="generalsettingForm"></app-emailsection>
+              <app-emailsection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-emailsection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'eventsetting'">
-              <app-eventsection [parentFormGroup]="generalsettingForm"></app-eventsection>
+              <app-eventsection [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm"></app-eventsection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'generalsetting'">
-              <app-generalsection [parentFormGroup]="generalsettingForm"></app-generalsection>
+              <app-generalsection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-generalsection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'polciysetting'">
-              <app-policysection [parentFormGroup]="generalsettingForm"></app-policysection>
+              <app-policysection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-policysection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'securitysetting'">
-              <app-securitysection [parentFormGroup]="generalsettingForm"></app-securitysection>
+              <app-securitysection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-securitysection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'maintenancesetting'">
-              <app-maintenancesection [parentFormGroup]="generalsettingForm"></app-maintenancesection>
+              <app-maintenancesection [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm">
+              </app-maintenancesection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'pagelimit'">
-              <app-recordlimitsection [parentFormGroup]="generalsettingForm"></app-recordlimitsection>
+              <app-recordlimitsection [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-recordlimitsection>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'taskmanagersetting'">
-              <app-task-manager-section [parentFormGroup]="generalsettingForm"></app-task-manager-section>
+              <app-task-manager-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm">
+              </app-task-manager-section>
             </ng-container>
 
           </div>
@@ -79,13 +71,16 @@
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'empgeneralsetting'">
-              <app-employeegeneral-section [parentFormGroup]="generalsettingForm"></app-employeegeneral-section>
+              <app-employeegeneral-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-employeegeneral-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'empworkshift'">
-              <app-employee-work-shift-section [parentFormGroup]="generalsettingForm"></app-employee-work-shift-section>
+              <app-employee-work-shift-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-employee-work-shift-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'empworksdays'">
-              <app-employee-work-days-section [parentFormGroup]="generalsettingForm"></app-employee-work-days-section>
+              <app-employee-work-days-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-employee-work-days-section>
             </ng-container>
           </div>
         </div>
@@ -100,16 +95,21 @@
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'diarySetting'">
-              <app-diary-section [parentFormGroup]="generalsettingForm"></app-diary-section>
+              <app-diary-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm"></app-diary-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'freetextSetting'">
-              <app-free-text-section [parentFormGroup]="generalsettingForm"></app-free-text-section>
+              <app-free-text-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm">
+              </app-free-text-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'adjtextsetting'">
-              <app-adjuster-text-section [parentFormGroup]="generalsettingForm"></app-adjuster-text-section>
+              <app-adjuster-text-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-adjuster-text-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'noteSetting'">
-              <app-notes-section [parentFormGroup]="generalsettingForm"></app-notes-section>
+              <app-notes-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm"></app-notes-section>
             </ng-container>
           </div>
         </div>
@@ -125,10 +125,10 @@
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'brsmodule'">
-              <app-brs-section [parentFormGroup]="generalsettingForm"></app-brs-section>
+              <app-brs-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-brs-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
-              <app-clue-reporting-section [parentFormGroup]="generalsettingForm">
+              <app-clue-reporting-section [resources]="resources" [parentFormGroup]="generalsettingForm">
               </app-clue-reporting-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'timeexpensemodule'">
@@ -184,37 +184,46 @@
               </div>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">
-              <app-lob-section [parentFormGroup]="generalsettingForm"></app-lob-section>
+              <app-lob-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-lob-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'datacollectionsetting'">
-              <app-data-colection-section [parentFormGroup]="generalsettingForm"></app-data-colection-section>
+              <app-data-colection-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm">
+              </app-data-colection-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'documentsettingmodule'">
-              <app-document-section [parentFormGroup]="generalsettingForm"></app-document-section>
+              <app-document-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-document-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'emailsettingmodule'">
-              <app-email-module-section [parentFormGroup]="generalsettingForm"></app-email-module-section>
+              <app-email-module-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-email-module-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'billingmodule'">
-              <app-billing-section [parentFormGroup]="generalsettingForm"></app-billing-section>
+              <app-billing-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-billing-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'vssmodule'">
-              <app-vss-section [parentFormGroup]="generalsettingForm"></app-vss-section>
+              <app-vss-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-vss-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'activitylogmodule'">
-              <app-activity-log-section [parentFormGroup]="generalsettingForm"></app-activity-log-section>
+              <app-activity-log-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-activity-log-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'scripteditormodule'">
-              <app-script-editor-section [parentFormGroup]="generalsettingForm"></app-script-editor-section>
+              <app-script-editor-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-script-editor-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'ruleenginemodule'">
-              <app-rule-engine-section [parentFormGroup]="generalsettingForm"></app-rule-engine-section>
+              <app-rule-engine-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-rule-engine-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'polciyinterfcemodule'">
-              <app-policy-interface-section [parentFormGroup]="generalsettingForm"></app-policy-interface-section>
+              <app-policy-interface-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm">
+              </app-policy-interface-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'ofacmodule'">
-              <app-ofac-section [parentFormGroup]="generalsettingForm"></app-ofac-section>
+              <app-ofac-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-ofac-section>
             </ng-container>
           </div>
         </div>
@@ -229,25 +238,30 @@
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'imagerightmodule'">
-              <app-image-right-section [parentFormGroup]="generalsettingForm"></app-image-right-section>
+              <app-image-right-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-image-right-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'viewpostmodule'">
-              <app-view-post-section [parentFormGroup]="generalsettingForm"></app-view-post-section>
+              <app-view-post-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-view-post-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'stratawaremodule'">
-              <app-strataware-section [parentFormGroup]="generalsettingForm"></app-strataware-section>
+              <app-strataware-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-strataware-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'odgmodule'">
-              <app-odg-section [parentFormGroup]="generalsettingForm"></app-odg-section>
+              <app-odg-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-odg-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'digital360module'">
-              <app-digital360-section [parentFormGroup]="generalsettingForm"></app-digital360-section>
+              <app-digital360-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+              </app-digital360-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'scopemodule'">
-              <app-scope-section [parentFormGroup]="generalsettingForm"></app-scope-section>
+              <app-scope-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-scope-section>
             </ng-container>
             <ng-container *ngIf="selectedSectionName === 'xybionsettingmodule'">
-              <app-xybion-section [parentFormGroup]="generalsettingForm"></app-xybion-section>
+              <app-xybion-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="generalsettingForm"></app-xybion-section>
             </ng-container>
           </div>
         </div>

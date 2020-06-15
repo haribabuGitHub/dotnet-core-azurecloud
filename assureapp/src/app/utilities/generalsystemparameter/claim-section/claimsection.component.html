@@ -1,54 +1,37 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <!-- <label class="control-label">Autoselect Policy on Claim</label> -->
-      <assureclaims-common-label text="Autoselect Policy on Claima"></assureclaims-common-label>
+      <assureclaims-common-label [text]="resources?.lblAutoSelPolicy"></assureclaims-common-label>
       <div>
-        <div>
-          <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-            formControlName="autoSelectPolicy">
-          </assureclaims-common-checkbox>
-        </div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="autoSelectPolicy">
+        </assureclaims-common-checkbox>
       </div>
-
     </div>
     <div class="col-md-4">
-      <label class="control-label">Add Adjuster as Person Involved
-      </label>
+      <assureclaims-common-label [text]="resources?.lblAddAdjAsPI"></assureclaims-common-label>
       <div>
-        <div>
-          <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addAdjAsPI">
-          </assureclaims-common-checkbox>
-        </div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addAdjAsPI">
+        </assureclaims-common-checkbox>
       </div>
-
     </div>
     <div class="col-md-4">
-      <label class="control-label">Display Claimant Name in MDI
-      </label>
+      <assureclaims-common-label [text]="resources?.lblDsplyClmantName"></assureclaims-common-label>
       <div>
-
-        <div>
-          <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useClaimantName">
-          </assureclaims-common-checkbox>
-        </div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useClaimantName">
+        </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label class="control-label">Add Claimant as Person Involved
-      </label>
+      <assureclaims-common-label [text]="resources?.lblAddClmantAsPI"></assureclaims-common-label>
       <div>
-        <div>
-          <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addClaimantPI">
-          </assureclaims-common-checkbox>
-        </div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addClaimantPI">
+        </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label class="control-label">Auto Populate Department
-      </label>
+      <assureclaims-common-label [text]="resources?.lblAutoPopDept"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="autoPopulateDpt">
         </assureclaims-common-checkbox>
@@ -56,29 +39,27 @@
     </div>
 
     <div class="col-md-4">
-      <label class="control-label">Department For Auto Population
-      </label>
+      <assureclaims-common-label [text]="resources?.lblDept4AutoPopulate"></assureclaims-common-label>
       Orgh Control is missing
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Acknowledgement/Closed Claim Letter" class="control-label">
-        Acknowledgement/Closed Claim Letter</label>
+      <assureclaims-common-label [text]="resources?.lblBRS2FeeTab"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="brS2FeeTbl">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Use FL WC Max Rate" class="control-label">Use FL WC Max Rate</label>
+      <assureclaims-common-label [text]="resources?.lblUseFLWCMaxRt"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useFlWCMaxRate">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Auto FROI ACORD" class="control-label">Auto FROI ACORD</label>
+      <assureclaims-common-label [text]="resources?.lblAutoFroiAcord"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="autoFROIACORDFlag">
         </assureclaims-common-checkbox>
@@ -87,25 +68,21 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <!-- <label class="control-label">Default Employment Dept. To Claim Dept. for NEW WC Claims</label> -->
-      <assureclaims-common-label text="Default Employment Dept. To Claim Dept. for NEW WC Claims"></assureclaims-common-label>
+      <assureclaims-common-label [text]="resources?.lblDefEmpDept"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="defaultDept">
         </assureclaims-common-checkbox>
       </div>
     </div>
-
     <div class="col-md-4">
-      <label for="Use Unit Stat" class="control-label">Use Unit Stat
-      </label>
+      <assureclaims-common-label [text]="resources?.lblUseUnitStat"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="unitStat">
         </assureclaims-common-checkbox>
       </div>
     </div>
-
     <div class="col-md-4">
-      <label for="Don't Default Time Fields" class="control-label">Don't Default Time Fields</label>
+      <assureclaims-common-label [text]="resources?.lblDefTime"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="defaultTime">
         </assureclaims-common-checkbox>
@@ -116,8 +93,7 @@
   <div class="row">
 
     <div class="col-md-4">
-      <label for="Auto Populate Claim Date Reported" class="control-label">
-        Auto Populate Claim Date Reported</label>
+      <assureclaims-common-label [text]="resources?.lblAutoPopClmDteRep"></assureclaims-common-label>
       <div>
         <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="autoPopulateClaimDateRptOption"
           formControlName="rbAutoAssignClaimReported">
@@ -125,9 +101,7 @@
       </div>
     </div>
     <div class="col-md-4" style="">
-      <label for="Auto Populate Claim Date Reported" class="control-label">
-        Auto Assign Adjuster </label>
-
+      <assureclaims-common-label [text]="resources?.lblAutoAssgnAdj"></assureclaims-common-label>
       <div>
         <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="assignAdjusterOption"
           formControlName="rbAutoAssignClaimReported">
@@ -137,7 +111,7 @@
 
     </div>
     <div class="col-md-4">
-      <label for="Canvas Document Type" class="control-label">Canvas Document Type</label>
+      <assureclaims-common-label [text]="resources?.lblCanvasDoctype"></assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"

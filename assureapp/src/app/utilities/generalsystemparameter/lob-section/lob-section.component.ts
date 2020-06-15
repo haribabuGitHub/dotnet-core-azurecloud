@@ -12,6 +12,7 @@ export class LobSectionComponent implements OnInit {
   activateValue = false;
   label = '';
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
   constructor() { }
 
   ngOnInit() {

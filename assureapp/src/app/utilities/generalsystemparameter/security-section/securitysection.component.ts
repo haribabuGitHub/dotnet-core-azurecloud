@@ -8,6 +8,7 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class SecuritysectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
   isVisible = false;
   ssoValue;
   constructor() { }

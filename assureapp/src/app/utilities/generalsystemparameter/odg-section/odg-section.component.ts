@@ -1,3 +1,4 @@
+import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 
@@ -8,6 +9,7 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class OdgSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
   constructor() { }
 
   ngOnInit() {

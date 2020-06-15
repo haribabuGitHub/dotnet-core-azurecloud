@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
 import { HttpParams } from '@angular/common/http';
 
@@ -24,8 +24,10 @@ const resourceRequest: IRequest = {
   templateUrl: './claimsection.component.html',
   styleUrls: ['./claimsection.component.scss']
 })
-export class ClaimsectionComponent implements OnInit {
+export class ClaimsectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -37,9 +39,13 @@ export class ClaimsectionComponent implements OnInit {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.autoPopulateClaimDateRptOption = this.helper.getAutoPopulateClaimDateRptOption();
-    this.assignAdjusterOption = this.helper.getAssignAdjusterOption();
+  }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.autoPopulateClaimDateRptOption = this.helper.AutoPopulateClaimDateRptOption;
+      this.assignAdjusterOption = this.helper.assignAdjusterOption;
+    }
   }
 
   onChange = () => { };

@@ -14,7 +14,7 @@ import { Toast, ToastrService, ToastPackage } from 'ngx-toastr';
   selector: '[pink-toast-component]',
   styles: [`
     :host {
-      background-color: #cb2431;
+      /* background-color: #cb2431; */
       position: relative;
       overflow: hidden;
       margin: 0 0 6px;
@@ -45,9 +45,9 @@ import { Toast, ToastrService, ToastPackage } from 'ngx-toastr';
       </div>
     </div>
     <div class="col-3 text-right">
-      <a *ngIf="!options.closeButton" class="btn btn-pink btn-sm" (click)="action($event)">
+      <!-- <a *ngIf="!options.closeButton" class="btn btn-pink btn-sm" (click)="action($event)">
         {{ undoString }}
-      </a>
+      </a> -->
       <a *ngIf="options.closeButton" (click)="remove()" class="btn btn-pink btn-sm">
         close
       </a>

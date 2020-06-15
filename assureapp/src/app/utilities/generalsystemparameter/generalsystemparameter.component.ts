@@ -1,8 +1,9 @@
+import { MessageService } from 'assureclaims-common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
-
+import { EventEmitter } from 'protractor';
 
 
 @Component({
@@ -12,7 +13,8 @@ import { GeneralsystemparameterService } from './helper.service';
   providers: [GeneralsystemparameterService]
 })
 export class GeneralsystemparameterComponent implements OnInit {
-  loadSpinner = false;
+  resources: any;
+  isFormDataLoaded = false;
   systemSectionList: List<any>;
   employeeSectionList: List<any>;
   diaryTextSectionList: List<any>;
@@ -25,31 +27,47 @@ export class GeneralsystemparameterComponent implements OnInit {
   visible = false;
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
+
+
   public generalsettingForm: FormGroup;
 
 
-  constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService) { }
+  constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService,
+    private messageService: MessageService) { }
 
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
     this.helper.save(setting).subscribe((response) => {
-
-    })
+      if (response !== undefined &&
+        response.errors !== undefined &&
+        response.errors.length === 0) {
+        this.messageService.Success('Saved Successfully.');
+      }
+    });
   }
 
   ngOnInit() {
     this.bindControlOptions();
     this.generalsettingForm = this.helper.createFormBuilder();
-
+    this.helper.getResource().subscribe((response) => {
+      this.resources = response;
+    });
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
-      this.bindControl();
+      this.bindControl(response);
+      this.isFormDataLoaded = true;
     });
 
     this.visible = true;
   }
-  bindControl() {
-
+  bindControl(response) {
+    this.helper.AutoPopulateClaimDateRptOption = response.autoPopulateClaimDateRptList;
+    this.helper.orghLevelOptions = response.orgLevelList;
+    this.helper.licenceOptions = response.incidentCollectionList;
+    this.helper.assignAdjusterOption = response.autoAssignAdjusterList;
+    this.helper.policySearchOptions = response.searchExternalPolicyList;
+    this.helper.taskEmailNotificationOption = response.taskManagerEmailList;
+    this.helper.notesOptions = response.ehnNotesSortOrderList;
   }
 
   selectedSection = (item) => {

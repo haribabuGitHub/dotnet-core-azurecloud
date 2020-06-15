@@ -1,19 +1,21 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 
 @Component({
   selector: 'app-policy-interface-section',
   templateUrl: './policy-interface-section.component.html',
   styleUrls: ['./policy-interface-section.component.scss']
 })
-export class PolicyInterfaceSectionComponent implements OnInit {
+export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   getPolicySearchOptions: any;
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
+
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.getPolicySearchOptions = this.helper.getPolicySearchOptions();
 
     this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
@@ -51,6 +53,12 @@ export class PolicyInterfaceSectionComponent implements OnInit {
 
       }
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.getPolicySearchOptions = this.helper.policySearchOptions;
+    }
   }
 
 }
