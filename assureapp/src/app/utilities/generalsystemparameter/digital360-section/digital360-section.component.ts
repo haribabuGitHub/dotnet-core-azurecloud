@@ -24,6 +24,7 @@ const resourceRequest: IRequest = {
 })
 export class Digital360SectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;

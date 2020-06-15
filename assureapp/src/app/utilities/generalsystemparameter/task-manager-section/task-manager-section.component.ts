@@ -1,20 +1,22 @@
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 
 @Component({
   selector: 'app-task-manager-section',
   templateUrl: './task-manager-section.component.html',
   styleUrls: ['./task-manager-section.component.scss']
 })
-export class TaskManagerSectionComponent implements OnInit {
+export class TaskManagerSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
+
   taskManagerEmailOptions: any;
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.taskManagerEmailOptions = this.helper.getTaskEmailNotificationOption();
     this.parentFormGroup.get('taskManagerEmail').valueChanges.subscribe((val) => {
       if (val !== undefined && parseInt(val) >= 0) {
         this.parentFormGroup.get('taskMgrJobFiles').enable();
@@ -24,6 +26,12 @@ export class TaskManagerSectionComponent implements OnInit {
         this.parentFormGroup.get('taskMgrJobFiles').disable();
       }
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.taskManagerEmailOptions = this.helper.taskEmailNotificationOption;
+    }
   }
 
 }

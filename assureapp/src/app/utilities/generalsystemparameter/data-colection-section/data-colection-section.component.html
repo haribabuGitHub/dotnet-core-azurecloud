@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 <div class="row">
   <div class="col-md-4">
-    <label for="Use Data Collection" class="control-label">Use Data Collection</label>
+    <assureclaims-common-label [text]="resources?.lblUseDataColl"></assureclaims-common-label>
     <div>
       <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="licenceOptions"
         formControlName="useIncidentCollection"></assureclaims-common-dropdown>

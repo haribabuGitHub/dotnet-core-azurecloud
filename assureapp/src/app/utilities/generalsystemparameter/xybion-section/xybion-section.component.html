@@ -22,17 +22,39 @@
   <div class="row">
     <div class="col-md-4">
       <label for="Xybion Reserve Type" class="control-label">Xybion Reserve Type</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        </assureclaims-common-code-lookup>
+      </div>
+
+    </div>
+
+    <div class="col-md-4">
+      <label for="Xybion Reserve Sub Type" class="control-label">Xybion Reserve Sub Type</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        </assureclaims-common-code-lookup>
+      </div>
+
     </div>
     <div class="col-md-4">
-      <label for="Xybion Transaction Type" class="control-label">Xybion Reserve Type</label>
-    </div>
-    <div class="col-md-4">
-      <label for="Xybion Reserve Sub Type" class="control-label">Xybion Reserve Type</label>
+      <label for="Xybion Transaction Type" class="control-label">Xybion Transaction Type</label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        </assureclaims-common-code-lookup>
+      </div>
+
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Xybion MBR URL" class="control-label">Xybion Reserve Type</label>
+      <label for="Xybion MBR URL" class="control-label">Xybion MBR URL</label>
       <div>
         <assureclaims-common-textinput formControlName="xybionMBRURL"></assureclaims-common-textinput>
       </div>

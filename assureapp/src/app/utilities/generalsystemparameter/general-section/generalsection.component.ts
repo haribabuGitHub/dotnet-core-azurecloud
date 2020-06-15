@@ -8,6 +8,7 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class GeneralsectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
   constructor() { }
 
   ngOnInit() {

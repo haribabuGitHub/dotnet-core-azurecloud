@@ -10,13 +10,12 @@
   </mat-sidenav>
 
 
-  <mat-sidenav-content style="margin-left: 120px;margin-left: 9%;margin-top: 1%;
+  <mat-sidenav-content style="margin-left: 120px;margin-left: 9%;
   margin-right: 2%;margin-bottom: 4%;">
     <div style="   color: black;
-  background: white;  top: 6rem;   display: flex;
+  background: white;  display: flex;
   position: fixed;
   z-index: 5;
-  font-size: 110%;
   padding-left: 2vw;
   padding-right: 5vw;
   border-bottom: 2px;
@@ -25,12 +24,10 @@
   border-left: 0;
   border-style: groove;
   width: 100%;
-  line-height: 28px;
   background: #6F438A;
   background: var(--DXC-PURPLE-color);
   color: white;
   list-style: none;
-  max-height: 36px;
   vertical-align: middle;">
       <div style="float: right; display: flex">
         <a>
@@ -42,7 +39,9 @@
       </div>
 
     </div>
-    <router-outlet></router-outlet>
+    <div style="position:relative;padding:0px;margin:36px 0px 10px 6px">
+      <router-outlet></router-outlet>
+    </div>
   </mat-sidenav-content>
 </mat-sidenav-container>
 <ng-container>

@@ -1,6 +1,6 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
 import { HttpParams } from '@angular/common/http';
 
@@ -23,8 +23,11 @@ const resourceRequest: IRequest = {
   templateUrl: './eventsection.component.html',
   styleUrls: ['./eventsection.component.scss']
 })
-export class EventsectionComponent implements OnInit {
+export class EventsectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
+  @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
+
   orghLevel: any;
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -35,8 +38,11 @@ export class EventsectionComponent implements OnInit {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.orghLevel = this.helper.getOrghLevelOptions();
-
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.orghLevel = this.helper.orghLevelOptions;
+    }
+  }
 }

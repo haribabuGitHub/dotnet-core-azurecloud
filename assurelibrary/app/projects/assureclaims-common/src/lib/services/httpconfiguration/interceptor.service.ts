@@ -20,9 +20,6 @@ export class InterceptorService implements HttpInterceptor {
     this._logService = this.injector.get(MessageService);
   }
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    debugger;
-    console.log(this._logService.Success);
-
     if (!request.url.endsWith('.json')) {
       this._loaderService.show();
     }
@@ -48,15 +45,20 @@ export class InterceptorService implements HttpInterceptor {
       tap(ev => {
         if (ev.type !== 0 && !request.url.endsWith('.json')) {
           this._loaderService.hide();
+          if (ev.type === 4 && ev['body'] !== undefined && ev['body'].errors !== undefined) {
+            ev['body'].errors.forEach(err => {
+              if (err.type === 2) {
+                this._logService.Error(err.message, '');
+              }
+            });
+          }
         } else if (ev.type === 2 && !request.url.endsWith('.json')) {
           this._logService.Error(ev);
         }
         if (ev instanceof HttpResponse) {
-          console.log('processing response', ev);
         }
       }, error => {
         if (error instanceof HttpErrorResponse) {
-          console.log('Processing http error', error);
           if (error.url.indexOf('config.json') < 0) {
             // tslint:disable-next-line: no-shadowed-variable
             const header: string = error.status + ': ' + error.statusText;

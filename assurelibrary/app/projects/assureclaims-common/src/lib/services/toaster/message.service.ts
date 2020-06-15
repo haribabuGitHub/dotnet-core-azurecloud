@@ -21,7 +21,7 @@ export class MessageService {
   Error(message: string, header?: string) {
     this.toastr.error(message, header, {
       disableTimeOut: true,
-      positionClass: 'toast-top-full',
+      positionClass: 'toast-top-full-width',
     });
   }
 

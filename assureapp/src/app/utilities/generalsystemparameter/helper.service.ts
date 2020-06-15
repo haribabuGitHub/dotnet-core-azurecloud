@@ -3,15 +3,27 @@ import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpcallService, ConfigurationsetupService } from 'assureclaims-common';
-
+const utilitiesResourcePageId = 574;
 @Injectable()
 export class GeneralsystemparameterService {
   generalsettingForm: FormGroup;
+
+  private autoPoulateOptions: List<any> = List<any>();
+  private noteSortOptionsList = List<any>();
+  private taskEmailNotificationOptionList = List<any>();
+  private policySearchOptionsList = List<any>();
+  private assignAdjusterOptionList = List<any>();
+  private licenceOptionsList = List<any>();
+  private orghLevelOptionsList = List<any>();
+
 
   constructor(private config: ConfigurationsetupService,
     private serviceRequest: HttpcallService, private fb: FormBuilder) { }
   createFormBuilder() {
     this.generalsettingForm = this.fb.group({
+      rowId: ['0'],
+      editLevel: [''],
+      hierarchyLevelValues: [''],
       autoSelectPolicy: [false],
       defaultDept: [false],
       addAdjAsPI: [false],
@@ -27,13 +39,14 @@ export class GeneralsystemparameterService {
       useFlWCMaxRate: [false],
       autoFROIACORDFlag: [false],
       useAutoAdj: [false],
-      rbAutoAssignAdj: ['0'],
+      rbAutoAssignAdj: [0],
       smtpSvr: [''],
       evPrefix: [''],
       fileSizeLimitForOutlook: [''],
       evCaptionLevel: [1011],
       evIncludeYearFlag: [false],
       usePSOReportingSys: [false],
+      usePSOReportingSysActivationCode: [''],
       psoEventTypes: [{ shortCode: '', desc: '', id: 0 }],
       searchCodeDescription: [false],
       typeaheadLengthEnitity: [0],
@@ -72,9 +85,11 @@ export class GeneralsystemparameterService {
       shift3Name: [0],
       shift3Start: [0],
       shift3End: [0],
-      taskManagerDiary: [-1],
+      taskManagerDiary: [false],
       taskManagerEmail: [false],
       taskMgrJobFiles: [false],
+      tmEmailNotification: [0], //doubt
+      lstEmailUsers: [''],
       workSun: [false],
       workMon: [false],
       workTue: [false],
@@ -92,6 +107,8 @@ export class GeneralsystemparameterService {
       freezeDiaryCompletionDate: [false],
       adjAssignmentAutoDiary: [false],
       currentDateForDiaries: [1005],
+      claimantLength: [0], //doubt
+      denDiaries: [0], //doubt
       adjAssignAutoDiaryClm: [false],
       notifyAssignerOfCompletion: [false],
       restrictRequiredDiary: [false],
@@ -107,11 +124,16 @@ export class GeneralsystemparameterService {
       dateStampHTMLText: [false],
       memoHeight: [0],
       allowEditDateAdjuster: [false],
+      hdAction: [''],//doubt
       freezeExistingNotes: [false],
       enhanceNotesPrintOrder1: [false],
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
       enhNoteTime: [0],
+      odgrtwapiurl: [''],
+      odgrtwAuthToken: [''],
+      odgrcenable: [false],
+      odgrcenableActivationCode: [''],
       txtDaysnHours: [0],
       enhNoteEditRight: [false],
       enhNotePolicyInClaim: [false],
@@ -119,31 +141,36 @@ export class GeneralsystemparameterService {
       allowEditingOfEnhNotesPdfReport: [0],
       enhNotesPDFReportEditingPassword: [{ value: false, disabled: true }],
       useGCLOB: [false],
-      useGCLOBActivationCode: [''],
+      useGCLobActivationCode: [''],
       useDILOB: [false],
-      useDILOBActivationCode: [''],
+      useDILobActivationCode: [''],
       usePCLOB: [false],
-      usePCLOBActivationCode: [''],
+      usePCLobActivationCode: [''],
       useVALOB: [false],
-      useVALOBActivationCode: [''],
+      useVALobActivationCode: [''],
       useWCLOB: [false],
-      useWCLOBActivationCode: [''],
+      useWCLobActivationCode: [''],
       useHCLOB: [false],
-      useHCLOBActivationCode: [''],
+      useHCLobActivationCode: [''],
       useLCLOB: [false],
-      useLCLOBActivationCode: [''],
+      useLCLobActivationCode: [''],
       useCaseMgmt: [false],
       useCaseMgmtActivationCode: [''],
-      useIncidentCollection: [false],
+      useIncidentCollection: [0],
       useIncidentCollectionActivationCode: [''],
       useDocumentSearch: [false],
+      useDocumentSearchActivationCode: [''],
       useOutlook: [false],
       billingFlag: [false],
+      billingFlagActivationCode: [''],
       enableVSS: [false],
       enableClaimActivityLog: [false],
       useScriptEditor: [false],
+      useScriptEditorActivationCode: [''],
       useRuleEngine: [false],
+      useRuleEngineActivationCode: [''],
       xybionMBREnable: [false],
+      xybionMBREnableActivationCode: [false],
       xybionMBRBankAccXyb: [false],
       xybionMBRURL: [''],
       xybionMBRUserName: [''],
@@ -158,11 +185,15 @@ export class GeneralsystemparameterService {
       xybionDocumentRootFolder: [''],
       XybionThirdPartIdentifier: [''],
       usePolicyInterface: [false],
+      useStagingPolicySystem: [false],
       allowPolicySearch: [false],
       noReqFieldsForPolicySearch: [false],
       policySearchCount: [false],
       policyCvgType: [false],
       useCodeMapping: [false],
+      useMultiCurrency: [false], //doubt
+      rmxlssEnable: [false], //doubt
+      psoEventTypeCodes: [{ shortId: '', id: 0, desc: '' }], //doubt
       uploadCheckTotal: [false],
       showMediaViewButton: [false],
       openPointPolicy: [false],
@@ -171,20 +202,23 @@ export class GeneralsystemparameterService {
       rmxVPEnable: [false],
       vpapiurl: [''],
       vpAuthToken: [''],
-      useStrataWare: [false],
+      strataWare: [false],
       useSingleUserStrataWare: [false],
       doOfacCheck: [false],
       p2Url: [''],
+
       useTPA: [''],
       useNMVTISReqFields: [false],
       useCDTIntegration: [false],
       cdtIntegrationURL: [''],
-      useQualityMgt: [''],
+      useQualityMgt: [false],
       useProgressNoteOutlook: [false],
       odgrtwEnable: [false],
+      odgrtwEnableActivationCode: [''],
       odgrcapiurl: [''],
       odgrcauthtoken: [''],
       odgmtGuidelinesEnable: [false],
+      odgmtGuidelinesEnableActivationCode: [''],
       odgrmturl: [''],
       odgmtUserName: [''],
       odgmtPwd: [''],
@@ -203,7 +237,7 @@ export class GeneralsystemparameterService {
       claimTypeCodeVA360: [{ shortCode: '', desc: '', id: 0 }],
       claimStatusCode360: [{ shortCode: '', desc: '', id: 0 }],
       useScope: [false],
-      scopeUrl: [{ shortCode: '', desc: '', id: 0 }],
+      scopeUrl: [''],
       eventTypeCode: [{ shortCode: '', desc: '', id: 0 }],
       eventStatusCode: [{ shortCode: '', desc: '', id: 0 }],
       departmentCode: [{ shortCode: '', desc: '', id: 0 }],
@@ -213,7 +247,57 @@ export class GeneralsystemparameterService {
       claimTypeCode: [{ shortCode: '', desc: '', id: 0 }],
       claimStatusCode: [false],
       useBrokerBES: [false],
-      privacySettingsText: [false],
+      baseCurrencyType: [{ id: 0, shortCode: '', desc: '' }],//doubt
+      cpUrl: [''], //doubt
+      useClaimDelTool: [false],//doubt
+      useClaimDelToolActivationCode: [''], //doubt
+      xybionMBRReserveTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
+      xybionMBRTransTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
+      xybionMBRReserveSubTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
+      enableCustomHierarchy: [false], //doubt
+      claimLinkLevel: [''], //doubt
+
+
+
+
+      cpUserID: [''], //doubt
+      cpPass: [''], //doubt
+      useDCIReportingFields: [false], //doubt
+      usePrgrmType: [false], // doubt
+      policyDropDown: [false], //policyDropDown
+      claimantProcFlag: [false], // doubt
+      oracleCaseIns: [false], //doubt
+      claimLetterFlag: [false], //doubt
+      useEntityApproval: [false], //doubt
+      maxDiscTier: [0],//doubt
+      maxDiscounts: [0], // DOUBT
+      useTempAccess: [0],//doubt
+      useTempAccessActivationCode: [''], //doubt
+      privacySettingsText: [false], //doubt
+      enableSingleuser: [false], //doubt
+      stratawareUserName: [''], //doubt
+      stratawareUserID: [0], //doubt
+      useEntityRole: [false], //dout
+      stratawareConsumerUrl: [''], //doubt
+      stratwareServiceUrl: [''], //doubt
+      fnolReserve: [false], //doubt
+      autoFillDpteid: [], //doubt
+      useToken: [false], // doubt
+      useTokenActivationCode: [''], // doubt
+      useMedicalManagement: [false], //doubt
+      useMedicalManagementActivationCode: [''],
+      finHis: [''], //doubt
+      p2Login: [''],//doubt
+      p2Pass: [''], //doubt
+      enableFAS: [false],//doubt
+      fileLocationSelection: [''], //doubt
+      sharedLocation: [''],// doubt
+      fasServer: [''],// doubt
+      fasUserId: [0], //doubt
+      fasPassword: [0], //doubt
+      fasFolder: [''],//do
+
+      useInsuredClaimDept: [false],
       useSSO: [false],
       useSSOActivationCode: [''],
       useImgRight: [false],
@@ -228,46 +312,60 @@ export class GeneralsystemparameterService {
       rateOrgLvl: [0],
       useAllTransTypes: [false],
       useCLUEReportingFields: [false],
-      useBRS: [false]
+      useBRS: [false],
+      useBRSActivationCode: ['']
     });
 
     return this.generalsettingForm;
   }
 
-  getNotesOptions() {
-    const noteSortOptions = List<any>([{ label: '--Select--', value: 0 }, { label: 'Activity Date', value: 1 },
-    { label: 'Date Time Created', value: 2 }, { label: 'Note Type', value: 3 }]);
-    return noteSortOptions;
-
-
-
+  get notesOptions() {
+    return this.noteSortOptionsList;
+  }
+  set notesOptions(value) {
+    this.noteSortOptionsList = value;
   }
 
-  getPolicySearchOptions() {
-    const policySearchOptions = List<any>([
-      { label: 'Search External Policies Based on Claim Date', value: 0 },
-      { label: 'Search External Policies Based on Event Date', value: 1 }]);
-    return policySearchOptions;
-
-
+  get policySearchOptions() {
+    // const policySearchOptions = List<any>([
+    //   { label: 'Search External Policies Based on Claim Date', value: 0 },
+    //   { label: 'Search External Policies Based on Event Date', value: 1 }]);
+    return this.policySearchOptionsList;
   }
 
-  getAssignAdjusterOption() {
-    const assignAdjusterOption = List<any>([
-      { label: 'None', value: 0 },
-      { label: 'Date/Time Assigned', value: 1 },
-      { label: 'Work Items', value: 2 }
-    ]);
-    return assignAdjusterOption;
+
+  set policySearchOptions(val) {
+    // const policySearchOptions = List<any>([
+    //   { label: 'Search External Policies Based on Claim Date', value: 0 },
+    //   { label: 'Search External Policies Based on Event Date', value: 1 }]);
+    this.policySearchOptionsList = val;
   }
 
-  getAutoPopulateClaimDateRptOption() {
-    const autoPoulateOptions = List<any>([
-      { label: 'None', value: 0 },
-      { label: 'Populate Claim Date Reported with Date of Claim', value: 2 },
-      { label: 'Populate Claim Date Reported with Date of System', value: 3 }
-    ]);
-    return autoPoulateOptions;
+  get assignAdjusterOption() {
+    // const assignAdjusterOption = List<any>([
+    //   { label: 'None', value: 0 },
+    //   { label: 'Date/Time Assigned', value: 1 },
+    //   { label: 'Work Items', value: 2 }
+    // ]);
+    return this.assignAdjusterOptionList;
+  }
+
+  set assignAdjusterOption(val) {
+    // const policySearchOptions = List<any>([
+    //   { label: 'Search External Policies Based on Claim Date', value: 0 },
+    //   { label: 'Search External Policies Based on Event Date', value: 1 }]);
+    this.assignAdjusterOptionList = val;
+  }
+  get AutoPopulateClaimDateRptOption() {
+    //  this.autoPoulateOptions = List<any>([
+    //   { label: 'None', value: 0 },
+    //   { label: 'Populate Claim Date Reported with Date of Claim', value: 2 },
+    //   { label: 'Populate Claim Date Reported with Date of System', value: 3 }
+    // ]);
+    return this.autoPoulateOptions;
+  }
+  set AutoPopulateClaimDateRptOption(val: List<any>) {
+    this.autoPoulateOptions = val
   }
 
   getsystemSectionList() {
@@ -330,7 +428,7 @@ export class GeneralsystemparameterService {
     return thirdPartySectionList;
   }
 
-  getXybionOptionList() {
+  getxybionOptionList() {
     const xybionBankOptions = List<any>([{ label: 'ew', value: 5 }, { label: 'ICIC', value: 3 },
     { label: 'MKEFTBankAcc', value: 4 },
     { label: 'new bank Dec19', value: 7 },
@@ -338,25 +436,49 @@ export class GeneralsystemparameterService {
     return xybionBankOptions;
   }
 
-  getLicenceOptions() {
-    const licenceOptions = List<any>(
-      [{ label: 'Off', value: 0 }, { label: 'Evaluation', value: -1 }, { label: 'Licence', value: -2 }]);
-    return licenceOptions;
+  get licenceOptions() {
+    // const licenceOptions = List<any>(
+    //   [{ label: 'Off', value: 0 }, { label: 'Evaluation', value: -1 }, { label: 'Licence', value: -2 }]);
+    return this.licenceOptionsList;
+  }
+  set licenceOptions(val) {
+    // const licenceOptions = List<any>(
+    //   [{ label: 'Off', value: 0 }, { label: 'Evaluation', value: -1 }, { label: 'Licence', value: -2 }]);
+    this.licenceOptionsList = val;
   }
 
-  getOrghLevelOptions() {
-    return [
-      { label: 'None', value: 0 },
-      { label: 'Client', value: 1005 },
-      { label: 'Company', value: 1006 },
-      { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
-      { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
-      { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }];
+  get orghLevelOptions() {
+    // return [
+    //   { label: 'None', value: 0 },
+    //   { label: 'Client', value: 1005 },
+    //   { label: 'Company', value: 1006 },
+    //   { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
+    //   { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
+    //   { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }];
+
+    return this.orghLevelOptionsList;
   }
 
-  getTaskEmailNotificationOption() {
-    return [{ label: 'None', value: -1 }, { label: 'For tasks executed with error', value: 0 },
-    { label: 'For all Task Status', value: 1 }]
+  set orghLevelOptions(val) {
+    // return [
+    //   { label: 'None', value: 0 },
+    //   { label: 'Client', value: 1005 },
+    //   { label: 'Company', value: 1006 },
+    //   { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
+    //   { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
+    //   { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }];
+
+    this.orghLevelOptionsList = val;
+  }
+  get taskEmailNotificationOption() {
+    // return [{ label: 'None', value: -1 }, { label: 'For tasks executed with error', value: 0 },
+    // { label: 'For all Task Status', value: 1 }]
+    return this.taskEmailNotificationOptionList;
+  }
+  set taskEmailNotificationOption(val) {
+    // return [{ label: 'None', value: -1 }, { label: 'For tasks executed with error', value: 0 },
+    // { label: 'For all Task Status', value: 1 }]
+    this.taskEmailNotificationOptionList = val;
   }
 
   setFormBuilder(value) {
@@ -365,6 +487,11 @@ export class GeneralsystemparameterService {
 
   getSettings(): Observable<any> {
     const url = this.config.configservice.RMASERVER + '/GeneralSystemParameter/';
+    return this.serviceRequest.get(url);
+  }
+
+  getResource(): Observable<any> {
+    const url = this.config.configservice.RMASERVER + '/resource/pages/' + utilitiesResourcePageId;
     return this.serviceRequest.get(url);
   }
 
@@ -403,4 +530,6 @@ function ageRangeValidator(controlName: string): ValidatorFn {
     }
     return null;
   };
+
+
 }
