@@ -44,13 +44,11 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 if (m_AdaptorCache.Count == 0)
                 {
-                    List<RMAdaptors> lstRMAdaptors = new List<RMAdaptors>();
+                    List<ClaimsAdaptor> adaptorList = new List<ClaimsAdaptor>();
+                    configJson.GetSection("ClaimsAdaptor").Bind(adaptorList);
 
-                    List<RMAdaptors> adaptorList = new List<RMAdaptors>();
-                    configJson.GetSection("RMAdaptors").Bind(adaptorList);
-
-                    List<RMAdaptors> lstRMExtensibilityAdaptors = new List<RMAdaptors>();
-                    configJson.GetSection("RMExtensibilityAdaptors").Bind(lstRMExtensibilityAdaptors);
+                    List<ClaimsAdaptor> lstRMExtensibilityAdaptors = new List<ClaimsAdaptor>();
+                    configJson.GetSection("ClaimsExtensibilityAdaptors").Bind(lstRMExtensibilityAdaptors);
 
                     BuildAdaptorCache(adaptorList, false);
                     BuildAdaptorCache(lstRMExtensibilityAdaptors, true);
@@ -73,12 +71,12 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="rmAdapters">collection of RMAdapter Elements</param>
         /// <param name="IsExtensibility">boolean indicating whether or not the adapters
         /// collection are Extensibility adapters</param>
-        private static void BuildAdaptorCache(List<RMAdaptors> rmAdaptersList, bool IsExtensibility)
+        private static void BuildAdaptorCache(List<ClaimsAdaptor> rmAdaptersList, bool IsExtensibility)
         {
-            RMAdaptors adaptor;
+            ClaimsAdaptor adaptor;
             foreach (var x in rmAdaptersList)
             {
-                adaptor = new RMAdaptors();
+                adaptor = new ClaimsAdaptor();
                 adaptor.Name = x.Name;
                 adaptor.Assembly = x.Assembly;
                 adaptor.Class = x.Class;
@@ -178,7 +176,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 return formatOutputXML(null, false, systemErrors);
             }
 
-            RMAdaptors adaptor = (RMAdaptors)m_AdaptorCache[functionName];
+            ClaimsAdaptor adaptor = (ClaimsAdaptor)m_AdaptorCache[functionName];
             BusinessAdaptorErrors errOut = null;
             Object obj = null;
 

@@ -1,8 +1,5 @@
-﻿using System;
+﻿
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Claims.UtilitiesAPI.Models;
 
 namespace Claims.UtilitiesAPI.Models
 {
@@ -1201,13 +1198,13 @@ namespace Claims.UtilitiesAPI.Models
         public bool UseNMVTISReqFields { get; set; }
 
         /// <summary>
-        /// Gets or sets the UseDCIReportingFields.
+        /// Gets or sets the UseDCIReportingFields flag.
         /// </summary>
         /// <value>
-        /// The UseDCIReportingFields.
+        ///  <c>true</c> if [use UseDCIReportingFields]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDCIReportingFields']")]
-        public string UseDCIReportingFields { get; set; }
+        public bool UseDCIReportingFields { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [RmxVPEnable].

@@ -19,6 +19,23 @@ namespace Claims.UtilitiesAPI.Helpers
             SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
             SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
             SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
+
+            SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
+            SetCodeInfo(generalSystemParameter.XybionMBRReserveTypeCodeXyb, objCache);
+            SetCodeInfo(generalSystemParameter.XybionMBRTransTypeCodeXyb, objCache);
+            SetCodeInfo(generalSystemParameter.EventTypeCode360, objCache);
+            SetCodeInfo(generalSystemParameter.EventStatusCode360, objCache);
+            SetCodeInfo(generalSystemParameter.PolicyLobCodeGC360, objCache);
+            SetCodeInfo(generalSystemParameter.ClaimTypeCodeGC360, objCache);
+            SetCodeInfo(generalSystemParameter.PolicyLobCodeVA360, objCache);
+            SetCodeInfo(generalSystemParameter.ClaimTypeCodeVA360, objCache);
+            SetCodeInfo(generalSystemParameter.ClaimStatusCode360, objCache);
+            SetCodeInfo(generalSystemParameter.EventTypeCode, objCache);
+            SetCodeInfo(generalSystemParameter.PolicyLobCode, objCache);
+            SetCodeInfo(generalSystemParameter.EventStatusCode, objCache);
+            SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
+            SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
+
             SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
             LoadTandEBankAcc(generalSystemParameter, userLogin);
             LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
@@ -355,17 +372,17 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "incidentCollection:option1":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "incidentCollection:option2":
                         objItem.value = -1;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "incidentCollection:option3":
                         objItem.value = -2;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -384,47 +401,47 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "orgLevel:option1":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option2":
                         objItem.value = 1005;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option3":
                         objItem.value = 1006;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option4":
                         objItem.value = 1007;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option5":
                         objItem.value = 1008;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option6":
                         objItem.value = 1009;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option7":
                         objItem.value = 1010;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option8":
                         objItem.value = 1011;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option9":
                         objItem.value = 1012;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -443,17 +460,17 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "claimLob:option1":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "claimLob:option2":
                         objItem.value = 241;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "claimLob:option3":
                         objItem.value = 242;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -472,22 +489,22 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "ehnNotesSortList:option1":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "ehnNotesSortList:option2":
                         objItem.value = 1;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "ehnNotesSortList:option3":
                         objItem.value = 2;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "ehnNotesSortList:option4":
                         objItem.value = 3;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -506,12 +523,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "finHistoryEvalList:option1":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "finHistoryEvalList:option2":
                         objItem.value = 1;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -530,17 +547,17 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "autoPopulateClaimList:option0":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "autoPopulateClaimList:option1":
                         objItem.value = 3;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "autoPopulateClaimList:option2":
                         objItem.value = 2;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -559,12 +576,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "searchExternalPolicyList:option1":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "searchExternalPolicyList:option2":
                         objItem.value = 1;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -584,17 +601,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "taskManagerEmailList:option0":
                             objItem.value = 0;
-                            objItem.name = item.Value;
+                            objItem.label = item.Value;
                             lstItem.Add(objItem);
                             break;
                         case "taskManagerEmailList:option1":
                             objItem.value = 1;
-                            objItem.name = item.Value;
+                            objItem.label = item.Value;
                             lstItem.Add(objItem);
                             break;
                         case "taskManagerEmailList:option2":
                             objItem.value = 2;
-                            objItem.name = item.Value;
+                            objItem.label = item.Value;
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -613,17 +630,17 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "jurisInPolicyTrackingList:option0":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "jurisInPolicyTrackingList:option1":
                         objItem.value = 1;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "jurisInPolicyTrackingList:option2":
                         objItem.value = 2;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -642,17 +659,17 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     case "autoAssignAdjusterList:option0":
                         objItem.value = 0;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "autoAssignAdjusterList:option1":
                         objItem.value = 1;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     case "autoAssignAdjusterList:option2":
                         objItem.value = 2;
-                        objItem.name = item.Value;
+                        objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -685,7 +702,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 codes.Desc = objCache.GetEntityLastName(codes.Id);
                 codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
             }
-            else
+            else if(codes.Id > 0)
             {
                 codes.Desc = objCache.GetEntityLastName(codes.Id);
                 codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
@@ -694,7 +711,12 @@ namespace Claims.UtilitiesAPI.Helpers
 
         private void SetCodeInfo(Codes codes, LocalCache objCache)
         {
-            if (codes.Id == 0 && codes.Desc != string.Empty)
+            if(codes.Id > 0)
+            {
+                codes.Desc = objCache.GetCodeDesc(codes.Id);
+                codes.ShortCode = objCache.GetShortCode(codes.Id);
+            }
+            else if (codes.Id == 0 && codes.Desc != string.Empty)
             {
                 codes.Id = Convert.ToInt32(codes.Desc);
                 codes.Desc = objCache.GetCodeDesc(codes.Id);

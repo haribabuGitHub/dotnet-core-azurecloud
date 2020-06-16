@@ -105,7 +105,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>The saved general system parameter.</returns>
         [Route("")]
         [HttpPost]
-        public IActionResult SaveGeneralSystemParameter(GeneralSystemParameter generalSystemParameter)
+        public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
             try
             {
@@ -150,9 +150,14 @@ namespace Claims.UtilitiesAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// Validates the Activation Code
+        /// </summary>
+        /// <param name="objActivationCodeParams">ActivationCode Params</param>
+        /// <returns>ActivationCode response along with validation result</returns>
         [Route("authorization")]
         [HttpPost]
-        public IActionResult ValidateLicense(ActivationCodeParams objActivationCodeParams)
+        public IActionResult ValidateLicense([FromBody]ActivationCodeParams objActivationCodeParams)
         {
             try
             {
@@ -169,6 +174,119 @@ namespace Claims.UtilitiesAPI.Controllers
                     objActivationCodeParams.Errors.Add(objApiMessage);
                 }
                 return new OkObjectResult(objActivationCodeParams);
+            }
+            catch (Exception e)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = e.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        /// <summary>
+        /// Gets the available TPA
+        /// </summary>
+        /// <returns></returns>
+        [Route("tpacodemapping")]
+        [HttpGet]
+        public IActionResult GetTPAMapping()
+        {
+            try
+            {
+                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+                return new OkObjectResult(objSystemParameterHelper.LoadTPACodeMappings(UserLogin));
+            }
+            catch (Exception e)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = e.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        /// <summary>
+        /// Saves the TPA entity
+        /// </summary>
+        /// <param name="tpaCodeMapping">TPA Code Mapping Request</param>
+        /// <returns>Saved TPA Code Mapping Response</returns>
+        [Route("tpacodemapping")]
+        [HttpPut]
+        public IActionResult AddTPAMapping([FromBody]TPACodeMapping tpaCodeMapping)
+        {
+            try
+            {
+                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+                return new OkObjectResult(objSystemParameterHelper.AddNewMapping(tpaCodeMapping, UserLogin, configKeys, ConnectionStringKeys));
+            }
+            catch (Exception e)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = e.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        /// <summary>
+        /// Deletes the TPA entity
+        /// </summary>
+        /// <param name="tpaid">TPA Id</param>
+        /// <returns>true if deleted</returns>
+        [Route("tpacodemapping/{tpaid:int}")]
+        [HttpDelete]
+        public IActionResult DeleteTPAMapping([FromRoute]int tpaid)
+        {
+            try
+            {
+                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+                return new OkObjectResult(objSystemParameterHelper.DeleteMapping(tpaid, UserLogin));
+            }
+            catch (Exception e)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = e.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        /// <summary>
+        /// Gets Claim Deletion Users
+        /// </summary>
+        /// <returns>ClaimDeletion User List</returns>
+        [Route("claimdeletiontool")]
+        [HttpGet]
+        public IActionResult GetClaimDeletionUser()
+        {
+            try
+            {
+                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+                return new OkObjectResult(objSystemParameterHelper.LoadClaimDeletionUsers(UserLogin, ConnectionStringKeys.RMXSecurity));
+            }
+            catch (Exception e)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = e.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        /// <summary>
+        /// Updates Claim Deletion User List
+        /// </summary>
+        /// <param name="claimDeletion">ClaimDeletion request</param>
+        /// <returns>True if user list saved successfully</returns>
+        [Route("claimdeletiontool")]
+        [HttpPost]
+        public IActionResult UpdateClaimDeletionUser([FromBody]ClaimDeletion claimDeletion)
+        {
+            try
+            {
+                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+                return new OkObjectResult(objSystemParameterHelper.SaveUser(claimDeletion, UserLogin));
             }
             catch (Exception e)
             {
