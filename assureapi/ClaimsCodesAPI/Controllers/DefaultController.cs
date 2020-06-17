@@ -16,7 +16,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ClaimsCodesAPI.Controllers
 {
-    [Route("riskmasterapi/lookup")]
+    [Route("riskmasterapi/codes")]
     [ApiController]
     public class DefaultController : ControllerBase
     {
@@ -96,13 +96,6 @@ namespace ClaimsCodesAPI.Controllers
             _linkGenerator = generator;
             _httpContextAccessor = httpContextAccessor;
 
-        }
-
-        [Route("/")]
-        [Route("")]
-        public IActionResult Welcome()
-        {
-            return Ok("Lookup service is up and runnnig.");
         }
 
         [Route("table/{tablename}", Name = "ClaimsCodes")]
