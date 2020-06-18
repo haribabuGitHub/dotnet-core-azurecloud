@@ -16,7 +16,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ClaimsCodesAPI.Controllers
 {
-    [Route("{tablename}/codes")]
+    [Route("codestable/{codetablename}/codes")]
     [ApiController]
     public class CodesController : ControllerBase
     {
@@ -117,7 +117,7 @@ namespace ClaimsCodesAPI.Controllers
 
                 p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequest>(requestParams);
 
-                p_objRequest.TableName = (string)this.Request.RouteValues["tablename"];
+                p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
                 sysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
 
                 lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.ClientId, objUserLogin, sysSettings.OracleCaseIns, (!string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase)));
