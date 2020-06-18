@@ -1307,7 +1307,13 @@ namespace Claims.UtilitiesAPI.Models
         public bool UseNMVTISReqFields { get; set; }
 
         /// <summary>
-        /// Gets or sets the UseDCIReportingFields flag.
+        /// 
+        /// </summary>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='txtDaysnHours']")]
+        public bool txtDaysnHours { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UseDCIReportingFields.
         /// </summary>
         /// <value>
         ///  <c>true</c> if [use UseDCIReportingFields]; otherwise, <c>false</c>.
@@ -2629,7 +2635,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The AutoPopulateClaimList.
         /// </value>
-        public List<IDictionary<string, object>> AutoPopulateClaimList { get; set; }
+        public List<IDictionary<string, object>> AutoPopulateClaimDateRptList { get; set; }
 
         /// <summary>
         /// Gets or sets the SearchExternalPolicyList.
