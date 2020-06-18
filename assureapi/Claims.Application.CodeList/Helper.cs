@@ -1235,6 +1235,12 @@ namespace Claims.Application.CodeList
             return string.Empty;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="policyCovId"></param>
+        /// <param name="m_sConnectionString"></param>
+        /// <returns></returns>
         private string GetLossCode(string policyCovId, string m_sConnectionString)
         {
             if (!string.IsNullOrEmpty(policyCovId) && Conversion.ConvertStrToInteger(policyCovId) > 0)
@@ -1253,5 +1259,24 @@ namespace Claims.Application.CodeList
             return string.Empty;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="transId"></param>
+        /// <param name="p_objRequest"></param>
+        internal void GetFundSplitData(int transId, CodeTypeRequest p_objRequest)
+        {
+            Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
+            sqlParameter.Add("txnId", transId);
+            string query = "SELECT IS_FIRST_FINAL, RC_ROW_ID from FUNDS_TRANS_SPLIT WHERE TRANS_ID  = ~txnId~";
+            using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
+            {
+                if (objReader.Read())
+                {
+                    p_objRequest.IsFFPmt =  Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
+                    p_objRequest.RcRowId = Conversion.ConvertObjToStr(objReader.GetValue("RC_ROW_ID"));
+                }
+            }
+        }
     }
 }
