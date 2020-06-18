@@ -308,6 +308,7 @@ namespace Claims.Application.CodeList.CodesManager
                 }
                 switch (p_sTableName.ToLower())
                 {
+                    #region states
                     case "states":
                         if (bOracleCaseInSensitive)
                         {
@@ -382,7 +383,8 @@ namespace Claims.Application.CodeList.CodesManager
                         }
                         sSQL.Append(" ORDER BY STATES.STATE_ID ");
                         break;
-
+                    #endregion state
+                    #region coverage_group
                     case "coverage_group":
                         string sDateOfPolicy = string.Empty;
                         int iLangcode = 0;
@@ -430,12 +432,13 @@ namespace Claims.Application.CodeList.CodesManager
 
                         sSQL.Append(") ORDER BY CG.COV_GROUP");
                         break;
-
+                    #endregion coverage_group
+                    #region cust_rate
                     case "cust_rate":
                         sSQL.Append(@" SELECT RATE_TABLE_ID, EFFECTIVE_DATE, EXPIRATION_DATE, TABLE_NAME FROM CUST_RATE
 								WHERE CUST_RATE.CUSTOMER_EID = " + p_objRequest.LOB);
                         break;
-
+                    #endregion cust_rate
                     case "event_type":
                     case "claim_type":
                         this.CodesTable = true;

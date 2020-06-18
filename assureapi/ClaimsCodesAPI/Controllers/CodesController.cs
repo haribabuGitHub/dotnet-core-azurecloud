@@ -16,9 +16,9 @@ using Microsoft.Extensions.Configuration;
 
 namespace ClaimsCodesAPI.Controllers
 {
-    [Route("[controller]")]
+    [Route("{tablename}/codes")]
     [ApiController]
-    public class DefaultController : ControllerBase
+    public class CodesController : ControllerBase
     {
         ICodesListManager codesListManager;
         private IConfiguration configKeys;
@@ -87,7 +87,7 @@ namespace ClaimsCodesAPI.Controllers
             }
         }
 
-        public DefaultController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
+        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
                     LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
         {
             this.codesListManager = codesListManager;
@@ -98,7 +98,7 @@ namespace ClaimsCodesAPI.Controllers
 
         }
 
-        [Route("{tablename}/codes", Name = "ClaimsCodes")]
+        [Route("", Name = "ClaimsCodes")]
         [HttpGet]
         public async Task<IActionResult> Codes()
         {
