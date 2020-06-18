@@ -188,9 +188,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// Gets the available TPA
         /// </summary>
         /// <returns></returns>
-        [Route("tpacodemapping")]
+        [Route("tpacodemappings")]
         [HttpGet]
-        public IActionResult GetTPAMapping()
+        public IActionResult GetTPACodeMappings()
         {
             try
             {
@@ -211,9 +211,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="tpaCodeMapping">TPA Code Mapping Request</param>
         /// <returns>Saved TPA Code Mapping Response</returns>
-        [Route("tpacodemapping")]
+        [Route("tpacodemappings")]
         [HttpPut]
-        public IActionResult AddTPAMapping([FromBody]TPACodeMapping tpaCodeMapping)
+        public IActionResult AddTPACodeMappings([FromBody]TPACodeMapping tpaCodeMapping)
         {
             try
             {
@@ -232,16 +232,16 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Deletes the TPA entity
         /// </summary>
-        /// <param name="tpaid">TPA Id</param>
+        /// <param name="tpaMappingId">TPA Id</param>
         /// <returns>true if deleted</returns>
-        [Route("tpacodemapping/{tpaid:int}")]
+        [Route("tpacodemapping/{tpaMappingId:int}")]
         [HttpDelete]
-        public IActionResult DeleteTPAMapping([FromRoute]int tpaid)
+        public IActionResult DeleteTPAMapping([FromRoute]int tpaMappingId)
         {
             try
             {
                 SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.DeleteMapping(tpaid, UserLogin));
+                return new OkObjectResult(objSystemParameterHelper.DeleteMapping(tpaMappingId, UserLogin));
             }
             catch (Exception e)
             {
@@ -256,9 +256,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// Gets Claim Deletion Users
         /// </summary>
         /// <returns>ClaimDeletion User List</returns>
-        [Route("claimdeletiontool")]
+        [Route("claimdeletionusers")]
         [HttpGet]
-        public IActionResult GetClaimDeletionUser()
+        public IActionResult GetClaimDeletionUsers()
         {
             try
             {
@@ -279,9 +279,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="claimDeletion">ClaimDeletion request</param>
         /// <returns>True if user list saved successfully</returns>
-        [Route("claimdeletiontool")]
+        [Route("claimdeletionusers")]
         [HttpPost]
-        public IActionResult UpdateClaimDeletionUser([FromBody]ClaimDeletion claimDeletion)
+        public IActionResult UpdateClaimDeletionUsers([FromBody]ClaimDeletion claimDeletion)
         {
             try
             {

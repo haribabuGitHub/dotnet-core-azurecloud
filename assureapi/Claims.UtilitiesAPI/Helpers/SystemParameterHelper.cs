@@ -190,15 +190,15 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        internal bool DeleteMapping(int tpaId, UserLogin userLogin)
+        internal bool DeleteMapping(int tpaMappingId, UserLogin userLogin)
         {
             string sSQLTPA = string.Empty;
             DbReader objReader = null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
-                dictParams.Add("TpaId", tpaId);
-                string sSQL = "SELECT TPI_TABLE_ID FROM TPI_MAP_TABLES WHERE TPI_SYSTEM_ID = ~TpaId~";
+                dictParams.Add("TPAMAPPINGId", tpaMappingId);
+                string sSQL = "SELECT TPI_TABLE_ID FROM TPI_MAP_TABLES WHERE TPI_SYSTEM_ID = ~TPAMAPPINGId~";
 
                 using (objReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
@@ -214,11 +214,11 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 dictParams.Clear();
-                dictParams.Add("TpaId", tpaId);
-                sSQL = "DELETE FROM TPI_MAP_TABLES WHERE TPI_SYSTEM_ID = ~TpaId~";
+                dictParams.Add("TPAMAPPINGId", tpaMappingId);
+                sSQL = "DELETE FROM TPI_MAP_TABLES WHERE TPI_SYSTEM_ID = ~TPAMAPPINGId~";
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams);
 
-                sSQL = "DELETE FROM TPA_SYSTEM_NAME WHERE TPA_ROW_ID = ~TpaId~";
+                sSQL = "DELETE FROM TPA_SYSTEM_NAME WHERE TPA_ROW_ID = ~TPAMAPPINGId~";
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams);
                 return true;
             }
