@@ -34,29 +34,31 @@ namespace ClaimsCodesAPI.Helpers
                 : 0;
 
             var request = httpContext.HttpContext;
+            if (pageCount > 1 && requestParams.ContainsKey("start") == false)
+            {
+                   requestParams.Add("start", "0");
+            }
+
 
             //string basepath = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent());
             //var n = _linkGenerator.GetPathByRouteValues(request, routeName, requestParams);
             //var bylinggen = string.Concat(basepath, n);
+            string baseRequestUrl = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 
-            Self = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent(),
-                PagingFromQueryString(requestParams, pageNo));
+            Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PagingFromQueryString(requestParams, pageNo));
 
-            FirstPage = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent(),
-                PagingFromQueryString(requestParams, 0));
+            FirstPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PagingFromQueryString(requestParams, 0));
 
-            LastPage = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent(),
-                PagingFromQueryString(requestParams, pageCount - 1));
+
+            LastPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PagingFromQueryString(requestParams, pageCount - 1));
 
             if (pageNo >= 1)
             {
-                PreviousPage = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent(),
-                  PagingFromQueryString(requestParams, pageNo - 1));
+                PreviousPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PagingFromQueryString(requestParams, pageNo - 1));
             }
             if (pageNo < pageCount - 1)
             {
-                NextPage = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent(),
-            PagingFromQueryString(requestParams, pageNo + 1));
+                NextPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PagingFromQueryString(requestParams, pageNo + 1));
             }
         }
 
