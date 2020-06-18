@@ -1058,5 +1058,14 @@ namespace Claims.Common
             }
         }
 
+        public static string HTMLCustomDecode(string inputString)
+        {
+            string DecodedString = string.Empty;
+
+            DecodedString = System.Web.HttpUtility.HtmlDecode(inputString);
+
+            return DecodedString;
+        }
+
     }
 }

@@ -1,0 +1,1257 @@
+﻿using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Text;
+using Claims.Common;
+using Claims.Db;
+using Claims.ExceptionTypes;
+using Claims.Model;
+using Claims.Settings;
+
+namespace Claims.Application.CodeList
+{
+    internal class Helper
+    {
+        public Helper(string connectionString, int clientId)
+        {
+            m_sConnectionString = connectionString;
+            m_iClientId = clientId;
+        }
+        private string m_sConnectionString = string.Empty;
+        private int m_iClientId = 0;
+
+        internal int GetNLSCode(int p_iDatabaseId, int m_userid, IConfiguration configuration)
+        {
+            int iReturnValue = 1033;
+            StringBuilder sbSQL = null;
+            DbReader objReader = null;
+            try
+            {
+                sbSQL = new StringBuilder();
+                sbSQL.Append("SELECT USER_TABLE.NLS_CODE ");
+                sbSQL.Append("FROM USER_TABLE,USER_DETAILS_TABLE  ");
+                sbSQL.Append("WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID= ");
+                sbSQL.Append(p_iDatabaseId);
+                if (m_userid != 0)
+                {
+                    sbSQL.Append(" AND USER_TABLE.USER_ID= ");
+                    sbSQL.Append(m_userid);
+                }
+                //objReader = DbFactory.GetDbReader(SecurityDatabase.GetSecurityDsn(m_iClientId), sbSQL.ToString());// uk change
+                string secCon =  RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
+                using (objReader = DbFactory.GetDbReader(secCon, sbSQL.ToString()))// uk change
+                {
+                    if (objReader.Read())
+                    {
+                        iReturnValue = Conversion.ConvertStrToInteger(objReader.GetValue("NLS_CODE").ToString());
+                    }
+                }
+            }
+            catch (Exception objException)
+            {
+                throw new RMAppException(Globalization.GetString("UtilityDriver.GetNLSCode.Err", m_iClientId), objException);
+            }
+            finally
+            {
+                sbSQL = null;
+
+            }
+            return iReturnValue;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="p_lDeptEId"></param>
+        /// <param name="p_lFacEId"></param>
+        /// <param name="p_lLocEId"></param>
+        /// <param name="p_lDivEId"></param>
+        /// <param name="p_lRegEId"></param>
+        /// <param name="p_lOprEId"></param>
+        /// <param name="p_lComEId"></param>
+        /// <param name="p_lCliEId"></param>
+        /// <param name="objConn"></param>
+        /// <param name="m_iClientId"></param>
+        internal void GetOrgEid(long p_lDeptEId, ref long p_lFacEId, ref long p_lLocEId, ref long p_lDivEId,
+                                        ref long p_lRegEId, ref long p_lOprEId, ref long p_lComEId, ref long p_lCliEId)
+        {
+            string sSQL = string.Empty;
+            DbReader objReader = null;
+            DbConnection objConn = null;
+            sSQL = "SELECT FACILITY_EID, LOCATION_EID, DIVISION_EID, REGION_EID, OPERATION_EID, COMPANY_EID, CLIENT_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID=" + p_lDeptEId;
+            try
+            {
+                using (objConn = DbFactory.GetDbConnection(this.m_sConnectionString))
+                {
+                    objConn.Open();
+                    using (objReader = objConn.ExecuteReader(sSQL)) //DbFactory.GetDbReader(m_sConnectionString, sSQL);
+                    {
+                        if (objReader.Read())
+                        {
+                            p_lFacEId = Conversion.ConvertObjToInt64(objReader.GetValue("FACILITY_EID"), m_iClientId);
+                            p_lLocEId = Conversion.ConvertObjToInt64(objReader.GetValue("LOCATION_EID"), m_iClientId);
+                            p_lDivEId = Conversion.ConvertObjToInt64(objReader.GetValue("DIVISION_EID"), m_iClientId);
+                            p_lRegEId = Conversion.ConvertObjToInt64(objReader.GetValue("REGION_EID"), m_iClientId);
+                            p_lOprEId = Conversion.ConvertObjToInt64(objReader.GetValue("OPERATION_EID"), m_iClientId);
+                            p_lComEId = Conversion.ConvertObjToInt64(objReader.GetValue("COMPANY_EID"), m_iClientId);
+                            p_lCliEId = Conversion.ConvertObjToInt64(objReader.GetValue("CLIENT_EID"), m_iClientId);
+                        }
+                    }
+                }
+            }
+            catch (DataModelException p_objExp)
+            {
+                throw p_objExp;
+            }
+            catch (RMAppException p_objExp)
+            {
+                throw p_objExp;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.GetOrgEid.Error", m_iClientId), p_objExp);
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sInsEid"></param>
+        /// <returns></returns>
+        internal string GetParentEid(string sInsEid)
+        {
+            string sTempIns = string.Empty;
+            string sParent = string.Empty;
+            string sRet = string.Empty;
+            string[] sInsList = null;
+            string sSQL = string.Empty;
+            List<string> listParentEid = new List<string>();
+            DbReader objReader = null;
+            try
+            {
+                if (!string.IsNullOrEmpty(sInsEid))
+                {
+                    sInsList = sInsEid.Split(',');
+                    foreach (string sInsId in sInsList)
+                    {
+                        sTempIns = sInsId;
+                        if (sTempIns != "0" && !string.IsNullOrEmpty(sTempIns))
+                        {
+                            listParentEid.Add(sTempIns);
+                        }
+                        while (sTempIns != "0" && !string.IsNullOrEmpty(sTempIns))
+                        {
+                            sSQL.Remove(0, sSQL.Length);
+                            sSQL = "SELECT PARENT_EID FROM ENTITY WHERE ENTITY_ID =" + sTempIns;
+                            using (objReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+                            {
+                                if (objReader.Read())
+                                {
+                                    sParent = Conversion.ConvertObjToStr(objReader.GetValue("PARENT_EID"));
+                                    if (sParent != "0" && !string.IsNullOrEmpty(sParent))
+                                    {
+                                        sTempIns = sParent;
+                                        listParentEid.Add(sParent);
+                                    }
+                                    else if (sParent == "0")
+                                        sTempIns = sParent;
+                                }
+                            }
+                        }
+                    }
+                    sRet = string.Join(',', listParentEid);
+                }
+            }
+            catch (DataModelException p_objExp)
+            {
+                throw p_objExp;
+            }
+            catch (RMAppException p_objExp)
+            {
+                throw p_objExp;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.GetParentEid.Error", m_iClientId), p_objExp);
+            }
+            return sRet;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="request"></param>
+        /// <param name="Id"></param>
+        /// <returns></returns>
+        internal T GetDetailsByID<T>(T request, string Id)
+        {
+            Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
+            dynamic result = request;
+            sqlParameter.Add("p_sRecordId", Id);
+            StringBuilder getQuery = new StringBuilder();
+            getQuery.Append(" SELECT PRIMARY_POLICY_ID , POLICY.POLICY_LOB_CODE, INSURED_EID, EVENT.COUNTRY_CODE, ");
+            getQuery.Append(" CLAIMANT.CLAIMANT_EID, LINE_OF_BUS_CODE, CLAIM.SEC_DEPT_EID, CLAIM_TYPE_CODE, CLAIM.EVENT_ID, EVENT.DATE_OF_EVENT, ");
+            getQuery.Append(" COVERAGE_TYPE_CODE, CVG_SEQUENCE_NO, COVERAGE_KEY, POLICY_UNIT_ROW_ID,TRANS_SEQ_NO, ");
+            getQuery.Append(" CLAIM.DATE_OF_CLAIM, POLICY.EFFECTIVE_DATE, FUNDS.TRANS_DATE, POLCVG_ROW_ID, ");
+            getQuery.Append(" CLAIM.EVENT_ID, EVENT.DATE_OF_EVENT FROM CLAIM ");
+            getQuery.Append(" LEFT JOIN EVENT on EVENT.EVENT_ID = CLAIM.EVENT_ID ");
+            getQuery.Append(" LEFT JOIN CLAIMANT on CLAIM.CLAIM_ID = CLAIMANT.CLAIM_ID");
+            getQuery.Append(" LEFT JOIN CLAIM_X_POLICY ON CLAIM_X_POLICY.CLAIM_ID =  CLAIM.CLAIM_ID");
+            getQuery.Append(" LEFT JOIN POLICY_X_CVG_TYPE ON POLICY_X_CVG_TYPE.POLICY_ID = CLAIM_X_POLICY.POLICY_ID");
+            getQuery.Append(" LEFT JOIN POLICY_X_INSURED ON POLICY_X_INSURED.POLICY_ID = CLAIM.PRIMARY_POLICY_ID ");
+            getQuery.Append(" LEFT JOIN POLICY ON POLICY.POLICY_ID = CLAIM.PRIMARY_POLICY_ID ");
+            getQuery.Append(" LEFT JOIN FUNDS ON FUNDS.CLAIM_ID = CLAIM.CLAIM_ID ");
+
+            getQuery.Append(" WHERE CLAIM.CLAIM_ID = ~p_sRecordId~ ");
+            using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, getQuery.ToString(), sqlParameter))
+            {
+                if (objReader.Read())
+                {
+
+                    result.ClaimantEid = Conversion.ConvertObjToStr(objReader.GetValue("CLAIMANT_EID"));
+                    result.LOB = Conversion.ConvertObjToStr(objReader.GetValue("LINE_OF_BUS_CODE"));
+                    result.DeptEId = Conversion.ConvertObjToStr(objReader.GetValue("SEC_DEPT_EID"));
+                    result.ClaimType = Conversion.ConvertObjToStr(objReader.GetValue("CLAIM_TYPE_CODE"));
+                    result.EventId = Conversion.ConvertObjToStr(objReader.GetValue("EVENT_ID"));
+                    result.EventDate = Conversion.ConvertObjToStr(objReader.GetValue("DATE_OF_EVENT"));
+                    result.ClaimDate = Conversion.ConvertObjToStr(objReader.GetValue("DATE_OF_CLAIM"));
+                    result.PolicyDate = Conversion.ConvertObjToStr(objReader.GetValue("EFFECTIVE_DATE"));
+                    result.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
+                    result.PolicyId = Conversion.ConvertObjToStr(objReader.GetValue("PRIMARY_POLICY_ID"));
+                    result.InsuredEid = GetInsuredEid(result.PolicyId, m_sConnectionString);
+                    result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE")) =="0" ? string.Empty : Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
+                    result.PolicyLOB = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_LOB_CODE"));
+                    result.CovTypeCodeId = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_TYPE_CODE"));
+                    result.CovgSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("CVG_SEQUENCE_NO"));
+                    result.CoverageKey = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_KEY"));
+                    result.PolUnitRowId = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_UNIT_ROW_ID"));
+                    result.TransSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_SEQ_NO"));
+                    result.LossTypeCodeId = GetLossCode(Conversion.ConvertObjToStr(objReader.GetValue("POLCVG_ROW_ID")), m_sConnectionString);
+                }
+                return request = (T)result;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="p_sClaimId"></param>
+        /// <param name="p_sDateOfClaim"></param>
+        /// <param name="p_sDateOfEvent"></param>
+        /// <param name="p_sDateOfPolicy"></param>
+        /// <param name="objConn"></param>
+        /// <param name="objSys"></param>
+        /// <param name="p_sLOB"></param>
+        /// <param name="m_sConnectionString"></param>
+        /// <param name="m_iClientId"></param>
+        /// <param name="configuration"></param>
+        /// <param name="connectionStrings"></param>
+        internal string GetPolicyDate(string p_sClaimId,
+                                                         SysSettings objSys, string p_sLOB,
+                                                        IConfiguration configuration, ConnectionStrings connectionStrings)
+        {
+            if (string.IsNullOrEmpty(p_sClaimId) || p_sClaimId == "0")
+                return string.Empty;
+            string sSQL = string.Empty;
+            string dateOfPolicy = string.Empty;
+            DbReader objReader = null;
+            bool bEnhPolicySystem = false;
+            DbConnection objConn = null;
+            try
+            {
+                if (objSys == null)
+                    objSys = new SysSettings(m_sConnectionString, m_iClientId, configuration, connectionStrings);
+                using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                {
+                    objConn.Open();
+                    int iEnhPol = objConn.ExecuteInt("SELECT USE_ENH_POL_FLAG FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + p_sLOB);
+                    if (iEnhPol == -1)
+                    {
+                        bEnhPolicySystem = true;
+                    }
+
+                    if (bEnhPolicySystem)
+                    {
+                        int iPolicyId = 0;
+                        sSQL = "SELECT PRIMARY_POLICY_ID FROM CLAIM WHERE CLAIM_ID =" + p_sClaimId;
+                        iPolicyId = objConn.ExecuteInt(sSQL);
+                        sSQL = "SELECT EFFECTIVE_DATE FROM POLICY_X_TERM_ENH WHERE POLICY_ID = " + iPolicyId + " AND TERM_NUMBER = (SELECT MAX(POLICY_X_TERM_ENH.TERM_NUMBER) FROM POLICY_X_TERM_ENH,POLICY_ENH,CLAIM WHERE POLICY_X_TERM_ENH.POLICY_ID = POLICY_ENH.POLICY_ID AND CLAIM.PRIMARY_POLICY_ID = POLICY_ENH.POLICY_ID AND CLAIM.CLAIM_ID =" + p_sClaimId + ")";
+                        object oDate = objConn.ExecuteScalar(sSQL);
+                        dateOfPolicy = Conversion.ConvertObjToStr(oDate);
+                    }
+                    else
+                    {
+                        sSQL = "SELECT P.EFFECTIVE_DATE FROM POLICY P INNER JOIN CLAIM C ON C.PRIMARY_POLICY_ID = P.POLICY_ID INNER JOIN EVENT E ON C.EVENT_ID=E.EVENT_ID WHERE C.CLAIM_ID =" + p_sClaimId;
+                        using (objReader = objConn.ExecuteReader(sSQL))
+                        {
+                            if (objReader.Read())
+                            {
+                                dateOfPolicy = Conversion.ConvertObjToStr(objReader.GetValue("EFFECTIVE_DATE"));
+                            }
+                            //objReader.Close();
+                        }
+                    }
+                }
+
+                objSys = null;
+                return dateOfPolicy;
+            }
+            catch (DataModelException p_objExp)
+            {
+                throw p_objExp;
+            }
+            catch (RMAppException p_objExp)
+            {
+                throw p_objExp;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.GetClaimEventAndPolicyDate.Error", m_iClientId), p_objExp);
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        internal static string DatafieldString()
+        {
+            return "AND CODES.IS_DATA_FIELD =-1";
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sSQL"></param>
+        /// <param name="p_objRequest"></param>
+        /// <param name="sToday"></param>
+        /// <param name="p_sSessionClaimId"></param>
+        /// <param name="objConn"></param>
+        /// <param name="sysSettings"></param>
+        /// <param name="m_sConnectionString"></param>
+        /// <param name="m_iClientId"></param>
+        /// <param name="configuration"></param>
+        /// <param name="connectionStrings"></param>
+        internal static void EvaluateTriggerDates(StringBuilder sSQL, CodeTypeRequest p_objRequest, string sToday,
+                                                  string p_sSessionClaimId)
+        {
+            int sessionClaimId = 0;
+            bool bSuccess = false;
+            sessionClaimId = Conversion.CastToType<int>(p_sSessionClaimId, out bSuccess);
+            switch (p_objRequest.FormName.ToLower())
+            {
+                case "":
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "')) ");
+                    break;
+                case "event":
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
+                    break;
+                case "claimgc":
+                case "claimwc":
+                case "claimva":
+                case "claimdi":
+                case "claimpc":
+                case "claimhc":
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
+                    if (p_objRequest.EventDate.Length > 0)
+                    {
+                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
+                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
+                    }
+                    if (sessionClaimId > 0 && (!string.IsNullOrEmpty(p_sSessionClaimId)))
+                    {
+                        string sDateOfPolicy = p_objRequest.PolicyDate;
+
+                        if (!string.IsNullOrEmpty(sDateOfPolicy))
+                        {
+                            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
+                            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + sDateOfPolicy + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
+                            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + sDateOfPolicy + "') ");
+                            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + sDateOfPolicy + "' AND CODES.EFF_END_DATE>='" + sDateOfPolicy + "') ");
+
+                        }
+                    }
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
+                    break;
+                case "policy":
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
+                    break;
+                case "funds":
+                case "split":
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
+                    break;
+                case "search":
+                    break;
+                default:
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "')) ");
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="iRcRowId"></param>
+        /// <returns></returns>
+        internal string GetResTypeCodeId(string iRcRowId)
+        {
+            int iDestReserveTypeCode = 0;
+            string sSQL = "SELECT RESERVE_TYPE_CODE FROM RESERVE_CURRENT WHERE RC_ROW_ID =" + iRcRowId;
+
+            using (DbReader objReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+            {
+                if (objReader.Read())
+                    iDestReserveTypeCode = objReader.GetInt("RESERVE_TYPE_CODE");
+            }
+            return iDestReserveTypeCode.ToString();
+        }
+
+
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sPolicyId"></param>
+        /// <param name="objconn"></param>
+        /// <returns></returns>
+        internal DbReader GetPolicyInfo(string sPolicyId, DbConnection objconn)
+        {
+            try
+            {
+                if (objconn == null) { objconn = DbFactory.GetDbConnection(m_sConnectionString); objconn.Open(); }
+                return objconn.ExecuteReader(string.Format("SELECT POLICY_LOB_CODE,POLICY_SYSTEM_ID FROM POLICY WHERE POLICY_ID={0}", sPolicyId));
+            }
+            catch (Exception p_objEx)
+            {
+                throw p_objEx;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sPolXCvgId"></param>
+        /// <returns></returns>
+        internal int GetCoverageType(string sPolXCvgId)
+        {
+            int iReturn = 0;
+            int iPolXCvgId = 0;
+            try
+            {
+                iPolXCvgId = Conversion.ConvertStrToInteger(sPolXCvgId.Split('#')[0]);
+                using (DbReader objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT COVERAGE_TYPE_CODE FROM POLICY_X_CVG_TYPE WHERE POLCVG_ROW_ID =" + iPolXCvgId))
+                {
+                    if (objReader.Read())
+                        iReturn = Conversion.ConvertObjToInt(objReader.GetValue("COVERAGE_TYPE_CODE"), m_iClientId);
+                }
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+            return iReturn;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="p_sTableName"></param>
+        /// <param name="sSQL"></param>
+        /// <param name="m_sConnectionString"></param>
+        /// <param name="m_userid"></param>
+        internal static void GetExtraFilter(string p_sTableName, StringBuilder sSQL, string m_sConnectionString, int m_userid)
+        {
+            string sField = string.Empty;
+            DbReader objReader = null;
+            switch (p_sTableName)
+            {
+                case "ADJ_TEXT_TYPE":
+                    sField = "ORG_SECURITY.GROUP_ADJ_TEXT_TYPES";
+                    break;
+                case "NOTE_TYPE_CODE":
+                    sField = "ORG_SECURITY.GROUP_ENH_NOTES_TYPES";
+                    break;
+                default:
+                    break;
+            }
+            if (!string.IsNullOrEmpty(sField))
+            {
+                StringBuilder besSql = new StringBuilder();
+                besSql.AppendFormat("select {0} from ORG_SECURITY ", sField);
+                besSql.AppendFormat(" where group_id in (select GROUP_MAP.SUPER_GROUP_ID from ORG_SECURITY_USER inner join GROUP_MAP on ORG_SECURITY_USER.GROUP_ID=GROUP_MAP.GROUP_ID and  USER_ID IN (" + m_userid + "))");
+                using (objReader = DbFactory.GetDbReader(m_sConnectionString, besSql.ToString()))
+                {
+                    while (objReader.Read())
+                    {
+                        string sReturn = string.Empty;
+                        sReturn = objReader.GetValue(0).ToString().Trim(); ;
+                        if (!string.IsNullOrEmpty(sReturn))
+                        {
+                            string substr = sReturn.Substring(0, 1);
+                            if (substr == "-")
+                            {
+                                sReturn = sReturn.Substring(1);
+                                sSQL.Append(" AND CODES.CODE_ID NOT IN" + "(" + sReturn + ")");
+                            }
+                            else
+                                sSQL.Append(" AND CODES.CODE_ID IN" + "(" + sReturn + ")");
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="connectionString"></param>
+        /// <param name="clientId"></param>
+        /// <param name="configuration"></param>
+        /// <returns></returns>
+        internal bool IsMultiLingual(IConfiguration configuration)
+        {
+            string useMultiLingual =  "true";
+            try
+            {
+                useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", m_sConnectionString, m_iClientId).ToString();
+
+                if (useMultiLingual == "true")
+                    return (false);
+                else
+                    return (true);
+            }
+            catch
+            {
+
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="p_sSQL"></param>
+        /// <param name="p_sTableName"></param>
+        /// <param name="m_sLanguageCode"></param>
+        /// <param name="configuration"></param>
+        /// <returns></returns>
+        internal static StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, IConfiguration configuration)
+        {
+
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            StringBuilder sReturn = new StringBuilder();
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
+            int iIndex = p_sSQL.IndexOf("ORDER BY");
+            int iOrderIndex = -1;
+            string sOrderByCmd = p_sSQL.Substring(iIndex);
+            string sOrderByQuery = string.Empty;
+            string[] arrOrderByQueries = null;
+            p_sSQL = p_sSQL.Replace(sOrderByCmd, "");
+            string sOrderBy = string.Empty;
+            sqlParameters.Add("p_sTableName", p_sTableName);
+            if (!string.IsNullOrEmpty(sOrderByCmd))
+            {
+                arrOrderByQueries = sOrderByCmd.Split(',');
+                int i = 1;
+                foreach (string sQuery in arrOrderByQueries)
+                {
+                    sOrderByQuery = sQuery.Replace("ORDER BY", "");
+                    sOrderByQuery = sOrderByQuery.Trim();
+                    iOrderIndex = p_sSQL.IndexOf(sOrderByQuery, 0);
+                    sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
+                    p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
+                    p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
+                    sOrderBy = sOrderBy + sQuery.Replace(sOrderByQuery, " CODE" + i) + ",";
+                    i++;
+                }
+            }
+            sReturn.Append(p_sSQL.Replace("1033", m_sLanguageCode.ToString()) + " UNION " + p_sSQL.Replace("1033", sBaseLangCode) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
+                                          ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '~p_sTableName~') AND CODES_TEXT.LANGUAGE_CODE = " + m_sLanguageCode.ToString() + ")");
+            if (!string.IsNullOrEmpty(sOrderBy))
+            {
+                // sOrderByCmd = sOrderByCmd.Replace(sOrderByQuery, " CODE1");
+                string sComma = sOrderBy.Substring(sOrderBy.Length - 1, 1);
+                if (!string.IsNullOrEmpty(sComma))
+                {
+                    sOrderBy = sOrderBy.Substring(0, sOrderBy.Length - 1);
+                }
+                sReturn.Append(sOrderBy);
+            }
+
+            return sReturn;
+
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="iClaimid"></param>
+        /// <param name="p_sSQL"></param>
+        /// <param name="p_lRecordCount"></param>
+        /// <param name="p_lPageNumber"></param>
+        /// <param name="p_sTableName"></param>
+        /// <param name="p_sTriggerDate"></param>
+        /// <param name="p_sFormName"></param>
+        /// <param name="p_sShowCheckBox"></param>
+        /// <param name="p_sSortColumn"></param>
+        /// <param name="p_sSortOrder"></param>
+        /// <param name="p_ObjConn"></param>
+        /// <param name="p_ObjCache"></param>
+        /// <param name="p_bShowCodesInMultiplePages"></param>
+        /// <param name="MAX_CODES_PER_PAGE"></param>
+        /// <param name="iPolSystemId"></param>
+        /// <param name="bIsMobileAdjuster"></param>
+        /// <param name="m_bIsSecurityDatabase"></param>
+        /// <param name="CodesTable"></param>
+        /// <param name="sqlParameters"></param>
+        /// <param name="configuration"></param>
+        /// <param name="connectionStrings"></param>
+        /// <returns></returns>
+        internal CodeListType GetCodesList(int iClaimid, string p_sSQL, long p_lRecordCount, long p_lPageNumber,
+                                              string p_sTableName, string p_sTriggerDate, string p_sFormName, string p_sShowCheckBox,
+                                              string p_sSortColumn, string p_sSortOrder, LocalCache p_ObjCache,
+                                              bool p_bShowCodesInMultiplePages, int MAX_CODES_PER_PAGE, int iPolSystemId, bool bIsMobileAdjuster,
+                                              bool m_bIsSecurityDatabase, bool CodesTable, Dictionary<string, object> sqlParameters, IConfiguration configuration,
+                                              ConnectionStrings connectionStrings)
+        {
+
+            int iStart = 0;
+            int iLength = 0;
+            string sCountSQL = string.Empty;
+            DbCommand objCommand = null;
+            long lRecordCount = 0;
+            long lPageCount = 0;
+            long lStartAt = 0;
+            DbReader objReader = null;
+            long lCounter = 0;
+            CodeListType retCodes = null;
+            DataTable dtCodes = null;
+            DataColumn column = null;
+            DataColumn columnDesc = null;
+            DbConnection p_ObjConn = null;
+            try
+            {
+                if (p_ObjCache == null)
+                {
+                    p_ObjCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, connectionStrings);
+                }
+                retCodes = new CodeListType();
+                retCodes.Codes = new System.Collections.Generic.List<CodeType>();
+
+                if (p_sTableName.Equals("RM_SYS_USERS"))
+                    retCodes.Displayname = "System Users";
+                else if (p_sTableName.Equals("USER_GROUPS"))
+                    retCodes.Displayname = "User Groups";
+                else
+                    retCodes.Displayname = "Cause";
+
+                if (p_lRecordCount == 0)
+                {
+                    iStart = p_sSQL.IndexOf("FROM");
+
+                    if (IsMultiLingual(configuration))
+                    {
+                        if (CodesTable)
+                            iLength = p_sSQL.IndexOf("UNION") - iStart;
+                        else
+                            iLength = p_sSQL.IndexOf("ORDER BY") - iStart;
+                    }
+                    else
+                        iLength = p_sSQL.IndexOf("ORDER BY") - iStart;
+
+                    if (iLength > 0)
+                        sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength);
+                    else
+                        sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
+                    using (p_ObjConn = DbFactory.GetDbConnection(this.m_sConnectionString))
+                    {
+                        p_ObjConn.Open();
+
+                        if (m_bIsSecurityDatabase == true)
+                        {
+                            if (p_ObjConn != null)
+                            {
+                                p_ObjConn.Close();
+                                p_ObjConn = null;
+                            }
+                            p_ObjConn = DbFactory.GetDbConnection(RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString()); // uk change
+                            //p_ObjConn = DbFactory.GetDbConnection(SecurityDatabase.GetSecurityDsn(m_iClientId));
+                            p_ObjConn.Open();
+                        }
+
+                        objCommand = p_ObjConn.CreateCommand();
+                        objCommand.CommandText = sCountSQL;
+                        lRecordCount = Conversion.ConvertObjToInt64(DbFactory.ExecuteScalar(p_ObjConn.ConnectionString, sCountSQL, sqlParameters), m_iClientId);//asharma431 for RMA-26788
+
+                        if (IsMultiLingual(configuration))
+                        {
+                            if (CodesTable)
+                            {
+                                iStart = p_sSQL.IndexOf("FROM", p_sSQL.IndexOf("UNION"));
+                                iLength = p_sSQL.IndexOf("ORDER BY") - iStart;
+                                if (iLength > 0)
+                                    sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength);
+                                else
+                                    sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
+                                objCommand = p_ObjConn.CreateCommand();
+                                objCommand.CommandText = sCountSQL;
+                                lRecordCount = lRecordCount + Conversion.ConvertObjToInt64(DbFactory.ExecuteScalar(p_ObjConn.ConnectionString, sCountSQL, sqlParameters), m_iClientId); //asharma431 for RMA-26788
+                            }
+                        }
+                    }
+                    if (lRecordCount == 0)
+                        return retCodes;
+
+                    using (objReader = DbFactory.ExecuteReader(p_ObjConn.ConnectionString, p_sSQL, sqlParameters))
+                    {
+                        dtCodes = new System.Data.DataTable();
+                        column = new System.Data.DataColumn();
+                        column.DataType = System.Type.GetType("System.Int32");
+                        column.ColumnName = "AutoID";
+                        dtCodes.Columns.Add(column);
+                        columnDesc = new System.Data.DataColumn();
+                        columnDesc.DataType = System.Type.GetType("System.String");
+                        columnDesc.ColumnName = "Description";
+                        dtCodes.Columns.Add(columnDesc);
+                        dtCodes.Load(objReader);
+                    }
+                }
+
+
+                switch (p_sSortColumn)
+                {
+                    case "1":
+
+                        if (p_sSQL.Contains("STATE_NAME"))
+                            p_sSortColumn = "STATE_NAME";
+                        else if (p_sSQL.Contains("USER_GROUPS"))
+                            p_sSortColumn = "GROUP_NAME";
+                        else if (p_sTableName.ToLower().Equals("entity") || p_sTableName.ToLower().Equals("orgh") || p_sTableName.ToLower().Equals("customhierarchy"))
+                            p_sSortColumn = "Description";
+                        else
+                            p_sSortColumn = "SHORT_CODE";
+                        break;
+                    case "2":
+                        p_sSortColumn = "Description";
+                        break;
+                    case "3":
+                        p_sSortColumn = "SHORT_CODE1";
+                        break;
+                    case "4":
+                        if (bIsMobileAdjuster)
+                            p_sSortColumn = "SYSTEM_TABLE_NAME";
+                        break;
+                }
+                if (!p_bShowCodesInMultiplePages)
+                {
+                    lPageCount = default(long);
+                }
+                else
+                {
+                    lPageCount = lRecordCount / MAX_CODES_PER_PAGE;
+                    if ((lRecordCount % MAX_CODES_PER_PAGE) != 0)
+                        lPageCount += 1;
+
+                    if (p_lPageNumber == 1)
+                        lStartAt = 1;
+                    else
+                        lStartAt = ((p_lPageNumber - 1) * MAX_CODES_PER_PAGE) + 1;
+                }
+                lCounter = 0;
+                string sCodeId = string.Empty;
+                string sCodeDesc = string.Empty;
+                string sFirstName = string.Empty;
+                string sShortCode = string.Empty;
+                string sEfDate = string.Empty;
+                string sExDate = string.Empty;
+                string sParentCode = string.Empty;
+                string sSql = string.Empty;
+                object oReserveStatus = null;
+                string sShortCodeStatus = string.Empty;
+                string sCovgSeqNum = string.Empty;
+                string sTransSeqNum = string.Empty;
+                string sCoverageKey = string.Empty;
+                switch (p_sTableName.ToLower())
+                {
+                    case "rm_sys_users":
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);	//last name
+                            sFirstName = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+
+                            if (!(sFirstName.Equals(string.Empty)))
+                                sCodeDesc = sFirstName + " " + sCodeDesc;
+
+                            dtCodes.Rows[i][1] = sCodeDesc;
+                        }
+                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);		//user id
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);	//last name
+                            sFirstName = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);	//login name
+                            if (!(sFirstName.Equals(string.Empty)))
+                                sCodeDesc = sFirstName + " " + sCodeDesc;
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        break;
+                    case "user_groups":
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);	//last name
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            dtCodes.Rows[i][1] = sCodeDesc;
+                        }
+                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);		//user id
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);	//last name
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        break;
+                    case "cust_rate":
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                            sEfDate = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sExDate = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ') + " - Effective Date " + Conversion.GetDBDateFormat(sEfDate, "short date") + " Expiration Date " + Conversion.GetDBDateFormat(sExDate, "short date");
+                            dtCodes.Rows[i][1] = sCodeDesc;
+                        }
+                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                            sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                            sEfDate = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sExDate = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ') + " - Effective Date " + Conversion.GetDBDateFormat(sEfDate, "short date") + " Expiration Date " + Conversion.GetDBDateFormat(sExDate, "short date");
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+
+                        }
+                        break;
+                    case "entity":
+                    case "orgh":
+                    case "customhierarchy":
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            dtCodes.Rows[i][1] = sCodeDesc;
+                        }
+                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        break;
+                    case "states":
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            dtCodes.Rows[i][1] = sCodeDesc;
+                        }
+                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                        int codeCountry = 0;
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                            sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            sParentCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ParentCode = sParentCode.ToString();
+                            codeCountry = p_ObjCache.GetCodeId(sParentCode, "COUNTRY");
+                            tmpcode.parentDesc = p_ObjCache.GetCodeDesc(codeCountry);
+                            oReserveStatus = DbFactory.ExecuteScalar(m_sConnectionString, "SELECT RES_STATUS_CODE FROM RESERVE_CURRENT WHERE CLAIM_ID=" + iClaimid + " AND RESERVE_TYPE_CODE=" + p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                            if (oReserveStatus != null && oReserveStatus != string.Empty)
+                            {
+                                oReserveStatus = Conversion.ConvertObjToStr(oReserveStatus);
+                                sShortCodeStatus = p_ObjCache.GetShortCode(Conversion.ConvertObjToInt(oReserveStatus, m_iClientId));
+
+                            }
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        break;
+                    case "coverage_group":
+                        if (!bIsMobileAdjuster && lCounter >= MAX_CODES_PER_PAGE)
+                            break;
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                            sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        break;
+                    default:
+                        if (p_sFormName == "LineOfBusCodeSelfInsured" && lCounter == 0)
+                        {
+                            CodeType tmpcode = new CodeType();
+                            sCodeId = "-3";
+                            sShortCode = "All";
+                            sCodeDesc = "All";
+                            sParentCode = "\" \"";
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            sParentCode = sParentCode.Replace((char)34, ' ');
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            tmpcode.ParentCode = sParentCode;
+                            tmpcode.parentDesc = p_ObjCache.GetCodeDesc(p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            dtCodes.Rows[i][1] = sCodeDesc;
+                        }
+                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                        for (int i = 0; i < dtCodes.Rows.Count; i++)
+                        {
+                            dynamic tmpcode = new CodeType();
+                            if (dtCodes.Columns.Count > 6)
+                            {
+                                if (p_sTableName.ToLower() == "coverage_type" && (iPolSystemId > 0))
+                                {
+                                    tmpcode = new PolicyCodeType();
+                                    tmpcode.CovgSeqNum = Conversion.ConvertObjToStr(dtCodes.Rows[i][6]);
+                                }
+                            }
+                            if (dtCodes.Columns.Count > 7)
+                            {
+                                tmpcode = new TransSeqNumCodeType();
+                                tmpcode.TransSeqNum = Conversion.ConvertObjToStr(dtCodes.Rows[i][7]);
+                            }
+                            if (dtCodes.Columns.Count > 8)
+                            {
+                                tmpcode = new CoverageKeyCodeType();
+                                tmpcode.CoverageKey = Conversion.ConvertObjToStr(dtCodes.Rows[i][8]);
+                            }
+                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                            sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                            sParentCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                            sParentCode = sParentCode.Replace((char)34, ' ');
+                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                            tmpcode.Desc = sCodeDesc;
+                            if (p_sFormName == "billreviewsystem" && p_sTableName.ToLower() == "trans_types")
+                            {
+                                tmpcode.RelatedCodeId = p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId));
+                            }
+                            tmpcode.ParentCode = sParentCode;
+                            tmpcode.parentDesc = "Parent Desc";
+                            tmpcode.ShortCode = sShortCode;
+                            retCodes.Codes.Add(tmpcode);
+                        }
+                        break;
+                }
+                retCodes.RecordCount = lRecordCount.ToString();
+                retCodes.PageCount = lPageCount.ToString();
+                retCodes.TableName = p_sTableName;
+                retCodes.TriggerDate = p_sTriggerDate;
+                retCodes.FormName = p_sFormName;
+                if (lPageCount > 1)
+                {
+                    if (p_lPageNumber == 1)
+                        retCodes.PreviousPage = "-1";
+                    else
+                        retCodes.PreviousPage = Convert.ToString(p_lPageNumber - 1);
+                    if (p_lPageNumber > 1)
+                        retCodes.FirstPage = "1";
+                    else
+                        retCodes.FirstPage = "-1";
+
+                    if (p_lPageNumber == lPageCount)
+                        retCodes.NextPage = "-1";
+                    else
+                        retCodes.NextPage = Convert.ToString(p_lPageNumber + 1);
+                    retCodes.ThisPage = p_lPageNumber.ToString();
+                    retCodes.PageCount = lPageCount.ToString();
+                    if (p_lPageNumber < lPageCount)
+                        retCodes.LastPage = lPageCount.ToString();
+                    else
+                        retCodes.LastPage = "-1";
+                }
+            }
+            catch (DataModelException p_objExp)
+            {
+                throw (p_objExp);
+            }
+            catch (RMAppException p_objExp)
+            {
+                throw (p_objExp);
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("CodesListManager.GetCodesXML.Error", m_iClientId), p_objExp);
+            }
+            finally
+            {
+
+                if (p_ObjCache != null)
+                {
+                    //p_ObjCache.Clear(m_iClientId);// uk change
+                    p_ObjCache.Dispose();
+                }
+            }
+            return retCodes;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="dtCodes"></param>
+        /// <param name="lStartAt"></param>
+        /// <param name="p_sSortColumn"></param>
+        /// <param name="p_sSortOrder"></param>
+        /// <param name="p_bShowCodesInMultiplePages"></param>
+        /// <param name="MAX_CODES_PER_PAGE"></param>
+        internal static void SortingAndPaging(ref DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
+                                              bool p_bShowCodesInMultiplePages, int MAX_CODES_PER_PAGE)
+        {
+            if (string.IsNullOrEmpty(p_sSortColumn) == false)
+            {
+                dtCodes.DefaultView.Sort = p_sSortColumn + " " + p_sSortOrder;
+                dtCodes = dtCodes.DefaultView.ToTable();
+            }
+            for (int i = 0; i < dtCodes.Rows.Count; i++)
+            {
+                dtCodes.Rows[i][0] = i + 1;
+            }
+
+            if (p_bShowCodesInMultiplePages)
+            {
+                dtCodes.DefaultView.RowFilter = "AutoID >=" + Convert.ToString(lStartAt) + " and AutoID <=" + Convert.ToString(lStartAt + MAX_CODES_PER_PAGE - 1);
+            }
+
+            dtCodes = dtCodes.DefaultView.ToTable();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="dependent"></param>
+        /// <param name="relPkey"></param>
+        /// <returns></returns>
+        internal string CodeRelation(string dependent, out string relPkey)
+        {
+            string[] relation = dependent.Split(':');
+            StringBuilder pkey = new StringBuilder();
+            StringBuilder pcode = new StringBuilder();
+            for (int i = 0; i < relation.Length; i++)
+            {
+                if (i % 2 == 0)
+                    pkey.Append(relation[i] + ",");
+                else
+                    pcode.Append(relation[i] + ",");
+            }
+            relPkey = pkey.ToString().TrimEnd(',');
+            return pcode.ToString().TrimEnd(',');
+
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="lookupString"></param>
+        /// <param name="objSysSetting"></param>
+        /// <param name="p_sLookupTemp"></param>
+        /// <param name="escapeSeq"></param>
+        /// <param name="p_sLookupDesc"></param>
+        /// <returns></returns>
+        internal static string GetLookupString(string lookupString, SysSettings objSysSetting, out string p_sLookupTemp, out string escapeSeq, out string p_sLookupDesc)
+        {
+            string sLookupCode = string.Empty;
+            string sLookupDesc = string.Empty;
+            string escapeSequence = string.Empty;
+            string outLookupString = string.Empty;
+            string sLookupTemp = string.Empty;
+            outLookupString = CommonFunctions.HTMLCustomDecode(lookupString);
+
+            //objCache = new LocalCache(m_sConnectionString, this.m_iClientId, configuration, connectionStrings);
+            //objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
+
+            if (lookupString.Contains("_"))
+            {
+                escapeSequence = " ESCAPE '/'";
+                outLookupString = outLookupString.Insert(outLookupString.IndexOf("_"), "/");
+            }
+
+            if (outLookupString.Contains("\",\""))
+            {
+                sLookupTemp = outLookupString;
+                sLookupCode = outLookupString.Substring(1, outLookupString.IndexOf("\",\"")).Replace("\"", "");
+                sLookupDesc = outLookupString.Substring(outLookupString.IndexOf("\",\"") + 3).Replace("\"", "");
+                outLookupString = sLookupCode;
+                outLookupString = outLookupString.Trim();
+                outLookupString = outLookupString.Replace("'", "''");
+                outLookupString = outLookupString.Replace("%", "");
+                sLookupDesc = sLookupDesc.Trim();
+                sLookupDesc = sLookupDesc.Replace("'", "''");
+                sLookupDesc = sLookupDesc.Replace("%", "");
+
+                outLookupString = "%" + outLookupString + "%";
+                sLookupDesc = "%" + sLookupDesc + "%";
+            }
+            else if (outLookupString.StartsWith("*") && outLookupString.EndsWith("*"))
+            {
+                outLookupString = outLookupString.Trim();
+                outLookupString = outLookupString.Replace("'", "''");
+                outLookupString = outLookupString.Replace("%", "");
+                outLookupString = outLookupString.Replace("*", "%");
+            }
+            else
+            {
+                outLookupString = outLookupString.Trim();
+                outLookupString = outLookupString.Replace("'", "''");
+                outLookupString = outLookupString.Replace("%", "");
+
+                if (objSysSetting.SearchCodeDescription != 0)
+                {
+                    outLookupString = "%" + outLookupString + "%";
+                }
+                else
+                {
+                    outLookupString = outLookupString + "%";
+                    if (outLookupString.StartsWith("*"))
+                    {
+                        outLookupString = outLookupString.Remove(0, 1);
+                        outLookupString = "%" + outLookupString;
+                    }
+                }
+
+            }
+            p_sLookupDesc = sLookupDesc;
+            p_sLookupTemp = sLookupTemp;
+            escapeSeq = escapeSequence;
+            return outLookupString;
+        }
+
+        /// <summary>
+        /// Get Insured Eid
+        /// </summary>
+        /// <param name="primaryPolicyId"></param>
+        /// <param name="m_sConnectionString"></param>
+        /// <returns></returns>
+        private string GetInsuredEid(string primaryPolicyId, string m_sConnectionString)
+        {
+            if (!string.IsNullOrEmpty(primaryPolicyId) && Conversion.ConvertStrToInteger(primaryPolicyId) > 0)
+            {
+                Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
+                sqlParameter.Add("policyId", primaryPolicyId);
+                string query = "SELECT INSURED_EID FROM POLICY_X_INSURED WHERE POLICY_ID = ~policyId~";
+                List<string> insuredIds = new List<string>();
+                using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
+                {
+                    while (objReader.Read())
+                    {
+                        insuredIds.Add(Conversion.ConvertObjToStr(objReader.GetValue("INSURED_EID")));
+                    }
+                }
+                return string.Join(',', insuredIds);
+            }
+            return string.Empty;
+        }
+
+        private string GetLossCode(string policyCovId, string m_sConnectionString)
+        {
+            if (!string.IsNullOrEmpty(policyCovId) && Conversion.ConvertStrToInteger(policyCovId) > 0)
+            {
+                Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
+                sqlParameter.Add("policyCovId", policyCovId);
+                string query = "SELECT LOSS_CODE FROM COVERAGE_X_LOSS WHERE POLCVG_ROW_ID = ~policyCovId~";
+                using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
+                {
+                    if (objReader.Read())
+                    {
+                        return Conversion.ConvertObjToStr(objReader.GetValue("LOSS_CODE"));
+                    }
+                }
+            }
+            return string.Empty;
+        }
+
+    }
+}
