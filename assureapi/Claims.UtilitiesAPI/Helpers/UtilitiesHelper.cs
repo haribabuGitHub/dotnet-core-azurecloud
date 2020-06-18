@@ -21,8 +21,6 @@ namespace Claims.UtilitiesAPI.Helpers
             SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
 
             SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
-            SetCodeInfo(generalSystemParameter.XybionMBRReserveTypeCodeXyb, objCache);
-            SetCodeInfo(generalSystemParameter.XybionMBRTransTypeCodeXyb, objCache);
             SetCodeInfo(generalSystemParameter.EventTypeCode360, objCache);
             SetCodeInfo(generalSystemParameter.EventStatusCode360, objCache);
             SetCodeInfo(generalSystemParameter.PolicyLobCodeGC360, objCache);
@@ -202,7 +200,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.UseToken && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTokenActivationCode))
+            if (objGeneralSystemParameter.UseToken != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTokenActivationCode))
             {
                 objActivationCodeParams.ModuleName = "USETOKEN";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseTokenActivationCode;
@@ -255,6 +253,41 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objActivationCodeParams.ModuleName = "ODGRCENABLE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGRCENABLEActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.ExtendEvaluationMode != 0  && !string.IsNullOrEmpty(objGeneralSystemParameter.ExtendEvaluationModeActivationCode))
+            {
+                objActivationCodeParams.ModuleName = "EXTENDEVALUATIONMODE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ExtendEvaluationModeActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UseEntityCleanUp && !string.IsNullOrEmpty(objGeneralSystemParameter.UseEntityCleanUpActivationCode))
+            {
+                objActivationCodeParams.ModuleName = "USEENTITYCLEANUP";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseEntityCleanUpActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.FASSystem != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.FASSystemActivationCode))
+            {
+                objActivationCodeParams.ModuleName = "FASSYSTEM";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.FASSystemActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UseXybionDocumentSystem && !string.IsNullOrEmpty(objGeneralSystemParameter.UseXybionDocumentSystemActivationCode))
+            {
+                objActivationCodeParams.ModuleName = "USEXYBIONDOCUMENTSYSTEM";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseXybionDocumentSystemActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UseProgressNotesUsingOutlook && !string.IsNullOrEmpty(objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode))
+            {
+                objActivationCodeParams.ModuleName = "USEPROGRESSNOTESUSINGOUTLOOK";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
             return lstLicenseModule;
@@ -349,6 +382,21 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "ODGRCENABLE":
                     methodName = "SystemParameterAdaptor.UseODGRC";
+                    break;
+                case "EXTENDEVALUATIONMODE":
+                    methodName = "SystemParameterAdaptor.UseExtendEvaluationMode";
+                    break;
+                case "USEXYBIONDOCUMENTSYSTEM":
+                    methodName = "SystemParameterAdaptor.UseXybionDocumentInterface";
+                    break;
+                case "USEENTITYCLEANUP":
+                    methodName = "SystemParameterAdaptor.UseEntityCleanUp";
+                    break;
+                case "USEPROGRESSNOTESUSINGOUTLOOK":
+                    methodName = "SystemParameterAdaptor.UseProgressNoteUsingOutlook";
+                    break;
+                case "FASSYSTEM":
+                    methodName = "SystemParameterAdaptor.UseIBMFASSystem";
                     break;
                 default:
                     break;

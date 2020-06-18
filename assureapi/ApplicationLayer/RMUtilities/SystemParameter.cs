@@ -166,13 +166,15 @@ namespace Claims.Application.RMUtilities
         
         #region System Parameter Modules Names
         private const string USE_RULE_ENGINE_KEY = "USERULENGINE";
+        private const string USE_XYBION_DOC_INTERFACE_KEY = "USEXYBION";
         private const string USE_MASTER_KEY = "USEMASTER";
         private const string USE_CDTIntegration_KEY = "UseCDTIntegration";
         private const string CDTIntegrationURL_KEY = "CDTIntegrationURL";
-
         private const string CANVAS_DOCUMENT_TYPE = "CanvasDocumentType";
+        private const string NOTE_TYPE_ID = "NoteType";
+        private const string USE_ENTITY_CLEANUP = "USEENTITYCLEANUP";
         #endregion
-       
+
         #region Line of Business variables
 
         private const string USE_LC_LOB_KEY = "USELCLOB";
@@ -283,39 +285,27 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("Digital360TemplateId", "DIGITAL_TEMPLATE_ID");
             arrSystemFields.Add("UseScope", "USE_SCOPE");
             arrSystemFields.Add("ScopeUrl", "SCOPE_URL");
-
             arrSystemFields.Add("EventTypeCode", "EVENT_TYPE_CODE");
-
             arrSystemFields.Add("EventStatusCode", "EVENT_STATUS_CODE");
-
             arrSystemFields.Add("ClaimTypeCode", "CLAIM_TYPE_CODE");
-
             arrSystemFields.Add("ClaimStatusCode", "CLAIM_STATUS_CODE");
-
             arrSystemFields.Add("DepartmentCode", "DEPARTMENT_CODE");
             arrSystemFields.Add("CreateClaim", "CREATE_CLAIM");
             arrSystemFields.Add("ClaimLob", "CLAIM_LOB");
-
             arrSystemFields.Add("PolicyLobCode", "POLICY_LOB_CODE");
             arrSystemFields.Add("EventTypeCode360", "EVENT_TYPE_CODE_360");
-
             arrSystemFields.Add("EventStatusCode360", "EVT_STATUS_CODE_360");
-
             arrSystemFields.Add("DepartmentCode360", "DEPT_CODE_360");
-
             arrSystemFields.Add("ClaimTypeCodeVA360", "CLM_TYP_CODE_VA_360");
-
             arrSystemFields.Add("ClaimTypeCodeGC360", "CLM_TYP_CODE_GC_360");
-
             arrSystemFields.Add("ClaimStatusCode360", "CLM_STATUS_CODE_360");
-
             arrSystemFields.Add("PolicyLobCodeGC360", "POL_LOB_CODE_GC_360");
-
             arrSystemFields.Add("PolicyLobCodeVA360", "POL_LOB_CODE_VA_360");
             arrSystemFields.Add("UseSSO", "USE_SSO");
             arrSystemFields.Add("UseRuleEngine", "USE_RULE_ENGINE");
             arrSystemFields.Add("UseMedicalManagement", "USE_MED_MNGMT");
             arrSystemFields.Add("UseDocumentSearch", "IS_ELASTIC_ENABLED");
+            arrSystemFields.Add("UseXybionDocumentInterface", "USE_XYBION_DOC_KEY");
             arrSystemFields.Add("EnhancedNotesThreshold", "ENH_NOTE_LIMIT");
             arrSystemFields.Add("RmxVPEnable", "RMX_VP_ENABLE");
             arrSystemFields.Add("VPAuthToken", "VP_AUTH_TOKEN");
@@ -324,30 +314,35 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseIncidentCollection", "USE_INCIDENT_DATA");
             arrSystemFields.Add("UseCDTIntegration", "USE_CDTIntegration");
             arrSystemFields.Add("CDTIntegrationURL", "CDTIntegrationURL");
+            arrSystemFields.Add("XybionDocumentBaseUrl", "XYBION_DOC_BASE_URL");
+            arrSystemFields.Add("XybionDocumentUserName", "XYBION_DOC_USER_ID");
+            arrSystemFields.Add("XybionDocumentPassword", "XYBION_DOC_PASS");
+            arrSystemFields.Add("XybionDocumentQuery", "XYBION_DOC_QUERY_ID");
+            arrSystemFields.Add("XybionDocumentRootFolder", "XYBION_DOC_ROOT_ID");
+            arrSystemFields.Add("XybionThirdPartIdentifier", "XYBION_TP_IDENTIFIER");
+            arrSystemFields.Add("UseEntityCleanUp", "USE_ENTITY_CLEANUP");
             arrSystemFields.Add("ODGRTWEnable", "ODG_RTW_ENABLE");
             arrSystemFields.Add("ODGRTWAPIURL", "ODG_RTWAPI_URL");
             arrSystemFields.Add("ODGRTWAuthToken", "ODG_RTWAuth_Token");
-
             arrSystemFields.Add("ODGMTGuidelinesEnable", "ODG_MT_GL_Enable");
             arrSystemFields.Add("ODGMTUserName", "ODG_MTUser_Name");
             arrSystemFields.Add("ODGMTPwd", "ODG_MTPwd");
             arrSystemFields.Add("ODGRMTURL", "ODGR_MTURL");
             arrSystemFields.Add("XybionMBREnable", "USE_XYBION_MBR");
             arrSystemFields.Add("XybionMBRURL", "XybionMBRURL");
-
+            arrSystemFields.Add("XybionTPIName", "XYBION_TPI_NAME");
             arrSystemFields.Add("XybionMBRUserName", "Xybion_MBR_UserName");
             arrSystemFields.Add("XybionMBRPassword", "Xybion_MBR_Password");
             arrSystemFields.Add("XybionMBRDownloadStatus", "XYBION_MBR_DOWNLOAD");  
-            arrSystemFields.Add("XybionMBRUploadStatus", "XYBION_MBR_UPLOAD");  
-            arrSystemFields.Add("XybionMBRReserveTypeCodeXyb", "XYBION_MBR_RSV_TYPE");
-            arrSystemFields.Add("XybionMBRTransTypeCodeXyb", "XYBION_MBR_TRANS_TY");
-            arrSystemFields.Add("XybionMBRReserveSubTypeCodeXyb", "XYBION_MBR_RESSUB_TY");
+            arrSystemFields.Add("XybionMBRUploadStatus", "XYBION_MBR_UPLOAD"); 
             arrSystemFields.Add("XybionMBRBankAccXyb", "XYBION_MBR_BANK_ACC");
             arrSystemFields.Add("ODGRCENABLE", "ODG_RC_ENABLE");
             arrSystemFields.Add("ODGRCAPIURL", "ODG_RCAPI_URL");
             arrSystemFields.Add("ODGRCAUTHTOKEN", "ODG_RCAUTH_TOKEN");
             arrSystemFields.Add("MemoHeight", "MEMO_HEIGHT");
             arrSystemFields.Add("CanvasDocumentType", "CANVAS_DOCUMENT_TYPE");
+            arrSystemFields.Add("UseProgressNotesUsingOutlook", "USE_PROGNOTE_OUTLK");
+            arrSystemFields.Add("NoteType", "NOTE_TYPE_ID");
         }
 
        
@@ -380,7 +375,6 @@ namespace Claims.Application.RMUtilities
             XmlElement objLstRow = null;
             XmlElement objRowTxt = null;
             string sValues = string.Empty;
-            bool bReturn = false;
             int iLevelCount = 0;
             SysSettings objSysSetting = null;
             string smtpUserName = string.Empty;
@@ -536,10 +530,25 @@ namespace Claims.Application.RMUtilities
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
                     if (objElm != null)
                     {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
+                        switch (iDbData)
+                        {
+                            case 0:
+                                objElm.SetAttribute("value", "Off");
+                                objElm.InnerText = "0";
+                                break;
+                            case -1:
+                                objElm.SetAttribute("value", "Evaluation");
+                                objElm.InnerText = "-1";
+                                break;
+                            case -2:
+                                objElm.SetAttribute("value", "Licence");
+                                objElm.InnerText = "-2";
+                                break;
+                            default:
+                                objElm.SetAttribute("value", "Off");
+                                objElm.InnerText = "0";
+                                break;
+                        }
                     }
 
 
@@ -569,6 +578,24 @@ namespace Claims.Application.RMUtilities
                         }
                     }
 
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='NOTE_TYPE_ID'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='NoteType']");
+                    if (objElm != null && iDbData == 0)
+                        objElm.InnerText = "";
+
+                    objElm = null;
+                    string dataProgNote = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_PROGNOTE_OUTLK'");
+                    string decryptedstring = RMCryptography.DecryptString(dataProgNote);
+                    string value = decryptedstring.Split(':')[0];
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseProgressNotesUsingOutlook']");
+                    if (objElm != null)
+                    {
+                        if (!string.IsNullOrEmpty(value))
+                            objElm.InnerText = value;
+                        else
+                            objElm.InnerText = "0";
+                    }
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CANVAS_DOCUMENT_TYPE'"));
@@ -581,6 +608,17 @@ namespace Claims.Application.RMUtilities
                             objElm.InnerText = "0";
                     }
 
+                    objElm = null;
+                    string extendEvalDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
+                    string decryptedDays = RMCryptography.DecryptString(extendEvalDays);
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ExtendEvalMode']");
+                    if (objElm != null)
+                    {
+                        if (!string.IsNullOrEmpty(extendEvalDays))
+                            objElm.InnerText = decryptedDays;
+                        else
+                            objElm.InnerText = "60";
+                    }
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'"));
@@ -607,6 +645,68 @@ namespace Claims.Application.RMUtilities
                                 break;
                         }
                     }
+
+                    objElm = null;
+                    int remainingCount = default(int);
+                    int totalCount = default(int);
+                    string encryptedCount = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TEMP_ACCESS_COUNT'");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TempAccessCount']");
+                    string decryptedValue = RMCryptography.DecryptString(encryptedCount);
+                    if (!string.IsNullOrEmpty(decryptedValue))
+                    {
+                        remainingCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[0]);
+                        if (remainingCount >= 0)
+                            totalCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[1]);
+                    }
+                    if (objElm != null)
+                    {
+                        if (iDbData == -2)
+                        {
+                            if (remainingCount < 0)
+                                objElm.InnerText = "-1:-1";
+                            else
+                                objElm.InnerText = remainingCount + ":" + totalCount;
+                        }
+                        else
+                            objElm.InnerText = "Off:Off";
+                    }
+                    
+                    objElm = null;
+                    string evaluationDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
+                    string tempEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVALUATION_MODE_TIME'");
+                    string incidentEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_IC_MODE_TIME'");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='tempAccessEval']");
+                    XmlElement objElm1 = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='incidentEval']");
+                    string decryptedEvaluationDays = RMCryptography.DecryptString(evaluationDays);
+                    string decryptedTempEvalStartDate = RMCryptography.DecryptString(tempEvalStartDate);
+                    string decryptedIncidentEvalStartDate = RMCryptography.DecryptString(incidentEvalStartDate);
+                    int tempAccessMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'"));
+                    int incidentMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'"));
+                    objUserlogin = new UserLogin(intUserId, m_iClientId, configKeys, connectionStrings);
+                    if (objElm != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedTempEvalStartDate) && tempAccessMode == -1)
+                    {
+                        string tempAccessDate = Conversion.ToDate(decryptedTempEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
+                        objElm.InnerText = Conversion.GetUIDate(tempAccessDate, objUserlogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+                    }
+                    else
+                        objElm.InnerText = " ";
+                    if (objElm1 != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedIncidentEvalStartDate) && incidentMode == -1)
+                    {
+                        string dataCollectionDate = Conversion.ToDate(decryptedIncidentEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
+                        objElm1.InnerText = Conversion.GetUIDate(dataCollectionDate, objUserlogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+                    }
+                    else
+                        objElm1.InnerText = " ";
+
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_CLEANUP'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseEntityCleanUp']");
+                    if (objElm != null && iDbData == -1)
+                    {
+                        objElm.InnerText = "True";
+                    }
+                    else
+                        objElm.InnerText = "";
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLUE_FIELDS'"));
@@ -963,7 +1063,17 @@ namespace Claims.Application.RMUtilities
                     }
 
                     objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='FAS_SYSTEM'"));
+                    if (iDbData == 0 || iDbData == 1)
+                    {
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FASSystem");
+                        if (objElm != null)
+                        {
+                            objElm.InnerText = iDbData.ToString();
+                        }
+                    }
 
+                    objElm = null;
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_ROLE'"), out blnSuccess);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
                     if (objElm != null)
@@ -972,6 +1082,39 @@ namespace Claims.Application.RMUtilities
                             objElm.InnerText = "True";
                         else
                             objElm.InnerText = "";
+                    }
+
+                    objElm = null;
+                    string tokenApiHit = string.Empty;
+                    string modeTokenApiHit = string.Empty;
+                    tokenApiHit = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TOKEN_API_HIT'");
+                    if (!string.IsNullOrEmpty(tokenApiHit))
+                    {
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
+
+                        if (objElm != null)
+                        {
+                            if (RMCryptography.DecryptString(tokenApiHit).Split(':').Last() == "-2")
+                            {
+                                if (RMCryptography.DecryptString(tokenApiHit).Split(':')[1] == "-1")
+                                    objElm.InnerText = "-1:-1";
+                                else
+                                    objElm.InnerText = RMCryptography.DecryptString(tokenApiHit).Split(':').First() + ":" + RMCryptography.DecryptString(tokenApiHit).Split(':')[1];
+
+                                modeTokenApiHit = "-2";
+                            }
+                            else
+                            {
+                                objElm.InnerText = RMCryptography.DecryptString(tokenApiHit).Split(':').First() + ":" + RMCryptography.DecryptString(tokenApiHit).Split(':')[1];
+                                modeTokenApiHit = "-1";
+                            }
+                        }
+                    }
+                    objElm = null;
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ModeTokenApiHit']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = modeTokenApiHit;
                     }
 
                     objElm = null;
@@ -1262,6 +1405,20 @@ namespace Claims.Application.RMUtilities
                             }
                         }
                     }
+
+                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionDocumentPassword']") != null)
+                    {
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionDocumentPassword']");
+                        if (!string.IsNullOrEmpty(objElm.InnerText))
+                        {
+                            if ((string.IsNullOrEmpty(objSysSetting.XybionDocumentPassword))
+                                || (RMCryptography.EncryptString(objSysSetting.XybionDocumentPassword) != objElm.InnerText))
+                            {
+                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                            }
+                        }
+                    }
+
                     SaveSystemSettings(p_objXmlDocument);
                     using (objCon = DbFactory.GetDbConnection(ConnectString))
                     {
@@ -1314,6 +1471,29 @@ namespace Claims.Application.RMUtilities
                                 default:
                                     objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
                                     break;
+                            }
+                        }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
+                        if (objElm != null)
+                        {
+                            switch (objElm.InnerXml)
+                            {
+
+                                case "0":
+                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
+                                    break;
+                                case "-1":
+                                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TOKEN'"); // EV
+                                    break;
+                                case "-2":
+                                    objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TOKEN'"); // Lice
+                                    break;
+                                default:
+                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
+                                    break;
+
                             }
                         }
 
@@ -1373,6 +1553,35 @@ namespace Claims.Application.RMUtilities
                                 objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
+                        }
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE =";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='NoteType']");
+                        string CodeId = string.Empty;
+
+                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
+                        {
+                            CodeId = (objElm).GetAttribute("codeid");
+                            objCon.ExecuteNonQuery(sSQL + CodeId + " WHERE PARM_NAME = 'NOTE_TYPE_ID'");
+                        }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseProgressNotesUsingOutlook']");
+                        int length = 8;
+                        string randomNumber = RMUTIL.GenerateRandomKey(length);
+                        string encryptedRandomNumber = string.Empty;
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                            {
+                                encryptedRandomNumber = RMCryptography.EncryptString("-1:" + randomNumber);
+                                objCon.ExecuteNonQuery(sSQL + encryptedRandomNumber + "' WHERE PARM_NAME = 'USE_PROGNOTE_OUTLK'");
+                            }
+                            else
+                            {
+                                encryptedRandomNumber = RMCryptography.EncryptString("0:" + randomNumber);
+                                objCon.ExecuteNonQuery(sSQL + encryptedRandomNumber + "' WHERE PARM_NAME = 'USE_PROGNOTE_OUTLK'");
+                            }
+
                         }
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
@@ -1808,6 +2017,18 @@ namespace Claims.Application.RMUtilities
                         }
 
                         objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'POLICY_CVG_TYPE'");
+
+                        sParamValue = "0";
+                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FASSystem");
+                        if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
+                        {
+                            sParamValue = objElm.InnerText;
+                        }
+
+                        objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'FAS_SYSTEM'");
+
+
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='StrataWare']");
                         if (objElm != null)
                         {
@@ -2612,38 +2833,49 @@ namespace Claims.Application.RMUtilities
             string sql = string.Empty;
             string licenseModuleNumber = string.Empty;
             string licensename = string.Empty;
-            string licensedate = string.Empty;
+            string licenseDate = DateTime.Now.ToString("yyyyMMdd");
+            bool inValidPasswd = false;
+
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
                 if (objNode != null)
                 {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
-                    if (sPwdKey.Equals(RMCryptography.EncryptString(USE_MASTER_KEY)) && File.Exists(umFilepath))
-                    {
-                        IsUseMaster = true;
-                        licensedate = DateTime.Now.ToString("yyyyMMdd");
-                        licenseModuleNumber = "-1";
-                    }
-                    else
+                }
+                if (sPwdKey == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
+                {
+                    IsUseMaster = true;
+                    licenseDate = DateTime.Now.ToString("yyyyMMdd");
+                    licenseModuleNumber = "-1";
+                }
+                else if (!(sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    try
                     {
                         licensename = RMCryptography.DecryptString(sPwdKey);
                         licenseModuleNumber = licensename.Split(':').Last();
-                        licensedate = licensename.Split(':')[1];
+                        licenseDate = licensename.Split(':')[1];
+                    }
+                    catch
+                    {
+                        inValidPasswd = true;
                     }
                 }
-
                 DateTime updateDate = DateTime.MinValue;
-                DateTime.TryParseExact(licensedate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
+                DateTime.TryParseExact(licenseDate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
 
-                if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(8)))
+
+                if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
                     p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
                     return p_objXmlDoc;
                 }
 
-                if (sPwdKey == GetlicenseSetting(clientDsn, "SYSINCDCL", Conversion.ConvertStrToInteger(licenseModuleNumber), licensedate) || IsUseMaster)
+                if ((sPwdKey == GetlicenseSetting(clientDsn, "SYSINCDCL", Conversion.ConvertStrToInteger(licenseModuleNumber), licenseDate) || IsUseMaster) && !inValidPasswd)
                 {
                     string encryptedlicenseModulenumber = RMCryptography.EncryptString(licenseModuleNumber);
                     sql = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + encryptedlicenseModulenumber + "' WHERE PARM_NAME = 'LICENSE_DC'";
@@ -2651,7 +2883,9 @@ namespace Claims.Application.RMUtilities
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                 }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
                 return p_objXmlDoc;
@@ -3062,7 +3296,12 @@ namespace Claims.Application.RMUtilities
         public XmlDocument UseToken(XmlDocument p_objXmlDoc, string clientDsn)
         {
             string sPwd = "", sPwdKey = "";
+            bool IsInValidPasswd = false;
+            string plainPswd = string.Empty;
+            long hitCount = 0;
             XmlNode objNode = null;
+            string licensedate = DateTime.Now.ToString("yyyyMMdd");
+
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
@@ -3072,13 +3311,40 @@ namespace Claims.Application.RMUtilities
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
+                    hitCount = -1;
                 }
-                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSToken", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                else if (!(sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    try
+                    {
+                        plainPswd = RMCryptography.DecryptString(sPwdKey);
+                        licensedate = plainPswd.Split(':')[1];
+                        hitCount = Conversion.ConvertStrToLong(plainPswd.Split(':')[4]);
+                    }
+                    catch
+                    {
+                        IsInValidPasswd = true;
+                    }
+                }
+
+                DateTime updateDate = DateTime.MinValue;
+                DateTime.TryParseExact(licensedate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
+
+                if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date <= updateDate.AddDays(3)))
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                    return p_objXmlDoc;
+                }
+
+                if ((sPwdKey == RMUTIL.GetSettingPasswdEncrypted(configKeys, connectionStrings, clientDsn, "SYSToken", ConnectString, m_iClientId, hitCount, licensedate) || IsUseMaster) && !IsInValidPasswd)
+                {
+                    UpdateApiHitCount(hitCount);
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
 
@@ -3096,15 +3362,19 @@ namespace Claims.Application.RMUtilities
         }
 
         /// <summary>
-        /// Use Temporary Access
+        /// Use Extend Evaluation Mode
         /// </summary>
         /// <param name="p_objXmlDoc"></param>
         /// <param name="clientDsn"></param>
         /// <returns></returns>
-        public XmlDocument UseTempAccess(XmlDocument p_objXmlDoc, string clientDsn)
+        public XmlDocument UseExtendEvaluationMode(XmlDocument p_objXmlDoc, string clientDsn)
         {
             string sPwd = "", sPwdKey = "";
+            bool inValidPasswd = false;
+            string password = string.Empty;
+            string evalDays = string.Empty;
             XmlNode objNode = null;
+            Dictionary<string, object> parms = default(Dictionary<string, object>);
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
@@ -3113,13 +3383,108 @@ namespace Claims.Application.RMUtilities
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
-                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSTA", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                else if (!(sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    try
+                    {
+                        password = RMCryptography.DecryptString(sPwdKey);
+                        evalDays = password.Split(':')[3];
+                    }
+                    catch
+                    {
+                        inValidPasswd = true;
+                    }
+                }
+                if ((sPwdKey == RMUTIL.GetEncryptedEvaluationModeLicense(clientDsn, "SYSEXTEVAL", ConnectString, m_iClientId, evalDays, configKeys, connectionStrings) || IsUseMaster) && !inValidPasswd)
+                {
+                    string sQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ~evaluationDays~  WHERE PARM_NAME = 'EVAL_EXPIRATION_TIME'";
+                    parms = new Dictionary<string, object>();
+                    string evaluationDay = RMCryptography.EncryptString(evalDays);
+                    parms.Add("evaluationDays", evaluationDay);
+                    DbFactory.ExecuteNonQuery(ConnectString, sQL, parms);
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1 :" + evalDays;
+                    p_objXmlDoc.SelectSingleNode("//control[@name='FormMode']").InnerText = "close";
+                }
+                else
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='LabelMsg']")).SetAttribute("type", "labelonly");
+                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label']")).SetAttribute("type", "hidden");
+                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Password']")).SetAttribute("type", "hidden");
+                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label']")).Attributes.RemoveNamedItem("title");
+                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Password']")).Attributes.RemoveNamedItem("title");
+                }
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseEvaluationMode.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>
+        /// Use Temporary Access
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns>
+        public XmlDocument UseTempAccess(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            bool inValidPasswd = false;
+            string password = string.Empty;
+            long linkCount = 0;
+            XmlNode objNode = null;
+            string licensedate = DateTime.Now.ToString("yyyyMMdd");
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath) && sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                {
+                    IsUseMaster = true;
+                    linkCount = -1;
+                }
+                else if (!(sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    try
+                    {
+                        password = RMCryptography.DecryptString(sPwdKey);
+                        linkCount = Conversion.ConvertStrToLong(password.Split(':').Last());
+                        licensedate = password.Split(':')[1];
+                    }
+                    catch
+                    {
+                        inValidPasswd = true;
+                    }
+                }
+                DateTime updateDate = DateTime.MinValue;
+                DateTime.TryParseExact(licensedate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
+                if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                    return p_objXmlDoc;
+                }
+                if ((sPwdKey == RMUTIL.GetEncryptedKey(clientDsn, "SYSTA", ConnectString, m_iClientId, linkCount, licensedate, configKeys, connectionStrings) || IsUseMaster) && !inValidPasswd)
+                {
+                    UpdateCount(linkCount);
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
 
@@ -3184,6 +3549,45 @@ namespace Claims.Application.RMUtilities
         /// <param name="p_objXmlDoc"></param>
         /// <param name="clientDsn"></param>
         /// <returns></returns>
+        public XmlDocument UseXybionDocumentInterface(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty, sPwdKey = string.Empty;
+            XmlNode objNode = null;
+            ArrayList AdditionalLicenseParams = new ArrayList();
+
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
+                    IsUseMaster = true;
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYXDI", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster) p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                else
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseXybionDocInterface.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns>
         public XmlDocument UseDocumentSearch(XmlDocument p_objXmlDoc, string clientDsn)
         {
             string sPwd = "", sPwdKey = "";
@@ -3219,7 +3623,41 @@ namespace Claims.Application.RMUtilities
             }
         }
 
-        
+        /// <summary>
+        /// Checks for the Use Entity Clean Up Tool
+        /// </summary>
+        /// <param name="p_objXmlDoc">Xml Document with data to save</param>
+        public XmlDocument UseEntityCleanUp(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = "", sPwdKey = "";
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
+                    IsUseMaster = true;
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSECU", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster) p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                else
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseEntityCleanUp.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
         /// <summary>
         /// 
         /// </summary>
@@ -3386,6 +3824,88 @@ namespace Claims.Application.RMUtilities
                 objNode = null;
             }
         }
+
+        public XmlDocument UseIBMFASSystem(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = "", sPwdKey = "";
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = objNode.InnerText;
+                    sPwd = RMCryptography.EncryptString(sPwd);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
+                    IsUseMaster = true;
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSIBMFAS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                else
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseIBMFASSystem.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>
+
+        /// Progress Note Using Outlook Licensing
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns> 
+        public XmlDocument UseProgressNoteUsingOutlook(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = "", sPwdKey = "";
+            XmlNode objNode = null;
+            XmlNode objSuccessNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath))
+                {
+                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                        IsUseMaster = true;
+                }
+
+                objSuccessNode = p_objXmlDoc.SelectSingleNode("//control[@name='Success']");
+                if (objSuccessNode != null)
+                {
+                    if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSPROGOUT", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster) 
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    else
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                }
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseProgressNoteOutlook.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
         private string GetlicenseSetting(string dsn, string settingName, int licenseModulenumber, string licensedate)
         {
             SysSettings objSysSetting = null;
@@ -3424,6 +3944,115 @@ namespace Claims.Application.RMUtilities
 
         }
 
+        /// <summary>
+        /// Update Api Hit Count
+        /// </summary>
+        /// <param name="hitCount"></param>
+        private void UpdateApiHitCount(long hitCount)
+        {
+            long hitCountTotal = hitCount;
+            SysSettings sysSettings = null;
+            try
+            {
+                using (DbConnection objConn = DbFactory.GetDbConnection(ConnectString))
+                {
+                    objConn.Open();
+                    if (hitCount != -1)
+                    {
+                        sysSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
+                        string existingHitsEncrypted = sysSettings.TokenAPIHit;
+                        if (!string.IsNullOrEmpty(existingHitsEncrypted))//200:200
+                        {
+                            string plainHits = RMCryptography.DecryptString(existingHitsEncrypted);
+                            if (Conversion.ConvertStrToLong(plainHits.Split(':')[0]) != -1) //150:200
+                            {
+                                hitCount = hitCount + Conversion.ConvertStrToLong(plainHits.Split(':')[0]); //250
+                                hitCountTotal = hitCountTotal + Conversion.ConvertStrToLong(plainHits.Split(':')[1]);
+                            }
+                        }
+                    }
+
+                    string count = RMCryptography.EncryptString(Convert.ToString(hitCount) + ":" + Convert.ToString(hitCountTotal) + ":-2"); // 200:200 = remaing/total
+
+                    using (DbCommand objCommand = objConn.CreateCommand())
+                    {
+                        string sQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ~hitApi~  WHERE PARM_NAME = 'TOKEN_API_HIT'";
+                        objCommand.Parameters.Clear();
+                        DbParameter objParam = objCommand.CreateParameter();
+                        objParam.Direction = ParameterDirection.Input;
+                        objParam.Value = count;
+                        objParam.ParameterName = "hitApi";
+                        objParam.SourceColumn = "STR_PARM_VALUE";
+                        objCommand.Parameters.Add(objParam);
+                        objCommand.CommandText = sQL;
+                        objCommand.ExecuteNonQuery();
+                        sysSettings.AssignSystemSettings("TOKEN_API_HIT", count, true);
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+            finally
+            {
+                sysSettings = null;
+            }
+        }
+
+        private void UpdateCount(long generatedCount)
+        {
+            SysSettings sysSettings = null;
+            string sSql = string.Empty;
+            string encryptedCount = string.Empty;
+            string decryptedValue = string.Empty;
+            int remainingCount = default(int);
+            long totalCount = default(long);
+            string count = string.Empty;
+            Dictionary<string, object> parms = default(Dictionary<string, object>);
+            try
+            {
+                parms = new Dictionary<string, object>();
+                sSql = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'TEMP_ACCESS_COUNT' ";
+                encryptedCount = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(ConnectString, sSql));
+                decryptedValue = RMCryptography.DecryptString(encryptedCount);
+                if (!string.IsNullOrEmpty(decryptedValue))
+                {
+                    remainingCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[0]);
+                    if (remainingCount > 0)
+                        totalCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[1]);
+                }
+                if (remainingCount > 0)
+                {
+                    if (generatedCount > 0)
+                    {
+                        totalCount = totalCount + generatedCount;
+                        generatedCount = generatedCount + remainingCount;
+                    }
+                    else
+                        totalCount = generatedCount;
+                }
+                else
+                    totalCount = generatedCount;
+                if (generatedCount > 0)
+                    count = RMCryptography.EncryptString(Convert.ToString(generatedCount) + ":" + Convert.ToString(totalCount));
+                else
+                    count = RMCryptography.EncryptString(Convert.ToString(generatedCount));
+                string sQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ~counter~  WHERE PARM_NAME = 'TEMP_ACCESS_COUNT'";
+                parms.Add("counter", count);
+                DbFactory.ExecuteNonQuery(ConnectString, sQL, parms);
+                sysSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
+                sysSettings.AssignSystemSettings("TEMP_ACCESS_COUNT", count, true);
+            }
+            catch
+            {
+                throw;
+            }
+            finally
+            {
+                sysSettings = null;
+            }
+        }
 
     }
 }

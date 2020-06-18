@@ -174,6 +174,38 @@ namespace Claims.UtilitiesAPI.Models
         public string UseIncidentCollectionActivationCode { get; set; }
 
         /// <summary>
+        /// Gets or sets the Balance Incident Evaluation Date.
+        /// </summary>
+        /// <value>
+        /// The Incident Evaluation Date Remaining.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='incidentEval']")]
+        public string IncidentEvalDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Extended Evaluation duration.
+        /// </summary>
+        /// <value>
+        /// The Extended duration.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ExtendEvalMode']")]
+        public int ExtendEvaluationMode { get; set; }
+
+        /// <summary>
+        /// Activation code to enable Extend Evaluation Mode
+        /// </summary>
+        public string ExtendEvaluationModeActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Temporard AccessCount.
+        /// </summary>
+        /// <value>
+        /// The Extended duration.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TempAccessCount']")]
+        public string TempAccessCount { get; set; }
+
+        /// <summary>
         /// Gets or sets the use img right.
         /// </summary>
         /// <value>
@@ -529,7 +561,16 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseTempAccessActivationCode { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the TempAccess Evaluation.
+        /// </summary>
+        /// <value>
+        /// The TempAccess Evaluation.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='tempAccessEval']")]
+        public string TempAccessEval { get; set; }
+
+        /// <summary>
         /// Gets or sets the TypeaheadLengthEnitity.
         /// </summary>
         /// <value>
@@ -804,21 +845,39 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCLUEReportingFields']")]
         public bool UseCLUEReportingFields { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether [TokenApiHitCount].
+        /// </summary>
+        /// <value>
+        ///   The Token Hit Count.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TokenApiHitCount']")]
+        public string TokenApiHitCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [Mode Token ApiHit].
+        /// </summary>
+        /// <value>
+        ///   The Mode Token ApiHit.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ModeTokenApiHit']")]
+        public string ModeTokenApiHit { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use Token].
         /// </summary>
         /// <value>
         ///   <c>true</c> if [use Token]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseToken']")]
-        public bool UseToken { get; set; }
+        public int UseToken { get; set; }
 
         /// <summary>
         /// Activation code to enable Token setting
         /// </summary>
         public string UseTokenActivationCode { get; set; }
 
-		/// <summary>
+        /// <summary>
         /// Gets or sets the Canvas DocumentType.
         /// </summary>
         /// <value>
@@ -841,7 +900,21 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseDocumentSearchActivationCode { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether [Use ProgressNotes UsingOutlook].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Use Progress Notes UsingOutlook]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseProgressNotesUsingOutlook']")]
+        public bool UseProgressNotesUsingOutlook { get; set; }
+
+        /// <summary>
+        /// Activation code to enable ProgressNotes Using Outlook setting
+        /// </summary>
+        public string UseProgressNotesUsingOutlookActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use MedicalManagement].
         /// </summary>
         /// <value>
@@ -855,7 +928,21 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         public string UseMedicalManagementActivationCode { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether [use EntityCleanUp].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [use EntityCleanUp]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseEntityCleanUp']")]
+        public bool UseEntityCleanUp { get; set; }
+
+        /// <summary>
+        /// Activation code to enable EntityCleanUp Tool
+        /// </summary>
+        public string UseEntityCleanUpActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the FinHis.
         /// </summary>
         /// <value>
@@ -936,7 +1023,29 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableFAS']")]
         public bool EnableFAS { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the FAS System.
+        /// </summary>
+        /// <value>
+        /// The FAS System.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/FASSystem")]
+        public int FASSystem { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FASSystem List.
+        /// </summary>
+        /// <value>
+        /// The FASSystem List.
+        /// </value>
+        public List<IDictionary<string, object>> FASSystemList { get; set; }
+
+        /// <summary>
+        /// Activation code to enable EntityCleanUp Tool
+        /// </summary>
+        public string FASSystemActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the FileLocationSelection.
         /// </summary>
         /// <value>
@@ -1275,31 +1384,13 @@ namespace Claims.UtilitiesAPI.Models
         public int XybionMBRBankAccXyb { get; set; }
 
         /// <summary>
-        /// Gets or sets the XybionMBRReserveTypeCodeXyb.
+        /// Gets or sets the Xybion TPI Name.
         /// </summary>
         /// <value>
-        /// The XybionMBRReserveTypeCodeXyb.
+        /// The Xybion TPIName.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRReserveTypeCodeXyb']")]
-        public Codes XybionMBRReserveTypeCodeXyb { get; set; }
-
-        /// <summary>
-        /// Gets or sets the XybionMBRTransTypeCodeXyb.
-        /// </summary>
-        /// <value>
-        /// The XybionMBRTransTypeCodeXyb.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRTransTypeCodeXyb']")]
-        public Codes XybionMBRTransTypeCodeXyb { get; set; }
-
-        /// <summary>
-        /// Gets or sets the XybionMBRReserveSubTypeCodeXyb.
-        /// </summary>
-        /// <value>
-        /// The XybionMBRReserveSubTypeCodeXyb.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRReserveSubTypeCodeXyb']")]
-        public Codes XybionMBRReserveSubTypeCodeXyb { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionTPIName']")]
+        public string XybionTPIName { get; set; }
 
         /// <summary>
         /// Gets or sets the XybionMBRURL.
@@ -1345,6 +1436,74 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionMBRUploadStatus']")]
         public string XybionMBRUploadStatus { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [UseXybionDocumentSystem].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [XybionDocumentSystem enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseXybionDocumentInterface']")]
+        public bool UseXybionDocumentSystem { get; set; }
+
+        /// <summary>
+        /// Activation code to enable Xybion MBR setting
+        /// </summary>
+        public string UseXybionDocumentSystemActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the XybionDocumentBaseUrl.
+        /// </summary>
+        /// <value>
+        /// The XybionDocumentBaseUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionDocumentBaseUrl']")]
+        public string XybionDocumentBaseUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the XybionDocumentUserName.
+        /// </summary>
+        /// <value>
+        /// The XybionDocumentUserName.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionDocumentUserName']")]
+        public string XybionDocumentUserName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the XybionDocumentPassword.
+        /// </summary>
+        /// <value>
+        /// The XybionDocumentPassword.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionDocumentPassword']")]
+        public string XybionDocumentPassword { get; set; }
+
+        /// <summary>
+        /// Gets or sets the XybionDocumentQuery.
+        /// </summary>
+        /// <value>
+        /// The XybionDocumentQuery.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionDocumentQuery']")]
+        public string XybionDocumentQuery { get; set; }
+
+        /// <summary>
+        /// Gets or sets the XybionDocumentRootFolder.
+        /// </summary>
+        /// <value>
+        /// The XybionDocumentRootFolder.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionDocumentRootFolder']")]
+        public string XybionDocumentRootFolder { get; set; }
+
+        /// <summary>
+        /// Gets or sets the XybionThirdPartIdentifier.
+        /// </summary>
+        /// <value>
+        /// The XybionThirdPartIdentifier.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionThirdPartIdentifier']")]
+        public string XybionThirdPartIdentifier { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [ODGRTWEnable].
@@ -2235,6 +2394,15 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnhNotesPDFReportEditingPassword']")]
         public string EnhNotesPDFReportEditingPassword { get; set; }
+
+        /// <summary>
+        /// Gets or sets the NoteType For Mail attachment.
+        /// </summary>
+        /// <value>
+        /// The NoteType For Mail attachment.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='NoteType']")]
+        public string NoteTypeForMail { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [TaskManagerDiary].

@@ -8,6 +8,7 @@ using System.Text;
 using Claims.Settings;
 using Claims.Security.Encryption;
 using Claims.Model;
+using System.Security.Cryptography;
 
 namespace Claims.Application.RMUtilities
 {
@@ -237,6 +238,128 @@ namespace Claims.Application.RMUtilities
 			return source.Substring(source.Length - tail_length);
 		}
 
+		/// <summary>
+		/// Generating Random Key
+		/// </summary>
+		/// <param name="encryptedLicense"></param>
+		/// <returns>key</returns>
+		public static string GenerateRandomKey(int length)
+		{
+			using (RNGCryptoServiceProvider cryptRNG = new RNGCryptoServiceProvider())
+			{
+				byte[] tokenBuffer = new byte[length];
+				cryptRNG.GetBytes(tokenBuffer);
+				return Convert.ToBase64String(tokenBuffer);
+			}
+		}
+
+		/// <summary>
+		/// Get Encrypted Evaluation mode Key
+		/// </summary>
+		/// <param name="dsn"></param>
+		/// <param name="settingName"></param>
+		/// <param name="connectString"></param>
+		/// <param name="m_iClientId"></param>
+		/// <param name="evalDays"></param>
+		/// <returns></returns>
+		public static string GetEncryptedEvaluationModeLicense(string dsn, string settingName, string connectString, int m_iClientId, string evalDays, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		{
+			SysSettings objSysSetting = null;
+			string licenseKey = string.Empty;
+			string license = string.Empty;
+			try
+			{
+				objSysSetting = new SysSettings(connectString, m_iClientId, configJson, ConnectionStringKeys);
+				string clientName = objSysSetting.ClientName;
+				license = settingName + ":" + clientName + ":" + dsn + ":" + evalDays;
+
+				return RMCryptography.EncryptString(license);
+			}
+
+			catch
+			{
+				return Globalization.GetString("RMUTIL.IncorrectKey.DataErr", m_iClientId);
+			}
+
+			finally
+			{
+				objSysSetting = null;
+			}
+		}
+
+		/// <summary>
+		/// //
+		/// </summary>
+		/// <param name="dsn"></param>
+		/// <param name="settingName"></param>
+		/// <param name="connectString"></param>
+		/// <param name="m_iClientId"></param>
+		/// <param name="count"></param>
+		/// <param name="licenseDate"></param>
+		/// <returns></returns>
+		public static string GetSettingPasswdEncrypted(IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string dsn, string settingName, string connectString, int m_iClientId, long count, string licenseDate = null)
+		{
+			SysSettings objSysSetting = null;
+			string licenseKey = string.Empty;
+			string license = string.Empty;
+			try
+			{
+				objSysSetting = new SysSettings(connectString, m_iClientId, configJson, ConnectionStringKeys);
+				string clientName = objSysSetting.ClientName;
+				switch (settingName)
+				{
+					case "SYSToken":
+						license = settingName + ":" + licenseDate + ":" + clientName + ":" + dsn + ":" + count;
+						break;
+				}
+
+				return RMCryptography.EncryptString(license);
+			}
+			catch
+			{
+				return string.Empty;
+			}
+			finally
+			{
+				objSysSetting = null;
+			}
+		}
+
+		/// <summary>
+		/// Get Encrypted Key
+		/// </summary>
+		/// <param name="dsn"></param>
+		/// <param name="settingName"></param>
+		/// <param name="connectString"></param>
+		/// <param name="m_iClientId"></param>
+		/// <param name="count"></param>
+		/// <param name="licensedate"></param>
+		/// <returns></returns>
+		public static string GetEncryptedKey(string dsn, string settingName, string connectString, int m_iClientId, long count, string licensedate, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		{
+			SysSettings objSysSetting = null;
+			string licenseKey = string.Empty;
+			string license = string.Empty;
+			try
+			{
+				objSysSetting = new SysSettings(connectString, m_iClientId, configJson, ConnectionStringKeys);
+				string clientName = objSysSetting.ClientName;
+				license = settingName + ":" + licensedate + ":" + clientName + ":" + dsn + ":" + count;
+
+				return RMCryptography.EncryptString(license);
+			}
+
+			catch
+			{
+				return Globalization.GetString("RMUTIL.IncorrectKey.DataErr", m_iClientId);
+			}
+
+			finally
+			{
+				objSysSetting = null;
+			}
+		}
+		
 		/// <summary>
 		/// 
 		/// </summary>
