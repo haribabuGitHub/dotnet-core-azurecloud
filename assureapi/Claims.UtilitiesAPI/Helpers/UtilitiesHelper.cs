@@ -81,8 +81,9 @@ namespace Claims.UtilitiesAPI.Helpers
         internal List<ActivationCodeParams> PreSaveValidation(GeneralSystemParameter objGeneralSystemParameter)
         {
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
-            ActivationCodeParams objActivationCodeParams = new ActivationCodeParams();
+            ActivationCodeParams objActivationCodeParams = null;
             if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode)) {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "UseGCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseGCLobActivationCode;
                 objActivationCodeParams.LobShortCode = "GC";
@@ -91,6 +92,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseDILOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseDILobActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEDILOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDILobActivationCode;
                 objActivationCodeParams.LobShortCode = "DI";
@@ -99,6 +101,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UsePCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePCLobActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UsePCLobActivationCode;
                 objActivationCodeParams.LobShortCode = "PC";
@@ -107,6 +110,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseVALOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseVALobActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEVALOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseVALobActivationCode;
                 objActivationCodeParams.LobShortCode = "VA";
@@ -115,6 +119,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseWCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseWCLobActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEWCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseWCLobActivationCode;
                 objActivationCodeParams.LobShortCode = "WC";
@@ -123,6 +128,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseHCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseHCLobActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEHCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseHCLobActivationCode;
                 objActivationCodeParams.LobShortCode = "HC";
@@ -131,6 +137,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseLCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseLCLobActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USELCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseLCLobActivationCode;
                 objActivationCodeParams.LobShortCode = "LC";
@@ -139,6 +146,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseCaseMgmt && !string.IsNullOrEmpty(objGeneralSystemParameter.UseCaseMgmtActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USECASEMGMT";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseCaseMgmtActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -146,6 +154,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseScriptEditor && !string.IsNullOrEmpty(objGeneralSystemParameter.UseScriptEditorActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USESCRIPTEDITOR";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseScriptEditorActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -153,6 +162,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseClaimDelTool && !string.IsNullOrEmpty(objGeneralSystemParameter.UseClaimDelToolActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USECLAIMDELTOOL";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseClaimDelToolActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -160,6 +170,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseBRS && !string.IsNullOrEmpty(objGeneralSystemParameter.UseBRSActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEBRS";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseBRSActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -167,6 +178,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.BillingFlag && !string.IsNullOrEmpty(objGeneralSystemParameter.BillingFlagActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "BILLINGFLAG";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.BillingFlagActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -174,6 +186,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseIncidentCollection != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.UseIncidentCollectionActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEINCIDENTCOLLECTION";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseIncidentCollectionActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -181,6 +194,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UsePSOReportingSys && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePSOReportingSysActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPSOREPORTINGSYS";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UsePSOReportingSysActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -188,6 +202,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseSSO && !string.IsNullOrEmpty(objGeneralSystemParameter.UseSSOActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USESSO";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseSSOActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -195,6 +210,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseRuleEngine && !string.IsNullOrEmpty(objGeneralSystemParameter.UseRuleEngineActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USERULEENGINE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseRuleEngineActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -202,6 +218,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseToken != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTokenActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETOKEN";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseTokenActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -209,6 +226,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseTempAccess != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTempAccessActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETEMPACCESS";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseTempAccessActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -216,6 +234,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseMedicalManagement && !string.IsNullOrEmpty(objGeneralSystemParameter.UseMedicalManagementActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEMEDICALMANAGEMENT";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseMedicalManagementActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -223,6 +242,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseDocumentSearch && !string.IsNullOrEmpty(objGeneralSystemParameter.UseDocumentSearchActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEDOCUMENTSEARCH";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDocumentSearchActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -230,6 +250,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.ODGMTGuidelinesEnable && !string.IsNullOrEmpty(objGeneralSystemParameter.ODGMTGuidelinesEnableActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGMTGUIDELINESENABLE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGMTGuidelinesEnableActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -237,6 +258,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.ODGRTWEnable && !string.IsNullOrEmpty(objGeneralSystemParameter.ODGRTWEnableActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGRTWENABLE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGRTWEnableActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -244,6 +266,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.XybionMBREnable && !string.IsNullOrEmpty(objGeneralSystemParameter.XybionMBREnableActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "XYBIONMBRENABLE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.XybionMBREnableActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -251,6 +274,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.ODGRCENABLE && !string.IsNullOrEmpty(objGeneralSystemParameter.ODGRCENABLEActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGRCENABLE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGRCENABLEActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -258,6 +282,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.ExtendEvaluationMode != 0  && !string.IsNullOrEmpty(objGeneralSystemParameter.ExtendEvaluationModeActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "EXTENDEVALUATIONMODE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ExtendEvaluationModeActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -265,6 +290,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseEntityCleanUp && !string.IsNullOrEmpty(objGeneralSystemParameter.UseEntityCleanUpActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEENTITYCLEANUP";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseEntityCleanUpActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -272,6 +298,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.FASSystem != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.FASSystemActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "FASSYSTEM";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.FASSystemActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -279,6 +306,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseXybionDocumentSystem && !string.IsNullOrEmpty(objGeneralSystemParameter.UseXybionDocumentSystemActivationCode))
             {
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEXYBIONDOCUMENTSYSTEM";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseXybionDocumentSystemActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -286,6 +314,8 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseProgressNotesUsingOutlook && !string.IsNullOrEmpty(objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode))
             {
+
+                objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPROGRESSNOTESUSINGOUTLOOK";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
@@ -612,7 +642,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
-            objGeneralSystemParameter.AutoPopulateClaimList = lstItem;
+            objGeneralSystemParameter.AutoPopulateClaimDateRptList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
