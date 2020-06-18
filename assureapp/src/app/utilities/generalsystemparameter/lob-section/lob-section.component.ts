@@ -116,9 +116,10 @@ export class LobSectionComponent implements OnInit {
   }
 
 
-  closeClick = (val) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
-    if (val !== undefined && val.value) {
+  closeClick = (val: { [key: string]: string }) => {
+    let moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    moduleActiveCodeName = moduleActiveCodeName.replace('LOB' + ActiveCode.ActivationCode, 'Lob' + ActiveCode.ActivationCode)
+    if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
     } else {

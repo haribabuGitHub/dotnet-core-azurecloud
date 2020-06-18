@@ -9,7 +9,7 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Use Single Sign On" class="control-label">Use Single Sign On</label>
+      <assureclaims-common-label [text]="resources?.lblUseSingleSignOn"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" formControlName="useSSO">
         </assureclaims-common-checkbox>
@@ -26,4 +26,4 @@
   </div>
 </div>
 <app-activationcode *ngIf="isVisible" label="Use Single Sign On" [value]="ssoValue" name="useSSO"
-(onClose)="closeClick($event)"></app-activationcode>
+  (onClose)="closeClick($event)"></app-activationcode>

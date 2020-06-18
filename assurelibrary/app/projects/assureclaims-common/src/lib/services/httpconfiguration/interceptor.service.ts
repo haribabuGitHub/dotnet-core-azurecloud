@@ -61,10 +61,10 @@ export class InterceptorService implements HttpInterceptor {
         if (error instanceof HttpErrorResponse) {
           if (error.url.indexOf('config.json') < 0) {
             // tslint:disable-next-line: no-shadowed-variable
-            const header: string = error.status + ': ' + error.statusText;
-            const message: string = error.error;
+            ///const header: string = error.status + ': ' + error.statusText;
+            const message: string = error.error.title;
             this._loaderService.hide();
-            this._logService.Error(message, header);
+            this._logService.Error(message, '');
           }
         }
 

@@ -25,7 +25,7 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Use PSO Reporting System" class="control-label">Use PSO Reporting System</label>
+      <assureclaims-common-label [text]="resources?.lblUsePSORepSys"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" pos formControlName="usePSOReportingSys">
         </assureclaims-common-checkbox>
@@ -51,3 +51,6 @@
     </div>
   </div>
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
+[name]="moduleName"
+(onClose)="closeClick($event)"></app-activationcode>

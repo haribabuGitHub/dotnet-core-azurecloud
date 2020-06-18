@@ -8,12 +8,23 @@
       </div>
     </div>
     <div class="col-md-4">
+      <label for="SMTP Mail Server" class="control-label">SMTP Mail Server</label>
+      <div>
+        <assureclaims-common-password type="number" formControlName="smtpSvr" aria-disabled="true" disabled="true">
+        </assureclaims-common-password>
+      </div>
+    </div>
+    <div class="col-md-4">
       <label for="Size Limit(in MB) for Files that can be emailed
     using Outlook" class="control-label">Size Limit(in MB) for Files that can be emailed
         using Outlook</label>
       <div>
-        <assureclaims-common-textinput formControlName="fileSizeLimitForOutlook">
-        </assureclaims-common-textinput>
+        <assureclaims-common-password formControlName="fileSizeLimitForOutlook"
+        [className]="fileSizeCtrl.errors?.invalidNumber ? 'classinavlid' : 'classvalid'"
+        class="classinavlid"
+        >
+        </assureclaims-common-password>
+        <show-errors [control]="parentFormGroup.controls.fileSizeLimitForOutlook"></show-errors>
       </div>
     </div>
   </div>

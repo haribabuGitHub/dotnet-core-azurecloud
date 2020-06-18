@@ -1,0 +1,14 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblUseToken"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useToken">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+</div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

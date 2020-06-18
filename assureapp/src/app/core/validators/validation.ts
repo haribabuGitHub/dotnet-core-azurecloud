@@ -1,13 +1,24 @@
-import { Validators } from '@angular/forms';
+import { Directive } from '@angular/core';
+import { Validator, AbstractControl, NG_VALIDATORS } from '@angular/forms';
 
-export function requiredIfValidator(predicate) {
-  return (formControl => {
-    if (!formControl.parent) {
-      return null;
-    }
-    if (predicate()) {
-      return Validators.required(formControl);
-    }
-    return null;
-  })
+export function ValidatePhone(control: AbstractControl): { [key: string]: any } | null {
+  //control.value = parseInt(control.value);
+  const valid = /^\d+$/.test(control.value);
+  return valid
+    ? null
+    : { invalidNumber: { valid: false, value: control.value } };
+}
+
+@Directive({
+  selector: '[number]',
+  providers: [{
+    provide: NG_VALIDATORS,
+    useExisting: AppNumberValidateDirective,
+    multi: true
+  }]
+})
+export class AppNumberValidateDirective implements Validator {
+  validate(control: AbstractControl): { [key: string]: any } | null {
+    return ValidatePhone(control);
+  }
 }

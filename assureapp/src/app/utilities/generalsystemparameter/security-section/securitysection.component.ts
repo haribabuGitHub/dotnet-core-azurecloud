@@ -27,13 +27,14 @@ export class SecuritysectionComponent implements OnInit {
   }
 
   closeClick = (val) => {
-    if (val !== undefined && val.value) {
+    if (val.isValidCode) {
       this.parentFormGroup.get('useSSO').setValue(true);
       this.parentFormGroup.get('useSSOActivationCode').setValue(val.activationCode);
     } else {
       this.parentFormGroup.get('useSSO').setValue(false);
       this.parentFormGroup.get('useSSOActivationCode').setValue('');
     }
+    this.isVisible = false;
   }
 
 }

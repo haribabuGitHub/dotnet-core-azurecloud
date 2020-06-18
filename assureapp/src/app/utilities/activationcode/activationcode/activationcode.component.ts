@@ -22,7 +22,6 @@ export class ActivationcodeComponent implements OnInit {
   @Output() onClose: EventEmitter<IActivateCode>;
   public licenceActivationForm: FormGroup;
 
-  activationCodeVal = 'tese';
   isInvlaidCode = false;
   suffixIcon = '../assets/images/visibility-black-18dp.svg';
   activationCode: IActivateCode = { value: true, activationCode: '', moduleName: '' };
@@ -37,7 +36,7 @@ export class ActivationcodeComponent implements OnInit {
 
   ngOnInit() {
     this.licenceActivationForm = this.fb.group({
-      activationCodeVal: [false, Validators.required]
+      activationCodeVal: ['', Validators.required]
     });
     this.activationCode.moduleName = this.name;
     this.activationCode.value = this.value;
@@ -57,14 +56,15 @@ export class ActivationcodeComponent implements OnInit {
       return false;
     }
 
-    if (this.activationCodeVal !== undefined && this.activationCodeVal !== '') {
+    if (this.licenceActivationForm.controls['activationCodeVal'].value !== undefined &&
+      this.licenceActivationForm.controls['activationCodeVal'].value !== '') {
       this.loadSpinner = true;
-      this.activationCode.activationCode = this.activationCodeVal;
+      this.activationCode.activationCode = this.licenceActivationForm.controls['activationCodeVal'].value;
       this.helper.activateModuleLicence(this.activationCode).subscribe((response) => {
         this.loadSpinner = false;
-        this.activationCode.value = response.isValidCode;
+        response.activationCode = this.activationCode.activationCode;
         if (response !== undefined && response.isValidCode) {
-          this.onClose.emit(this.activationCode);
+          this.onClose.emit(response);
           this.isInvlaidCode = false;
         } else {
           this.isInvlaidCode = true;
@@ -73,6 +73,12 @@ export class ActivationcodeComponent implements OnInit {
     } else {
       this.closeActivationDialog();
     }
+  }
+
+
+
+  get activationCodeCtrl() {
+    return this.licenceActivationForm.get('activationCodeVal');
   }
 
 }

@@ -18,6 +18,7 @@
         <div class="row">
           <div class="col-md-12">
             <label for="{{label}}" class="control-label">{{label}}</label>
+            <span class="mandatory">*</span>
           </div>
         </div>
         <div class="row">
@@ -25,7 +26,7 @@
             <div>
               <assureclaims-common-textinput formControlName="activationCodeVal"
                 assistiveText="Hint: Insert licence key to use this feature." aria-disabled="true" disabled="true"
-                size="fillParent" required="true">
+                size="fillParent" [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
               </assureclaims-common-textinput>
               <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>
@@ -35,8 +36,8 @@
             <span class="material-icons" style="color: red" *ngIf="isInvlaidCode">
               error_outline
             </span>
-            <mat-spinner strokeWidth="2" value="100" ProgressSpinnerMode="indeterminate" diameter="20">
-            </mat-spinner>
+            <!-- <mat-spinner strokeWidth="2" value="100" ProgressSpinnerMode="indeterminate" diameter="20">
+            </mat-spinner> -->
           </div>
         </div>
       </div>

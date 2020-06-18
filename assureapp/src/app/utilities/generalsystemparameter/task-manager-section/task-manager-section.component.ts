@@ -17,7 +17,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('taskManagerEmail').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('tmEmailNotification').valueChanges.subscribe((val) => {
       if (val !== undefined && parseInt(val) >= 0) {
         this.parentFormGroup.get('taskMgrJobFiles').enable();
         // this.parentFormGroup.get('multipleReInsurer').enable();
@@ -26,6 +26,10 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('taskMgrJobFiles').disable();
       }
     });
+  }
+
+  taskManagerEmailOptionsChange = (event) => {
+    debugger;
   }
 
   ngOnChanges(changes: SimpleChanges) {

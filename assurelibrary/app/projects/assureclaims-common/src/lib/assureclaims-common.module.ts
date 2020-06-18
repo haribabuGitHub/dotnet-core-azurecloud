@@ -10,10 +10,12 @@ import { InterceptorService } from './services/httpconfiguration/interceptor.ser
 import { LoaderService } from './services/spinner/loader.service';
 import { ConfigurationsetupService } from './services/startup/configurationsetup.service';
 import { ToastrModule, ToastContainerModule } from 'ngx-toastr';
+// import { MandatoryDirective } from './directives/mandatory.directive';
 
 @NgModule({
   declarations: [
-    MessageToast
+    MessageToast,
+    // MandatoryDirective
   ],
   entryComponents: [MessageToast],
   imports: [

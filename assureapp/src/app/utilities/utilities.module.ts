@@ -32,7 +32,7 @@ import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgre
 
 import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
-  RadioModule, GridModule, DialogModule, LabelModule
+  RadioModule, GridModule, DialogModule, LabelModule, PasswordModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -54,6 +54,9 @@ import { EmployeegeneralSectionComponent } from './generalsystemparameter/employ
 import { OdgSectionComponent } from './generalsystemparameter/odg-section/odg-section.component';
 import { ActivationcodeComponent } from './activationcode/activationcode/activationcode.component';
 import { TaskManagerSectionComponent } from './generalsystemparameter/task-manager-section/task-manager-section.component';
+import { ClaimDeletionSectionComponent } from './generalsystemparameter/claim-deletion-section/claim-deletion-section.component';
+import { TokenAccessSectionComponent } from './generalsystemparameter/token-access-section/token-access-section.component';
+import { MedicalManagementSectionComponent } from './generalsystemparameter/medical-management-section/medical-management-section.component';
 
 
 
@@ -73,7 +76,10 @@ import { TaskManagerSectionComponent } from './generalsystemparameter/task-manag
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
     ClueReportingSectionComponent, ActivationcodeComponent, TaskManagerSectionComponent,
-    ShowErrorsComponent
+    ShowErrorsComponent,
+    ClaimDeletionSectionComponent,
+    TokenAccessSectionComponent,
+    MedicalManagementSectionComponent
   ],
   imports: [
     CommonModule,
@@ -93,7 +99,8 @@ import { TaskManagerSectionComponent } from './generalsystemparameter/task-manag
     DialogModule,
     ReactiveFormsModule,
     FormsModule,
-    LabelModule
+    LabelModule,
+    PasswordModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })
