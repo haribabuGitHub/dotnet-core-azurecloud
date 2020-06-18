@@ -1,11 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
+﻿
 namespace Claims.UtilitiesAPI.Models
 {
-    public class RMAdaptors
+    public class ClaimsAdaptor
     {
         public string Name { get; set; }
 
@@ -16,7 +12,5 @@ namespace Claims.UtilitiesAPI.Models
         public string Method { get; set; }
 
         public bool BypassSecurity { get; set; }
-
-        public bool trustedonly { get; set; }
     }
 }

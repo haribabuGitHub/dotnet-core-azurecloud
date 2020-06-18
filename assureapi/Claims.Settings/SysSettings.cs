@@ -388,6 +388,8 @@ namespace Claims.Settings
                 {
                     objReader.Dispose();
                     objReader = null;
+                    SetValue(writer, "ENH_NOTE_TIME_LIMIT", this.EnhNoteTimeLimit);
+                    SetValue(writer, "ENH_NOTE_EDT_RIGHTS", this.EnhNoteEdtRight);
                     SetValue(writer, "CLIENT_NAME", this.ClientName);
                     SetValue(writer, "OC_FAC_ADDR1", this.OCFacAddr1);
                     SetValue(writer, "OC_FAC_ADDR2", this.OCFacAddr2);
@@ -465,6 +467,7 @@ namespace Claims.Settings
                     SetValue(writer, "ENH_PRINT_ORDER2", this.EnhPrintOrder2);
                     SetValue(writer, "ENH_PRINT_ORDER3", this.EnhPrintOrder3);
                     SetValue(writer, "FRZ_EXISTING_NOTES", this.FreezeExistingNotes);
+                    SetValue(writer, "NOTE_TYPE", this.NoteType);
                     SetValue(writer, "FROI_BAT_HIGH_LVL", this.FroiBatHighLvl);
                     SetValue(writer, "FROI_BAT_LOW_LVL", this.FroiBatLowLvl);
                     SetValue(writer, "FROI_BAT_CLD_CLM", this.FroiBatCldClm);
@@ -942,6 +945,9 @@ namespace Claims.Settings
 
                 while (rdr.Read())
                 {
+                    htProp["EnhNoteTimeLimit"] = rdr.GetDecimal("ENH_NOTE_TIME_LIMIT");
+
+                    htProp["EnhNoteEdtRight"] = rdr.GetInt16("ENH_NOTE_EDT_RIGHTS");
 
                     htProp["ClientName"] = rdr.GetString("CLIENT_NAME");
 
@@ -998,7 +1004,6 @@ namespace Claims.Settings
                     htProp["Shift3End"] = rdr.GetString("SHIFT_3_END");
 
                     htProp["ESSP"] = rdr.GetInt32("ESSP");
-
 
                     htProp["ClientStatusCode"] = rdr.GetString("CLIENT_STATUS_CODE");
 
@@ -1069,9 +1074,6 @@ namespace Claims.Settings
                     htProp["EVTypeAccFlag"] = Convert.ToBoolean(rdr.GetInt16("EV_TYPE_ACC_FLAG"));
 
                     htProp["SMLimitDirect"] = Convert.ToBoolean(rdr.GetInt16("SM_LIMIT_DIRECT"));
-
-
-
 
                     htProp["AutoLaunchDiary"] = rdr.GetInt32("AUTO_LAUNCH_DIARY");
 
@@ -1338,6 +1340,9 @@ namespace Claims.Settings
 
                         htProp["FreezeExistingNotes"] = rdr.GetInt16("FRZ_EXISTING_NOTES");
 
+                    rows = m_DataTable.Select("ColumnName='NOTE_TYPE'");
+                    if (rows.GetLength(0) == 1)
+                        htProp["NoteType"] = rdr.GetString("NOTE_TYPE");
 
                     rows = m_DataTable.Select("ColumnName='USE_BILL_REV_FEE'");
                     if (rows.GetLength(0) == 1)
@@ -1431,6 +1436,10 @@ namespace Claims.Settings
             return blnDataLoaded;
         }
 
+        /// <summary>m_sEnhNoteTimeLimit</summary>
+        private string m_sEnhNoteTimeLimit;
+        /// <summary>m_sEnhNoteEdtRights</summary>
+        private int m_sEnhNoteEdtRights;
         /// <summary>Client name.</summary>
         private string m_sClientName;
         /// <summary>OC Fac Address 1.</summary>
@@ -1619,6 +1628,7 @@ namespace Claims.Settings
 
         private bool m_bUseMastBankAcct;
         private bool m_bUseResFilter;
+        private bool m_bAllowMultiSplitReserve;
         private bool m_bAssignCheckStockToSubAcc;
         private int m_iFundsAcountBalanceDateCriteria;
 
@@ -1643,14 +1653,11 @@ namespace Claims.Settings
         private bool m_bUseCDTIntegration;
         private string m_sCDTIntegrationURL;
         private int m_bUseFLMaxRate;
-        
+        private string m_sNoteType;
         private int m_CanvasdocumentType;
         private int m_iEnhPrintOrder1;
         private int m_iEnhPrintOrder2;
         private int m_iEnhPrintOrder3;
-
-
-
         private int m_iFreezeExistingNotes;
 
         private int m_iShowJurisdiction;
@@ -1658,8 +1665,6 @@ namespace Claims.Settings
         private int m_iUnitStat;
         private int m_iAutoPopulateDpt;
         private int m_iAutoFillDpteid;
-
-
         private bool m_bMultipleInsurer;
 
         private bool m_bMultipleReInsurer;
@@ -1673,7 +1678,16 @@ namespace Claims.Settings
         private bool m_bUseRuleEngine;
         private bool m_bUseOutlook;
         private bool m_bUseMedicalManagement;
+        private bool m_bUseXybionDocumentInterface;
+        private string m_sXybionDocumentBaseUrl;
+        private string m_sXybionDocumentUserName;
+        private string m_sXybionDocumentPassword;
+        private string m_sXybionDocumentQuery;
+        private string m_sXybionDocumentRootFolder;
+        private string m_sXybionThirdPartIdentifier;
         private bool m_bUseDocumentSearch;
+        private string m_bUseEvaluationExpirationDays;
+        private string m_bTemporaryAccessCount;
         private bool m_bUseMediaView;
         private int m_iFileSizeLimitForOutlook;
         private bool m_bHistTrackEnable;
@@ -1849,9 +1863,7 @@ namespace Claims.Settings
         private string m_XybionMBRPassword;
         private string m_XybionMBRDownloadStatus;
         private string m_XybionMBRUploadStatus;
-        private int m_XybionMBRReserveTypeCode;
-        private int m_XybionMBRTransTypeCode;
-        private int m_XybionMBRReserveSubTypeCode;
+        private string m_XybionTPIName;
         private int m_XybionMBRBankAcc;
         private string m_ODGRTWAPIURL;
 
@@ -1864,7 +1876,10 @@ namespace Claims.Settings
         private string m_ODGRCAPIURL;
         private bool m_ODGRCEnable;
         private string m_ODGRCAuthToken;
-        
+        private int m_iFasSystem;
+        private string m_sTokenAPIHit;
+        private int m_UseEntityCleanupTool;
+
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -1967,6 +1982,40 @@ namespace Claims.Settings
         private bool m_bDataChanged;
         /// <summary>ID of the row of data.</summary>
         private int m_iRowId;
+
+        /// <summary>
+        ///Property to access m_sEnhNoteTimeLimit.
+        /// </summary>
+        public string EnhNoteTimeLimit
+        {
+            get { return GetPropertyString("EnhNoteTimeLimit"); }
+            set
+            {
+                if (m_sEnhNoteTimeLimit != value)
+                {
+                    m_bDataChanged = true;
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EnhNoteTimeLimit"] = value;
+                }
+            }
+        }
+
+        /// <summary>
+        ///Property to access m_sEnhNoteEdtRights.
+        /// </summary>
+        public int EnhNoteEdtRight
+        {
+            get { return GetPropertyInt("EnhNoteEdtRight"); }
+            set
+            {
+                if (m_sEnhNoteEdtRights != value)
+                {
+                    m_bDataChanged = true;
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EnhNoteEdtRight"] = value;
+                }
+            }
+        }
 
         /// <summary>
         ///Property to access m_sClientName.
@@ -3907,6 +3956,18 @@ namespace Claims.Settings
 
         }
 
+        public bool AllowMultiSplitReserve
+        {
+            get
+            {
+                m_bAllowMultiSplitReserve = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ALLOW_MSPLIT_RESERVE"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bAllowMultiSplitReserve;
+
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
 
         /// <summary>
         ///Property to access m_bAssignCheckStockToSubAcc.
@@ -4813,6 +4874,144 @@ namespace Claims.Settings
             }
         }
 
+        /// <summary>
+        /// Property to access m_bUseXybionDocumentInterface.
+        /// </summary>
+        public bool UseXybionDocumentInterface
+        {
+            get
+            {
+                m_bUseXybionDocumentInterface = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_XYBION_DOC_KEY"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bUseXybionDocumentInterface;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        /// <summary>
+        ///Property to access m_sXybionDocumentBaseUrl.
+        /// </summary>
+        public string XybionDocumentBaseUrl
+        {
+            get
+            {
+                try
+                {
+                    m_sXybionDocumentBaseUrl = (Convert.ToString(RetrieveSystemSettings("XYBION_DOC_BASE_URL"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_DOC_BASE_URL")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sXybionDocumentBaseUrl;
+            }
+
+        }
+
+        /// <summary>
+        ///Property to access m_sXybionDocumentUserName.
+        /// </summary>
+        public string XybionDocumentUserName
+        {
+            get
+            {
+                try
+                {
+                    m_sXybionDocumentUserName = (Convert.ToString(RetrieveSystemSettings("XYBION_DOC_USER_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_DOC_USER_ID")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sXybionDocumentUserName;
+            }
+
+        }
+
+        /// <summary>
+        ///Property to access m_sXybionDocumentPassword.
+        /// </summary>
+        public string XybionDocumentPassword
+        {
+            get
+            {
+                try
+                {
+                    m_sXybionDocumentPassword = (Convert.ToString(RetrieveSystemSettings("XYBION_DOC_PASS"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_DOC_PASS")) : string.Empty;
+                    if (!string.IsNullOrEmpty(m_sXybionDocumentPassword))
+                    { m_sXybionDocumentPassword = Claims.Security.Encryption.RMCryptography.DecryptString(m_sXybionDocumentPassword); }
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sXybionDocumentPassword;
+            }
+
+        }
+
+        /// <summary>
+        ///Property to access m_sXybionDocumentQuery.
+        /// </summary>
+        public string XybionDocumentQuery
+        {
+            get
+            {
+                try
+                {
+                    m_sXybionDocumentQuery = (Convert.ToString(RetrieveSystemSettings("XYBION_DOC_QUERY_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_DOC_QUERY_ID")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sXybionDocumentQuery;
+            }
+
+        }
+
+        /// <summary>
+        ///Property to access m_sXybionDocumentRootFolder.
+        /// </summary>
+        public string XybionDocumentRootFolder
+
+        {
+            get
+            {
+                try
+                {
+                    m_sXybionDocumentRootFolder = (Convert.ToString(RetrieveSystemSettings("XYBION_DOC_ROOT_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_DOC_ROOT_ID")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sXybionDocumentRootFolder;
+            }
+
+        }
+
+        /// <summary>
+        ///Property to access m_sXybionThirdPartIdentifier.
+        /// </summary>
+        public string XybionThirdPartIdentifier
+        {
+            get
+            {
+                try
+                {
+                    m_sXybionThirdPartIdentifier = (Convert.ToString(RetrieveSystemSettings("XYBION_TP_IDENTIFIER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_TP_IDENTIFIER")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sXybionThirdPartIdentifier;
+            }
+
+        }
+
         public bool UseDocumentSearch
         {
             get
@@ -4824,6 +5023,32 @@ namespace Claims.Settings
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
+        }
+
+        public string EvaluationModeTime
+        {
+            get
+            {
+                m_bUseEvaluationExpirationDays = (Convert.ToString(RetrieveSystemSettings("EVAL_EXPIRATION_TIME"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("EVAL_EXPIRATION_TIME")) : string.Empty;
+                if (blnSuccess)
+                    return m_bUseEvaluationExpirationDays;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+
+        }
+
+        public string TemporaryAcessCount
+        {
+            get
+            {
+                m_bTemporaryAccessCount = (Convert.ToString(RetrieveSystemSettings("TEMP_ACCESS_COUNT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("TEMP_ACCESS_COUNT")) : string.Empty;
+                if (blnSuccess)
+                    return m_bTemporaryAccessCount;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+
         }
 
         public int CanvasDocumentType
@@ -5484,7 +5709,20 @@ namespace Claims.Settings
 
         }
 
-       
+        public bool UseEntityCleanupTool
+        {
+            get
+            {
+                m_UseEntityCleanupTool = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_ENTITY_CLEANUP"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("USE_ENTITY_CLEANUP")) : 0;
+                if (blnSuccess)
+                {
+                    return (m_UseEntityCleanupTool == -1 ? true : false);
+                }
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure"));
+            }
+        }
+
         public bool AddPersonInvolvedAsPayeeType
         {
             get
@@ -6347,6 +6585,21 @@ namespace Claims.Settings
             }
         }
 
+        /// <summary>
+        /// Property to access m_sNoteType
+        /// </summary>
+        public string NoteType
+        {
+            get { return GetPropertyString("NoteType"); }
+            set
+            {
+                if (m_sNoteType != value)
+                {
+                    m_bDataChanged = true;
+                    m_sNoteType = value;
+                }
+            }
+        }
 
         private string m_sClaimTypeCode;
         public string ClaimTypeCode
@@ -7027,8 +7280,26 @@ namespace Claims.Settings
             }
         }
 
-             
-       
+        /// <summary>
+        ///Property to access m_XybionEOBURL
+        /// </summary>
+        public string XybionTPIName
+
+        {
+            get
+            {
+                try
+                {
+
+                    m_XybionTPIName = (Convert.ToString(RetrieveSystemSettings("XYBION_TPI_NAME"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("XYBION_TPI_NAME")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_XybionTPIName;
+            }
+        }
 
         /// <summary>
         ///Property to access m_XybionUserName
@@ -7111,83 +7382,7 @@ namespace Claims.Settings
                 return m_XybionMBRUploadStatus;
             }
         }
-
        
-        /// <summary>
-        ///Property to access m_ReserveTypeCodeXyb
-        /// </summary>
-
-        public int XybionMBRReserveTypeCodeXyb
-
-        {
-
-            get
-            {
-                try
-                {
-
-                    m_XybionMBRReserveTypeCode = Conversion.CastToType<Int32>(RetrieveSystemSettings("XYBION_MBR_RSV_TYPE"), out blnSuccess);
-
-
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_XybionMBRReserveTypeCode;
-            }
-        }
-
-        /// <summary>
-        ///Property to access m_TransTypeCodeXyb
-        /// </summary>
-        public int XybionMBRTransTypeCodeXyb
-
-        {
-
-            get
-            {
-                try
-                {
-
-                    m_XybionMBRTransTypeCode = Conversion.CastToType<Int32>(RetrieveSystemSettings("XYBION_MBR_TRANS_TY"), out blnSuccess);
-
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_XybionMBRTransTypeCode;
-            }
-        }
-        /// <summary>
-        ///Property to access m_ReserveSubTypeCodeXyb
-        /// </summary>
-
-        public int XybionMBRReserveSubTypeCodeXyb
-
-        {
-
-            get
-            {
-                try
-                {
-
-                    m_XybionMBRReserveSubTypeCode = Conversion.CastToType<Int32>(RetrieveSystemSettings("XYBION_MBR_RESSUB_TY"), out blnSuccess);
-
-
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_XybionMBRReserveSubTypeCode;
-            }
-        }
-        /// <summary>
-        ///Property to access m_BankAccXyb
-        /// </summary>
-
         public int XybionMBRBankAccXyb
         {
             get
@@ -7384,9 +7579,39 @@ namespace Claims.Settings
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
-                return m_ODGMTPassword; ;
+                return m_ODGMTPassword;
             }
         }
+
+        public int FASSystem
+        {
+            get
+            {
+                m_iFasSystem = (Conversion.CastToType<Int32>(RetrieveSystemSettings("FAS_SYSTEM"), out blnSuccess));
+
+                if (blnSuccess)
+                    return m_iFasSystem;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public string TokenAPIHit
+        {
+            get
+            {
+                try
+                {
+                    m_sTokenAPIHit = (Convert.ToString(RetrieveSystemSettings("TOKEN_API_HIT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("TOKEN_API_HIT")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sTokenAPIHit;
+            }
+        }
+
     }
 
     /// <summary>

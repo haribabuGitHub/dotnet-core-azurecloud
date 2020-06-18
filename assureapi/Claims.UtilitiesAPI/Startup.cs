@@ -1,4 +1,3 @@
-using System.IO;
 using Claims.Model;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;

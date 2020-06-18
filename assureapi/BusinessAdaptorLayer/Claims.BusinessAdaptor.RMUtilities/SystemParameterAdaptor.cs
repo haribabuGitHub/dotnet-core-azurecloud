@@ -683,6 +683,113 @@ namespace Claims.BusinessAdaptor.RMUtilities
             }
         }
 
+        public bool UseExtendEvaluationMode(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;		
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseExtendEvaluationMode(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseExtendEvaluationMode.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        public bool UseXybionDocumentInterface(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;		
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseXybionDocumentInterface(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseXybionDocInterface.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///		This method is a wrapper to Application.RMUtilities.SystemParameter.UseEntityCleanUp() method.		      
+        /// </summary>
+        public bool UseEntityCleanUp(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;		
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseEntityCleanUp(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseEntityCleanUp.Error", base.ClientId), BusinessAdaptorErrorType.Error);//rkaur27
+                return false;
+            }
+        }
+
+        public bool UseProgressNoteUsingOutlook(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseProgressNoteUsingOutlook(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseProgressNoteUsingOutlook.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        public bool UseIBMFASSystem(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseIBMFASSystem(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseIBMFASSystem.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
 
     }
 }

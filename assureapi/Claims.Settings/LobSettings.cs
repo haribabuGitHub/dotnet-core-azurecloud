@@ -256,6 +256,10 @@ namespace Claims.Settings
 						oLob.RestrictUnSpecifiedUserForPaymentLimit = Convert.ToBoolean(rdr.GetInt16("PAY_LMT_USR_FLAG"));
 						oLob.RestrictUnSpecifiedUserForPayDetLimit = Convert.ToBoolean(rdr.GetInt16("PAY_DET_LMT_USR_FLAG"));
 						oLob.RestrictUnSpecifiedUserForPerClmPayLimit = Convert.ToBoolean(rdr.GetInt16("PER_CL_LMT_USR_FLAG"));
+						oLob.RestrictUnSpecifiedUserForPerClmPerPolPayLimit = Convert.ToBoolean(rdr.GetInt16("POL_LMT_USR_FLAG"));
+						oLob.RestrictUnSpecifiedUserForPerClmPerCovPayLimit = Convert.ToBoolean(rdr.GetInt16("POL_COV_LMT_USR_FLAG"));
+						oLob.PerClmPerPolPayLimit = Convert.ToBoolean(rdr.GetInt16("POL_LMT_FLAG"));
+						oLob.PerClmPerCovPayLimit = Convert.ToBoolean(rdr.GetInt16("POL_COV_LMT_FLAG"));
 						oLob.RestrictUnSpecifiedUserForResLimit = Convert.ToBoolean(rdr.GetInt16("RES_LMT_USR_FLAG"));
 						oLob.PrtChkLmtFlag = Convert.ToBoolean(rdr.GetInt16("PRT_CHK_LMT_FLAG"));
 						oLob.PrtChkLmtUsrFlag = Convert.ToBoolean(rdr.GetInt16("PRT_CHK_LMT_USR_FLAG"));
@@ -313,6 +317,7 @@ namespace Claims.Settings
 						oLob.ClmProgressNotesFlag = rdr.GetInt32("USE_CLAIM_PROGRESS_NOTES");
 						oLob.ClmCommentsFlag = rdr.GetInt32("USE_CLAIM_COMMENTS");
 						oLob.ClmISOSubmissionFlag = rdr.GetInt32("USE_ISO_SUBMISSION");
+						oLob.DeceasedPartyValidation = rdr.GetBoolean("DECEASED_PARTY_VALIDATION");
 						oLob.UseAWD = rdr.GetBoolean("USE_AWD");
 						oLob.ApplyDedToPaymentsFlag = rdr.GetInt32("ALLOW_TO_APPLY_DED");
 						oLob.DedRecTransType = rdr.GetInt32("DED_REC_TRANS_TYPE");
@@ -643,6 +648,7 @@ namespace Claims.Settings
 		private int m_iDedRecReserveType;
 		private double m_dDimPercentNum;
 		private bool m_bPrvntPrntZeroChecks;
+		private bool m_bDeceasedPartyValidation;
 		private bool m_bUseAWD;
 		private int m_iSharedAggDedFlag;
 		private int m_iDimnishingFlag;
@@ -937,6 +943,15 @@ namespace Claims.Settings
 		public bool RestrictUnSpecifiedUserForPerClmPayLimit { get; set; }
 
 		public bool RestrictUnSpecifiedUserForResLimit { get; set; }
+
+		public bool RestrictUnSpecifiedUserForPerClmPerPolPayLimit { get; set; }
+
+		public bool RestrictUnSpecifiedUserForPerClmPerCovPayLimit { get; set; }
+
+		public bool PerClmPerPolPayLimit { get; set; }
+
+		public bool PerClmPerCovPayLimit { get; set; }
+
 		public bool PrtChkLmtFlag
 		{
 			get { return m_bPrtChkLmtFlag; }
@@ -1551,7 +1566,23 @@ namespace Claims.Settings
 				}
 			}
 		}
-		
+
+		/// <summary>
+		/// Deceased Party Validation.
+		/// </summary>
+		public bool DeceasedPartyValidation
+		{
+			get { return m_bDeceasedPartyValidation; }
+			set
+			{
+				if (m_bDeceasedPartyValidation != value)
+				{
+					m_bDataChanged = true;
+					m_bDeceasedPartyValidation = value;
+				}
+			}
+		}
+
 		public int DedRecTransType
 		{
 			get { return m_iDedRecTransType; }
