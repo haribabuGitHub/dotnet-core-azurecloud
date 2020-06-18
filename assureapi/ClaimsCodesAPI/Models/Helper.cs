@@ -48,36 +48,36 @@ namespace ClaimsCodesAPI.Models
             int pageSize, Dictionary<string, string> requestParams, LinkGenerator generator, IHttpContextAccessor httpcontextaccessor, string routeName)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList._links = new List<PageNavigationLinks>();
+            objLookupCodeList.Links  = new List<PageNavigationLinks>();
             objLookupCodeList.Count = objdynamic.Codes.Count;
-            objLookupCodeList.start = start;
+            objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
                 var linkBuilder = new PageLinkBuilder(generator, routeName, requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total);
 
                 PageNavigationLinks navigationLinks = new PageNavigationLinks();
-                navigationLinks.first = new First() { href = linkBuilder.FirstPage };
-                navigationLinks.last = new Last() { href = linkBuilder.LastPage };
-                navigationLinks.next = new Next() { href = linkBuilder.NextPage };
-                navigationLinks.prev = new Prev() { href = linkBuilder.PreviousPage };
-                navigationLinks.self = new Self() { href = linkBuilder.Self };
-                objLookupCodeList._links.Add(navigationLinks);
+                navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+                navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+                navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+                navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+                navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+                objLookupCodeList.Links.Add(navigationLinks);
             }
             else
             {
                 PageNavigationLinks navigationLinks = new PageNavigationLinks();
-                navigationLinks.first = new First() { href = string.Empty };
-                navigationLinks.last = new Last() { href = string.Empty };
-                navigationLinks.next = new Next() { href = string.Empty };
-                navigationLinks.prev = new Prev() { href = string.Empty };
-                navigationLinks.self = new Self() { href = string.Empty };
-                objLookupCodeList._links.Add(navigationLinks);
+                navigationLinks.First = new First() { Href = string.Empty };
+                navigationLinks.Last = new Last() { Href = string.Empty };
+                navigationLinks.Next = new Next() { Href = string.Empty };
+                navigationLinks.Prev = new Prev() { Href = string.Empty };
+                navigationLinks.Self = new Self() { Href = string.Empty };
+                objLookupCodeList.Links.Add(navigationLinks);
             }
 
-            objLookupCodeList._embedded = new CodesList();
+            objLookupCodeList.Embedded = new CodesList();
             CodesList allCode = new CodesList();
             allCode.Codes = objdynamic.Codes;
-            objLookupCodeList._embedded = allCode;
+            objLookupCodeList.Embedded = allCode;
             if (Conversion.ConvertObjToBool(allCodes, clientId))
             {
                 objLookupCodeList.CurrentPageNumber = 1;
@@ -93,10 +93,10 @@ namespace ClaimsCodesAPI.Models
         internal static void NoRecord(LookupCodeList objLookupCodeList, int start, int pageSize)
         {
             objLookupCodeList.Total = 0;
-            objLookupCodeList.start = start;
-            objLookupCodeList._embedded = new CodesList();
+            objLookupCodeList.Start = start;
+            objLookupCodeList.Embedded = new CodesList();
             CodesList allCode = new CodesList();
-            objLookupCodeList._embedded = allCode;
+            objLookupCodeList.Embedded = allCode;
 
         }
 

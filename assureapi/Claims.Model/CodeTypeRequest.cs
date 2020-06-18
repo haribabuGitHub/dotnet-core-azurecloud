@@ -289,7 +289,7 @@ namespace Claims.Model
         /// <summary>
         /// 
         /// </summary>
-        public string dependentId { get; set; }
+        public string DependentId { get; set; }
         /// <summary>
         /// Gets or sets the Country ID.
         /// </summary>
@@ -354,7 +354,7 @@ namespace Claims.Model
         /// </value>
         public string Key { get; set; }
 
-        private bool _bShowCodesInMultiplePages = true;
+        private bool IsShowCodesInMultiplePages = true;
 
         /// <summary>
         /// Gets or sets a value indicating whether [show codes in multiple pages].
@@ -364,14 +364,14 @@ namespace Claims.Model
         /// </value>
         public bool ShowCodesInMultiplePages
         {
-            get { return _bShowCodesInMultiplePages; }
-            set { _bShowCodesInMultiplePages = value; }
+            get { return IsShowCodesInMultiplePages; }
+            set { IsShowCodesInMultiplePages = value; }
         }
 
         /// <summary>
         /// This is incident field
         /// </summary>
-        public bool Isincident { get; set; }
+        public bool IsIncident { get; set; }
 
         /// <summary>
         /// This is ClaimId
@@ -385,6 +385,8 @@ namespace Claims.Model
         /// The lookup string.
         /// </value>
         public string LookupString { get; set; }
+
+        public string Index { get; set; }
 
     }
 }

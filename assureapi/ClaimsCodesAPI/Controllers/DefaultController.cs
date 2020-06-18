@@ -16,7 +16,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ClaimsCodesAPI.Controllers
 {
-    [Route("riskmasterapi/codes")]
+    [Route("[controller]")]
     [ApiController]
     public class DefaultController : ControllerBase
     {
@@ -98,7 +98,7 @@ namespace ClaimsCodesAPI.Controllers
 
         }
 
-        [Route("table/{tablename}", Name = "ClaimsCodes")]
+        [Route("{tablename}/codes", Name = "ClaimsCodes")]
         [HttpGet]
         public async Task<IActionResult> Codes()
         {

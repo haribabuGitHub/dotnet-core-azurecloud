@@ -7,7 +7,9 @@ namespace ClaimsCodesAPI.Models
 {
     using Claims.Model;
     using LookUpAPI.Models;
+    using Newtonsoft.Json;
     using System.Collections.Generic;
+    using System.Text.Json.Serialization;
 
     /// <summary>
     /// LookupCodeList class.
@@ -27,12 +29,16 @@ namespace ClaimsCodesAPI.Models
         /// <summary>
         /// The _links
         /// </summary>
-        public List<PageNavigationLinks> _links { get; set; }
+        [JsonPropertyName("_links")]
+        public List<PageNavigationLinks> Links { get; set; }
+
 
         /// <summary>
         /// The _embedded
         /// </summary>
-        public CodesList _embedded { get; set; }
+
+        [JsonPropertyName("_embedded")] 
+        public CodesList Embedded { get; set; }
 
         /// <summary>
         /// Gets or sets the start.
@@ -40,7 +46,7 @@ namespace ClaimsCodesAPI.Models
         /// <value>
         /// The start.
         /// </value>
-        public int start { get; set; }
+        public int Start { get; set; }
 
         /// <summary>
         /// Gets or sets the Current Page Number.

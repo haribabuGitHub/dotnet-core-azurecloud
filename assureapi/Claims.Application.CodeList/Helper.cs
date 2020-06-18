@@ -21,7 +21,7 @@ namespace Claims.Application.CodeList
         private string m_sConnectionString = string.Empty;
         private int m_iClientId = 0;
 
-        internal int GetNLSCode(int p_iDatabaseId, int m_userid)
+        internal int GetNLSCode(int p_iDatabaseId, int m_userid, IConfiguration configuration)
         {
             int iReturnValue = 1033;
             StringBuilder sbSQL = null;
@@ -39,7 +39,8 @@ namespace Claims.Application.CodeList
                     sbSQL.Append(m_userid);
                 }
                 //objReader = DbFactory.GetDbReader(SecurityDatabase.GetSecurityDsn(m_iClientId), sbSQL.ToString());// uk change
-                using (objReader = DbFactory.GetDbReader("Driver={SQL Server};Server=DESKTOP-9832I9F\\INR8KBN6M;Database=rmA_Sec_UX;UID=sa;PWD=Dxc$9491;", sbSQL.ToString()))// uk change
+                string secCon =  RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
+                using (objReader = DbFactory.GetDbReader(secCon, sbSQL.ToString()))// uk change
                 {
                     if (objReader.Read())
                     {
@@ -193,7 +194,7 @@ namespace Claims.Application.CodeList
             getQuery.Append(" SELECT PRIMARY_POLICY_ID , POLICY.POLICY_LOB_CODE, INSURED_EID, EVENT.COUNTRY_CODE, ");
             getQuery.Append(" CLAIMANT.CLAIMANT_EID, LINE_OF_BUS_CODE, CLAIM.SEC_DEPT_EID, CLAIM_TYPE_CODE, CLAIM.EVENT_ID, EVENT.DATE_OF_EVENT, ");
             getQuery.Append(" COVERAGE_TYPE_CODE, CVG_SEQUENCE_NO, COVERAGE_KEY, POLICY_UNIT_ROW_ID,TRANS_SEQ_NO, ");
-            getQuery.Append(" CLAIM.DATE_OF_CLAIM, POLICY.EFFECTIVE_DATE, FUNDS.TRANS_DATE, ");
+            getQuery.Append(" CLAIM.DATE_OF_CLAIM, POLICY.EFFECTIVE_DATE, FUNDS.TRANS_DATE, POLCVG_ROW_ID, ");
             getQuery.Append(" CLAIM.EVENT_ID, EVENT.DATE_OF_EVENT FROM CLAIM ");
             getQuery.Append(" LEFT JOIN EVENT on EVENT.EVENT_ID = CLAIM.EVENT_ID ");
             getQuery.Append(" LEFT JOIN CLAIMANT on CLAIM.CLAIM_ID = CLAIMANT.CLAIM_ID");
@@ -220,13 +221,14 @@ namespace Claims.Application.CodeList
                     result.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
                     result.PolicyId = Conversion.ConvertObjToStr(objReader.GetValue("PRIMARY_POLICY_ID"));
                     result.InsuredEid = GetInsuredEid(result.PolicyId, m_sConnectionString);
-                    result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
+                    result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE")) =="0" ? string.Empty : Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
                     result.PolicyLOB = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_LOB_CODE"));
                     result.CovTypeCodeId = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_TYPE_CODE"));
                     result.CovgSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("CVG_SEQUENCE_NO"));
                     result.CoverageKey = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_KEY"));
                     result.PolUnitRowId = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_UNIT_ROW_ID"));
                     result.TransSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_SEQ_NO"));
+                    result.LossTypeCodeId = GetLossCode(Conversion.ConvertObjToStr(objReader.GetValue("POLCVG_ROW_ID")), m_sConnectionString);
                 }
                 return request = (T)result;
             }
@@ -715,7 +717,7 @@ namespace Claims.Application.CodeList
                                 p_ObjConn.Close();
                                 p_ObjConn = null;
                             }
-                            p_ObjConn = DbFactory.GetDbConnection("Driver ={SQL Server}; Server = DESKTOP-9832I9F\\INR8KBN6M; Database = rmA_Sec_UX; UID = sa; PWD = Dxc$9491; "); // uk change
+                            p_ObjConn = DbFactory.GetDbConnection(RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString()); // uk change
                             //p_ObjConn = DbFactory.GetDbConnection(SecurityDatabase.GetSecurityDsn(m_iClientId));
                             p_ObjConn.Open();
                         }
@@ -1213,13 +1215,13 @@ namespace Claims.Application.CodeList
         /// <param name="primaryPolicyId"></param>
         /// <param name="m_sConnectionString"></param>
         /// <returns></returns>
-        private static string GetInsuredEid(string primaryPolicyId, string m_sConnectionString)
+        private string GetInsuredEid(string primaryPolicyId, string m_sConnectionString)
         {
             if (!string.IsNullOrEmpty(primaryPolicyId) && Conversion.ConvertStrToInteger(primaryPolicyId) > 0)
             {
                 Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
-                sqlParameter.Add("policyID", primaryPolicyId);
-                string query = "SELECT INSURED_EID FROM POLICY_X_INSURED WHERE POLICY_ID = ~policyID~";
+                sqlParameter.Add("policyId", primaryPolicyId);
+                string query = "SELECT INSURED_EID FROM POLICY_X_INSURED WHERE POLICY_ID = ~policyId~";
                 List<string> insuredIds = new List<string>();
                 using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
                 {
@@ -1229,6 +1231,24 @@ namespace Claims.Application.CodeList
                     }
                 }
                 return string.Join(',', insuredIds);
+            }
+            return string.Empty;
+        }
+
+        private string GetLossCode(string policyCovId, string m_sConnectionString)
+        {
+            if (!string.IsNullOrEmpty(policyCovId) && Conversion.ConvertStrToInteger(policyCovId) > 0)
+            {
+                Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
+                sqlParameter.Add("policyCovId", policyCovId);
+                string query = "SELECT LOSS_CODE FROM COVERAGE_X_LOSS WHERE POLCVG_ROW_ID = ~policyCovId~";
+                using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
+                {
+                    if (objReader.Read())
+                    {
+                        return Conversion.ConvertObjToStr(objReader.GetValue("LOSS_CODE"));
+                    }
+                }
             }
             return string.Empty;
         }

@@ -2,11 +2,11 @@
 {
     public class PageNavigationLinks
     {
-        public Self self { get; set; }
-        public First first { get; set; }
-        public Prev prev { get; set; }
-        public Next next { get; set; }
-        public Last last { get; set; }
+        public Self Self { get; set; }
+        public First First { get; set; }
+        public Prev Prev { get; set; }
+        public Next Next { get; set; }
+        public Last Last { get; set; }
     }
 
     /// <summary>
@@ -14,7 +14,7 @@
     /// </summary>
     public class Self
     {
-        public string href { get; set; }
+        public string Href { get; set; }
     }
 
     /// <summary>
@@ -22,7 +22,7 @@
     /// </summary>
     public class First
     {
-        public string href { get; set; }
+        public string Href { get; set; }
     }
 
     /// <summary>
@@ -30,7 +30,7 @@
     /// </summary>
     public class Prev
     {
-        public string href { get; set; }
+        public string Href { get; set; }
     }
 
     /// <summary>
@@ -38,7 +38,7 @@
     /// </summary>
     public class Next
     {
-        public string href { get; set; }
+        public string Href { get; set; }
     }
 
     /// <summary>
@@ -46,7 +46,7 @@
     /// </summary>
     public class Last
     {
-        public string href { get; set; }
+        public string Href { get; set; }
     }
 
 
