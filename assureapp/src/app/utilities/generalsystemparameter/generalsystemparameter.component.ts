@@ -5,6 +5,13 @@ import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
 import { EventEmitter } from 'protractor';
 
+enum Tab {
+  system,
+  employee,
+  diarytext,
+  claimmodule,
+  thirdpartymodule
+}
 
 @Component({
   selector: 'app-generalsystemparameter',
@@ -23,7 +30,10 @@ export class GeneralsystemparameterComponent implements OnInit {
   xybionBankOptions: List<any>;
   bankOptions: List<any>;
   rateOrgLevel: List<any>;
-  selectedSectionName = 'claimsetting';
+  tabList = Tab;
+  currentSelectionTab = '';
+  currentSelectionSection;
+  selectedSectionName = '';
   visible = false;
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
@@ -78,11 +88,37 @@ export class GeneralsystemparameterComponent implements OnInit {
 
   }
 
+  tabSelection = (currentTab) => {
+    switch (currentTab.index) {
+      case this.tabList.system:
+        this.currentSelectionSection = this.systemSectionList.get(0);
+        break;
+      case this.tabList.employee:
+        this.currentSelectionSection = this.employeeSectionList.get(0);
+        break;
+      case this.tabList.diarytext:
+        this.currentSelectionSection = this.diaryTextSectionList.get(0);
+        break;
+      case this.tabList.claimmodule:
+        this.currentSelectionSection = this.assureClaimModuleSectionList.get(0);
+        break;
+      case this.tabList.thirdpartymodule:
+        this.currentSelectionSection = this.thirdPartySectionList.get(0);
+        break;
+      default:
+        break;
+    }
+    this.selectedSectionName = this.currentSelectionSection.name;
+  }
+
   bindControlOptions = () => {
     this.systemSectionList = this.helper.getsystemSectionList();
     this.employeeSectionList = this.helper.getemployeeSectionList();
     this.diaryTextSectionList = this.helper.getdDiaryTextSectionList();
     this.assureClaimModuleSectionList = this.helper.getclaimModuleSectionList();
     this.thirdPartySectionList = this.helper.getThidPartySectionList();
+
+    this.currentSelectionSection = this.systemSectionList.get(0);
+    this.selectedSectionName = this.currentSelectionSection.name;
   }
 }

@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 <div class="row">
   <div class="col-md-4">
-    <label for="Use Document Search" class="control-label">Use Document Search</label>
+    <assureclaims-common-label [text]="resources?.lblUseDocSearch"></assureclaims-common-label>
     <div>
       <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
         formControlName="useDocumentSearch">
@@ -11,3 +11,5 @@
 </div>
 
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

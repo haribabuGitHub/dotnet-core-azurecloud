@@ -2,8 +2,7 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="Enable ODG Return To Work Interface(RTW)" class="control-label">Enable ODG Return To Work
-        Interface(RTW)</label>
+      <assureclaims-common-label [text]="resources?.lblODGRTWEnable"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="odgrtwEnable">
         </assureclaims-common-checkbox>
@@ -28,7 +27,7 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Enable Reserves Analytics" class="control-label">Enable Reserves Analytics</label>
+      <assureclaims-common-label [text]="resources?.lblODGRCENABLE"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="odgrcenable">
         </assureclaims-common-textinput>
@@ -51,7 +50,7 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Enable ODG MT Guidelines" class="control-label">Enable ODG MT Guidelines</label>
+      <assureclaims-common-label [text]="resources?.lblODGMTGuidelinesEnable"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
           formControlName="odgmtGuidelinesEnable">
@@ -83,3 +82,5 @@
     </div>
   </div>
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

@@ -1,5 +1,6 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
+import { phoneNumberValidator } from '../../helper.service';
 
 @Component({
   selector: 'app-emailsection',
@@ -12,6 +13,11 @@ export class EmailsectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    this.parentFormGroup.get('fileSizeLimitForOutlook').setValidators(phoneNumberValidator);
+  }
+
+  get fileSizeCtrl() {
+    return this.parentFormGroup.get('fileSizeLimitForOutlook');
   }
 
 }

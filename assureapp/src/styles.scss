@@ -89,17 +89,22 @@ label {
   justify-content: center;
   width: 120px;
 }
+.classinavlid{
+  input.ng-dirty:not(form) {
+    border-left: 5px solid #a94442;
+    /* red */
+  }
+}
+.classvalid{
+  input.ng-dirty:not(form){
+    border-left: 5px solid #42A948;
+    /* green */
+  }
 
-input.ng-valid[required]:not(form),
-.ng-valid.required:not(form) {
-  border-left: 5px solid #42A948;
-  /* green */
 }
 
-input.ng-invalid:not(form) {
-  border-left: 5px solid #a94442;
-  /* red */
-}
+
+
 
 .mat-icon {
   color: rgba(0, 0, 0, 0.4) !important;

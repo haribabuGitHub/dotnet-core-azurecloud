@@ -1,0 +1,24 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblUseClaimDelTool"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useClaimDelTool">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblClmDelToolUsers"></assureclaims-common-label>
+      <div>
+        Claims Deletion Tool Users is missing.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
+[name]="moduleName"
+(onClose)="closeClick($event)"></app-activationcode>
+

@@ -1,10 +1,10 @@
 <div class="card-body" style="padding:.20em">
   <ul class="list-unstyled mb-0">
-    <li id="{{item.name || item.id}}" class="leftMenuItem" *ngFor="let item of list" (click)="selected(item)">
-      <a class="btn-link-list">{{item.title}}</a>
-      <span>
-        <i class="iconsminds-director large-icon initial-height leftMenuIcon"></i>
-      </span>
+    <li id="{{item.name || item.id}}" class="leftMenuItem" [class.highlightsection]="currentselection === item"
+      *ngFor="let item of list" (click)="selected(item)">
+
+      <a class="btn-link-list" [class.highlightext]="currentselection === item">{{item.title}}</a>
+
     </li>
   </ul>
 </div>

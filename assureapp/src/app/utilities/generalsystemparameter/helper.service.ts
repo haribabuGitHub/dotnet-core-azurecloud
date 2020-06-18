@@ -3,7 +3,18 @@ import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpcallService, ConfigurationsetupService } from 'assureclaims-common';
+import { ValidatePhone } from '../../core/validators/validation';
 const utilitiesResourcePageId = 574;
+
+export function phoneNumberValidator(
+  control: AbstractControl
+): { [key: string]: any } | null {
+  const valid = /^\d+$/.test(control.value)
+  return valid
+    ? null
+    : { invalidNumber: { valid: false, value: control.value } }
+}
+
 @Injectable()
 export class GeneralsystemparameterService {
   generalsettingForm: FormGroup;
@@ -29,7 +40,7 @@ export class GeneralsystemparameterService {
       addAdjAsPI: [false],
       useClaimantName: [false],
       addClaimantPI: [false],
-      useAutoClaimReported: [false],
+      // useAutoClaimReported: [false],
       rbAutoAssignClaimReported: [0],
       autoPopulateDpt: [false],
       canvasDocumentType: [{ shortCode: '', desc: '', id: 0 }],
@@ -38,12 +49,12 @@ export class GeneralsystemparameterService {
       brS2FeeTbl: [false],
       useFlWCMaxRate: [false],
       autoFROIACORDFlag: [false],
-      useAutoAdj: [false],
+      // useAutoAdj: [false],
       rbAutoAssignAdj: [0],
       smtpSvr: [''],
       evPrefix: [''],
-      fileSizeLimitForOutlook: [''],
-      evCaptionLevel: [1011],
+      fileSizeLimitForOutlook: [0],
+      evCaptionLevel: [0],
       evIncludeYearFlag: [false],
       usePSOReportingSys: [false],
       usePSOReportingSysActivationCode: [''],
@@ -86,10 +97,11 @@ export class GeneralsystemparameterService {
       shift3Start: [0],
       shift3End: [0],
       taskManagerDiary: [false],
-      taskManagerEmail: [false],
+      // taskManagerEmail: [false],
+      taskManagerEmailFlag: [],
       taskMgrJobFiles: [false],
       tmEmailNotification: [0], //doubt
-      lstEmailUsers: [''],
+      // lstEmailUsers: [''],
       workSun: [false],
       workMon: [false],
       workTue: [false],
@@ -177,13 +189,13 @@ export class GeneralsystemparameterService {
       xybionMBRPassword: [''],
       xybionMBRDownloadStatus: [''],
       xybionMBRUploadStatus: [''],
-      useXybionDocumentInterface: [false],
-      xybionDocumentBaseUrl: [''],
-      XybionDocumentUserName: [''],
-      xybionDocumentPassword: [''],
-      xybionDocumentQuery: [''],
-      xybionDocumentRootFolder: [''],
-      XybionThirdPartIdentifier: [''],
+      // useXybionDocumentInterface: [false],
+      // xybionDocumentBaseUrl: [''],
+      // XybionDocumentUserName: [''],
+      // xybionDocumentPassword: [''],
+      // xybionDocumentQuery: [''],
+      // xybionDocumentRootFolder: [''],
+      // XybionThirdPartIdentifier: [''],
       usePolicyInterface: [false],
       useStagingPolicySystem: [false],
       allowPolicySearch: [false],
@@ -191,9 +203,9 @@ export class GeneralsystemparameterService {
       policySearchCount: [false],
       policyCvgType: [false],
       useCodeMapping: [false],
-      useMultiCurrency: [false], //doubt
+      // useMultiCurrency: [false], //doubt
       rmxlssEnable: [false], //doubt
-      psoEventTypeCodes: [{ shortId: '', id: 0, desc: '' }], //doubt
+      // psoEventTypeCodes: [{ shortId: '', id: 0, desc: '' }], //doubt
       uploadCheckTotal: [false],
       showMediaViewButton: [false],
       openPointPolicy: [false],
@@ -203,16 +215,18 @@ export class GeneralsystemparameterService {
       vpapiurl: [''],
       vpAuthToken: [''],
       strataWare: [false],
-      useSingleUserStrataWare: [false],
+      // useSingleUserStrataWare: [false],
       doOfacCheck: [false],
       p2Url: [''],
-
+      selectedClaimLink: [''],
+      psoEventId: [0],
+      enhancedNotesThreshold: [0],
       useTPA: [''],
       useNMVTISReqFields: [false],
       useCDTIntegration: [false],
       cdtIntegrationURL: [''],
       useQualityMgt: [false],
-      useProgressNoteOutlook: [false],
+      // useProgressNoteOutlook: [false],
       odgrtwEnable: [false],
       odgrtwEnableActivationCode: [''],
       odgrcapiurl: [''],
@@ -247,7 +261,7 @@ export class GeneralsystemparameterService {
       claimTypeCode: [{ shortCode: '', desc: '', id: 0 }],
       claimStatusCode: [false],
       useBrokerBES: [false],
-      baseCurrencyType: [{ id: 0, shortCode: '', desc: '' }],//doubt
+      // baseCurrencyType: [{ id: 0, shortCode: '', desc: '' }],//doubt
       cpUrl: [''], //doubt
       useClaimDelTool: [false],//doubt
       useClaimDelToolActivationCode: [''], //doubt
@@ -313,7 +327,21 @@ export class GeneralsystemparameterService {
       useAllTransTypes: [false],
       useCLUEReportingFields: [false],
       useBRS: [false],
-      useBRSActivationCode: ['']
+      useBRSActivationCode: [''],
+      bankAccountList: [],
+      claimLobList: [],
+      ehnNotesSortOrderList: [],
+      finHistoryEvalList: [],
+      incidentCollectionList: [],
+      jurisInPolicyTrackingList: [],
+      orgLevelList: [],
+      searchExternalPolicyList: [],
+      taskManagerEmailList: [],
+      tmEmailUsersList: [],
+      tmUserId: [],
+      autoPopulateClaimDateRptList: [],
+      autoAssignAdjusterList: [],
+      errors: []
     });
 
     return this.generalsettingForm;
@@ -393,6 +421,7 @@ export class GeneralsystemparameterService {
     const assureClaimModuleSectionList = List<any>([
       { name: 'activitylogmodule', title: 'Activity Log' },
       { name: 'billingmodule', title: 'Billing' },
+      { name: 'claimdeletion', title: 'Claim Deletion Tool Settings' },
       { name: 'datacollectionsetting', title: 'Data Collection' },
       { name: 'documentsettingmodule', title: 'Document' },
       { name: 'emailsettingmodule', title: 'E-mail' },
@@ -482,7 +511,7 @@ export class GeneralsystemparameterService {
   }
 
   setFormBuilder(value) {
-    this.generalsettingForm.patchValue(value);
+    this.generalsettingForm.setValue(value);
   }
 
   getSettings(): Observable<any> {

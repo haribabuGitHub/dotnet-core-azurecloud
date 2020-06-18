@@ -35,7 +35,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   resourceRequest = resourceRequest;
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
-
+  orghLevel;
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
@@ -45,7 +45,11 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.autoPopulateClaimDateRptOption = this.helper.AutoPopulateClaimDateRptOption;
       this.assignAdjusterOption = this.helper.assignAdjusterOption;
+      this.orghLevel = this.helper.orghLevelOptions;
     }
+  }
+  get fileSizeCtrl() {
+    return this.parentFormGroup.get('fileSizeLimitForOutlook');
   }
 
   onChange = () => { };

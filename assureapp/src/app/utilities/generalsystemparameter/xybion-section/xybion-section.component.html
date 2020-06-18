@@ -2,7 +2,7 @@
 
   <div class="row">
     <div class="col-md-12">
-      <label for="Use Xybion MBR" class="control-label">Use Xybion MBR</label>
+      <assureclaims-common-label [text]="resources?.lblXybionMBREnable"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="xybionMBREnable">
         </assureclaims-common-checkbox>
@@ -88,7 +88,7 @@
       </div>
     </div>
   </div>
-  <div class="row">
+  <!-- <div class="row">
     <div class="col-md-12">
       <label for="Use Xybion Document System" class="control-label">Use Xybion Document System</label>
       <div>
@@ -144,5 +144,7 @@
         </assureclaims-common-textinput>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

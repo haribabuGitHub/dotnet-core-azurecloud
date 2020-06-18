@@ -8,6 +8,7 @@ export * from './lib/assureclaims-common.module';
 export * from './lib/components/grid/grid.module';
 export * from './lib/components/checkbox/checkbox.module';
 export * from './lib/components/textinput/textinput.module';
+export * from './lib/components/password/password.module';
 export * from './lib/components/radio/radio.module';
 export * from './lib/components/lookup/lookup.module';
 export * from './lib/components/dropdown/dropdown.module';

@@ -12,8 +12,8 @@
       <label for="Send Task Manager Email Notification" class="control-label">Send Task Manager Email
         Notification</label>
       <div>
-        <assureclaims-common-dropdown labelPosition="after" formControlName="taskManagerEmail"
-          [options]="taskManagerEmailOptions">
+        <assureclaims-common-dropdown labelPosition="after" formControlName="tmEmailNotification"
+          [options]="taskManagerEmailOptions" (onChange)="taskManagerEmailOptionsChange($event)">
         </assureclaims-common-dropdown>
       </div>
     </div>

@@ -12,14 +12,15 @@
         <h5>General System Parameter Setup</h5>
       </div>
     </div>
-    <mat-tab-group animationDuration="900ms">
-      <mat-tab>
+    <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)">
+      <mat-tab name="claims">
         <ng-template mat-tab-label>
           <mat-icon style="margin-right: 10px;">settings_system_daydream</mat-icon> System Settings
         </ng-template>
         <div style="display: flex;">
           <div class="card col-md-3" style="padding: .25em;">
-            <app-list [list]="systemSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList" [currentselection]="systemSectionList[0]"
+              (selectEvent)="selectedSection($event)"></app-list>
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'claimsetting'">
@@ -67,7 +68,7 @@
         <div style="display: flex">
 
           <div class="card col-md-3" style="padding: .25em;">
-            <app-list [list]="employeeSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList" (selectEvent)="selectedSection($event)"></app-list>
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'empgeneralsetting'">
@@ -85,13 +86,13 @@
           </div>
         </div>
       </mat-tab>
-      <mat-tab>
+      <mat-tab >
         <ng-template mat-tab-label>
           <mat-icon style="margin-right: 10px;"> event_note</mat-icon> Diaries / Text Fields
         </ng-template>
         <div style="display:flex">
           <div class="card col-md-3" style="padding: .25em;">
-            <app-list [list]="diaryTextSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList" (selectEvent)="selectedSection($event)"></app-list>
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'diarySetting'">
@@ -121,7 +122,7 @@
         <div style="display:flex">
 
           <div class="card col-md-3" style="padding: .25em;">
-            <app-list [list]="assureClaimModuleSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList" (selectEvent)="selectedSection($event)"></app-list>
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'brsmodule'">
@@ -202,6 +203,9 @@
             <ng-container *ngIf="selectedSectionName === 'billingmodule'">
               <app-billing-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-billing-section>
             </ng-container>
+            <ng-container *ngIf="selectedSectionName === 'claimdeletion'">
+              <app-claim-deletion-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-claim-deletion-section>
+            </ng-container>
             <ng-container *ngIf="selectedSectionName === 'vssmodule'">
               <app-vss-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-vss-section>
             </ng-container>
@@ -228,13 +232,14 @@
           </div>
         </div>
       </mat-tab>
-      <mat-tab>
+      <mat-tab >
         <ng-template mat-tab-label>
           <mat-icon style="margin-right: 10px;">policy</mat-icon> Third Party Module
         </ng-template>
         <div style="display:flex">
           <div class="card col-md-3" style="padding: .25em;">
-            <app-list [list]="thirdPartySectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList" [currentselection]="thirdPartySectionList.get(0)"
+              (selectEvent)="selectedSection($event)"></app-list>
           </div>
           <div class="col-md-9">
             <ng-container *ngIf="selectedSectionName === 'imagerightmodule'">
