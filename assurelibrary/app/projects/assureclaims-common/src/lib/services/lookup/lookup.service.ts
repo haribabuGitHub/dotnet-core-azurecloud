@@ -12,7 +12,7 @@ export class LookupService {
   constructor(private callService: HttpcallService, private configuration: ConfigurationsetupService) { }
 
   getData(request: IRequest): Observable<any> {
-    const url = this.configuration.configservice.RMASERVER + request.url;
+    const url = request.url;
     switch (request.methodtype) {
       case MethodType.POST:
         return this.callService.post(url, request.body, request.params);

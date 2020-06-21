@@ -2,10 +2,10 @@ import { ICodes } from '../lookup/lookup.model';
 import { HttpParams } from '@angular/common/http';
 
 export interface IConfig {
-  RMASERVER: string;
+  SERVER: { [key: string]: string };
   TIMEOUT: string;
   AUTHENTICATIONKEY: string;
-  RMAHELPLINK: string;
+  HELPLINK: string;
 }
 
 export interface IFormat {

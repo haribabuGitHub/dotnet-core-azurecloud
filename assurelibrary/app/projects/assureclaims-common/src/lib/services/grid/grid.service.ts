@@ -17,7 +17,7 @@ export class GridService {
   constructor(private uxapicall: HttpcallService, private configuration: ConfigurationsetupService) { }
 
   getData(gridRequest: IRequest): Observable<IResponse> {
-    const url = this.configuration.configservice.RMASERVER + gridRequest.url;
+    const url = gridRequest.url;
     switch (gridRequest.methodtype) {
       case EMethod.GET:
         return this.uxapicall.get(url, gridRequest.params);
@@ -31,7 +31,7 @@ export class GridService {
   }
 
   getResource(gridRequest: IRequest): Observable<IResource> {
-    const url = this.configuration.configservice.RMASERVER + gridRequest.url;
+    const url = gridRequest.url;
     switch (gridRequest.methodtype) {
       case EMethod.GET:
         return this.uxapicall.get(url, gridRequest.params);
@@ -47,12 +47,12 @@ export class GridService {
   saveState(gridState: any, gridId: string): Observable<any> {
     const coldef = { columns: {} };
     coldef.columns = gridState;
-    const url = this.configuration.configservice.RMASERVER + '/RiskmasterAPI/commongrid/gridStates?global=false&gridId=' + gridId;
+    const url = '/RiskmasterAPI/commongrid/gridStates?global=false&gridId=' + gridId;
     return this.uxapicall.post(url, coldef);
   }
 
   restoreState(gridId: string): Observable<any> {
-    const url = this.configuration.configservice.RMASERVER + '/RiskmasterAPI/commongrid/gridStates/' + gridId + '/restore';
+    const url = '/RiskmasterAPI/commongrid/gridStates/' + gridId + '/restore';
     return this.uxapicall.get(url);
 
   }

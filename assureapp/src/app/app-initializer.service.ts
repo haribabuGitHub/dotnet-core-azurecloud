@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ConfigurationsetupService  } from 'assureclaims-common';
+import { ConfigurationsetupService } from 'assureclaims-common';
 @Injectable({
   providedIn: 'root'
 })
@@ -18,11 +18,16 @@ export class AppInitializer {
       })
       .catch((err: any) => {
         this.configService.config({
-          RMASERVER: 'https:localhost:44337',
+          SERVER: {
+            CLAIMSERVER: 'https://localhost:44328',
+            CODESERVER: 'https://localhost:44328',
+            RESOURCESERVER: 'https://localhost:44337',
+            UTITILTYSERVER: 'https://localhost:44337'
+          },
           TIMEOUT: '90',
           AUTHENTICATIONKEY: `a1WuztmA0oJKzv3N2JNvbWUBalcZ6/pIXWSNY+Ie7evkH
           ea089/pUH3xO6P6PXFH1pq3tituSAHYT6jlLCn8ELh59OxNmT8wwLeABoUq3dx9CVPEK3YcXUWGWZFM0cWtdUo9UuhpxrJzIQkOy2nJeKzjCqBFZKcFIjgR59rSTXs=`,
-          RMAHELPLINK: 'https://rmahelp.csc-rmcl.com/Riskmasterhelp/'
+          HELPLINK: ''
         });
         console.log('Error', err);
       });

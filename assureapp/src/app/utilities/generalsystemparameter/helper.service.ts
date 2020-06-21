@@ -1,8 +1,10 @@
+import { ResourceRequestService } from './../../core/services/service-request.service';
 import { List } from 'immutable';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { HttpcallService, ConfigurationsetupService } from 'assureclaims-common';
+import { IRequest, EMethod } from 'assureclaims-common';
+
 import { ValidatePhone } from '../../core/validators/validation';
 const utilitiesResourcePageId = 574;
 
@@ -28,8 +30,8 @@ export class GeneralsystemparameterService {
   private orghLevelOptionsList = List<any>();
 
 
-  constructor(private config: ConfigurationsetupService,
-    private serviceRequest: HttpcallService, private fb: FormBuilder) { }
+  constructor(private _reqResource: ResourceRequestService,
+    private fb: FormBuilder) { }
   createFormBuilder() {
     this.generalsettingForm = this.fb.group({
       rowId: ['0'],
@@ -265,9 +267,9 @@ export class GeneralsystemparameterService {
       cpUrl: [''], //doubt
       useClaimDelTool: [false],//doubt
       useClaimDelToolActivationCode: [''], //doubt
-      xybionMBRReserveTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
-      xybionMBRTransTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
-      xybionMBRReserveSubTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
+      // xybionMBRReserveTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
+      // xybionMBRTransTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
+      // xybionMBRReserveSubTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
       enableCustomHierarchy: [false], //doubt
       claimLinkLevel: [''], //doubt
 
@@ -310,7 +312,30 @@ export class GeneralsystemparameterService {
       fasUserId: [0], //doubt
       fasPassword: [0], //doubt
       fasFolder: [''],//do
-
+      incidentEvalDate: [],//doubt
+      extendEvaluationMode: [],//doubt
+      extendEvaluationModeActivationCode: [],//doubt
+      tempAccessCount: [0],//doubt
+      tempAccessEval: [],//doubt
+      tokenApiHitCount: [0],//doubt
+      modeTokenApiHit: [],//doubt
+      useProgressNotesUsingOutlook: [false],//doubt
+      useProgressNotesUsingOutlookActivationCode: [''],//doubt
+      useEntityCleanUp: [false],//doubt
+      useEntityCleanUpActivationCode: [''],//doubt
+      fasSystem: [false],//doubt
+      fasSystemActivationCode: [''], //doubt:[''],
+      fasSystemList: [],//doubt
+      xybionTPIName: [''], //doubt
+      useXybionDocumentSystem: [false],  //doubt
+      useXybionDocumentSystemActivationCode: [''],  //doubt
+      xybionDocumentUserName: [''],
+      xybionDocumentPassword: [''],
+      xybionDocumentQuery: [''],
+      xybionDocumentBaseUrl: [''],
+      xybionDocumentRootFolder: [''],
+      xybionThirdPartIdentifier: [''],
+      noteTypeForMail: [''],
       useInsuredClaimDept: [false],
       useSSO: [false],
       useSSOActivationCode: [''],
@@ -515,18 +540,35 @@ export class GeneralsystemparameterService {
   }
 
   getSettings(): Observable<any> {
-    const url = this.config.configservice.RMASERVER + '/GeneralSystemParameter/';
-    return this.serviceRequest.get(url);
+    const _request: IRequest = {
+      url: '/GeneralSystemParameter/',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
   }
 
   getResource(): Observable<any> {
-    const url = this.config.configservice.RMASERVER + '/resource/pages/' + utilitiesResourcePageId;
-    return this.serviceRequest.get(url);
+    const _request: IRequest = {
+      url: '/resource/pages/' + utilitiesResourcePageId,
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.multiLingualResource(_request);
   }
 
   save(setting): Observable<any> {
-    const url = this.config.configservice.RMASERVER + '/GeneralSystemParameter/';
-    return this.serviceRequest.post(url, setting);
+    const _request: IRequest = {
+      url: '/GeneralSystemParameter/',
+      methodtype: EMethod.POST
+    };
+    return this._reqResource.multiLingualResource(_request);
+  }
+
+  getCodesPath(href: string): string {
+    return this._reqResource.createCodePath(href);
+  }
+
+  getResourcePath(href: string): string {
+    return this._reqResource.createResourcePath(href);
   }
 
 }

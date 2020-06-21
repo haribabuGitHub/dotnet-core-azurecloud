@@ -4,18 +4,24 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
 import { HttpParams } from '@angular/common/http';
+import { baseCodesPath, baseResourcePath, baseGridStatePath } from '../../../core/services/service-resource.constant';
+
 
 const gridRequest: IRequest = {
-  url: '/RiskmasterAPI/codes/list',
-  methodtype: EMethod.POST,
+  url: baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'),
+  methodtype: EMethod.GET,
   params: new HttpParams()
     .set('gridId', 'codelookuptext1')
     .set('start', '0')
-    .set('view', 'user'),
 };
 
 const resourceRequest: IRequest = {
-  url: '/RiskmasterAPI/resources/pages/9122',
+  url: baseResourcePath.replace('{pageid}', '9112'),
+  methodtype: EMethod.GET
+};
+
+const gridStateRequest: IRequest = {
+  url: baseGridStatePath.replace('{gridid}', 'codeloouptext1'),
   methodtype: EMethod.GET
 };
 
@@ -33,10 +39,15 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   lookupType = ELookupType;
   canvasDocumentModelRequest = gridRequest;
   resourceRequest = resourceRequest;
+  gridStateRequest = gridStateRequest;
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
   orghLevel;
-  constructor(private helper: GeneralsystemparameterService) { }
+  constructor(private helper: GeneralsystemparameterService) {
+    debugger;
+    this.canvasDocumentModelRequest.url = this.helper.getCodesPath(this.canvasDocumentModelRequest.url);
+    this.resourceRequest.url = this.helper.getResourcePath(this.resourceRequest.url);
+  }
 
   ngOnInit() {
   }
