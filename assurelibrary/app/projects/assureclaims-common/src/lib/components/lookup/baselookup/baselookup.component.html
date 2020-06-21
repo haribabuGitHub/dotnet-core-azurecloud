@@ -14,7 +14,7 @@
   <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
     <mat-chip-list #chipList aria-label="">
       <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'"
-        [style.background-color]="'white'" [selectable]="selectable" [removable]="removable" (removed)="remove(result)"
+        [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable" (removed)="remove(result)"
         (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
         {{lookupDisplayFn(result)}}
         <mat-icon matChipRemove class="" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
@@ -46,13 +46,17 @@
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
       <input matInput *ngIf="displayValue ===''" focus="true" placeholder="Search...." #searchInput
         [formControl]="lookupCtrl" class="mat-input-element" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
-      <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
+      <!-- <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
         float: right;
         position: absolute;">
         <span class="material-icons" style="line-height: 1.5">
           expand_more
         </span>
-      </span>
+      </span> -->
+      <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;float: right;
+      position: absolute;">
+        <div class="mat-select-arrow"></div>
+      </div>
       <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
         (optionSelected)="selected($event)">
         <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
@@ -66,14 +70,19 @@
 <ng-template #estimateTemplate>
   <input matInput *ngIf="!hideTemplateBox" focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
     #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" />
-  <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
+  <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
       float: right;
       position: absolute;">
     <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
     <span class="material-icons" style="line-height: 1.5">
       expand_more
     </span>
-  </span>
+  </span> -->
+  <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="right: 0; float: right;
+  position: absolute;">
+    <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
+    <div class="mat-select-arrow"></div>
+  </div>
   <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
     (optionSelected)="selected($event)">
     <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
@@ -93,11 +102,10 @@
       <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
         <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
           #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
-        <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;">
-          <span class="material-icons" style="line-height: 1.5">
-            expand_more
-          </span>
-        </span>
+
+        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;">
+          <div class="mat-select-arrow"></div>
+        </div>
         <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
           (optionSelected)="selected($event)">
           <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
@@ -113,11 +121,14 @@
   <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
     <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
       #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
-    <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">
+    <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">
       <span class="material-icons" style="line-height: 1.5">
         expand_more
       </span>
-    </span>
+    </span> -->
+    <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="right: 0;">
+      <div class="mat-select-arrow"></div>
+    </div>
   </div>
   <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
     (optionSelected)="selected($event)">
@@ -146,20 +157,19 @@
       </span>
       <span class="closeIcon" style="float: right;" *ngIf="gridclose">
         <a href="#" (click)="isPanelOpen = !isPanelOpen">
-          <svg height="24" viewBox="0 0 24 24" width="24"
-          xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z">
-          </path>
-          <path d="M0 0h24v24H0z" fill="none"></path>
-        </svg>
+          <svg height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z">
+            </path>
+            <path d="M0 0h24v24H0z" fill="none"></path>
+          </svg>
         </a>
-    </span>
+      </span>
     </div>
     <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest"
       (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [serversidefilter]="true"></assureclaims-common-grid>
+      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"></assureclaims-common-grid>
   </div>
 </ng-template>
 

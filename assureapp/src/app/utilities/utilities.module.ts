@@ -32,7 +32,8 @@ import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgre
 
 import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
-  RadioModule, GridModule, DialogModule, LabelModule, PasswordModule
+  RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
+  ButtonModule, NumberModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -100,7 +101,9 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     ReactiveFormsModule,
     FormsModule,
     LabelModule,
-    PasswordModule
+    PasswordModule,
+    ButtonModule,
+    NumberModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })

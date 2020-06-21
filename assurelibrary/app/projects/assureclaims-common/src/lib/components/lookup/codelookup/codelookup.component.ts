@@ -31,8 +31,10 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;
+  @Input('gridstaterequest') gridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
   @Input('disabled') disabled: false;
+
   @Output()
   resultChange: EventEmitter<ICodes | Array<ICodes>> = new EventEmitter<ICodes | Array<ICodes>>();
 
@@ -40,6 +42,7 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   get result() {
     return this.resultValue;
   }
+
 
   set result(val) {
     this.resultValue = val;

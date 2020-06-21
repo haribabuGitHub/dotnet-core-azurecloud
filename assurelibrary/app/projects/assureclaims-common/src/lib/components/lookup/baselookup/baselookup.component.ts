@@ -6,7 +6,7 @@ import { MatChipInputEvent } from '@angular/material/chips';
 import { Observable } from 'rxjs';
 import { map, startWith, debounceTime, distinctUntilChanged, switchMap, filter, catchError, finalize } from 'rxjs/operators';
 import { LookupService } from '../../../services/lookup/lookup.service';
-import {  EventType, RowSelectionType } from '../../../models/grid/grid.model';
+import { EventType, RowSelectionType } from '../../../models/grid/grid.model';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
@@ -35,7 +35,11 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input('required') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
+  @Input() codeGridStateReq: IRequest;
   @Input('displayfn') displayFn: (input: any) => '';
+  @Input() node = '';
+  @Input('gridstaterequest') gridStateRequest: IRequest;
+
   @Output()
   resultChange: EventEmitter<T | Array<T>> = new EventEmitter<T | Array<T>>();
 

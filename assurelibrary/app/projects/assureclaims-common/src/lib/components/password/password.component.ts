@@ -15,7 +15,7 @@ import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../../scss/utils";
 import { ElementRef, OnInit, AfterViewChecked } from '@angular/core';
 import { FormControl, NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
-
+import { css } from "emotion";
 @Component({
   selector: 'assureclaims-common-password',
   templateUrl: './password.component.html',
@@ -27,6 +27,7 @@ import { FormControl, NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/f
   }]
 })
 export class PasswordComponent implements OnInit, ControlValueAccessor {
+  @HostBinding("class") className;
 
   @Input() public prefix: string;
   @Input() public suffix: string;
@@ -44,7 +45,7 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
   @Input() public name: string;
   @Input() public value: string;
   @Input() public placeholder: string;
-
+  @Input() public allowVisibility = false;
   @Input() public margin: any;
   @Input() public size: string;
 
@@ -62,6 +63,8 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
   selectionStart: number = 0;
   selectionEnd: number = 0;
   clicked: boolean = false;
+  type = 'password';
+  visibleIconName = 'visibility';
 
   sizes = {
     small: "42px",
@@ -99,7 +102,7 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
 
   ngOnInit() {
     this.renderedValue = this.value || '';
-    // this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
+    this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
   }
 
   ngAfterViewChecked(): void {
@@ -122,6 +125,16 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
     this.onTouched = fn;
   }
 
+  changeVisible = () => {
+    if (this.type === 'password') {
+      this.type = 'text';
+      this.visibleIconName = 'visibility_off';
+    } else {
+      this.type = 'password';
+      this.visibleIconName = 'visibility';
+    }
+  }
+
   public ngOnChanges(changes: SimpleChanges): void {
     // if (this.theme === "dark") {
     //   this.isLight = false;
@@ -142,15 +155,15 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
     }, {});
 
     this.defaultInputs.next({ ...this.defaultInputs.getValue(), ...inputs });
-    // this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
+    this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
     this._valueChangeTrack = true;
     this.onChangeRegister(this.renderedValue);
   }
 
   public onChanged($event: any): void {
     this.clicked = false;
-    this.selectionStart = $event.target.selectionStart;
-    this.selectionEnd = $event.target.selectionEnd;
+    // this.selectionStart = $event.target.selectionStart;
+    // this.selectionEnd = $event.target.selectionEnd;
     this.onChange.emit($event.target.value);
 
     this.renderedValue = $event.target.value;
@@ -185,8 +198,8 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
 
   private setCursorSelection(input: ElementRef) {
     if (!this.clicked && input) {
-      input.nativeElement.selectionStart = this.selectionStart;
-      input.nativeElement.selectionEnd = this.selectionEnd;
+      // input.nativeElement.selectionStart = this.selectionStart;
+      // input.nativeElement.selectionEnd = this.selectionEnd;
     }
   }
 
@@ -199,95 +212,95 @@ export class PasswordComponent implements OnInit, ControlValueAccessor {
     // `;
   }
 
-  // getDynamicStyle(inputs) {
-  //   return css`
-  //     min-height: 34px;
-  //     max-height: 74px;
-  //     ${this.calculateWidth(inputs)}
-  //     ${this.utils.getMargins(inputs.margin)}
-  //     display: inline-flex;
+  getDynamicStyle(inputs) {
+    return css`
+      min-height: 34px;
+      max-height: 74px;
+      ${this.calculateWidth(inputs)}
+      ${this.utils.getMargins(inputs.margin)}
+      display: inline-flex;
 
-  //     .prefixElement {
-  //       margin-right: 12px;
-  //     }
-  //     .suffixElement {
-  //       margin-left: 8px;
-  //       margin-right: 8px;
-  //     }
+      .prefixElement {
+        margin-right: 12px;
+      }
+      .suffixElement {
+        margin-left: 8px;
+        margin-right: 8px;
+      }
 
-  //     textarea {
-  //       min-height: 76px;
-  //       max-height: 100px;
-  //       ${this.utils.calculateMinWidth(this.sizes, inputs.margin)}
-  //       max-width: 726px;
-  //       &::-webkit-scrollbar {
-  //         width: 3px;
-  //       }
-  //       &::-webkit-scrollbar-track {
-  //         background-color: var(--lightGrey, #D9D9D9);
-  //         border-radius: 3px;
-  //       }
-  //       &::-webkit-scrollbar-thumb {
-  //         background-color: var(--darkGrey, #666666);
-  //         border-radius: 3px;
-  //       }
-  //     }
+      textarea {
+        min-height: 76px;
+        max-height: 100px;
+        ${this.utils.calculateMinWidth(this.sizes, inputs.margin)}
+        max-width: 726px;
+        &::-webkit-scrollbar {
+          width: 3px;
+        }
+        &::-webkit-scrollbar-track {
+          background-color: var(--lightGrey, #D9D9D9);
+          border-radius: 3px;
+        }
+        &::-webkit-scrollbar-thumb {
+          background-color: var(--darkGrey, #666666);
+          border-radius: 3px;
+        }
+      }
 
-  //     &.disabled {
-  //       cursor: not-allowed;
-  //     }
-  //     .mat-form-field {
-  //       line-height: unset;
-  //       width: 100%;
-  //       max-height: 74px;
-  //       input {
-  //         min-height: 22px;
-  //         text-overflow: ellipsis;
-  //       }
-  //       img {
-  //         width: 20px;
-  //         height: 20px;
-  //       }
-  //       &.disabled {
-  //         pointer-events: none;
-  //       }
-  //     }
+      &.disabled {
+        cursor: not-allowed;
+      }
+      .mat-form-field {
+        line-height: unset;
+        width: 100%;
+        max-height: 74px;
+        input {
+          min-height: 22px;
+          text-overflow: ellipsis;
+        }
+        img {
+          width: 20px;
+          height: 20px;
+        }
+        &.disabled {
+          pointer-events: none;
+        }
+      }
 
-  //     .mat-form-field {
-  //       &.mat-form-field-should-float {
-  //         .mat-form-field-infix {
-  //           padding-bottom: 7px;
-  //         }
-  //         mat-label {
-  //           font-size: 15px;
-  //         }
-  //       }
+      .mat-form-field {
+        &.mat-form-field-should-float {
+          .mat-form-field-infix {
+            padding-bottom: 7px;
+          }
+          mat-label {
+            font-size: 15px;
+          }
+        }
 
-  //       .mat-form-field-label-wrapper {
-  //         display: flex;
-  //         .mat-form-field-label {
-  //           flex-direction: row-reverse;
-  //           justify-content: flex-end;
-  //           display: flex;
-  //         }
-  //       }
-  //       .mat-form-field-subscript-wrapper {
-  //         margin-top: 6px;
-  //       }
+        .mat-form-field-label-wrapper {
+          display: flex;
+          .mat-form-field-label {
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            display: flex;
+          }
+        }
+        .mat-form-field-subscript-wrapper {
+          margin-top: 6px;
+        }
 
-  //       .mat-form-field-infix {
-  //         padding-top: 6px;
-  //       }
-  //     }
+        .mat-form-field-infix {
+          padding-top: 6px;
+        }
+      }
 
-  //     .mat-form-field-flex {
-  //       align-items: center;
-  //       .mat-form-field-infix {
-  //         border-top: unset;
-  //       }
-  //     }
-  //   `;
-  // }
+      .mat-form-field-flex {
+        align-items: center;
+        .mat-form-field-infix {
+          border-top: unset;
+        }
+      }
+    `;
+  }
 }
 
 /** Error when invalid control is dirty, touched, or submitted. */

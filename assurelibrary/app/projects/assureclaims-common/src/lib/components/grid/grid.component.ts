@@ -64,6 +64,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   // tslint:disable-next-line: no-input-rename
   @Input('gridrequest') gridRequest: IRequest;
   @Input('resource') respourceAPI: IRequest;
+  @Input('gridstaterequest') gridStateRequest: IRequest;
   @Input('paging') allowPaging = false;
   @Input('serversidefilter') allowServerSideFilter = false;
   @Input('clientsidefilter') allowCleintSideFilter = false;
@@ -74,6 +75,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   @Input('width') width = 0;
   @Input('label') label = '';
   @Input('sharedparameter') sharedParameter = '';
+  @Input() node = '';
   // tslint:disable-next-line: no-output-rename
   @Output('gridEvent') gridEvent: EventEmitter<IEventResponse> = new EventEmitter<IEventResponse>();
   inputValue = '';
@@ -87,6 +89,13 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
 
   ngOnInit() {
     this.gridOptions = this.commonServiceEvent.loadGridOptions(this);
+    this.gridService.getData(this.gridStateRequest).subscribe((response) => {
+      this.gridOptions.columnDefs = (response.state && response.state['columns'])
+        ? response.state['columns'] : JSON.parse(response.state).columns;
+      this.columnVisibiltyOptions =
+        this.processColumnVisibiltyState(this.gridOptions.columnDefs);
+      this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
+    });
 
     this.gridService.getResource(this.respourceAPI).subscribe((resource: IResource) => {
       this.resource = resource;
@@ -137,13 +146,9 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     this.gridApi = params.api;
     this.gridColumnApi = params.columnApi;
     this.gridService.getData(this.gridRequest).subscribe((response) => {
-      this.gridOptions.rowData = response.list;
-      this.gridOptions.columnDefs = (response.state && response.state['columns'])
-        ? response.state['columns'] : JSON.parse(response.state).columns;
-      this.columnVisibiltyOptions = this.processColumnVisibiltyState(this.gridOptions.columnDefs);
+      this.gridOptions.rowData = response[this.node];
       this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
-      this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.additionalParams = response.additionalParams;
       this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
       this.changeDetecorRef.markForCheck();
