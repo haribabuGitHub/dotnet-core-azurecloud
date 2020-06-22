@@ -183,7 +183,7 @@ namespace Claims.Application.CodeList.CodesManager
             p_objRequest.SessionClaimId = p_objRequest.ClaimId;
             int iMonthNow = 0;
             int iDay = 0;
-            int iLOB;
+            int iLOB = 0;
             string sToday = string.Empty;
             long lFacEId = 0;
             long lLocEId = 0;
@@ -250,20 +250,25 @@ namespace Claims.Application.CodeList.CodesManager
 
                 sToday = DateTime.Now.Year.ToString();
                 objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
-                iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
+                
                 objFinancialData = new FinancialData(m_iClientId, m_sConnectionString);
                 objFinancialData.GetFinancialKeyForClaim(sessionClaimId, Conversion.ConvertStrToBool(sysSettings.FilterfinancialkeywithPolicyLOB.ToString()));
                 p_objRequest.PolicyDate = helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB,
                                                                configuration, connectionStrings);
                 if (string.IsNullOrEmpty(p_objRequest.sPayCol))
                     p_objRequest.sPayCol = " ";
-                if (string.IsNullOrEmpty(p_objRequest.SessionLOB))
-                    p_objRequest.SessionLOB = "0";
                 if (string.IsNullOrEmpty(p_objRequest.FieldName))
                     p_objRequest.FieldName = " ";
                 if (string.IsNullOrEmpty(p_objRequest.LOB))
+                {
                     p_objRequest.LOB = "";
-
+                    p_objRequest.SessionLOB = "0";
+                }
+                else
+                {
+                    p_objRequest.SessionLOB = p_objRequest.LOB;
+                    iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
+                }
                 if (iMonthNow < 10)
                     sToday = sToday + "0" + iMonthNow.ToString();
                 else
