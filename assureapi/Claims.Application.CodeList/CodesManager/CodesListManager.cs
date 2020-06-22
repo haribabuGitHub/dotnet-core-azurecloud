@@ -235,7 +235,7 @@ namespace Claims.Application.CodeList.CodesManager
                 string conStr = configuration.GetValue<string>("CacheTestDB");
                 int clientId = configuration.GetValue<int>("ClientId");
                 objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
-                bool p_bDescriptionSearch = true;
+                bool p_bDescriptionSearch = false;
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                     p_objRequest.LookupString = Helper.GetLookupString(p_objRequest.LookupString, sysSettings, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
                 if (string.IsNullOrEmpty(p_objRequest.FormName))
