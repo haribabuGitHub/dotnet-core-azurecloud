@@ -211,9 +211,9 @@ namespace Claims.Application.CodeList.CodesManager
             long lPolCvgRoWId = 0;
             bool bConverted = false;
             bool bIsFirstFinal = false;
-            
+
             SysSettings sysSettings = null;
-            LocalCache objCache = null; 
+            LocalCache objCache = null;
             DbConnection objConn = null;
             bool success;
             FinancialData objFinancialData = null;
@@ -229,17 +229,19 @@ namespace Claims.Application.CodeList.CodesManager
             sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
             try
             {
-
                 sysSettings = new SysSettings(m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
                 bOracleCaseInSensitive = m_bIsOracle & ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
                 m_sLanguageCode = helper.GetNLSCode(int.Parse(m_DBId), m_userid, configuration).ToString();
                 string conStr = configuration.GetValue<string>("CacheTestDB");
                 int clientId = configuration.GetValue<int>("ClientId");
                 objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
+                bool p_bDescriptionSearch = true;
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
-                    p_objRequest.LookupString = Helper.GetLookupString(p_objRequest.LookupString, sysSettings, out sLookupTemp, out escapeSequence, out sLookupDesc);
+                    p_objRequest.LookupString = Helper.GetLookupString(p_objRequest.LookupString, sysSettings, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
                 if (string.IsNullOrEmpty(p_objRequest.FormName))
                     p_objRequest.FormName = " ";
+                if (string.IsNullOrEmpty(p_objRequest.TypeLimits))
+                    p_objRequest.TypeLimits = " ";
                 if (p_lPageNumber == 0)
                     p_lPageNumber = 1;
 
@@ -256,7 +258,11 @@ namespace Claims.Application.CodeList.CodesManager
                 if (string.IsNullOrEmpty(p_objRequest.sPayCol))
                     p_objRequest.sPayCol = " ";
                 if (string.IsNullOrEmpty(p_objRequest.SessionLOB))
-                    p_objRequest.SessionLOB = "0"; 
+                    p_objRequest.SessionLOB = "0";
+                if (string.IsNullOrEmpty(p_objRequest.FieldName))
+                    p_objRequest.FieldName = " ";
+                if (string.IsNullOrEmpty(p_objRequest.LOB))
+                    p_objRequest.LOB = "";
 
                 if (iMonthNow < 10)
                     sToday = sToday + "0" + iMonthNow.ToString();
@@ -410,32 +416,21 @@ namespace Claims.Application.CodeList.CodesManager
                         if (!string.IsNullOrEmpty(p_objRequest.Filter))
                             sSQL.Append(" AND " + p_objRequest.Filter);
                         sSQL.Append(" AND ((CG.TRIGGER_DATE_FIELD IS NULL) ");
-                        sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                        sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CG.EFF_START_DATE<='" + sToday + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                        sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + sToday + "') ");
-                        sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CG.EFF_START_DATE<='" + sToday + "' AND CG.EFF_END_DATE>='" + sToday + "') ");
+
+                        Helper.TriggerDateCovGroup(sToday, "today", sSQL);
 
                         if (!string.IsNullOrEmpty(p_objRequest.EventDate))
                         {
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CG.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CG.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CG.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
+                            Helper.TriggerDateCovGroup(p_objRequest.EventDate, "eventdate", sSQL);
 
                         }
                         if (!string.IsNullOrEmpty(p_objRequest.ClaimDate))
                         {
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CG.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CG.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND CG.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
+                            Helper.TriggerDateCovGroup(p_objRequest.ClaimDate, "claimdate", sSQL);
                         }
                         if (!string.IsNullOrEmpty(sDateOfPolicy))
                         {
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CG.EFF_START_DATE<='" + sDateOfPolicy + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + sDateOfPolicy + "') ");
-                            sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CG.EFF_START_DATE<='" + sDateOfPolicy + "' AND CG.EFF_END_DATE>='" + sDateOfPolicy + "') ");
+                            Helper.TriggerDateCovGroup(sDateOfPolicy, "policydate", sSQL);
                         }
 
                         sSQL.Append(") ORDER BY CG.COV_GROUP");
@@ -444,8 +439,9 @@ namespace Claims.Application.CodeList.CodesManager
 
                     #region cust_rate
                     case "cust_rate":
-                        sSQL.Append(@" SELECT RATE_TABLE_ID, EFFECTIVE_DATE, EXPIRATION_DATE, TABLE_NAME FROM CUST_RATE
-								WHERE CUST_RATE.CUSTOMER_EID = " + p_objRequest.LOB);
+                        sSQL.Append(@" SELECT RATE_TABLE_ID, EFFECTIVE_DATE, EXPIRATION_DATE, TABLE_NAME FROM CUST_RATE ");
+                        if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
+                            sSQL.Append(" WHERE CUST_RATE.CUSTOMER_EID = " + p_objRequest.LOB);
                         break;
                     #endregion cust_rate
 
@@ -482,14 +478,20 @@ namespace Claims.Application.CodeList.CodesManager
                         sSQL.Append(" AND GLOSSARY.TABLE_ID=CODES.TABLE_ID");
                         sSQL.Append(" AND CODES.CODE_ID=CODES_TEXT.CODE_ID");
                         sSQL.Append(" AND CODES_TEXT.LANGUAGE_CODE=1033");
+                        sSQL.Append(" AND  (CODES.DELETED_FLAG = 0 OR CODES.DELETED_FLAG IS NULL)");
+
+                        Helper.AppendSearchLobLimit(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sLOBSQL,
+                                                sLimitsSQL, bOracleCaseInSensitive, sSQL, sLookupTemp,
+                                                m_bIsOracle, sLookupDesc, sysSettings);
+
+
                         if (p_objRequest.IsIncident)
                         {
                             sSQL.Append(Helper.DatafieldString());
                         }
                         if (!(p_sTableName.ToLower().Equals("event_type") && p_objRequest.FormName.ToLower().Equals("userprivileges")))
                             sSQL.Append(" AND (CODES.DELETED_FLAG = 0 OR CODES.DELETED_FLAG IS NULL)");
-                        sSQL.Append(sLOBSQL);
-                        sSQL.Append(sLimitsSQL);
+
 
                         if (p_lDeptEId > 0)
                         {
@@ -517,7 +519,9 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (p_objRequest.Filter != "")
                             sSQL.Append(" AND " + p_objRequest.Filter);
-                        if (!string.IsNullOrEmpty(p_objRequest.PolicyLOB) && (Conversion.ConvertStrToInteger(p_objRequest.PolicyLOB) > 0) && string.Equals(p_sTableName, "CLAIM_TYPE", StringComparison.InvariantCultureIgnoreCase) && (string.Equals(p_objRequest.FormName, "claimgc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimwc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimva", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimdi", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimpc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimhc", StringComparison.InvariantCultureIgnoreCase)))
+                        if (!string.IsNullOrEmpty(p_objRequest.PolicyLOB) && (Conversion.ConvertStrToInteger(p_objRequest.PolicyLOB) > 0) && string.Equals(p_sTableName, "CLAIM_TYPE", StringComparison.InvariantCultureIgnoreCase) &&
+                            (string.Equals(p_objRequest.FormName, "claimgc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimwc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimva", StringComparison.InvariantCultureIgnoreCase) ||
+                            string.Equals(p_objRequest.FormName, "claimdi", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimpc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimhc", StringComparison.InvariantCultureIgnoreCase)))
                         {
                             objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
                             sSQL.Append(" AND CODES.CODE_ID IN (SELECT CODE2 FROM CODE_X_CODE WHERE CODE1 = " + p_objRequest.PolicyLOB + " AND REL_TYPE_CODE = " + objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString() + " AND DELETED_FLAG =0)");
@@ -536,17 +540,14 @@ namespace Claims.Application.CodeList.CodesManager
                     case "claim":
                         sSQL.Append(" SELECT CLAIM_ID, CLAIM_NUMBER, NULL , NULL ");
                         sSQL.Append(" FROM CLAIM");
-                        sSQL.Append(" ORDER BY CLAIM_ID ");
 
                         if (bOracleCaseInSensitive)
                         {
-                            sSQL.Append("SELECT CLAIM_ID, CLAIM_NUMBER,  NULL , NULL FROM CLAIM ");
                             if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                                 sSQL.Append(" WHERE UPPER(CLAIM_NUMBER) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(CLAIM_NUMBER) >= ~p_sIndexupper~ ");
                         }
                         else
                         {
-                            sSQL.Append("SELECT CLAIM_ID, CLAIM_NUMBER,  NULL , NULL FROM CLAIM ");
                             if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                                 sSQL.Append(" WHERE CLAIM_NUMBER LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND CLAIM_NUMBER >= ~p_sIndex~ ");
                         }
@@ -559,7 +560,7 @@ namespace Claims.Application.CodeList.CodesManager
                         m_bIsSecurityDatabase = true;
                         sSQL.Append(" SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME");
                         sSQL.Append(" FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID");
-                        sSQL.Append(" AND USER_DETAILS_TABLE.DSNID = " + p_sSessionDsnId);
+                        sSQL.Append(" AND USER_DETAILS_TABLE.DSNID = " + m_userLogin.objRiskmasterDatabase.DataSourceId.ToString());
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
                             if (bOracleCaseInSensitive)
@@ -709,21 +710,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            if (sLookupTemp.Contains("\",\""))
-                            {
-                                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "')");
-
-                                sSQL.Append(" OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + "))");
-                            }
-                            else
-                            {
-                                if (sysSettings.SearchCodeDescription == 0)
-                                    sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + "");
-
-                                else
-                                    sSQL.Append(" AND (UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " OR UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_objRequest.LookupString + "'" + escapeSequence + ")");
-
-                            }
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
                         }
 
                         if (p_objRequest.LOB.Trim() != "")
@@ -809,7 +796,6 @@ namespace Claims.Application.CodeList.CodesManager
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "'))");
-
                         }
                         if (string.IsNullOrEmpty(p_objRequest.ParentCodeID) && !(string.IsNullOrEmpty(p_objRequest.RcRowId)))
                         {
@@ -1048,18 +1034,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            if (sLookupTemp.Contains("\",\""))
-                            {
-                                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "')");
-                                sSQL.Append(" OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + "))");
-                            }
-                            else
-                            {
-                                if (sysSettings.SearchCodeDescription == 0)
-                                    sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " ");
-                                else
-                                    sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + ") OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
-                            }
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
                         }
 
                         if (!string.IsNullOrEmpty(p_objRequest.Filter.Trim()) && (p_objRequest.Filter == "LOBSetUp_lstRsvColl"))
@@ -1098,7 +1073,6 @@ namespace Claims.Application.CodeList.CodesManager
                         }
                         else
                         {
-                            //Helper.GetClaimEventAndPolicyDate(p_objRequest.SessionClaimId, ref sDateOfClaim, ref sDateOfEvent, ref sDateOfPolicy, objConn, sysSettings, p_objRequest.LOB, m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
@@ -1113,7 +1087,6 @@ namespace Claims.Application.CodeList.CodesManager
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
                             sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "'))");
-
                         }
                         if (!string.IsNullOrEmpty(p_objRequest.Filter))
                         {
@@ -1146,6 +1119,10 @@ namespace Claims.Application.CodeList.CodesManager
                         sSQL.Append(" WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.TABLE_ID = GLOSSARY.TABLE_ID ");
                         sSQL.Append(" AND GLOSSARY.SYSTEM_TABLE_NAME = 'RESERVE_SUB_TYPE' ");
                         sSQL.Append(" AND CODES.DELETED_FLAG != -1 ");
+                        if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                        {
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                        }
                         if (p_objRequest.IsIncident)
                         {
                             sSQL.Append(Helper.DatafieldString());
@@ -1499,19 +1476,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            if (sLookupTemp.Contains("\",\""))
-                            {
-                                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "')");
-
-                                sSQL.Append(" OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + "))");
-                            }
-                            else
-                            {
-                                if (sysSettings.SearchCodeDescription == 0)
-                                    sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + "");
-                                else
-                                    sSQL.Append(" AND (UPPER(CODES.SHORT_CODE) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " OR UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_objRequest.LookupString + "'" + escapeSequence + ")");
-                            }
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
                         }
 
                         if (sLOBSQL != string.Empty)
@@ -1577,6 +1542,7 @@ namespace Claims.Application.CodeList.CodesManager
                                 break;
                             case "event":
                                 sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE IS NULL) ");
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
@@ -1593,11 +1559,11 @@ namespace Claims.Application.CodeList.CodesManager
                                 p_objRequest.SessionClaimId = p_objRequest.EventId;
                                 if (sessionClaimId > 0 && !(string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                                 {
-                                    //Helper.GetEventDate(p_objRequest.SessionClaimId, ref sDateOfEvent, m_sConnectionString, m_iClientId);
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE IS NULL) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
+
 
                                 }
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
@@ -1621,6 +1587,7 @@ namespace Claims.Application.CodeList.CodesManager
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND CODES.EFF_END_DATE IS NULL) ");
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
+
                                 if (!string.IsNullOrEmpty(p_objRequest.EventDate) && p_objRequest.EventDate.Length > 0)
                                 {
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
@@ -1631,7 +1598,6 @@ namespace Claims.Application.CodeList.CodesManager
                                 }
                                 if (sessionClaimId > 0 && !(string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                                 {
-                                    // Helper.GetClaimEventAndPolicyDate(p_objRequest.SessionClaimId, ref sDateOfClaim, ref sDateOfEvent, ref sDateOfPolicy, objConn, sysSettings, p_objRequest.LOB,
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
@@ -1660,6 +1626,7 @@ namespace Claims.Application.CodeList.CodesManager
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "') ");
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "') ");
+
                                 if (sessionClaimId <= 0 || string.IsNullOrEmpty(p_objRequest.SessionClaimId))
                                 {
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT')");
@@ -1668,8 +1635,6 @@ namespace Claims.Application.CodeList.CodesManager
                                 }
                                 else
                                 {
-                                    //Helper.GetClaimEventAndPolicyDate(p_objRequest.SessionClaimId, ref sDateOfClaim, ref sDateOfEvent, ref sDateOfPolicy, objConn, sysSettings,
-                                    //p_objRequest.LOB, m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<='" + p_objRequest.EventDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.EventDate + "') ");
@@ -1682,12 +1647,10 @@ namespace Claims.Application.CodeList.CodesManager
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
                                     sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
-
                                 }
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                 sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
                                 sSQL.Append("	OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + sToday + "') ");
-
                                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
                                 break;
                             case "employee":
@@ -1796,7 +1759,6 @@ namespace Claims.Application.CodeList.CodesManager
                                     {
                                         p_objRequest.PolicyLOB = Convert.ToString(objReader.GetValue("POLICY_LOB_CODE"));
                                         iPolSystemId = Conversion.CastToType<int>(objReader.GetValue("POLICY_SYSTEM_ID").ToString(), out success);
-                                        //objReader.Close();
                                     }
                                 }
                             }
@@ -1829,15 +1791,18 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (p_sTableName == "DISABILITY_CATEGORY")
                         {
-                            p_objRequest.PolicyLOB = Convert.ToString(DbFactory.ExecuteScalar(m_sConnectionString, "SELECT POLICY_LOB_CODE FROM POLICY WHERE POLICY_ID=" + p_objRequest.PolicyId));
 
-                            string sLTemp = string.Empty;
+                            StringBuilder sLTemp = new StringBuilder();
                             if (!bIsFirstFinal)
                             {
                                 if (!(string.Compare(p_objRequest.SessionClaimId, "0", true) == 0 && string.Compare(lClaimantEid.ToString(), "0", true) == 0))
                                 {
-                                    sLTemp = "SELECT RELATED_CODE_ID FROM COVERAGE_X_LOSS,RESERVE_CURRENT,CODES WHERE RESERVE_CURRENT.POLCVG_LOSS_ROW_ID= COVERAGE_X_LOSS.CVG_LOSS_ROW_ID AND RESERVE_CURRENT.CLAIM_ID =" + p_objRequest.SessionClaimId + " AND RESERVE_CURRENT.CLAIMANT_EID =" + lClaimantEid + "  AND CODES.CODE_ID = COVERAGE_X_LOSS.LOSS_CODE";
-                                    sSQL.Append(" AND " + "CODES.CODE_ID IN (" + sLTemp + ") ");
+                                    sLTemp.Append("SELECT RELATED_CODE_ID FROM COVERAGE_X_LOSS,RESERVE_CURRENT,CODES WHERE RESERVE_CURRENT.POLCVG_LOSS_ROW_ID= COVERAGE_X_LOSS.CVG_LOSS_ROW_ID ");
+                                    if (!string.IsNullOrEmpty(p_objRequest.SessionClaimId) && Conversion.ConvertStrToInteger(p_objRequest.SessionClaimId) > 0)
+                                        sLTemp.Append(" AND RESERVE_CURRENT.CLAIM_ID =" + p_objRequest.SessionClaimId + "");
+                                    if (lClaimantEid > 0)
+                                        sLTemp.Append(" AND RESERVE_CURRENT.CLAIMANT_EID =" + lClaimantEid + " AND CODES.CODE_ID = COVERAGE_X_LOSS.LOSS_CODE ");
+                                    sSQL.Append(" AND " + "CODES.CODE_ID IN (" + sLTemp.ToString() + ") ");
                                 }
                             }
                         }
@@ -1845,30 +1810,35 @@ namespace Claims.Application.CodeList.CodesManager
                         if (p_sTableName == "DISABILITY_TYPE")
                         {
                             string sCvgType = string.Empty;
-                            if (p_objRequest.FormName.ToUpper() == "RESERVELISTINGBOB" || p_objRequest.FormName.ToUpper() == "RESERVECURRENT") //bsharma33 : RMA-3887 Reserve supplemental
+                            if (p_objRequest.FormName.ToUpper() == "RESERVELISTINGBOB" || p_objRequest.FormName.ToUpper() == "RESERVECURRENT")
                             {
-                                sCvgType = helper.GetCoverageType(p_objRequest.CovTypeCodeId).ToString();
+                                if (!string.IsNullOrEmpty(p_objRequest.CovTypeCodeId))
+                                    sCvgType = helper.GetCoverageType(p_objRequest.CovTypeCodeId).ToString();
                             }
                             else
                                 sCvgType = p_objRequest.CovTypeCodeId;
-                            using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                            if (!string.IsNullOrEmpty(sCvgType))
                             {
-                                objConn.Open();
-                                using (DbReader objReader = helper.GetPolicyInfo(p_objRequest.PolicyId, objConn))
+                                using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
                                 {
-                                    if (objReader.Read())
+                                    objConn.Open();
+                                    using (DbReader objReader = helper.GetPolicyInfo(p_objRequest.PolicyId, objConn))
                                     {
-                                        p_objRequest.PolicyLOB = Convert.ToString(objReader.GetValue("POLICY_LOB_CODE"));
-                                        iPolSystemId = Conversion.CastToType<int>(objReader.GetValue("POLICY_SYSTEM_ID").ToString(), out success);
-                                        // objReader.Close();
+                                        if (objReader.Read())
+                                        {
+                                            p_objRequest.PolicyLOB = Convert.ToString(objReader.GetValue("POLICY_LOB_CODE"));
+                                            iPolSystemId = Conversion.CastToType<int>(objReader.GetValue("POLICY_SYSTEM_ID").ToString(), out success);
+                                            // objReader.Close();
+                                        }
                                     }
                                 }
                             }
-
                             string sLTemp = string.Empty;
                             if ((bIsFirstFinal || p_objRequest.FormName.ToUpper() == "RESERVELISTINGBOB" || p_objRequest.FormName.ToUpper() == "RESERVECURRENT"))
                             {
-                                sLTemp = "SELECT DISTINCT LOSS_CODE FROM CVG_LOSS_LOB_MAPPING WHERE POLICY_LOB=" + p_objRequest.PolicyLOB + " AND CVG_TYPE_CODE=" + sCvgType;
+                                sLTemp = "SELECT DISTINCT LOSS_CODE FROM CVG_LOSS_LOB_MAPPING ";
+                                if (!string.IsNullOrEmpty(sCvgType))
+                                    sLTemp = string.Concat(sLTemp, " WHERE POLICY_LOB=" + p_objRequest.PolicyLOB + " AND CVG_TYPE_CODE=" + sCvgType + "");
                                 sLTemp = string.Concat(sLTemp, " AND POLICY_SYSTEM_ID = " + iPolSystemId);
                                 sSQL.Append(" AND " + "CODES.CODE_ID IN (" + sLTemp + ") ");
                             }
@@ -1876,14 +1846,17 @@ namespace Claims.Application.CodeList.CodesManager
                             {
                                 if (!(string.Compare(p_objRequest.SessionClaimId, "0", true) == 0 && string.Compare(lClaimantEid.ToString(), "0", true) == 0))
                                 {
-                                    sLTemp = "SELECT LOSS_CODE ";
+                                    sLTemp = "SELECT DISTINCT LOSS_CODE ";
                                     sLTemp = string.Concat(sLTemp, " FROM COVERAGE_X_LOSS CXL ");
                                     sLTemp = string.Concat(sLTemp, " INNER JOIN RESERVE_CURRENT RC ON RC.POLCVG_LOSS_ROW_ID= CXL.CVG_LOSS_ROW_ID ");
                                     sLTemp = string.Concat(sLTemp, " INNER JOIN POLICY_X_CVG_TYPE PXCT ON PXCT.POLCVG_ROW_ID = CXL.POLCVG_ROW_ID ");
                                     sLTemp = string.Concat(sLTemp, " INNER JOIN POLICY_X_UNIT PXU ON PXU.POLICY_UNIT_ROW_ID = PXCT.POLICY_UNIT_ROW_ID ");
-                                    sLTemp = string.Concat(sLTemp, " INNER JOIN POLICY P ON P.POLICY_ID = PXU.POLICY_ID AND P.POLICY_SYSTEM_ID = " + iPolSystemId);
-                                    sLTemp = string.Concat(sLTemp, " WHERE RC.CLAIM_ID  = " + p_objRequest.SessionClaimId);
-                                    sLTemp = string.Concat(sLTemp, " AND RC.CLAIMANT_EID = " + lClaimantEid);
+                                    if (iPolSystemId > 0)
+                                        sLTemp = string.Concat(sLTemp, " INNER JOIN POLICY P ON P.POLICY_ID = PXU.POLICY_ID AND P.POLICY_SYSTEM_ID = " + iPolSystemId);
+                                    if (!string.IsNullOrEmpty(p_objRequest.SessionClaimId))
+                                        sLTemp = string.Concat(sLTemp, " WHERE RC.CLAIM_ID  = " + p_objRequest.SessionClaimId);
+                                    if (lClaimantEid > 0)
+                                        sLTemp = string.Concat(sLTemp, " AND RC.CLAIMANT_EID = " + lClaimantEid);
                                     sSQL.Append(" AND " + "CODES.CODE_ID IN (" + sLTemp + ") ");
                                 }
                             }
@@ -1955,6 +1928,12 @@ namespace Claims.Application.CodeList.CodesManager
                     sSQL.Append(" LEFT OUTER JOIN GLOSSARY ON GLOSSARY.TABLE_ID = CODES.TABLE_ID");
                     sSQL.Append(" WHERE GLOSSARY.SYSTEM_TABLE_NAME = 'RESERVE_TYPE'");
                     sSQL.Append(" AND CODES.RELATED_CODE_ID IN(SELECT CODE_ID FROM CODES WHERE TABLE_ID IN(SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'MASTER_RESERVE') AND SHORT_CODE = 'R') ");
+
+                    if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                    {
+                        Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                    }
+                    sSQL.Append(" ORDER BY CODES.SHORT_CODE");
                 }
 
                 objCodeList = new CodeListType();
