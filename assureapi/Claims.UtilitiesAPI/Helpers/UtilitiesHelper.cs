@@ -34,10 +34,31 @@ namespace Claims.UtilitiesAPI.Helpers
             SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
             SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
 
+            generalSystemParameter.PSOEventTypes = setCodeListInfo(generalSystemParameter.PSOEventId, objCache);
+
             SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
             LoadTandEBankAcc(generalSystemParameter, userLogin);
             LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
-        }        
+        }
+
+        private List<Codes> setCodeListInfo(string sourceCode, LocalCache objCache)
+        {
+            Codes code;
+            string[] sourceCodeArray = sourceCode.Split(' ');
+            List<Codes> lstCodes = new List<Codes>();
+            foreach (string codeId in sourceCodeArray)
+            {
+                if (!string.IsNullOrEmpty(codeId.Trim()))
+                {
+                    code = new Codes();
+                    code.Id = Conversion.ConvertStrToInteger(codeId);
+                    code.Desc = objCache.GetCodeDesc(code.Id);
+                    code.ShortCode = objCache.GetShortCode(code.Id);
+                    lstCodes.Add(code);
+                }
+            }
+            return lstCodes;
+        }
 
         internal void LoadTandEBankAcc(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin)
         {

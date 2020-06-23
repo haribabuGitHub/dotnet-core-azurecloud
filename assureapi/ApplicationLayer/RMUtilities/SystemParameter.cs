@@ -962,12 +962,8 @@ namespace Claims.Application.RMUtilities
                             objElm.AppendChild(element);
 
                     }
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name='PSOEventTypes']");
-                    objDocTemp = GetPSOEventType(ref strTemp);
-                    objNode = p_objXmlDocument.ImportNode(objDocTemp.DocumentElement, true);
 
-                    objElm.SetAttribute("codeid", strTemp);
-                    objElm.AppendChild(objNode);
+                    GetPSOEventType(ref strTemp);
 
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventId']");
                     if (objElm != null)
@@ -1227,39 +1223,22 @@ namespace Claims.Application.RMUtilities
             return p_objXmlDocument;
         }
         /// <summary>
-        /// Gets the PSO excluded Event type
+        /// Assignes PSO excluded Event type
         /// </summary>
-        /// <returns>Xml containing the Event types</returns>
-        private XmlDocument GetPSOEventType(ref string strCodeId)
+        private void GetPSOEventType(ref string strCodeId)
         {
-            XmlDocument objDOM = null;
-            XmlElement objElemParent = null;
-            XmlElement objElemTemp = null;
-            string sSQL = string.Empty;
             DbReader objReader = null;
             try
             {
-                objDOM = new XmlDocument();
-                objElemParent = objDOM.CreateElement("PSOEventType");
-                objDOM.AppendChild(objElemParent);
-
-                sSQL = "Select SYS_EVENT_TYPE_PSO.EVENT_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_EVENT_TYPE_PSO, CODES_TEXT, CODES Where SYS_EVENT_TYPE_PSO.EVENT_TYPE_CODE = CODES.CODE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODES_TEXT.CODE_DESC";
+                string sSQL = "Select SYS_EVENT_TYPE_PSO.EVENT_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_EVENT_TYPE_PSO, CODES_TEXT, CODES Where SYS_EVENT_TYPE_PSO.EVENT_TYPE_CODE = CODES.CODE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODES_TEXT.CODE_DESC";
 
                 using (objReader = DbFactory.GetDbReader(ConnectString, sSQL))
                 {
                     while (objReader.Read())
                     {
-                        objElemTemp = objDOM.CreateElement("EventType");
-                        objElemTemp.SetAttribute("id", Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE")));
-                        objElemTemp.SetAttribute("shortCode", objReader.GetString("SHORT_CODE"));
-                        objElemTemp.SetAttribute("desc", objReader.GetString("CODE_DESC"));
-                        objElemTemp.InnerText = objReader.GetString("SHORT_CODE") + " " + objReader.GetString("CODE_DESC");
-                        objDOM.FirstChild.AppendChild(objElemTemp);
                         strCodeId = strCodeId + " " + Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE"));
                     }
                 }
-
-                return objDOM;
             }
             catch (RMAppException p_objEx)
             {
@@ -1268,12 +1247,6 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objDOM = null;
-                objElemParent = null;
-                objElemTemp = null;
             }
         }
 
@@ -1959,19 +1932,6 @@ namespace Claims.Application.RMUtilities
                                         + strEventType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
                                 }
                             }
-                        }
-                        XmlDocument objDocTemp = null;
-                        XmlNode objNode = null;
-                        string strTemp = string.Empty;
-                        objDocTemp = GetPSOEventType(ref strTemp);
-                        objNode = p_objXmlDocument.ImportNode(objDocTemp.DocumentElement, true);
-                        if(objElm!=null)
-                            objElm.InnerText = strTemp;
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name='PSOEventTypes']");
-                        if (objElm != null) {
-                            objElm.RemoveChild(objElm.FirstChild);
-                            objElm.AppendChild(objNode); 
                         }
 
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='MultiCovgPerClm']");
