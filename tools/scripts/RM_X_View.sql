@@ -2,3 +2,18 @@
 [SQL Server] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD KEYWORDS VARCHAR(250)
 [Oracle] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD SECTION_NAME VARCHAR2(250)
 [Oracle] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD KEYWORDS VARCHAR2(250)
+
+;Lob Parameter Setup
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,closeReserve:option1,13,Do Nothing:,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,closeReserve:option2,13,Close Reserve and Set Negative Reserve Balance to Zero:,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,closeReserve:option3,13,Close Reserve and Set Reserve Balance to Zero:,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,includeYear:option1,13,Claim Year:,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,includeYear:option2,13,Event Year:,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,dupClaimCriteria:option1,13,0 - No Additional Criteria,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,dupClaimCriteria:option2,13,1 - Department and Event Date within X Days,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,dupClaimCriteria:option3,13,2 - Operation Org Level<replacecomma> Claimant Last Name and Event Date within X Days,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,dupClaimCriteria:option4,13,3 - Department<replacecomma> Claim Type<replacecomma> Claimant SS#<replacecomma> and Event Date within X days,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,dupClaimCriteria:option5,13,4 - Policy Number<replacecomma> Claim Type and Event Date within X days,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,polClaimDuplicateCriteria:option1,13,1 - Policy Name and Date of Loss within X Days,,,csc)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,printerList:option1,13,-- Please Select --,,,csc)]
+;Lob Parameter Setup

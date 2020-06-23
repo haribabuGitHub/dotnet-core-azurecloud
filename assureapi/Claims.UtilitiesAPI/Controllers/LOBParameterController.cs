@@ -143,7 +143,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
         }
 
-        [Route("{lobCode::int}/deductibleReserveMappings/{deductibleMappingId:int}")]
+        [Route("{lobCode:int}/deductibleReserveMappings/{deductibleMappingId:int}")]
         [HttpDelete]
         public IActionResult DeleteDeductibleReserveMappings([FromRoute]int lobCode, [FromRoute]int deductibleMappingId)
         {
