@@ -52,10 +52,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
 				p_objErrOut.Add(p_objException,Globalization.GetString("LOBParmsAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objParms=null;
-			}
 		}
 		/// <summary>
 		/// Saves the LOB information
@@ -93,13 +89,9 @@ namespace Claims.BusinessAdaptor.RMUtilities
 				p_objErrOut.Add(p_objException,Globalization.GetString("LOBParmsAdaptor.Save.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objParms=null;
-			}
 		}
         /// <summary>
-        /// Added by Nitin goel, MITS 30910,01/28/2013
+        /// Pre Validation for Save
         /// </summary>
         /// <param name="p_objXmlIn"></param>        
         /// <param name="p_objErrOut"></param>
@@ -167,10 +159,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
             {
                 throw p_objException;
             }
-            finally
-            {
-                objNode = null;
-            }
         }
 		/// <summary>
 		/// Saves the Claim Type Reserve information
@@ -200,10 +188,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
 			{			
 				p_objErrOut.Add(p_objException,Globalization.GetString("LOBParmsAdaptor.UpdateSysClaimTypeReserve.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objParms=null;
 			}
 		}
 		/// <summary>
@@ -235,12 +219,8 @@ namespace Claims.BusinessAdaptor.RMUtilities
 				p_objErrOut.Add(p_objException,Globalization.GetString("LOBParmsAdaptor.SaveDupNoOfDays.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objParms=null;
-			}
 		}
-        //RMA-12047
+
         /// <summary>
         /// SaveDupPolNoOfDays
         /// </summary>
@@ -267,12 +247,8 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 p_objErrOut.Add(p_objException, Globalization.GetString("LOBParmsAdaptor.SaveDupNoOfDays.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objParms = null;
-            }
         }
-        //RMA-12047
+
 		/// <summary>
 		/// Retrieves the LOB information
 		/// </summary>
@@ -303,10 +279,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
 				p_objErrOut.Add(p_objException,Globalization.GetString("LOBParmsAdaptor.GetReserveType.Error", base.ClientId),BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objParms=null;
-			}
 		}
         public bool SaveDedReserveMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {            
@@ -327,10 +299,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicyCodeMappingAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objDedReserveMapping = null;
             }
         }
 
@@ -353,10 +321,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("PolicyCodeMappingAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objDedReserveMapping = null;
             }
         }
 
@@ -382,10 +346,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 p_objErrOut.Add(p_objException, Globalization.GetString("LOBParmsAdaptor.GetReserveType.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objParms = null;
-            }
         }
 
         public bool GetDedReserveType(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -407,12 +367,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 p_objErrOut.Add(p_objException, Globalization.GetString("LOBParmsAdaptor.GetReserveType.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objParms = null;
-            }
-        }
-        
+        }      
 		#endregion
 	}
 }
