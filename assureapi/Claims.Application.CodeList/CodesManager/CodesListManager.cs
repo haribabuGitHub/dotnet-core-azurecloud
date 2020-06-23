@@ -262,12 +262,12 @@ namespace Claims.Application.CodeList.CodesManager
                 if (string.IsNullOrEmpty(p_objRequest.LOB))
                 {
                     p_objRequest.LOB = "";
-                    p_objRequest.SessionLOB = "0";
+                    //p_objRequest.SessionLOB = "0";
                 }
                 else
                 {
-                    p_objRequest.SessionLOB = p_objRequest.LOB;
-                    iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
+                    iLOB = Conversion.ConvertStrToInteger(p_objRequest.LOB);
+                    //iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
                 }
                 if (iMonthNow < 10)
                     sToday = sToday + "0" + iMonthNow.ToString();
@@ -611,13 +611,15 @@ namespace Claims.Application.CodeList.CodesManager
                                 }
                                 else if (objColLobSettings[iLOB].PreventCollectionPerReserve == -1)
                                 {
-                                    sSQL.Append(" AND C2.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.SessionLOB + ")");
+                                    //sSQL.Append(" AND C2.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.SessionLOB + ")");
+                                    sSQL.Append(" AND C2.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.LOB + ")");
                                 }
                             }
                             p_objRequest.Filter = "";
                         }
 
-                        if (p_objRequest.SessionLOB.Equals(string.Empty) || p_objRequest.SessionLOB.Equals("0"))
+                        //if (p_objRequest.SessionLOB.Equals(string.Empty) || p_objRequest.SessionLOB.Equals("0"))
+                        if (p_objRequest.LOB.Equals(string.Empty) || p_objRequest.LOB.Equals("0"))
                             sSQL.Append(" ");
                         else
                         {
@@ -658,7 +660,7 @@ namespace Claims.Application.CodeList.CodesManager
                                 }
                             }
                             objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
-                            iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
+                            //iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
                             if (objColLobSettings[iLOB].ResByClmType == true && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                             {
 
@@ -670,13 +672,15 @@ namespace Claims.Application.CodeList.CodesManager
                                 }
                                 if (!iClaimTypeCode.Equals(default(int)))
                                 {
-                                    sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.SessionLOB, iClaimTypeCode);
+                                    //sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.SessionLOB, iClaimTypeCode);
+                                    sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.LOB , iClaimTypeCode);
                                 }
 
                             }
                             else
                             {
-                                sSQL.Append(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
+                                //sSQL.Append(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
+                                sSQL.Append(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
                             }
                             if (objColLobSettings[iLOB].ResByClmType == false && iIncludeClaimType == 1 && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                             {
@@ -896,13 +900,16 @@ namespace Claims.Application.CodeList.CodesManager
                                 }
                                 else if (objColLobSettings[iLOB].PreventCollectionPerReserve == -1)
                                 {
-                                    sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
-                                    sSQL.Append(" AND CODES.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.SessionLOB + ")");
+                                    //sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
+                                    //sSQL.Append(" AND CODES.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.SessionLOB + ")");
+                                    sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
+                                    sSQL.Append(" AND CODES.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.LOB + ")");
                                 }
                             }
                             p_objRequest.Filter = "";
                         }
-                        if (p_objRequest.SessionLOB.Equals(string.Empty) || p_objRequest.SessionLOB.Equals("0"))
+                        //if (p_objRequest.SessionLOB.Equals(string.Empty) || p_objRequest.SessionLOB.Equals("0"))
+                        if (p_objRequest.LOB.Equals(string.Empty) || p_objRequest.LOB.Equals("0"))
                             sSQL.Append(" ");
                         else
                         {
@@ -942,7 +949,7 @@ namespace Claims.Application.CodeList.CodesManager
                             }
 
                             objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
-                            iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
+                            //iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
 
                             if (sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                             {
@@ -952,13 +959,13 @@ namespace Claims.Application.CodeList.CodesManager
                                     objConn.Open();
                                     iClaimTypeCode = objConn.ExecuteInt("SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + sessionClaimId);
                                 }
-                                sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + " AND CLAIM_TYPE_CODE =" + iClaimTypeCode + ")");
-
+                                //sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + " AND CLAIM_TYPE_CODE =" + iClaimTypeCode + ")");
+                                sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + " AND CLAIM_TYPE_CODE =" + iClaimTypeCode + ")");
                             }
                             else
                             {
-                                sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
-
+                                //sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
+                                sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")"); 
                             }
 
                             if (iIncludeClaimType == 1 && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
