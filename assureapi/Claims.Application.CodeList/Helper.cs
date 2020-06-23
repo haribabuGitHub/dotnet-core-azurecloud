@@ -39,7 +39,7 @@ namespace Claims.Application.CodeList
                     sbSQL.Append(m_userid);
                 }
                 //objReader = DbFactory.GetDbReader(SecurityDatabase.GetSecurityDsn(m_iClientId), sbSQL.ToString());// uk change
-                string secCon =  RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
+                string secCon = RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
                 using (objReader = DbFactory.GetDbReader(secCon, sbSQL.ToString()))// uk change
                 {
                     if (objReader.Read())
@@ -221,7 +221,7 @@ namespace Claims.Application.CodeList
                     result.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
                     result.PolicyId = Conversion.ConvertObjToStr(objReader.GetValue("PRIMARY_POLICY_ID"));
                     result.InsuredEid = GetInsuredEid(result.PolicyId, m_sConnectionString);
-                    result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE")) =="0" ? string.Empty : Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
+                    result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE")) == "0" ? string.Empty : Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
                     result.PolicyLOB = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_LOB_CODE"));
                     result.CovTypeCodeId = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_TYPE_CODE"));
                     result.CovgSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("CVG_SEQUENCE_NO"));
@@ -553,7 +553,7 @@ namespace Claims.Application.CodeList
         /// <returns></returns>
         internal bool IsMultiLingual(IConfiguration configuration)
         {
-            string useMultiLingual =  "true";
+            string useMultiLingual = "true";
             try
             {
                 useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", m_sConnectionString, m_iClientId).ToString();
@@ -1141,7 +1141,7 @@ namespace Claims.Application.CodeList
         /// <param name="escapeSeq"></param>
         /// <param name="p_sLookupDesc"></param>
         /// <returns></returns>
-        internal static string GetLookupString(string lookupString, SysSettings objSysSetting, out string p_sLookupTemp, out string escapeSeq, out string p_sLookupDesc)
+        internal static string GetLookupString(string lookupString, SysSettings objSysSetting, out string p_sLookupTemp, out string escapeSeq, out string p_sLookupDesc, out bool pDescSearch)
         {
             string sLookupCode = string.Empty;
             string sLookupDesc = string.Empty;
@@ -1149,7 +1149,7 @@ namespace Claims.Application.CodeList
             string outLookupString = string.Empty;
             string sLookupTemp = string.Empty;
             outLookupString = CommonFunctions.HTMLCustomDecode(lookupString);
-
+            bool searchDesc = true;
             //objCache = new LocalCache(m_sConnectionString, this.m_iClientId, configuration, connectionStrings);
             //objCache.GetSystemInfo("QCKLKPUP_USER_LIMIT", ref sRecordsPerPage);
 
@@ -1181,13 +1181,14 @@ namespace Claims.Application.CodeList
                 outLookupString = outLookupString.Replace("'", "''");
                 outLookupString = outLookupString.Replace("%", "");
                 outLookupString = outLookupString.Replace("*", "%");
+                searchDesc = false;
             }
             else
             {
                 outLookupString = outLookupString.Trim();
                 outLookupString = outLookupString.Replace("'", "''");
                 outLookupString = outLookupString.Replace("%", "");
-
+                searchDesc = Convert.ToBoolean(objSysSetting.SearchCodeDescription);
                 if (objSysSetting.SearchCodeDescription != 0)
                 {
                     outLookupString = "%" + outLookupString + "%";
@@ -1203,6 +1204,7 @@ namespace Claims.Application.CodeList
                 }
 
             }
+            pDescSearch = searchDesc;
             p_sLookupDesc = sLookupDesc;
             p_sLookupTemp = sLookupTemp;
             escapeSeq = escapeSequence;
@@ -1273,10 +1275,135 @@ namespace Claims.Application.CodeList
             {
                 if (objReader.Read())
                 {
-                    p_objRequest.IsFFPmt =  Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
+                    p_objRequest.IsFFPmt = Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
                     p_objRequest.RcRowId = Conversion.ConvertObjToStr(objReader.GetValue("RC_ROW_ID"));
                 }
             }
         }
+
+        internal static void AppendSearchLobLimit(string p_sLookupString, bool p_bDescriptionSearch, string escapeSequence, string sLOBSQL,
+                                            string sLimitsSQL, bool bOracleCaseInSensitive, StringBuilder sSQL, string sLookupTemp,
+                                            bool m_bIsOracle, string sLookupDesc, SysSettings sysSettings)
+        {
+            if (!string.IsNullOrEmpty(p_sLookupString))
+            {
+                if (p_bDescriptionSearch)
+                {
+                    if (bOracleCaseInSensitive)
+                    {
+                        sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                    }
+                    else if (m_bIsOracle)
+                    {
+                        sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    }
+                    else
+                    {
+                        sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    }
+                }
+                else
+                {
+                    if (sLookupTemp.Contains("\",\""))
+                    {
+                        if (bOracleCaseInSensitive)
+                        {
+                            sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                        }
+                        else
+                        {
+                            sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                        }
+                    }
+                    else
+                    {
+                        if (bOracleCaseInSensitive)
+                        {
+                            if (sysSettings.SearchCodeDescription == 0)
+                            {
+                                sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                            }
+                            else
+                            {
+                                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
+                            }
+                        }
+                        else
+                        {
+                            if (sysSettings.SearchCodeDescription == 0)
+                            {
+                                sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                            }
+                            else
+                            {
+                                sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                AddLimitLobQuery(sSQL, sLOBSQL, sLimitsSQL);
+            }
+        }
+
+        internal static void AppendSearchString(string p_sLookupString, bool p_bDescriptionSearch, string escapeSequence, StringBuilder sSQL, string sLookupTemp, string sLookupDesc)
+        {
+            if (sLookupTemp.Contains("\",\""))
+            {
+                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "')");
+
+                sSQL.Append(" OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + "))");
+            }
+            else
+            {
+                if (!p_bDescriptionSearch)
+                    sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + "");
+
+                else
+                    sSQL.Append(" AND (UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " OR UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")");
+
+            }
+        }
+        private static void AddLimitLobQuery(StringBuilder sSQL, string sLOBSQL, string sLimitsSQL)
+        {
+            sSQL.Append(sLOBSQL);
+            sSQL.Append(sLimitsSQL);
+        }
+
+        internal static void TriggerDateCovGroup(string date, string triggerOn, StringBuilder sSQL)
+        {
+            switch (triggerOn.ToLower())
+            {
+                case "today":
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CG.EFF_START_DATE<='" + date + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + date + "') ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CG.EFF_START_DATE<='" + date + "' AND CG.EFF_END_DATE>='" + date + "') ");
+                    break;
+                case "eventdate":
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CG.EFF_START_DATE<='" + date + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + date + "') ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CG.EFF_START_DATE<='" + date + "' AND CG.EFF_END_DATE>='" + date + "') ");
+                    break;
+                case "claimdate":
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CG.EFF_START_DATE<='" + date + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + date + "') ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CG.EFF_START_DATE<='" + date + "' AND CG.EFF_END_DATE>='" + date + "') ");
+                    break;
+                case "policydate":
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CG.EFF_START_DATE<='" + date + "' AND (CG.EFF_END_DATE IS NULL OR CG.EFF_END_DATE='')) ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CG.EFF_START_DATE IS NULL OR CG.EFF_START_DATE='') AND CG.EFF_END_DATE>='" + date + "') ");
+                    sSQL.Append(" OR (CG.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CG.EFF_START_DATE<='" + date + "' AND CG.EFF_END_DATE>='" + date + "') ");
+                    break;
+
+            }
+
+        }
+
     }
 }
