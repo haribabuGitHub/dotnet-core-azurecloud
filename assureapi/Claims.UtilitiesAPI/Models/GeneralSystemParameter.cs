@@ -626,8 +626,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The PSOEventTypes.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventTypes']/PSOEventType", RowNodeName = "EventType")]
-        public List<Dictionary<string, string>> PSOEventTypes { get; set; }
+        public List<Codes> PSOEventTypes { get; set; }
 
         /// <summary>
         /// Gets or sets the PSO EventId.
