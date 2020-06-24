@@ -80,12 +80,16 @@ namespace Claims.UtilitiesAPI.Controllers
                 else
                 {
                     CallCWS("SystemParameterAdaptor.Get", XmlTemplate, out sreturnValue, true, true, generalSystemParameter);
-                    LocalCache objCache = new LocalCache(UserLogin.objRiskmasterDatabase.ConnectionString, ClientId, configKeys, ConnectionStringKeys);
-                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, UserLogin, configKeys, ConnectionStringKeys);
                     if (base.Errors.Count > 0)
                     {
-                        return this.Ok(base.Errors[0].ErrorDescription);
+                        APIMessage objApiMessage = new APIMessage();
+                        objApiMessage.Message = base.Errors[0].ErrorDescription;
+                        objApiMessage.Type = MessageType.ERROR;
+                        return this.Ok(objApiMessage);
                     }
+
+                    using (LocalCache objCache = new LocalCache(UserLogin.objRiskmasterDatabase.ConnectionString, ClientId, configKeys, ConnectionStringKeys))
+                        objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, UserLogin, configKeys, ConnectionStringKeys);
                     return new OkObjectResult(generalSystemParameter);
                }
             }
@@ -112,7 +116,6 @@ namespace Claims.UtilitiesAPI.Controllers
                 XElement XmlTemplate = null;
                 string sreturnValue = string.Empty;
                 UtilitiesHelper objHelper = new UtilitiesHelper();
-                LocalCache objCache = new LocalCache(UserLogin.objRiskmasterDatabase.ConnectionString, ClientId, configKeys, ConnectionStringKeys);
                 List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter);
 
                 foreach(ActivationCodeParams activationCodeParams in licenseModules)
@@ -130,8 +133,6 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
 
                 CallCWS("SystemParameterAdaptor.Save", XmlTemplate, out sreturnValue, true, true, generalSystemParameter);
-                objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, UserLogin, configKeys, ConnectionStringKeys);
-
                 if (base.Errors.Count > 0)
                 {
                     APIMessage objApiMessage = new APIMessage();
@@ -139,6 +140,9 @@ namespace Claims.UtilitiesAPI.Controllers
                     objApiMessage.Type = MessageType.ERROR;
                     return this.Ok(objApiMessage);
                 }
+
+                using(LocalCache objCache = new LocalCache(UserLogin.objRiskmasterDatabase.ConnectionString, ClientId, configKeys, ConnectionStringKeys))
+                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, UserLogin, configKeys, ConnectionStringKeys);
                 return new OkObjectResult(generalSystemParameter);
             }
             catch (Exception e)
