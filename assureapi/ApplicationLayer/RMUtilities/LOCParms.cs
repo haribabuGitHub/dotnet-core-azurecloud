@@ -455,7 +455,7 @@ namespace Claims.Application.RMUtilities
 					if (objNode.InnerText!=null)
 						sLobCode=objNode.InnerText;
 				}
-				objNode=p_objDOC.SelectSingleNode(".//UpdateClaimResType");
+				objNode=p_objDOC.SelectSingleNode(".//ResClaimType");
 				if (objNode!=null)
 				{
 					if (objNode.InnerText!=null)
@@ -514,7 +514,7 @@ namespace Claims.Application.RMUtilities
 				sSQL="DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE = "+sLobCode;
 				alSql.Add(sSQL);
 
-				if (sResByClaimType.Trim().ToUpper().Equals("N"))
+				if (!Conversion.ConvertStrToBool(sResByClaimType))
 				{
 					sSQL="DELETE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE = "+sLobCode;
 					alSql.Add(sSQL);
