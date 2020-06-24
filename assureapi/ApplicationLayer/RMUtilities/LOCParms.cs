@@ -210,11 +210,10 @@ namespace Claims.Application.RMUtilities
             {"IncludeScheduledChecks","INC_SCHEDULED_CHECKS"},
             {"optClosedReserves1","BAL_TO_ZERO"},
             {"optClosedReserves3","NEG_BAL_TO_ZERO"},
-                                    {"AllocateAutoChecks","ALLOCATION_FUNDSAUTO"},
-                                    {"DisplayAllocation","DISPLAY_ALLOCATION"},
-                                    {"RsvAdjType","RSV_ADJ_TYPE"},
-                                    {"AdjRsvPercent","ADJ_RSV_PERCENT"},
-
+            {"AllocateAutoChecks","ALLOCATION_FUNDSAUTO"},
+            {"DisplayAllocation","DISPLAY_ALLOCATION"},
+            {"RsvAdjType","RSV_ADJ_TYPE"},
+            {"AdjRsvPercent","ADJ_RSV_PERCENT"},
             {"AdjustReservesCheck","ADJ_RSV"},
             {"AutoAdjustPerReserve","ADJ_RSV_CLAIM"},
             {"UseReserveWorksheet","USE_RSV_WK"},
@@ -273,8 +272,8 @@ namespace Claims.Application.RMUtilities
 		/// <summary>
 		/// Connection string
 		/// </summary>
-		private string m_sDSN="";
-        private string m_sUserName = "";
+		private string m_sDSN = string.Empty;
+        private string m_sUserName = string.Empty;
         /// <summary>
         /// Language code of the user logged in
         /// </summary>
@@ -373,7 +372,7 @@ namespace Claims.Application.RMUtilities
 					if (objNode.InnerText!=null)
 						sReserveByClaim=objNode.InnerText;
 				}
-				objNode=p_objDOC.SelectSingleNode(".//ClaimTypes");
+				objNode=p_objDOC.SelectSingleNode(".//SelectedClaimTypes");
 				if (objNode!=null)
 				{
 					if (objNode.InnerText!=null)
@@ -450,7 +449,7 @@ namespace Claims.Application.RMUtilities
 			string sResByClaimType="";
 			try
 			{
-				objNode=p_objDOC.SelectSingleNode(".//LineOfBusiness");
+				objNode=p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
 				if (objNode!=null)
 				{
 					if (objNode.InnerText!=null)
@@ -1062,7 +1061,7 @@ namespace Claims.Application.RMUtilities
 
                                 objDs = DbFactory.GetDataSet(m_sDSN, objSql.ToString(), m_iClientId);
 
-                                objNode = p_objXmlDocument.SelectSingleNode(".//ClaimTypes");
+                                objNode = p_objXmlDocument.SelectSingleNode(".//SelectedClaimTypes");
                                 if (objNode != null)
                                 {
                                     if (objNode.InnerText != null)
@@ -2247,7 +2246,7 @@ namespace Claims.Application.RMUtilities
 			
 				if (Conversion.ConvertStrToBool(sResByClaimType.Trim()))
                 {
-					objNode=p_objDOC.SelectSingleNode(".//ClaimTypes");
+					objNode=p_objDOC.SelectSingleNode(".//SelectedClaimTypes");
 					if (objNode!=null)
 					{
 						if (objNode.InnerText!=null)

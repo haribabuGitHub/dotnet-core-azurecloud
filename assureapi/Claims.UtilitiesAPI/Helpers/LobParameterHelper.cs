@@ -201,78 +201,8 @@ namespace Claims.UtilitiesAPI.Helpers
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "dupClaimCriteria", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "dupClaimCriteria:option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "dupClaimCriteria:option2":
-                        objItem.value = 1;
-                        if (objItem.value == objLobParameter.DuplicateClaimCriteria)
-                            objItem.label = item.Value.Replace("X", objLobParameter.DuplicateNoOfDays.ToString());
-                        else
-                            objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "dupClaimCriteria:option3":
-                        objItem.value = 2;
-                        if (objItem.value == objLobParameter.DuplicateClaimCriteria)
-                            objItem.label = item.Value.Replace("X", objLobParameter.DuplicateNoOfDays.ToString());
-                        else
-                            objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "dupClaimCriteria:option4":
-                        objItem.value = 3;
-                        if (objItem.value == objLobParameter.DuplicateClaimCriteria)
-                            objItem.label = item.Value.Replace("X", objLobParameter.DuplicateNoOfDays.ToString());
-                        else
-                            objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "dupClaimCriteria:option5":
-                        objItem.value = 4;
-                        if (objItem.value == objLobParameter.DuplicateClaimCriteria)
-                            objItem.label = item.Value.Replace("X", objLobParameter.DuplicateNoOfDays.ToString());
-                        else
-                            objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-            objLobParameter.DuplicateClaimCriteriaList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "polClaimDuplicateCriteria", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "polClaimDuplicateCriteria:option1":
-                        objItem.value = 0;
-                        if (objItem.value == objLobParameter.PolicyDuplicateCriteria)
-                            objItem.label = item.Value.Replace("X", objLobParameter.PolClaimDupNoOfDays.ToString());
-                        else
-                            objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-            objLobParameter.PolicyDuplicateCriteriaList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
+            objLobParameter.DuplicateClaimCriteriaList = GetDuplicateClaimCriteriaList(objLobParameter.DuplicateClaimCriteria, objLobParameter.DuplicateNoOfDays, objUserLogin, configKeys, connectionStringKeys);
+            objLobParameter.PolicyDuplicateCriteriaList = GetPolicyDuplicateCriteriaList(objLobParameter.PolicyDuplicateCriteria, objLobParameter.PolClaimDupNoOfDays, objUserLogin, configKeys, connectionStringKeys);
 
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "printerList", pageId);
             foreach (var item in resoureItem)
@@ -332,6 +262,135 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
             }
             return lstPaperBin;
+        }
+        
+		internal List<IDictionary<string, object>> SaveDuplicateClaimCriteria(int lobCode, int dupCriteriaSelected, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            try
+            {
+                dictParams.Add("LobCode", lobCode);
+                dictParams.Add("DupNoOfDays", dupNoOfDays);
+                dictParams.Add("dupCriteria", dupCriteriaSelected);
+                string sql = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS= ~DupNoOfDays~ ,DUP_PAY_CRITERIA= ~dupCriteria~ WHERE LINE_OF_BUS_CODE= ~LobCode~";
+                DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
+                return GetDuplicateClaimCriteriaList(dupCriteriaSelected, dupNoOfDays, objUserLogin, configKeys, connectionStringKeys);
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("LOCParms.SaveDupNoOfDays.Error", objUserLogin.ClientId), p_objEx);
+            }
+        }
+
+		internal List<IDictionary<string, object>> SaveDuplicatePolicyCriteria(int lobCode, int polDupCriteriaSelected, int polDupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            try
+            {
+                dictParams.Add("LobCode", lobCode);
+                dictParams.Add("PolicyDupNoOfDays", polDupNoOfDays);
+                dictParams.Add("PolDupCriteria", polDupCriteriaSelected);
+                string sql = "UPDATE SYS_PARMS_LOB SET POL_DUP_NUM_DAYS = ~PolicyDupNoOfDays~ ,POL_DUP_CLM_CRITERIA= ~PolDupCriteria~ WHERE LINE_OF_BUS_CODE= ~LobCode~";
+                DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
+                return GetPolicyDuplicateCriteriaList(polDupCriteriaSelected, polDupNoOfDays, objUserLogin, configKeys, connectionStringKeys);
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("LOCParms.SaveDupNoOfDays.Error", objUserLogin.ClientId), p_objEx);
+            }
+        }
+
+        private List<IDictionary<string, object>> GetDuplicateClaimCriteriaList(int selectedDupCriteria, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            dynamic objItem;
+            int pageId = 575;
+
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "dupClaimCriteria", pageId);
+            foreach (var item in resoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "dupClaimCriteria:option1":
+                        objItem.value = 0;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "dupClaimCriteria:option2":
+                        objItem.value = 1;
+                        if (objItem.value == selectedDupCriteria)
+                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        else
+                            objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "dupClaimCriteria:option3":
+                        objItem.value = 2;
+                        if (objItem.value == selectedDupCriteria)
+                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        else
+                            objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "dupClaimCriteria:option4":
+                        objItem.value = 3;
+                        if (objItem.value == selectedDupCriteria)
+                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        else
+                            objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "dupClaimCriteria:option5":
+                        objItem.value = 4;
+                        if (objItem.value == selectedDupCriteria)
+                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        else
+                            objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            return lstItem;
+        }
+
+        private List<IDictionary<string, object>> GetPolicyDuplicateCriteriaList(int selectedDupCriteria, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            dynamic objItem;
+            int pageId = 575;
+
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "polClaimDuplicateCriteria", pageId);
+            foreach (var item in resoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "polClaimDuplicateCriteria:option1":
+                        objItem.value = 0;
+                        if (objItem.value == selectedDupCriteria)
+                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        else
+                            objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            return lstItem;
         }
     }
 }

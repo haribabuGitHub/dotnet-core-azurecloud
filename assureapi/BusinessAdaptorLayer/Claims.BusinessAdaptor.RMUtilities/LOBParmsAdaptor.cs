@@ -1,8 +1,5 @@
 using System;
-using System.Text;
 using System.Xml;
-using System.IO;
-using System.Security;
 using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Application.RMUtilities;
@@ -109,7 +106,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 {
                     if (string.Compare(objNode.InnerText.ToString(), "true", true) == 0)
                     {
-                        objNode = p_objXmlIn.SelectSingleNode("//LineOfBusiness");
+                        objNode = p_objXmlIn.SelectSingleNode("//SelectedLineOfBusiness");
                         if (objNode != null)
                         {
                             sLobCode = objNode.InnerText;

@@ -84,6 +84,32 @@ namespace Claims.UtilitiesAPI.Controllers
             }
         }
 
+        [Route("{lobCode:int}/ClaimTypeReserve")]
+        [HttpPost]
+        public IActionResult SaveClaimTypeReserve([FromBody]LOBParameter lobParameter)
+        {
+            try
+            {
+                XElement XmlTemplate = null;
+                string sreturnValue = string.Empty;
+                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+                CallCWS("LOBParmsAdaptor.UpdateSysClaimTypeReserve", XmlTemplate, out sreturnValue, true, true, lobParameter);
+                objLobParameterHelper.LoadLobParameter(lobParameter, UserLogin, configKeys, ConnectionStringKeys);
+                if (base.Errors.Count > 0)
+                {
+                    return this.Ok(base.Errors[0].ErrorDescription);
+                }
+                return new OkObjectResult(lobParameter);
+            }
+            catch (Exception ex)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = ex.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
         [Route("printerPaperSource")]
         [HttpGet]
         public IActionResult GetPrinterPaperSource([FromQuery]string printerName)
@@ -96,6 +122,42 @@ namespace Claims.UtilitiesAPI.Controllers
                     return new OkObjectResult(objLobParameterHelper.LoadPaperBin(printerName));
                 }
                 return new NotFoundObjectResult(printerName);
+            }
+            catch (Exception ex)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = ex.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        [Route("{lobCode:int}/duplicateClaimCriteria/{criteriaId}")]
+        [HttpPost]
+        public IActionResult UpdateDuplicateClaimCriteria([FromRoute]int lobCode, [FromRoute]int criteriaId, [FromQuery]int noOfDays)
+        {
+            try
+            {
+                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+                return new OkObjectResult(objLobParameterHelper.SaveDuplicateClaimCriteria(lobCode, criteriaId, noOfDays , UserLogin, configKeys, ConnectionStringKeys));
+            }
+            catch (Exception ex)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = ex.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
+        }
+
+        [Route("{lobCode:int}/duplicatePolicyCriteria/{criteriaId}")]
+        [HttpPost]
+        public IActionResult UpdateDuplicatePolicyCriteria([FromRoute]int lobCode, [FromRoute]int criteriaId, [FromQuery]int noOfDays)
+        {
+            try
+            {
+                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+                return new OkObjectResult(objLobParameterHelper.SaveDuplicatePolicyCriteria(lobCode, criteriaId, noOfDays, UserLogin, configKeys, ConnectionStringKeys));
             }
             catch (Exception ex)
             {
