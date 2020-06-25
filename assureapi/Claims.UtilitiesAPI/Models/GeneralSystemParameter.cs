@@ -1,4 +1,5 @@
 ﻿
+using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace Claims.UtilitiesAPI.Models
@@ -634,7 +635,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The PSO EventId.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventId']")]
+        [JsonIgnore]
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventId']")] 
         public string PSOEventId { get; set; }
 
         /// <summary>
@@ -2460,6 +2462,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The TMUserIdStr.
         /// </value>
+        /// 
+        [JsonIgnore]
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdStr']")]
         public string TMUserId { get; set; }
 

@@ -599,7 +599,7 @@ namespace Claims.Application.RMUtilities
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CANVAS_DOCUMENT_TYPE'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CanvasDocumentType']");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='CanvasDocumentType']");
                     if (objElm != null)
                     {
                         if (iDbData > 0)
@@ -1354,7 +1354,7 @@ namespace Claims.Application.RMUtilities
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']") != null)
                     {
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']");
-                        if (objElm.InnerText == "False")
+                        if (!Conversion.ConvertStrToBool(objElm.InnerText))
                         {
                             XmlNode objNodeTemp = p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoFillDpteid']");
                             if (objNodeTemp != null && ((XmlElement)objNodeTemp).GetAttribute("codeid") == "")
@@ -1663,7 +1663,7 @@ namespace Claims.Application.RMUtilities
                                                 objWriter.Tables.Add("TM_EMAIL_NOTIFICATION_USERLIST");
                                                 iUserId = Conversion.ConvertStrToInteger(sId.Substring(1));
                                                 objWriter.Fields.Add("USER_ID", iUserId);
-                                                if (sId.StartsWith("G"))
+                                                if (sId.ToUpper().StartsWith("G"))
                                                     objWriter.Fields.Add("IS_GROUP", -1);
                                                 else
                                                     objWriter.Fields.Add("IS_GROUP", 0);
@@ -1953,7 +1953,7 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']");
                         if (objElm != null)
                         {
-                            if (objElm.InnerText == "False")
+                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='AUTO_POPU_DPT_ID'");
                             }
@@ -2307,7 +2307,7 @@ namespace Claims.Application.RMUtilities
                     objNode = p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='" + sPropertyName + "']");
                     if (objNode != null)
                     {
-                        if (sPropertyName.Equals("XybionMBREnable") && !objSettings.XybionMBREnable && objNode.InnerText.ToLower().Equals("true"))
+                        if (sPropertyName.Equals("XybionMBREnable") && !objSettings.XybionMBREnable && Conversion.ConvertStrToBool(objNode.InnerText))
                         {
                             this.UpdateCheckOptions();
                         }

@@ -101,8 +101,20 @@ namespace Claims.UtilitiesAPI.Helpers
 
         internal List<ActivationCodeParams> PreSaveValidation(GeneralSystemParameter objGeneralSystemParameter)
         {
+            objGeneralSystemParameter.PSOEventId = string.Empty;
+            foreach (Codes code in objGeneralSystemParameter.PSOEventTypes)
+            {
+                objGeneralSystemParameter.PSOEventId += code.Id + " ";
+            }
+
+            objGeneralSystemParameter.TMUserId = string.Empty;
+            foreach (Dictionary<string, string> userGroup in objGeneralSystemParameter.TMEmailUsersList)
+            {
+                objGeneralSystemParameter.TMUserId += userGroup["usertype"] + userGroup["value"] + " ";
+            }
+
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
-            ActivationCodeParams objActivationCodeParams = null;
+            ActivationCodeParams objActivationCodeParams;
             if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode)) {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "UseGCLOB";
