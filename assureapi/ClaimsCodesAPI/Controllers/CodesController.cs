@@ -31,7 +31,6 @@ namespace ClaimsCodesAPI.Controllers
         private string userName;
         private string userDsn;
         private SysSettings sysSettings = null;
-        private readonly LinkGenerator _linkGenerator;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private Helper helper { get => new Helper(this.ClientId, this.configKeys, this.ConnectionStringKeys); }
 
@@ -88,12 +87,11 @@ namespace ClaimsCodesAPI.Controllers
         }
 
         public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
-                    LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
+                      IHttpContextAccessor httpContextAccessor)
         {
             this.codesListManager = codesListManager;
             this.configKeys = configuration;
             this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            _linkGenerator = generator;
             _httpContextAccessor = httpContextAccessor;
 
         }
@@ -159,8 +157,8 @@ namespace ClaimsCodesAPI.Controllers
                 if (codeListType != null)
                 {
                     Helper.CreateResponse(objLookupCodeList, codeListType, allCodes, this.ClientId,
-                                           start, pageSize, requestParams, _linkGenerator,
-                                           _httpContextAccessor, "ClaimsCodes");
+                                           start, pageSize, requestParams,
+                                           _httpContextAccessor);
                 }
                 else
                 {

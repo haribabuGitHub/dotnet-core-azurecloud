@@ -24,7 +24,7 @@ namespace ClaimsCodesAPI.Helpers
         /// <param name="pageSize"></param>
         /// <param name="totalRecordCount"></param>
         /// <param name="httpContext"></param>
-        public PageLinkBuilder(LinkGenerator _linkGenerator, string routeName, Dictionary<string, string> requestParams, int pageNo, int pageSize,
+        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize,
                                       IHttpContextAccessor httpContext, long totalRecordCount)
         {
             pageNo--;
@@ -40,9 +40,6 @@ namespace ClaimsCodesAPI.Helpers
             }
 
 
-            //string basepath = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent());
-            //var n = _linkGenerator.GetPathByRouteValues(request, routeName, requestParams);
-            //var bylinggen = string.Concat(basepath, n);
             string baseRequestUrl = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 
             Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, PagingFromQueryString(requestParams, pageNo));
