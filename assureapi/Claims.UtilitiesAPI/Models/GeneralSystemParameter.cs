@@ -2462,7 +2462,6 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The TMUserIdStr.
         /// </value>
-        /// 
         [JsonIgnore]
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdStr']")]
         public string TMUserId { get; set; }
