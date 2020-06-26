@@ -60,4 +60,5 @@ namespace ClaimsCodesAPI.Models
         public PageNavigationLinks Links { get; set; }
 
     }
+
 }

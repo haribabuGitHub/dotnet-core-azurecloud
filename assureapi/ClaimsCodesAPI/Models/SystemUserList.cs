@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace ClaimsCodesAPI.Models
+﻿namespace ClaimsCodesAPI.Models
 {
     public class SystemUserList<T>
     {
@@ -13,7 +11,7 @@ namespace ClaimsCodesAPI.Models
         public T List { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets the Total Records.
         /// </summary>
         public int Total { get; set; }
         
@@ -94,7 +92,7 @@ namespace ClaimsCodesAPI.Models
         public bool IsFavorite { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or set user or group type
         /// </summary>
         public string Type { get; set; }
     }
@@ -109,30 +107,33 @@ namespace ClaimsCodesAPI.Models
         /// </value>
         public string LookupString { get; set; }
 
+        /// <summary>
+        /// Gets or sets the lookup string.
+        /// </summary>
         public string Lookupmode { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets the Filter.
         /// </summary>
         public string Filter { get; set; }
 
         /// <summary>
-        /// 
+        /// Filter
         /// </summary>
         public int UserId { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets the User Id.
         /// </summary>
         public string IsFavorite { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets view
         /// </summary>
         public string View { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets start page number.
         /// </summary>
         public string Start { get; set; }
 

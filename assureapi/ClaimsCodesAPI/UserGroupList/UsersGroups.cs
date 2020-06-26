@@ -64,7 +64,7 @@ namespace ClaimsCodesAPI.UserGroupList
             string filterKey = string.Empty;
             string filtervalue = string.Empty;
             string tmpUserId = "";
-            bool IsAllowGlobalPeek = false;
+            bool isAllowGlobalPeek = false;
             string users = string.Empty;
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             Dictionary<string, object> sqlParameters2 = new Dictionary<string, object>();
@@ -115,7 +115,7 @@ namespace ClaimsCodesAPI.UserGroupList
                 {
                     tmpUserId = " " + objUserLogin.UserId + " ";
                     UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
-                    IsAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", objUserLogin.objRiskmasterDatabase.ConnectionString), m_iClientId);
+                    isAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", objUserLogin.objRiskmasterDatabase.ConnectionString), m_iClientId);
                     sbSql = new StringBuilder();
                     sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
                     sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
@@ -124,7 +124,7 @@ namespace ClaimsCodesAPI.UserGroupList
                     sqlParameters.Add("p_lLoginUser", objUserLogin.UserId);
                     sbSql.Append(" AND USER_DETAILS_TABLE.USER_ID <>( ~p_lLoginUser~ )");
 
-                    if (!IsAllowGlobalPeek)
+                    if (!isAllowGlobalPeek)
                     {
                         subordinatesLoginNameForLoggedInUser = CommonFunctions.GetSubForLoggedInUser(secDSN, objUserLogin.UserId.ToString(), m_iClientId, objUserLogin.objRiskmasterDatabase.DataSourceId);
                         sbSql.AppendFormat(" AND USER_DETAILS_TABLE.LOGIN_NAME IN ('{0}')", subordinatesLoginNameForLoggedInUser.Replace(",", "','"));

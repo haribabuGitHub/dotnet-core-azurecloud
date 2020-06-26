@@ -15,7 +15,7 @@ using Microsoft.Extensions.Configuration;
 namespace ClaimsCodesAPI.Controllers
 {
     [ApiController]
-    public class UsersGroupsController : ControllerBase
+    public class UserLookupController : ControllerBase
     {
         IUsersGroups userGroups;
         private IConfiguration configKeys;
@@ -83,7 +83,7 @@ namespace ClaimsCodesAPI.Controllers
             }
         }
 
-        public UsersGroupsController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
+        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
                     LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
         {
             this.userGroups = userGroups;
