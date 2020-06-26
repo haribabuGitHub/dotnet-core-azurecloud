@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="controllers\customorghierarchycontroller.cs" />
+    <Compile Remove="models\link.cs" />
+    <Compile Remove="models\OrgHierarchyBaseModel.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="connectionstring.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.Model\Claims.Model.csproj" />
+    <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\Claims.Settings\Claims.Settings.csproj" />
+  </ItemGroup>
+
+</Project>
