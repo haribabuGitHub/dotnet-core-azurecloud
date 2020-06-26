@@ -1109,7 +1109,7 @@ namespace Claims.Common
                     while (objReader.Read())
                     {
                         lstLoginName.Add(Conversion.ConvertObjToStr(objReader["LOGIN_NAME"]));
-                         
+
                     }
                     loginNames = string.Join(',', lstLoginName);
                 }
@@ -1121,6 +1121,13 @@ namespace Claims.Common
             catch (Exception p_objException)
             {
                 throw new RMAppException(Globalization.GetString("CommonFunctions.GetSubForLoggedInUser.Error", iClientId), p_objException);
+            }
+            finally
+            {
+                if (objDbConn != null)
+                {
+                    objDbConn.Dispose();
+                }
             }
             return loginNames;
         }

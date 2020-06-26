@@ -113,7 +113,7 @@
         public string Lookupmode { get; set; }
 
         /// <summary>
-        /// Gets or sets the Filter.
+        /// Gets the Filter.
         /// </summary>
         public string Filter { get; set; }
 
