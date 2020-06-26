@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Claims.Model;
 using Claims.Security;
 using Claims.Security.Encryption;
-using Claims.Settings;
 using ClaimsCodesAPI.Helpers;
 using ClaimsCodesAPI.Models;
 using ClaimsCodesAPI.UserGroupList;
@@ -15,9 +14,8 @@ using Microsoft.Extensions.Configuration;
 
 namespace ClaimsCodesAPI.Controllers
 {
-    [Route("")]
     [ApiController]
-    public class GroupUsersController : ControllerBase
+    public class UsersGroupsController : ControllerBase
     {
         IUsersGroups userGroups;
         private IConfiguration configKeys;
@@ -25,29 +23,29 @@ namespace ClaimsCodesAPI.Controllers
         /// <summary>
         /// Connection String List
         /// </summary>
-        private ConnectionStrings ConnectionStringKeys;
+        private ConnectionStrings connectionStringKeys;
         private int? clientId;
         private string userName;
         private string userDsn;
         private readonly LinkGenerator _linkGenerator;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        private Helper helper { get => new Helper(this.ClientId, this.configKeys, this.ConnectionStringKeys); }
+        private Helper helper { get => new Helper(this.ClientId, this.configKeys, this.connectionStringKeys); }
 
         private string SecurityConnectionString
         {
-            get => this.ConnectionStringKeys.RMXSecurity;
+            get => this.connectionStringKeys.RMXSecurity;
         }
 
         private string ViewConnectionString
         {
-            get => this.ConnectionStringKeys.ViewDataSource;
+            get => this.connectionStringKeys.ViewDataSource;
         }
 
         private string SessionConnectionString
         {
             get
             {
-                return this.ConnectionStringKeys.SessionDataSource;
+                return this.connectionStringKeys.SessionDataSource;
             }
         }
 
@@ -85,12 +83,12 @@ namespace ClaimsCodesAPI.Controllers
             }
         }
 
-        public GroupUsersController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
+        public UsersGroupsController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
                     LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
         {
             this.userGroups = userGroups;
             this.configKeys = configuration;
-            this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             _linkGenerator = generator;
             _httpContextAccessor = httpContextAccessor;
         }
@@ -99,22 +97,20 @@ namespace ClaimsCodesAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> CustomizeUserList()
         {
-            SystemUserList objReturn = null;
             SystemUserRequest p_objRequest = new SystemUserRequest();
             string callerNode;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
                 p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
                 callerNode = p_objRequest.Caller;
                 if (callerNode == null)
                 {
-                    UsersGroups userHelper = new UsersGroups(this.ClientId, objUserLogin, configKeys, ConnectionStringKeys);
-                    objReturn = new SystemUserList();
+                    UsersGroups userHelper = new UsersGroups(this.ClientId, objUserLogin, configKeys, connectionStringKeys);
                     this.userGroups = userHelper;
-                    objReturn = await this.userGroups.GetUserList(p_objRequest, requestParams, objUserLogin);
+                    var objReturn = await this.userGroups.GetUserList(p_objRequest, requestParams, objUserLogin);
 
                     SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                     {
@@ -136,32 +132,26 @@ namespace ClaimsCodesAPI.Controllers
                 objAPIException.Type = MessageType.ERROR;
                 return this.Ok(objAPIException);
             }
-            finally
-            {
-                objReturn = null;
-            }
         }
 
         [Route("groups")]
         [HttpGet]
         public async Task<IActionResult> CustomizeGroupList()
         {
-            SystemUserList objReturn = null;
             SystemUserRequest p_objRequest = new SystemUserRequest();
             string callerNode;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
                 p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
                 callerNode = p_objRequest.Caller;
                 if (callerNode == null)
                 {
-                    UsersGroups userHelper = new UsersGroups(this.ClientId, objUserLogin, configKeys, ConnectionStringKeys);
-                    objReturn = new SystemUserList();
+                    UsersGroups userHelper = new UsersGroups(this.ClientId, objUserLogin, configKeys, connectionStringKeys);
                     this.userGroups = userHelper;
-                    objReturn = await this.userGroups.GetGroupList(p_objRequest, requestParams, objUserLogin);
+                    var objReturn = await this.userGroups.GetGroupList(p_objRequest, requestParams, objUserLogin);
 
                     SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                     {
@@ -181,10 +171,6 @@ namespace ClaimsCodesAPI.Controllers
                 objAPIException.Message = "Error : " + ex.Message;
                 objAPIException.Type = MessageType.ERROR;
                 return this.Ok(objAPIException);
-            }
-            finally
-            {
-                objReturn = null;
             }
         }
 

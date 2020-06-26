@@ -8,7 +8,7 @@
         /// <value>
         /// The group identifier.
         /// </value>
-        public int GroupID { get; set; }
+        public int Id { get; set; }
 
         /// <summary>
         /// Gets or sets the name.
@@ -16,6 +16,11 @@
         /// <value>
         /// The name.
         /// </value>
-        public string GroupName { get; set; }
+        public string Name { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public string Type { get; set; }
     }
 }

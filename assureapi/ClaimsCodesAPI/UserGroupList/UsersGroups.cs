@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Data.Common;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,7 +9,6 @@ using Claims.Common;
 using Claims.Db;
 using Claims.Model;
 using Claims.Security;
-using Claims.Settings;
 using ClaimsCodesAPI.Models;
 using Microsoft.Extensions.Configuration;
 
@@ -49,32 +47,29 @@ namespace ClaimsCodesAPI.UserGroupList
         /// <param name="requestParams"></param>
         /// <param name="objUserLogin"></param>
         /// <returns></returns>
-        public async Task<SystemUserList> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
+        public async Task<SystemUserList<List<UserList>>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
         {
             string objTempNode = null;
             StringBuilder sbSql = null;
             LocalCache objCache = null;
-            string sDSNno = string.Empty;
             List<UserList> objTempList = null;
             List<int> objUserId = null;
-            string sDatabaseName = string.Empty;
-            string sSecDSN = RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
+            string secDSN = RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
             string sSQL = "";
             string sName = "";
             string sFirstName = "";
             string sLastName = "";
-            string sParentForm = "";
+            string parentForm = "";
             string LookupString = " ";
             string filterKey = string.Empty;
             string filtervalue = string.Empty;
-            string sTmpUserId = "";
-            bool bAllowGlobalPeek = false;
+            string tmpUserId = "";
+            bool IsAllowGlobalPeek = false;
             string users = string.Empty;
-            string sRecordsPerPage = string.Empty;
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             Dictionary<string, object> sqlParameters2 = new Dictionary<string, object>();
             bool bRestrictDiariesFlag = false;
-            string sRestrictDiaries = string.Empty;
+            string restrictDiaries = string.Empty;
             string sSql = string.Empty;
             int iRecordId = 0;
             string strcustomizedUserId = string.Empty;
@@ -82,14 +77,13 @@ namespace ClaimsCodesAPI.UserGroupList
             string label = string.Empty;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string subordinatesLoginNameForLoggedInUser = string.Empty;
-            SystemUserList objSystemUserList = new SystemUserList();
-            dynamic objDynamicUserList;
+            SystemUserList<List<UserList>> objSystemUserList = new SystemUserList<List<UserList>>();
             if (string.IsNullOrEmpty(p_objRequest.View))
                 p_objRequest.View = "user";
             try
             {
                 objTempList = new List<UserList>();
-                sParentForm = p_objRequest.ParentForm;
+                parentForm = p_objRequest.ParentForm;
                 foreach (var filterPair in requestParams.Where(x => x.Key.Contains("filter")))
                 {
                     filterKey = filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
@@ -104,24 +98,24 @@ namespace ClaimsCodesAPI.UserGroupList
                 {
                     while (objReader.Read())
                     {
-                        sRestrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
-                        if (!string.IsNullOrEmpty(sRestrictDiaries) && sRestrictDiaries.Equals("1"))
+                        restrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
+                        if (!string.IsNullOrEmpty(restrictDiaries) && restrictDiaries.Equals("1"))
                         {
                             bRestrictDiariesFlag = true;
                         }
                     }
                 }
 
-                p_objRequest.OptionFlag = (sParentForm == "creatediary" || sParentForm == "autodiarysetup" || sParentForm == "enhancednotes" || sParentForm == "emaildocs" || sParentForm == "email-doc" || sParentForm == "weblinksetup") ?
+                p_objRequest.OptionFlag = (parentForm == "creatediary" || parentForm == "autodiarysetup" || parentForm == "enhancednotes" || parentForm == "emaildocs" || parentForm == "email-doc" || parentForm == "weblinksetup") ?
                     "1" : "0";
                 objTempNode = p_objRequest.ParentForm;
                 sbSql = new StringBuilder();
                 sqlParameters.Add("p_lDSNId", objUserLogin.objRiskmasterDatabase.DataSourceId.ToString());
-                if (sParentForm == "peekdiary")
+                if (parentForm == "peekdiary")
                 {
-                    sTmpUserId = " " + objUserLogin.UserId + " ";
+                    tmpUserId = " " + objUserLogin.UserId + " ";
                     UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
-                    bAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", objUserLogin.objRiskmasterDatabase.ConnectionString), m_iClientId);
+                    IsAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", objUserLogin.objRiskmasterDatabase.ConnectionString), m_iClientId);
                     sbSql = new StringBuilder();
                     sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
                     sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
@@ -130,9 +124,9 @@ namespace ClaimsCodesAPI.UserGroupList
                     sqlParameters.Add("p_lLoginUser", objUserLogin.UserId);
                     sbSql.Append(" AND USER_DETAILS_TABLE.USER_ID <>( ~p_lLoginUser~ )");
 
-                    if (!bAllowGlobalPeek)
+                    if (!IsAllowGlobalPeek)
                     {
-                        subordinatesLoginNameForLoggedInUser = CommonFunctions.GetSubForLoggedInUser(sSecDSN, objUserLogin.UserId.ToString(), m_iClientId, objUserLogin.objRiskmasterDatabase.DataSourceId);
+                        subordinatesLoginNameForLoggedInUser = CommonFunctions.GetSubForLoggedInUser(secDSN, objUserLogin.UserId.ToString(), m_iClientId, objUserLogin.objRiskmasterDatabase.DataSourceId);
                         sbSql.AppendFormat(" AND USER_DETAILS_TABLE.LOGIN_NAME IN ('{0}')", subordinatesLoginNameForLoggedInUser.Replace(",", "','"));
                     }
                 }
@@ -143,7 +137,7 @@ namespace ClaimsCodesAPI.UserGroupList
                     sbSql.Append(" WHERE DSNID= ~p_lDSNId~");
                     sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
                 }
-                if (sParentForm == "email-doc" || sParentForm == "emaildocs")
+                if (parentForm == "email-doc" || parentForm == "emaildocs")
                 {
                     if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
                     {
@@ -257,7 +251,6 @@ namespace ClaimsCodesAPI.UserGroupList
                 sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
 
                 objSystemUserList.List = new List<UserList>();
-                objSystemUserList.Group = new List<Group>();
                 StringBuilder sbUserIDs = new StringBuilder();
                 List<string> oListUserIDs = new List<string>();
 
@@ -304,7 +297,7 @@ namespace ClaimsCodesAPI.UserGroupList
 
                 if (string.Compare(p_objRequest.View, "user") == 0)
                 {
-                    using (DbReader objReader = DbFactory.ExecuteReader(sSecDSN, sbSql.ToString(), sqlParameters))
+                    using (DbReader objReader = DbFactory.ExecuteReader(secDSN, sbSql.ToString(), sqlParameters))
                     {
                         while (objReader.Read())
                         {
@@ -324,7 +317,7 @@ namespace ClaimsCodesAPI.UserGroupList
                                 sName = sFirstName;
                             }
                             int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), m_iClientId);
-                            objSystemUser.UserID = sUserID;
+                            objSystemUser.Id = sUserID;
                             objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                                                        .Select(x => int.Parse(x.Trim()))
                                                        .Contains(Convert.ToInt32(sUserID)) ? true : false;
@@ -338,14 +331,15 @@ namespace ClaimsCodesAPI.UserGroupList
                             {
                                 words = sGroupNameAndId.Split('|');
                                 objSystemUser.GroupName = words[1];
-                                objSystemUser.GroupID = Conversion.ConvertStrToInteger(words[0]);
+                                objSystemUser.GroupId = Conversion.ConvertStrToInteger(words[0]);
                             }
                             else
                             {
                                 objSystemUser.GroupName = "";
-                                objSystemUser.GroupID = 0;
+                                objSystemUser.GroupId = 0;
                             }
                             objSystemUser.Email = objReader.GetValue("EMAIL_ADDR").ToString();
+                            objSystemUser.Type = "user";
                             objSystemUserList.List.Add(objSystemUser);
                         }
                     }
@@ -353,7 +347,7 @@ namespace ClaimsCodesAPI.UserGroupList
 
                 else if (string.Compare(p_objRequest.View, "myuser") == 0)
                 {
-                    using (DbReader objReader = DbFactory.ExecuteReader(sSecDSN, sbSql.ToString(), sqlParameters))
+                    using (DbReader objReader = DbFactory.ExecuteReader(secDSN, sbSql.ToString(), sqlParameters))
                     {
                         while (objReader.Read())
                         {
@@ -374,7 +368,7 @@ namespace ClaimsCodesAPI.UserGroupList
                                 sName = sFirstName;
                             }
                             int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), m_iClientId);
-                            objSystemUser.UserID = sUserID;
+                            objSystemUser.Id = sUserID;
                             objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                                                        .Select(x => int.Parse(x.Trim()))
                                                        .Contains(Convert.ToInt32(sUserID)) ? true : false;
@@ -388,13 +382,14 @@ namespace ClaimsCodesAPI.UserGroupList
                             {
                                 words = sGroupNameAndId.Split('|');
                                 objSystemUser.GroupName = words[1];
-                                objSystemUser.GroupID = Conversion.ConvertStrToInteger(words[0]);
+                                objSystemUser.GroupId = Conversion.ConvertStrToInteger(words[0]);
                             }
                             else
                             {
                                 objSystemUser.GroupName = "";
-                                objSystemUser.GroupID = 0;
+                                objSystemUser.GroupId = 0;
                             }
+                            objSystemUser.Type = "user";
                             objSystemUser.Email = Convert.ToString(objReader.GetValue("EMAIL_ADDR"));
                             if (objSystemUser.IsFavorite.ToString() == "True")
                             {
@@ -427,7 +422,7 @@ namespace ClaimsCodesAPI.UserGroupList
                     {
                         foreach (string sBESUser in alBESUsers)
                         {
-                            if (dUserList.UserID.Equals(sBESUser.Trim()))
+                            if (dUserList.Id.Equals(sBESUser.Trim()))
                             {
                                 alAdd.Add(dUserList);
                                 break;
@@ -444,8 +439,6 @@ namespace ClaimsCodesAPI.UserGroupList
                 }
 
                 objSystemUserList.Total = (objSystemUserList.List as List<UserList>).Count;
-                objDynamicUserList = objSystemUserList;
-                objSystemUserList = objDynamicUserList;
             }
             catch (Exception ex)
             {
@@ -453,7 +446,6 @@ namespace ClaimsCodesAPI.UserGroupList
             }
             finally
             {
-                objDynamicUserList = null;
                 objTempList = null;
                 sbSql = null;
                 sSql = null;
@@ -473,40 +465,35 @@ namespace ClaimsCodesAPI.UserGroupList
         /// <param name="requestParams"></param>
         /// <param name="objUserLogin"></param>
         /// <returns></returns>
-        public async Task<SystemUserList> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
+        public async Task<SystemUserList<List<Group>>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
         {
             LocalCache objCache = null;
-            string sDSNno = string.Empty;
-            string sDatabaseName = string.Empty;
-            string sSecDSN = RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
+            string secDSN = RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
             string sSQL = "";
-            string sParentForm = "";
+            string parentForm = "";
             string LookupString = " ";
             string filterKey = string.Empty;
             string filtervalue = string.Empty;
             string users = string.Empty;
-            string sRecordsPerPage = string.Empty;
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             Dictionary<string, object> sqlParameters2 = new Dictionary<string, object>();
             bool bRestrictDiariesFlag = false;
-            string sRestrictDiaries = string.Empty;
+            string restrictDiaries = string.Empty;
             string sSql = string.Empty;
             string strcustomizedUserId = string.Empty;
             string strcustomizedUserIdCommaSep = string.Empty;
             string label = string.Empty;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string subordinatesLoginNameForLoggedInUser = string.Empty;
-            SystemUserList objSystemUserList = new SystemUserList();
-            dynamic objDynamicUserList;
+            SystemUserList<List<Group>> objSystemUserList = new SystemUserList<List<Group>>();
             try
             {
-                sParentForm = p_objRequest.ParentForm;
+                parentForm = p_objRequest.ParentForm;
                 foreach (var filterPair in requestParams.Where(x => x.Key.Contains("filter")))
                 {
                     filterKey = filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
                     if (!string.IsNullOrEmpty(filterKey) && !string.IsNullOrEmpty(filterPair.Value))
                     {
-
                         LookupString = filterPair.Value;
                     }
                 }
@@ -516,8 +503,8 @@ namespace ClaimsCodesAPI.UserGroupList
                 {
                     while (objReader.Read())
                     {
-                        sRestrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
-                        if (!string.IsNullOrEmpty(sRestrictDiaries) && sRestrictDiaries.Equals("1"))
+                        restrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
+                        if (!string.IsNullOrEmpty(restrictDiaries) && restrictDiaries.Equals("1"))
                         {
                             bRestrictDiariesFlag = true;
                         }
@@ -550,11 +537,10 @@ namespace ClaimsCodesAPI.UserGroupList
                         }
                     }
                 }
-                objSystemUserList.List = new List<UserList>();
-                objSystemUserList.Group = new List<Group>();
+                 
                 StringBuilder sbUserIDs = new StringBuilder();
                 List<string> oListUserIDs = new List<string>();
-
+                objSystemUserList.List = new List<Group>();
                 string groupName = string.Empty;
                 if (objUserLogin.objRiskmasterDatabase.OrgSecFlag && bRestrictDiariesFlag)
                 {
@@ -583,9 +569,10 @@ namespace ClaimsCodesAPI.UserGroupList
                         while (objReader.Read())
                         {
                             Group objGroupName = new Group();
-                            objGroupName.GroupID = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
-                            objGroupName.GroupName = objReader.GetValue("GROUP_NAME").ToString().Trim();
-                            objSystemUserList.Group.Add(objGroupName);
+                            objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
+                            objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
+                            objGroupName.Type = "group";
+                            objSystemUserList.List.Add(objGroupName);
                         }
                     }
                 }
@@ -608,9 +595,10 @@ namespace ClaimsCodesAPI.UserGroupList
                             while (objReader.Read())
                             {
                                 Group objGroupName = new Group();
-                                objGroupName.GroupID = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
-                                objGroupName.GroupName = objReader.GetValue("GROUP_NAME").ToString().Trim();
-                                objSystemUserList.Group.Add(objGroupName);
+                                objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
+                                objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
+                                objGroupName.Type = "group";
+                                objSystemUserList.List.Add(objGroupName);
                             }
                         }
                     }
@@ -622,17 +610,15 @@ namespace ClaimsCodesAPI.UserGroupList
                             while (objReader.Read())
                             {
                                 Group objGroupName = new Group();
-                                objGroupName.GroupID = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
-                                objGroupName.GroupName = objReader.GetValue("GROUP_NAME").ToString().Trim();
-                                objSystemUserList.Group.Add(objGroupName);
+                                objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
+                                objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
+                                objGroupName.Type = "group";
+                                objSystemUserList.List.Add(objGroupName);
                             }
                         }
                     }
                 }
-                objDynamicUserList = objSystemUserList;
-                objSystemUserList.Total = objSystemUserList.Group.Count;
-                objDynamicUserList.List = objSystemUserList.Group.ToList();
-                objSystemUserList = objDynamicUserList;
+                objSystemUserList.Total = objSystemUserList.List.Count;
             }
             catch (Exception ex)
             {
@@ -640,7 +626,6 @@ namespace ClaimsCodesAPI.UserGroupList
             }
             finally
             {
-                objDynamicUserList = null;
                 sSql = null;
                 if (objCache != null)
                 {

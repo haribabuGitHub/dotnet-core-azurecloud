@@ -1070,50 +1070,48 @@ namespace Claims.Common
 
         public static string GetSubForLoggedInUser(string m_sSecConnectString, string iUserId, int iClientId, long dataSourceId)
         {
-            string sLoginNames = string.Empty;
-            StringBuilder sSql = null;
+            string loginNames = string.Empty;
+            StringBuilder query = null;
             DbConnection objDbConn = null;
-            string sSecurityDsn = string.Empty;
             try
             {
+                Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+                sqlParameters.Add("userId", iUserId);
+                sqlParameters.Add("dsnId", dataSourceId);
                 objDbConn = DbFactory.GetDbConnection(m_sSecConnectString);
-                sSql = new StringBuilder();
+                query = new StringBuilder();
+                List<string> lstLoginName = new List<string>();
                 objDbConn.Open();
                 if (objDbConn.DatabaseType != eDatabaseType.DBMS_IS_ORACLE)
                 {
-                    sSql.Append("WITH SUBORDINATELEVEL(LOGIN_NAME,USER_ID, MANAGER_ID, LEVEL)");
-                    sSql.Append(" AS ( ");
-                    sSql.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, USER_TABLE.MANAGER_ID, 1 FROM USER_TABLE ");
-                    sSql.Append(" INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
-                    sSql.AppendFormat(" WHERE USER_DETAILS_TABLE.USER_ID = {0} AND USER_DETAILS_TABLE.DSNID = {1} ", iUserId, dataSourceId);
-                    sSql.Append(" UNION ALL");
-                    sSql.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,U.USER_ID, U.MANAGER_ID, S.LEVEL+1 FROM USER_TABLE AS U ");
-                    sSql.Append("INNER JOIN USER_DETAILS_TABLE ON U.USER_ID = USER_DETAILS_TABLE.USER_ID ");
-                    sSql.Append(" JOIN SUBORDINATELEVEL AS S");
-                    sSql.AppendFormat(" ON U.MANAGER_ID = S.USER_ID AND USER_DETAILS_TABLE.DSNID = {0} )", dataSourceId);
-                    sSql.Append(" SELECT DISTINCT LOGIN_NAME,USER_ID, LEVEL - 1  FROM SUBORDINATELEVEL ");
+                    query.Append("WITH SUBORDINATELEVEL(LOGIN_NAME,USER_ID, MANAGER_ID, LEVEL)");
+                    query.Append(" AS ( ");
+                    query.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, USER_TABLE.MANAGER_ID, 1 FROM USER_TABLE ");
+                    query.Append(" INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
+                    query.AppendFormat(" WHERE USER_DETAILS_TABLE.USER_ID = ~userId~ AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
+                    query.Append(" UNION ALL");
+                    query.Append(" SELECT USER_DETAILS_TABLE.LOGIN_NAME,U.USER_ID, U.MANAGER_ID, S.LEVEL+1 FROM USER_TABLE AS U ");
+                    query.Append("INNER JOIN USER_DETAILS_TABLE ON U.USER_ID = USER_DETAILS_TABLE.USER_ID ");
+                    query.Append(" JOIN SUBORDINATELEVEL AS S");
+                    query.AppendFormat(" ON U.MANAGER_ID = S.USER_ID AND USER_DETAILS_TABLE.DSNID = ~dsnId~ )");
+                    query.Append(" SELECT DISTINCT LOGIN_NAME,USER_ID, LEVEL - 1  FROM SUBORDINATELEVEL ");
                 }
                 else
                 {
-                    sSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, LEVEL -1");
-                    sSql.Append(" FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
-                    sSql.AppendFormat(" START WITH USER_TABLE.USER_ID = {0} AND USER_DETAILS_TABLE.DSNID = {1} ", iUserId, dataSourceId);
-                    sSql.AppendFormat(" CONNECT BY PRIOR USER_TABLE.USER_ID = USER_TABLE.MANAGER_ID AND USER_DETAILS_TABLE.DSNID = {0} ", dataSourceId);
+                    query.Append("SELECT DISTINCT USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.USER_ID, LEVEL -1");
+                    query.Append(" FROM USER_TABLE INNER JOIN USER_DETAILS_TABLE ON USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID ");
+                    query.AppendFormat(" START WITH USER_TABLE.USER_ID = ~userId~ AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
+                    query.AppendFormat(" CONNECT BY PRIOR USER_TABLE.USER_ID = USER_TABLE.MANAGER_ID AND USER_DETAILS_TABLE.DSNID = ~dsnId~ ");
 
                 }
-                using (DbReader objReader = objDbConn.ExecuteReader(sSql.ToString()))
+                using (DbReader objReader = objDbConn.ExecuteReader(query.ToString(), sqlParameters))
                 {
                     while (objReader.Read())
                     {
-                        if (string.IsNullOrEmpty(sLoginNames))
-                        {
-                            sLoginNames = Conversion.ConvertObjToStr(objReader["LOGIN_NAME"]);
-                        }
-                        else
-                        {
-                            sLoginNames = sLoginNames + "," + Conversion.ConvertObjToStr(objReader["LOGIN_NAME"]);
-                        }
+                        lstLoginName.Add(Conversion.ConvertObjToStr(objReader["LOGIN_NAME"]));
+                         
                     }
+                    loginNames = string.Join(',', lstLoginName);
                 }
             }
             catch (RMAppException p_objException)
@@ -1124,14 +1122,7 @@ namespace Claims.Common
             {
                 throw new RMAppException(Globalization.GetString("CommonFunctions.GetSubForLoggedInUser.Error", iClientId), p_objException);
             }
-            finally
-            {
-                if (objDbConn != null)
-                {
-                    objDbConn.Dispose();
-                }
-            }
-            return sLoginNames;
+            return loginNames;
         }
     }
 }

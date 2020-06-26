@@ -7,8 +7,8 @@ namespace ClaimsCodesAPI.UserGroupList
 {
     public interface IUsersGroups
     {
-        public Task<SystemUserList> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin);
-        public Task<SystemUserList> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin);
+        public Task<SystemUserList<List<UserList>>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin);
+        public Task<SystemUserList<List<Group>>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin);
 
     }
 }

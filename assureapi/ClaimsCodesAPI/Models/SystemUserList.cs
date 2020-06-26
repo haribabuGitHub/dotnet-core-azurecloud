@@ -2,27 +2,19 @@
 
 namespace ClaimsCodesAPI.Models
 {
-    public class SystemUserList
+    public class SystemUserList<T>
     {
-        
-
-        /// <summary>
-        /// Gets or sets the group.
-        /// </summary>
-        /// <value>
-        /// The group.
-        /// </value>
-        public List<Group> Group { get; set; }
- 
-        
         /// <summary>
         /// Gets or sets the list.
         /// </summary>
         /// <value>
         /// The list.
         /// </value>
-        public dynamic List { get; set; }
+        public T List { get; set; }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public int Total { get; set; }
         
     }
@@ -35,7 +27,7 @@ namespace ClaimsCodesAPI.Models
         /// <value>
         /// The user identifier.
         /// </value>
-        public int UserID { get; set; }
+        public int Id { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the login.
@@ -83,7 +75,7 @@ namespace ClaimsCodesAPI.Models
         /// <value>
         /// The group identifier.
         /// </value>
-        public int GroupID { get; set; }
+        public int GroupId { get; set; }
 
         /// <summary>
         /// Gets or sets the email.
@@ -100,6 +92,11 @@ namespace ClaimsCodesAPI.Models
         /// The Favorite User.
         /// </value>
         public bool IsFavorite { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public string Type { get; set; }
     }
 
     public class SystemUserRequest
