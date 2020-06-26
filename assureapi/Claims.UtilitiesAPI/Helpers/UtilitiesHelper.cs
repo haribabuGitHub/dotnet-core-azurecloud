@@ -41,7 +41,7 @@ namespace Claims.UtilitiesAPI.Helpers
             LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
         }
 
-        private List<Codes> setCodeListInfo(string sourceCode, LocalCache objCache)
+        internal List<Codes> setCodeListInfo(string sourceCode, LocalCache objCache)
         {
             Codes code;
             string[] sourceCodeArray = sourceCode.Split(' ');

@@ -286,7 +286,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
 			try
 			{
 				objOptions=new CheckOptions(userLogin.objRiskmasterDatabase.DataSourceId.ToString(),connectionString, base.ClientId, configKeys, connectionStringKeys);
-				objOptions.Save(p_objXmlIn);
+				p_objXmlOut = objOptions.Save(p_objXmlIn);
 				return true;
 			}
 			catch( RMAppException p_objException )

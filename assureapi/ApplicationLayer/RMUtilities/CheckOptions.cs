@@ -10,6 +10,8 @@ using System.Data;
 using System.Text;
 using System.Xml;
 using Claims.Model;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Claims.Application.RMUtilities
 {
@@ -239,24 +241,28 @@ namespace Claims.Application.RMUtilities
             XMLDoc = p_objXmlDocument;
              return XMLDoc;
         }
-		
 
-		/// <summary>
-		/// Function Gets data to populate Screen
-		/// </summary>
-		/// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
-		/// <returns>Xml containing the data to be populated on screen</returns>
-		public XmlDocument Get(XmlDocument p_objXmlDocument, string langCode)
+        public Dictionary<string, string> scheduleCheck = new Dictionary<string, string>() { 
+            { "0", "Friday" },
+            { "1", "Monday" },
+            { "2", "saturday" },
+            { "3", "Thursday" }
+        };
+
+        /// <summary>
+        /// Function Gets data to populate Screen
+        /// </summary>
+        /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
+        /// <returns>Xml containing the data to be populated on screen</returns>
+        public XmlDocument Get(XmlDocument p_objXmlDocument, string langCode)
 		{
             string sLangCode = langCode;
             string sDsnId=m_sDsnId;
 			string sSecureDSN=m_sSecureDSN;
-            string sCheckPrintMapping = string.Empty;
             string sDefDstrbnTypeScode = string.Empty;
             string sDefDstrbnTypeDesc = string.Empty;
 			XmlElement objElement=null;
 			XmlElement objParent=null;
-			string sValues="";
 			XmlNode objNode=null;
 			DbReader objRead=null;
 			int iDupNoDays=0;
@@ -268,22 +274,13 @@ namespace Claims.Application.RMUtilities
             int iCheckPaperBin = 0;
             int iEobPaperBin = 0;
             string sPrinterName = string.Empty;
-          
 			int iCheckToFile=0;
 			int iDupPayCriteria=0;
             int iPreCheckOrgLvl = 0;
             StringBuilder sbSql=null;
 			LocalCache objCache=null;
-			XmlElement objRowTxt=null;
-			XmlElement objLstRow=null;
 			XMLDoc = p_objXmlDocument;
-            XmlAttribute Xattribute=null;
 			int iDupFlag=0;
-			string sLOB="";
-            string sDistributionType = "";
-            string sEFTShortCode = "EFT";
-            string sManualShortCode = "MAL";
-			int iTmp=0;
             int iDaysApproval = 0;
             int iHoursApproval = 0;
             int iZeroEscalationFunds = 1;
@@ -313,632 +310,326 @@ namespace Claims.Application.RMUtilities
 			try
 			{
 				Get();
-                objNode = p_objXmlDocument.SelectSingleNode("//LOB");
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				sLOB=objCache.GetTableId("LINE_OF_BUSINESS").ToString();
-				objCache.Dispose();
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT ");
-				sbSql.Append(string.Format(" WHERE CODES.TABLE_ID ={0}","~sLOB~"));
-				sbSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID ");
-				sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0 ");
-				sbSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
-                dictParams.Add("sLOB",sLOB);
-               
-                objRead = DbFactory.ExecuteReader(base.ConnectString, sbSql.ToString(), dictParams);
-                dictParams.Clear(); 
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim()+" "
-						+Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC")).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-
-                sbSql = new StringBuilder();
-                objNode = XMLDoc.SelectSingleNode("//control[@name='lstDistributionType']"); 
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                sDistributionType = objCache.GetTableId("DISTRIBUTION_TYPE").ToString();
-                objCache.Dispose();
-                sbSql = new StringBuilder();
-                
-                sbSql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES INNER JOIN CODES_TEXT ");
-                sbSql.Append("ON CODES.CODE_ID = CODES_TEXT.CODE_ID ");
-                sbSql.AppendFormat(" WHERE CODES.TABLE_ID ={0}", "~sDistributionType~");
-                sbSql.AppendFormat(" AND CODES.SHORT_CODE NOT IN ({0},{1})", "~sEFTShortCode~", "~sManualShortCode~");
-                sbSql.Append(" AND CODES.CODE_ID NOT IN (SELECT DSTRBN_TYPE_CODE FROM CHECK_PRINT_OPTIONS)");
-                sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0");
-                sbSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
-                dictParams.Add("sDistributionType", sDistributionType);
-                dictParams.Add("sEFTShortCode", sEFTShortCode);
-                dictParams.Add("sManualShortCode", sManualShortCode);
-
-                objRead = DbFactory.ExecuteReader(base.ConnectString, sbSql.ToString(), dictParams);
-                dictParams.Clear();
-
-                while (objRead.Read())
+                using (objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings))
                 {
-                    objElement = XMLDoc.CreateElement("option");
-                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
-                    objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC")).Trim();
-                    objNode.AppendChild(objElement);
-                }
-                if (!objRead.IsClosed)
-                {
-                    objRead.Close();
-                }
+                    GetPrintDistributionDetails(XMLDoc, objCache);
 
-                sbSql = new StringBuilder();
-                objNode = XMLDoc.SelectSingleNode("//control[@name='lstPrintDistribution']");
-                sbSql = new StringBuilder();
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT MAX_PAYEES, DUP_NUM_DAYS,CHECK_PAPER_BIN,EOB_PAPER_BIN,PRINTER_NAME,CHECK_TO_FILE,DUP_PAY_CRITERIA,DUPLICATE_FLAG,DIRECT_TO_PRINTER,PRT_PAYEE_EOB,PRT_EOB_DESC,PRT_CLMNT_EOB,DAYS_FOR_APPROVAL,HOURS_FOR_APPROVAL,DAYS_APP_RESERVES,HOURS_APP_RESERVES,DISABLE_EMAIL_NOTIFY_FOR_SUPV,DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_PYMT,PRE_CHK_ORG_LEVEL,SCH_DATE_AUTOCHECK,SCH_DATE_NONOCC_PMT,SCH_DATE_COMBINED_PMT,WEEKEND_SCHEDULE,USE_SUP_APP_PAYMENTS,ALLOW_SUP_GRP_APPROVE,ALLOW_SUP_GRP_APPROVE_RSV,USE_HOLD_RESERVES,EOB_DESC_NEXT,ENABLE_EMAIL_NOTIFY_FOR_CR,ENABLE_DIARY_NOTIFY_FOR_CR,USE_HOLD_INCURRED_LIMITS, DEF_DSTRBN_TYPE_CODE,DISABLE_DIARY_NOTIFY_APPROVAL, ZERO_ESCALATION_FUNDS, ZERO_ESCALATION_RESERVES, ATTACH_EOB_TO_CLAIM FROM CHECK_OPTIONS ");
 
-                sbSql.Append("SELECT DSTRBN_TYPE_CODE, CT.CODE_DESC DSTRBN_TYPE_NAME, PRINT_OPTION,");
-                sbSql.Append("CASE ");
-	            sbSql.Append("WHEN PRINT_OPTION = 0 THEN 'To Printer Only' ");
-	            sbSql.Append("WHEN PRINT_OPTION = 1 THEN 'To File Only' ");
-	            sbSql.Append("WHEN PRINT_OPTION = 2 THEN 'To Printer and File' ");
-	            sbSql.Append("WHEN PRINT_OPTION = 3 THEN 'To Custom File Only' ");
-	            sbSql.Append("WHEN PRINT_OPTION = 4 THEN 'To Printer and Custom File Only' ");
-                sbSql.Append("WHEN PRINT_OPTION = 5 THEN 'To ViewPost Only' ");
-                sbSql.Append("END PRINT_OPTION_NAME ");
-                sbSql.Append("From CHECK_PRINT_OPTIONS CPO INNER JOIN CODES_TEXT CT ");
-                sbSql.Append("ON CPO.DSTRBN_TYPE_CODE = CT.CODE_ID");
 
-                objRead = DbFactory.ExecuteReader(base.ConnectString, sbSql.ToString(), dictParams);
-                dictParams.Clear();
-
-                while (objRead.Read())
-                {
-                    objElement = XMLDoc.CreateElement("option");
-                    sCheckPrintMapping += Conversion.ConvertObjToStr(objRead.GetValue("DSTRBN_TYPE_CODE")) + "|" + Conversion.ConvertObjToStr(objRead.GetValue("PRINT_OPTION")) + ",";
-                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("DSTRBN_TYPE_CODE")) + "|" + Conversion.ConvertObjToStr(objRead.GetValue("PRINT_OPTION")));
-                    objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("DSTRBN_TYPE_NAME")) + "|" + Conversion.ConvertObjToStr(objRead.GetValue("PRINT_OPTION_NAME"));
-                    objNode.AppendChild(objElement);
-                }
-                if (!objRead.IsClosed)
-                {
-                    objRead.Close();
-                }
-
-                objNode = XMLDoc.SelectSingleNode("//control[@name='txtMapping']");
-                objNode.InnerText = sCheckPrintMapping;
-
-                sbSql = new StringBuilder();
-				
-                sbSql.Append(" SELECT MAX_PAYEES, DUP_NUM_DAYS,CHECK_PAPER_BIN,EOB_PAPER_BIN,PRINTER_NAME,CHECK_TO_FILE,DUP_PAY_CRITERIA,DUPLICATE_FLAG,DIRECT_TO_PRINTER,PRT_PAYEE_EOB,PRT_EOB_DESC,PRT_CLMNT_EOB,DAYS_FOR_APPROVAL,HOURS_FOR_APPROVAL,DAYS_APP_RESERVES,HOURS_APP_RESERVES,DISABLE_EMAIL_NOTIFY_FOR_SUPV,DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_PYMT,PRE_CHK_ORG_LEVEL,SCH_DATE_AUTOCHECK,SCH_DATE_NONOCC_PMT,SCH_DATE_COMBINED_PMT,WEEKEND_SCHEDULE,USE_SUP_APP_PAYMENTS,ALLOW_SUP_GRP_APPROVE,ALLOW_SUP_GRP_APPROVE_RSV,USE_HOLD_RESERVES,EOB_DESC_NEXT,ENABLE_EMAIL_NOTIFY_FOR_CR,ENABLE_DIARY_NOTIFY_FOR_CR,USE_HOLD_INCURRED_LIMITS, DEF_DSTRBN_TYPE_CODE,DISABLE_DIARY_NOTIFY_APPROVAL, ZERO_ESCALATION_FUNDS, ZERO_ESCALATION_RESERVES, ATTACH_EOB_TO_CLAIM FROM CHECK_OPTIONS ");
-               
-
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				if (objRead.Read())
-				{
-                    iDupNoDays = Conversion.ConvertObjToInt(objRead.GetValue("DUP_NUM_DAYS"), m_iClientId);
-                    
-                    iCheckPaperBin = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_PAPER_BIN"), m_iClientId);
-                    iEobPaperBin = Conversion.ConvertObjToInt(objRead.GetValue("EOB_PAPER_BIN"), m_iClientId);
-                    sPrinterName = Conversion.ConvertObjToStr(objRead.GetValue("PRINTER_NAME"));
-                    iPrintClmtEOB = Conversion.ConvertObjToInt(objRead.GetValue("PRT_CLMNT_EOB"), m_iClientId);
-                    iDirectToPrinter = Conversion.ConvertObjToInt(objRead.GetValue("DIRECT_TO_PRINTER"), m_iClientId);
-					iEOBDescNext = Conversion.ConvertObjToInt(objRead.GetValue("EOB_DESC_NEXT"), m_iClientId);
-                    iPrintPayeeEOB = Conversion.ConvertObjToInt(objRead.GetValue("PRT_PAYEE_EOB"), m_iClientId);
-                    iPrintEOBDesc = Conversion.ConvertObjToInt(objRead.GetValue("PRT_EOB_DESC"), m_iClientId); 
-                    iCheckToFile = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_TO_FILE"), m_iClientId);
-                    iDupPayCriteria = Conversion.ConvertObjToInt(objRead.GetValue("DUP_PAY_CRITERIA"), m_iClientId);
-                    iPreCheckOrgLvl = Conversion.ConvertObjToInt(objRead.GetValue("PRE_CHK_ORG_LEVEL"), m_iClientId);
-                    
-                    iDupFlag = Conversion.ConvertObjToInt(objRead.GetValue("DUPLICATE_FLAG"), m_iClientId);
-                    iHoursApproval = Conversion.ConvertObjToInt(objRead.GetValue("HOURS_FOR_APPROVAL"), m_iClientId);
-                    iDaysApproval = Conversion.ConvertObjToInt(objRead.GetValue("DAYS_FOR_APPROVAL"), m_iClientId);
-                    iZeroEscalationFunds = Conversion.ConvertObjToInt(objRead.GetValue("ZERO_ESCALATION_FUNDS"), m_iClientId);
-                    iDaysAppReserves = Conversion.ConvertObjToInt(objRead.GetValue("DAYS_APP_RESERVES"), m_iClientId);
-                    iHoursAppReserves = Conversion.ConvertObjToInt(objRead.GetValue("HOURS_APP_RESERVES"), m_iClientId);
-                    iZeroEscalationReserves = Conversion.ConvertObjToInt(objRead.GetValue("ZERO_ESCALATION_RESERVES"), m_iClientId); 
-                    iDisableEmailNotifyForSuperVsr = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_EMAIL_NOTIFY_FOR_SUPV"), m_iClientId);
-                    iDisableDiaryNotifyForSuperVsr = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_DIARY_NOTIFY_FOR_SUPV"), m_iClientId);
-                    iDisableEmailNotifyForPayment = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_EMAIL_NOTIFY_FOR_PYMT"), m_iClientId);
-                    iDisableDiaryNotifyForUnapprovedEntity = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_DIARY_NOTIFY_APPROVAL"), m_iClientId);
-                    iSupervisoryApproval = Conversion.ConvertObjToInt(objRead.GetValue("USE_SUP_APP_PAYMENTS"), m_iClientId);
-                    iAccessGrpApprove = Conversion.ConvertObjToInt(objRead.GetValue("ALLOW_SUP_GRP_APPROVE"), m_iClientId);
-                    iAccessGrpApproveReserve = Conversion.ConvertObjToInt(objRead.GetValue("ALLOW_SUP_GRP_APPROVE_RSV"), m_iClientId);
-                    iEnableCRDiary = Conversion.ConvertObjToInt(objRead.GetValue("ENABLE_DIARY_NOTIFY_FOR_CR"), m_iClientId);
-                    iEnableCREmail = Conversion.ConvertObjToInt(objRead.GetValue("ENABLE_EMAIL_NOTIFY_FOR_CR"), m_iClientId);
-                    iSCH_DATE_AUTOCHECK = Conversion.ConvertObjToInt(objRead.GetValue("SCH_DATE_AUTOCHECK"), m_iClientId);
-                    iSCH_DATE_NONOCC_PMT = Conversion.ConvertObjToInt(objRead.GetValue("SCH_DATE_NONOCC_PMT"), m_iClientId);
-                    iSCH_DATE_COMBINED_PMT = Conversion.ConvertObjToInt(objRead.GetValue("SCH_DATE_COMBINED_PMT"), m_iClientId);
-                     WEEKEND_SCHEDULE = Conversion.ConvertObjToStr(objRead.GetValue("WEEKEND_SCHEDULE"));
-
-                     iMaxPayees = Conversion.ConvertObjToInt(objRead.GetValue("MAX_PAYEES"), m_iClientId);
-                     iDisableHoldForReserve = Conversion.CastToType<int>(Convert.ToString((objRead.GetValue("USE_HOLD_RESERVES"))), out bIsSuccess);
-                     iDisableHoldForIncurredLimit = Conversion.CastToType<int>(Convert.ToString((objRead.GetValue("USE_HOLD_INCURRED_LIMITS"))), out bIsSuccess);
-                     iDefDstrbnType = Conversion.CastToType<int>(Convert.ToString((objRead.GetValue("DEF_DSTRBN_TYPE_CODE"))), out bIsSuccess);
-                     iAttachEOBToClaim = Conversion.ConvertObjToInt(objRead.GetValue("ATTACH_EOB_TO_CLAIM"), m_iClientId);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-                   objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AutomaticChecks']");
-                   if (iSCH_DATE_AUTOCHECK == 1 || iSCH_DATE_AUTOCHECK == -1)
-                   {
-                       objNode.InnerText = "True";
-                   }
-                   else 
-                   {
-                       objNode.InnerText = "False";
-                   }
-                   objNode = p_objXmlDocument.SelectSingleNode("//control[@name='NOCPayments']");
-                   if (iSCH_DATE_NONOCC_PMT == 1 || iSCH_DATE_NONOCC_PMT == -1)
-                   {
-                       objNode.InnerText = "True";
-                   }
-                   else
-                   {
-                       objNode.InnerText = "False";
-                   }
-                   objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CombPayments']");
-                   if (iSCH_DATE_COMBINED_PMT == 1 || iSCH_DATE_COMBINED_PMT == -1)
-                   {
-                       objNode.InnerText = "True";
-                   }
-                   else
-                   {
-                       objNode.InnerText = "False";
-                   }
-
-                   objNode = p_objXmlDocument.SelectSingleNode("//group/checkSchedule");
-                    if (WEEKEND_SCHEDULE != "")
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
-                        objNode.InnerText = WEEKEND_SCHEDULE;
-                    }
-             
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeInterval']");
-                if (iHoursApproval != 0)
-                {
-                    objElement = (XmlElement)objNode.SelectSingleNode("./option[@value='1']");
-                    objElement.SetAttribute("selected", "1");
-                    p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = iHoursApproval.ToString();
-                }
-                else
-                {
-                    objElement = (XmlElement)objNode.SelectSingleNode("./option[@value='0']");
-                    objElement.SetAttribute("selected", "1");
-                    p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = iDaysApproval.ToString();
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']");
-                if(iPreCheckOrgLvl != 0)
-                {
-                    p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']").InnerText = iPreCheckOrgLvl.ToString();
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationFunds']");
-                objNode.InnerText = (iZeroEscalationFunds == 1 || iZeroEscalationFunds == -1) ? "True" : "False";
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeIntervalAppRes']");
-                if (iHoursAppReserves != 0)
-                {
-                    objElement = (XmlElement)objNode.SelectSingleNode("./option[@value='1']");
-                    objElement.SetAttribute("selected", "1");
-                    p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = iHoursAppReserves.ToString();
-                }
-                else
-                {
-                    objElement = (XmlElement)objNode.SelectSingleNode("./option[@value='0']");
-                    objElement.SetAttribute("selected", "1");
-                    p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = iDaysAppReserves.ToString();
-                }
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationReserves']");
-                objNode.InnerText = (iZeroEscalationReserves == 1 || iZeroEscalationReserves == -1) ? "True" : "False";
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForPayment']");
-                if (iDisableEmailNotifyForPayment == -1 || iDisableEmailNotifyForPayment == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-               
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForSuperVsr']");
-                if (iDisableEmailNotifyForSuperVsr == -1 || iDisableEmailNotifyForSuperVsr == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForSuperVsr']");
-                if (iDisableDiaryNotifyForSuperVsr == -1 || iDisableDiaryNotifyForSuperVsr == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForUnapprovedEntity']");
-                if (iDisableDiaryNotifyForUnapprovedEntity == -1 || iDisableDiaryNotifyForUnapprovedEntity == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCRDiary']");
-                if (iEnableCRDiary == -1 || iEnableCRDiary == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCREmail']");
-                if (iEnableCREmail == -1 || iEnableCREmail == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
+                        if (objRead.Read())
+                        {
+                            iDupNoDays = Conversion.ConvertObjToInt(objRead.GetValue("DUP_NUM_DAYS"), m_iClientId);
 
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldReserve']");
-                if (iDisableHoldForReserve == -1 || iDisableHoldForReserve == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldIncurredLimits']");
-                if (iDisableHoldForIncurredLimit == -1 || iDisableHoldForIncurredLimit == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SupervisoryApproval']");
-                if (iSupervisoryApproval == -1 || iSupervisoryApproval == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
+                            iCheckPaperBin = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_PAPER_BIN"), m_iClientId);
+                            iEobPaperBin = Conversion.ConvertObjToInt(objRead.GetValue("EOB_PAPER_BIN"), m_iClientId);
+                            sPrinterName = Conversion.ConvertObjToStr(objRead.GetValue("PRINTER_NAME"));
+                            iPrintClmtEOB = Conversion.ConvertObjToInt(objRead.GetValue("PRT_CLMNT_EOB"), m_iClientId);
+                            iDirectToPrinter = Conversion.ConvertObjToInt(objRead.GetValue("DIRECT_TO_PRINTER"), m_iClientId);
+                            iEOBDescNext = Conversion.ConvertObjToInt(objRead.GetValue("EOB_DESC_NEXT"), m_iClientId);
+                            iPrintPayeeEOB = Conversion.ConvertObjToInt(objRead.GetValue("PRT_PAYEE_EOB"), m_iClientId);
+                            iPrintEOBDesc = Conversion.ConvertObjToInt(objRead.GetValue("PRT_EOB_DESC"), m_iClientId);
+                            iCheckToFile = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_TO_FILE"), m_iClientId);
+                            iDupPayCriteria = Conversion.ConvertObjToInt(objRead.GetValue("DUP_PAY_CRITERIA"), m_iClientId);
+                            iPreCheckOrgLvl = Conversion.ConvertObjToInt(objRead.GetValue("PRE_CHK_ORG_LEVEL"), m_iClientId);
 
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApprove']");
-                if (iAccessGrpApprove == -1 || iAccessGrpApprove == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApproveReserve']");
-                if (iAccessGrpApproveReserve == -1 || iAccessGrpApproveReserve == 1)
-                {
-                    objNode.InnerText = "True";
-                }
-                else
-                {
-                    objNode.InnerText = "";
-                }
-               
-                objNode = p_objXmlDocument.SelectSingleNode("//PrinterName");
-                objNode.InnerText = sPrinterName;
-                objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
-                objNode.InnerText =iCheckPaperBin.ToString();
-                objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForEobs");
-                objNode.InnerText = iEobPaperBin.ToString();
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='DupPayCheck']");  
-				if (iDupFlag==-1 || iDupFlag==1)
-				{
-					objNode.InnerText="True";
-				}
-				else
-				{
-					objNode.InnerText="";
-				}
-               
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DefaultDistributionType']");
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                objCache.GetCodeInfo(iDefDstrbnType, ref sDefDstrbnTypeScode, ref sDefDstrbnTypeDesc);
-                objCache.Dispose();
-                objNode.Attributes["codeid"].Value = iDefDstrbnType.ToString();
-                objNode.InnerText = String.Format("{0} {1}", sDefDstrbnTypeScode, sDefDstrbnTypeDesc);
-                
+                            iDupFlag = Conversion.ConvertObjToInt(objRead.GetValue("DUPLICATE_FLAG"), m_iClientId);
+                            iHoursApproval = Conversion.ConvertObjToInt(objRead.GetValue("HOURS_FOR_APPROVAL"), m_iClientId);
+                            iDaysApproval = Conversion.ConvertObjToInt(objRead.GetValue("DAYS_FOR_APPROVAL"), m_iClientId);
+                            iZeroEscalationFunds = Conversion.ConvertObjToInt(objRead.GetValue("ZERO_ESCALATION_FUNDS"), m_iClientId);
+                            iDaysAppReserves = Conversion.ConvertObjToInt(objRead.GetValue("DAYS_APP_RESERVES"), m_iClientId);
+                            iHoursAppReserves = Conversion.ConvertObjToInt(objRead.GetValue("HOURS_APP_RESERVES"), m_iClientId);
+                            iZeroEscalationReserves = Conversion.ConvertObjToInt(objRead.GetValue("ZERO_ESCALATION_RESERVES"), m_iClientId);
+                            iDisableEmailNotifyForSuperVsr = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_EMAIL_NOTIFY_FOR_SUPV"), m_iClientId);
+                            iDisableDiaryNotifyForSuperVsr = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_DIARY_NOTIFY_FOR_SUPV"), m_iClientId);
+                            iDisableEmailNotifyForPayment = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_EMAIL_NOTIFY_FOR_PYMT"), m_iClientId);
+                            iDisableDiaryNotifyForUnapprovedEntity = Conversion.ConvertObjToInt(objRead.GetValue("DISABLE_DIARY_NOTIFY_APPROVAL"), m_iClientId);
+                            iSupervisoryApproval = Conversion.ConvertObjToInt(objRead.GetValue("USE_SUP_APP_PAYMENTS"), m_iClientId);
+                            iAccessGrpApprove = Conversion.ConvertObjToInt(objRead.GetValue("ALLOW_SUP_GRP_APPROVE"), m_iClientId);
+                            iAccessGrpApproveReserve = Conversion.ConvertObjToInt(objRead.GetValue("ALLOW_SUP_GRP_APPROVE_RSV"), m_iClientId);
+                            iEnableCRDiary = Conversion.ConvertObjToInt(objRead.GetValue("ENABLE_DIARY_NOTIFY_FOR_CR"), m_iClientId);
+                            iEnableCREmail = Conversion.ConvertObjToInt(objRead.GetValue("ENABLE_EMAIL_NOTIFY_FOR_CR"), m_iClientId);
+                            iSCH_DATE_AUTOCHECK = Conversion.ConvertObjToInt(objRead.GetValue("SCH_DATE_AUTOCHECK"), m_iClientId);
+                            iSCH_DATE_NONOCC_PMT = Conversion.ConvertObjToInt(objRead.GetValue("SCH_DATE_NONOCC_PMT"), m_iClientId);
+                            iSCH_DATE_COMBINED_PMT = Conversion.ConvertObjToInt(objRead.GetValue("SCH_DATE_COMBINED_PMT"), m_iClientId);
+                            WEEKEND_SCHEDULE = Conversion.ConvertObjToStr(objRead.GetValue("WEEKEND_SCHEDULE"));
 
-				sbSql=new StringBuilder();
-                objNode = XMLDoc.SelectSingleNode("//form/UserNotify");
-				sbSql=new StringBuilder();
-                dictParams.Clear();
-				sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME ");
-				sbSql.Append(" FROM USER_DETAILS_TABLE,USER_TABLE ");
-				sbSql.Append(string.Format(" WHERE USER_DETAILS_TABLE.DSNID = {0}","~sDsnId~"));
-				sbSql.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID ");
-                dictParams.Add("sDsnId", sDsnId);
-                objRead = DbFactory.ExecuteReader(sSecureDSN, sbSql.ToString(), dictParams);
-                dictParams.Clear();
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("USER_ID")));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME")).Trim()+", "
-						+Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NAME")).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-			
-					
-				objNode=XMLDoc.SelectSingleNode("//control[@name='TransCodes']");
-                objNode.Attributes.RemoveAt(3);
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT TRANS_TYPE_CODE FROM SUP_HOLD_TRANS ");
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                string strTransCodes = string.Empty;
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("Item");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("TRANS_TYPE_CODE")));
-                    strTransCodes = strTransCodes + " " + Conversion.ConvertObjToStr(objRead.GetValue("TRANS_TYPE_CODE"));
-
-               
-					objElement.InnerText=UTILITY.GetCode(Conversion.ConvertObjToStr(objRead.GetValue("TRANS_TYPE_CODE")),base.ConnectString,m_iClientId, localConfig, connectionStrings);
-					objNode.AppendChild(objElement);
-				}
-
-                Xattribute = XMLDoc.CreateAttribute("codeid");
-                Xattribute.InnerText = strTransCodes;
-                objNode.Attributes.Append(Xattribute);
-
-
-				objCache.Dispose();
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/DupNoOfDays");
-                objParent.InnerText = iDupNoDays.ToString();
-             
-				objNode=XMLDoc.SelectSingleNode("//control[@name='DupCriteria']"); 
-                SortedList objList = CheckOptions.GetDuplicateCriteriaList(iDupNoDays, iDupPayCriteria);
-				IDictionaryEnumerator objEnum=objList.GetEnumerator();
-				while (objEnum.MoveNext())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",objEnum.Key.ToString());
-					objElement.InnerText=objEnum.Value.ToString();
-					objNode.AppendChild(objElement);
-				}
-
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");  
-				objElement=(XmlElement)objNode.SelectSingleNode("./option[@value='"+
-					iDupPayCriteria.ToString()+"']");
-                
-                if (!object.ReferenceEquals(objElement, null))
-                {
-                    objElement.SetAttribute("selected", "1");
-                }
-
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifyUsers"); 
-                XmlElement xPaymentNotification =(XmlElement) p_objXmlDocument.SelectSingleNode("//form/NotifyUsers/PaymentNotification");
-                if (xPaymentNotification != null)
-                {
-                   xPaymentNotification.RemoveAll();
-               
-                }
-
-                objElement = (XmlElement)p_objXmlDocument.CreateElement("PaymentNotification");
-				objParent.AppendChild(objElement);
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT * FROM PAY_NOTIFY_USERS ");
-			
-		
-				objLstRow = p_objXmlDocument.CreateElement("listhead");
-
-                objRowTxt = p_objXmlDocument.CreateElement("UNotify");
-				objRowTxt.SetAttribute("colname" , "UNotify");
-				objRowTxt.InnerText="User to Notify";
-				objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("LBusiness");
-				objRowTxt.SetAttribute("colname" , "LBusiness");
-				objRowTxt.InnerText="Line of Business";
-				objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("NPeriod");
-				objRowTxt.SetAttribute("colname" , "NPeriod");
-				objRowTxt.InnerText="Notify Period";
-				objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("DCriteria");
-				objRowTxt.SetAttribute("colname" , "DCriteria");
-				objRowTxt.InnerText="Date Criteria";
-				objLstRow.AppendChild(objRowTxt);
-			
-							
-			
-				objElement.AppendChild(objLstRow);
-
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objLstRow = p_objXmlDocument.CreateElement("User");
-					
-					objRowTxt = p_objXmlDocument.CreateElement("UNotify");
-                        objNode = p_objXmlDocument.SelectSingleNode("//form/UserNotify");
-					objNode=objNode.SelectSingleNode("./option[@value='"+
-						Conversion.ConvertObjToStr(objRead.GetValue("USER_ID"))+"']");
-					if (objNode!=null)
-					{
-						objRowTxt.InnerText=objNode.InnerText;
-					}
-					else
-					{
-						objRowTxt.InnerText="";
-					}
-					objLstRow.AppendChild(objRowTxt);
-				
-				
-					sValues=sValues+Conversion.ConvertObjToStr(objRead.GetValue("USER_ID"))+"|";
-					objRowTxt = p_objXmlDocument.CreateElement("LBusiness");
-					objRowTxt.InnerText=objCache.GetShortCode(Conversion.ConvertObjToInt(
-                        objRead.GetValue("LINE_OF_BUS_CODE"), m_iClientId)) + " - " +
-						objCache.GetCodeDesc(Conversion.ConvertObjToInt(
-                        objRead.GetValue("LINE_OF_BUS_CODE"), m_iClientId));
-					objLstRow.AppendChild(objRowTxt);
-					sValues=sValues+Conversion.ConvertObjToStr(objRead.GetValue("LINE_OF_BUS_CODE"))+"|";
-                    iTmp = Conversion.ConvertObjToInt(objRead.GetValue("NOTIFY_TYPE"), m_iClientId) % 10;	
-					objRowTxt = p_objXmlDocument.CreateElement("NPeriod");
-                        objNode = p_objXmlDocument.SelectSingleNode("//form/NotifyPeriod");
-					objNode=objNode.SelectSingleNode("./option[@value='"+
-						iTmp.ToString()+"']");
-					if (objNode!=null)
-					{
-						objRowTxt.InnerText=objNode.InnerText;
-					}
-					else
-					{
-						objRowTxt.InnerText="";
-					}
-				
-					objLstRow.AppendChild(objRowTxt);
-					sValues=sValues+Conversion.ConvertObjToStr(iTmp.ToString())+"|";
-					objRowTxt = p_objXmlDocument.CreateElement("DCriteria");
-                    if (Conversion.ConvertObjToInt(objRead.GetValue("NOTIFY_TYPE"), m_iClientId) >= 30)
-					{
-						objRowTxt.InnerText="by end of month";
-						sValues=sValues+"30|";
-					}
-                    else if (Conversion.ConvertObjToInt(objRead.GetValue("NOTIFY_TYPE"), m_iClientId) >= 20)
-					{
-						objRowTxt.InnerText="by end of week";
-						sValues=sValues+"20|";
-					}
-					else
-					{
-						objRowTxt.InnerText="less/equal current date";
-						sValues=sValues+"10|";
-					}
-				
-					objLstRow.AppendChild(objRowTxt);
-					
-
-					objRowTxt = p_objXmlDocument.CreateElement("RecordId");
-					
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("RECORD_ID"));
-				
-					sValues=sValues+objRowTxt.InnerText+"**";
-					objLstRow.AppendChild(objRowTxt);
-
-					objElement.AppendChild(objLstRow);
-				}
-                objLstRow = p_objXmlDocument.CreateElement("User");
-                objLstRow.SetAttribute("type", "new");
-                objRowTxt = p_objXmlDocument.CreateElement("UNotify");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("LBusiness");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("NPeriod");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("DCriteria");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("RecordId");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-
-                objElement.AppendChild(objLstRow);
-                
-
-				objCache.Dispose();
-
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/PaymentNotifyValues");
-                objParent.InnerText =sValues.ToString();
-				
-                SysSettings settings = new SysSettings(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                if (settings != null && !settings.RMXLSSEnable)
-                {
-                    objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='CreateUpdateEntity']");
-                    if (objElement != null)
-                    {
-                        
-                        objElement.InnerText = "";
-                    }
-                    objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LSSPaymentsOnHOLD']");
-                    if (objElement != null)
-                    {
-                        
-                        objElement.InnerText = "";
-                    }
-                    objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LssCollectionOnHold']");
-                    if (objElement != null)
-                    {
-                        
-                        objElement.InnerText = "";
+                            iMaxPayees = Conversion.ConvertObjToInt(objRead.GetValue("MAX_PAYEES"), m_iClientId);
+                            iDisableHoldForReserve = Conversion.CastToType<int>(Convert.ToString((objRead.GetValue("USE_HOLD_RESERVES"))), out bIsSuccess);
+                            iDisableHoldForIncurredLimit = Conversion.CastToType<int>(Convert.ToString((objRead.GetValue("USE_HOLD_INCURRED_LIMITS"))), out bIsSuccess);
+                            iDefDstrbnType = Conversion.CastToType<int>(Convert.ToString((objRead.GetValue("DEF_DSTRBN_TYPE_CODE"))), out bIsSuccess);
+                            iAttachEOBToClaim = Conversion.ConvertObjToInt(objRead.GetValue("ATTACH_EOB_TO_CLAIM"), m_iClientId);
+                        }
                     }
 
-                    
-                    objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
-                    if (objElement != null)
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AutomaticChecks']");
+                    if (iSCH_DATE_AUTOCHECK == 1 || iSCH_DATE_AUTOCHECK == -1)
                     {
-                        objElement.InnerText = "";
+                        objNode.InnerText = "True";
                     }
+                    else
+                    {
+                        objNode.InnerText = "False";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='NOCPayments']");
+                    if (iSCH_DATE_NONOCC_PMT == 1 || iSCH_DATE_NONOCC_PMT == -1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "False";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CombPayments']");
+                    if (iSCH_DATE_COMBINED_PMT == 1 || iSCH_DATE_COMBINED_PMT == -1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "False";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//group/checkSchedule");
+                    if (WEEKEND_SCHEDULE != "" && scheduleCheck.Any(x => x.Value == WEEKEND_SCHEDULE))
+                    {
+                        objNode.InnerText = scheduleCheck.FirstOrDefault(x => x.Value == WEEKEND_SCHEDULE).Key;
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeInterval']");
+                    if (iHoursApproval != 0)
+                    {
+                        objNode.InnerText = "1";
+                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = iHoursApproval.ToString();
+                    }
+                    else
+                    {
+                        objNode.InnerText = "0";
+                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = iDaysApproval.ToString();
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']");
+                    if (iPreCheckOrgLvl != 0)
+                    {
+                        p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']").InnerText = iPreCheckOrgLvl.ToString();
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationFunds']");
+                    objNode.InnerText = (iZeroEscalationFunds == 1 || iZeroEscalationFunds == -1) ? "True" : "False";
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeIntervalAppRes']");
+                    if (iHoursAppReserves != 0)
+                    {
+                        objNode.InnerText = "1";
+                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = iHoursAppReserves.ToString();
+                    }
+                    else
+                    {
+                        objNode.InnerText = "0";
+                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = iDaysAppReserves.ToString();
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationReserves']");
+                    objNode.InnerText = (iZeroEscalationReserves == 1 || iZeroEscalationReserves == -1) ? "True" : "False";
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForPayment']");
+                    if (iDisableEmailNotifyForPayment == -1 || iDisableEmailNotifyForPayment == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForSuperVsr']");
+                    if (iDisableEmailNotifyForSuperVsr == -1 || iDisableEmailNotifyForSuperVsr == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForSuperVsr']");
+                    if (iDisableDiaryNotifyForSuperVsr == -1 || iDisableDiaryNotifyForSuperVsr == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForUnapprovedEntity']");
+                    if (iDisableDiaryNotifyForUnapprovedEntity == -1 || iDisableDiaryNotifyForUnapprovedEntity == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCRDiary']");
+                    if (iEnableCRDiary == -1 || iEnableCRDiary == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCREmail']");
+                    if (iEnableCREmail == -1 || iEnableCREmail == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldReserve']");
+                    if (iDisableHoldForReserve == -1 || iDisableHoldForReserve == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldIncurredLimits']");
+                    if (iDisableHoldForIncurredLimit == -1 || iDisableHoldForIncurredLimit == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SupervisoryApproval']");
+                    if (iSupervisoryApproval == -1 || iSupervisoryApproval == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApprove']");
+                    if (iAccessGrpApprove == -1 || iAccessGrpApprove == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApproveReserve']");
+                    if (iAccessGrpApproveReserve == -1 || iAccessGrpApproveReserve == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//PrinterName");
+                    objNode.InnerText = sPrinterName;
+                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
+                    objNode.InnerText = iCheckPaperBin.ToString();
+                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForEobs");
+                    objNode.InnerText = iEobPaperBin.ToString();
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupPayCheck']");
+                    if (iDupFlag == -1 || iDupFlag == 1)
+                    {
+                        objNode.InnerText = "True";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "";
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DefaultDistributionType']");
+                    objCache.GetCodeInfo(iDefDstrbnType, ref sDefDstrbnTypeScode, ref sDefDstrbnTypeDesc);
+                    objNode.Attributes["codeid"].Value = iDefDstrbnType.ToString();
+                    objNode.InnerText = String.Format("{0} {1}", sDefDstrbnTypeScode, sDefDstrbnTypeDesc);
                     
-                    XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
-                    XmlElement element1 = p_objXmlDocument.CreateElement("Item");
-                    element1.InnerText = "CreateUpdateEntity";
-                    element.AppendChild(element1);
-                    XmlElement element2 = p_objXmlDocument.CreateElement("Item");
-                    element2.InnerText = "LSSPaymentsOnHOLD";
-                    element.AppendChild(element2);
-                    XmlElement element3 = p_objXmlDocument.CreateElement("Item");
-                    element3.InnerText = "LssCollectionOnHold";
-                    element.AppendChild(element3);
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT TRANS_TYPE_CODE FROM SUP_HOLD_TRANS ");
+                    string strTransCodes = string.Empty;
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            strTransCodes = strTransCodes + " " + Conversion.ConvertObjToStr(objRead.GetValue("TRANS_TYPE_CODE"));
+                        }
+                    }
 
-                    
-                    XmlElement element4 = p_objXmlDocument.CreateElement("Item");
-                    element4.InnerText = "PolicylevelAccountforLSSpayments";
-                    element.AppendChild(element4);
-                    
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransCodesId']");
+                    objNode.InnerText = strTransCodes;
 
-                    objElement = (XmlElement)XMLDoc.SelectSingleNode("//form");
-                    if (objElement != null)
-                        objElement.AppendChild(element);
+                    objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/DupNoOfDays");
+                    objParent.InnerText = iDupNoDays.ToString();
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");
+                    objNode.InnerText = iDupPayCriteria.ToString();
+                    SysSettings settings = new SysSettings(base.ConnectString, m_iClientId, localConfig, connectionStrings);
+                    if (settings != null && !settings.RMXLSSEnable)
+                    {
+                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='CreateUpdateEntity']");
+                        if (objElement != null)
+                        {
+
+                            objElement.InnerText = "";
+                        }
+                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LSSPaymentsOnHOLD']");
+                        if (objElement != null)
+                        {
+
+                            objElement.InnerText = "";
+                        }
+                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LssCollectionOnHold']");
+                        if (objElement != null)
+                        {
+
+                            objElement.InnerText = "";
+                        }
 
 
-                }
+                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
+                        if (objElement != null)
+                        {
+                            objElement.InnerText = "";
+                        }
+
+                        XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
+                        XmlElement element1 = p_objXmlDocument.CreateElement("Item");
+                        element1.InnerText = "CreateUpdateEntity";
+                        element.AppendChild(element1);
+                        XmlElement element2 = p_objXmlDocument.CreateElement("Item");
+                        element2.InnerText = "LSSPaymentsOnHOLD";
+                        element.AppendChild(element2);
+                        XmlElement element3 = p_objXmlDocument.CreateElement("Item");
+                        element3.InnerText = "LssCollectionOnHold";
+                        element.AppendChild(element3);
+
+
+                        XmlElement element4 = p_objXmlDocument.CreateElement("Item");
+                        element4.InnerText = "PolicylevelAccountforLSSpayments";
+                        element.AppendChild(element4);
+
+
+                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//form");
+                        if (objElement != null)
+                            objElement.AppendChild(element);
+
+
+                    }
 
                     if (settings != null && settings.RMXVPEnable)
                     {
@@ -948,87 +639,7 @@ namespace Claims.Application.RMUtilities
                             objElement.InnerText = "True";
                         }
                     }
-
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifySchedule");
-                XmlElement xScheduleDate = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifySchedule/ScheduleDate");
-                if (xScheduleDate != null)
-                {
-                    xScheduleDate.RemoveAll();
-
                 }
-
-                objElement = (XmlElement)p_objXmlDocument.CreateElement("ScheduleDate");
-                objParent.AppendChild(objElement);
-                sbSql = new StringBuilder();
-                sbSql.Append(" SELECT * FROM SCHEDULED_DATES ");
-
-
-                objLstRow = p_objXmlDocument.CreateElement("listhead");
-
-                
-                objRowTxt = p_objXmlDocument.CreateElement("Date");
-                objRowTxt.SetAttribute("colname", "Date");
-                objRowTxt.InnerText = "Date";
-                objLstRow.AppendChild(objRowTxt);
-
-                
-                objRowTxt = p_objXmlDocument.CreateElement("Description");
-                objRowTxt.SetAttribute("colname", "Description");
-                objRowTxt.InnerText = "Description";
-                objLstRow.AppendChild(objRowTxt);
-
-                objElement.AppendChild(objLstRow);
-
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-
-                while (objRead.Read())
-                {
-
-                    objLstRow = p_objXmlDocument.CreateElement("Schedule1");
-                    sValues = Conversion.ConvertObjToStr(objRead.GetValue("Schedule_Date")) ;
-                    objRowTxt = p_objXmlDocument.CreateElement("Date");
-                    objRowTxt.InnerText = Conversion.GetUIDate(sValues, sLangCode, m_iClientId, localConfig, connectionStrings);
-                    objLstRow.AppendChild(objRowTxt);
-
-                    sValues = Conversion.ConvertObjToStr(objRead.GetValue("Schedule_Description")) ;
-
-                    objRowTxt = p_objXmlDocument.CreateElement("Description");
-                    objRowTxt.InnerText = sValues;
-                    objLstRow.AppendChild(objRowTxt);
-                    objRowTxt = p_objXmlDocument.CreateElement("ScheduleId");
-                    objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SCHEDULE_ROW_ID"));
-                    objLstRow.AppendChild(objRowTxt);
-                    objElement.AppendChild(objLstRow);
-                }
-              
-                
-                objLstRow = p_objXmlDocument.CreateElement("Schedule1");
-                objLstRow.SetAttribute("type", "new");
-
-                objRowTxt = p_objXmlDocument.CreateElement("Date");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("Description");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-                objRowTxt = p_objXmlDocument.CreateElement("ScheduleId");
-                objRowTxt.InnerText = "";
-                objLstRow.AppendChild(objRowTxt);
-
-
-                objElement.AppendChild(objLstRow);
-                
-                objCache.Dispose();
-
-                if (!objRead.IsClosed)
-                {
-                    objRead.Close();
-                }
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//ScheduleNotifyValues");
-                objParent.InnerText = sValues.ToString();
 				return XMLDoc;
 			}
 			catch(RMAppException p_objEx)
@@ -1039,24 +650,6 @@ namespace Claims.Application.RMUtilities
 			{
 				throw new RMAppException(Globalization.GetString("CheckOptions.Get.Error", m_iClientId),p_objEx);
 			}
-			finally
-			{
-				objElement=null;
-				objNode=null;
-				if (objRead!=null)
-				{
-					objRead.Dispose();
-				}
-				sbSql=null;
-				if (objCache!=null)
-				{
-					objCache.Dispose();
-				}
-				objRowTxt=null;
-				objLstRow=null;
-			}
-
-			
 		}
 
         /// <summary>
@@ -1088,6 +681,74 @@ namespace Claims.Application.RMUtilities
             return objList;
         }
 
+        private void GetPrintDistributionDetails(XmlDocument XMLDoc, LocalCache objCache)
+        {
+            string sDistributionType = string.Empty;
+            string sEFTShortCode = "EFT";
+            string sManualShortCode = "MAL";
+            XmlElement objElement = null;
+            XmlNode objNode = null;
+            DbReader objRead = null;
+            string sCheckPrintMapping = string.Empty;
+            StringBuilder sbSql = new StringBuilder();
+
+            objNode = XMLDoc.SelectSingleNode("//control[@name='lstDistributionType']");
+            string distributionTypeCodeId = string.Empty;
+            sDistributionType = objCache.GetTableId("DISTRIBUTION_TYPE").ToString();
+
+            sbSql.Append("SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES INNER JOIN CODES_TEXT ");
+            sbSql.Append("ON CODES.CODE_ID = CODES_TEXT.CODE_ID ");
+            sbSql.AppendFormat(" WHERE CODES.TABLE_ID ={0}", "~sDistributionType~");
+            sbSql.AppendFormat(" AND CODES.SHORT_CODE NOT IN ({0},{1})", "~sEFTShortCode~", "~sManualShortCode~");
+            sbSql.Append(" AND CODES.CODE_ID NOT IN (SELECT DSTRBN_TYPE_CODE FROM CHECK_PRINT_OPTIONS)");
+            sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0");
+            sbSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
+            dictParams.Add("sDistributionType", sDistributionType);
+            dictParams.Add("sEFTShortCode", sEFTShortCode);
+            dictParams.Add("sManualShortCode", sManualShortCode);
+
+            using (objRead = DbFactory.ExecuteReader(base.ConnectString, sbSql.ToString(), dictParams))
+            {
+                dictParams.Clear();
+                while (objRead.Read())
+                {
+                    distributionTypeCodeId += Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")) + " ";
+                }
+            }
+
+            objNode.InnerText = distributionTypeCodeId;
+            objNode = XMLDoc.SelectSingleNode("//control[@name='lstPrintDistribution']");
+            sbSql = new StringBuilder();
+
+            sbSql.Append("SELECT DSTRBN_TYPE_CODE, CT.CODE_DESC DSTRBN_TYPE_NAME, PRINT_OPTION,");
+            sbSql.Append("CASE ");
+            sbSql.Append("WHEN PRINT_OPTION = 0 THEN 'To Printer Only' ");
+            sbSql.Append("WHEN PRINT_OPTION = 1 THEN 'To File Only' ");
+            sbSql.Append("WHEN PRINT_OPTION = 2 THEN 'To Printer and File' ");
+            sbSql.Append("WHEN PRINT_OPTION = 3 THEN 'To Custom File Only' ");
+            sbSql.Append("WHEN PRINT_OPTION = 4 THEN 'To Printer and Custom File Only' ");
+            sbSql.Append("WHEN PRINT_OPTION = 5 THEN 'To ViewPost Only' ");
+            sbSql.Append("END PRINT_OPTION_NAME ");
+            sbSql.Append("From CHECK_PRINT_OPTIONS CPO INNER JOIN CODES_TEXT CT ");
+            sbSql.Append("ON CPO.DSTRBN_TYPE_CODE = CT.CODE_ID");
+
+            using (objRead = DbFactory.ExecuteReader(base.ConnectString, sbSql.ToString(), dictParams))
+            {
+                dictParams.Clear();
+
+                while (objRead.Read())
+                {
+                    objElement = XMLDoc.CreateElement("option");
+                    sCheckPrintMapping += Conversion.ConvertObjToStr(objRead.GetValue("DSTRBN_TYPE_CODE")) + "|" + Conversion.ConvertObjToStr(objRead.GetValue("PRINT_OPTION")) + ",";
+                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("DSTRBN_TYPE_CODE")) + "|" + Conversion.ConvertObjToStr(objRead.GetValue("PRINT_OPTION")));
+                    objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("DSTRBN_TYPE_NAME")) + "|" + Conversion.ConvertObjToStr(objRead.GetValue("PRINT_OPTION_NAME"));
+                    objNode.AppendChild(objElement);
+                }
+            }
+
+            objNode = XMLDoc.SelectSingleNode("//control[@name='txtMapping']");
+            objNode.InnerText = sCheckPrintMapping;
+        }
 		
 		/// <summary>
 		/// Function Gets data to populate Screen
@@ -1108,48 +769,44 @@ namespace Claims.Application.RMUtilities
 			try
 			{
 				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='LOB']");
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				sLOB=objCache.GetTableId("LINE_OF_BUSINESS").ToString();
-				objCache.Dispose();
+                using (objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings))
+                    sLOB = objCache.GetTableId("LINE_OF_BUSINESS").ToString();
 				sbSql=new StringBuilder();
 				sbSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT ");
 				sbSql.Append(" WHERE CODES.TABLE_ID ="+sLOB);
 				sbSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID ");
 				sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0 ");
 				sbSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim()+" "
-						+Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC")).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-				sbSql=new StringBuilder();
+                using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                {
+                    while (objRead.Read())
+                    {
+                        objElement = XMLDoc.CreateElement("option");
+                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
+                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim() + " "
+                            + Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC")).Trim();
+                        objNode.AppendChild(objElement);
+                    }
+                }
+				
 				objNode=XMLDoc.SelectSingleNode("//control[@name='UserNotify']"); 
 				sbSql=new StringBuilder();
 				sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME ");
 				sbSql.Append(" FROM USER_DETAILS_TABLE,USER_TABLE ");
 				sbSql.Append(" WHERE USER_DETAILS_TABLE.DSNID = "+sDsnId);
 				sbSql.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID ");
-				objRead=DbFactory.GetDbReader(sSecureDSN,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("USER_ID")));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME")).Trim()+", "
-						+Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NAME")).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
+                using (objRead = DbFactory.GetDbReader(sSecureDSN, sbSql.ToString()))
+                {
+                    while (objRead.Read())
+                    {
+                        objElement = XMLDoc.CreateElement("option");
+                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("USER_ID")));
+                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME")).Trim() + ", "
+                            + Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NAME")).Trim();
+                        objNode.AppendChild(objElement);
+                    }
+                }
+
 				return XMLDoc;
 			}
 			catch(RMAppException p_objEx)
@@ -1159,23 +816,7 @@ namespace Claims.Application.RMUtilities
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("CheckOptions.Get.Error", m_iClientId),p_objEx);
-			}
-			finally
-			{
-				objElement=null;
-				objNode=null;
-				if (objRead!=null)
-				{
-					objRead.Dispose();
-				}
-				sbSql=null;
-				if (objCache!=null)
-				{
-					objCache.Dispose();
-				}
-			}
-
-			
+			}			
 		}
         
         /// <summary>
@@ -1192,25 +833,23 @@ namespace Claims.Application.RMUtilities
             try
             {
                 sSql = "SELECT DUP_NUM_DAYS, DUP_PAY_CRITERIA FROM CHECK_OPTIONS";
-                objRead = DbFactory.GetDbReader(base.ConnectString, sSql.ToString());
-                if (objRead.Read())
+                using (objRead = DbFactory.GetDbReader(base.ConnectString, sSql.ToString()))
                 {
-                    sValues = objRead.GetValue("DUP_NUM_DAYS").ToString();
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupNoOfDays']");
-                    if (objNode != null)
+                    if (objRead.Read())
                     {
-                        objNode.InnerText = sValues;
+                        sValues = objRead.GetValue("DUP_NUM_DAYS").ToString();
+                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupNoOfDays']");
+                        if (objNode != null)
+                        {
+                            objNode.InnerText = sValues;
+                        }
+                        sValues = objRead.GetValue("DUP_PAY_CRITERIA").ToString();
+                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");
+                        if (objNode != null)
+                        {
+                            objNode.InnerText = sValues;
+                        }
                     }
-                    sValues = objRead.GetValue("DUP_PAY_CRITERIA").ToString();
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");
-                    if (objNode != null)
-                    {
-                        objNode.InnerText = sValues;
-                    }
-                }
-                if (!objRead.IsClosed)
-                {
-                    objRead.Close();
                 }
                 return p_objXmlDocument;
             }
@@ -1221,10 +860,6 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CheckOptions.SetDuplicateCriteria.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objNode = null;
             }
         }
 		
@@ -1379,7 +1014,7 @@ namespace Claims.Application.RMUtilities
 				objDOC=new XmlDocument();
 				sRecordId=p_objXmlDocument.SelectSingleNode("//RecordId").InnerText;
 				iRecordId=Conversion.ConvertStrToInteger(sRecordId)-1;
-                objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
+                
 
 				objElement = (XmlElement)objDOC.CreateElement("Notify");  
 				objDOC.AppendChild(objElement);
@@ -1394,17 +1029,15 @@ namespace Claims.Application.RMUtilities
 				sbSql.Append(" FROM USER_DETAILS_TABLE,USER_TABLE ");
 				sbSql.Append(" WHERE USER_DETAILS_TABLE.DSNID = "+sDsnId);
 				sbSql.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID AND USER_DETAILS_TABLE.USER_ID="+sUserId+"");
-				objRead=DbFactory.GetDbReader(sSecureDSN,sbSql.ToString());
-				while (objRead.Read())
-				{
-				
-					sName=Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME")).Trim()+", "
-						+Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NAME")).Trim();
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
+                using (objRead = DbFactory.GetDbReader(sSecureDSN, sbSql.ToString()))
+                {
+                    while (objRead.Read())
+                    {
+
+                        sName = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME")).Trim() + ", "
+                            + Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NAME")).Trim();
+                    }
+                }
 				objRowTxt.SetAttribute("value",sUserId);
 				
 				objRowTxt.InnerText=sName;
@@ -1413,10 +1046,11 @@ namespace Claims.Application.RMUtilities
 				
 				sValue=sValue+Conversion.ConvertObjToStr(sUserId)+"|";
 				objRowTxt = objDOC.CreateElement("LBusiness");
-				objRowTxt.InnerText=objCache.GetShortCode(Conversion.ConvertObjToInt(
-                    sLobId, m_iClientId)) + " - " +
-					objCache.GetCodeDesc(Conversion.ConvertObjToInt(
-                    sLobId, m_iClientId));
+                using (objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                    objRowTxt.InnerText = objCache.GetShortCode(Conversion.ConvertObjToInt(
+                        sLobId, m_iClientId)) + " - " +
+                        objCache.GetCodeDesc(Conversion.ConvertObjToInt(
+                        sLobId, m_iClientId));
 				objLstRow.AppendChild(objRowTxt);
 				sValue=sValue+sLobId+"|";
                 iTmp = Conversion.ConvertObjToInt(iNotifyType, m_iClientId);
@@ -1473,23 +1107,6 @@ namespace Claims.Application.RMUtilities
 			{
 				throw new RMAppException(Globalization.GetString("CheckOptions.AddPaymentNotification.Error", m_iClientId),p_objEx);
 			}
-			finally
-			{
-                if (objRead != null)
-                {
-                    objRead.Dispose();
-                }
-                sbSql = null;
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-
-				objDOC=null;
-				
-				objNode=null;
-			}
-			
 		}
 
 		/// <summary>
@@ -1507,10 +1124,6 @@ namespace Claims.Application.RMUtilities
 			string sFieldValues = string.Empty; 
 			string[] arrValues=null;
 			string[] arrRecord=null;
-			string sUserId="";
-			string sLobId="";
-			int iNotifyType=0;
-			int iRecordId=0;
 			int iDupNoDays=0;
 			int iDupCriteria=0;
             string sDeletedIds=string.Empty;
@@ -1527,364 +1140,333 @@ namespace Claims.Application.RMUtilities
             
 			try
 			{
-                
-                objConn = DbFactory.GetDbConnection(base.ConnectString);
-                objConn.Open();
-                objCommand = objConn.CreateCommand();
-                objTran = objConn.BeginTransaction();
-                objCommand.Transaction = objTran;
-                objCommand.CommandType = CommandType.Text;
-                dictParams.Clear();
-                sDeletedIds = XMLDoc.SelectSingleNode("//form/DeletedIds").InnerText;
-                ArrayList arrlstSql=null;
-                string sSQL="";
-                if (sDeletedIds != "")
+
+                using (objConn = DbFactory.GetDbConnection(base.ConnectString))
                 {
-                   sSQL = "DELETE FROM PAY_NOTIFY_USERS WHERE RECORD_ID IN ({0})";
-                   deletedIds = sDeletedIds.Split(',');
-                   sSQL = string.Format(sSQL, sDeletedIds);
-                   arrlstSql = new ArrayList();
-                   arrlstSql.Add(sSQL);
-                   UTILITY.Save(arrlstSql, m_sDSN, m_iClientId);
-                    sDeletedIds = string.Empty;
-                }
-                objXmlNodeList = XMLDoc.SelectNodes("//form/control");
-				foreach(XmlElement objXmlElement in objXmlNodeList)
-				{
-                    switch(objXmlElement.GetAttribute("type").ToLower())
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    dictParams.Clear();
+                    sDeletedIds = XMLDoc.SelectSingleNode("//form/DeletedIds").InnerText;
+                    ArrayList arrlstSql = null;
+                    string sSQL = "";
+                    if (sDeletedIds != "")
                     {
-                        case "checkbox":
-					    {
-						    if (objXmlElement.InnerText!=null)
-						    {
-							    if (objXmlElement.InnerText.Equals("True"))
-							    {
-								    objXmlElement.InnerText="-1";
-							    }
-							    else
-							    {
-								    objXmlElement.InnerText="0";
-							    }
-						    }
-						    else
-						    {
-							    objXmlElement.InnerText="0";
-						    }
-						    if(m_FieldList[objXmlElement.GetAttribute("name")] != null)
-						    {
-                                sSql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
-                                dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText);
-						    }
-                            break;
-					    }
-                        case "code":
-                        if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
+                        sSQL = "DELETE FROM PAY_NOTIFY_USERS WHERE RECORD_ID IN ({0})";
+                        deletedIds = sDeletedIds.Split(',');
+                        sSQL = string.Format(sSQL, sDeletedIds);
+                        arrlstSql = new ArrayList();
+                        arrlstSql.Add(sSQL);
+                        UTILITY.Save(arrlstSql, m_sDSN, m_iClientId);
+                        sDeletedIds = string.Empty;
+                    }
+                    objXmlNodeList = XMLDoc.SelectNodes("//form/control");
+                    foreach (XmlElement objXmlElement in objXmlNodeList)
+                    {
+                        switch (objXmlElement.GetAttribute("type").ToLower())
                         {
-                            sSql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
-                            dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.GetAttribute("codeid") == string.Empty ? "0" : objXmlElement.GetAttribute("codeid"));
+                            case "checkbox":
+                                {
+                                    if (objXmlElement.InnerText != null)
+                                    {
+                                        if (Conversion.ConvertStrToBool(objXmlElement.InnerText))
+                                        {
+                                            objXmlElement.InnerText = "-1";
+                                        }
+                                        else
+                                        {
+                                            objXmlElement.InnerText = "0";
+                                        }
+                                    }
+                                    else
+                                    {
+                                        objXmlElement.InnerText = "0";
+                                    }
+                                    if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
+                                    {
+                                        sSql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
+                                        dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText);
+                                    }
+                                    break;
+                                }
+                            case "code":
+                                if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
+                                {
+                                    sSql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
+                                    dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.GetAttribute("codeid") == string.Empty ? "0" : objXmlElement.GetAttribute("codeid"));
+                                }
+                                break;
                         }
-                        break;
+
+                    }
+                    if (sSql != string.Empty)
+                    {
+                        sSql = sSql.Substring(0, sSql.Length - 1);
+                        sSql = String.Format("UPDATE {0} SET {1} ", TableName, sSql);
+                    }
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='MaxAutoChecksBatch']");
+                    if (objNode.InnerText.Trim() == "")
+                    {
+                        objNode.InnerText = "1";
                     }
 
-				}
-				if(sSql != string.Empty)
-				{
-					sSql = sSql.Substring(0,sSql.Length - 1);
-					sSql = String.Format("UPDATE {0} SET {1} ",TableName,sSql);
-				}
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='MaxAutoChecksBatch']"); 
-				if (objNode.InnerText.Trim()=="")
-				{
-                    objNode.InnerText = "1";
-				}
-                 
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET MAX_AUTO_CHECKS={0}", "~MAX_AUTO_CHECKS~");
-                dictParams.Add("MAX_AUTO_CHECKS", objNode.InnerText);
-				objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear(); 
-                objNode = XMLDoc.SelectSingleNode("//group/checkSchedule");
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET WEEKEND_SCHEDULE={0}", "~WEEKEND_SCHEDULE~");
-                dictParams.Add("WEEKEND_SCHEDULE", objNode.InnerText);
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='DaysApproval']"); 
-				if (objNode.InnerText.Trim()=="")
-				{
-					objNode.InnerText="0";
-				}
-                if (XMLDoc.SelectSingleNode("//form/control[@name='TimeInterval']").InnerText == "0")
-                {
-                    
-                    sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_FOR_APPROVAL={0} , HOURS_FOR_APPROVAL=0", "~DAYS_FOR_APPROVAL~");
-                    dictParams.Add("DAYS_FOR_APPROVAL", objNode.InnerText);
-                }
-                else
-                {
-                    sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_FOR_APPROVAL=0 , HOURS_FOR_APPROVAL={0}", "~HOURS_FOR_APPROVAL~");
-                    dictParams.Add("HOURS_FOR_APPROVAL", objNode.InnerText);
-                   
-                }
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear(); 
-                objNode = XMLDoc.SelectSingleNode("//form/DuplicatePaymentCheck");
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET DUP_PAY_CRITERIA={0}", "~DUP_PAY_CHECK~");
-                dictParams.Add("DUP_PAY_CHECK", objNode.InnerText);
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='PreCheckOrgLvl']");
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET PRE_CHK_ORG_LEVEL={0}", "~PRE_CHK_ORG_LEVEL~");
-                dictParams.Add("PRE_CHK_ORG_LEVEL", objNode.InnerText);
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='PolicylevelAccountforLSSpayments']");
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET POL_LVL_ACC_FOR_LSSPMT={0}", "~POL_LVL_ACC_FOR_LSSPMT~");
-                dictParams.Add("POL_LVL_ACC_FOR_LSSPMT", objNode.InnerText);
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='PrintAdjusterOnStub']");
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET PRINT_ADJ_ON_STUB={0}", "~PRINT_ADJ_ON_STUB~");
-                dictParams.Add("PRINT_ADJ_ON_STUB", objNode.InnerText);
-                objCommand.CommandText = sSql;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                objNode = XMLDoc.SelectSingleNode("//form/TransValues");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-						sSql = "DELETE FROM SUP_HOLD_TRANS";
-                        objCommand.CommandText = sSql;
-                        DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                        objCommand.Parameters.Clear();
-                        dictParams.Clear();
-						arrValues=objNode.InnerText.Split(new char [] {','});
-                        
-						foreach(string strValue in arrValues)
-						{
-							if (!strValue.Trim().Equals(""))
-							{
-                                sSql = string.Format("INSERT INTO SUP_HOLD_TRANS(TRANS_TYPE_CODE) VALUES ({0})", "~TRANS_TYPE_CODE~");
-                                dictParams.Add("TRANS_TYPE_CODE" , strValue);
-                                objCommand.CommandText = sSql;
-                                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                                objCommand.Parameters.Clear();
-                                dictParams.Clear();
-							}
-						}
-					}
-				}
-				sSql="DELETE FROM PAY_NOTIFY_USERS";
-                
-				 
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-				objNode=p_objXmlDocument.SelectSingleNode("//PaymentNotifyValues");
-				arrRecord=objNode.InnerText.Split("**".ToCharArray());
-                
-				for(int i=0;i<arrRecord.Length;i++)
-				{
-					if (!arrRecord[i].Trim().Equals(""))
-					{
-						arrValues=arrRecord[i].Split(new char [] {'|'});
-						sUserId=arrValues[0];
-						sLobId=arrValues[1];
-						iNotifyType=Conversion.ConvertStrToInteger(arrValues[2])+Conversion.ConvertStrToInteger(arrValues[3]);
-                        iRecordId = Utilities.GetNextUID(m_sDSN, "PAY_NOTIFY_USERS", m_iClientId);
-                         
-                        sSql = string.Format("INSERT INTO PAY_NOTIFY_USERS(RECORD_ID,USER_ID,LINE_OF_BUS_CODE,NOTIFY_TYPE) VALUES({0},{1},{2},{3})", "~RECORD_ID~", "~USER_ID~", "~LINE_OF_BUS_CODE~", "~NOTIFY_TYPE~");
-                        dictParams.Add("RECORD_ID", iRecordId.ToString());
-                        dictParams.Add("USER_ID", sUserId);
-                        dictParams.Add("LINE_OF_BUS_CODE", sLobId);
-                        dictParams.Add("NOTIFY_TYPE", iNotifyType.ToString());
-                          
-                        objCommand.CommandText = sSql;
-                        
-                        DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                        objCommand.Parameters.Clear();
-                        dictParams.Clear();
-                        
-					}
-				}
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']"); 
-				iDupCriteria=Conversion.ConvertStrToInteger(objNode.InnerText);
-				objNode=p_objXmlDocument.SelectSingleNode("//DupNoOfDays"); 
-				iDupNoDays=Conversion.ConvertStrToInteger(objNode.InnerText);
-                 
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET DUP_NUM_DAYS={0},DUP_PAY_CRITERIA={1}", "~DUP_NUM_DAYS~", "~DUP_PAY_CRITERIA~");
-                dictParams.Add("DUP_NUM_DAYS", iDupNoDays.ToString());
-                dictParams.Add("DUP_PAY_CRITERIA", iDupCriteria.ToString());
-				 
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-                objNode = XMLDoc.SelectSingleNode("//control[@name='DaysApprovalReserves']");
-                if (objNode.InnerText.Trim() == "")
-                {
-                    objNode.InnerText = "0";
-                }
-                if (XMLDoc.SelectSingleNode("//form/control[@name='TimeIntervalAppRes']").InnerText == "0")
-                {
-                    sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_APP_RESERVES={0} , HOURS_APP_RESERVES=0", "~DAYS_APP_RESERVES~");
-                    dictParams.Add("DAYS_APP_RESERVES", objNode.InnerText);
-                    
-
-                }
-                else
-                {                     
-                    sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_APP_RESERVES=0, HOURS_APP_RESERVES={0}", "~HOURS_APP_RESERVES~");
-                    dictParams.Add("HOURS_APP_RESERVES", objNode.InnerText);
-                    
-                }
-               
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//PrinterName"); 
-                sPrinterName=objNode.InnerText;
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET PRINTER_NAME = {0}", "~PRINTER_NAME~");
-                dictParams.Add("PRINTER_NAME", sPrinterName);
-                 
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
-                iPaperBinForChecks = Conversion.ConvertStrToInteger(objNode.InnerText);
-                 
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET CHECK_PAPER_BIN ={0}", "~CHECK_PAPER_BIN~");
-                dictParams.Add("CHECK_PAPER_BIN", iPaperBinForChecks.ToString());
-                 
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-                objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForEobs");
-                iPaperBinForEobs = Conversion.ConvertStrToInteger(objNode.InnerText);
-                 
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET EOB_PAPER_BIN ={0}", "~EOB_PAPER_BIN~");
-                dictParams.Add("EOB_PAPER_BIN", iPaperBinForEobs.ToString());
-                 
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='MaxPayees']");
-                if (objNode.InnerText.Trim() == "")
-                {
-                   
-                    objNode.InnerText = "1";
-                }
-                 
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET MAX_PAYEES={0}", "~MAX_PAYEES~");
-                dictParams.Add("MAX_PAYEES", objNode.InnerText);
-               
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='AccessGrpApprove']");
-                if (objNode.InnerText.Trim() == "")
-                {
-
-                    objNode.InnerText = "1";
-                }
-                
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET ALLOW_SUP_GRP_APPROVE={0}", "~ALLOW_SUP_GRP_APPROVE~");
-                dictParams.Add("ALLOW_SUP_GRP_APPROVE", objNode.InnerText);
-                
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='AccessGrpApproveReserve']");
-                if (objNode.InnerText.Trim() == "")
-                {
-
-                    objNode.InnerText = "1";
-                }
-                
-                sSql = string.Format("UPDATE CHECK_OPTIONS SET ALLOW_SUP_GRP_APPROVE_RSV={0}", "~ALLOW_SUP_GRP_APPROVE_RSV~");
-                dictParams.Add("ALLOW_SUP_GRP_APPROVE_RSV", objNode.InnerText);
-                
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                sSql = "UPDATE CHECK_OPTIONS SET ZERO_ESCALATION_FUNDS=~ZERO_ESCALATION_FUNDS~, ZERO_ESCALATION_RESERVES=~ZERO_ESCALATION_RESERVES~";
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='ZeroEscalationFunds']");
-                dictParams.Add("ZERO_ESCALATION_FUNDS", objNode.InnerText);
-                objNode = XMLDoc.SelectSingleNode("//form/control[@name='ZeroEscalationReserves']");
-                dictParams.Add("ZERO_ESCALATION_RESERVES", objNode.InnerText);
-                objCommand.CommandText = sSql;
-                
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
-                objCommand.Parameters.Clear();
-                dictParams.Clear();
-                objNode = p_objXmlDocument.SelectSingleNode("//form/control[@name='txtMapping']");
-                arrRecord = objNode.InnerText.Split(",".ToCharArray());
-                sSql = string.Format("DELETE FROM CHECK_PRINT_OPTIONS");
-                DbWriter objWriter = null;
-                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql);
-                for (int i = 0; i < arrRecord.Length; i++)
-                {
-                    if (!arrRecord[i].Trim().Equals(""))
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET MAX_AUTO_CHECKS={0}", "~MAX_AUTO_CHECKS~");
+                    dictParams.Add("MAX_AUTO_CHECKS", objNode.InnerText);
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//group/checkSchedule");
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET WEEKEND_SCHEDULE={0}", "~WEEKEND_SCHEDULE~");
+                    if (scheduleCheck.Any(x => x.Key == objNode.InnerText))
                     {
-                        arrValues = arrRecord[i].Split(new char[] { '|' });
-                        sDistributionType = arrValues[0];
-                        sPrintOptions = arrValues[1];
-                        objWriter = DbFactory.GetDbWriter(objCommand.Connection.ConnectionString);
-                        objWriter.Tables.Add("CHECK_PRINT_OPTIONS");
-                        objWriter.Fields.Add("DSTRBN_TYPE_CODE", sDistributionType);
-                        objWriter.Fields.Add("PRINT_OPTION", sPrintOptions);
-
-                        if (DbFactory.GetDatabaseType(objCommand.Connection.ConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
-                        {
-                            int iRowId = Convert.ToInt32(DbFactory.ExecuteScalar(objCommand.Connection.ConnectionString, "SELECT SEQ_CHECK_PRINT_OPTIONS_ROW_ID.NEXTVAL FROM DUAL"));
-                            objWriter.Fields.Add("ROW_ID", iRowId);
-                        }
-                        objWriter.Execute();
+                        dictParams.Add("WEEKEND_SCHEDULE", scheduleCheck.FirstOrDefault(x => x.Key == objNode.InnerText).Value);
+                        objCommand.CommandText = sSql;
+                        DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
                     }
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='DaysApproval']");
+                    if (objNode.InnerText.Trim() == "")
+                    {
+                        objNode.InnerText = "0";
+                    }
+                    if (XMLDoc.SelectSingleNode("//form/control[@name='TimeInterval']").InnerText == "0")
+                    {
+
+                        sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_FOR_APPROVAL={0} , HOURS_FOR_APPROVAL=0", "~DAYS_FOR_APPROVAL~");
+                        dictParams.Add("DAYS_FOR_APPROVAL", objNode.InnerText);
+                    }
+                    else
+                    {
+                        sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_FOR_APPROVAL=0 , HOURS_FOR_APPROVAL={0}", "~HOURS_FOR_APPROVAL~");
+                        dictParams.Add("HOURS_FOR_APPROVAL", objNode.InnerText);
+
+                    }
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='DupCriteria']");
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET DUP_PAY_CRITERIA={0}", "~DUP_PAY_CHECK~");
+                    dictParams.Add("DUP_PAY_CHECK", objNode.InnerText);
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='PreCheckOrgLvl']");
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET PRE_CHK_ORG_LEVEL={0}", "~PRE_CHK_ORG_LEVEL~");
+                    dictParams.Add("PRE_CHK_ORG_LEVEL", objNode.InnerText);
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='PolicylevelAccountforLSSpayments']");
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET POL_LVL_ACC_FOR_LSSPMT={0}", "~POL_LVL_ACC_FOR_LSSPMT~");
+                    dictParams.Add("POL_LVL_ACC_FOR_LSSPMT", objNode.InnerText);
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='PrintAdjusterOnStub']");
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET PRINT_ADJ_ON_STUB={0}", "~PRINT_ADJ_ON_STUB~");
+                    dictParams.Add("PRINT_ADJ_ON_STUB", objNode.InnerText);
+                    objCommand.CommandText = sSql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='TransCodesId']");
+                    if (objNode != null && objNode.InnerText != null)
+                    {
+                            sSql = "DELETE FROM SUP_HOLD_TRANS";
+                            objCommand.CommandText = sSql;
+                            DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                            objCommand.Parameters.Clear();
+                            dictParams.Clear();
+                            arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
+
+                            foreach (string strValue in arrValues)
+                            {
+                                if (!strValue.Trim().Equals(""))
+                                {
+                                    sSql = string.Format("INSERT INTO SUP_HOLD_TRANS(TRANS_TYPE_CODE) VALUES ({0})", "~TRANS_TYPE_CODE~");
+                                    dictParams.Add("TRANS_TYPE_CODE", strValue);
+                                    objCommand.CommandText = sSql;
+                                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                                    objCommand.Parameters.Clear();
+                                    dictParams.Clear();
+                                }
+                            }
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");
+                    iDupCriteria = Conversion.ConvertStrToInteger(objNode.InnerText);
+                    objNode = p_objXmlDocument.SelectSingleNode("//DupNoOfDays");
+                    iDupNoDays = Conversion.ConvertStrToInteger(objNode.InnerText);
+
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET DUP_NUM_DAYS={0},DUP_PAY_CRITERIA={1}", "~DUP_NUM_DAYS~", "~DUP_PAY_CRITERIA~");
+                    dictParams.Add("DUP_NUM_DAYS", iDupNoDays.ToString());
+                    dictParams.Add("DUP_PAY_CRITERIA", iDupCriteria.ToString());
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = XMLDoc.SelectSingleNode("//control[@name='DaysApprovalReserves']");
+                    if (objNode.InnerText.Trim() == "")
+                    {
+                        objNode.InnerText = "0";
+                    }
+                    if (XMLDoc.SelectSingleNode("//form/control[@name='TimeIntervalAppRes']").InnerText == "0")
+                    {
+                        sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_APP_RESERVES={0} , HOURS_APP_RESERVES=0", "~DAYS_APP_RESERVES~");
+                        dictParams.Add("DAYS_APP_RESERVES", objNode.InnerText);
+
+
+                    }
+                    else
+                    {
+                        sSql = string.Format("UPDATE CHECK_OPTIONS SET DAYS_APP_RESERVES=0, HOURS_APP_RESERVES={0}", "~HOURS_APP_RESERVES~");
+                        dictParams.Add("HOURS_APP_RESERVES", objNode.InnerText);
+
+                    }
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//PrinterName");
+                    sPrinterName = objNode.InnerText;
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET PRINTER_NAME = {0}", "~PRINTER_NAME~");
+                    dictParams.Add("PRINTER_NAME", sPrinterName);
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
+                    iPaperBinForChecks = Conversion.ConvertStrToInteger(objNode.InnerText);
+
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET CHECK_PAPER_BIN ={0}", "~CHECK_PAPER_BIN~");
+                    dictParams.Add("CHECK_PAPER_BIN", iPaperBinForChecks.ToString());
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForEobs");
+                    iPaperBinForEobs = Conversion.ConvertStrToInteger(objNode.InnerText);
+
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET EOB_PAPER_BIN ={0}", "~EOB_PAPER_BIN~");
+                    dictParams.Add("EOB_PAPER_BIN", iPaperBinForEobs.ToString());
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='MaxPayees']");
+                    if (objNode.InnerText.Trim() == "")
+                    {
+
+                        objNode.InnerText = "1";
+                    }
+
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET MAX_PAYEES={0}", "~MAX_PAYEES~");
+                    dictParams.Add("MAX_PAYEES", objNode.InnerText);
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='AccessGrpApprove']");
+                    if (objNode.InnerText.Trim() == "")
+                    {
+
+                        objNode.InnerText = "1";
+                    }
+
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET ALLOW_SUP_GRP_APPROVE={0}", "~ALLOW_SUP_GRP_APPROVE~");
+                    dictParams.Add("ALLOW_SUP_GRP_APPROVE", objNode.InnerText);
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='AccessGrpApproveReserve']");
+                    if (objNode.InnerText.Trim() == "")
+                    {
+
+                        objNode.InnerText = "1";
+                    }
+
+                    sSql = string.Format("UPDATE CHECK_OPTIONS SET ALLOW_SUP_GRP_APPROVE_RSV={0}", "~ALLOW_SUP_GRP_APPROVE_RSV~");
+                    dictParams.Add("ALLOW_SUP_GRP_APPROVE_RSV", objNode.InnerText);
+
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    sSql = "UPDATE CHECK_OPTIONS SET ZERO_ESCALATION_FUNDS=~ZERO_ESCALATION_FUNDS~, ZERO_ESCALATION_RESERVES=~ZERO_ESCALATION_RESERVES~";
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='ZeroEscalationFunds']");
+                    dictParams.Add("ZERO_ESCALATION_FUNDS", objNode.InnerText);
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='ZeroEscalationReserves']");
+                    dictParams.Add("ZERO_ESCALATION_RESERVES", objNode.InnerText);
+                    objCommand.CommandText = sSql;
+
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+                    objNode = p_objXmlDocument.SelectSingleNode("//form/control[@name='txtMapping']");
+                    arrRecord = objNode.InnerText.Split(",".ToCharArray());
+                    sSql = string.Format("DELETE FROM CHECK_PRINT_OPTIONS");
+                    DbWriter objWriter = null;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sSql);
+                    for (int i = 0; i < arrRecord.Length; i++)
+                    {
+                        if (!arrRecord[i].Trim().Equals(""))
+                        {
+                            arrValues = arrRecord[i].Split(new char[] { '|' });
+                            sDistributionType = arrValues[0];
+                            sPrintOptions = arrValues[1];
+                            objWriter = DbFactory.GetDbWriter(objCommand.Connection.ConnectionString);
+                            objWriter.Tables.Add("CHECK_PRINT_OPTIONS");
+                            objWriter.Fields.Add("DSTRBN_TYPE_CODE", sDistributionType);
+                            objWriter.Fields.Add("PRINT_OPTION", sPrintOptions);
+
+                            if (DbFactory.GetDatabaseType(objCommand.Connection.ConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
+                            {
+                                int iRowId = Convert.ToInt32(DbFactory.ExecuteScalar(objCommand.Connection.ConnectionString, "SELECT SEQ_CHECK_PRINT_OPTIONS_ROW_ID.NEXTVAL FROM DUAL"));
+                                objWriter.Fields.Add("ROW_ID", iRowId);
+                            }
+                            objWriter.Execute();
+                        }
+                    }
+                    objTran.Commit();
+                    using (LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                        GetPrintDistributionDetails(XMLDoc, objCache);
                 }
-                objTran.Commit();
 				return XMLDoc;
 			}
 			catch(RMAppException p_objEx)
@@ -1905,8 +1487,6 @@ namespace Claims.Application.RMUtilities
 				objNode=null;
 				arrValues=null;
                 dictParams.Clear();
-                if (objConn != null)
-                    objConn.Dispose();
                 objCommand = null;
                 objTran = null;
 			}
@@ -1927,7 +1507,6 @@ namespace Claims.Application.RMUtilities
             XmlNode objNode = null;
             DbReader objRead = null;
             StringBuilder sbSql = null;
-            LocalCache objCache = null;
             XMLDoc = p_objXmlDocument;
             try
             {
@@ -1938,28 +1517,25 @@ namespace Claims.Application.RMUtilities
                 {
                     sbSql = new StringBuilder();
                     sbSql.Append(" SELECT * FROM SCHEDULED_DATES where SCHEDULE_ROW_ID=" + strRowID);
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    if (objRead.Read())
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
-                        sValues = objRead.GetValue("SCHEDULE_DATE").ToString();
+                        if (objRead.Read())
+                        {
+                            sValues = objRead.GetValue("SCHEDULE_DATE").ToString();
 
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ScheduleDate']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = Conversion.GetDBDateFormat(sValues, "d");
-                        }
-                        sValues = objRead.GetValue("SCHEDULE_DESCRIPTION").ToString();
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Description']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = sValues;
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ScheduleDate']");
+                            if (objNode != null)
+                            {
+                                objNode.InnerText = Conversion.GetDBDateFormat(sValues, "d");
+                            }
+                            sValues = objRead.GetValue("SCHEDULE_DESCRIPTION").ToString();
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Description']");
+                            if (objNode != null)
+                            {
+                                objNode.InnerText = sValues;
+                            }
                         }
                     }
-                    if (!objRead.IsClosed)
-                       {
-                            objRead.Close();
-                       }
-
                 }
               
                 return XMLDoc;
@@ -1972,21 +1548,6 @@ namespace Claims.Application.RMUtilities
             {
                 throw new RMAppException(Globalization.GetString("CheckOptions.Get.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objNode = null;
-                if (objRead != null)
-                {
-                    objRead.Dispose();
-                }
-                sbSql = null;
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-            }
-
-
         }
 
 		#endregion
@@ -2078,12 +1639,6 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CheckOptions.SaveSchedule.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-
-                alQuery = null;
-                objNode = null;
             }
         }
 
