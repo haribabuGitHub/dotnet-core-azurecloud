@@ -23,3 +23,10 @@ export interface Code {
   ShortCode: string;
   Desc: string;
 }
+
+export enum EUserLookupOptions
+{
+  MyUsers,
+  Users,
+  Groups
+}

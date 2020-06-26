@@ -13,6 +13,7 @@ import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
+
 @Component({
   selector: 'assureclaims-common-baselookup',
   templateUrl: './baselookup.component.html',
@@ -36,9 +37,12 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input('sourcerequest') codeRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
   @Input() codeGridStateReq: IRequest;
+  @Input('defaulttoolbar') defaulttoolbar: boolean = true;
+  @Input('customtoolbar') customtoolbar: boolean = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input() node = '';
   @Input('gridstaterequest') gridStateRequest: IRequest;
+  
 
   @Output()
   resultChange: EventEmitter<T | Array<T>> = new EventEmitter<T | Array<T>>();
@@ -52,6 +56,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   set result(val) {
+    debugger;
     this.setResult(val);
     this.resultChange.emit(this.resultValue);
   }
@@ -132,6 +137,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   chipmouseEnter = () => {
     this.removable = true;
   }
+
   chipmouseLeave = () => {
     this.removable = false;
   }
@@ -186,6 +192,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   lookupDisplayFn = (item: T) => {
+    debugger;
     if (this.displayFn) {
       this.displayValue = this.displayFn(item);
       return this.displayValue;
@@ -212,6 +219,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
     }, 0);
   }
+
   private _filter(val: string): Observable<T[]> {
     return this.lookupService.getData(this.codeRequest)
       .pipe(
