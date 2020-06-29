@@ -390,7 +390,18 @@ namespace Claims.UtilitiesAPI.Controllers
                             }
                             else
                             {
-                                List<System.Collections.Generic.Dictionary<string, string>> obj = (List<System.Collections.Generic.Dictionary<string, string>>)value;
+                                dynamic obj;                                
+                                string dicFirstArgumentType = (((property.PropertyType).GenericTypeArguments[0]).GenericTypeArguments[0]).FullName;
+                                string dicSecondArgumentType = (((property.PropertyType).GenericTypeArguments[0]).GenericTypeArguments[1]).FullName;
+                                if (dicFirstArgumentType.Equals("System.String") && dicSecondArgumentType.Equals("System.Object"))
+                                {
+                                    obj = (List<Dictionary<string, object>>)value;
+                                }
+                                else
+                                {
+                                    obj = (List<Dictionary<string, string>>)value;
+                                }
+
                                 string path = this.GetRequestRefPath(mappingAttribute.rmARef);
                                 XElement ele = oMessageElement.XPathSelectElement(path);
                                 if (ele == null)
@@ -1005,7 +1016,7 @@ namespace Claims.UtilitiesAPI.Controllers
                         {
                             record.Add(element.Name.LocalName, (T)Convert.ChangeType(element.Value, typeof(T)));
                         }
-                        if (typeof(T).Equals(typeof(object)))
+                        if (typeof(T).Equals(typeof(object)) && !record.ContainsKey("Links"))
                         {
                             record.Add("Links", this.GenerateLinkPath());
                         }

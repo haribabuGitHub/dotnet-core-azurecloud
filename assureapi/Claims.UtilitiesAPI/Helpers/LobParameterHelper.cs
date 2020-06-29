@@ -171,11 +171,50 @@ namespace Claims.UtilitiesAPI.Helpers
 
         internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
+            UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
+            using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
+            {
+                objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
+                objLobParameter.MedicalReserveTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.MedicalReserveTypeCodeIds, objCache);
+                objLobParameter.RSWCLaimTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.RSWCLaimTypeCodeListIds, objCache);
+                objLobParameter.RSWCLaimStatusCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.RSWCLaimStatusCodeListIds, objCache);
+                objLobParameter.AutoCloseTransTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.AutoCloseTransTypeCodeListIds, objCache);
+                objLobParameter.AutoAdjustTransTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.AutoAdjustTransTypeCodeListIds, objCache);
+                objLobParameter.RsvCollRsvTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.RsvCollRsvTypeCodeListIds, objCache);
+                objLobParameter.PerReserveTypesBalance = objUtilitiesHelper.setCodeListInfo(objLobParameter.PerReserveTypesBalanceIds, objCache);
+                objLobParameter.PerReserveTypesIncurred = objUtilitiesHelper.setCodeListInfo(objLobParameter.PerReserveTypesIncurredIds, objCache);
+                objLobParameter.DeductibleReservesTypeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.DeductibleReservesTypeIds, objCache);
+            }
+
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             Dictionary<string, string> resoureItem = new Dictionary<string, string>();
             dynamic objItem;
             int index = 1;
             int pageId = 575;
+
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "autoAdjustReserve", pageId);
+            foreach (var item in resoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "autoAdjustReserve_option1":
+                        objItem.value = 0;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoAdjustReserve_option2":
+                        objItem.value = 1;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            objLobParameter.AutoAdjustReserveOptionsList = lstItem;
+            lstItem = new List<IDictionary<string, object>>();
+            resoureItem.Clear();
 
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "includeYear", pageId);
             foreach (var item in resoureItem)
@@ -183,12 +222,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "includeYear:option1":
+                    case "includeYear_option1":
                         objItem.value = 0;
                         objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
-                    case "includeYear:option2":
+                    case "includeYear_option2":
                         objItem.value = 1;
                         objItem.label = item.Value;
                         lstItem.Add(objItem);
@@ -210,7 +249,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "printerList:option1":
+                    case "printerList_option1":
                         objItem.value = 0;
                         objItem.label = item.Value;
                         lstItem.Add(objItem);
@@ -264,6 +303,69 @@ namespace Claims.UtilitiesAPI.Helpers
             return lstPaperBin;
         }
         
+        internal void PreSaveLobParameter(LOBParameter objLobParameter)
+        {
+            objLobParameter.ReserveTypeCodeIds = string.Empty;
+            foreach (Codes code in objLobParameter.ReserveTypeCodeList)
+            {
+                objLobParameter.ReserveTypeCodeIds += code.Id + " ";
+            }
+
+            objLobParameter.MedicalReserveTypeCodeIds = string.Empty;
+            foreach (Codes code in objLobParameter.MedicalReserveTypeCodeList)
+            {
+                objLobParameter.MedicalReserveTypeCodeIds += code.Id + " ";
+            }
+
+            objLobParameter.RSWCLaimTypeCodeListIds = string.Empty;
+            foreach (Codes code in objLobParameter.RSWCLaimTypeCodeList)
+            {
+                objLobParameter.RSWCLaimTypeCodeListIds += code.Id + " ";
+            }
+
+            objLobParameter.RSWCLaimStatusCodeListIds = string.Empty;
+            foreach (Codes code in objLobParameter.RSWCLaimStatusCodeList)
+            {
+                objLobParameter.RSWCLaimStatusCodeListIds += code.Id + " ";
+            }
+
+            objLobParameter.AutoCloseTransTypeCodeListIds = string.Empty;
+            foreach (Codes code in objLobParameter.AutoCloseTransTypeCodeList)
+            {
+                objLobParameter.AutoCloseTransTypeCodeListIds += code.Id + " ";
+            }
+
+            objLobParameter.AutoAdjustTransTypeCodeListIds = string.Empty;
+            foreach (Codes code in objLobParameter.AutoAdjustTransTypeCodeList)
+            {
+                objLobParameter.AutoAdjustTransTypeCodeListIds += code.Id + " ";
+            }
+
+            objLobParameter.RsvCollRsvTypeCodeListIds = string.Empty;
+            foreach (Codes code in objLobParameter.RsvCollRsvTypeCodeList)
+            {
+                objLobParameter.RsvCollRsvTypeCodeListIds += code.Id + " ";
+            }
+
+            objLobParameter.PerReserveTypesBalanceIds = string.Empty;
+            foreach (Codes code in objLobParameter.PerReserveTypesBalance)
+            {
+                objLobParameter.PerReserveTypesBalanceIds += code.Id + " ";
+            }
+
+            objLobParameter.PerReserveTypesIncurredIds = string.Empty;
+            foreach (Codes code in objLobParameter.PerReserveTypesIncurred)
+            {
+                objLobParameter.PerReserveTypesIncurredIds += code.Id + " ";
+            }
+
+            //objLobParameter.DeductibleReservesTypeIds = string.Empty; ///Only GET no Save
+            //foreach (Codes code in objLobParameter.DeductibleReservesTypeList)
+            //{
+            //    objLobParameter.DeductibleReservesTypeIds += code.Id + " ";
+            //}
+        }
+
 		internal List<IDictionary<string, object>> SaveDuplicateClaimCriteria(int lobCode, int dupCriteriaSelected, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -321,12 +423,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "dupClaimCriteria:option1":
+                    case "dupClaimCriteria_option1":
                         objItem.value = 0;
                         objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
-                    case "dupClaimCriteria:option2":
+                    case "dupClaimCriteria_option2":
                         objItem.value = 1;
                         if (objItem.value == selectedDupCriteria)
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
@@ -334,7 +436,7 @@ namespace Claims.UtilitiesAPI.Helpers
                             objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
-                    case "dupClaimCriteria:option3":
+                    case "dupClaimCriteria_option3":
                         objItem.value = 2;
                         if (objItem.value == selectedDupCriteria)
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
@@ -342,7 +444,7 @@ namespace Claims.UtilitiesAPI.Helpers
                             objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
-                    case "dupClaimCriteria:option4":
+                    case "dupClaimCriteria_option4":
                         objItem.value = 3;
                         if (objItem.value == selectedDupCriteria)
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
@@ -350,7 +452,7 @@ namespace Claims.UtilitiesAPI.Helpers
                             objItem.label = item.Value;
                         lstItem.Add(objItem);
                         break;
-                    case "dupClaimCriteria:option5":
+                    case "dupClaimCriteria_option5":
                         objItem.value = 4;
                         if (objItem.value == selectedDupCriteria)
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
@@ -378,7 +480,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
-                    case "polClaimDuplicateCriteria:option1":
+                    case "polClaimDuplicateCriteria_option1":
                         objItem.value = 0;
                         if (objItem.value == selectedDupCriteria)
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());

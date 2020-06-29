@@ -72,7 +72,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 
                 if (bValidate)                
                 {
-                    objParms.Save(p_objXmlIn,userLogin.objRiskmasterDatabase.DataSourceName);
+                    p_objXmlOut = objParms.Save(p_objXmlIn,userLogin.objRiskmasterDatabase.DataSourceName);
                 }
                 return bValidate;
             }

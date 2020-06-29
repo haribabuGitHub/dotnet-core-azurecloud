@@ -265,6 +265,7 @@ namespace Claims.Application.RMUtilities
               {"PolClaimDupXDays","POL_DUP_NUM_DAYS"},
                {"UseLimitTracking","USE_LIMIT_TRACKING"},
                {"UseMultipleClasses","USE_MULTIPLE_CLASSES"},
+               {"DeceasedPartyValidation","DECEASED_PARTY_VALIDATION"},
               {"UseAWD","USE_AWD"},
                {"DisablePaymentDateValidation","DIS_PAY_DATE_VALIDATION"}
         };
@@ -748,17 +749,17 @@ namespace Claims.Application.RMUtilities
             StringBuilder sbSQL = null;
             DbConnection objConn = null; 
 			int iTableId=0;
-			string sDupDays="";
-			string sOrgId ="";
-			string sDurationCode="";
-			string sCaptionLevel="";
+			string sDupDays= string.Empty;
+			string sOrgId = string.Empty;
+			string sDurationCode= string.Empty;
+			string sCaptionLevel= string.Empty;
 			int iDupCriteria=0;
 			SortedList objList=null;
-			string sResByClaimType="";
+			string sResByClaimType= string.Empty;
 			DataSet objDs=null;
 			XmlDocument objDocTemp=null;
-			string sTemp="";
-			string sLobCode="";
+			string sTemp= string.Empty;
+			string sLobCode= string.Empty;
 			int iCount=0;
             XmlElement objElem = null;
             bool bAddLOB = false;
@@ -919,7 +920,7 @@ namespace Claims.Application.RMUtilities
                                 objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("REASON_COMMENTS_RSV_WK"));
                                 objElemParent.AppendChild(objElemTemp);
 
-                                objElemTemp = objDOM.CreateElement("RSWCLaimTypes");
+                                //objElemTemp = objDOM.CreateElement("RSWCLaimTypes");
 
                                 using (objDs = DbFactory.GetDataSet(m_sDSN, "SELECT CLAIM_TYPE_CODE FROM SYS_LOB_RSW_CLAIM_TYPE WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId))
                                 {
@@ -927,20 +928,23 @@ namespace Claims.Application.RMUtilities
                                     {
                                         foreach (DataRow dr in objDs.Tables[0].Rows)
                                         {
-                                            objElemTempTypes = objDOM.CreateElement("Types");
-                                            objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]));
+                                            //objElemTempTypes = objDOM.CreateElement("Types");
+                                            //objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]));
                                             sRSWTemp = sRSWTemp + " " + Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]);
-                                            objElemTempTypes.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]), m_sDSN, m_iClientId, localConfig, connectionStrings);
-                                            objElemTemp.AppendChild(objElemTempTypes);
+                                            //objElemTempTypes.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]), m_sDSN, m_iClientId, localConfig, connectionStrings);
+                                            //objElemTemp.AppendChild(objElemTempTypes);
                                         }
                                     }
                                 }
 
-                                objElemTemp.SetAttribute("codeid", sRSWTemp);
+                                //objElemTemp.SetAttribute("codeid", sRSWTemp);
+                                //objElemParent.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("GetAllRSWClaimTypes");
+                                objElemTemp.InnerText = sRSWTemp;
                                 objElemParent.AppendChild(objElemTemp);
 
-
-                                objElemTemp = objDOM.CreateElement("RSWCLaimStatus");
+                                //objElemTemp = objDOM.CreateElement("RSWCLaimStatus");
                                 sRSWTemp = string.Empty;
 
                                 using (objDs = DbFactory.GetDataSet(m_sDSN, "SELECT CLAIM_STATUS_CODE FROM SYS_LOB_RSW_CLAIM_STATUS WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId))
@@ -949,16 +953,20 @@ namespace Claims.Application.RMUtilities
                                     {
                                         foreach (DataRow dr in objDs.Tables[0].Rows)
                                         {
-                                            objElemTempTypes = objDOM.CreateElement("Types");
-                                            objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]));
+                                            //objElemTempTypes = objDOM.CreateElement("Types");
+                                            //objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]));
                                             sRSWTemp = sRSWTemp + " " + Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]);
-                                            objElemTempTypes.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]), m_sDSN, m_iClientId, localConfig, connectionStrings);
-                                            objElemTemp.AppendChild(objElemTempTypes);
+                                            //objElemTempTypes.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]), m_sDSN, m_iClientId, localConfig, connectionStrings);
+                                            //objElemTemp.AppendChild(objElemTempTypes);
                                         }
                                     }
                                 }
 
-                                objElemTemp.SetAttribute("codeid", sRSWTemp);
+                                //objElemTemp.SetAttribute("codeid", sRSWTemp);
+                                //objElemParent.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("GetAllRSWClaimStatus");
+                                objElemTemp.InnerText = sRSWTemp;
                                 objElemParent.AppendChild(objElemTemp);
 
                                 objElemTemp = objDOM.CreateElement("AutoAdjustPerReserve");
@@ -1062,13 +1070,9 @@ namespace Claims.Application.RMUtilities
                                 objDs = DbFactory.GetDataSet(m_sDSN, objSql.ToString(), m_iClientId);
 
                                 objNode = p_objXmlDocument.SelectSingleNode(".//SelectedClaimTypes");
-                                if (objNode != null)
+                                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
                                 {
-                                    if (objNode.InnerText != null)
-                                    {
-                                        if (objNode.InnerText != "")
-                                            sTemp = objNode.InnerText;
-                                    }
+                                    sTemp = objNode.InnerText;
                                 }
 
                                 objElemTemp = objDOM.CreateElement("ClaimTypes");
@@ -1078,10 +1082,11 @@ namespace Claims.Application.RMUtilities
                                     {
                                         DataRow dr = objDs.Tables[0].Rows[i];
 
-                                        if ((i == 0) && (sTemp == ""))
+                                        if ((i == 0) && (string.IsNullOrEmpty(sTemp) || sTemp == "0"))
                                         {
                                             sTemp = Conversion.ConvertObjToStr(dr[0]);
                                         }
+
                                         objElemTempTypes = objDOM.CreateElement("Types");
                                         objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr[0]));
                                         objElemTempTypes.SetAttribute("label", Conversion.ConvertObjToStr(dr[1] + " - " + Conversion.ConvertObjToStr(dr[2])));
@@ -1089,6 +1094,7 @@ namespace Claims.Application.RMUtilities
                                         if (sTemp.Trim().Equals(Conversion.ConvertObjToStr(dr[0])))
                                         {
                                             selectedItem = Conversion.ConvertObjToStr(dr[0]);
+                                            break;
                                         }
                                         objElemTemp.AppendChild(objElemTempTypes);
                                     }
@@ -1102,26 +1108,28 @@ namespace Claims.Application.RMUtilities
                                 objElemParent.AppendChild(objElemTemp);
                                 selectedItem = "0";
 
-                                objElemTemp = objDOM.CreateElement("ReserveTypes");
+                                //objElemTemp = objDOM.CreateElement("ReserveTypes");
 
                                 string strTemp = string.Empty;
                                 if (sResByClaimType.Trim().Equals("-1"))
                                 {
-
-                                    objDocTemp = GetReserveType(sLobCode, sTemp, true, ref strTemp);
-
+                                   GetReserveType(sLobCode, sTemp, true, ref strTemp);
                                 }
                                 else
                                 {
-
-                                    objDocTemp = GetReserveType(sLobCode, sTemp, false, ref strTemp);
+                                    GetReserveType(sLobCode, sTemp, false, ref strTemp);
                                 }
 
-                                objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
+                                //objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
 
-                                objElemTemp.SetAttribute("codeid", strTemp);
-                                objElemTemp.AppendChild(objNode);
+                                //objElemTemp.SetAttribute("codeid", strTemp);
+                                //objElemTemp.AppendChild(objNode);
+                                //objElemParent.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("ReserveTypeIds");
+                                objElemTemp.InnerText = strTemp;
                                 objElemParent.AppendChild(objElemTemp);
+
                                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
                                 strTemp = string.Empty;
                                 objElemTemp = objDOM.CreateElement("PerReserveTypesBalance");
@@ -1130,6 +1138,11 @@ namespace Claims.Application.RMUtilities
                                 objElemTemp.SetAttribute("codeid", strTemp);
                                 objElemTemp.AppendChild(objNode);
                                 objElemParent.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("PerReserveTypesBalanceIds");
+                                objElemTemp.InnerText = strTemp;
+                                objElemParent.AppendChild(objElemTemp);
+
                                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
                                 strTemp = string.Empty;
@@ -1139,6 +1152,11 @@ namespace Claims.Application.RMUtilities
                                 objElemTemp.SetAttribute("codeid", strTemp);
                                 objElemTemp.AppendChild(objNode);
                                 objElemParent.AppendChild(objElemTemp);
+
+                                objElemTemp = objDOM.CreateElement("PerReserveTypesIncurredIds");
+                                objElemTemp.InnerText = strTemp;
+                                objElemParent.AppendChild(objElemTemp);
+
                                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
                                 objElemParent = objDOM.CreateElement("ClaimOptions");
 
@@ -1162,7 +1180,7 @@ namespace Claims.Application.RMUtilities
                                     objElemTemp.InnerText = "1";
                                 }
                                 objElemParent.AppendChild(objElemTemp);
-                                objElemTemp = objDOM.CreateElement("LevelTypes");
+                                objElemTemp = objDOM.CreateElement("LevelTypesList");
                                 objDs = DbFactory.GetDataSet(m_sDSN, "select GLOSSARY_TEXT.table_id,table_name from glossary,GLOSSARY_TEXT where glossary_type_code=5 and GLOSSARY_TEXT.table_id=glossary.table_id", m_iClientId);
                                 if (objDs.Tables[0] != null)
                                 {
@@ -1180,7 +1198,7 @@ namespace Claims.Application.RMUtilities
                                 }
                                 objElemParent.AppendChild(objElemTemp);
 
-                                objElemTemp = objDOM.CreateElement("SelectedLevelTypes");
+                                objElemTemp = objDOM.CreateElement("LevelTypes");
                                 objElemTemp.InnerText = selectedItem;
                                 objElemParent.AppendChild(objElemTemp);
                                 selectedItem = "0";
@@ -1190,7 +1208,7 @@ namespace Claims.Application.RMUtilities
                                 objElemParent.AppendChild(objElemTemp);
                                 iTableId = objCache.GetTableId("PERIOD_TYPES");
                                 objDs = UTILITY.GetCodeList(iTableId.ToString(), m_sDSN, m_iClientId);
-                                objElemTemp = objDOM.CreateElement("PeriodTypes");
+                                objElemTemp = objDOM.CreateElement("PeriodTypesList");
                                 if (objDs.Tables[0] != null)
                                 {
 
@@ -1208,7 +1226,7 @@ namespace Claims.Application.RMUtilities
                                 }
                                 objElemParent.AppendChild(objElemTemp);
 
-                                objElemTemp = objDOM.CreateElement("SelectedPeriodTypes");
+                                objElemTemp = objDOM.CreateElement("PeriodTypes");
                                 objElemTemp.InnerText = selectedItem;
                                 objElemParent.AppendChild(objElemTemp);
                                 selectedItem = "0";
@@ -1223,7 +1241,7 @@ namespace Claims.Application.RMUtilities
 
                             }
 
-                            objElemTemp = objDOM.CreateElement("CaptionTypes");
+                            objElemTemp = objDOM.CreateElement("CaptionTypesList");
                             objDs = DbFactory.GetDataSet(m_sDSN, "SELECT TABLE_ID, TABLE_NAME FROM GLOSSARY_TEXT WHERE TABLE_ID BETWEEN 1005 AND 1012 ORDER BY TABLE_ID", m_iClientId);
                             if (objDs.Tables[0] != null)
                             {
@@ -1241,7 +1259,7 @@ namespace Claims.Application.RMUtilities
                             }
                             objElemParent.AppendChild(objElemTemp);
 
-                            objElemTemp = objDOM.CreateElement("SelectedCaptionTypes");
+                            objElemTemp = objDOM.CreateElement("CaptionTypes");
                             objElemTemp.InnerText = selectedItem;
                             objElemParent.AppendChild(objElemTemp);
                             selectedItem = "0";
@@ -1261,7 +1279,9 @@ namespace Claims.Application.RMUtilities
                             objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("USE_MULTIPLE_CLASSES"));
                             objElemParent.AppendChild(objElemTemp);
 
-
+                            objElemTemp = objDOM.CreateElement("DeceasedPartyValidation");
+                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DECEASED_PARTY_VALIDATION"));
+                            objElemParent.AppendChild(objElemTemp);
 
                             objElemTemp = objDOM.CreateElement("WeeksPerMonth");
                             objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("NO_WEEKS_PER_MONTH"));
@@ -1380,8 +1400,6 @@ namespace Claims.Application.RMUtilities
                             objElemTemp = objDOM.CreateElement("AutoAdjustTransTypeCode");
                             string strTempAutoAdjustTypes = string.Empty;
 
-
-
                             objDs = DbFactory.GetDataSet(m_sDSN, "SELECT * FROM SYS_RES_AUTOADJ WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId);
                             if (objDs.Tables[0] != null)
                             {
@@ -1398,6 +1416,11 @@ namespace Claims.Application.RMUtilities
 
                             objElemTemp.SetAttribute("codeid", strTempAutoAdjustTypes);
                             objElemParent.AppendChild(objElemTemp);
+
+                            objElemTemp = objDOM.CreateElement("AutoAdjustTransTypeCodeListIds");
+                            objElemTemp.InnerText = strTempAutoAdjustTypes;
+                            objElemParent.AppendChild(objElemTemp);
+
                             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
                             objElemParent = objDOM.CreateElement("CollOptions");
@@ -1420,6 +1443,10 @@ namespace Claims.Application.RMUtilities
                             objElemTemp.SetAttribute("codeid", strTempElemTempTypes);
                             objElemParent.AppendChild(objElemTemp);
 
+                            objElemTemp = objDOM.CreateElement("RsvCollRsvTypeCodeListIds");
+                            objElemTemp.InnerText = strTempElemTempTypes;
+                            objElemParent.AppendChild(objElemTemp);
+
                             objElemParent = objDOM.CreateElement("AutoCloseOptions");
 
                             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
@@ -1439,6 +1466,10 @@ namespace Claims.Application.RMUtilities
                                 }
                             }
                             objElemTemp.SetAttribute("codeid", strTempElemTempTypes);
+                            objElemParent.AppendChild(objElemTemp);
+
+                            objElemTemp = objDOM.CreateElement("AutoCloseTransTypeCodeIds");
+                            objElemTemp.InnerText = strTempElemTempTypes;
                             objElemParent.AppendChild(objElemTemp);
 
                             objElemTemp = objDOM.CreateElement("IncludeScheduledChecks");
@@ -1504,29 +1535,32 @@ namespace Claims.Application.RMUtilities
                             objElemParent = objDOM.CreateElement("DeductibleReserveMappingOptions");
                             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
-                            objElemTemp = objDOM.CreateElement("DedReserveType");
+                            //objElemTemp = objDOM.CreateElement("DedReserveType");
 
                             string strtemp = string.Empty;
                             if (sResByClaimType.Trim().Equals("-1"))
                             {
-
-                                objDocTemp = GetReserveTypeForDedTab(sLobCode, sTemp, true, ref strtemp);
+                               GetReserveTypeForDedTab(sLobCode, sTemp, true, ref strtemp);
 
                             }
                             else
                             {
-
-                                objDocTemp = GetReserveTypeForDedTab(sLobCode, sTemp, false, ref strtemp);
+                                GetReserveTypeForDedTab(sLobCode, sTemp, false, ref strtemp);
                             }
 
-                            objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
+                            //objNode = objDOM.ImportNode(objDocTemp.DocumentElement, true);
 
-                            objElemTemp.SetAttribute("codeid", strtemp);
-                            if (objNode != null)
-                            {
-                                objElemTemp.AppendChild(objNode);
-                            }
+                            //objElemTemp.SetAttribute("codeid", strtemp);
+                            //if (objNode != null)
+                            //{
+                            //    objElemTemp.AppendChild(objNode);
+                            //}
+                            //objElemParent.AppendChild(objElemTemp);
+
+                            objElemTemp = objDOM.CreateElement("DeductibleReservesTypeIds");
+                            objElemTemp.InnerText = strtemp;
                             objElemParent.AppendChild(objElemTemp);
+
                             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
                             objElemParent = (XmlElement)objDOM.SelectSingleNode("//DeductibleReserveMappingOptions");
 
@@ -1637,27 +1671,24 @@ namespace Claims.Application.RMUtilities
 		/// </summary>
 		/// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
 		/// <returns>True/False</returns>
-		public bool Save(XmlDocument p_objXmlDocument,string sDataSrcName)
+		public XmlDocument Save(XmlDocument p_objXmlDocument,string sDataSrcName)
 		{
 			ArrayList alQuery=null;
 			XmlNode objNode=null;
 			string sSql = string.Empty;
-			bool bReturn=false;
 			bool sDuplicateClaimCriteriaDisabled=false;
 			bool bClm_AdjTxtDisabled=false;
 			bool bClm_PrgNotesDisabled=false;
-			string sLobCode="";
-			string sDupPayCriteria="";
+			string sLobCode= string.Empty;
+			string sDupPayCriteria= string.Empty;
             bool bPreviousAllocateFundsAuto = false;
             bool bCurrentAllocateFundsAuto = false;
             try
 			{
 				objNode=p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-						sLobCode=objNode.InnerText;
-				}
+				if (objNode!=null && objNode.InnerText != null)
+                    sLobCode = objNode.InnerText;
+
                 bPreviousAllocateFundsAuto = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sDSN, "SELECT ALLOCATION_FUNDSAUTO FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + sLobCode), m_iClientId);
 
                 for (int i=13;i<= arrFields.GetUpperBound(0);i++)
@@ -1708,9 +1739,9 @@ namespace Claims.Application.RMUtilities
 				}
 				alQuery=new ArrayList();
 				alQuery.Add(sSql);
-				SaveAutoOptions(alQuery,p_objXmlDocument,"SYS_TRANS_CLOSE","GetAutoClose");
-				SaveAutoOptions(alQuery,p_objXmlDocument,"SYS_RES_AUTOADJ","GetAutoAdjust");
-                SaveCollOptions(alQuery, p_objXmlDocument, "SYS_RES_COLL_NOT_ALLOWED", "GetCollOptions"); 
+				SaveAutoOptions(alQuery,p_objXmlDocument,"SYS_TRANS_CLOSE", "AutoCloseTransTypeCodeIds");
+				SaveAutoOptions(alQuery,p_objXmlDocument,"SYS_RES_AUTOADJ", "AutoAdjustTransTypeCodeListIds");
+                SaveCollOptions(alQuery, p_objXmlDocument, "SYS_RES_COLL_NOT_ALLOWED", "RsvCollRsvTypeCodeListIds"); 
                 SavePerReserveTypes(alQuery, p_objXmlDocument);
 				SaveReserveTypes(alQuery,p_objXmlDocument);
                 SaveRSWClaimTypesAndStatus(alQuery, p_objXmlDocument);
@@ -1741,7 +1772,7 @@ namespace Claims.Application.RMUtilities
                 if (sDupPayCriteria.Trim() == "")
                     sDupPayCriteria = "0";
 
-                if (sDuplicateClaimCriteriaDisabled == false)
+                if (!sDuplicateClaimCriteriaDisabled)
                 {
                     objNode = p_objXmlDocument.SelectSingleNode(".//DupNoOfDays");
                     if (objNode != null)
@@ -1833,7 +1864,7 @@ namespace Claims.Application.RMUtilities
                 }
                 if (string.IsNullOrEmpty(sDupPolClamCriteria.Trim()))
                     sDupPolClamCriteria = "-1";
-                if (bDupPolClmCriteriaDisabled == false)
+                if (!bDupPolClmCriteriaDisabled)
                 {
                     objNode = p_objXmlDocument.SelectSingleNode(".//PolClaimDupXDays");
                     if (objNode != null)
@@ -2013,8 +2044,8 @@ namespace Claims.Application.RMUtilities
                 {
                     ScheduleTMForResBal(sDataSrcName, sLobCode);
                 }
-                bReturn =true;
-			}
+                return p_objXmlDocument;
+            }
 			catch(RMAppException p_objEx)
 			{
 				throw p_objEx;
@@ -2023,12 +2054,6 @@ namespace Claims.Application.RMUtilities
 			{
 				throw new RMAppException(Globalization.GetString("LOCParms.Save.Error", m_iClientId),p_objEx);
 			}
-			finally
-			{
-				alQuery=null;
-				objNode=null;
-			}
-			return bReturn;
 		}
 
 
@@ -2166,13 +2191,13 @@ namespace Claims.Application.RMUtilities
                     if (objNode.InnerText != null)
                         sLobCode = objNode.InnerText;
                 }
-                objNode = p_objXmlDocument.SelectSingleNode(".//GetAllPerReserveTypesBalance");
+                objNode = p_objXmlDocument.SelectSingleNode(".//PerReserveTypesBalanceIds");
                 if (objNode != null)
                 {
                     if (objNode.InnerText != null && !string.IsNullOrEmpty(objNode.InnerText))
                         sPerReserveTypesBalance = objNode.InnerText;
                 }
-                objNode = p_objXmlDocument.SelectSingleNode(".//GetAllPerReserveTypesIncurred");
+                objNode = p_objXmlDocument.SelectSingleNode(".//PerReserveTypesIncurredIds");
                 if (objNode != null)
                 {
                     if (objNode.InnerText != null && !string.IsNullOrEmpty(objNode.InnerText))
@@ -2184,24 +2209,30 @@ namespace Claims.Application.RMUtilities
                     objConn.Open();
                     objConn.ExecuteNonQuery("DELETE FROM SYS_RES_COLL_IN_RSV_INCR_BAL WHERE LINE_OF_BUS_CODE = " + sLobCode);
                 }
-                arrIds = sPerReserveTypesBalance.Split(',');
-                if (arrIds.Length > 0 && !string.IsNullOrEmpty(arrIds[0]))
+                arrIds = sPerReserveTypesBalance.Split(' ');
+                if (arrIds.Length > 0)
                 {
                     foreach (string item in arrIds)
                     {
-                        sSQL = string.Format("INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({0},{1},-1)", sLobCode, item);
-                        alQuery.Add(sSQL);
+                        if (!string.IsNullOrEmpty(item))
+                        {
+                            sSQL = string.Format("INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({0},{1},-1)", sLobCode, item);
+                            alQuery.Add(sSQL);
+                        }
                     }
                 }
                 
                 arrIds = null;
-                arrIds = sPerReserveTypesIncurred.Split(',');
-                if (arrIds.Length > 0 && !string.IsNullOrEmpty(arrIds[0]))
+                arrIds = sPerReserveTypesIncurred.Split(' ');
+                if (arrIds.Length > 0)
                 {
                     foreach (string item in arrIds)
                     {
-                        sSQL = string.Format("INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({0},{1},0)", sLobCode, item);
-                        alQuery.Add(sSQL);
+                        if (!string.IsNullOrEmpty(item))
+                        {
+                            sSQL = string.Format("INSERT INTO SYS_RES_COLL_IN_RSV_INCR_BAL values ({0},{1},0)", sLobCode, item);
+                            alQuery.Add(sSQL);
+                        }
                     }
                 }
             }
@@ -2254,15 +2285,16 @@ namespace Claims.Application.RMUtilities
 					}
 					sSQL="DELETE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE="+sLobCode+" AND claim_type_code="+sClaimType;
 					p_alSql.Add(sSQL);
-					objNode=p_objDOC.SelectSingleNode("//GetClaimReserveTypes");
+					objNode=p_objDOC.SelectSingleNode("//ReserveTypeIds");
 					if (objNode!=null)
 					{
 						if (objNode.InnerText!=null)
 						{
 							if (!objNode.InnerText.Trim().Equals(""))
 							{
-								arrIds=objNode.InnerText.Split(','.ToString().ToCharArray());
-								foreach (string sTemp in arrIds)
+								arrIds= objNode.InnerText.Trim().Split(new char[] { ' ' });
+                                //arrIds=objNode.InnerText.Split(' '.ToString().ToCharArray());
+                                foreach (string sTemp in arrIds)
 								{
 									if (!sTemp.Trim().Equals(""))
 									{
@@ -2289,8 +2321,9 @@ namespace Claims.Application.RMUtilities
 						{
 							if (!objNode.InnerText.Trim().Equals(""))
 							{
-								arrIds=objNode.InnerText.Split(','.ToString().ToCharArray());
-								foreach (string sTemp in arrIds)
+								//arrIds=objNode.InnerText.Split(' '.ToString().ToCharArray());
+								arrIds= objNode.InnerText.Trim().Split(new char[] { ' ' });
+                                foreach (string sTemp in arrIds)
 								{
 									if (!sTemp.Trim().Equals(""))
 									{
@@ -2355,7 +2388,7 @@ namespace Claims.Application.RMUtilities
                     {
                         if (!objNode.InnerText.Trim().Equals(""))
                         {
-                            arrRSW = objNode.InnerText.Split(','.ToString().ToCharArray());
+                            arrRSW = objNode.InnerText.Trim().Split(new char[] { ' ' });
                             foreach (string sClaimType in arrRSW)
                             {
                                 if (!sClaimType.Trim().Equals(""))
@@ -2380,7 +2413,8 @@ namespace Claims.Application.RMUtilities
                     {
                         if (!objNode.InnerText.Trim().Equals(""))
                         {
-                            arrRSW = objNode.InnerText.Split(','.ToString().ToCharArray());
+                            arrRSW = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                            //arrRSW = objNode.InnerText.Split(','.ToString().ToCharArray());
                             foreach (string sClaimStatus in arrRSW)
                             {
                                 if (!sClaimStatus.Trim().Equals(""))
@@ -2420,18 +2454,18 @@ namespace Claims.Application.RMUtilities
 		/// <returns>Xml containing the Reserve types</returns>
 		public XmlDocument GetReserveType(string p_sLobCode,string p_sClaimCode,bool bReserveByClaim,ref string strCodeId)
 		{
-			XmlDocument objDOM=null;
-			XmlElement objElemParent=null;
-			XmlElement objElemTemp=null;
-			string sSQL=string.Empty;
+            XmlDocument objDOM = null;
+            XmlElement objElemParent = null;
+            XmlElement objElemTemp = null;
+            string sSQL=string.Empty;
 			DbReader objReader=null;
 			try
 			{
-				objDOM =new XmlDocument();
-				objElemParent = objDOM.CreateElement("Reserves");
-				objDOM.AppendChild(objElemParent);
-                
-				if (bReserveByClaim)
+                objDOM = new XmlDocument();
+                objElemParent = objDOM.CreateElement("Reserves");
+                objDOM.AppendChild(objElemParent);
+
+                if (bReserveByClaim)
                 {  
                     sSQL = "SELECT SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_CLM_TYPE_RES, CODES_TEXT, CODES " +
                     "WHERE SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
@@ -2472,30 +2506,32 @@ namespace Claims.Application.RMUtilities
 			{
 				throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", m_iClientId),p_objEx);
 			}
-			finally
-			{
-				objDOM=null;
-				objElemParent=null;
-				objElemTemp=null;
-			}
+			//finally
+			//{
+			//	objDOM=null;
+			//	objElemParent=null;
+			//	objElemTemp=null;
+			//}
 		}
 
-        public XmlDocument GetReserveTypeForDedTab(string p_sLobCode, string p_sClaimCode, bool bReserveByClaim, ref string strCodeId)
+        public void GetReserveTypeForDedTab(string p_sLobCode, string p_sClaimCode, bool bReserveByClaim, ref string strCodeId)
         {
-            XmlDocument objDOM = null;
-            XmlElement objElemParent = null;
-            XmlElement objElemTemp = null;
-            DbReader objReader = null;
-            LocalCache objCache = null;
+            //XmlDocument objDOM = null;
+            //XmlElement objElemParent = null;
+            //XmlElement objElemTemp = null;
+            ///DbReader objReader = null;
+            //LocalCache objCache = null;
+            int iCodeId = 0;
             try
             {
-                objDOM = new XmlDocument();
-                objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
-                objElemParent = objDOM.CreateElement("DeductibleReserves");
-                objDOM.AppendChild(objElemParent);
-                int iCodeId = Convert.ToInt32(objCache.GetCodeId("R", "MASTER_RESERVE"));
+                //objDOM = new XmlDocument();
+
+                //objElemParent = objDOM.CreateElement("DeductibleReserves");
+                //objDOM.AppendChild(objElemParent);
+                using (LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                    iCodeId = Convert.ToInt32(objCache.GetCodeId("R", "MASTER_RESERVE"));
+
                 StringBuilder SQL = new StringBuilder();
-              
                 SQL.Append("SELECT SYS_LOB_RESERVES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_LOB_RESERVES, CODES_TEXT, CODES ");
                 SQL.Append(" WHERE SYS_LOB_RESERVES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND");
                 SQL.Append(" CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES.DELETED_FLAG <> -1 AND CODES.RELATED_CODE_ID <> " + iCodeId + " AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = " + p_sLobCode + "");
@@ -2503,20 +2539,20 @@ namespace Claims.Application.RMUtilities
                 SQL.Append("  ORDER BY CODES_TEXT.CODE_DESC");
                 SQL = CommonFunctions.PrepareMultilingualQuery(SQL.ToString(), "RESERVE_TYPE", this.LanguageCode, localConfig);
 
-                using (objReader = DbFactory.GetDbReader(m_sDSN, SQL.ToString()))
+                using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, SQL.ToString()))
                 {
 
                     while (objReader.Read())
                     {
-                        objElemTemp = objDOM.CreateElement("option");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue(0)));
-                        objElemTemp.InnerText = objReader.GetString(1) + " " + objReader.GetString(2);
-                        objDOM.FirstChild.AppendChild(objElemTemp);
+                        //objElemTemp = objDOM.CreateElement("option");
+                        //objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue(0)));
+                        //objElemTemp.InnerText = objReader.GetString(1) + " " + objReader.GetString(2);
+                        //objDOM.FirstChild.AppendChild(objElemTemp);
                         strCodeId = strCodeId + " " + Conversion.ConvertObjToStr(objReader.GetValue(0));
                     }
                 }
 
-                return objDOM;
+                //return objDOM;
             }
             catch (RMAppException p_objEx)
             {
@@ -2526,12 +2562,12 @@ namespace Claims.Application.RMUtilities
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objDOM = null;
-                objElemParent = null;
-                objElemTemp = null;
-            }
+            //finally
+            //{
+            //    objDOM = null;
+            //    objElemParent = null;
+            //    objElemTemp = null;
+            //}
         }
 
 		private bool SaveAutoOptions(ArrayList p_alSql,XmlDocument p_objDOC,string p_sTableName,string p_sTagName)
@@ -2557,8 +2593,9 @@ namespace Claims.Application.RMUtilities
 					{
 						if (!objNode.InnerText.Trim().Equals(""))
 						{
-							arrIds=objNode.InnerText.Split(','.ToString().ToCharArray());
-							foreach (string sTemp in arrIds)
+							arrIds = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                            //arrIds=objNode.InnerText.Split(','.ToString().ToCharArray());
+                            foreach (string sTemp in arrIds)
 							{
 								if (!sTemp.Trim().Equals(""))
 								{
@@ -2610,7 +2647,8 @@ namespace Claims.Application.RMUtilities
                     {
                         if (!objNode.InnerText.Trim().Equals(""))
                         {
-                            arrIds = objNode.InnerText.Split(','.ToString().ToCharArray());
+                            arrIds = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                            //arrIds = objNode.InnerText.Split(','.ToString().ToCharArray());
                             foreach (string sTemp in arrIds)
                             {
                                 if (!sTemp.Trim().Equals(""))
@@ -2858,13 +2896,13 @@ namespace Claims.Application.RMUtilities
             StringBuilder sSQL = null;
             DbReader objReader = null;
             XmlNode objNode = null;
-            string p_iLOBCode = "";
+            string p_iLOBCode = string.Empty;
             int iCodeId = 0;
-            LocalCache objCache = null;
+            //LocalCache objCache = null;
             
             try
             {
-                using (objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
+                using (LocalCache objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings))
                     iCodeId = Convert.ToInt32(objCache.GetCodeId("R", "MASTER_RESERVE"));
 
                 objNode = p_objXmlDocument.SelectSingleNode(".//LOB");

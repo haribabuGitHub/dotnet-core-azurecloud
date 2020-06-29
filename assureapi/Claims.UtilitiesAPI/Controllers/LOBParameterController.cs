@@ -67,6 +67,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 XElement XmlTemplate = null;
                 string sreturnValue = string.Empty;
                 LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+                objLobParameterHelper.PreSaveLobParameter(lobParameter);
                 CallCWS("LOBParmsAdaptor.Save", XmlTemplate, out sreturnValue, true, true, lobParameter);
                 objLobParameterHelper.LoadLobParameter(lobParameter, UserLogin, configKeys, ConnectionStringKeys);
                 if (base.Errors.Count > 0)
