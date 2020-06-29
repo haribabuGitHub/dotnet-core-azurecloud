@@ -1,8 +1,8 @@
-﻿//-----------------------------------------------------------------------
-// <Copyright file="UserLookupController.cs" company="CSC">
-// Copyright (c) Computer Science Corporation. All rights reserved.
+﻿// <copyright file="UserLookupController.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
+
 namespace ClaimsCodesAPI.Controllers
 {
     using System;
@@ -33,8 +33,6 @@ namespace ClaimsCodesAPI.Controllers
         private int? clientId;
         private string userName;
         private string userDsn;
-
-        //private Helper helper { get => new Helper(this.ClientId, this.configKeys, this.connectionStringKeys); }
 
         private string SecurityConnectionString
         {
@@ -91,6 +89,7 @@ namespace ClaimsCodesAPI.Controllers
                 {
                     this.userDsn = this.Request.Headers["dsnname"].ToString();
                 }
+
                 return this.userDsn;
             }
         }

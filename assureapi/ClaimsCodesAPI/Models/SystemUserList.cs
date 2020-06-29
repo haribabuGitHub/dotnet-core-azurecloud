@@ -14,7 +14,6 @@
         /// Gets or sets the Total Records.
         /// </summary>
         public int Total { get; set; }
-        
     }
 
     public class UserList
@@ -92,7 +91,7 @@
         public bool IsFavorite { get; set; }
 
         /// <summary>
-        /// Gets or set user or group type
+        /// Gets or set user or group type.
         /// </summary>
         public string Type { get; set; }
     }
@@ -113,12 +112,12 @@
         public string Lookupmode { get; set; }
 
         /// <summary>
-        /// Gets the Filter.
+        /// Gets or sets the Filter.
         /// </summary>
         public string Filter { get; set; }
 
         /// <summary>
-        /// Filter
+        /// Gets or sets the UserId.
         /// </summary>
         public int UserId { get; set; }
 
@@ -128,7 +127,7 @@
         public string IsFavorite { get; set; }
 
         /// <summary>
-        /// Gets or sets view
+        /// Gets or sets view.
         /// </summary>
         public string View { get; set; }
 
@@ -161,5 +160,4 @@
         /// </value>
         public string OptionFlag { get; set; }
     }
-
 }

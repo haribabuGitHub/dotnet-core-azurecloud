@@ -1,8 +1,7 @@
-﻿//-----------------------------------------------------------------------
-// <Copyright file="CodesController.cs" company="CSC">
-// Copyright (c) Computer Science Corporation. All rights reserved.
+﻿// <copyright file="CodesController.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-//-----------------------------------------------------------------------
+
 namespace ClaimsCodesAPI.Controllers
 {
     using System;
@@ -40,7 +39,6 @@ namespace ClaimsCodesAPI.Controllers
         private string userName;
         private string userDsn;
         private SysSettings sysSettings = null;
-        private Helper helper { get => new Helper(this.ClientId, this.configKeys, this.connectionStringKeys); }
 
         private string SecurityConnectionString
         {
@@ -170,6 +168,7 @@ namespace ClaimsCodesAPI.Controllers
                 {
                     objCodeList.AllCodes = false;
                 }
+
                 this.codesListManager = objCodeList;
 
                 codeListType = this.codesListManager.GetCodes(p_objRequest, tempTableName, objUserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, objUserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
