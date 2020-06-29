@@ -18,7 +18,7 @@ namespace OrganisationHierarchyAPI.Models
         /// </summary>
         public CustomOrganizationHierarchyList()
         {
-            List = new List<CustomOrgHierarchy>();
+            this.List = new List<CustomOrgHierarchy>();
         }
 
         /// <summary>

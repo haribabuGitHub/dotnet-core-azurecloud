@@ -80,18 +80,4 @@ namespace OrganisationHierarchyAPI.Models
         /// </value>
         public Sort Sort { get; set; }
     }
-
-    /// <summary>
-    /// State class.
-    /// </summary>
-    public class State
-    {
-        /// <summary>
-        /// Gets or sets the columns.
-        /// </summary>
-        /// <value>
-        /// The columns.
-        /// </value>
-        public List<Column> Columns { get; set; }
-    }
 }

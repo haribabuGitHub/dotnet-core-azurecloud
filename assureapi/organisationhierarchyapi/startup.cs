@@ -23,11 +23,6 @@ namespace OrganisationHierarchyAPI
         /// <param name="configuration">the configuration.</param>
         public Startup(IConfiguration configuration)
         {
-            var builder = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("connectionstring.json");
-
-            this.ConfigurationRoot = builder.Build();
             this.Configuration = configuration;
         }
 

@@ -149,7 +149,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <value>
         /// The user login.
         /// </value>
-        public UserLogin UserLogin
+        private UserLogin UserLogin
         {
             get
             {
@@ -165,7 +165,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Gets ClientId.
         /// </summary>
-        protected virtual int ClientId
+        private int ClientId
         {
             get
             {
@@ -179,9 +179,9 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// Gets ClientId.
+        /// Gets UserName.
         /// </summary>
-        protected virtual string UserName
+        private string UserName
         {
             get
             {
@@ -198,7 +198,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Gets DSNName.
         /// </summary>
-        protected virtual string DSNName
+        private string DSNName
         {
             get
             {
@@ -241,7 +241,7 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> OrganisationHierarchy()
         {
-            OrganizationHierarchy objOrganizationHierarchy = new OrganizationHierarchy();
+            _ = new OrganizationHierarchy();
             try
             {
                 string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
@@ -253,7 +253,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
                 // TODO:
                 OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper();
-
+                OrganizationHierarchy objOrganizationHierarchy;
                 switch (format)
                 {
                     case "tree":
@@ -313,15 +313,13 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> OrganisationHierarchyChildren(int entityid)
         {
-            List<OrgHierarchyElement> orgHierarchyChild = null;
-            OrgHierarchyHelper objHelper = null;
             try
             {
-                orgHierarchyChild = new List<OrgHierarchyElement>();
+                List<OrgHierarchyElement> orgHierarchyChild = new List<OrgHierarchyElement>();
                 int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
                 bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromlookup) ? Convert.ToBoolean(isFromlookup) : false;
                 string effdatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToString(chkFilter) : string.Empty;
-                objHelper = new OrgHierarchyHelper();
+                OrgHierarchyHelper objHelper = new OrgHierarchyHelper();
                 orgHierarchyChild = await objHelper.GetOrgHierarchyChildren(this.UserLogin, isfromlookup, effdatefilter, entityid, allowedLevel);
                 return new OkObjectResult(orgHierarchyChild);
             }
@@ -398,12 +396,10 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult LoadCustomOrgHierarchy()
         {
-            CustomOrganizationHierarchyList objCustomOrganizationHierarchyList = null;
-            OrgHierarchyHelper objHelper = null;
             try
             {
-                objHelper = new OrgHierarchyHelper();
-                objCustomOrganizationHierarchyList = objHelper.LoadCustomOrganizationHierarchyList(this.UserLogin);
+                OrgHierarchyHelper objHelper = new OrgHierarchyHelper();
+                CustomOrganizationHierarchyList objCustomOrganizationHierarchyList = objHelper.LoadCustomOrganizationHierarchyList(this.UserLogin);
                 return new OkObjectResult(objCustomOrganizationHierarchyList);
             }
             catch (Exception e)
@@ -415,20 +411,19 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Update Custom Organisation Hierarchy data in User Preference xml.
         /// </summary>
-        /// <returns>true/false</returns>
+        /// <returns>true/false.</returns>
         [Route("userentities/{entityid}", Name = "UpdateUserPreference")]
         [HttpPatch]
         public IActionResult UpdateCustomOrgHierarchy()
         {
             bool success = default(bool);
-            OrgHierarchyHelper objHelper = null;
             try
             {
                 int entityid = Convert.ToInt32(this.Request.RouteValues["entityid"]);
 
                 if (entityid > 0)
                 {
-                    objHelper = new OrgHierarchyHelper();
+                    OrgHierarchyHelper objHelper = new OrgHierarchyHelper();
                     success = objHelper.UpdateCustomOrgHierarchySelectedNode(entityid, this.UserLogin);
                 }
 
@@ -443,20 +438,19 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Delete Custom Organisation Hierarchy data from User Preference xml.
         /// </summary>
-        /// <returns>true/false</returns>
+        /// <returns>true/false.</returns>
         [Route("userentities/{entityid}", Name = "DeleteUserPreference")]
         [HttpDelete]
         public IActionResult DeleteCustomOrgHierarchy()
         {
             bool success = default(bool);
-            OrgHierarchyHelper objHelper = null;
             try
             {
                 int entityid = Convert.ToInt32(this.Request.RouteValues["entityid"]);
 
                 if (entityid > 0)
                 {
-                    objHelper = new OrgHierarchyHelper();
+                    OrgHierarchyHelper objHelper = new OrgHierarchyHelper();
                     success = objHelper.DeleteCustomOrgHierarchySelectedNode(entityid, this.UserLogin);
                 }
 

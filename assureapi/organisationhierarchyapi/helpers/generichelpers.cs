@@ -1,4 +1,4 @@
-﻿// <copyright company="DXC" file="GenericHelpers.cs">
+﻿// <copyright file="GenericHelpers.cs" company="DXC">
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
@@ -21,19 +21,22 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <param name="id_selector">The id_selector.</param>
         /// <param name="parent_id_selector">The parent_id_selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
-        /// <param name="IsLookup">if set to <c>true</c> [is lookup].</param>
-        /// <param name="AllowedLevel">The allowed level.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="rootLoadToLevel">the rootLoadToLevel.</param>
+        /// <param name="rootClientId">the rootClientId.</param>
         /// <param name="root_id">The root_id.</param>
-        /// <returns>Tree of Items</returns>
-        public static IEnumerable<OrgHierarchyElement> GenerateTree(this IEnumerable<OrgHierarchyElement> collection
-            , Func<OrgHierarchyElement, long> id_selector
-            , Func<OrgHierarchyElement, long> parent_id_selector
-            , int nodeCatTableId
-            , bool IsLookup
-            , int AllowedLevel
-            , long rootLoadToLevel
-            , long rootClientId
-            , long root_id = default(long))
+        /// <returns>Tree of Items.</returns>
+        public static IEnumerable<OrgHierarchyElement> GenerateTree(
+            this IEnumerable<OrgHierarchyElement> collection,
+            Func<OrgHierarchyElement, long> id_selector,
+            Func<OrgHierarchyElement, long> parent_id_selector,
+            int nodeCatTableId,
+            bool isLookup,
+            int allowedLevel,
+            long rootLoadToLevel,
+            long rootClientId,
+            long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(root_id)))
             {
@@ -41,6 +44,7 @@ namespace OrganisationHierarchyAPI.Helpers
                 {
                     rootClientId = c.Id;
                 }
+
                 yield return new OrgHierarchyElement
                 {
                     Id = c.Id,
@@ -52,37 +56,40 @@ namespace OrganisationHierarchyAPI.Helpers
                     Code = c.Code,
                     State = new NodeState
                     {
-                        Disabled = (IsLookup && AllowedLevel != -1 && AllowedLevel != GetLevel(c.Code)) ? true : false,
-                        Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId
+                        Disabled = (isLookup && allowedLevel != -1 && allowedLevel != GetLevel(c.Code)) ? true : false,
+                        Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                     },
                     Level = c.Level,
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children :
-                                                collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, IsLookup, AllowedLevel, rootLoadToLevel, rootClientId, id_selector(c))
+                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, id_selector(c)),
                 };
             }
         }
 
         /// <summary>
-        /// Generates the tree.
+        /// Generates the user tree.
         /// </summary>
         /// <param name="collection">The collection.</param>
         /// <param name="id_selector">The id_selector.</param>
         /// <param name="parent_id_selector">The parent_id_selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
-        /// <param name="IsLookup">if set to <c>true</c> [is lookup].</param>
-        /// <param name="AllowedLevel">The allowed level.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="rootLoadToLevel">rootLoadToLevel.</param>
+        /// <param name="rootClientId">rootClientId.</param>
+        /// <param name="entityid">entityid.</param>
         /// <param name="root_id">The root_id.</param>
-        /// <returns>Tree of Items</returns>
-        public static IEnumerable<OrgHierarchyElement> GenerateTreeCustom(this IEnumerable<OrgHierarchyElement> collection
-            , Func<OrgHierarchyElement, long> id_selector
-            , Func<OrgHierarchyElement, long> parent_id_selector
-            , int nodeCatTableId
-            , bool IsLookup
-            , int AllowedLevel
-            , long rootLoadToLevel
-            , long rootClientId
-            , long entityid
-            , long root_id = default(long))
+        /// <returns>Tree of Items.</returns>
+        public static IEnumerable<OrgHierarchyElement> GenerateUserTree(
+            this IEnumerable<OrgHierarchyElement> collection,
+            Func<OrgHierarchyElement, long> id_selector,
+            Func<OrgHierarchyElement, long> parent_id_selector,
+            int nodeCatTableId,
+            bool isLookup,
+            int allowedLevel,
+            long rootLoadToLevel,
+            long rootClientId,
+            long entityid,
+            long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(entityid)))
             {
@@ -90,6 +97,7 @@ namespace OrganisationHierarchyAPI.Helpers
                 {
                     rootClientId = c.Id;
                 }
+
                 yield return new OrgHierarchyElement
                 {
                     Id = c.Id,
@@ -102,15 +110,19 @@ namespace OrganisationHierarchyAPI.Helpers
                     State = new NodeState
                     {
                         Disabled = c.SystemTableName.Equals("DEPARTMENT") ? false : true,
-                        Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId
+                        Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                     },
                     Level = c.Level,
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null :
-                    //c.EntityTableId >= nodeCatTableId ? c.Children :
-                                                collection.GenerateTreeCustom(id_selector, parent_id_selector, nodeCatTableId, IsLookup, AllowedLevel, rootLoadToLevel, rootClientId, c.Id, id_selector(c))
+                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, c.Id, id_selector(c)),
                 };
             }
         }
+
+        /// <summary>
+        /// Get Level.
+        /// </summary>
+        /// <param name="code">the code.</param>
+        /// <returns>int value.</returns>
         public static int GetLevel(string code)
         {
             int returnValue = -1;

@@ -50,7 +50,6 @@ namespace OrganisationHierarchyAPI.Models
         /// <value>
         /// The Address1.
         /// </value>
-
         public string Address1 { get; set; }
 
         /// <summary>

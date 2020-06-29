@@ -23,8 +23,8 @@ namespace OrganisationHierarchyAPI
         /// <summary>
         /// Initializes a new instance of the <see cref="MTConnectionStringProvider"/> class.
         /// </summary>
-        /// <param name="accessor"></param>
-        /// <param name="configuration"></param>
+        /// <param name="accessor">the accessor.</param>
+        /// <param name="configuration">the configuration.</param>
         public MTConnectionStringProvider(IHttpContextAccessor accessor, IConfiguration configuration)
         {
             if (mtConnectionStrings == null)
