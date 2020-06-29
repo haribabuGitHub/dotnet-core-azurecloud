@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Claims.Application.CodeList.CodesManager;
+using ClaimsCodesAPI.UserGroupList;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -34,6 +35,7 @@ namespace ClaimsCodesAPI
         {
             services.AddControllers();
             services.AddTransient<ICodesListManager, CodesListManager>();
+            services.AddTransient<IUsersGroups, UsersGroups>();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.ConfigureServices(Configuration);
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();

@@ -3,7 +3,6 @@ using Claims.Model;
 using ClaimsCodesAPI.Helpers;
 using LookUpAPI.Models;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Primitives;
 using System;
@@ -44,34 +43,20 @@ namespace ClaimsCodesAPI.Models
         /// <param name="generator"></param>
         /// <param name="httpcontextaccessor"></param>
         /// <param name="routeName"></param>
-        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic,  string allCodes, int clientId, int start,
-            int pageSize, Dictionary<string, string> requestParams, LinkGenerator generator, IHttpContextAccessor httpcontextaccessor, string routeName)
+        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start,
+            int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList.Links  = new List<PageNavigationLinks>();
+            objLookupCodeList.Links = new List<PageNavigationLinks>();
             objLookupCodeList.Count = objdynamic.Codes.Count;
             objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
-                var linkBuilder = new PageLinkBuilder(generator, routeName, requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total);
-
-                PageNavigationLinks navigationLinks = new PageNavigationLinks();
-                navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
-                navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
-                navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
-                navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-                navigationLinks.Self = new Self() { Href = linkBuilder.Self };
-                objLookupCodeList.Links.Add(navigationLinks);
+                objLookupCodeList.Links.Add(GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total));
             }
             else
             {
-                PageNavigationLinks navigationLinks = new PageNavigationLinks();
-                navigationLinks.First = new First() { Href = string.Empty };
-                navigationLinks.Last = new Last() { Href = string.Empty };
-                navigationLinks.Next = new Next() { Href = string.Empty };
-                navigationLinks.Prev = new Prev() { Href = string.Empty };
-                navigationLinks.Self = new Self() { Href = string.Empty };
-                objLookupCodeList.Links.Add(navigationLinks);
+                objLookupCodeList.Links.Add(NoNavigationPage());
             }
 
             objLookupCodeList.Embedded = new CodesList();
@@ -112,6 +97,68 @@ namespace ClaimsCodesAPI.Models
             var keyfound = request.Headers.TryGetValue(sHeaderName, out StringValues headerValues);
             if (keyfound) headerValue = headerValues.FirstOrDefault(); else headerValue = string.Empty;
             return keyfound;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="requestParams"></param>
+        /// <param name="start"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="httpcontextaccessor"></param>
+        /// <param name="total"></param>
+        /// <returns></returns>
+        internal static PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams,
+            int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total);
+
+            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        internal static PageNavigationLinks NoNavigationPage()
+        {
+            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            navigationLinks.First = new First() { Href = string.Empty };
+            navigationLinks.Last = new Last() { Href = string.Empty };
+            navigationLinks.Next = new Next() { Href = string.Empty };
+            navigationLinks.Prev = new Prev() { Href = string.Empty };
+            navigationLinks.Self = new Self() { Href = string.Empty };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="groups"></param>
+        /// <returns></returns>
+        internal static GroupsList FormatGroupResponse(List<Group> groups)
+        {
+            GroupsList groupsList = new GroupsList();
+            groupsList.Groups = groups;
+            return groupsList;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="users"></param>
+        /// <returns></returns>
+        internal static ListUsers FormatUsersResponse(List<UserList> users)
+        {
+            ListUsers listUsers = new ListUsers();
+            listUsers.Users = users;
+            return listUsers;
         }
 
     }
