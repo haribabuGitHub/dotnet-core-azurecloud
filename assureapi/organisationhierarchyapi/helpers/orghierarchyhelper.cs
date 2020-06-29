@@ -540,7 +540,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.SetEffectiveDate(p_tableName, p_lRowId);
                 }
 
-                if ((string.Compare(nodeCategory, string.Empty, true) != 0) && (p_bExpand == true))
+                if (!string.IsNullOrEmpty(nodeCategory) && p_bExpand)
                 {
                     using (DataSet objDataSet = this.GetTreeNode(this.connectionString, this.sFilter, p_tableName, this.sqlParameters, this.clientId, this.systemDate, this.claimDate, this.eventDate, this.policyDate))
                     {
@@ -549,7 +549,7 @@ namespace OrganisationHierarchyAPI.Helpers
                 }
 
                 // if user wants to see Org Tree for the first time
-                else if ((string.Compare(nodeCategory, string.Empty, true) == 0) && (p_bExpand == true))
+                else if (string.IsNullOrEmpty(nodeCategory) && p_bExpand)
                 {
                     if (this.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel) == 1)
                     {
@@ -624,7 +624,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     isAdmin = this.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
                 }
 
-                if (string.Compare(nodeCategory, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(nodeCategory))
                 {
                     // look for case sensitiveness in case of Oracle database
                     if (isOracleDatabase)
@@ -877,7 +877,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     isAdmin = this.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
                 }
 
-                if (string.Compare(nodeCategory, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(nodeCategory))
                 {
                     // look for case sensitiveness in case of Oracle database
                     if (isOracleDatabase)
@@ -1178,13 +1178,13 @@ namespace OrganisationHierarchyAPI.Helpers
                 if (entityId > 0)
                 {
                     sXml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId);
-                    if (string.Compare(sXml, string.Empty, true) != 0)
+                    if (!string.IsNullOrEmpty(sXml))
                     {
                         try
                         {
                             objPrefXml.LoadXml(sXml);
                         }
-                        catch (Exception)
+                        catch
                         {
                             sXml = string.Empty;
                         }
@@ -1245,13 +1245,13 @@ namespace OrganisationHierarchyAPI.Helpers
             {
                 objPrefXml = new XmlDocument();
                 sXml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId);
-                if (string.Compare(sXml, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(sXml))
                 {
                     try
                     {
                         objPrefXml.LoadXml(sXml);
                     }
-                    catch (Exception)
+                    catch
                     {
                         return objCustomOrganizationHierarchyList;
                     }
@@ -1315,13 +1315,13 @@ namespace OrganisationHierarchyAPI.Helpers
                 if (entityId > 0)
                 {
                     sXml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId);
-                    if (string.Compare(sXml, string.Empty, true) != 0)
+                    if (!string.IsNullOrEmpty(sXml))
                     {
                         try
                         {
                             objPrefXml.LoadXml(sXml);
                         }
-                        catch (Exception)
+                        catch
                         {
                             sXml = string.Empty;
                         }
@@ -1745,7 +1745,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND H.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -1821,7 +1821,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND G.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -1898,9 +1898,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND F.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (F.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR F.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -1980,7 +1980,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND E.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -2060,9 +2060,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND D.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (D.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR D.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -2140,7 +2140,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND C.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -2220,9 +2220,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND B.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (B.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -2301,9 +2301,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND B1.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (B1.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B1.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -2361,7 +2361,7 @@ namespace OrganisationHierarchyAPI.Helpers
             {
                 if (entityId != 0)
                 {
-                    if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                    if (!string.IsNullOrEmpty(searchCriteria))
                     {
                         if (!isCaseSensitive)
                         {
@@ -2618,9 +2618,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND H.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (H.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR H.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -2674,9 +2674,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND G.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (G.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR G.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -2731,7 +2731,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND F.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -2793,7 +2793,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND E.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -2853,9 +2853,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND D.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (D.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR D.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -2913,7 +2913,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND C.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
                     if (isCaseSensitive == false)
                     {
@@ -2973,9 +2973,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND B.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (B.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -3033,9 +3033,9 @@ namespace OrganisationHierarchyAPI.Helpers
                     this.sSQL = this.sSQL + " AND B1.ENTITY_ID = " + entityId;
                 }
 
-                if (string.Compare(searchCriteria, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(searchCriteria))
                 {
-                    if (isCaseSensitive == false)
+                    if (!isCaseSensitive)
                     {
                         this.sSQL = this.sSQL + " AND (B1.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B1.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
                     }
@@ -3628,7 +3628,7 @@ namespace OrganisationHierarchyAPI.Helpers
             string sSQL = string.Empty;
             try
             {
-                if (string.Compare(p_sCode, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(p_sCode))
                 {
                     p_sCode = p_sCode + ".";
                 }
@@ -3976,27 +3976,29 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <param name="p_lRowId">the p_lRowId.</param>
         private void SetEffectiveDate(string p_tableName, long p_lRowId)
         {
-            string sSql = string.Empty;
-            DbReader objReader = null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
+                DbReader objReader;
+                string sSql;
                 switch (p_tableName.ToUpper())
                 {
                     case EVENT:
                         sSql = "SELECT DATE_OF_EVENT FROM EVENT WHERE EVENT_ID= ~p_lRowId1~";
 
-                        if (string.Compare(this.eventDate, string.Empty, true) == 0)
+                        if (string.IsNullOrEmpty(this.eventDate))
                         {
                             dictParams.Add("p_lRowId1", p_lRowId);
-                            objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams);
-                            dictParams.Clear();
-
-                            if (objReader != null)
+                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
                             {
-                                if (objReader.Read())
+                                dictParams.Clear();
+
+                                if (objReader != null)
                                 {
-                                    this.eventDate = Convert.ToString(objReader.GetValue("date_of_event"));
+                                    if (objReader.Read())
+                                    {
+                                        this.eventDate = Convert.ToString(objReader.GetValue("date_of_event"));
+                                    }
                                 }
                             }
                         }
@@ -4004,36 +4006,40 @@ namespace OrganisationHierarchyAPI.Helpers
                         break;
 
                     case POLICYENH:
-                        if (string.Compare(this.policyDate, string.Empty, true) == 0)
+                        if (string.IsNullOrEmpty(this.policyDate))
                         {
                             sSql = "SELECT EFFECTIVE_DATE FROM POLICY_X_TERM_ENH WHERE POLICY_ID= ~p_lRowId2~ ORDER BY TERM_ID DESC";
                             dictParams.Add("p_lRowId2", p_lRowId);
-                            objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams);
-                            dictParams.Clear();
-
-                            if (objReader != null)
+                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
                             {
-                                if (objReader.Read())
+                                dictParams.Clear();
+
+                                if (objReader != null)
                                 {
-                                    this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
+                                    if (objReader.Read())
+                                    {
+                                        this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
+                                    }
                                 }
                             }
                         }
 
                         break;
                     case POLICY:
-                        if (string.Compare(this.policyDate, string.Empty, true) == 0)
+                        if (string.IsNullOrEmpty(this.policyDate))
                         {
                             sSql = "SELECT EFFECTIVE_DATE FROM POLICY WHERE POLICY_ID= ~p_lRowId3~";
                             dictParams.Add("p_lRowId3", p_lRowId);
-                            objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams);
-                            dictParams.Clear();
-
-                            if (objReader != null)
+                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
                             {
-                                if (objReader.Read())
+                                dictParams.Clear();
+
+                                if (objReader != null)
                                 {
-                                    this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
+                                    if (objReader.Read())
+                                    {
+                                        this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
+                                    }
                                 }
                             }
                         }
@@ -4049,18 +4055,20 @@ namespace OrganisationHierarchyAPI.Helpers
                     case "CLAIMLC":
                         sSql = "SELECT A.DATE_OF_CLAIM,B.DATE_OF_EVENT FROM CLAIM A,EVENT B WHERE A.EVENT_ID=B.EVENT_ID AND A.CLAIM_ID= ~p_lRowId4~";
 
-                        if ((string.Compare(this.eventDate, string.Empty, true) == 0) && (string.Compare(this.claimDate, string.Empty, true) == 0))
+                        if (string.IsNullOrEmpty(this.eventDate) && string.IsNullOrEmpty(this.claimDate))
                         {
                             dictParams.Add("p_lRowId4", p_lRowId);
-                            objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams);
-                            dictParams.Clear();
-
-                            if (objReader != null)
+                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
                             {
-                                if (objReader.Read())
+                                dictParams.Clear();
+
+                                if (objReader != null)
                                 {
-                                    this.claimDate = Convert.ToString(objReader.GetValue("DATE_OF_CLAIM"));
-                                    this.eventDate = Convert.ToString(objReader.GetValue("DATE_OF_EVENT"));
+                                    if (objReader.Read())
+                                    {
+                                        this.claimDate = Convert.ToString(objReader.GetValue("DATE_OF_CLAIM"));
+                                        this.eventDate = Convert.ToString(objReader.GetValue("DATE_OF_EVENT"));
+                                    }
                                 }
                             }
                         }
@@ -4073,18 +4081,6 @@ namespace OrganisationHierarchyAPI.Helpers
             catch (Exception ex)
             {
                 throw ex;
-            }
-            finally
-            {
-                if (objReader != null)
-                {
-                    if (!objReader.IsClosed)
-                    {
-                        objReader.Close();
-                    }
-
-                    objReader.Dispose();
-                }
             }
         }
 
@@ -4352,7 +4348,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                 while (bFirstTime)
                 {
-                    if (string.Compare(p_tableName, string.Empty, true) != 0 && string.Compare(p_tableName, "nothing", true) != 0)
+                    if (!string.IsNullOrEmpty(p_tableName) && string.Compare(p_tableName, "nothing", true) != 0)
                     {
                         if (p_lRowId != 0)
                         {
@@ -4364,7 +4360,7 @@ namespace OrganisationHierarchyAPI.Helpers
                         }
                     }
 
-                    if (string.Compare(this.sNodCat, string.Empty, true) != 0)
+                    if (!string.IsNullOrEmpty(this.sNodCat))
                     {
                         objDataSet = this.GetTreeLevelWiseData(this.connectionString, this.sNodCat, this.isBesEnabled, this.userId, p_tableName, this.sFilter, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.clientId, this.sqlParameters);
                         iCount = objDataSet.Tables[0].Rows.Count;
@@ -4460,13 +4456,13 @@ namespace OrganisationHierarchyAPI.Helpers
                 }
 
                 sXml = this.GetUserPrefXml(this.connectionString, this.userId);
-                if (string.Compare(sXml, string.Empty, true) != 0)
+                if (!string.IsNullOrEmpty(sXml))
                 {
                     try
                     {
                         objPrefXml.LoadXml(sXml);
                     }
-                    catch (Exception)
+                    catch
                     {
                         this.DeleteUserPrefXML(this.connectionString, this.userId);
 
@@ -4474,10 +4470,10 @@ namespace OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                if (string.Compare(this.sNodCat, string.Empty, true) == 0)
+                if (string.IsNullOrEmpty(this.sNodCat))
                 {
                     // coming from database
-                    if (string.Compare(sXml, string.Empty, true) != 0)
+                    if (!string.IsNullOrEmpty(sXml))
                     {
                         objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
                         if (objElem != null)
@@ -4491,7 +4487,7 @@ namespace OrganisationHierarchyAPI.Helpers
                             iPrefXml = 1;
                         }
 
-                        if (string.Compare(this.sFilter, string.Empty, true) != 0)
+                        if (!string.IsNullOrEmpty(this.sFilter))
                         {
                             objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
                             if (objElem != null)
@@ -4514,7 +4510,7 @@ namespace OrganisationHierarchyAPI.Helpers
                             }
                         }
 
-                        if (string.Compare(this.sNodCat, string.Empty, true) == 0)
+                        if (string.IsNullOrEmpty(this.sNodCat))
                         {
                             this.sNodCat = "C";
                         }
@@ -5512,10 +5508,6 @@ namespace OrganisationHierarchyAPI.Helpers
             catch (Exception ex)
             {
                 throw ex;
-            }
-            finally
-            {
-                objReturn = null;
             }
         }
     }
