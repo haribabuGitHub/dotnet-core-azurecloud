@@ -65,6 +65,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Settings", "Claims.S
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Claims.ResourceAPI", "Claims.ResourceAPI\Claims.ResourceAPI.csproj", "{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}"
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Claims.Application.CodeList", "Claims.Application.CodeList\Claims.Application.CodeList.csproj", "{9ED8B60D-945E-4667-9613-1ED34E61D8BD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrganisationHierarchyAPI", "OrganisationHierarchyAPI\OrganisationHierarchyAPI.csproj", "{0531808B-B718-430F-9960-8A9AC91010C1}"
+EndProject
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsCodesAPI", "ClaimsCodesAPI\ClaimsCodesAPI.csproj", "{C7D91277-6A1D-46E9-BE10-5B1D0A2A2D52}"
 EndProject
@@ -190,6 +192,10 @@ Global
 		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0531808B-B718-430F-9960-8A9AC91010C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0531808B-B718-430F-9960-8A9AC91010C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0531808B-B718-430F-9960-8A9AC91010C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0531808B-B718-430F-9960-8A9AC91010C1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{9ED8B60D-945E-4667-9613-1ED34E61D8BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9ED8B60D-945E-4667-9613-1ED34E61D8BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9ED8B60D-945E-4667-9613-1ED34E61D8BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
