@@ -110,7 +110,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     State = new NodeState
                     {
                         Disabled = c.SystemTableName.Equals("DEPARTMENT") ? false : true,
-                        Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
+                        Opened = c.SystemTableName.Equals("DEPARTMENT") ? false : true,
                     },
                     Level = c.Level,
                     Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, c.Id, id_selector(c)),

@@ -241,7 +241,6 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> OrganisationHierarchy()
         {
-            _ = new OrganizationHierarchy();
             try
             {
                 string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
@@ -253,7 +252,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
                 // TODO:
                 OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper();
-                OrganizationHierarchy objOrganizationHierarchy;
+                OrganizationHierarchy objOrganizationHierarchy = new OrganizationHierarchy();
                 switch (format)
                 {
                     case "tree":
