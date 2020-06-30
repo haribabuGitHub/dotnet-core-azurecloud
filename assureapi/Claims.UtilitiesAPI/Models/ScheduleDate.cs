@@ -1,0 +1,27 @@
+﻿// <copyright file="ScheduleDate.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.UtilitiesAPI.Models
+{
+    /// <summary>
+    /// Schedule Date Model Class
+    /// </summary>
+    public class ScheduleDate
+    {
+        /// <summary>
+        /// Gets or sets schedule ID.
+        /// </summary>
+        public int ScheduleId { get; set; }
+
+        /// <summary>
+        /// Gets or sets schedule Date.
+        /// </summary>
+        public string Date { get; set; }
+
+        /// <summary>
+        /// Gets or sets description.
+        /// </summary>
+        public string Description { get; set; }
+    }
+}
