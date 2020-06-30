@@ -22,12 +22,12 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// AppSetting Keys.
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List.
         /// </summary>
-        private ConnectionStrings connectionStringKeys;
+        private readonly ConnectionStrings connectionStringKeys;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PaymentParameterController"/> class.

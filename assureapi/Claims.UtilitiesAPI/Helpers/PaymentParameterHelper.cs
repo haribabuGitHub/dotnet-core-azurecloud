@@ -7,7 +7,6 @@ namespace Claims.UtilitiesAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Drawing.Printing;
-    using System.Dynamic;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -34,113 +33,53 @@ namespace Claims.UtilitiesAPI.Helpers
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
             {
-                objPaymentParameter.TransactionTypeCodesList = objUtilitiesHelper.setCodeListInfo(objPaymentParameter.TransactionTypeCodeIds, objCache);
-                objPaymentParameter.DistributionTypeList = objUtilitiesHelper.setCodeListInfo(objPaymentParameter.DistributionTypeId, objCache);
+                objPaymentParameter.TransactionTypeCodesList = objUtilitiesHelper.SetCodeListInfo(objPaymentParameter.TransactionTypeCodeIds, objCache);
+                objPaymentParameter.DistributionTypeList = objUtilitiesHelper.SetCodeListInfo(objPaymentParameter.DistributionTypeId, objCache);
             }
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             Dictionary<string, string> resoureItem;
-            dynamic objItem;
+            IDictionary<string, object> objItem;
             int index = 1;
             int pageId = 576;
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "orgLevel", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "orgLevel_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option2":
-                        objItem.value = 1005;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option3":
-                        objItem.value = 1006;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option4":
-                        objItem.value = 1007;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option5":
-                        objItem.value = 1008;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option6":
-                        objItem.value = 1009;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option7":
-                        objItem.value = 1010;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option8":
-                        objItem.value = 1011;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel_option9":
-                        objItem.value = 1012;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            objPaymentParameter.OrgLevelList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
+            objPaymentParameter.OrgLevelList = objUtilitiesHelper.LoadOrgHierarchy(objUserLogin.objRiskmasterDatabase.ConnectionString);
 
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "printCheck", pageId);
             foreach (var item in resoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                objItem = new Dictionary<string, object>();
                 switch (item.Key)
                 {
                     case "printCheck_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Zero);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option2":
-                        objItem.value = 1;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.One);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option3":
-                        objItem.value = 2;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Two);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option4":
-                        objItem.value = 3;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Three);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option5":
-                        objItem.value = 4;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Four);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option6":
-                        objItem.value = 5;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Five);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
-                        break;
-                    default:
                         break;
                 }
             }
@@ -152,17 +91,17 @@ namespace Claims.UtilitiesAPI.Helpers
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "timeFrame", pageId);
             foreach (var item in resoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                objItem = new Dictionary<string, object>();
                 switch (item.Key)
                 {
                     case "timeFrame_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Zero);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "timeFrame_option2":
-                        objItem.value = 1;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.One);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -177,27 +116,27 @@ namespace Claims.UtilitiesAPI.Helpers
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "scheduleDay", pageId);
             foreach (var item in resoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                objItem = new Dictionary<string, object>();
                 switch (item.Key)
                 {
                     case "scheduleDay_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Zero);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "scheduleDay_option2":
-                        objItem.value = 1;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.One);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "scheduleDay_option3":
-                        objItem.value = 2;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Two);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "scheduleDay_option4":
-                        objItem.value = 3;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Three);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -212,12 +151,12 @@ namespace Claims.UtilitiesAPI.Helpers
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "printerList", pageId);
             foreach (var item in resoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                objItem = new Dictionary<string, object>();
                 switch (item.Key)
                 {
                     case "printerList_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Zero);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -234,9 +173,11 @@ namespace Claims.UtilitiesAPI.Helpers
                         objPaymentParameter.PrinterId = index;
                     }
 
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    objItem.value = index;
-                    objItem.label = printer;
+                    objItem = new Dictionary<string, object>
+                    {
+                        { "value", index },
+                        { "label", printer },
+                    };
                     index++;
                     lstItem.Add(objItem);
                 }
@@ -274,7 +215,6 @@ namespace Claims.UtilitiesAPI.Helpers
                 objPaymentParameter.DistributionTypeId += code.Id + " ";
             }
 
-            string insertQuery = string.Empty;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string countsql = "SELECT MAX(RECORD_ID) from PAY_NOTIFY_USERS";
             int rowCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, countsql), objUserLogin.ClientId);
@@ -285,7 +225,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     if (objPaymentNotification.PaymentRowId == 0)
                     {
-                        insertQuery = string.Format("INSERT INTO PAY_NOTIFY_USERS(RECORD_ID,USER_ID,LINE_OF_BUS_CODE,NOTIFY_TYPE) VALUES({0},{1},{2},{3})", "~RECORD_ID~", "~USER_ID~", "~LINE_OF_BUS_CODE~", "~NOTIFY_TYPE~");
+                        string insertQuery = string.Format("INSERT INTO PAY_NOTIFY_USERS(RECORD_ID,USER_ID,LINE_OF_BUS_CODE,NOTIFY_TYPE) VALUES({0},{1},{2},{3})", "~RECORD_ID~", "~USER_ID~", "~LINE_OF_BUS_CODE~", "~NOTIFY_TYPE~");
                         dictParams.Add("RECORD_ID", rowCount++);
                         dictParams.Add("USER_ID", objPaymentNotification.UserId);
                         dictParams.Add("LINE_OF_BUS_CODE", objPaymentNotification.LobCode);
@@ -306,40 +246,38 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <returns>Saved ScheduleDate instance.</returns>
         internal ScheduleDate AddScheduleDate(ScheduleDate objScheduleDate, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
+            string sql = string.Empty;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
-                int iRecCount = 0;
-                string sSql = string.Empty;
-                Dictionary<string, object> dictParams = new Dictionary<string, object>();
-
                 string sAddedOn = Conversion.ToDbDateTime(System.DateTime.Now);
                 string dateFormat = Conversion.GetDateFormatForLanguageCode(objUserLogin.objUser.NlsCode.ToString(), objUserLogin.ClientId, configKeys, connectionStringKeys);
                 string sScheduleDate = Conversion.ToDbDateTime(DateTime.ParseExact(objScheduleDate.Date, dateFormat, null));
                 string sUpdatedOn = sAddedOn;
                 sScheduleDate = sScheduleDate.Substring(0, 8);
 
-                sSql = "SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME ='SCHEDULED_DATES'";
+                sql = "SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME ='SCHEDULED_DATES'";
 
-                int iNextScheduleId = Convert.ToInt32(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql.ToString()));
+                int iNextScheduleId = Convert.ToInt32(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString()));
 
                 if (objScheduleDate.ScheduleId != 0)
                 {
-                    sSql = "SELECT COUNT(SCHEDULE_ROW_ID) FROM SCHEDULED_DATES WHERE SCHEDULE_ROW_ID= ~scheduleId~";
+                    sql = "SELECT COUNT(SCHEDULE_ROW_ID) FROM SCHEDULED_DATES WHERE SCHEDULE_ROW_ID= ~scheduleId~";
                     dictParams.Add("scheduleId", objScheduleDate.ScheduleId);
                 }
                 else
                 {
-                    sSql = "SELECT COUNT(SCHEDULE_ROW_ID) FROM SCHEDULED_DATES WHERE SCHEDULE_DATE= ~scheduleDate~ AND SCHEDULE_DESCRIPTION= ~description~";
+                    sql = "SELECT COUNT(SCHEDULE_ROW_ID) FROM SCHEDULED_DATES WHERE SCHEDULE_DATE= ~scheduleDate~ AND SCHEDULE_DESCRIPTION= ~description~";
                     dictParams.Add("scheduleDate", sScheduleDate);
                     dictParams.Add("description", objScheduleDate.Description);
                 }
 
-                iRecCount = Convert.ToInt32(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql.ToString(), dictParams));
+                int recCount = Convert.ToInt32(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams));
 
-                if (iRecCount > 0)
+                if (recCount > 0)
                 {
                     dictParams.Clear();
-                    sSql = "UPDATE SCHEDULED_DATES SET SCHEDULE_DESCRIPTION= ~description~, SCHEDULE_DATE= ~scheduleDate~, UPDATED_BY_USER= ~userName~, DTTM_RCD_LAST_UPD= ~updatedDate~";
+                    sql = "UPDATE SCHEDULED_DATES SET SCHEDULE_DESCRIPTION= ~description~, SCHEDULE_DATE= ~scheduleDate~, UPDATED_BY_USER= ~userName~, DTTM_RCD_LAST_UPD= ~updatedDate~";
                     dictParams.Add("description", objScheduleDate.Description);
                     dictParams.Add("scheduleDate", sScheduleDate);
                     dictParams.Add("userName", objUserLogin.LoginName);
@@ -347,33 +285,33 @@ namespace Claims.UtilitiesAPI.Helpers
 
                     if (objScheduleDate.ScheduleId != 0)
                     {
-                        sSql = sSql + " WHERE SCHEDULE_ROW_ID= ~scheduleId~";
+                        sql = sql + " WHERE SCHEDULE_ROW_ID= ~scheduleId~";
                         dictParams.Add("scheduleId", objScheduleDate.ScheduleId);
                     }
                     else
                     {
-                        sSql = sSql + " WHERE SCHEDULE_DATE= ~scheduleDate~";
+                        sql = sql + " WHERE SCHEDULE_DATE= ~scheduleDate~";
                     }
 
-                    DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
                 }
                 else
                 {
                     dictParams.Clear();
-                    sSql = "INSERT INTO SCHEDULED_DATES(SCHEDULE_ROW_ID,SCHEDULE_DATE,SCHEDULE_DESCRIPTION,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD,ADDED_BY_USER,UPDATED_BY_USER) values (~scheduleId~, ~scheduleDate~, ~description~, ~AddedDate~,' ', ~userName~,' ')";
+                    sql = "INSERT INTO SCHEDULED_DATES(SCHEDULE_ROW_ID,SCHEDULE_DATE,SCHEDULE_DESCRIPTION,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD,ADDED_BY_USER,UPDATED_BY_USER) values (~scheduleId~, ~scheduleDate~, ~description~, ~AddedDate~,' ', ~userName~,' ')";
                     dictParams.Add("scheduleId", iNextScheduleId);
                     dictParams.Add("description", objScheduleDate.Description);
                     dictParams.Add("scheduleDate", sScheduleDate);
                     dictParams.Add("userName", objUserLogin.LoginName);
                     dictParams.Add("AddedDate", sAddedOn);
 
-                    DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
                     objScheduleDate.ScheduleId = iNextScheduleId;
 
                     dictParams.Clear();
-                    sSql = "UPDATE GLOSSARY SET NEXT_UNIQUE_ID= ~scheduleId~ WHERE SYSTEM_TABLE_NAME ='SCHEDULED_DATES'";
+                    sql = "UPDATE GLOSSARY SET NEXT_UNIQUE_ID= ~scheduleId~ WHERE SYSTEM_TABLE_NAME ='SCHEDULED_DATES'";
                     dictParams.Add("scheduleId", iNextScheduleId + 1);
-                    DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
                 }
 
                 return objScheduleDate;
@@ -488,22 +426,22 @@ namespace Claims.UtilitiesAPI.Helpers
                 switch (item.Key)
                 {
                     case "notifyPeriod_option1":
-                        dictNotifyPeriod.Add(0, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Zero, item.Key);
                         break;
                     case "notifyPeriod_option2":
-                        dictNotifyPeriod.Add(1, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.One, item.Key);
                         break;
                     case "notifyPeriod_option3":
-                        dictNotifyPeriod.Add(2, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Two, item.Key);
                         break;
                     case "notifyPeriod_option4":
-                        dictNotifyPeriod.Add(3, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Three, item.Key);
                         break;
                     case "notifyPeriod_option5":
-                        dictNotifyPeriod.Add(4, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Four, item.Key);
                         break;
                     case "notifyPeriod_option6":
-                        dictNotifyPeriod.Add(5, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Five, item.Key);
                         break;
                     default:
                         break;
@@ -516,13 +454,13 @@ namespace Claims.UtilitiesAPI.Helpers
                 switch (item.Key)
                 {
                     case "dateCriteria_option1":
-                        dictDateCriteria.Add(10, item.Key);
+                        dictDateCriteria.Add((int)ConstantId.Ten, item.Key);
                         break;
                     case "dateCriteria_option2":
-                        dictDateCriteria.Add(20, item.Key);
+                        dictDateCriteria.Add((int)ConstantId.Twenty, item.Key);
                         break;
                     case "dateCriteria_option3":
-                        dictDateCriteria.Add(30, item.Key);
+                        dictDateCriteria.Add((int)ConstantId.Thirty, item.Key);
                         break;
                     default:
                         break;
@@ -533,7 +471,7 @@ namespace Claims.UtilitiesAPI.Helpers
         private List<IDictionary<string, object>> LoadPaperBin(string printerName)
         {
             List<IDictionary<string, object>> lstPaperBin = new List<IDictionary<string, object>>();
-            dynamic objItem;
+            IDictionary<string, object> objItem;
             PrintDocument oPrintDocument = new PrintDocument();
 
             if (!string.IsNullOrEmpty(printerName))
@@ -541,9 +479,11 @@ namespace Claims.UtilitiesAPI.Helpers
                 oPrintDocument.PrinterSettings.PrinterName = printerName;
                 foreach (PaperSource oPaperSource in oPrintDocument.PrinterSettings.PaperSources)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    objItem.value = oPaperSource.RawKind;
-                    objItem.label = oPaperSource.SourceName;
+                    objItem = new Dictionary<string, object>
+                    {
+                        { "value", oPaperSource.RawKind },
+                        { "label", oPaperSource.SourceName },
+                    };
                     lstPaperBin.Add(objItem);
                 }
             }
@@ -554,134 +494,134 @@ namespace Claims.UtilitiesAPI.Helpers
         private List<IDictionary<string, object>> GetDuplicatePaymentCriteriaList(int selectedDupCriteria, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
-            dynamic objItem;
+            Dictionary<string, string> resoureItem;
+            IDictionary<string, object> objItem;
             int pageId = 576;
 
             resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "dupPaymentCriteria", pageId);
             foreach (var item in resoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                objItem = new Dictionary<string, object>();
                 switch (item.Key)
                 {
                     case "dupPaymentCriteria_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Zero);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option2":
-                        objItem.value = 1;
-                        if (objItem.value == selectedDupCriteria)
+                        objItem.Add("value", (int)ConstantId.One);
+                        if (selectedDupCriteria == (int)ConstantId.One)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.Add("label", item.Value.Replace("X", dupNoOfDays.ToString()));
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.Add("label", item.Value);
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option3":
-                        objItem.value = 2;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Two);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option4":
-                        objItem.value = 3;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Three);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option5":
-                        objItem.value = 4;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Four);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option6":
-                        objItem.value = 5;
-                        if (objItem.value == selectedDupCriteria)
+                        objItem.Add("value", (int)ConstantId.Five);
+                        if (selectedDupCriteria == (int)ConstantId.Five)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.Add("label", item.Value.Replace("X", dupNoOfDays.ToString()));
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.Add("label", item.Value);
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option7":
-                        objItem.value = 6;
-                        if (objItem.value == selectedDupCriteria)
+                        objItem.Add("value", (int)ConstantId.Six);
+                        if (selectedDupCriteria == (int)ConstantId.Six)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.Add("label", item.Value.Replace("X", dupNoOfDays.ToString()));
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.Add("label", item.Value);
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option8":
-                        objItem.value = 7;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Seven);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option9":
-                        objItem.value = 8;
-                        if (objItem.value == selectedDupCriteria)
+                        objItem.Add("value", (int)ConstantId.Eight);
+                        if (selectedDupCriteria == (int)ConstantId.Eight)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.Add("label", item.Value.Replace("X", dupNoOfDays.ToString()));
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.Add("label", item.Value);
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option10":
-                        objItem.value = 9;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Nine);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option11":
-                        objItem.value = 10;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Ten);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option12":
-                        objItem.value = 11;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Eleven);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option13":
-                        objItem.value = 12;
-                        if (objItem.value == selectedDupCriteria)
+                        objItem.Add("value", (int)ConstantId.Twelve);
+                        if (selectedDupCriteria == (int)ConstantId.Twelve)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.Add("label", item.Value.Replace("X", dupNoOfDays.ToString()));
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.Add("label", item.Value);
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option14":
-                        objItem.value = 13;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Thirteen);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option15":
-                        objItem.value = 14;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Fourteen);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     case "dupPaymentCriteria_option16":
-                        objItem.value = 15;
-                        objItem.label = item.Value;
+                        objItem.Add("value", (int)ConstantId.Fifteen);
+                        objItem.Add("label", item.Value);
                         lstItem.Add(objItem);
                         break;
                     default:

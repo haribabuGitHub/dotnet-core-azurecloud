@@ -458,31 +458,31 @@ namespace Claims.UtilitiesAPI.Models
         public bool PayNotExist { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [PerClaimPayLimitsExceeded].
+        /// Gets or sets a value indicating whether [PerClaim PayLimits Exceeded].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [PerClaimPayLimitsExceeded]; otherwise, <c>false</c>.
+        ///   <c>true</c> if [PerClaim PayLimits Exceeded]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PerClaimPayLimitsExceeded']")]
         public bool PerClaimPayLimitsExceeded { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [PerClaimPerPolicyPayLimitsExceeded].
+        /// Gets or sets a value indicating whether [PerClaim PerPolicy PayLimits Exceeded].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [PerClaimPerPolicyPayLimitsExceeded]; otherwise, <c>false</c>.
+        ///   <c>true</c> if [PerClaim PerPolicy PayLimits Exceeded]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PerClaimPerPolicyPayLimitsExceeded']")]
         public bool PerClaimPerPolicyPayLimitsExceeded { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [PerClaimerCoveragePayLimitsExceeded].
+        /// Gets or sets a value indicating whether [PerClaim PerCoverage PayLimitsExceeded].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [PerClaimerCoveragePayLimitsExceeded]; otherwise, <c>false</c>.
+        ///   <c>true</c> if [PerClaim PerCoverage PayLimitsExceeded]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PerClaimerCoveragePayLimitsExceeded']")]
-        public bool PerClaimerCoveragePayLimitsExceeded { get; set; }
+        public bool PerClaimPerCoveragePayLimitsExceeded { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [QueuePayment].
