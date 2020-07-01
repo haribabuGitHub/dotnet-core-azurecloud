@@ -125,29 +125,17 @@ namespace Claims.Application.RMUtilities
 		/// <returns>Code String</returns>
 		internal static string GetCode(string p_sCodeId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			LocalCache  objCache = null;
-			string sShortCode = "";
-			string sCodeDesc = ""; 
-			try
-			{
-				int iCodeId = Conversion.ConvertStrToInteger(p_sCodeId);
-                objCache = new LocalCache(p_sConString,p_iClientId, configJson, ConnectionStringKeys);
-				if(iCodeId != 0)
-				{
-					objCache.GetCodeInfo(iCodeId ,ref sShortCode,ref sCodeDesc);
-				}
-				objCache.Dispose();
-				return sShortCode + " " + sCodeDesc;
-			}
-			finally
-			{
-				if(objCache!=null)
-				{
-					objCache.Dispose();
-					objCache=null;
-				}
-			}
-		}
+			LocalCache  objCache;
+			string sShortCode = string.Empty;
+			string sCodeDesc = string.Empty;
+            int iCodeId = Conversion.ConvertStrToInteger(p_sCodeId);
+            using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
+            {
+                if (iCodeId != 0)
+                    objCache.GetCodeInfo(iCodeId, ref sShortCode, ref sCodeDesc);
+            }
+            return sShortCode + " " + sCodeDesc;
+        }
        
         /// <summary>
         /// Gets the Code for entity.. as entity is handled differently and Code details should be retrieved from glossary table
@@ -158,27 +146,15 @@ namespace Claims.Application.RMUtilities
         internal static string GetEntityCode(string p_sCodeId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             LocalCache objCache = null;
-            string sShortCode = "";
-            string sCodeDesc = "";
-            try
+            string sShortCode = string.Empty;
+            string sCodeDesc = string.Empty;
+            int iCodeId = Conversion.ConvertStrToInteger(p_sCodeId);
+            using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
             {
-                int iCodeId = Conversion.ConvertStrToInteger(p_sCodeId);
-                objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys);
                 if (iCodeId != 0)
-                {
                     objCache.GetCodeInfoForEntity(iCodeId, ref sShortCode, ref sCodeDesc);
-                }
-                objCache.Dispose();
-                return sShortCode + " " + sCodeDesc;
             }
-            finally
-            {
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                    objCache = null;
-                }
-            }
+            return sShortCode + " " + sCodeDesc;
         }
        
 		/// <summary>
@@ -190,28 +166,16 @@ namespace Claims.Application.RMUtilities
 		internal static string GetOrg(string p_sOrgId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			LocalCache  objCache = null;
-			string sAbbr = "";
-			string sDesc = ""; 
-			try
-			{
-				int iOrgId = Conversion.ConvertStrToInteger(p_sOrgId);
-				objCache = new LocalCache(p_sConString,p_iClientId, configJson, ConnectionStringKeys);
-				if(iOrgId != 0)
-				{
-					objCache.GetOrgInfo(iOrgId ,ref sAbbr,ref sDesc);
-				}
-				objCache.Dispose();
-				return sAbbr + " " + sDesc;
-			}
-			finally
-			{
-				if(objCache != null)
-				{
-					objCache.Dispose();
-					objCache=null;
-				}
-			}
-		}
+			string sAbbr = string.Empty;
+			string sDesc = string.Empty;
+            int iOrgId = Conversion.ConvertStrToInteger(p_sOrgId);
+            using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
+            {
+                if (iOrgId != 0)
+                    objCache.GetOrgInfo(iOrgId, ref sAbbr, ref sDesc);
+            }
+            return sAbbr + " " + sDesc;
+        }
 
 		
 		/// <summary>
@@ -223,28 +187,16 @@ namespace Claims.Application.RMUtilities
 		internal static string GetState(string p_sStateId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			LocalCache  objCache = null;
-			string sCode = "";
-			string sDesc = ""; 
-			try
-			{
-				int iStateId = Conversion.ConvertStrToInteger(p_sStateId);
-				objCache = new LocalCache(p_sConString,p_iClientId, configJson, ConnectionStringKeys);
-				if(iStateId != 0)
-				{
-					objCache.GetStateInfo(iStateId ,ref sCode,ref sDesc);
-				}
-				objCache.Dispose();
-				return sCode + " " + sDesc;
-			}
-			finally
-			{
-				if(objCache != null)
-				{
-					objCache.Dispose();
-					objCache=null;
-				}
-			}
-		}
+			string sCode = string.Empty;
+			string sDesc = string.Empty;
+            int iStateId = Conversion.ConvertStrToInteger(p_sStateId);
+            using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
+            {
+                if (iStateId != 0)
+                    objCache.GetStateInfo(iStateId, ref sCode, ref sDesc);
+            }
+            return sCode + " " + sDesc;
+        }
 
 	
 		/// <summary>
