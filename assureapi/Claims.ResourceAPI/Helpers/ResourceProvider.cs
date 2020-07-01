@@ -1,6 +1,7 @@
 ﻿using Claims.Common;
 using Claims.Db;
 using Claims.Model;
+using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -48,7 +49,7 @@ namespace Claims.ResourceAPI.Helpers
             lock (synObj)
             {
                 bool IsPageKeyExit = false;
-                Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName,  userLanguageCode, clientId, configKeys, ConnectionStringKeys);
+                Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName, userLanguageCode, clientId, configKeys, ConnectionStringKeys);
                 if (resourceCache.ContainsKey(userLanguageCode))
                 {
                     resCacheByKey = resourceCache[userLanguageCode];
@@ -76,6 +77,13 @@ namespace Claims.ResourceAPI.Helpers
             }
 
             return resources;
+        }
+
+        internal string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            string griState = SqlHelper.GetGridState(gridId, userLogin,  configKeys, connectionStringKeys);
+            return griState;
+
         }
     }
 }

@@ -4,7 +4,7 @@
     <div class="col-md-4">
       <label for="Enable Viewpost Interface" class="control-label">Enable Viewpost Interface</label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="rmxVPEnable">
+        <assureclaims-common-checkbox labelPosition="after"  formControlName="rmxVPEnable">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -13,14 +13,14 @@
     <div class="col-md-6">
       <label for="Viewpost Bulk API URL" class="control-label">Viewpost Bulk API URL</label>
       <div>
-        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="vpapiurl">
+        <assureclaims-common-textinput labelPosition="after"  formControlName="vpapiurl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-6">
       <label for="Viewpost Authentication Token" class="control-label">Viewpost Authentication Token</label>
       <div>
-        <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()" formControlName="vpAuthToken">
+        <assureclaims-common-textinput labelPosition="after"  formControlName="vpAuthToken">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -29,22 +29,25 @@
     <div class="col-md-4">
       <label for="Use TPA Import" class="control-label">Use TPA Import</label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useTPA">
+        <assureclaims-common-checkbox labelPosition="after"  formControlName="useTPA">
         </assureclaims-common-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
-      <label for="Use NMVTIS Reported Fields" class="control-label">
-        Use NMVTIS Reported Fields</label>
-      <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-          formControlName="useNMVTISReqFields">
-        </assureclaims-common-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
+
+  </div>
+  <div class="row">
+    <div class="col-md-12">
       <label for="Available TPA(s)" class="control-label">
         Available TPA(s)</label>
+      <div>
+        <assureclaims-common-crud-table [columns]="['tpaSystemName','tpaName']"
+          [editableColumns]="['tpaSystemName', 'tpaName']" [dateColumns]="[]" isAddRequired="true"
+          [sourceRequest]="tpaReq" [createRequest]="tpaCreateReq" [deleteRequest]="tpadeleteRequest"
+          allowserverSideRequest="true" [pageSizeOptions]="[5,6,9,12,20,50,100]" [searchable]="true"
+          [notification]="" [maxChar]="23" uniqueIdentifier="tpaId"
+          [requiredField]="['tpaSystemName']" [resource]="message" allowpagination="true">
+        </assureclaims-common-crud-table>
+      </div>
     </div>
   </div>
   <div class="row">
@@ -52,7 +55,7 @@
       <label for="Use Claims Desktop" class="control-label">
         Use Claims Desktop</label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useCDTIntegration">
+        <assureclaims-common-checkbox labelPosition="after"  formControlName="useCDTIntegration">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -61,6 +64,15 @@
         Claims Desktop URL</label>
       <div>
         <assureclaims-common-textinput formControlName="cdtIntegrationURL"></assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Use NMVTIS Reported Fields" class="control-label">
+        Use NMVTIS Reported Fields</label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after"
+          formControlName="useNMVTISReqFields">
+        </assureclaims-common-checkbox>
       </div>
     </div>
   </div>

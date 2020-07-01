@@ -1,5 +1,41 @@
+import { GeneralsystemparameterService } from './../helper.service';
+import { IRequest, EMethod } from 'assureclaims-common';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
+
+const TPAReq: IRequest = {
+  url: '/GeneralSystemParameter/tpacodemappings',
+  methodtype: EMethod.GET
+};
+
+const TPACreateReq: IRequest = {
+  url: '/GeneralSystemParameter/tpacodemappings',
+  methodtype: EMethod.PUT
+};
+
+const TPADeleteRequest: IRequest = {
+  url: '/GeneralSystemParameter/tpacodemapping/{tpaId}',
+  methodtype: EMethod.DELETE
+};
+
+interface tableData {
+  id: number,
+  TPASystemName: string
+}
+
+const CUSTOMER_DATA: tableData[] = [
+  { id: 1, TPASystemName: 'Ratnesh' },
+  { id: 2, TPASystemName: 'Zing' },
+  { id: 3, TPASystemName: 'Greg' },
+  { id: 4, TPASystemName: 'Sana' },
+  { id: 5, TPASystemName: 'Neha' },
+  { id: 6, TPASystemName: 'Kiran' },
+  { id: 7, TPASystemName: 'John' },
+  { id: 8, TPASystemName: 'Engliue' },
+  { id: 9, TPASystemName: 'Marina' },
+  { id: 10, TPASystemName: 'Vivek' },
+];
+
 
 @Component({
   selector: 'app-view-post-section',
@@ -9,9 +45,50 @@ import { Component, OnInit, Input } from '@angular/core';
 export class ViewPostSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
-  constructor() { }
+
+  tpaReq: IRequest = TPAReq;
+  tpaCreateReq: IRequest = TPACreateReq;
+  tpadeleteRequest: IRequest = TPADeleteRequest;
+
+  message = {
+    deleteSuccess: 'Deleted Successfully',
+    saveSuccess: 'Saved Successfully',
+    tpaSystemName: 'TPA System Name',
+    tpaName: 'TPA Name',
+    Actions: 'Actions'
+  }
+
+  private dataLoaded: boolean;
+  private tableData: any;
+  private yourMessage = [];
+
+  constructor(private helper: GeneralsystemparameterService) {
+    const tpaURL = this.tpaReq.url;
+    this.tpaReq.url = this.helper.getUtilityPath(tpaURL);
+    const tpaCreateReq = this.tpaCreateReq.url;
+    this.tpaCreateReq.url = this.helper.getUtilityPath(tpaCreateReq);
+    const tpadeleteRequest = this.tpadeleteRequest.url;
+    this.tpadeleteRequest.url = this.helper.getUtilityPath(tpadeleteRequest);
+  }
 
   ngOnInit() {
+    this.tableData = CUSTOMER_DATA;
+    this.dataLoaded = true;
+  }
+
+
+  private action(row: any) {
+    if (row.operation === 'updated') {
+      ///this.update(row); // This is your update call to API
+      this.yourMessage.push('success', 'updated successfully') // Show update success notification
+      this.yourMessage = []; // make sure you empty it
+    }
+
+    if (row.operation === 'deleted') {
+      ///this.delete(row.id); // This is your delete call to API
+      this.yourMessage.push('success', 'deleted successfully') // Show delete success notification
+      this.yourMessage = []; // make sure you empty it
+    }
   }
 
 }

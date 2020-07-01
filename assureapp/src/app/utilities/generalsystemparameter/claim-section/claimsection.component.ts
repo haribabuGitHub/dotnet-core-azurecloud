@@ -21,7 +21,7 @@ const resourceRequest: IRequest = {
 };
 
 const gridStateRequest: IRequest = {
-  url: baseGridStatePath.replace('{gridid}', 'codeloouptext1'),
+  url: baseGridStatePath.replace('{gridid}', 'codelookuptextnew'),
   methodtype: EMethod.GET
 };
 
@@ -43,14 +43,19 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
   orghLevel;
+
+
+
+
   constructor(private helper: GeneralsystemparameterService) {
-    debugger;
     this.canvasDocumentModelRequest.url = this.helper.getCodesPath(this.canvasDocumentModelRequest.url);
     this.resourceRequest.url = this.helper.getResourcePath(this.resourceRequest.url);
+    this.gridStateRequest.url = this.helper.getResourcePath(this.gridStateRequest.url);
   }
 
   ngOnInit() {
   }
+
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {

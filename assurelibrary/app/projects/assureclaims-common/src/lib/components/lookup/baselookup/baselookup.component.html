@@ -14,8 +14,8 @@
   <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
     <mat-chip-list #chipList aria-label="">
       <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'"
-        [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable" (removed)="remove(result)"
-        (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
+        [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable"
+        (removed)="remove(result)" (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
         {{lookupDisplayFn(result)}}
         <mat-icon matChipRemove class="" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
       </mat-chip>
@@ -53,7 +53,7 @@
           expand_more
         </span>
       </span> -->
-      <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;float: right;
+      <div class="mat-select-arrow-wrapper" (click)="open($event)" style="width:4%; right: 0;float: right;
       position: absolute;">
         <div class="mat-select-arrow"></div>
       </div>
@@ -103,7 +103,8 @@
         <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
           #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
 
-        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;">
+        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0; width:4%; right: 0;float: right;
+        position: absolute; bottom: 10%;">
           <div class="mat-select-arrow"></div>
         </div>
         <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
@@ -126,7 +127,8 @@
         expand_more
       </span>
     </span> -->
-    <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="right: 0;">
+    <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="width:4%; right: 0;float: right;
+    position: absolute; bottom: 10%;">
       <div class="mat-select-arrow"></div>
     </div>
   </div>
@@ -148,12 +150,10 @@
 </ng-template>
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
-  <div style="padding: 15px; position: relative;">
+  <div style="padding: 15px;">
     <div class="lookupIcon" style="padding: 0px 0px 10px 0px;">
       <span>
-        <a id="complete" role="button" aria-label="Ok" tabindex="0" href="#" (click)="rowSelection()"
-          class="anchorLookupIcon" name="complete" uib-tooltip="Ok" tooltip-placement="bottom-left" aria-hidden="false">
-          <i class="material-icons icon-colr" style="border: 2px solid #175782;">done</i> </a>
+        <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
       </span>
       <span class="closeIcon" style="float: right;" *ngIf="gridclose">
         <a href="#" (click)="isPanelOpen = !isPanelOpen">
@@ -169,7 +169,8 @@
     <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest"
       (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"></assureclaims-common-grid>
+      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true">
+    </assureclaims-common-grid>
   </div>
 </ng-template>
 

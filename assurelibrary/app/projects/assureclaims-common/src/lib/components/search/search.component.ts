@@ -69,8 +69,11 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
       el = this.field.nativeElement.querySelector('input.mat-chip-input');
       //// el.style.width = '800px';
       el = this.field.nativeElement.querySelector('mat-form-field-flex');
-      el.style['background-color'] = '#23608a';
-      el.style['border-bottom'] = '2px solid white';
+      if (el) {
+        el.style['background-color'] = '#23608a';
+        el.style['border-bottom'] = '2px solid white';
+      }
+
     });
   }
   ngOnInit() {

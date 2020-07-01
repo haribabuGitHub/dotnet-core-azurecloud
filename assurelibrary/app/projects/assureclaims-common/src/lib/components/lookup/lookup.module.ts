@@ -1,3 +1,4 @@
+import { ButtonModule } from './../button/button.module';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatAutocompleteModule, MatOptionModule, MatChipsModule, MatIconModule, MatFormFieldModule } from '@angular/material';
@@ -25,7 +26,8 @@ import {
     MatIconModule,
     MatFormFieldModule,
     GridModule,
-    DXCDialogModule
+    DXCDialogModule,
+    ButtonModule
   ],
   exports: [CodeLookupComponent],
   providers: [LookupService]

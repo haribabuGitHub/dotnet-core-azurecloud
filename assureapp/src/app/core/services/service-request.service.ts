@@ -32,6 +32,12 @@ export class ResourceRequestService {
     return this.resourceRequest(request);
   }
 
+  claimAPIResource(request: IRequest): Observable<any> {
+    request.url = this.config.configservice.SERVER[ServiceRequest.BASEAPISERVER] + request.url;
+    return this.resourceRequest(request);
+  }
+
+
   createClaimPath(href: string): string {
     return this.config.configservice.SERVER[ServiceRequest.CLAIMSERVER] + href;
   }

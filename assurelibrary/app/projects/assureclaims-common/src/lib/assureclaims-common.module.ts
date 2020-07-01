@@ -11,6 +11,7 @@ import { LoaderService } from './services/spinner/loader.service';
 import { ConfigurationsetupService } from './services/startup/configurationsetup.service';
 import { ToastrModule, ToastContainerModule } from 'ngx-toastr';
 // import { MandatoryDirective } from './directives/mandatory.directive';
+import { MdePopoverModule } from '@material-extended/mde';
 
 @NgModule({
   declarations: [
@@ -24,6 +25,7 @@ import { ToastrModule, ToastContainerModule } from 'ngx-toastr';
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
+    MdePopoverModule,
     ToastrModule.forRoot({ toastComponent: MessageToast }),
     ToastContainerModule
   ],

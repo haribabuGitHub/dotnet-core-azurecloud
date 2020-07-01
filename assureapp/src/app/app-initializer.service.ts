@@ -11,7 +11,7 @@ export class AppInitializer {
   }
   loadConfig() {
     return this.http
-      .get('../rmacommon/config.json')
+      .get('../config.json')
       .toPromise()
       .then((data: any) => {
         this.configService.config(data);
@@ -22,7 +22,8 @@ export class AppInitializer {
             CLAIMSERVER: 'https://localhost:44328',
             CODESERVER: 'https://localhost:44328',
             RESOURCESERVER: 'https://localhost:44337',
-            UTITILTYSERVER: 'https://localhost:44337'
+            UTITILTYSERVER: 'https://localhost:44337',
+            BASEAPISERVER: 'http://localhost'
           },
           TIMEOUT: '90',
           AUTHENTICATIONKEY: `a1WuztmA0oJKzv3N2JNvbWUBalcZ6/pIXWSNY+Ie7evkH
