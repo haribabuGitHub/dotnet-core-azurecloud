@@ -1,47 +1,166 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Model;
-using Claims.Security;
-using Claims.UtilitiesAPI.Models;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Dynamic;
-using Claims.ResourceAPI.Helpers;
+﻿// <copyright file="UtilitiesHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Claims.UtilitiesAPI.Helpers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Dynamic;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Model;
+    using Claims.Models;
+    using Claims.ResourceAPI.Helpers;
+    using Claims.Security;
+    using Claims.UtilitiesAPI.Models;
+    using Microsoft.Extensions.Configuration;
+
+    /// <summary>
+    /// Constant Id.
+    /// </summary>
+    internal enum ConstantId
+    {
+        /// <summary>
+        /// Zero - 0.
+        /// </summary>
+        Zero,
+
+        /// <summary>
+        /// One -1.
+        /// </summary>
+        One,
+
+        /// <summary>
+        /// Two -2.
+        /// </summary>
+        Two,
+
+        /// <summary>
+        /// Three -3.
+        /// </summary>
+        Three,
+
+        /// <summary>
+        /// Four -4.
+        /// </summary>
+        Four,
+
+        /// <summary>
+        /// Five -5.
+        /// </summary>
+        Five,
+
+        /// <summary>
+        /// Six -6.
+        /// </summary>
+        Six,
+
+        /// <summary>
+        /// Seven -7.
+        /// </summary>
+        Seven,
+
+        /// <summary>
+        /// Eight -8.
+        /// </summary>
+        Eight,
+
+        /// <summary>
+        /// Nine -9.
+        /// </summary>
+        Nine,
+
+        /// <summary>
+        /// Ten -10.
+        /// </summary>
+        Ten,
+
+        /// <summary>
+        /// Eleven -11.
+        /// </summary>
+        Eleven,
+
+        /// <summary>
+        /// Twelve -12.
+        /// </summary>
+        Twelve,
+
+        /// <summary>
+        /// Thirteen -13.
+        /// </summary>
+        Thirteen,
+
+        /// <summary>
+        /// Fourteen -14.
+        /// </summary>
+        Fourteen,
+
+        /// <summary>
+        /// Fifteen -15.
+        /// </summary>
+        Fifteen,
+
+        /// <summary>
+        /// Twenty -20.
+        /// </summary>
+        Twenty = 20,
+
+        /// <summary>
+        /// Thirty -30.
+        /// </summary>
+        Thirty = 30,
+    }
+
+    /// <summary>
+    /// Helper Class for Utilities.
+    /// </summary>
     internal class UtilitiesHelper
     {
+        /// <summary>
+        /// Loads General System Parameter ListItems.
+        /// </summary>
+        /// <param name="generalSystemParameter"> GeneralSystemParameter Instance.</param>
+        /// <param name="objCache">LocalCache instance.</param>
+        /// <param name="userLogin">Userlogin instance.</param>
+        /// <param name="configKeys">Appsetting Keys.</param>
+        /// <param name="connectionStringKeys">connectionString Keys.</param>
         internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
-            SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
-            SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
+            this.SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
+            this.SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
+            this.SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
 
-            SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
-            SetCodeInfo(generalSystemParameter.EventTypeCode360, objCache);
-            SetCodeInfo(generalSystemParameter.EventStatusCode360, objCache);
-            SetCodeInfo(generalSystemParameter.PolicyLobCodeGC360, objCache);
-            SetCodeInfo(generalSystemParameter.ClaimTypeCodeGC360, objCache);
-            SetCodeInfo(generalSystemParameter.PolicyLobCodeVA360, objCache);
-            SetCodeInfo(generalSystemParameter.ClaimTypeCodeVA360, objCache);
-            SetCodeInfo(generalSystemParameter.ClaimStatusCode360, objCache);
-            SetCodeInfo(generalSystemParameter.EventTypeCode, objCache);
-            SetCodeInfo(generalSystemParameter.PolicyLobCode, objCache);
-            SetCodeInfo(generalSystemParameter.EventStatusCode, objCache);
-            SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
-            SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
+            this.SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
+            this.SetCodeInfo(generalSystemParameter.EventTypeCode360, objCache);
+            this.SetCodeInfo(generalSystemParameter.EventStatusCode360, objCache);
+            this.SetCodeInfo(generalSystemParameter.PolicyLobCodeGC360, objCache);
+            this.SetCodeInfo(generalSystemParameter.ClaimTypeCodeGC360, objCache);
+            this.SetCodeInfo(generalSystemParameter.PolicyLobCodeVA360, objCache);
+            this.SetCodeInfo(generalSystemParameter.ClaimTypeCodeVA360, objCache);
+            this.SetCodeInfo(generalSystemParameter.ClaimStatusCode360, objCache);
+            this.SetCodeInfo(generalSystemParameter.EventTypeCode, objCache);
+            this.SetCodeInfo(generalSystemParameter.PolicyLobCode, objCache);
+            this.SetCodeInfo(generalSystemParameter.EventStatusCode, objCache);
+            this.SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
+            this.SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
 
-            generalSystemParameter.PSOEventTypes = setCodeListInfo(generalSystemParameter.PSOEventId, objCache);
+            generalSystemParameter.TMEmailUsersList = this.SetUserGroupList(generalSystemParameter.TMUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
+            generalSystemParameter.PSOEventTypes = this.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
 
-            SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
-            LoadTandEBankAcc(generalSystemParameter, userLogin);
-            LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
+            this.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
+            this.LoadTandEBankAcc(generalSystemParameter, userLogin);
+            this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
         }
 
-        private List<Codes> setCodeListInfo(string sourceCode, LocalCache objCache)
+        /// <summary>
+        /// Sets CodeList Details.
+        /// </summary>
+        /// <param name="sourceCode">Code Id List.</param>
+        /// <param name="objCache">LocalCache Instance.</param>
+        /// <returns>CodeList.</returns>
+        internal List<Codes> SetCodeListInfo(string sourceCode, LocalCache objCache)
         {
             Codes code;
             string[] sourceCodeArray = sourceCode.Split(' ');
@@ -57,9 +176,40 @@ namespace Claims.UtilitiesAPI.Helpers
                     lstCodes.Add(code);
                 }
             }
+
             return lstCodes;
         }
 
+        /// <summary>
+        /// Loads OrgHierarchy List.
+        /// </summary>
+        /// <param name="conString">connection String.</param>
+        /// <returns>OrgHierarchy List.</returns>
+        internal List<IDictionary<string, object>> LoadOrgHierarchy(string conString)
+        {
+            List<IDictionary<string, object>> lstOrgHierarchy = new List<IDictionary<string, object>>();
+            IDictionary<string, object> objItem;
+            using (DbReader objRdr = DbFactory.GetDbReader(conString, "select GLOSSARY_TEXT.table_id,table_name from glossary,GLOSSARY_TEXT where glossary_type_code=5 and GLOSSARY_TEXT.table_id=glossary.table_id"))
+            {
+                while (objRdr.Read())
+                {
+                    objItem = new Dictionary<string, object>
+                    {
+                        { "value", objRdr.GetInt16("table_id") },
+                        { "label", objRdr.GetString("table_name") },
+                    };
+                    lstOrgHierarchy.Add(objItem);
+                }
+            }
+
+            return lstOrgHierarchy;
+        }
+
+        /// <summary>
+        /// Loadc TandEBankAcc List.
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">GeneralSystemParameter Instance.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
         internal void LoadTandEBankAcc(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin)
         {
             int iFlag = 0;
@@ -72,13 +222,19 @@ namespace Claims.UtilitiesAPI.Helpers
                 using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
                 {
                     if (objRdr.Read())
+                    {
                         iFlag = objRdr.GetInt16("USE_SUB_ACCOUNT");
+                    }
                 }
 
                 if (iFlag == 0)
+                {
                     sSQL = "SELECT ACCOUNT_NAME,ACCOUNT_ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
+                }
                 else
+                {
                     sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
+                }
 
                 using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
                 {
@@ -99,23 +255,29 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Extract ActivationCode Details before Save.
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">GeneralSystemParameter Instance.</param>
+        /// <returns>ActivationCode Detail List.</returns>
         internal List<ActivationCodeParams> PreSaveValidation(GeneralSystemParameter objGeneralSystemParameter)
         {
-            objGeneralSystemParameter.PSOEventId = string.Empty;
+            objGeneralSystemParameter.PSOEventIdList = new List<int>();
             foreach (Codes code in objGeneralSystemParameter.PSOEventTypes)
             {
-                objGeneralSystemParameter.PSOEventId += code.Id + " ";
+                objGeneralSystemParameter.PSOEventIdList.Add(code.Id);
             }
 
-            objGeneralSystemParameter.TMUserId = string.Empty;
-            foreach (Dictionary<string, string> userGroup in objGeneralSystemParameter.TMEmailUsersList)
+            objGeneralSystemParameter.TMUserIdList = new List<string>();
+            foreach (UserGroup userGroup in objGeneralSystemParameter.TMEmailUsersList)
             {
-                objGeneralSystemParameter.TMUserId += userGroup["usertype"] + userGroup["value"] + " ";
+                objGeneralSystemParameter.TMUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
             }
 
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
             ActivationCodeParams objActivationCodeParams;
-            if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode)) {
+            if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode))
+            {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "UseGCLOB";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseGCLobActivationCode;
@@ -313,7 +475,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.ExtendEvaluationMode != 0  && !string.IsNullOrEmpty(objGeneralSystemParameter.ExtendEvaluationModeActivationCode))
+            if (objGeneralSystemParameter.ExtendEvaluationMode != 0 && !string.IsNullOrEmpty(objGeneralSystemParameter.ExtendEvaluationModeActivationCode))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "EXTENDEVALUATIONMODE";
@@ -347,15 +509,20 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (objGeneralSystemParameter.UseProgressNotesUsingOutlook && !string.IsNullOrEmpty(objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode))
             {
-
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPROGRESSNOTESUSINGOUTLOOK";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
+
             return lstLicenseModule;
         }
 
+        /// <summary>
+        /// Gets Method for thr the Activation Code Setting..
+        /// </summary>
+        /// <param name="objActivationCodeParams">ActivationCodeParams Instance.</param>
+        /// <returns>Method for thr the Activation Code.</returns>
         internal string GetValidationMethod(ActivationCodeParams objActivationCodeParams)
         {
             string methodName = string.Empty;
@@ -420,7 +587,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     methodName = "SystemParameterAdaptor.UseSSO";
                     break;
                 case "USERULEENGINE":
-                    methodName = "SystemParameterAdaptor.UseRuleEngine";                    
+                    methodName = "SystemParameterAdaptor.UseRuleEngine";
                     break;
                 case "USETOKEN":
                     methodName = "SystemParameterAdaptor.UseToken";
@@ -468,14 +635,72 @@ namespace Claims.UtilitiesAPI.Helpers
             return methodName;
         }
 
-        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
+        /// <summary>
+        /// Sets UserGroup Details.
+        /// </summary>
+        /// <param name="sourceCodeList">UserGroup Id List.</param>
+        /// <param name="objCache">LocalCache Instance.</param>
+        /// <param name="dsnId">DSN Id.</param>
+        /// <param name="secConStr">Security Connection String.</param>
+        /// <returns>UserGroup List.</returns>
+        private List<UserGroup> SetUserGroupList(List<string> sourceCodeList, LocalCache objCache, int dsnId, string secConStr)
+        {
+            UserGroup userGroup;
+            List<UserGroup> lstUserGroup = new List<UserGroup>();
+            foreach (string sId in sourceCodeList)
+            {
+                if (!string.IsNullOrEmpty(sId))
+                {
+                    userGroup = new UserGroup();
+                    userGroup.Id = Conversion.ConvertStrToInteger(sId.Split("_")[1]);
+                    if (sId.ToUpper().StartsWith("G"))
+                    {
+                        userGroup.Type = "Group";
+                        userGroup.Name = objCache.GetGroupName(userGroup.Id, dsnId);
+                    }
+                    else
+                    {
+                        userGroup.Type = "User";
+                        userGroup.Name = objCache.GetSystemLoginName(userGroup.Id, dsnId, secConStr);
+                    }
+
+                    lstUserGroup.Add(userGroup);
+                }
+            }
+
+            return lstUserGroup;
+        }
+
+        /// <summary>
+        /// Sets CodeList Details.
+        /// </summary>
+        /// <param name="sourceCode">Code Id List.</param>
+        /// <param name="objCache">LocalCache Instance.</param>
+        /// <returns>CodeList.</returns>
+        private List<Codes> SetCodeListInfo(List<int> sourceCode, LocalCache objCache)
+        {
+            Codes code;
+            List<Codes> lstCodes = new List<Codes>();
+            foreach (int codeId in sourceCode)
+            {
+                code = new Codes();
+                code.Id = codeId;
+                code.Desc = objCache.GetCodeDesc(code.Id);
+                code.ShortCode = objCache.GetShortCode(code.Id);
+                lstCodes.Add(code);
+            }
+
+            return lstCodes;
+        }
+
+        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             Dictionary<string, string> resoureItem = new Dictionary<string, string>();
             dynamic objItem = null;
             int pageId = 574;
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "incidentCollection" , pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "incidentCollection", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -500,11 +725,12 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.IncidentCollectionList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "orgLevel", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "orgLevel", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -559,11 +785,12 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.OrgLevelList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "claimLob", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "claimLob", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -588,11 +815,12 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.ClaimLobList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "ehnNotesSortList", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "ehnNotesSortList", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -622,11 +850,12 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.EhnNotesSortOrderList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "finHistoryEvalList", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "finHistoryEvalList", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -646,11 +875,12 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.FinHistoryEvalList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "autoPopulateClaimList", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "autoPopulateClaimList", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -675,11 +905,12 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.AutoPopulateClaimDateRptList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "searchExternalPolicyList", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "searchExternalPolicyList", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -699,41 +930,42 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.SearchExternalPolicyList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "taskManagerEmailList", pageId);
-            
-                foreach(var item in resoureItem)
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "taskManagerEmailList", pageId);
+            foreach (var item in resoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
                 {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "taskManagerEmailList:option0":
-                            objItem.value = 0;
-                            objItem.label = item.Value;
-                            lstItem.Add(objItem);
-                            break;
-                        case "taskManagerEmailList:option1":
-                            objItem.value = 1;
-                            objItem.label = item.Value;
-                            lstItem.Add(objItem);
-                            break;
-                        case "taskManagerEmailList:option2":
-                            objItem.value = 2;
-                            objItem.label = item.Value;
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
+                    case "taskManagerEmailList:option0":
+                        objItem.value = 0;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "taskManagerEmailList:option1":
+                        objItem.value = 1;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "taskManagerEmailList:option2":
+                        objItem.value = 2;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
                 }
+            }
+
             objGeneralSystemParameter.TaskManagerEmailList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "jurisInPolicyTrackingList", pageId);
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "jurisInPolicyTrackingList", pageId);
             foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -758,12 +990,13 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.JurisInPolicyTrackingList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
             resoureItem.Clear();
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, ConnectionStringKeys, "autoAssignAdjusterList", pageId);
-            foreach(var item in resoureItem)
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "autoAssignAdjusterList", pageId);
+            foreach (var item in resoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
@@ -787,6 +1020,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                 }
             }
+
             objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
         }
 
@@ -798,6 +1032,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 userCode.Id = Convert.ToInt32(stratawareUserId);
                 userCode.Desc = objCache.GetSystemLoginName(stratawareUserId, dsnId, secConStr);
             }
+
             objGeneralSystemParameter.StratawareUserName = userCode;
         }
 
@@ -809,11 +1044,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     codes.Desc = "0";
                 }
+
                 codes.Id = Convert.ToInt32(codes.Desc);
                 codes.Desc = objCache.GetEntityLastName(codes.Id);
                 codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
             }
-            else if(codes.Id > 0)
+            else if (codes.Id > 0)
             {
                 codes.Desc = objCache.GetEntityLastName(codes.Id);
                 codes.ShortCode = objCache.GetEntityAbbreviation(codes.Id);
@@ -822,7 +1058,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
         private void SetCodeInfo(Codes codes, LocalCache objCache)
         {
-            if(codes.Id > 0)
+            if (codes.Id > 0)
             {
                 codes.Desc = objCache.GetCodeDesc(codes.Id);
                 codes.ShortCode = objCache.GetShortCode(codes.Id);
