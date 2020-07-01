@@ -1,6 +1,7 @@
 ﻿
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using Claims.Models;
 
 namespace Claims.UtilitiesAPI.Models
 {
@@ -636,8 +637,8 @@ namespace Claims.UtilitiesAPI.Models
         /// The PSO EventId.
         /// </value>
         [JsonIgnore]
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventId']")] 
-        public string PSOEventId { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PSOEventIdList']/PsoEvent", RowNodeName = "EventId")]
+        public List<int> PSOEventIdList { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use ClaimantName ].
@@ -2453,8 +2454,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The lstEmailUsers.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='lstEmailUsers']/lstEmailUser", RowNodeName = "TMUser")]
-        public List<Dictionary<string, string>> TMEmailUsersList { get; set; }
+        public List<UserGroup> TMEmailUsersList { get; set; }
 
         /// <summary>
         /// Gets or sets the TMUserIdStr.
@@ -2464,8 +2464,8 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         /// 
         [JsonIgnore]
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdStr']")]
-        public string TMUserId { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdList']/UserGroup", RowNodeName = "TMUserGroup")]
+        public List<string> TMUserIdList { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UsePolicyInterface].

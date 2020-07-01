@@ -963,11 +963,7 @@ namespace Claims.Application.RMUtilities
 
                     }
 
-                    GetPSOEventType(ref strTemp);
-
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventId']");
-                    if (objElm != null)
-                        objElm.InnerText = strTemp;
+                    GetPSOEventType(ref p_objXmlDocument);
 
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOCLIST_USER_LIMIT'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DocList']");
@@ -1225,19 +1221,36 @@ namespace Claims.Application.RMUtilities
         /// <summary>
         /// Assignes PSO excluded Event type
         /// </summary>
-        private void GetPSOEventType(ref string strCodeId)
+        private void GetPSOEventType(ref XmlDocument p_objXmlDocument)
         {
+            XmlElement objElm = null;
+            XmlDocument objDOM = new XmlDocument();
+            XmlElement objElemTemp = null;
+            XmlElement objElemParent = null;
+            XmlNode objNode = null;
             DbReader objReader = null;
             try
             {
+                objElemParent = objDOM.CreateElement("PsoEvent");
+                objDOM.AppendChild(objElemParent);
                 string sSQL = "Select SYS_EVENT_TYPE_PSO.EVENT_TYPE_CODE, CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_EVENT_TYPE_PSO, CODES_TEXT, CODES Where SYS_EVENT_TYPE_PSO.EVENT_TYPE_CODE = CODES.CODE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODES_TEXT.CODE_DESC";
 
                 using (objReader = DbFactory.GetDbReader(ConnectString, sSQL))
                 {
                     while (objReader.Read())
                     {
-                        strCodeId = strCodeId + " " + Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE"));
+                        objElemTemp = objDOM.CreateElement("EventId");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("EVENT_TYPE_CODE")));
+                        objDOM.FirstChild.AppendChild(objElemTemp);
                     }
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventIdList']");
+                if (objElm != null)
+                {
+                    objElm.RemoveChild(objElm.FirstChild);
+                    objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);
+                    objElm.AppendChild(objNode);
                 }
             }
             catch (RMAppException p_objEx)
@@ -1648,22 +1661,26 @@ namespace Claims.Application.RMUtilities
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                             if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
                             {
-                                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdStr']");
-                                    if (objElm != null)
-                                    {
-                                        string strUser = objElm.InnerText.ToString();
-                                        DbWriter objWriter = null;
-                                        int iUserId = 0;
 
-                                        foreach (string sId in strUser.Split(' '))
+                                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdList']/UserGroup");
+                                if(objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup").Count != 0)
+                                {
+                                    XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup");
+                                    string strUser = string.Empty;
+                                    DbWriter objWriter = null;
+                                    int iUserId = 0;
+                                    foreach (XmlNode node in nodes)
+                                    {
+                                        if (node != null && ((XmlElement)node).HasAttributes)
                                         {
-                                            if (!string.IsNullOrEmpty(sId))
+                                            strUser = ((XmlElement)node).Attributes["value"].Value;
+                                            if (!string.IsNullOrEmpty(strUser))
                                             {
                                                 objWriter = DbFactory.GetDbWriter(ConnectString);
                                                 objWriter.Tables.Add("TM_EMAIL_NOTIFICATION_USERLIST");
-                                                iUserId = Conversion.ConvertStrToInteger(sId.Substring(1));
+                                                iUserId = Conversion.ConvertStrToInteger(strUser.Split("_")[1]);
                                                 objWriter.Fields.Add("USER_ID", iUserId);
-                                                if (sId.ToUpper().StartsWith("G"))
+                                                if (strUser.ToUpper().StartsWith("G"))
                                                     objWriter.Fields.Add("IS_GROUP", -1);
                                                 else
                                                     objWriter.Fields.Add("IS_GROUP", 0);
@@ -1671,11 +1688,10 @@ namespace Claims.Application.RMUtilities
                                                 objWriter = null;
                                             }
                                         }
-
                                     }
+                                }
                             }
                         }
-                        GetTMUserNameList(ref p_objXmlDocument);
 
                         sParamValue = (0).ToString();
                         dictParams.Clear();
@@ -1916,20 +1932,24 @@ namespace Claims.Application.RMUtilities
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'BRS_2ND_TBL'");
 
-                        }                        
+                        }
 
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventId']");
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventIdList']/PsoEvent");
                         objCon.ExecuteNonQuery("DELETE from SYS_EVENT_TYPE_PSO");
-                        if (objElm != null)
+                        if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='PSOEventIdList']/PsoEvent/EventId").Count != 0)
                         {
-                            string strEventTypes = objElm.InnerText;
-                            string[] straEventTypes = strEventTypes.Split(' ');
-                            foreach (string strEventType in straEventTypes)
+                            XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='PSOEventIdList']/PsoEvent/EventId");
+                            string strEventType = string.Empty;
+                            foreach (XmlNode node in nodes)
                             {
-                                if (!string.IsNullOrEmpty(strEventType.Trim()))
+                                if (node != null && ((XmlElement)node).HasAttributes)
                                 {
-                                    objCon.ExecuteNonQuery("INSERT INTO SYS_EVENT_TYPE_PSO(EVENT_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
-                                        + strEventType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
+                                    strEventType = ((XmlElement)node).Attributes["value"].Value;
+                                    if (!string.IsNullOrEmpty(strEventType))
+                                    {
+                                        objCon.ExecuteNonQuery("INSERT INTO SYS_EVENT_TYPE_PSO(EVENT_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
+                                            + strEventType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
+                                    }
                                 }
                             }
                         }
@@ -3042,84 +3062,53 @@ namespace Claims.Application.RMUtilities
         private void GetTMUserNameList(ref XmlDocument p_objXmlDocument)
         {
             XmlElement objElm = null;
-            DbConnection objCon = null;
-            string sSql = string.Empty;
             string sGroupName = string.Empty;
-            int iUserId = 0;
-            int iIsGroup = 0;
-            string sLogin_Username = string.Empty;
-            string sConcateUserList = string.Empty;
-            string sTMUserIdStr = "";
-            string sDisplayName = "";
+            int userId = 0;
+            int isGroup = 0;
+            string slogin_Username = string.Empty;
+            string displayName = string.Empty;
             XmlDocument objDOM = new XmlDocument();
             XmlElement objElemTemp = null;
             XmlElement objElemParent = null;
             XmlNode objNode = null;
             try
             {
-               
-                objCon = DbFactory.GetDbConnection(ConnectString);
-                objCon.Open();
-                sSql = "SELECT * FROM TM_EMAIL_NOTIFICATION_USERLIST";                
-                objElemParent = objDOM.CreateElement("lstEmailUser");
-                objDOM.AppendChild(objElemParent);
-                using (DbReader objReader = Claims.Db.DbFactory.ExecuteReader(ConnectString, sSql))
-                {
-                    while (objReader.Read())
-                    {
-                        objElemTemp = objDOM.CreateElement("TMUser");
-                        sDisplayName = "";
-                        iUserId = objReader.GetInt("USER_ID");
-                        iIsGroup = objReader.GetInt32("IS_GROUP");
-                        if (iIsGroup == -1)
-                            sGroupName = GetGroupName(iUserId, ConnectString);
-                        else
-                            sLogin_Username = GetUserName(iUserId);
-                        sDisplayName = iIsGroup == -1 ? sGroupName : sLogin_Username;
-                        if (string.IsNullOrEmpty(sTMUserIdStr))
-                        {
-                            if (iIsGroup == -1)
-                            {
-                                sTMUserIdStr = "G" + iUserId.ToString();
-                                objElemTemp.SetAttribute("value", iUserId.ToString());
-                                objElemTemp.SetAttribute("usertype", "G");
-                                objElemTemp.SetAttribute("title", sDisplayName);
-                            }
-                            else
-                            {
-                                sTMUserIdStr = "U" + iUserId.ToString();
-                                objElemTemp.SetAttribute("value", iUserId.ToString());
-                                objElemTemp.SetAttribute("usertype", "U");
-                                objElemTemp.SetAttribute("title", sDisplayName);
-                            }
-                        }
-                        else
-                        {
-                            if (iIsGroup == -1)
-                            {
-                                sTMUserIdStr = sTMUserIdStr + " G" + iUserId.ToString();
-                                objElemTemp.SetAttribute("value", iUserId.ToString());
-                                objElemTemp.SetAttribute("usertype", "G");
-                                objElemTemp.SetAttribute("title", sDisplayName);
-                            }
-                            else
-                            {
-                                sTMUserIdStr = sTMUserIdStr + " U" + iUserId.ToString();
-                                objElemTemp.SetAttribute("value", iUserId.ToString());
-                                objElemTemp.SetAttribute("usertype", "U");
-                                objElemTemp.SetAttribute("title", sDisplayName);
-                            }
-                        }
-                        objDOM.FirstChild.AppendChild(objElemTemp);
-                    } 
-                }
-                
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdStr']");
-                if (objElm != null)
-                    objElm.InnerText = sTMUserIdStr;
 
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='lstEmailUsers']");
-                if(objElm != null)
+                using (DbConnection objCon = DbFactory.GetDbConnection(ConnectString))
+                {
+                    objCon.Open();
+                    string sSql = "SELECT * FROM TM_EMAIL_NOTIFICATION_USERLIST";
+                    objElemParent = objDOM.CreateElement("UserGroup");
+                    objDOM.AppendChild(objElemParent);
+                    using (DbReader objReader = Claims.Db.DbFactory.ExecuteReader(ConnectString, sSql))
+                    {
+                        while (objReader.Read())
+                        {
+                            objElemTemp = objDOM.CreateElement("TMUserGroup");
+                            displayName = string.Empty;
+                            userId = objReader.GetInt("USER_ID");
+                            isGroup = objReader.GetInt32("IS_GROUP");
+                            if (isGroup == -1)
+                                sGroupName = GetGroupName(userId, ConnectString);
+                            else
+                                slogin_Username = GetUserName(userId);
+                            displayName = isGroup == -1 ? sGroupName : slogin_Username;
+                            if (isGroup == -1)
+                            {
+                                objElemTemp.SetAttribute("value", "Group_" + userId.ToString());
+                            }
+                            else
+                            {
+                                objElemTemp.SetAttribute("value", "User_" + userId.ToString());
+                            }
+
+                            objDOM.FirstChild.AppendChild(objElemTemp);
+                        }
+                    }
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdList']");
+                if (objElm != null)
                 {
                     objElm.RemoveChild(objElm.FirstChild);
                     objNode = p_objXmlDocument.ImportNode(objDOM.DocumentElement, true);

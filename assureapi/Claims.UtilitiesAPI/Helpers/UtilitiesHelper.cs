@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using Claims.ResourceAPI.Helpers;
+using Claims.Models;
 
 namespace Claims.UtilitiesAPI.Helpers
 {
@@ -34,28 +35,51 @@ namespace Claims.UtilitiesAPI.Helpers
             SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
             SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
 
-            generalSystemParameter.PSOEventTypes = setCodeListInfo(generalSystemParameter.PSOEventId, objCache);
+            generalSystemParameter.TMEmailUsersList = SetUserGroupList(generalSystemParameter.TMUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
+            generalSystemParameter.PSOEventTypes = setCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
 
             SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
             LoadTandEBankAcc(generalSystemParameter, userLogin);
             LoadDropDownLists(generalSystemParameter, userLogin, configKeys, connectionStringKeys);
         }
 
-        private List<Codes> setCodeListInfo(string sourceCode, LocalCache objCache)
+        private List<UserGroup> SetUserGroupList(List<string> sourceCodeList, LocalCache objCache, int dsnId, string secConStr) 
+        {
+            UserGroup userGroup;
+            List<UserGroup> lstUserGroup = new List<UserGroup>();
+            foreach (string sId in sourceCodeList)
+            {
+                if (!string.IsNullOrEmpty(sId))
+                {
+                    userGroup = new UserGroup();
+                    userGroup.Id = Conversion.ConvertStrToInteger(sId.Split("_")[1]);
+                    if (sId.ToUpper().StartsWith("G"))
+                    {
+                        userGroup.Type = "Group";
+                        userGroup.Name = objCache.GetGroupName(userGroup.Id, dsnId);
+                    }
+                    else
+                    {
+                        userGroup.Type = "User";
+                        userGroup.Name = objCache.GetSystemLoginName(userGroup.Id, dsnId, secConStr);
+                    }
+                    lstUserGroup.Add(userGroup);
+                }
+            }
+            return lstUserGroup;
+        }
+
+        internal List<Codes> setCodeListInfo(List<int> sourceCode, LocalCache objCache)
         {
             Codes code;
-            string[] sourceCodeArray = sourceCode.Split(' ');
             List<Codes> lstCodes = new List<Codes>();
-            foreach (string codeId in sourceCodeArray)
+            foreach (int codeId in sourceCode)
             {
-                if (!string.IsNullOrEmpty(codeId.Trim()))
-                {
-                    code = new Codes();
-                    code.Id = Conversion.ConvertStrToInteger(codeId);
-                    code.Desc = objCache.GetCodeDesc(code.Id);
-                    code.ShortCode = objCache.GetShortCode(code.Id);
-                    lstCodes.Add(code);
-                }
+                code = new Codes();
+                code.Id = codeId;
+                code.Desc = objCache.GetCodeDesc(code.Id);
+                code.ShortCode = objCache.GetShortCode(code.Id);
+                lstCodes.Add(code);
             }
             return lstCodes;
         }
@@ -101,16 +125,16 @@ namespace Claims.UtilitiesAPI.Helpers
 
         internal List<ActivationCodeParams> PreSaveValidation(GeneralSystemParameter objGeneralSystemParameter)
         {
-            objGeneralSystemParameter.PSOEventId = string.Empty;
+            objGeneralSystemParameter.PSOEventIdList = new List<int>();
             foreach (Codes code in objGeneralSystemParameter.PSOEventTypes)
             {
-                objGeneralSystemParameter.PSOEventId += code.Id + " ";
+                objGeneralSystemParameter.PSOEventIdList.Add(code.Id);
             }
 
-            objGeneralSystemParameter.TMUserId = string.Empty;
-            foreach (Dictionary<string, string> userGroup in objGeneralSystemParameter.TMEmailUsersList)
+            objGeneralSystemParameter.TMUserIdList = new List<string>();
+            foreach (UserGroup userGroup in objGeneralSystemParameter.TMEmailUsersList)
             {
-                objGeneralSystemParameter.TMUserId += userGroup["usertype"] + userGroup["value"] + " ";
+                objGeneralSystemParameter.TMUserIdList.Add(userGroup.Type + "_" + userGroup.Id); 
             }
 
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
