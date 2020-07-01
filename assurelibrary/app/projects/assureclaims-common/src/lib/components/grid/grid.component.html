@@ -22,9 +22,10 @@
 
                 <assureclaims-common-paginator *ngIf="allowPaging && displayPanel"
                   [totalItems]="additionalParams.totalCount" [itemsPerPage]="additionalParams.pageSize"
-                  [currentPage]="page" (nextFunction)="pagingCall($event, 'next')"
-                  (prevFunction)="pagingCall($event, 'prev')" (firstFunction)="pagingCall($event, 'first')"
-                  (lastFunction)="pagingCall($event, 'last')" [paginationActions]="paginationActions" style="display: flex;
+                  [currentPage]="page" (nextFunction)="pagingCall($event,  pagingAction.Next)"
+                  (prevFunction)="pagingCall($event, pagingAction.Prev)"
+                  (firstFunction)="pagingCall($event,  pagingAction.First)"
+                  (lastFunction)="pagingCall($event,  pagingAction.Last)" [paginationActions]="paginationActions" style="display: flex;
       /* width: 40%; */
       margin-top: 7px;
       margin-bottom: 5px;

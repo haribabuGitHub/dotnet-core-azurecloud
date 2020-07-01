@@ -8,6 +8,8 @@ import { AppComponent } from './app.component';
 import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast } from 'assureclaims-common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+
 export function startupServiceFactory(startupService: AppInitializer) {
   return (): Promise<any> => {
     return startupService.loadConfig();
@@ -25,6 +27,8 @@ export function startupServiceFactory(startupService: AppInitializer) {
     HttpClientModule,
     AssureclaimsCommonModule,
     CoreModule.forRoot(),
+    NgxMaterialTimepickerModule
+
     // ToastrModule.forRoot({toastComponent: MessageToast}),
   ],
   providers: [AppInitializer,

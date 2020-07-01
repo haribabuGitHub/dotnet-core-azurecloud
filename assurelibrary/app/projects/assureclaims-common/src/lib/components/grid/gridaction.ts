@@ -41,4 +41,11 @@ export const gridaction = [
   },
 ];
 
+export enum PagingAction {
+  First,
+  Next,
+  Prev,
+  Last
+}
+
 

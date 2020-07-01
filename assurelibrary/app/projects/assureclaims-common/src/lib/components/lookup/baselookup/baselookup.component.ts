@@ -1,3 +1,4 @@
+import { ButtonComponent } from './../../button/button.component';
 import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, AfterViewInit, ViewEncapsulation } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
@@ -12,7 +13,6 @@ import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
-
 @Component({
   selector: 'assureclaims-common-baselookup',
   templateUrl: './baselookup.component.html',
@@ -193,7 +193,8 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   rowSelection = () => {
-    this.result = this.commonServiceEvent.gridSelectedRows.toArray();
+    const selectedRows = this.commonServiceEvent.gridSelectedRows.toJS();
+    this.result = selectedRows;
     this.isPanelOpen = false;
     this.lookupEvent.emit(Action.ADD);
   }
@@ -229,7 +230,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
         if (val.constructor === Array) {
           val.forEach(element => {
             const filteredValue = this.resultValue.filter((x) => x.id === element.id);
-            if (!filteredValue) {
+            if (!filteredValue || filteredValue.length === 0) {
               this.resultValue.push(element);
               this.lookupDisplayFn(element);
             }

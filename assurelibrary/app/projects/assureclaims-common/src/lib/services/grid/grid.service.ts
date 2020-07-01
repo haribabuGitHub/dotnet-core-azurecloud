@@ -4,8 +4,9 @@ import { Subject, Observable } from 'rxjs';
 import { HttpcallService } from '../httpconfiguration/httpcall.service';
 import { ConfigurationsetupService } from '../startup/configurationsetup.service';
 
-import {IResource } from '../../models/grid/grid.model';
-import {  IRequest, IResponse, EMethod } from '../../models/startup/configuration.model';
+import { IResource } from '../../models/grid/grid.model';
+import { IRequest, IResponse, EMethod } from '../../models/startup/configuration.model';
+import { List } from 'immutable';
 
 
 @Injectable({
@@ -15,6 +16,12 @@ export class GridService {
   private gridRequestEvent = new Subject<any>();
 
   constructor(private uxapicall: HttpcallService, private configuration: ConfigurationsetupService) { }
+
+
+
+  getState(gridRequest: IRequest): Observable<string> {
+    return this.uxapicall.get(gridRequest.url, gridRequest.params);
+  }
 
   getData(gridRequest: IRequest): Observable<IResponse> {
     const url = gridRequest.url;

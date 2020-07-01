@@ -109,7 +109,7 @@ export class ExampleComponent {
     debugger;
   }
 
-  gridEventResponse = () =>{
+  gridEventResponse = (event) =>{
 
   }
 

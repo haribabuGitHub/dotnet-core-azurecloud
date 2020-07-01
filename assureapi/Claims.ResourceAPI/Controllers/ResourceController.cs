@@ -174,5 +174,20 @@ namespace Claims.ResourceAPI.Controllers
                 return this.Ok("Error : " + ex.Message);
             }
         }
+
+        [HttpGet]
+        [Route("gridstate/{gridId:alpha}")]
+        public IActionResult GetGridState([FromRoute]string gridId)
+        {
+            try
+            {
+                ResourceProvider resourceProvider = new ResourceProvider();
+                return new OkObjectResult(resourceProvider.GetGridState(gridId, UserLogin, configKeys, ConnectionStringKeys));
+            }
+            catch (Exception ex)
+            {
+                return this.Ok("Error : " + ex.Message);
+            }
+        }
     }
 }

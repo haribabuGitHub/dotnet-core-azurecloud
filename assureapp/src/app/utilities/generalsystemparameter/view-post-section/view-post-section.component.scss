@@ -1,0 +1,34 @@
+table {
+  width: 100%;
+}
+
+button {
+  margin: 2px 2px;
+}
+.container {
+  position: relative;
+  width: 300px;
+}
+
+td{
+  position: relative !important;
+}
+
+.container
+  > img {
+    border: solid 1px red;
+  }
+.container
+ >td > div {
+    display: block;
+    visibility: hidden;
+    top: 0;
+    position: absolute;
+    /* width: 300px; */
+    text-align: center;
+    background: #ffffff26;
+  }
+.container:hover
+  >  td > div {
+    visibility: visible;
+  }

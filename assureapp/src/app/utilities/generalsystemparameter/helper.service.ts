@@ -558,9 +558,14 @@ export class GeneralsystemparameterService {
   save(setting): Observable<any> {
     const _request: IRequest = {
       url: '/GeneralSystemParameter/',
-      methodtype: EMethod.POST
+      methodtype: EMethod.POST,
+      body: setting
     };
     return this._reqResource.multiLingualResource(_request);
+  }
+
+  getUtilityPath(href: string): string{
+    return this._reqResource.createUtiltyPath(href);
   }
 
   getCodesPath(href: string): string {

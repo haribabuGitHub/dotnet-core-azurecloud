@@ -1,72 +1,74 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-<div class="row">
-  <div class="col-md-4">
-    <label for="Shift 1:" class="control-label">Shift 1:</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift1Name">
-      </assureclaims-common-textinput>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Shift 1:" class="control-label">Shift 1:</label>
+      <div>
+        <assureclaims-common-textinput  formControlName="shift1Name">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Start" class="control-label">Start</label>
+      <div>
+
+        <assureclaims-common-timepicker [format]="12" formControlName="shift1Start"></assureclaims-common-timepicker>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="End" class="control-label">End</label>
+      <div>
+        <assureclaims-common-timepicker [format]="12" formControlName="shift1End"></assureclaims-common-timepicker>
+      </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <label for="Start" class="control-label">Start</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift1Start">
-      </assureclaims-common-textinput>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Shift 2:" class="control-label">Shift 2:</label>
+      <div>
+        <assureclaims-common-textinput  formControlName="shift2Name">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Start" class="control-label">Start</label>
+      <div>
+
+        <assureclaims-common-timepicker [format]="12" formControlName="shift2Start"></assureclaims-common-timepicker>
+
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="End" class="control-label">End</label>
+      <div>
+
+        <assureclaims-common-timepicker [format]="12" formControlName="shift2End"></assureclaims-common-timepicker>
+
+      </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <label for="End" class="control-label">End</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift1End">
-      </assureclaims-common-textinput>
+  <div class="row">
+    <div class="col-md-4">
+      <label for="Shift 3:" class="control-label">Shift 3:</label>
+      <div>
+        <assureclaims-common-textinput  formControlName="shift3Name">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="Start" class="control-label">Start</label>
+      <div>
+
+        <assureclaims-common-timepicker [format]="12" formControlName="shift3Start"></assureclaims-common-timepicker>
+
+      </div>
+    </div>
+    <div class="col-md-4">
+      <label for="End" class="control-label">End</label>
+      <div>
+        <assureclaims-common-timepicker [format]="12" formControlName="shift3End"></assureclaims-common-timepicker>
+
+      </div>
     </div>
   </div>
-</div>
-<div class="row">
-  <div class="col-md-4">
-    <label for="Shift 2:" class="control-label">Shift 2:</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift2Name">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <label for="Start" class="control-label">Start</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift2Start">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <label for="End" class="control-label">End</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift2End">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-</div>
-<div class="row">
-  <div class="col-md-4">
-    <label for="Shift 3:" class="control-label">Shift 3:</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift3Name">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <label for="Start" class="control-label">Start</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift3Start">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <label for="End" class="control-label">End</label>
-    <div>
-      <assureclaims-common-textinput (onChange)="onChange()" formControlName="shift3End">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-</div>
 
 </div>

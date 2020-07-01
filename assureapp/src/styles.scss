@@ -89,17 +89,57 @@ label {
   justify-content: center;
   width: 120px;
 }
-.classinavlid{
+
+.classinavlid {
   input.ng-dirty:not(form) {
     border-left: 5px solid #a94442;
     /* red */
   }
 }
-.classvalid{
-  input.ng-dirty:not(form){
+
+.classvalid {
+  input.ng-dirty:not(form) {
     border-left: 5px solid #42A948;
     /* green */
   }
 
 }
 
+li,
+ul {
+  font-family: Roboto, sans-serif;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  font-size: .875rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: .03125em;
+  text-decoration: inherit;
+  text-transform: inherit;
+  color: #424242;
+  letter-spacing: 0;
+}
+
+.nav-item {
+  display: table-cell;
+  transform: translateZ(0);
+  text-align: center;
+}
+
+.nav-indicator {
+  background: black;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 235ms 0ms cubic-bezier(0.4, 0, 0.2, 1);
+  right: 16px;
+  left: 16px;
+}
+
+.active .nav-indicator {
+  transform: scaleY(1);
+}

@@ -29,11 +29,12 @@ import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule } from '@angular/material';
+import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 
 import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
-  ButtonModule, NumberModule
+  ButtonModule, NumberModule, TimepickerModule, CrudTableModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -89,6 +90,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     MatTabsModule,
     MatIconModule,
     MatRadioModule,
+    NgxMatTimepickerModule,
     MatProgressSpinnerModule,
     UtilitiesRoutingModule,
     CheckboxModule,
@@ -103,7 +105,9 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     LabelModule,
     PasswordModule,
     ButtonModule,
-    NumberModule
+    NumberModule,
+    TimepickerModule,
+    CrudTableModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })

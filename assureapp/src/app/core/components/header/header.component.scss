@@ -96,6 +96,10 @@
   margin-right: 60px
 }
 
+.navbar .navbar-right .logout {
+  margin-right: 2%
+}
+
 
 .navbar .header-icon#notificationButton .count {
   font-size: 9px;
@@ -121,7 +125,7 @@
 .navbar .user img {
   margin-left: 10px;
   border-radius: 30px;
-  width: 29px
+  width: 44px
 }
 
 .navbar .user .name {
@@ -135,3 +139,10 @@
   padding-right: .6rem;
   vertical-align: initial
 }
+
+.nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+

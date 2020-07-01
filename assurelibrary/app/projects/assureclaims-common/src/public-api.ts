@@ -16,7 +16,11 @@ export * from './lib/components/button/button.module';
 export * from './lib/components/dropdown/dropdown.module';
 export * from './lib/components/dialog/dialog.module';
 export * from './lib/components/label/label.module';
+export * from './lib/components/timepicker/timepicker.module';
 export * from './lib/components/paginator/paginator.module';
+export * from './lib/components/crud-table/crud-table.module';
+export * from './lib/components/confirmation-dialog/confirmation-dialog.module';
+// export * from './lib/components/table/table.module';
 export * from './lib/models/lookup/lookup';
 export * from './lib/models/lookup/lookup.model';
 export * from './lib/components/assurespinner/assurespinner.module';
@@ -25,7 +29,8 @@ export * from './lib/services/startup/configurationsetup.service';
 export * from './lib/services/httpconfiguration/httpcall.service';
 export * from './lib/services/httpconfiguration/interceptor.service';
 export * from './lib/services/toaster/message.service';
+export * from './lib/components/confirmation-dialog/confirmation-dialog.service';
 
-
+export * from './lib/components/org-tree/org-tree.module';
 export * from './lib/models/startup/configuration.model';
 export * from './lib/models/grid/grid.model';
