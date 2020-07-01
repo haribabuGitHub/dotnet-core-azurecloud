@@ -17,7 +17,7 @@ using Claims.Model;
 using System.Web;
 
 namespace Claims.UtilitiesAPI.Controllers
-{
+{    
     public abstract class NonFDMBaseController : ControllerBase
     {
         /// <summary>
@@ -313,7 +313,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
             return sReturn;
         }
-
+        
         /// <summary>
         /// Binds the data to control.
         /// </summary>
@@ -325,27 +325,21 @@ namespace Claims.UtilitiesAPI.Controllers
             MappingAttribute mappingAttribute = default(MappingAttribute);
             string path = string.Empty;
             object value = default(object);
-            try {
-                foreach (PropertyInfo property in srcProps)
-                {
-                    mappingAttribute = property.GetCustomAttribute(typeof(MappingAttribute), false) as MappingAttribute;
-                    if (mappingAttribute != null)
-                    {
-                        path = this.GetResponseRefPath(mappingAttribute.rmARef);
-                        value = this.GetReturnValue(oMessageRespElement, path, property, mappingAttribute);
-                        string refernceValue = value as string;
-                        if (!string.IsNullOrEmpty(refernceValue) && refernceValue.Equals("RETAINRMXVALUE", StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            continue;
-                        }
-
-                        property.SetValue(viewModel, value, null);
-                    }
-                } 
-            }
-            catch (Exception e)
+            foreach (PropertyInfo property in srcProps)
             {
-                throw;
+                mappingAttribute = property.GetCustomAttribute(typeof(MappingAttribute), false) as MappingAttribute;
+                if (mappingAttribute != null)
+                {
+                    path = this.GetResponseRefPath(mappingAttribute.rmARef);
+                    value = this.GetReturnValue(oMessageRespElement, path, property, mappingAttribute);
+                    string refernceValue = value as string;
+                    if (!string.IsNullOrEmpty(refernceValue) && refernceValue.Equals("RETAINRMXVALUE", StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    property.SetValue(viewModel, value, null);
+                }
             }
         }
 
@@ -390,18 +384,7 @@ namespace Claims.UtilitiesAPI.Controllers
                             }
                             else
                             {
-                                dynamic obj;                                
-                                string dicFirstArgumentType = (((property.PropertyType).GenericTypeArguments[0]).GenericTypeArguments[0]).FullName;
-                                string dicSecondArgumentType = (((property.PropertyType).GenericTypeArguments[0]).GenericTypeArguments[1]).FullName;
-                                if (dicFirstArgumentType.Equals("System.String") && dicSecondArgumentType.Equals("System.Object"))
-                                {
-                                    obj = (List<Dictionary<string, object>>)value;
-                                }
-                                else
-                                {
-                                    obj = (List<Dictionary<string, string>>)value;
-                                }
-
+                                List<System.Collections.Generic.Dictionary<string, string>> obj = (List<System.Collections.Generic.Dictionary<string, string>>)value;
                                 string path = this.GetRequestRefPath(mappingAttribute.rmARef);
                                 XElement ele = oMessageElement.XPathSelectElement(path);
                                 if (ele == null)
@@ -959,7 +942,6 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             List<Dictionary<string, T>> recordList = new List<Dictionary<string, T>>();
             Dictionary<string, T> record;
-            int x;
             switch (mapattr.BindingMode)
             {
                 case BindingMode.Attribute:
@@ -989,10 +971,7 @@ namespace Claims.UtilitiesAPI.Controllers
                         {
                             foreach (XAttribute attribute in element.Attributes())
                             {
-                                if(attribute.Name.LocalName.ToUpper() == "VALUE" && int.TryParse(attribute.Value, out x))
-                                    record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(Conversion.ConvertObjToInt(attribute.Value, ClientId), typeof(T)));
-                                else
-                                    record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(attribute.Value, typeof(T)));
+                                record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(attribute.Value, typeof(T)));
                             }
                         }
 
@@ -1016,7 +995,7 @@ namespace Claims.UtilitiesAPI.Controllers
                         {
                             record.Add(element.Name.LocalName, (T)Convert.ChangeType(element.Value, typeof(T)));
                         }
-                        if (typeof(T).Equals(typeof(object)) && !record.ContainsKey("Links"))
+                        if (typeof(T).Equals(typeof(object)))
                         {
                             record.Add("Links", this.GenerateLinkPath());
                         }
