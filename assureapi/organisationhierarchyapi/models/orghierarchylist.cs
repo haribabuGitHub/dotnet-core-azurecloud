@@ -6,6 +6,7 @@
 namespace OrganisationHierarchyAPI.Models
 {
     using System.Collections.Generic;
+    using System.Text.Json.Serialization;
 
     /// <summary>
     /// OrgHierarchyList class.
@@ -34,7 +35,75 @@ namespace OrganisationHierarchyAPI.Models
         /// <value>
         /// The total count.
         /// </value>
-        public long TotalCount { get; set; }
+        public long Total { get; set; }
+    }
+
+    public class OrganisationHierarchyData : OrganisationHierarchyResponse
+    {
+        /// <summary>
+        /// Gets or sets Embedded.
+        /// </summary>
+        [JsonPropertyName("_embedded")]
+        public ListOrganisationHierarchy Embedded { get; set; }
+    }
+
+    public class ListOrganisationHierarchy
+    {
+        /// <summary>
+        /// Gets or sets Users.
+        /// </summary>
+        public List<OrganisationHierarchyListView> OrgHierarchy { get; set; }
+    }
+
+    public class OrganisationHierarchyResponse
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OrganisationHierarchyResponse"/> class.
+        /// </summary>
+        public OrganisationHierarchyResponse()
+        {
+            this.Links = new List<PageNavigationLinks>();
+        }
+
+        /// <summary>
+        /// Gets or sets the errortext.
+        /// </summary>
+        /// <value>
+        /// The errortext.
+        /// </value>
+        public string Errortext { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Count.
+        /// </summary>
+        /// <value>
+        /// The state.
+        /// </value>
+        public long Count { get; set; }
+
+        /// <summary>
+        /// Gets or sets Total.
+        /// </summary>
+        public long Total { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start.
+        /// </summary>
+        /// <value>
+        /// The start.
+        /// </value>
+        public int Start { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Current Page Number.
+        /// </summary>
+        public int CurrentPageNumber { get; set; }
+
+        /// <summary>
+        /// Gets or sets Links.
+        /// </summary>
+        [JsonPropertyName("_links")]
+        public List<PageNavigationLinks> Links { get; set; }
     }
 
     /// <summary>

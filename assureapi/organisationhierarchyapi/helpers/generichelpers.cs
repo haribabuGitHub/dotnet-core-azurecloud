@@ -7,6 +7,8 @@ namespace OrganisationHierarchyAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Mvc;
     using OrganisationHierarchyAPI.Models;
 
     /// <summary>
@@ -25,6 +27,7 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <param name="allowedLevel">The allowed level.</param>
         /// <param name="rootLoadToLevel">the rootLoadToLevel.</param>
         /// <param name="rootClientId">the rootClientId.</param>
+        /// <param name="url">the url.</param>
         /// <param name="root_id">The root_id.</param>
         /// <returns>Tree of Items.</returns>
         public static IEnumerable<OrgHierarchyElement> GenerateTree(
@@ -36,6 +39,7 @@ namespace OrganisationHierarchyAPI.Helpers
             int allowedLevel,
             long rootLoadToLevel,
             long rootClientId,
+            IUrlHelper url,
             long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(root_id)))
@@ -60,7 +64,8 @@ namespace OrganisationHierarchyAPI.Helpers
                         Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                     },
                     Level = c.Level,
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, id_selector(c)),
+                    Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
+                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, url, id_selector(c)),
                 };
             }
         }
@@ -77,6 +82,7 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <param name="rootLoadToLevel">rootLoadToLevel.</param>
         /// <param name="rootClientId">rootClientId.</param>
         /// <param name="entityid">entityid.</param>
+        /// <param name="url">the url.</param>
         /// <param name="root_id">The root_id.</param>
         /// <returns>Tree of Items.</returns>
         public static IEnumerable<OrgHierarchyElement> GenerateUserTree(
@@ -89,6 +95,7 @@ namespace OrganisationHierarchyAPI.Helpers
             long rootLoadToLevel,
             long rootClientId,
             long entityid,
+            IUrlHelper url,
             long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(entityid)))
@@ -113,7 +120,8 @@ namespace OrganisationHierarchyAPI.Helpers
                         Opened = c.SystemTableName.Equals("DEPARTMENT") ? false : true,
                     },
                     Level = c.Level,
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, c.Id, id_selector(c)),
+                    Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
+                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, c.Id, url, id_selector(c)),
                 };
             }
         }
@@ -155,6 +163,22 @@ namespace OrganisationHierarchyAPI.Helpers
             }
 
             return returnValue;
+        }
+
+        /// <summary>
+        /// Get Child Link.
+        /// </summary>
+        /// <param name="url">the url helper.</param>
+        /// <param name="parentId">the parent id.</param>
+        /// <returns>object of childLink class.</returns>
+        public static ChildLink GetChildLink(IUrlHelper url, int parentId)
+        {
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            ChildLink childLink = new ChildLink();
+            LinkInfo linkInfo = new LinkInfo();
+            linkInfo.Href = url.Link("OrganisationHierarchyChildren", new { entityid = parentId });
+            childLink.Children = linkInfo;
+            return childLink;
         }
     }
 }

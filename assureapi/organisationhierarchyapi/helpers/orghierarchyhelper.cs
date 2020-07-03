@@ -17,7 +17,9 @@ namespace OrganisationHierarchyAPI.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Security.Application;
     using Newtonsoft.Json;
     using OrganisationHierarchyAPI.Models;
 
@@ -418,7 +420,7 @@ namespace OrganisationHierarchyAPI.Helpers
                 }
 
                 countQuery.Append(count);
-                objReturn.TotalCount = Convert.ToInt64(DbFactory.ExecuteScalar(connectionString, countQuery.ToString()));
+                objReturn.Total = Convert.ToInt64(DbFactory.ExecuteScalar(connectionString, countQuery.ToString()));
                 using (System.Data.Common.DbDataReader reader = await DbFactory.ExecuteReaderAsync(connectionString, finalquery))
                 {
                     if (reader == null || !reader.HasRows)
@@ -492,7 +494,7 @@ namespace OrganisationHierarchyAPI.Helpers
             }
         }
 
-        internal OrganizationHierarchy GetOrgHierarchyTreeView(int allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
+        internal OrganizationHierarchy GetOrgHierarchyTreeView(IUrlHelper urlHelper, int allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
         {
             OrganizationHierarchy objOrg = null;
             XmlNode objNod = null;
@@ -544,7 +546,7 @@ namespace OrganisationHierarchyAPI.Helpers
                 {
                     using (DataSet objDataSet = this.GetTreeNode(this.connectionString, this.sFilter, p_tableName, this.sqlParameters, this.clientId, this.systemDate, this.claimDate, this.eventDate, this.policyDate))
                     {
-                        objOrg = this.MakeJSON(objDataSet, nodeCategory, p_sErrorMessage, bLookup, levelAllowed, rootLoadToLevel);
+                        objOrg = this.MakeJSON(objDataSet, nodeCategory, p_sErrorMessage, bLookup, levelAllowed, urlHelper, rootLoadToLevel);
                     }
                 }
 
@@ -553,12 +555,12 @@ namespace OrganisationHierarchyAPI.Helpers
                 {
                     if (this.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel) == 1)
                     {
-                        objOrg = this.OpenToThisLevel(m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, levelAllowed, rootLoadToLevel);
+                        objOrg = this.OpenToThisLevel(m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, levelAllowed, urlHelper, rootLoadToLevel);
                         return objOrg;
                     }
                     else
                     {
-                        objOrg = this.OpenToThisLevel(m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, levelAllowed, rootLoadToLevel);
+                        objOrg = this.OpenToThisLevel(m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, levelAllowed, urlHelper, rootLoadToLevel);
                         return objOrg;
                     }
                 }
@@ -576,7 +578,7 @@ namespace OrganisationHierarchyAPI.Helpers
             return objOrg;
         }
 
-        internal async Task<OrganizationHierarchy> GetOrgHierarchySearchData(long m_OrgHierarchySettings, SysSettings sysSettings, UserLogin userLogin, bool isOracleDatabase, long level, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, bool isLookup = false, int allowedLevel = -1, long entityId = 0, long nodeId = 0, string treeNode = "", string p_tableName = "", long p_lRowId = 0)
+        internal async Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, UserLogin userLogin, bool isOracleDatabase, long level, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, bool isLookup = false, int allowedLevel = -1, long entityId = 0, long nodeId = 0, string treeNode = "", string p_tableName = "", long p_lRowId = 0)
         {
             OrganizationHierarchy objOrg = null;
             bool isCaseSensitive = false;
@@ -667,7 +669,7 @@ namespace OrganisationHierarchyAPI.Helpers
                             break;
                     }
 
-                    objOrg = await this.GetJSONbyName(m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, allowedLevel);
+                    objOrg = await this.GetJSONbyName(m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, allowedLevel, urlHelper);
                 }
             }
             catch (Exception ex)
@@ -681,6 +683,7 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <summary>
         /// Get OrgHierarchy Children.
         /// </summary>
+        /// <param name="url">the url helper.</param>
         /// <param name="userLogin">the user login.</param>
         /// <param name="isFromLookup">the is from lookup.</param>
         /// <param name="chkFilter">the chkFilter.</param>
@@ -692,7 +695,7 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">the event date.</param>
         /// <param name="policyDate">the policy date.</param>
         /// <returns>The object of OrgHierarchyElement.</returns>
-        internal async Task<List<OrgHierarchyElement>> GetOrgHierarchyChildren(UserLogin userLogin, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "")
+        internal async Task<List<OrgHierarchyElement>> GetOrgHierarchyChildren(IUrlHelper url, UserLogin userLogin, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "")
         {
             string sChildCodeID = string.Empty;
             string sTempConcinnateString = string.Empty;
@@ -789,6 +792,7 @@ namespace OrganisationHierarchyAPI.Helpers
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
                         Code = sChildCodeID,
+                        Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId))),
                         State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
                         Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
                     }).ToList();
@@ -904,7 +908,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
 
                         case COMPANY:
@@ -923,7 +927,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
 
                         case OPERATION:
@@ -943,7 +947,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
 
                         case REGION:
@@ -974,7 +978,7 @@ namespace OrganisationHierarchyAPI.Helpers
                                 }
                             }
 
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
 
                             break;
 
@@ -994,7 +998,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
 
                         case LOCATION:
@@ -1013,7 +1017,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
 
                         case FACILITY:
@@ -1032,7 +1036,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
 
                         case DEPARTMENT:
@@ -1052,7 +1056,7 @@ namespace OrganisationHierarchyAPI.Helpers
 
                             countQuery.Append(count);
                             objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.TotalCount = objReturn.List != null ? objReturn.List.Count : 0;
+                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
                             break;
                     }
                 }
@@ -1112,7 +1116,7 @@ namespace OrganisationHierarchyAPI.Helpers
             return objXMLOut;
         }
 
-        internal CustomOrganizationHierarchy GetOrgHierarchyCustomTreeView(int entityid, int allowedLevel, string p_sChkFilter, bool bLookup, long maximumNumberItem, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
+        internal CustomOrganizationHierarchy GetOrgHierarchyCustomTreeView(IUrlHelper url, int entityid, int allowedLevel, string p_sChkFilter, bool bLookup, long maximumNumberItem, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
         {
             CustomOrganizationHierarchy objOrg = null;
             string sOrgHierarchy = string.Empty;
@@ -1150,7 +1154,7 @@ namespace OrganisationHierarchyAPI.Helpers
                 this.rowId = p_lRowId;
                 this.sqlParameters.Add("p_lRowId", p_lRowId);
                 this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                objOrg = this.OpenToThisLevelCustom(entityid, p_lLevel, p_tableName, p_lRowId, bLookup, levelAllowed, maximumNumberItem, rootLoadToLevel);
+                objOrg = this.OpenToThisLevelCustom(url, entityid, p_lLevel, p_tableName, p_lRowId, bLookup, levelAllowed, maximumNumberItem, rootLoadToLevel);
                 return objOrg;
             }
             catch (Exception ex)
@@ -1397,6 +1401,66 @@ namespace OrganisationHierarchyAPI.Helpers
                     filterData.Add(filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First(), filterPair.Value);
                 }
             }
+        }
+
+        internal Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
+        {
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
+                Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+        }
+
+        internal OrganisationHierarchyData FormatResponse(IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start)
+        {
+            ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
+            OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
+            objOrganisationHierarchyData.Embedded = orgHierarchy;
+            objOrganisationHierarchyData.Total = orgHierarchyList.Total;
+            objOrganisationHierarchyData.Count = 10;
+            objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
+            if (orgHierarchyList.List.Count > 0)
+            {
+                objOrganisationHierarchyData.Links.Add(this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total));
+            }
+
+            return objOrganisationHierarchyData;
+        }
+
+        internal void NoRecord(OrganisationHierarchyData objOrganisationHierarchyData, int start, int pageSize)
+        {
+            objOrganisationHierarchyData.Total = 0;
+            objOrganisationHierarchyData.Start = start;
+            objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
+            objOrganisationHierarchyData.Count = pageSize;
+        }
+
+        internal PageNavigationLinks NoNavigationPage()
+        {
+            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            navigationLinks.First = new First() { Href = string.Empty };
+            navigationLinks.Last = new Last() { Href = string.Empty };
+            navigationLinks.Next = new Next() { Href = string.Empty };
+            navigationLinks.Prev = new Prev() { Href = string.Empty };
+            navigationLinks.Self = new Self() { Href = string.Empty };
+            return navigationLinks;
+        }
+
+        private PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total);
+            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            return navigationLinks;
+        }
+
+        private ListOrganisationHierarchy FormatResponse(OrgHierarchyList orgHierarchyList)
+        {
+            ListOrganisationHierarchy listOrgHierarchy = new ListOrganisationHierarchy();
+            listOrgHierarchy.OrgHierarchy = orgHierarchyList.List;
+            return listOrgHierarchy;
         }
 
         /// <summary>
@@ -4140,7 +4204,7 @@ namespace OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private OrganizationHierarchy MakeJSON(DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, int allowedLevel, long rootLoadToLevel = -1)
+        private OrganizationHierarchy MakeJSON(DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, int allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             OrganizationHierarchy orghStructure = new OrganizationHierarchy();
@@ -4166,7 +4230,7 @@ namespace OrganisationHierarchyAPI.Helpers
                         Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
                     }).ToList();
 
-                    orghStructure.Client = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId);
+                    orghStructure.Client = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, urlHelper);
                     orghStructure.Selectedlevel = p_nodeCategory;
                     orghStructure.FilterSelected = this.sFilter;
                 }
@@ -4183,7 +4247,7 @@ namespace OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private CustomOrganizationHierarchy MakeJSONCustom(long entityid, int entityTableId, DataSet p_objDtSet, string p_sErrorMessage, bool isLookup, int allowedLevel, long rootLoadToLevel = -1)
+        private CustomOrganizationHierarchy MakeJSONCustom(IUrlHelper url, long entityid, int entityTableId, DataSet p_objDtSet, string p_sErrorMessage, bool isLookup, int allowedLevel, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             CustomOrganizationHierarchy orghStructure = new CustomOrganizationHierarchy();
@@ -4208,7 +4272,7 @@ namespace OrganisationHierarchyAPI.Helpers
                         Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
                         Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
                     }).ToList();
-                    orghStructure.Data = rows.GenerateUserTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, entityid);
+                    orghStructure.Data = rows.GenerateUserTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, entityid, url);
                     orghStructure.FilterSelected = this.sFilter;
                 }
                 else
@@ -4332,7 +4396,7 @@ namespace OrganisationHierarchyAPI.Helpers
             return level;
         }
 
-        private OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, int allowedLevel, long rootLoadToLevel = -1)
+        private OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, int allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
         {
             OrganizationHierarchy objOrg = null;
             DataSet objDataSet = null;
@@ -4381,7 +4445,7 @@ namespace OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                objOrg = this.MakeJSON(objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, rootLoadToLevel);
+                objOrg = this.MakeJSON(objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, rootLoadToLevel);
             }
             catch (Exception ex)
             {
@@ -4398,7 +4462,7 @@ namespace OrganisationHierarchyAPI.Helpers
             return objOrg;
         }
 
-        private CustomOrganizationHierarchy OpenToThisLevelCustom(int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, int allowedLevel, long maximumNumberItem, long rootLoadToLevel = -1)
+        private CustomOrganizationHierarchy OpenToThisLevelCustom(IUrlHelper url, int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, int allowedLevel, long maximumNumberItem, long rootLoadToLevel = -1)
         {
             CustomOrganizationHierarchy objOrg = null;
             bool bFirstTime = true;
@@ -4423,7 +4487,7 @@ namespace OrganisationHierarchyAPI.Helpers
                         objDataSet.Clear();
                     }
 
-                    objOrg = this.MakeJSONCustom(Convert.ToInt64(entityid), entityTableId, objDataSet, p_sErrorMessage, isLookup, allowedLevel, rootLoadToLevel);
+                    objOrg = this.MakeJSONCustom(url, Convert.ToInt64(entityid), entityTableId, objDataSet, p_sErrorMessage, isLookup, allowedLevel, rootLoadToLevel);
                 }
             }
             catch (Exception ex)
@@ -4582,7 +4646,7 @@ namespace OrganisationHierarchyAPI.Helpers
         /// <param name="p_sNodcat">The nodcat.</param>
         /// <param name="entityId">The entity identifier.</param>
         /// <returns>list of Organisation Hierarchy.</returns>
-        private async Task<OrganizationHierarchy> GetJSONbyName(long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, int allowedLevel)
+        private async Task<OrganizationHierarchy> GetJSONbyName(long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, int allowedLevel, IUrlHelper urlHelper)
         {
             int iNodeCount = 0;
             long lDepartment = 0;
@@ -4610,7 +4674,7 @@ namespace OrganisationHierarchyAPI.Helpers
                         p_sNodcat = string.Empty;
                         this.sNodCat = p_sNodcat;
                         int iResult = this.GetOrgPreferenceXml(p_sNodcat, false);
-                        objOrg = this.OpenToThisLevel(iMax_Number_Item, this.sNodCat, this.lLevel, this.table, this.rowId, isLookup, allowedLevel);
+                        objOrg = this.OpenToThisLevel(iMax_Number_Item, this.sNodCat, this.lLevel, this.table, this.rowId, isLookup, allowedLevel, urlHelper);
                         objOrg.ErrorText = Globalization.GetString("OrgHierarchyNoSearch", this.clientId, this.languageCode);
                         return objOrg;
                     }
@@ -4795,7 +4859,7 @@ namespace OrganisationHierarchyAPI.Helpers
                             {
                                 this.sNodCat = "C";
                                 int iResult = this.GetOrgPreferenceXml(this.sNodCat, false);
-                                objOrg = this.OpenToThisLevel(iMax_Number_Item, "C", this.lLevel, string.Empty, 0, isLookup, allowedLevel);
+                                objOrg = this.OpenToThisLevel(iMax_Number_Item, "C", this.lLevel, string.Empty, 0, isLookup, allowedLevel, urlHelper);
                                 objOrg.ErrorText = Globalization.GetString("OrgHierarchy.TooManyItems", this.clientId);
                                 return objOrg;
                             }
