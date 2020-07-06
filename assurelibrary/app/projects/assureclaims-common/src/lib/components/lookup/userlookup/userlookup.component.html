@@ -1,7 +1,7 @@
 <assureclaims-common-baselookup [id]="gridId" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)" [customtoolbar]="true" [mode]="mode" [label]="label" [key]="key" [required]="required" [(result)]="result" [gridmode]="gridMode" [sourcerequest]="gridRequest"
     [gridstaterequest]="gridStateRequest" [setSelectionResult]="setResult" [node]="rowIdentity" [resourcerequest]="resourceRequest" [displayfn]="displayFn" #appFoo>
     <ng-container content="toolbar">
-        <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)">
+        <mat-tab-group animationDuration="900ms" [(selectedIndex)]="selectedIndex" (selectedTabChange)="tabSelection($event)">
             <mat-tab *ngFor="let userlookupoption of userlookupoptions;" [label]="userlookupoption">
                 <ng-template *ngIf="userlookupoption == 0" mat-tab-label>
                     <mat-icon style="margin-right: 10px;">emoji_people</mat-icon>

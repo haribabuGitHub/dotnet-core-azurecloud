@@ -54,6 +54,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   resultValue;
+  selectedIndex:number = 0;
   allowMyUsers: boolean = false;
   allowUsers: boolean = false;
   allowGroups: boolean = false;
@@ -84,11 +85,10 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridRequest = this.userGridRequest;
     if (this.gridRequest) {
       if (this.gridRequest.params) {
-        this.gridRequest.params.set('view', 'myuser');
+        this.gridRequest.params = this.gridRequest.params.append('view', 'myuser');
       }
       else {
-        this.gridRequest.params = new HttpParams();
-        this.gridRequest.params.set('view', 'myuser');
+        this.gridRequest.params = new HttpParams().set('view', 'myuser');
       }
     }
   }
@@ -98,6 +98,11 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridId = "usersgrid";
     this.rowIdentity = "users";
     this.gridRequest = this.userGridRequest;
+    if (this.gridRequest) {
+      if (this.gridRequest.params && this.gridRequest.params.has('view')) {
+        this.gridRequest.params = this.gridRequest.params.delete('view');
+      }
+    }
   }
 
   getGroupsList = () => {
@@ -121,6 +126,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
           this.getGroupsList();
           break;
       }
+      this.selectedIndex = tabInfo.index;
     }
   }
 
