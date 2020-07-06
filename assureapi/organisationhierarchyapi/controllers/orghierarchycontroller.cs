@@ -2,7 +2,7 @@
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
-namespace OrganisationHierarchyAPI.Controllers
+namespace Claims.OrganisationHierarchyAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -10,14 +10,14 @@ namespace OrganisationHierarchyAPI.Controllers
     using Claims.Common;
     using Claims.Db;
     using Claims.Model;
+    using Claims.OrganisationHierarchyAPI.Helpers;
+    using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using OrganisationHierarchyAPI.Helpers;
-    using OrganisationHierarchyAPI.Models;
 
     /// <summary>
     /// OrgHierarchy Controller.

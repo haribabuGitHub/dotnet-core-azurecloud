@@ -2,14 +2,13 @@
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
-namespace OrganisationHierarchyAPI.Helpers
+namespace Claims.OrganisationHierarchyAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using Microsoft.AspNetCore.Http;
+    using Claims.OrganisationHierarchyAPI.Models;
     using Microsoft.AspNetCore.Mvc;
-    using OrganisationHierarchyAPI.Models;
 
     /// <summary>
     /// GenericHelpers class.

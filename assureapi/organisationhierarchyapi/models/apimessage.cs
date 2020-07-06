@@ -2,7 +2,7 @@
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
-namespace OrganisationHierarchyAPI.Models
+namespace Claims.OrganisationHierarchyAPI.Models
 {
     using Newtonsoft.Json;
 

@@ -3,7 +3,7 @@
 //     Copyright (c) DXC technology. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace OrganisationHierarchyAPI.Models
+namespace Claims.OrganisationHierarchyAPI.Models
 {
     using System.Text.Json.Serialization;
 

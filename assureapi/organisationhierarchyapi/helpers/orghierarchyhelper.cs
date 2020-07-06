@@ -2,7 +2,7 @@
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
-namespace OrganisationHierarchyAPI.Helpers
+namespace Claims.OrganisationHierarchyAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace OrganisationHierarchyAPI.Helpers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Security.Application;
     using Newtonsoft.Json;
-    using OrganisationHierarchyAPI.Models;
+    using Claims.OrganisationHierarchyAPI.Models;
 
     /// <summary>
     /// OrgHierarchy Helper class.
