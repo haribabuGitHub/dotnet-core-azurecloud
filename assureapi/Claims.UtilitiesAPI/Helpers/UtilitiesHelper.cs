@@ -1056,7 +1056,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        private void SetCodeInfo(Codes codes, LocalCache objCache)
+        internal void SetCodeInfo(Codes codes, LocalCache objCache)
         {
             if (codes.Id > 0)
             {
