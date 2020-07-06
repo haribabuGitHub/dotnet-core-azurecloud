@@ -101,8 +101,7 @@ export interface ILookupParams {
 }
 
 export interface IUsers {
-  userId: number,
-  groupId: number,
+  id: number,
   name: string,
   email: string,
   type: string

@@ -1,5 +1,5 @@
-<assureclaims-common-baselookup [id]="id" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)" [customtoolbar]="true" [mode]="mode" [label]="label" [key]="key" [required]="required" [result]="result" [gridmode]="gridMode" [sourcerequest]="userRequest"
-    [gridstaterequest]="userRequest" node="list" [resourcerequest]="resourceRequest" [displayfn]="displayFn" #appFoo>
+<assureclaims-common-baselookup [id]="gridId" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)" [customtoolbar]="true" [mode]="mode" [label]="label" [key]="key" [required]="required" [(result)]="result" [gridmode]="gridMode" [sourcerequest]="gridRequest"
+    [gridstaterequest]="gridStateRequest" [setSelectionResult]="setResult" [node]="rowIdentity" [resourcerequest]="resourceRequest" [displayfn]="displayFn" #appFoo>
     <ng-container content="toolbar">
         <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)">
             <mat-tab *ngFor="let userlookupoption of userlookupoptions;" [label]="userlookupoption">

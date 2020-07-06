@@ -22,7 +22,7 @@ import { Console } from 'console';
   }]
 })
 export class UserLookupComponent extends BaseComponent implements ControlValueAccessor {
-  resultValue: IUsers | Array<IUsers>;
+
   @ViewChild('appFoo', { static: false }) appFoo: BaselookupComponent<IUsers | Array<IUsers>>;
 
   @Input('id') id: string;
@@ -32,7 +32,10 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   @Input('label') label: string;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
-  @Input('sourcerequest') userRequest: IRequest;
+  @Input('usergridrequest') userGridRequest: IRequest;
+  @Input('groupgridrequest') groupGridRequest: IRequest;
+  @Input('usergridstaterequest') userGridStateRequest: IRequest;
+  @Input('groupgridstaterequest') groupGridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
   @Input('disabled') disabled: false;
   @Input('userlookupoptions') userlookupoptions: Array<EUserLookupOptions> = [EUserLookupOptions.MyUsers, EUserLookupOptions.Users, EUserLookupOptions.Groups];
@@ -44,18 +47,20 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   set result(val) {
-    debugger;
     console.log('call user lookup');
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
     this.registerOnChangeFn(this.resultValue);
   }
 
-
+  resultValue;
   allowMyUsers: boolean = false;
   allowUsers: boolean = false;
   allowGroups: boolean = false;
-
+  gridRequest: IRequest;
+  gridStateRequest: IRequest;
+  gridId: string = '';
+  rowIdentity: string = '';
   constructor(private commonServiceEvent: Helper,) {
     super();
   }
@@ -68,72 +73,42 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   registerOnTouchFn = () => { };
 
   lookupEvent = (value) => {
-    debugger;
     console.log('lookup event');
     console.log(value);
   };
 
   getMyUsersList = () => {
-    this.userRequest = {
-      url: 'http://localhost/RiskmasterAPI/users/customlist',
-      methodtype: EMethod.POST,
-      params: new HttpParams()
-        .set('gridId', 'userlookupmultitext')
-        .set('start', '0')
-        .set('view', 'myuser'),
-      body: {
-        'LookupString': '',
-        'OptionFlag': '',
-        'Parentform': 'routediary',
-        'SystemUserGroup': '',
-        'caller': null,
-        'lookupmode': ''
+    this.gridStateRequest = this.userGridStateRequest;
+    this.gridId = "myusersgrid";
+    this.rowIdentity = "users";
+    this.gridRequest = this.userGridRequest;
+    if (this.gridRequest) {
+      if (this.gridRequest.params) {
+        this.gridRequest.params.set('view', 'myuser');
       }
-    };
+      else {
+        this.gridRequest.params = new HttpParams();
+        this.gridRequest.params.set('view', 'myuser');
+      }
+    }
   }
 
   getUsersList = () => {
-    this.userRequest = {
-      url: 'http://localhost/RiskmasterAPI/users/customlist',
-      methodtype: EMethod.POST,
-      params: new HttpParams()
-        .set('gridId', 'userlookupmultitext')
-        .set('start', '0')
-        .set('view', 'user'),
-      body: {
-        'LookupString': '',
-        'OptionFlag': '',
-        'Parentform': 'routediary',
-        'SystemUserGroup': '',
-        'caller': null,
-        'lookupmode': ''
-      }
-    };
+    this.gridStateRequest = this.userGridStateRequest;
+    this.gridId = "usersgrid";
+    this.rowIdentity = "users";
+    this.gridRequest = this.userGridRequest;
   }
 
   getGroupsList = () => {
-    this.userRequest = {
-      url: 'http://localhost/RiskmasterAPI/users/customlist',
-      methodtype: EMethod.POST,
-      params: new HttpParams()
-        .set('gridId', 'userlookupmultitext')
-        .set('start', '0')
-        .set('view', 'group'),
-      body: {
-        'LookupString': '',
-        'OptionFlag': '',
-        'Parentform': 'routediary',
-        'SystemUserGroup': '',
-        'caller': null,
-        'lookupmode': ''
-      }
-    };
+    this.gridStateRequest = this.groupGridStateRequest;
+    this.gridId = "groupsgrid";
+    this.rowIdentity = "groups";
+    this.gridRequest = this.groupGridRequest;
   }
 
   tabSelection = (tabInfo) => {
-    debugger;
     if (tabInfo && tabInfo.tab) {
-      console.log(tabInfo);
       let tabLabel = tabInfo.tab.textLabel;
       switch (tabLabel) {
         case EUserLookupOptions.MyUsers:
@@ -157,8 +132,40 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     }
   }
 
+  setResult = (val) => {
+    var resultValues = [];
+    switch (this.lookupType) {
+      case ELookupType.MULTI:
+        if (!this.resultValue) {
+          this.resultValue = [];
+        }
+        if (val.constructor === Array) {
+          val.forEach(element => {
+            const filteredValue = this.resultValue.filter((x) => (x.id === element.id && x.type === element.type));
+            if (filteredValue == null || (filteredValue != null && filteredValue.length === 0) && element != null && element.id > 0) {
+              resultValues.push(element);
+            }
+          });
+        } else {
+          const filteredValue = this.resultValue.filter((x) => (x.id === val.id && x.type === val.type));
+          if (!filteredValue && val.id > 0) {
+            resultValues.push(val);
+          }
+        }
+        break;
+      default:
+        resultValues = val != null && val.id > 0 ? val : resultValues;
+        break;
+    }
+    return resultValues;
+  }
+
+
   writeValue(val: any): void {
-    this.resultValue = val;
+    if (val)
+      this.resultValue = val;
+    else
+      this.resultValue = this.lookupType === ELookupType.MULTI ? [] : {};
   }
 
   registerOnChange(fn: any): void {
@@ -170,7 +177,6 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   private UpdateLookupOptions(): void {
-    debugger;
     this.userlookupoptions.forEach(option => {
       switch (option) {
         case EUserLookupOptions.MyUsers:
@@ -184,5 +190,11 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
           break;
       }
     });
+    if (this.userlookupoptions.indexOf(EUserLookupOptions.MyUsers) >= 0)
+      this.getMyUsersList();
+    else if (this.userlookupoptions.indexOf(EUserLookupOptions.Users) >= 0)
+      this.getUsersList();
+    else if (this.userlookupoptions.indexOf(EUserLookupOptions.Groups) >= 0)
+      this.getGroupsList();
   }
 }

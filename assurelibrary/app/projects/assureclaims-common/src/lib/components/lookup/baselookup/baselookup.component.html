@@ -49,7 +49,7 @@
           expand_more
         </span>
       </span> -->
-      <div class="mat-select-arrow-wrapper" (click)="open($event)" style="width:4%; right: 0;float: right;
+            <div class="mat-select-arrow-wrapper" (click)="open($event)" style="width:4%; right: 0;float: right;
       position: absolute;">
                 <div class="mat-select-arrow"></div>
             </div>
@@ -95,7 +95,7 @@
             <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
                 <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
 
-        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0; width:4%; right: 0;float: right;
+                <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0; width:4%; right: 0;float: right;
         position: absolute; bottom: 10%;">
                     <div class="mat-select-arrow"></div>
                 </div>
@@ -117,7 +117,7 @@
         expand_more
       </span>
     </span> -->
-    <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="width:4%; right: 0;float: right;
+        <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="width:4%; right: 0;float: right;
     position: absolute; bottom: 10%;">
             <div class="mat-select-arrow"></div>
         </div>
@@ -138,11 +138,10 @@
 </ng-template>
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
-  <div style="padding: 15px;">
+    <div style="padding: 15px;">
         <div *ngIf="defaulttoolbar" class="lookupIcon" style="padding: 0px 0px 10px 0px;">
             <span>
         <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
-                </a>
             </span>
             <span class="closeIcon" style="float: right;" *ngIf="gridclose">
                 <a href="#" (click)="isPanelOpen = !isPanelOpen">
@@ -156,11 +155,9 @@
             </span>
         </div>
         <ng-content *ngIf="customtoolbar" select="[content='toolbar']"></ng-content>
-         <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest"
-      (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
-      [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true">
-    </assureclaims-common-grid>
+        <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false" [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
+            [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true">
+        </assureclaims-common-grid>
     </div>
 </ng-template>
 
