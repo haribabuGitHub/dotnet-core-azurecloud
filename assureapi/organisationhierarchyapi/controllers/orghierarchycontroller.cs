@@ -56,8 +56,14 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         /// </summary>
         private IConfiguration configKeys;
 
+        /// <summary>
+        /// The user name.
+        /// </summary>
         private string userName = string.Empty;
 
+        /// <summary>
+        /// The DSN name.
+        /// </summary>
         private string dsnName = string.Empty;
 
         /// <summary>
@@ -80,6 +86,12 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         /// </summary>
         private bool? isOracleDatabase = default(bool?);
 
+        /// <summary>
+        /// Gets a value indicating whether this instance is oracle database.
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if this instance is oracle database; otherwise, <c>false</c>.
+        /// </value>
         private bool IsOracleDatabase
         {
             get
@@ -156,8 +168,11 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         }
 
         /// <summary>
-        /// Gets ClientId.
+        /// Gets the client identifier.
         /// </summary>
+        /// <value>
+        /// The client identifier.
+        /// </value>
         private int ClientId
         {
             get
@@ -254,7 +269,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromLookup) ? Convert.ToBoolean(isFromLookup) : false;
                 string effdatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToString(chkFilter) : string.Empty;
                 long maximumNumberItem = !string.IsNullOrEmpty(this.configKeys.GetValue<string>("MaximumNumberItem")) ? Convert.ToInt64(this.configKeys.GetValue<string>("MaximumNumberItem")) : 3500;
-                
+
                 // TODO:
                 OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper();
                 OrganizationHierarchy objOrganizationHierarchy = new OrganizationHierarchy();

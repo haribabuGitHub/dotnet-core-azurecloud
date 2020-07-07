@@ -1,11 +1,52 @@
-﻿namespace OrganisationHierarchyAPI.Models
+﻿// <copyright company="DXC" file="PageNavigationLinks.cs">
+// Copyright © 2020, DXC
+// [Copyright]
+// </copyright>
+namespace Claims.OrganisationHierarchyAPI.Models
 {
-    public class PageNavigationLinks
+    /// <summary>
+    /// PageNavigationLinks class.
+    /// </summary>
+    public class NavigationLinks
     {
+        /// <summary>
+        /// Gets or sets the self.
+        /// </summary>
+        /// <value>
+        /// The self.
+        /// </value>
         public Self Self { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first.
+        /// </summary>
+        /// <value>
+        /// The first.
+        /// </value>
         public First First { get; set; }
+
+        /// <summary>
+        /// Gets or sets the previous.
+        /// </summary>
+        /// <value>
+        /// The previous.
+        /// </value>
         public Prev Prev { get; set; }
+
+        /// <summary>
+        /// Gets or sets the next.
+        /// </summary>
+        /// <value>
+        /// The next.
+        /// </value>
         public Next Next { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last.
+        /// </summary>
+        /// <value>
+        /// The last.
+        /// </value>
         public Last Last { get; set; }
     }
 
@@ -18,7 +59,7 @@
     }
 
     /// <summary>
-    /// Get set First Page URL
+    /// Get set First Page URL.
     /// </summary>
     public class First
     {
@@ -26,7 +67,7 @@
     }
 
     /// <summary>
-    /// Get set Prev Page URL
+    /// Get set Prev Page URL.
     /// </summary>
     public class Prev
     {
@@ -34,7 +75,7 @@
     }
 
     /// <summary>
-    /// Get set Next Page URL
+    /// Get set Next Page URL.
     /// </summary>
     public class Next
     {
@@ -42,7 +83,7 @@
     }
 
     /// <summary>
-    /// Get set Last Page URL
+    /// Get set Last Page URL.
     /// </summary>
     public class Last
     {

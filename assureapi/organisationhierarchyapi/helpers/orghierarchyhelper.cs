@@ -1433,21 +1433,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Count = pageSize;
         }
 
-        internal PageNavigationLinks NoNavigationPage()
-        {
-            PageNavigationLinks navigationLinks = new PageNavigationLinks();
-            navigationLinks.First = new First() { Href = string.Empty };
-            navigationLinks.Last = new Last() { Href = string.Empty };
-            navigationLinks.Next = new Next() { Href = string.Empty };
-            navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = string.Empty };
-            return navigationLinks;
-        }
-
-        private PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
+        private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total);
-            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };

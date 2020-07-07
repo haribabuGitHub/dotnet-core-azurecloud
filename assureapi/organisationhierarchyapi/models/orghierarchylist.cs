@@ -62,7 +62,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </summary>
         public OrganisationHierarchyResponse()
         {
-            this.Links = new List<PageNavigationLinks>();
+            this.Links = new List<NavigationLinks>();
         }
 
         /// <summary>
@@ -103,7 +103,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonPropertyName("_links")]
-        public List<PageNavigationLinks> Links { get; set; }
+        public List<NavigationLinks> Links { get; set; }
     }
 
     /// <summary>

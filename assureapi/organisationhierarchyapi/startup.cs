@@ -44,9 +44,10 @@ namespace OrganisationHierarchyAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+
             services.AddCors(options =>
             {
-                // this defines a CORS policy called "default"
+                // this defines a CORS policy called "default".
                 options.AddDefaultPolicy(policy =>
                 {
                     policy.AllowAnyOrigin();
@@ -78,6 +79,8 @@ namespace OrganisationHierarchyAPI
             {
                 app.UseDeveloperExceptionPage();
             }
+
+            app.UseCors();
 
             app.UseRouting();
 
