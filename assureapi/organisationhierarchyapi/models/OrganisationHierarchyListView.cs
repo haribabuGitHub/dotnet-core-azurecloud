@@ -2,7 +2,7 @@
 // Copyright (c) DXC. All rights reserved.
 // </copyright>
 
-namespace OrganisationHierarchyAPI.Models
+namespace Claims.OrganisationHierarchyAPI.Models
 {
     using System;
     using System.Collections.Generic;

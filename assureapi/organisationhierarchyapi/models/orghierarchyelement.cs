@@ -3,15 +3,23 @@
 //     Copyright (c) DXC technology. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace OrganisationHierarchyAPI.Models
+namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using Newtonsoft.Json;
+    using System.Text.Json.Serialization;
 
     /// <summary>
     /// OrgHierarchyElement class.
     /// </summary>
     public class OrgHierarchyElement
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OrgHierarchyElement"/> class.
+        /// </summary>
+        public OrgHierarchyElement()
+        {
+            this.Links = new ChildLink();
+        }
+
         /// <summary>
         /// Gets or sets the identifier.
         /// </summary>
@@ -95,5 +103,27 @@ namespace OrganisationHierarchyAPI.Models
         /// The children.
         /// </value>
         public dynamic Children { get; set; }
+
+        /// <summary>
+        /// Gets or sets Links.
+        /// </summary>
+        [JsonPropertyName("_links")]
+        public ChildLink Links { get; set; }
+    }
+
+    /// <summary>
+    /// ChildLink class.
+    /// </summary>
+    public class ChildLink
+    {
+        public LinkInfo Children { get; set; }
+    }
+
+    /// <summary>
+    /// LinkInfo class.
+    /// </summary>
+    public class LinkInfo
+    {
+        public string Href { get; set; }
     }
 }

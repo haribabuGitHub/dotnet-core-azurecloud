@@ -3,11 +3,14 @@
 //     Copyright (c) DXC technology. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace OrganisationHierarchyAPI.Models
+namespace Claims.OrganisationHierarchyAPI.Models
 {
     using System;
     using System.Collections.Generic;
 
+    /// <summary>
+    /// CustomOrgHierarchy class.
+    /// </summary>
     public class CustomOrgHierarchy
     {
         /// <summary>

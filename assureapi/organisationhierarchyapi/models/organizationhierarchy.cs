@@ -3,13 +3,10 @@
 //     Copyright (c) DXC technology. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace OrganisationHierarchyAPI.Models
+namespace Claims.OrganisationHierarchyAPI.Models
 {
     using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using OrganisationHierarchyAPI.Models;
 
     /// <summary>
     /// OrganizationHierarchy class.
