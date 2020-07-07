@@ -1,10 +1,10 @@
 ﻿using System;
 using Microsoft.Extensions.Configuration;
-using System.Data; 
+using System.Data;
 using System.Xml;
 using System.Collections;
 using System.Collections.Generic;
-using Claims.Common; 
+using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
 using System.Text;
@@ -38,96 +38,96 @@ namespace Claims.Application.RMUtilities
         ONLYJURIS
     }
 
-	/// <summary>
-	///Purpose :   Common functions
-	/// </summary>
-	public class UTILITY
-	{
-		/// <summary>
-		/// dictionary object to specify BRS fee schedule type explicitly instead of implicitly based
+    /// <summary>
+    ///Purpose :   Common functions
+    /// </summary>
+    public class UTILITY
+    {
+        /// <summary>
+        /// dictionary object to specify BRS fee schedule type explicitly instead of implicitly based
         /// on the string array index. 
-		/// </summary>
+        /// </summary>
         private static Dictionary<int, string> dicBRSDatabaseType = null;
-   
-		/// Name		: UTILITY
-		/// Author		: Pankaj
-		/// Date Created: 04/19/2005
-		///************************************************************
-		/// Amendment History
-		///************************************************************
-		/// Date Amended   *   Amendment   *    Author
-		///************************************************************
-		/// <summary>
-		/// Default Constructor
-		/// </summary>
-		internal UTILITY(){}
 
-        
+        /// Name		: UTILITY
+        /// Author		: Pankaj
+        /// Date Created: 04/19/2005
+        ///************************************************************
+        /// Amendment History
+        ///************************************************************
+        /// Date Amended   *   Amendment   *    Author
+        ///************************************************************
+        /// <summary>
+        /// Default Constructor
+        /// </summary>
+        internal UTILITY() { }
 
-		#region "Properties"
 
-		/// <summary>
-		/// BRSDatabaseType
-		/// </summary>
-		internal static Dictionary<int, string> BRSDatabaseType
-		{
-			get
+
+        #region "Properties"
+
+        /// <summary>
+        /// BRSDatabaseType
+        /// </summary>
+        internal static Dictionary<int, string> BRSDatabaseType
+        {
+            get
             {
-                if(dicBRSDatabaseType == null)
+                if (dicBRSDatabaseType == null)
                 {
                     dicBRSDatabaseType = new Dictionary<int, string>();
-                    dicBRSDatabaseType.Add(0,"UCR 1994 (old)");
-                    dicBRSDatabaseType.Add(1,"UCR 1995 to Present");
-                    dicBRSDatabaseType.Add(2,"Workers' Compensation 1999 (old)");
-                    dicBRSDatabaseType.Add(3,"Outpatient Style");
-                    dicBRSDatabaseType.Add(4,"HCPCS Style");
-                    dicBRSDatabaseType.Add(7,"Anesthesia");
-                    dicBRSDatabaseType.Add(8,"Dental UCR-1995 Style");
-                    dicBRSDatabaseType.Add(9,"Ohio Workers' Comp 1996 (old)");
-                    dicBRSDatabaseType.Add(10,"Ohio Wrks' Comp 1997");
-                    dicBRSDatabaseType.Add(11,"St. Anthony for Nevada");
-                    dicBRSDatabaseType.Add(12,"Basic User Entered Schedule");
-                    dicBRSDatabaseType.Add(13,"Workers' Compensation 2000");
-                    dicBRSDatabaseType.Add(14,"Extended BRS Schedule");
-                    dicBRSDatabaseType.Add(15,"Free Entry Pharmacy *");
-                    dicBRSDatabaseType.Add(16,"Free Entry Hospital *");
-                    dicBRSDatabaseType.Add(17,"Generic Free Entry *");
+                    dicBRSDatabaseType.Add(0, "UCR 1994 (old)");
+                    dicBRSDatabaseType.Add(1, "UCR 1995 to Present");
+                    dicBRSDatabaseType.Add(2, "Workers' Compensation 1999 (old)");
+                    dicBRSDatabaseType.Add(3, "Outpatient Style");
+                    dicBRSDatabaseType.Add(4, "HCPCS Style");
+                    dicBRSDatabaseType.Add(7, "Anesthesia");
+                    dicBRSDatabaseType.Add(8, "Dental UCR-1995 Style");
+                    dicBRSDatabaseType.Add(9, "Ohio Workers' Comp 1996 (old)");
+                    dicBRSDatabaseType.Add(10, "Ohio Wrks' Comp 1997");
+                    dicBRSDatabaseType.Add(11, "St. Anthony for Nevada");
+                    dicBRSDatabaseType.Add(12, "Basic User Entered Schedule");
+                    dicBRSDatabaseType.Add(13, "Workers' Compensation 2000");
+                    dicBRSDatabaseType.Add(14, "Extended BRS Schedule");
+                    dicBRSDatabaseType.Add(15, "Free Entry Pharmacy *");
+                    dicBRSDatabaseType.Add(16, "Free Entry Hospital *");
+                    dicBRSDatabaseType.Add(17, "Generic Free Entry *");
                     dicBRSDatabaseType.Add(18, "Free Entry Dental *");
-                    dicBRSDatabaseType.Add(19,"OWCP Fee Schedule");
-                    dicBRSDatabaseType.Add(20,"Florida Only Hospital");
+                    dicBRSDatabaseType.Add(19, "OWCP Fee Schedule");
+                    dicBRSDatabaseType.Add(20, "Florida Only Hospital");
                 }
 
                 return dicBRSDatabaseType;
             }
-		}
-		#endregion
+        }
+        #endregion
 
-		
-		/// <summary>
-		/// QuoteString
-		/// </summary>
-		/// <param name="p_sArg">String Argument</param>
-		/// <returns>String value</returns>
-		internal static string QuoteString(string p_sArg)
-		{
-			if (p_sArg==null || p_sArg == "")
-				return "NULL";
-			else
-				return "'" +  p_sArg + "'";
-		}
 
-		
-		/// <summary>
-		/// Gets the Code
-		/// </summary>
-		/// <param name="p_sCodeId">Code Id</param>
-		/// <param name="p_sConString">Connection String</param>
-		/// <returns>Code String</returns>
-		internal static string GetCode(string p_sCodeId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-		{
-			LocalCache  objCache;
-			string sShortCode = string.Empty;
-			string sCodeDesc = string.Empty;
+        /// <summary>
+        /// QuoteString
+        /// </summary>
+        /// <param name="p_sArg">String Argument</param>
+        /// <returns>String value</returns>
+        internal static string QuoteString(string p_sArg)
+        {
+            if (p_sArg == null || p_sArg == "")
+                return "NULL";
+            else
+                return "'" + p_sArg + "'";
+        }
+
+
+        /// <summary>
+        /// Gets the Code
+        /// </summary>
+        /// <param name="p_sCodeId">Code Id</param>
+        /// <param name="p_sConString">Connection String</param>
+        /// <returns>Code String</returns>
+        internal static string GetCode(string p_sCodeId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            LocalCache objCache;
+            string sShortCode = string.Empty;
+            string sCodeDesc = string.Empty;
             int iCodeId = Conversion.ConvertStrToInteger(p_sCodeId);
             using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
             {
@@ -136,14 +136,14 @@ namespace Claims.Application.RMUtilities
             }
             return sShortCode + " " + sCodeDesc;
         }
-       
+
         /// <summary>
         /// Gets the Code for entity.. as entity is handled differently and Code details should be retrieved from glossary table
         /// </summary>
         /// <param name="p_sCodeId">Code Id</param>
         /// <param name="p_sConString">Connection String</param>
         /// <returns>Code String</returns>
-        internal static string GetEntityCode(string p_sCodeId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        internal static string GetEntityCode(string p_sCodeId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             LocalCache objCache = null;
             string sShortCode = string.Empty;
@@ -156,18 +156,18 @@ namespace Claims.Application.RMUtilities
             }
             return sShortCode + " " + sCodeDesc;
         }
-       
-		/// <summary>
-		/// Get Organisation
-		/// </summary>
-		/// <param name="p_sOrgId">Org Id</param>
-		/// <param name="p_sConString">Connection String</param>
-		/// <returns>Organisation Name</returns>
-		internal static string GetOrg(string p_sOrgId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-		{
-			LocalCache  objCache = null;
-			string sAbbr = string.Empty;
-			string sDesc = string.Empty;
+
+        /// <summary>
+        /// Get Organisation
+        /// </summary>
+        /// <param name="p_sOrgId">Org Id</param>
+        /// <param name="p_sConString">Connection String</param>
+        /// <returns>Organisation Name</returns>
+        internal static string GetOrg(string p_sOrgId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            LocalCache objCache = null;
+            string sAbbr = string.Empty;
+            string sDesc = string.Empty;
             int iOrgId = Conversion.ConvertStrToInteger(p_sOrgId);
             using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
             {
@@ -177,18 +177,18 @@ namespace Claims.Application.RMUtilities
             return sAbbr + " " + sDesc;
         }
 
-		
-		/// <summary>
-		/// Gets the State Details
-		/// </summary>
-		/// <param name="p_sStateId">State Id</param>
-		/// <param name="p_sConString">Connection String</param>
-		/// <returns>State Name</returns>
-		internal static string GetState(string p_sStateId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-		{
-			LocalCache  objCache = null;
-			string sCode = string.Empty;
-			string sDesc = string.Empty;
+
+        /// <summary>
+        /// Gets the State Details
+        /// </summary>
+        /// <param name="p_sStateId">State Id</param>
+        /// <param name="p_sConString">Connection String</param>
+        /// <returns>State Name</returns>
+        internal static string GetState(string p_sStateId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            LocalCache objCache = null;
+            string sCode = string.Empty;
+            string sDesc = string.Empty;
             int iStateId = Conversion.ConvertStrToInteger(p_sStateId);
             using (objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys))
             {
@@ -198,110 +198,51 @@ namespace Claims.Application.RMUtilities
             return sCode + " " + sDesc;
         }
 
-	
-		/// <summary>
-		/// Creats a new XMLElement with the nodename passed as parameter
-		/// </summary>
-		/// <param name="p_sNodeName">Node Name</param>
-		/// <returns>new XMLElement</returns>
-		internal static XmlElement GetNewElement(string p_sNodeName)
-		{
-			XmlDocument objXDoc;
-			XmlElement objXMLElement;
-			objXDoc = new XmlDocument();
-			objXMLElement = objXDoc.CreateElement(p_sNodeName); 
-			objXDoc = null; 
-			return objXMLElement;
-		}
 
-		/// <summary>
-		/// Creats a new XMLElement with the nodename passed as parameter. 
-		/// Also sets the Innertext to the new XMLElement
-		/// </summary>
-		/// <param name="p_sNewNodeName">New Node to be Created</param>
-		/// <param name="p_sNodeValue">Value for the node</param>
-		/// <returns>New XML Element with Innertext set</returns>
-		internal static XmlElement GetNewEleWithValue(string p_sNewNodeName, string p_sNodeValue)
-		{
-			XmlDocument objXDoc;
-			XmlElement objXMLElement;
-			objXDoc = new XmlDocument();
-			objXMLElement = objXDoc.CreateElement(p_sNewNodeName); 
-			objXMLElement.InnerText = p_sNodeValue;  
-			objXDoc = null;
-			return objXMLElement;
-		}
+        /// <summary>
+        /// Creats a new XMLElement with the nodename passed as parameter
+        /// </summary>
+        /// <param name="p_sNodeName">Node Name</param>
+        /// <returns>new XMLElement</returns>
+        internal static XmlElement GetNewElement(string p_sNodeName)
+        {
+            XmlDocument objXDoc;
+            XmlElement objXMLElement;
+            objXDoc = new XmlDocument();
+            objXMLElement = objXDoc.CreateElement(p_sNodeName);
+            objXDoc = null;
+            return objXMLElement;
+        }
 
-		
-		/// <summary>
-		/// Save
-		/// </summary>
-		/// <param name="p_arrlstSql">Sql array</param>
-		/// <param name="p_sDSN">dsn name</param>
-		internal static void Save(ArrayList p_arrlstSql,string p_sDSN, int p_iClientId)
-		{
-			DbConnection objConn = null;
-			DbTransaction objTran=null;
-			DbCommand objCommand=null;
-			try
-			{
-				if(p_arrlstSql.Count > 0)
-				{
-					objConn = DbFactory.GetDbConnection(p_sDSN);
-					objConn.Open();
-					objCommand=objConn.CreateCommand();
-					objTran=objConn.BeginTransaction();
-					objCommand.Transaction=objTran;
-					objCommand.CommandType=CommandType.Text;
-					for(int i = 0; i < p_arrlstSql.Count; i++)
-					{
-						objCommand.CommandText=p_arrlstSql[i].ToString();
-						objCommand.ExecuteNonQuery();
-					}
-					objTran.Commit();
-					objConn.Dispose(); 
-					objCommand=null;
-					objTran=null;
-				}
-			}
-			catch(RMAppException p_objEx)
-			{
+        /// <summary>
+        /// Creats a new XMLElement with the nodename passed as parameter. 
+        /// Also sets the Innertext to the new XMLElement
+        /// </summary>
+        /// <param name="p_sNewNodeName">New Node to be Created</param>
+        /// <param name="p_sNodeValue">Value for the node</param>
+        /// <returns>New XML Element with Innertext set</returns>
+        internal static XmlElement GetNewEleWithValue(string p_sNewNodeName, string p_sNodeValue)
+        {
+            XmlDocument objXDoc;
+            XmlElement objXMLElement;
+            objXDoc = new XmlDocument();
+            objXMLElement = objXDoc.CreateElement(p_sNewNodeName);
+            objXMLElement.InnerText = p_sNodeValue;
+            objXDoc = null;
+            return objXMLElement;
+        }
 
-				
-				if (objTran != null)
-					objTran.Rollback();
-				
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
 
-				
-				if (objTran != null)
-					objTran.Rollback();
-
-                throw new RMAppException(Globalization.GetString("UTILITY.Save.Error", p_iClientId), p_objEx);
-			}
-
-			finally
-			{
-				if (objConn!=null)
-				{
-					objConn.Close();
-				}
-				objConn=null;
-                if (objTran != null)
-                    objTran.Dispose();
-				objCommand=null;
-			}
-		}
-        
-        internal static void Save(ArrayList p_arrlstSql, string p_sDSN, Dictionary<string, string> dictParams, int p_iClientId)
+        /// <summary>
+        /// Save
+        /// </summary>
+        /// <param name="p_arrlstSql">Sql array</param>
+        /// <param name="p_sDSN">dsn name</param>
+        internal static void Save(ArrayList p_arrlstSql, string p_sDSN, int p_iClientId)
         {
             DbConnection objConn = null;
             DbTransaction objTran = null;
             DbCommand objCommand = null;
-           
             try
             {
                 if (p_arrlstSql.Count > 0)
@@ -314,11 +255,70 @@ namespace Claims.Application.RMUtilities
                     objCommand.CommandType = CommandType.Text;
                     for (int i = 0; i < p_arrlstSql.Count; i++)
                     {
-                      objCommand.CommandText = p_arrlstSql[i].ToString();
-                      DbFactory.ExecuteNonQuery(objCommand, dictParams);
-                      objCommand.Parameters.Clear(); 
-                    } 
-                    
+                        objCommand.CommandText = p_arrlstSql[i].ToString();
+                        objCommand.ExecuteNonQuery();
+                    }
+                    objTran.Commit();
+                    objConn.Dispose();
+                    objCommand = null;
+                    objTran = null;
+                }
+            }
+            catch (RMAppException p_objEx)
+            {
+
+
+                if (objTran != null)
+                    objTran.Rollback();
+
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+
+
+                if (objTran != null)
+                    objTran.Rollback();
+
+                throw new RMAppException(Globalization.GetString("UTILITY.Save.Error", p_iClientId), p_objEx);
+            }
+
+            finally
+            {
+                if (objConn != null)
+                {
+                    objConn.Close();
+                }
+                objConn = null;
+                if (objTran != null)
+                    objTran.Dispose();
+                objCommand = null;
+            }
+        }
+
+        internal static void Save(ArrayList p_arrlstSql, string p_sDSN, Dictionary<string, string> dictParams, int p_iClientId)
+        {
+            DbConnection objConn = null;
+            DbTransaction objTran = null;
+            DbCommand objCommand = null;
+
+            try
+            {
+                if (p_arrlstSql.Count > 0)
+                {
+                    objConn = DbFactory.GetDbConnection(p_sDSN);
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    for (int i = 0; i < p_arrlstSql.Count; i++)
+                    {
+                        objCommand.CommandText = p_arrlstSql[i].ToString();
+                        DbFactory.ExecuteNonQuery(objCommand, dictParams);
+                        objCommand.Parameters.Clear();
+                    }
+
                     objTran.Commit();
                     objConn.Dispose();
                     objCommand = null;
@@ -335,7 +335,7 @@ namespace Claims.Application.RMUtilities
             }
             finally
             {
-                
+
                 if (objConn != null)
                 {
                     objConn.Close();
@@ -346,77 +346,77 @@ namespace Claims.Application.RMUtilities
                 objCommand = null;
             }
         }
-        
-		/// <summary>
-		/// Gets Code List
-		/// </summary>
-		/// <param name="p_sTableId">Table Id</param>
-		/// <param name="p_sConnectString">Connection String</param>
-		/// <returns>Dataset for Code List</returns>
+
+        /// <summary>
+        /// Gets Code List
+        /// </summary>
+        /// <param name="p_sTableId">Table Id</param>
+        /// <param name="p_sConnectString">Connection String</param>
+        /// <returns>Dataset for Code List</returns>
         internal static DataSet GetCodeList(string p_sTableId, string p_sConnectString, int p_iClientId, bool bFilterByParent = false)
-		{
-			DataSet objDs=null;
-			StringBuilder objSql=null;
-			try
-			{
-				objSql=new StringBuilder();
-				objSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES.LINE_OF_BUS_CODE FROM CODES,CODES_TEXT ");
-				objSql.Append(" WHERE CODES.TABLE_ID ="+p_sTableId);
-				objSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID ");
-				objSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0 ");
-                if(bFilterByParent)
+        {
+            DataSet objDs = null;
+            StringBuilder objSql = null;
+            try
+            {
+                objSql = new StringBuilder();
+                objSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC,CODES.LINE_OF_BUS_CODE FROM CODES,CODES_TEXT ");
+                objSql.Append(" WHERE CODES.TABLE_ID =" + p_sTableId);
+                objSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID ");
+                objSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0 ");
+                if (bFilterByParent)
                 {
                     objSql.Append(" AND CODES.RELATED_CODE_ID = 0 ");
 
                 }
-				objSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
+                objSql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC ");
                 objDs = DbFactory.GetDataSet(p_sConnectString, objSql.ToString(), p_iClientId);
-				return objDs;
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
+                return objDs;
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
                 throw new RMAppException(Globalization.GetString("UTILITY.GetCodeList.Error", p_iClientId), p_objEx);
-			}
-			finally
-			{
-				objSql=null;
-				objDs=null;
-			}
-			
-		}
-		
-		/// <summary>
-		/// Loads a combo xml element with the code and code text
-		/// </summary>
-		/// <param name="p_sConStr">Connection String</param>
-		/// <param name="p_objElm">Xml Element</param>
-		/// <param name="p_iTableId">Table Id</param>
-		internal static void LoadListWithCodes(string p_sConStr, XmlDocument p_objXmlDoc, string p_sControlName , int p_iTableId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-		{			
-			string sSQL="";
-			DbReader objRdr = null;
-			XmlElement objElm = null;
-			XmlElement objChld = null;
+            }
+            finally
+            {
+                objSql = null;
+                objDs = null;
+            }
+
+        }
+
+        /// <summary>
+        /// Loads a combo xml element with the code and code text
+        /// </summary>
+        /// <param name="p_sConStr">Connection String</param>
+        /// <param name="p_objElm">Xml Element</param>
+        /// <param name="p_iTableId">Table Id</param>
+        internal static void LoadListWithCodes(string p_sConStr, XmlDocument p_objXmlDoc, string p_sControlName, int p_iTableId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            string sSQL = "";
+            DbReader objRdr = null;
+            XmlElement objElm = null;
+            XmlElement objChld = null;
             SysSettings objSysSettings = null;
             LocalCache objCache = null;
-			try
-			{
-				objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='" + p_sControlName +"']");
-				if(objElm ==null)
-					return;
-                
-                
+            try
+            {
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='" + p_sControlName + "']");
+                if (objElm == null)
+                    return;
+
+
                 sSQL = "SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC," +
                     "CODES.LINE_OF_BUS_CODE FROM CODES,CODES_TEXT WHERE CODES.TABLE_ID = " +
                     p_iTableId + " AND CODES.CODE_ID = CODES_TEXT.CODE_ID" +
                     " AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0 AND CODES.CODE_ID IN ( ";
-                
-                
-                objCache = new LocalCache(p_sConStr,p_iClientId, configJson, ConnectionStringKeys);
+
+
+                objCache = new LocalCache(p_sConStr, p_iClientId, configJson, ConnectionStringKeys);
                 objSysSettings = new SysSettings(p_sConStr, p_iClientId, configJson, ConnectionStringKeys);
                 if (objSysSettings.UseDILOB)
                 {
@@ -438,7 +438,7 @@ namespace Claims.Application.RMUtilities
                 {
                     sSQL = sSQL + objCache.GetCodeId("WC", "LINE_OF_BUSINESS") + ",";
                 }
-                
+
                 if (objSysSettings.UseHCLOB)
                 {
                     sSQL = sSQL + objCache.GetCodeId("HC", "LINE_OF_BUSINESS") + ",";
@@ -447,164 +447,164 @@ namespace Claims.Application.RMUtilities
                 {
                     sSQL = sSQL + objCache.GetCodeId("LC", "LINE_OF_BUSINESS") + ",";
                 }
-                
+
                 sSQL = sSQL + " 0) ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC";
-               
-				objRdr = DbFactory.GetDbReader(p_sConStr, sSQL);
-				while(objRdr.Read())
-				{
-					objChld = p_objXmlDoc.CreateElement("option");
-					objChld.SetAttribute("value", objRdr.GetInt32(0).ToString());
-					objChld.InnerText = objRdr.GetString(1) + " - " + objRdr.GetString(2);
-					objElm.AppendChild(objChld);
-				}
-			}
-			finally
-			{
-				if (objRdr != null)
-				{
-					objRdr.Dispose();
-					objRdr=null;
-				}
-				objElm = null;
-				objChld = null;
-			}
-		}
 
-		
-		/// <summary>
-		/// Adds code to the table
-		/// </summary>
-		/// <param name="p_sConnStr">Connection String</param>
-		/// <param name="p_sShortCode">Short Code</param>
-		/// <param name="p_iNLSCd">NLS Code</param>
-		/// <param name="p_sDesc">Description</param>
-		/// <param name="p_sTblName">Table Name</param>
-		/// <param name="p_iPrntTblId">Table Id</param>
-		/// <returns>Code Id</returns>
+                objRdr = DbFactory.GetDbReader(p_sConStr, sSQL);
+                while (objRdr.Read())
+                {
+                    objChld = p_objXmlDoc.CreateElement("option");
+                    objChld.SetAttribute("value", objRdr.GetInt32(0).ToString());
+                    objChld.InnerText = objRdr.GetString(1) + " - " + objRdr.GetString(2);
+                    objElm.AppendChild(objChld);
+                }
+            }
+            finally
+            {
+                if (objRdr != null)
+                {
+                    objRdr.Dispose();
+                    objRdr = null;
+                }
+                objElm = null;
+                objChld = null;
+            }
+        }
+
+
+        /// <summary>
+        /// Adds code to the table
+        /// </summary>
+        /// <param name="p_sConnStr">Connection String</param>
+        /// <param name="p_sShortCode">Short Code</param>
+        /// <param name="p_iNLSCd">NLS Code</param>
+        /// <param name="p_sDesc">Description</param>
+        /// <param name="p_sTblName">Table Name</param>
+        /// <param name="p_iPrntTblId">Table Id</param>
+        /// <returns>Code Id</returns>
         internal static int AddCode(string p_sConnStr, string p_sShortCode, int p_iNLSCd, string p_sDesc, string p_sTblName, int p_iPrntTblId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-		{
-			int iCodeId=0;
-			int iTableId=0;
-			string sSQL="";
-			bool bJustAddDesc=false;
-			DbReader objRdr=null;
-			LocalCache objCache=null;
-			DbConnection objCon = null;
-			DbTransaction objTran=null;
-			DbCommand objCmd=null;
+        {
+            int iCodeId = 0;
+            int iTableId = 0;
+            string sSQL = "";
+            bool bJustAddDesc = false;
+            DbReader objRdr = null;
+            LocalCache objCache = null;
+            DbConnection objCon = null;
+            DbTransaction objTran = null;
+            DbCommand objCmd = null;
 
-			try
-			{
-				objCache = new LocalCache(p_sConnStr,p_iClientId, configJson, ConnectionStringKeys);
-				//get table id of code table to add to
-				iTableId = objCache.GetTableId(p_sTblName); 
+            try
+            {
+                objCache = new LocalCache(p_sConnStr, p_iClientId, configJson, ConnectionStringKeys);
+                //get table id of code table to add to
+                iTableId = objCache.GetTableId(p_sTblName);
 
-				objCon =  DbFactory.GetDbConnection(p_sConnStr);
-				objCon.Open(); 
-				objCmd=objCon.CreateCommand();
-				objTran=objCon.BeginTransaction();
-				objCmd.Transaction=objTran;
+                objCon = DbFactory.GetDbConnection(p_sConnStr);
+                objCon.Open();
+                objCmd = objCon.CreateCommand();
+                objTran = objCon.BeginTransaction();
+                objCmd.Transaction = objTran;
 
-				if(iTableId ==0)
+                if (iTableId == 0)
                     throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidName", p_iClientId));
 
-				if(p_sTblName.ToUpper()=="STATES")
-				{
-					// see if this code already exists
-					sSQL = "SELECT STATE_ROW_ID FROM STATES WHERE STATE_ID = '" + p_sShortCode + "'";
-					objRdr = objCon.ExecuteReader(sSQL);
-					if(objRdr.Read())
-					{
-						return objRdr.GetInt32("STATE_ROW_ID");
-					}
-					objRdr.Dispose();
+                if (p_sTblName.ToUpper() == "STATES")
+                {
+                    // see if this code already exists
+                    sSQL = "SELECT STATE_ROW_ID FROM STATES WHERE STATE_ID = '" + p_sShortCode + "'";
+                    objRdr = objCon.ExecuteReader(sSQL);
+                    if (objRdr.Read())
+                    {
+                        return objRdr.GetInt32("STATE_ROW_ID");
+                    }
+                    objRdr.Dispose();
 
-					//get a unique id for the state
+                    //get a unique id for the state
                     iCodeId = Utilities.GetNextUID(p_sConnStr, "STATES", p_iClientId);
-					if(iCodeId ==0)
+                    if (iCodeId == 0)
                         throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidState", p_iClientId));
 
-					//insert the values into the codes text table
-					objCmd.CommandText  = "INSERT INTO STATES (STATE_ROW_ID, STATE_ID, STATE_NAME, DELETED_FLAG)" + 
-						" VALUES (" + iCodeId  + ",'" +  "','" + p_sShortCode + "','" +  p_sDesc +  "', 0)";
-					objCmd.ExecuteNonQuery();			
+                    //insert the values into the codes text table
+                    objCmd.CommandText = "INSERT INTO STATES (STATE_ROW_ID, STATE_ID, STATE_NAME, DELETED_FLAG)" +
+                        " VALUES (" + iCodeId + ",'" + "','" + p_sShortCode + "','" + p_sDesc + "', 0)";
+                    objCmd.ExecuteNonQuery();
 
-				}
-				else
-				{
-					sSQL = "SELECT CODE_ID FROM CODES WHERE TABLE_ID = "  + iTableId  + " AND SHORT_CODE='" + p_sShortCode + "'";
-					objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+                }
+                else
+                {
+                    sSQL = "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + iTableId + " AND SHORT_CODE='" + p_sShortCode + "'";
+                    objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
 
-					if(objRdr.Read())
-					{
-						iCodeId = objRdr.GetInt32("CODE_ID"); 						
-						objRdr.Dispose();
-						sSQL= "SELECT CODE_ID FROM CODES_TEXT WHERE CODE_ID = " + iCodeId;
-						objRdr= DbFactory.GetDbReader(p_sConnStr, sSQL);
-						if(objRdr.Read())
-						{
-							return iCodeId;
-						}
-						else if(iCodeId ==0)
+                    if (objRdr.Read())
+                    {
+                        iCodeId = objRdr.GetInt32("CODE_ID");
+                        objRdr.Dispose();
+                        sSQL = "SELECT CODE_ID FROM CODES_TEXT WHERE CODE_ID = " + iCodeId;
+                        objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+                        if (objRdr.Read())
+                        {
+                            return iCodeId;
+                        }
+                        else if (iCodeId == 0)
                             throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidCode", p_iClientId));
-						else
-							bJustAddDesc=true;
-					}
-				}
-				if (!bJustAddDesc)
-				{
+                        else
+                            bJustAddDesc = true;
+                    }
+                }
+                if (!bJustAddDesc)
+                {
                     iCodeId = Utilities.GetNextUID(p_sConnStr, "CODES", p_iClientId);
-					if(iCodeId==0)
+                    if (iCodeId == 0)
                         throw new RMAppException(Globalization.GetString("UTILITY.AddCode.CodeAssign", p_iClientId));
 
-					objCmd.CommandText = "INSERT INTO CODES (CODE_ID,TABLE_ID,SHORT_CODE,RELATED_CODE_ID,DELETED_FLAG,LINE_OF_BUS_CODE)" + 
-						" VALUES (" + iCodeId  +  "," + iTableId +  "," + "'" + p_sShortCode  + "'," + p_iPrntTblId + ",0,0)";
-					objCmd.ExecuteNonQuery();  
-				}
+                    objCmd.CommandText = "INSERT INTO CODES (CODE_ID,TABLE_ID,SHORT_CODE,RELATED_CODE_ID,DELETED_FLAG,LINE_OF_BUS_CODE)" +
+                        " VALUES (" + iCodeId + "," + iTableId + "," + "'" + p_sShortCode + "'," + p_iPrntTblId + ",0,0)";
+                    objCmd.ExecuteNonQuery();
+                }
 
-				objCmd.CommandText = "INSERT INTO CODES_TEXT (CODE_ID, LANGUAGE_CODE, SHORT_CODE, CODE_DESC)" +
-					" VALUES (" + iCodeId  + "," + p_iNLSCd  + "," + 
-					"'" + p_sShortCode + "','" + p_sDesc + "')";
-				objCmd.ExecuteNonQuery();
-				objTran.Commit(); 
-				return iCodeId; 
-			}
-			catch(RMAppException p_objEx)
-			{
-				if(objTran!=null)
-					objTran.Rollback(); 
-				throw p_objEx;
-			}
-			catch(Exception p_objEx)
-			{
-				if(objTran!=null)
-					objTran.Rollback();
+                objCmd.CommandText = "INSERT INTO CODES_TEXT (CODE_ID, LANGUAGE_CODE, SHORT_CODE, CODE_DESC)" +
+                    " VALUES (" + iCodeId + "," + p_iNLSCd + "," +
+                    "'" + p_sShortCode + "','" + p_sDesc + "')";
+                objCmd.ExecuteNonQuery();
+                objTran.Commit();
+                return iCodeId;
+            }
+            catch (RMAppException p_objEx)
+            {
+                if (objTran != null)
+                    objTran.Rollback();
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+                if (objTran != null)
+                    objTran.Rollback();
                 throw new RMAppException(Globalization.GetString("UTILITY.AddCode.DataErr", p_iClientId), p_objEx);
-			}
-			finally
-			{
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-					objRdr=null;
-				}
-				if (objCon!=null)
-				{
-					objCon.Close();
-					objCon=null;
-				}
-				if(objCache != null)
-				{
-					objCache.Dispose();
-					objCache=null;
-				}
-				if (objTran!=null)
+            }
+            finally
+            {
+                if (objRdr != null)
+                {
+                    objRdr.Dispose();
+                    objRdr = null;
+                }
+                if (objCon != null)
+                {
+                    objCon.Close();
+                    objCon = null;
+                }
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                    objCache = null;
+                }
+                if (objTran != null)
                     objTran.Dispose();
-				objCmd=null;
-				objCache=null;
-			}
-		}
+                objCmd = null;
+                objCache = null;
+            }
+        }
 
         /// <summary>
         /// Determines whether the user is a member of a specified SQL
@@ -620,10 +620,10 @@ namespace Claims.Application.RMUtilities
             bool blnIsDBO = false;
             string strUserName = string.Empty;
             string strPassword = string.Empty;
-            
+
             const string SECURITYADMIN_ROLE = "securityadmin";
             const string SYSADMIN_ROLE = "sysadmin";
-            
+
             //Parses out the User ID and Pwd from the database connection string
             UTILITY.GetUIdPwdFromConString(strConnString, ref strUserName, ref strPassword);
 
@@ -652,23 +652,23 @@ namespace Claims.Application.RMUtilities
                     }
                 }
             }
-            
+
             if (blnIsDBO)
             {
                 if (UTILITY.IsSQLServerRoleMember(strConnString, SYSADMIN_ROLE))
                 {
-                    blnIsDBO = true;                    
+                    blnIsDBO = true;
                 }
                 else if (UTILITY.IsSQLServerRoleMember(strConnString, SECURITYADMIN_ROLE))
                 {
-                     blnIsDBO = true;          
+                    blnIsDBO = true;
                 }
-                 else
-                  {
+                else
+                {
                     blnIsDBO = false;
-                   }
+                }
             }
-            
+
             return blnIsDBO;
         }
 
@@ -742,7 +742,7 @@ namespace Claims.Application.RMUtilities
                 {
                     blnIsSQLServer2000 = true;
                 }
-                
+
             }
 
             return blnIsSQLServer2000;
@@ -900,60 +900,60 @@ namespace Claims.Application.RMUtilities
         }
 
 
-		/// <summary>
-		/// Get UID and PWD
-		/// </summary>
-		/// <param name="p_sConnString">Connection String</param>
-		/// <param name="p_sUId">User Id</param>
-		/// <param name="p_sPwd">Password</param>
-		internal static void GetUIdPwdFromConString(string p_sConnString, ref string p_sUId, ref string p_sPwd)
-		{
-			string sConnect = "";
-			int iPos1 = 0;
-			int iPos2 = 0;
+        /// <summary>
+        /// Get UID and PWD
+        /// </summary>
+        /// <param name="p_sConnString">Connection String</param>
+        /// <param name="p_sUId">User Id</param>
+        /// <param name="p_sPwd">Password</param>
+        internal static void GetUIdPwdFromConString(string p_sConnString, ref string p_sUId, ref string p_sPwd)
+        {
+            string sConnect = "";
+            int iPos1 = 0;
+            int iPos2 = 0;
 
-			if(p_sConnString == "")
-			{
-				p_sUId = "";
-				p_sPwd = "";
-			}
-			else
-			{
-				sConnect = p_sConnString;
-				iPos1 = sConnect.IndexOf("UID=");
-				iPos2 = sConnect.IndexOf(";",iPos1);
-				p_sUId = sConnect.Substring(iPos1 + 4, iPos2 - iPos1 - 4);
-				iPos1 = sConnect.IndexOf("PWD=");
-				iPos2 = sConnect.IndexOf(";",iPos1);
-				if(iPos2 == -1)
-					iPos2 = sConnect.Length + 1; 
-				p_sPwd = sConnect.Substring(iPos1 + 4, iPos2 - iPos1 - 4);
-			}
-		}
+            if (p_sConnString == "")
+            {
+                p_sUId = "";
+                p_sPwd = "";
+            }
+            else
+            {
+                sConnect = p_sConnString;
+                iPos1 = sConnect.IndexOf("UID=");
+                iPos2 = sConnect.IndexOf(";", iPos1);
+                p_sUId = sConnect.Substring(iPos1 + 4, iPos2 - iPos1 - 4);
+                iPos1 = sConnect.IndexOf("PWD=");
+                iPos2 = sConnect.IndexOf(";", iPos1);
+                if (iPos2 == -1)
+                    iPos2 = sConnect.Length + 1;
+                p_sPwd = sConnect.Substring(iPos1 + 4, iPos2 - iPos1 - 4);
+            }
+        }
 
-		
-		/// <summary>
-		/// Returns the XML from the file specified
-		/// </summary>
-		/// <param name="p_sFileName">File name</param>
-		/// <returns>XML as string</returns>
-		internal static string GetXMLFromFile(string p_sFileName)
-		{
-			string strContent;
 
-			System.IO.StreamReader objReader = System.IO.File.OpenText(p_sFileName);
-			strContent = objReader.ReadToEnd();
-			objReader.Close();
+        /// <summary>
+        /// Returns the XML from the file specified
+        /// </summary>
+        /// <param name="p_sFileName">File name</param>
+        /// <returns>XML as string</returns>
+        internal static string GetXMLFromFile(string p_sFileName)
+        {
+            string strContent;
 
-			return strContent;
-		}
-		
-		/// <summary>
-		/// Determines whether the screen identified by screen name is
+            System.IO.StreamReader objReader = System.IO.File.OpenText(p_sFileName);
+            strContent = objReader.ReadToEnd();
+            objReader.Close();
+
+            return strContent;
+        }
+
+        /// <summary>
+        /// Determines whether the screen identified by screen name is
         /// currently configured with a CustomScreen in the Extensibility
         /// section of Riskmaster.config
-		/// </summary>
-		/// <returns>XmlDocument containing form detials</returns>
+        /// </summary>
+        /// <returns>XmlDocument containing form detials</returns>
         internal static bool IsExtendedScreen(string p_sScreenName)
         {
             string sScreenName;
@@ -965,16 +965,16 @@ namespace Claims.Application.RMUtilities
             {
                 sScreenName = System.IO.Path.GetFileNameWithoutExtension(p_sScreenName);
             }
-            
+
             return false;
         }
-		
-		/// <summary>
-		/// Adds the suppliments information
-		/// </summary>
-		/// <returns>XmlDocument containing form detials</returns>
-		public static void AddSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, int p_iClientId, IConfiguration configJson)
-		{
+
+        /// <summary>
+        /// Adds the suppliments information
+        /// </summary>
+        /// <returns>XmlDocument containing form detials</returns>
+        public static void AddSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, int p_iClientId, IConfiguration configJson)
+        {
             string suppObject = string.Empty;
             string sTableName = "";
             XmlElement objSuppGrp = null;
@@ -997,17 +997,17 @@ namespace Claims.Application.RMUtilities
                     switch (((XmlElement)objSection).GetAttribute("name"))
                     {
                         case "suppdata":
-                            
+
                             queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                             url = "riskmasterapi/datamodel/supplemental?" + queryString;
                             var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                             suppObject = suppXml.ToString();
                             break;
                         case "jurisdata":
-                           
+
                             break;
                         case "acorddata":
-                           
+
                             queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
                             url = "riskmasterapi/datamodel/accord?" + queryString;
                             var accordXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
@@ -1020,7 +1020,7 @@ namespace Claims.Application.RMUtilities
                         objSuppGrp = p_objXMLDocument.CreateElement("group");
                         foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
                         {
-                            
+
                             if (attr.Value == "jurisgroup")
                             {
                                 attr.Value = "pvjurisgroup";
@@ -1032,7 +1032,7 @@ namespace Claims.Application.RMUtilities
                         {
                             string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
                             sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
-                           
+
                             objSuppGrp.InnerXml = sTempInnerXML;
                         }
                         else
@@ -1044,13 +1044,13 @@ namespace Claims.Application.RMUtilities
                 }
             }
             finally
-            {               
+            {
                 objSuppDoc = null;
                 objSuppGrp = null;
             }
         }
 
-      
+
         /// <summary>
         /// Adds the supplements information without invoking the Scripts
         /// </summary>
@@ -1079,17 +1079,17 @@ namespace Claims.Application.RMUtilities
                     switch (((XmlElement)objSection).GetAttribute("name"))
                     {
                         case "suppdata":
-                         
+
                             queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                             url = "riskmasterapi/datamodel/supplemental?" + queryString;
                             var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                             suppObject = suppXml.ToString();
                             break;
                         case "jurisdata":
-                          
+
                             break;
                         case "acorddata":
-                            
+
                             queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
                             url = "riskmasterapi/datamodel/accord?" + queryString;
                             var accordXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
@@ -1113,7 +1113,7 @@ namespace Claims.Application.RMUtilities
                         if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
                         {
                             string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");    
+                            sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
                             objSuppGrp.InnerXml = sTempInnerXML;
                         }
                         else
@@ -1131,12 +1131,14 @@ namespace Claims.Application.RMUtilities
                 objSuppGrp = null;
             }
         }
-        
+
         /// <summary>
         /// Adds the suppliments information to the xml from net_view_forms
         /// </summary>
         /// <returns>XmlDocument containing form detials</returns>
-        public static void AddSuppDefinitionPowerViewUpgrade(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, bool bAdminTableList, out ArrayList retAdminTables, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int iAdminTrackingTableType=0)
+        public static void AddSuppDefinitionPowerViewUpgrade(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, bool bAdminTableList, 
+                                                                      ref ArrayList retAdminTables, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade, 
+                                                                     int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int iAdminTrackingTableType = 0)
         {
             string suppObject = string.Empty;
             string adminObject = string.Empty;
@@ -1149,17 +1151,18 @@ namespace Claims.Application.RMUtilities
             {
                 retAdminTables = null;
                 objSuppDoc = new XmlDocument();
-                
+
                 if (bAdminTableList)
                 {
+                    UserLogin user = new UserLogin(p_sUserId, p_sDSNName, p_iClientId, configJson, ConnectionStringKeys);
                     if (iAdminTrackingTableType > 0)
                     {
-                        retAdminTables = TableUserNamesForPV(iAdminTrackingTableType, p_sConnString);
+                        retAdminTables = TableUserNamesForPV(iAdminTrackingTableType, user.objRiskmasterDatabase.ConnectionString);
                     }
                     else
                     {
-                        using (LocalCache objCache = new LocalCache(p_sConnString, p_iClientId, configJson, ConnectionStringKeys))
-                            retAdminTables = TableUserNamesForPV(p_sConnString, objCache);
+                        using (LocalCache objCache = new LocalCache(user.objRiskmasterDatabase.ConnectionString, p_iClientId, configJson, ConnectionStringKeys))
+                            retAdminTables = TableUserNamesForPV(user.objRiskmasterDatabase.ConnectionString, objCache);
                     }
                     return;
                 }
@@ -1182,45 +1185,47 @@ namespace Claims.Application.RMUtilities
                         {
 
                             case "suppdata":
-                                
+
                                 if ((CurrentMode == PowerViewMode.ALL || CurrentMode == PowerViewMode.SUPP) && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYSUPP))
                                 {
-                                  
+
                                     queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
-                                    url = "riskmasterapi/datamodel/supplemental?" + queryString;
+                                    url = "riskmasterapi/extensionfields/supplementals?" + queryString;
                                     var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                                     suppObject = suppXml.ToString();
                                 }
 
                                 break;
                             case "jurisdata":
-                                
+
                                 if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
                                 {
-                                    
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId  + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
-                                    url = "riskmasterapi/datamodel/jurisdata?" + queryString;
+
+                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                                    url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
                                     var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                                     suppObject = suppXml.ToString();
                                 }
                                 break;
                             case "acorddata":
-                                
+
                                 queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
-                                url = "riskmasterapi/datamodel/accord?" + queryString;
-                                var accordXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                url = "riskmasterapi/extensionfields/accord?" + queryString;
+                                var accordXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                                 suppObject = accordXml.ToString();
                                 break;
                             case "admdata":
-                                
+
                                 queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sTableName;
-                                url = "riskmasterapi/datamodel/admdata?" + queryString;
-                                var admXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                url = "riskmasterapi/extensionfields/admdata?" + queryString;
+                                var admXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                                 adminObject = admXml.ToString();
+                                adminObject = adminObject.Replace(@"\", string.Empty);
                                 break;
                         }
                         if (!string.IsNullOrEmpty(adminObject))
                         {
+                            
                             objSuppDoc.LoadXml(adminObject);
                             objSuppGrp = p_objXMLDocument.CreateElement("group");
                             foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
@@ -1237,6 +1242,7 @@ namespace Claims.Application.RMUtilities
                         }
                         if (!string.IsNullOrEmpty(suppObject))
                         {
+                            
                             objSuppDoc.LoadXml(suppObject);
                             objSuppGrp = p_objXMLDocument.CreateElement("group");
                             foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
@@ -1265,10 +1271,10 @@ namespace Claims.Application.RMUtilities
                 }
                 else
                 {
-                   
+
                     queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
-                    url = "riskmasterapi/datamodel/jurisdata?" + queryString;
-                    var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                    url = "riskmasterapi/extensionfields/jurisdata?" + queryString;
+                    var suppXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                     suppObject = suppXml.ToString();
                 }
             }
@@ -1279,18 +1285,25 @@ namespace Claims.Application.RMUtilities
             }
         }
 
-        public async static Task<string> GetDatamodel(string baseUrl)
+        internal static string GetDatamodel(string baseUrl)
         {
             try
             {
                 string outputXML = string.Empty;
                 using (HttpClient client = new HttpClient())
-                {                    
-                    using (HttpResponseMessage res = await client.GetAsync(baseUrl))
+                {
+                    using (HttpResponseMessage res =   client.GetAsync(baseUrl).Result)
                     using (HttpContent content = res.Content)
                     {
-                        outputXML = await content.ReadAsStringAsync();
+                        outputXML = content.ReadAsStringAsync().Result;
                     }
+                }
+                if (!string.IsNullOrEmpty(outputXML))
+                {
+                    int firstOcc = outputXML.IndexOf('<');
+                    int lastOcc = outputXML.LastIndexOf('>');
+                    outputXML = outputXML.Substring(firstOcc, lastOcc - firstOcc + 1);
+                    outputXML = outputXML.Replace(@"\", string.Empty);
                 }
                 return outputXML;
             }
@@ -1425,7 +1438,7 @@ namespace Claims.Application.RMUtilities
                 }
 
                 string queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
-                string url = "riskmasterapi/datamodel/supplemental?" + queryString;
+                string url = "riskmasterapi/extensionfields/supplementals?" + queryString;
                 var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
                 objSuppDoc = XDocument.Parse(suppXml.ToString());
 
@@ -1473,18 +1486,18 @@ namespace Claims.Application.RMUtilities
                     element.SetAttribute("GroupAssoc", x.Attribute("GroupAssoc").Value);
                 }
             });
-        }       
+        }
 
-	
-		/// <summary>
-		/// Checks for the input field existance in the passed list of columns
-		/// </summary>
-		/// <param name="p_objDBReader">Data Reader object containing the recordset</param>
-		/// <param name="p_sFieldName">Field Name to be check</param>
-		/// <returns>Flag saying that whether field exist or not</returns>
+
+        /// <summary>
+        /// Checks for the input field existance in the passed list of columns
+        /// </summary>
+        /// <param name="p_objDBReader">Data Reader object containing the recordset</param>
+        /// <param name="p_sFieldName">Field Name to be check</param>
+        /// <returns>Flag saying that whether field exist or not</returns>
         internal static bool IsFieldExists(DbReader p_objDBReader, string p_sFieldName, int p_iClientId)
-		{
-			DataTable objDataTable=null;
+        {
+            DataTable objDataTable = null;
             try
             {
                 if (p_objDBReader != null)
@@ -1510,16 +1523,16 @@ namespace Claims.Application.RMUtilities
                 if (objDataTable != null)
                     objDataTable.Dispose();
             }
-		}
+        }
 
         internal static bool IsFieldExists(DataSet p_objDataSet, string p_sFieldName, int p_iClientId)
         {
-            DataTable objDataTable=null;
+            DataTable objDataTable = null;
             try
             {
                 if (p_objDataSet.Tables[0] != null)
                 {
-                    objDataTable = p_objDataSet.Tables[0]; 
+                    objDataTable = p_objDataSet.Tables[0];
                     if (objDataTable != null)
                     {
                         foreach (DataColumn objDataColumn in objDataTable.Columns)
@@ -1541,65 +1554,65 @@ namespace Claims.Application.RMUtilities
                     objDataTable.Dispose();
             }
         }
-		
-		/// <summary>
-		/// This function gets the user name from loginname.
-		/// </summary>
-		/// <param name="p_sUserId">User ID</param>
-		/// <param name="p_sDsnId">DSN ID</param>
-		/// <returns>User Details</returns>
-		internal static string GetUser(int p_sUserId, string p_sDsnId, string p_sSecurityDSN, int p_iClientId)
-		{
-			
-			DbReader objRdr = null;
-			string sLastName = string.Empty;
-			string sFirstName = string.Empty;
-			string sSQL = string.Empty;
-			string sUser = "";
- 
-			try
-			{
-				sSQL = "SELECT USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM " + 
-					"USER_DETAILS_TABLE,USER_TABLE WHERE USER_DETAILS_TABLE.DSNID = " + p_sDsnId + " AND " + 
-					"USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.USER_ID =" + p_sUserId;
-				objRdr=DbFactory.GetDbReader(p_sSecurityDSN ,sSQL);
-				if (objRdr!=null)
-				{
-					if(objRdr.Read())
-					{
-						sLastName = objRdr["LAST_NAME"].ToString();
-						sFirstName = objRdr["FIRST_NAME"].ToString();
-						sUser = sLastName;
-						if(sFirstName != "")
-						{	
-							if(sLastName != "")
-								sUser += ", ";
-							sUser +=  sFirstName;
-						}
 
-						sUser += "  (Login Name: " + objRdr["LOGIN_NAME"].ToString() + ")";
-					}
-					objRdr.Close();
-				}
+        /// <summary>
+        /// This function gets the user name from loginname.
+        /// </summary>
+        /// <param name="p_sUserId">User ID</param>
+        /// <param name="p_sDsnId">DSN ID</param>
+        /// <returns>User Details</returns>
+        internal static string GetUser(int p_sUserId, string p_sDsnId, string p_sSecurityDSN, int p_iClientId)
+        {
 
-				return sUser.Trim();
-			}
-			catch( RMAppException p_objEx )
-			{
-				throw p_objEx;
-			}
-			catch( Exception p_objEx )
-			{
-                throw new RMAppException(Globalization.GetString("UTILITY.GetUser.ErrorGet", p_iClientId), p_objEx);				
-			}
-			finally
-			{
-				if(objRdr != null)
-					objRdr.Dispose();
-			}
-		}
+            DbReader objRdr = null;
+            string sLastName = string.Empty;
+            string sFirstName = string.Empty;
+            string sSQL = string.Empty;
+            string sUser = "";
 
-        
+            try
+            {
+                sSQL = "SELECT USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM " +
+                    "USER_DETAILS_TABLE,USER_TABLE WHERE USER_DETAILS_TABLE.DSNID = " + p_sDsnId + " AND " +
+                    "USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.USER_ID =" + p_sUserId;
+                objRdr = DbFactory.GetDbReader(p_sSecurityDSN, sSQL);
+                if (objRdr != null)
+                {
+                    if (objRdr.Read())
+                    {
+                        sLastName = objRdr["LAST_NAME"].ToString();
+                        sFirstName = objRdr["FIRST_NAME"].ToString();
+                        sUser = sLastName;
+                        if (sFirstName != "")
+                        {
+                            if (sLastName != "")
+                                sUser += ", ";
+                            sUser += sFirstName;
+                        }
+
+                        sUser += "  (Login Name: " + objRdr["LOGIN_NAME"].ToString() + ")";
+                    }
+                    objRdr.Close();
+                }
+
+                return sUser.Trim();
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("UTILITY.GetUser.ErrorGet", p_iClientId), p_objEx);
+            }
+            finally
+            {
+                if (objRdr != null)
+                    objRdr.Dispose();
+            }
+        }
+
+
         /// <summary>
         /// This function gets the user name for BES Report.
         /// </summary>
@@ -1666,8 +1679,8 @@ namespace Claims.Application.RMUtilities
         /// configuration settings</returns>
         internal static NameValueCollection GetConfigUtilitySettings(string p_sConnStr, int p_iClientId, IConfiguration configJson)
         {
-            return RMConfigurationManager.GetNameValueSectionSettings("RMUtilities",p_sConnStr, p_iClientId,configJson);
-        } 
+            return RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", p_sConnStr, p_iClientId, configJson);
+        }
 
         /// <summary>
         /// Gets the specified AppFiles subdirectory
@@ -1678,43 +1691,43 @@ namespace Claims.Application.RMUtilities
         {
             RMConfigurator objRmConfig = new RMConfigurator(configJson);
             return RMConfigurator.CombineFilePath(objRmConfig.AppFilesPath, strAppFilesDirectory);
-        } 
+        }
 
-		/// <summary>
-		/// Returns the Client Info from Sys Parms table
-		/// </summary>
-		/// <param name="p_sConnectionString">Connection String</param>
-		/// <returns>Client Info</returns>
-		internal static string GetClientInfo(string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-		{
-			SysSettings objSysSetting = null;
-			string sClientInfo = "";
-			string sCRLF = @"\r\n";
+        /// <summary>
+        /// Returns the Client Info from Sys Parms table
+        /// </summary>
+        /// <param name="p_sConnectionString">Connection String</param>
+        /// <returns>Client Info</returns>
+        internal static string GetClientInfo(string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {
+            SysSettings objSysSetting = null;
+            string sClientInfo = "";
+            string sCRLF = @"\r\n";
 
             objSysSetting = new SysSettings(p_sConnectionString, p_iClientId, configJson, ConnectionStringKeys);
-			sClientInfo = objSysSetting.ClientName + sCRLF;
-			sClientInfo += objSysSetting.Addr1 + sCRLF;
-			sClientInfo += objSysSetting.Addr2 + sCRLF;
-            
-			sClientInfo += objSysSetting.City + ", " + objSysSetting.State + " " + objSysSetting.ZipCode + sCRLF;
-			sClientInfo += objSysSetting.PhoneNumber;
- 
-			return sClientInfo;
-		}
+            sClientInfo = objSysSetting.ClientName + sCRLF;
+            sClientInfo += objSysSetting.Addr1 + sCRLF;
+            sClientInfo += objSysSetting.Addr2 + sCRLF;
 
-		internal static string FormatDate(string p_sDate, bool p_bIsSave)
-		{
-			if(p_sDate.Trim() == "" || p_sDate == "0")
-				return "";
-			if(p_bIsSave)
-			{
-				return Conversion.GetDate(p_sDate);
-			}
-			else
-			{
-				return Conversion.ToDate(Conversion.GetDate(p_sDate)).ToShortDateString();
-			}
-		}
+            sClientInfo += objSysSetting.City + ", " + objSysSetting.State + " " + objSysSetting.ZipCode + sCRLF;
+            sClientInfo += objSysSetting.PhoneNumber;
+
+            return sClientInfo;
+        }
+
+        internal static string FormatDate(string p_sDate, bool p_bIsSave)
+        {
+            if (p_sDate.Trim() == "" || p_sDate == "0")
+                return "";
+            if (p_bIsSave)
+            {
+                return Conversion.GetDate(p_sDate);
+            }
+            else
+            {
+                return Conversion.ToDate(Conversion.GetDate(p_sDate)).ToShortDateString();
+            }
+        }
 
         internal static string FormatDate(string p_sDate, bool p_bIsSave, string sLangCode, int iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
@@ -1729,16 +1742,16 @@ namespace Claims.Application.RMUtilities
                 return Conversion.GetUIDate(p_sDate, sLangCode, iClientId, configJson, ConnectionStringKeys);
             }
         }
-		
-		/// <summary>
-		/// Returns Camel Case String
-		/// </summary>
-		/// <param name="p_sInpStr">Input String</param>
-		/// <returns>Camel Case string</returns>
-		internal static string CamelCase(string p_sInpStr)
-		{
-			return p_sInpStr.Substring(0,1).ToUpper() + p_sInpStr.Substring(1,p_sInpStr.Length-1).ToLower();      
-		}
+
+        /// <summary>
+        /// Returns Camel Case String
+        /// </summary>
+        /// <param name="p_sInpStr">Input String</param>
+        /// <returns>Camel Case string</returns>
+        internal static string CamelCase(string p_sInpStr)
+        {
+            return p_sInpStr.Substring(0, 1).ToUpper() + p_sInpStr.Substring(1, p_sInpStr.Length - 1).ToLower();
+        }
 
         /// <summary>
         /// Parijat:Boeing - Broker Support
@@ -1755,7 +1768,7 @@ namespace Claims.Application.RMUtilities
         internal static bool IsEnhancedBES(string strConnString)
         {
             //Nadim --return  ENH_BES setting
-            string sSQL= "SELECT * FROM SYS_PARMS";
+            string sSQL = "SELECT * FROM SYS_PARMS";
             int intENH_BES = 0;
             bool blnIsEnhancedBES = false;
 
@@ -1799,7 +1812,7 @@ namespace Claims.Application.RMUtilities
                     if (objReader.Read())
                     {
                         strEmpDetails = Conversion.ConvertObjToStr(objReader["LAST_NAME"]);
-                        if ((Conversion.ConvertObjToStr(objReader["LAST_NAME"])!= "") && (Conversion.ConvertObjToStr(objReader["FIRST_NAME"])!= ""))
+                        if ((Conversion.ConvertObjToStr(objReader["LAST_NAME"]) != "") && (Conversion.ConvertObjToStr(objReader["FIRST_NAME"]) != ""))
                         {
                             strEmpDetails = strEmpDetails + ", ";
                         }
@@ -1835,7 +1848,7 @@ namespace Claims.Application.RMUtilities
         /// <param name="p_sOrgId">Org Id</param>
         /// <param name="p_sConString">Connection String</param>
         /// <returns>Organisation Name without abbrevation</returns>
-        internal static string GetOrgName(string p_sOrgId, string p_sConString,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        internal static string GetOrgName(string p_sOrgId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             LocalCache objCache = null;
             string sAbbr = "";
@@ -1843,7 +1856,7 @@ namespace Claims.Application.RMUtilities
             try
             {
                 int iOrgId = Conversion.ConvertStrToInteger(p_sOrgId);
-                objCache = new LocalCache(p_sConString,p_iClientId, configJson, ConnectionStringKeys);
+                objCache = new LocalCache(p_sConString, p_iClientId, configJson, ConnectionStringKeys);
                 if (iOrgId != 0)
                 {
                     objCache.GetOrgInfo(iOrgId, ref sAbbr, ref sDesc);
@@ -1898,7 +1911,7 @@ namespace Claims.Application.RMUtilities
                     }
 
                     objTempXmlElement = objXmlDoc.CreateElement("Types");
-                    
+
                     objTempXmlElement.SetAttribute("value", splitItems[i]);
                     objTempXmlElement.InnerText = serializedStr.ToString();
 
@@ -1967,60 +1980,60 @@ namespace Claims.Application.RMUtilities
             }
         }
 
-	}
+    }
 
 
-	/// <summary>
-	/// Class is used to work with DataRows
-	/// </summary>
-	internal class DbRow
-	{
-		/// <summary>
-		/// Default constructor
-		/// </summary>
-		internal DbRow(){}
+    /// <summary>
+    /// Class is used to work with DataRows
+    /// </summary>
+    internal class DbRow
+    {
+        /// <summary>
+        /// Default constructor
+        /// </summary>
+        internal DbRow() { }
 
-		
-		/// <summary>
-		/// Returns the String value of the column in the Data Row
-		/// </summary>
-		/// <param name="p_objRow">Data Row</param>
-		/// <param name="p_sColumnName">Column Name to be extracted</param>
-		/// <returns>String representation of the Column</returns>
-		internal static string GetStringField(DataRow p_objRow, string p_sColumnName)
-		{
-			if (p_objRow[p_sColumnName].ToString()=="")
-				return "";
-			else
-				return Convert.ToString(p_objRow[p_sColumnName]) ; 
-		}
 
-		/// <summary>
-		/// Returns the Integer value of the column in the Data Row
-		/// </summary>
-		/// <param name="p_objRow">Data Row</param>
-		/// <param name="p_sColumnName">Column Name to be extracted</param>
-		/// <returns>Numeric representation of the Column</returns>
-		internal static int GetIntField(DataRow p_objRow, string p_sColumnName)
-		{
-			if (p_objRow[p_sColumnName].ToString()=="" )
-				return 0;
-			else
-				return Convert.ToInt32(p_objRow[p_sColumnName]); 
-		}
+        /// <summary>
+        /// Returns the String value of the column in the Data Row
+        /// </summary>
+        /// <param name="p_objRow">Data Row</param>
+        /// <param name="p_sColumnName">Column Name to be extracted</param>
+        /// <returns>String representation of the Column</returns>
+        internal static string GetStringField(DataRow p_objRow, string p_sColumnName)
+        {
+            if (p_objRow[p_sColumnName].ToString() == "")
+                return "";
+            else
+                return Convert.ToString(p_objRow[p_sColumnName]);
+        }
 
-		/// <summary>
-		/// Returns the Long value of the column in the Data Row
-		/// </summary>
-		/// <param name="p_objRow">Data Row</param>
-		/// <param name="p_sColumnName">Column Name to be extracted</param>
-		/// <returns>Numeric representation of the Column</returns>
-		internal static long GetLngField(DataRow p_objRow, string p_sColumnName)
-		{
-			if (p_objRow[p_sColumnName].ToString()=="" )
-				return 0;
-			else
-				return Convert.ToInt64(p_objRow[p_sColumnName]); 
-		}
-	}
+        /// <summary>
+        /// Returns the Integer value of the column in the Data Row
+        /// </summary>
+        /// <param name="p_objRow">Data Row</param>
+        /// <param name="p_sColumnName">Column Name to be extracted</param>
+        /// <returns>Numeric representation of the Column</returns>
+        internal static int GetIntField(DataRow p_objRow, string p_sColumnName)
+        {
+            if (p_objRow[p_sColumnName].ToString() == "")
+                return 0;
+            else
+                return Convert.ToInt32(p_objRow[p_sColumnName]);
+        }
+
+        /// <summary>
+        /// Returns the Long value of the column in the Data Row
+        /// </summary>
+        /// <param name="p_objRow">Data Row</param>
+        /// <param name="p_sColumnName">Column Name to be extracted</param>
+        /// <returns>Numeric representation of the Column</returns>
+        internal static long GetLngField(DataRow p_objRow, string p_sColumnName)
+        {
+            if (p_objRow[p_sColumnName].ToString() == "")
+                return 0;
+            else
+                return Convert.ToInt64(p_objRow[p_sColumnName]);
+        }
+    }
 }
