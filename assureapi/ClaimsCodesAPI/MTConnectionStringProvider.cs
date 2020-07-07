@@ -1,24 +1,36 @@
-﻿using Claims.Db;
-using Claims.Model;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Primitives;
-using System.Collections.Generic;
-
+﻿// <copyright file="MTConnectionStringProvider.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
 
 namespace ClaimsCodesAPI
 {
+    using System.Collections.Generic;
+    using Claims.Db;
+    using Claims.Model;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+
+    /// <summary>
+    /// MT Connection String Provider.
+    /// </summary>
     public class MTConnectionStringProvider : IConnectionStringProvider
     {
+        private static IDictionary<int, ConnectionStrings> mtConnectionStrings;
         private ConnectionStrings connectionStrings;
 
-        private static IDictionary<int, ConnectionStrings> mtConnectionStrings;
-
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MTConnectionStringProvider"/> class.
+        /// MTConnectionStringProvider.
+        /// </summary>
+        /// <param name="accessor">accessor.</param>
+        /// <param name="configuration">configuration.</param>
         public MTConnectionStringProvider(IHttpContextAccessor accessor, IConfiguration configuration)
         {
             if (mtConnectionStrings == null)
             {
-                LoadConnectionStrings(configuration);
+                this.LoadConnectionStrings(configuration);
             }
 
             StringValues headerClientId = string.Empty;
@@ -27,8 +39,17 @@ namespace ClaimsCodesAPI
             var connectionStringSet = mtConnectionStrings[host];
             if (connectionStringSet != null)
             {
-                connectionStrings = connectionStringSet;
+                this.connectionStrings = connectionStringSet;
             }
+        }
+
+        /// <summary>
+        /// Get Connection Strings.
+        /// </summary>
+        /// <returns>ConnectionStrings.</returns>
+        public ConnectionStrings GetConnectionStrings()
+        {
+            return this.connectionStrings;
         }
 
         private void LoadConnectionStrings(IConfiguration configuration)
@@ -45,11 +66,6 @@ namespace ClaimsCodesAPI
                     mtConnectionStrings.Add(dBReader.GetInt("Client_id"), connection);
                 }
             }
-        }
-
-        public ConnectionStrings GetConnectionStrings()
-        {
-            return connectionStrings;
         }
     }
 }

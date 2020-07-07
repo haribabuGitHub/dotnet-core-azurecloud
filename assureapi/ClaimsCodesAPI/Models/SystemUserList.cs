@@ -1,4 +1,9 @@
-﻿namespace ClaimsCodesAPI.Models
+﻿// <copyright file="SystemUserList.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
+
+namespace ClaimsCodesAPI.Models
 {
     public class SystemUserList<T>
     {
@@ -16,6 +21,9 @@
         public int Total { get; set; }
     }
 
+    /// <summary>
+    /// User List.
+    /// </summary>
     public class UserList
     {
         /// <summary>
@@ -83,7 +91,7 @@
         public string Email { get; set; }
 
         /// <summary>
-        /// Gets or sets the Favorite User.
+        /// Gets or sets a value indicating whether gets or sets the Favorite User.
         /// </summary>
         /// <value>
         /// The Favorite User.
@@ -96,6 +104,9 @@
         public string Type { get; set; }
     }
 
+    /// <summary>
+    /// System User Request.
+    /// </summary>
     public class SystemUserRequest
     {
         /// <summary>

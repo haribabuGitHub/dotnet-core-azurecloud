@@ -1,30 +1,53 @@
-﻿using LookUpAPI.Models;
-using System.Collections.Generic;
-using System.Text.Json.Serialization;
+﻿// <copyright file="SystemUsers.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
 
 namespace ClaimsCodesAPI.Models
 {
+    using System.Collections.Generic;
+    using System.Text.Json.Serialization;
+    using LookUpAPI.Models;
+
+    /// <summary>
+    /// System Users.
+    /// </summary>
+    /// <typeparam name="T">T</typeparam>
     public class SystemUsers<T> : UserGroupResponse
     {
         /// <summary>
-        /// The _embedded
+        /// Gets or sets Embedded.
         /// </summary>
 
         [JsonPropertyName("_embedded")]
         public T Embedded { get; set; }
-
     }
 
+    /// <summary>
+    /// List Users.
+    /// </summary>
     public class ListUsers
     {
+        /// <summary>
+        /// Gets or sets Users.
+        /// </summary>
         public List<UserList> Users { get; set; }
     }
+
+    /// <summary>
+    /// GroupsList.
+    /// </summary>
     public class GroupsList
     {
+        /// <summary>
+        /// Gets or sets Groups.
+        /// </summary>
         public List<Group> Groups { get; set; }
     }
 
-
+    /// <summary>
+    /// User Group Response.
+    /// </summary>
     public class UserGroupResponse
     {
         /// <summary>
@@ -36,7 +59,7 @@ namespace ClaimsCodesAPI.Models
         public int Count { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets Total.
         /// </summary>
         public int Total { get; set; }
 
@@ -54,11 +77,9 @@ namespace ClaimsCodesAPI.Models
         public int CurrentPageNumber { get; set; }
 
         /// <summary>
-        /// The _links
+        /// Gets or sets Links.
         /// </summary>
         [JsonPropertyName("_links")]
         public PageNavigationLinks Links { get; set; }
-
     }
-
 }
