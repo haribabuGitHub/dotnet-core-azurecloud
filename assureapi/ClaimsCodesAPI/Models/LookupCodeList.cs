@@ -1,15 +1,14 @@
-﻿//-----------------------------------------------------------------------
-// <copyright file="CustomizeUsers.cs" company="CSC">
-//     Copyright (c) Computer Science Corporation. All rights reserved.
+﻿// <copyright file="LookupCodeList.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
+
 namespace ClaimsCodesAPI.Models
 {
-    using Claims.Model;
-    using LookUpAPI.Models;
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
+    using Claims.Model;
+    using LookUpAPI.Models;
 
     /// <summary>
     /// LookupCodeList class.
@@ -20,24 +19,23 @@ namespace ClaimsCodesAPI.Models
         /// Gets or sets the Count.
         /// </summary>
         public int Count { get; set; }
+
         /// <summary>
         /// Gets or sets the Total.
         /// </summary>
         public int Total { get; set; }
 
-
         /// <summary>
-        /// The _links
+        /// Gets or sets Links.
         /// </summary>
         [JsonPropertyName("_links")]
         public List<PageNavigationLinks> Links { get; set; }
 
-
         /// <summary>
-        /// The _embedded
+        /// Gets or sets Embedded.
         /// </summary>
 
-        [JsonPropertyName("_embedded")] 
+        [JsonPropertyName("_embedded")]
         public CodesList Embedded { get; set; }
 
         /// <summary>
@@ -52,12 +50,16 @@ namespace ClaimsCodesAPI.Models
         /// Gets or sets the Current Page Number.
         /// </summary>
         public int CurrentPageNumber { get; set; }
-
     }
 
+    /// <summary>
+    /// Codes List.
+    /// </summary>
     public class CodesList
     {
+        /// <summary>
+        /// Gets or sets Codes.
+        /// </summary>
         public List<CodeType> Codes { get; set; }
     }
-
 }

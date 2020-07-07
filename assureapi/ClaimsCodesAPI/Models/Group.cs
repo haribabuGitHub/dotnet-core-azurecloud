@@ -1,4 +1,9 @@
-﻿namespace ClaimsCodesAPI.Models
+﻿// <copyright file="Group.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
+
+namespace ClaimsCodesAPI.Models
 {
     public class Group
     {
@@ -19,7 +24,7 @@
         public string Name { get; set; }
 
         /// <summary>
-        /// 
+        ///  Gets or sets the  Type.
         /// </summary>
         public string Type { get; set; }
     }

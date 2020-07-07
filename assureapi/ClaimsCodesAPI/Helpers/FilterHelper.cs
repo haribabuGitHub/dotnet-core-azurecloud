@@ -1,38 +1,34 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.Security;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Security.Application;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Reflection;
+﻿// <copyright file="FilterHelper.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
 
 namespace ClaimsCodesAPI.Helpers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Reflection;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Security;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Security.Application;
+
+    /// <summary>
+    /// Filter Helper.
+    /// </summary>
     public static class FilterHelper
     {
         /// <summary>
-        /// 
+        /// Dictionary To Object.
         /// </summary>
-        /// <param name="request"></param>
-        /// <param name="includeHtmlFragment"></param>
-        /// <returns></returns>
-        internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
-        {
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
-                Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
-
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="dict"></param>
-        /// <returns></returns>
-        public static T DictionaryToObject<T>(IDictionary<string, string> dict) where T : new()
+        /// <typeparam name="T">Generic Type.</typeparam>
+        /// <param name="dict">dict.</param>
+        /// <returns>Object.</returns>
+        public static T DictionaryToObject<T>(IDictionary<string, string> dict)
+            where T : new()
         {
             var t = new T();
             PropertyInfo[] properties = t.GetType().GetProperties();
@@ -40,32 +36,47 @@ namespace ClaimsCodesAPI.Helpers
             foreach (PropertyInfo property in properties)
             {
                 if (!dict.Any(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase)))
+                {
                     continue;
+                }
+
                 KeyValuePair<string, string> item = dict.First(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase));
                 Type tPropertyType = t.GetType().GetProperty(property.Name).PropertyType;
                 Type newT = Nullable.GetUnderlyingType(tPropertyType) ?? tPropertyType;
                 object newA = Convert.ChangeType(item.Value, newT);
                 t.GetType().GetProperty(property.Name).SetValue(t, newA, null);
             }
+
             return t;
         }
 
         /// <summary>
-        /// 
+        /// Get Query Strings.
         /// </summary>
-        /// <param name="requestParams"></param>
-        /// <param name="SearchCodeDesc"></param>
-        /// <param name="clientId"></param>
-        /// <param name="userLogin"></param>
-        /// <param name="isStateTable"></param>
-        /// <returns></returns>
-        internal static string GetLookupFilter(Dictionary<string, string> requestParams, int SearchCodeDesc, int clientId, UserLogin userLogin, int oracleCaseIns, bool isStateTable = false)
+        /// <param name="request">request.</param>
+        /// <param name="includeHtmlFragment">includeHtmlFragment.</param>
+        /// <returns>Dictionary.</returns>
+        internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
+        {
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Get Lookup Filter.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="searchCodeDesc">SearchCodeDesc.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="oracleCaseIns">oracleCaseIns.</param>
+        /// <param name="isStateTable">isStateTable.</param>
+        /// <returns>string.</returns>
+        internal static string GetLookupFilter(Dictionary<string, string> requestParams, int searchCodeDesc, int clientId, UserLogin userLogin, int oracleCaseIns, bool isStateTable = false)
         {
             string sFieldName = string.Empty;
             string filters = string.Empty;
             string sColumnName = string.Empty;
             bool m_bIsOracle = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE);
-            // if bOracleCaseInSensitive is true will work with both case lower and upper
             bool bOracleCaseInSensitive = m_bIsOracle && ((oracleCaseIns == 1 || oracleCaseIns == -1) ? true : false);
 
             string sShortCode = "CODES.SHORT_CODE";
@@ -89,7 +100,7 @@ namespace ClaimsCodesAPI.Helpers
             sDesc = bOracleCaseInSensitive ? " UPPER(" + sDesc + ") " : " " + sDesc + " ";
             sParentDesc = bOracleCaseInSensitive ? " UPPER(" + sParentDesc + ") " : " " + sParentDesc + " ";
 
-            string sQuickLookupValue = requestParams.ContainsKey("qklookupvalue") ? requestParams.Where(x => x.Key.Contains("qklookupvalue")).FirstOrDefault().Value : "";
+            string sQuickLookupValue = requestParams.ContainsKey("qklookupvalue") ? requestParams.Where(x => x.Key.Contains("qklookupvalue")).FirstOrDefault().Value : string.Empty;
             if (!string.IsNullOrEmpty(sQuickLookupValue))
             {
                 sQuickLookupValue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(sQuickLookupValue).ToUpper() : WebUtility.HtmlDecode(sQuickLookupValue);
@@ -105,14 +116,15 @@ namespace ClaimsCodesAPI.Helpers
                     sQuickLookupValue = sQuickLookupValue.Insert(sQuickLookupValue.IndexOf("_"), "/");
                 }
 
-                if (Conversion.ConvertStrToBool(SearchCodeDesc.ToString()))
+                if (Conversion.ConvertStrToBool(searchCodeDesc.ToString()))
                 {
                     filters = sShortCode + " LIKE '%" + sQuickLookupValue.ToUpper() + "%'" + escapeSequence;
                     filters += " OR " + sDesc + " LIKE '%" + sQuickLookupValue + "%'" + escapeSequence;
                 }
                 else
+                {
                     filters = sShortCode + " LIKE '" + sQuickLookupValue + "%'" + escapeSequence;
-
+                }
             }
             else
             {
@@ -125,14 +137,14 @@ namespace ClaimsCodesAPI.Helpers
                     {
                         filters += "AND ";
                     }
+
                     if (!string.IsNullOrEmpty(filterKey) && !string.IsNullOrEmpty(filterPair.Value))
                     {
-                        //filtervalue = WebUtility.HtmlDecode(filterPair.Value);                        
                         filtervalue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(filterPair.Value).ToUpper() : WebUtility.HtmlDecode(filterPair.Value);
-                        string ColumnName = filterKey.ToLower() == "shortcode" ? sShortCode : filterKey.ToLower() == "desc" ? sDesc : filterKey.ToLower() == "parentdesc" ? sParentDesc : "";
-                        //filters = " " + filters + ColumnName + " LIKE '%" + filtervalue.ToUpper() + "%' ";
-                        filters = " " + filters + ColumnName + " LIKE '%" + filtervalue + "%' ";
+                        string columnName = filterKey.ToLower() == "shortcode" ? sShortCode : filterKey.ToLower() == "desc" ? sDesc : filterKey.ToLower() == "parentdesc" ? sParentDesc : string.Empty;
+                        filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
                     }
+
                     count = count + 1;
                 }
             }
@@ -146,25 +158,26 @@ namespace ClaimsCodesAPI.Helpers
         }
 
         /// <summary>
-        /// 
+        /// Get Query String.
         /// </summary>
-        /// <param name="request"></param>
-        /// <param name="key"></param>
-        /// <returns></returns>
+        /// <param name="request">request.</param>
+        /// <param name="key">key.</param>
+        /// <returns>string</returns>
         internal static string GetQueryString(HttpRequest request, string key)
         {
             var queryStrings = request.Query;
             if (queryStrings == null)
+            {
                 return string.Empty;
+            }
 
             var match = queryStrings.FirstOrDefault(kv => string.Compare(kv.Key, key, true) == 0);
             if (string.IsNullOrEmpty(match.Value))
+            {
                 return string.Empty;
+            }
 
             return Sanitizer.GetSafeHtmlFragment(match.Value);
         }
-
- 
     }
-      
 }

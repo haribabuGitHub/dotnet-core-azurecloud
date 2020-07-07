@@ -1,20 +1,28 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.Security;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿// <copyright file="UserGroupsHelper.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
 
 namespace Claims.Application.CodeList.Helpers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Security;
+
+    /// <summary>
+    /// User Groups Helper.
+    /// </summary>
     public class UserGroupsHelper
     {
         /// <summary>
-        /// 
+        /// Get User Type Id.
         /// </summary>
-        /// <param name="m_objUserLogin"></param>
-        /// <param name="p_sLookupString"></param>
-        /// <param name="objUserId"></param>
+        /// <param name="m_objUserLogin">m_objUserLogin.</param>
+        /// <param name="p_sLookupString">p_sLookupString.</param>
+        /// <param name="objUserId">objUserId.</param>
         internal void GetUserTypeId(UserLogin m_objUserLogin, string p_sLookupString, ref List<int> objUserId)
         {
             StringBuilder sUserId = new StringBuilder();
@@ -31,13 +39,17 @@ namespace Claims.Application.CodeList.Helpers
                 {
                     sSQL = "SELECT USER_MEMBERSHIP.USER_ID,USER_GROUPS.GROUP_ID,USER_GROUPS.GROUP_NAME FROM USER_GROUPS,USER_MEMBERSHIP WHERE USER_GROUPS.GROUP_NAME LIKE '%' + ~p_sLookupString~ + '%' AND USER_GROUPS.GROUP_ID = USER_MEMBERSHIP.GROUP_ID";
                 }
+
                 sqlParameters.Add("p_sLookupString", p_sLookupString);
                 using (DbReader objReader = DbFactory.ExecuteReader(m_objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, sqlParameters))
                 {
                     while (objReader.Read())
                     {
                         if (sUserId.Length != 0)
+                        {
                             sUserId.Append(',');
+                        }
+
                         objUserId.Add(objReader.GetInt32("USER_ID"));
                     }
                 }
@@ -49,11 +61,11 @@ namespace Claims.Application.CodeList.Helpers
         }
 
         /// <summary>
-        /// 
+        /// Get Group Detail.
         /// </summary>
-        /// <param name="userID"></param>
-        /// <param name="m_objUserLogin"></param>
-        /// <returns></returns>
+        /// <param name="userID">userID.</param>
+        /// <param name="m_objUserLogin">m_objUserLogin.</param>
+        /// <returns>string.</returns>
         internal string GetGroupDetail(int userID, UserLogin m_objUserLogin)
         {
             string sGroupIdAndName = string.Empty;
@@ -70,6 +82,7 @@ namespace Claims.Application.CodeList.Helpers
                         sGroupIdAndName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_ID")) + "|" + Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME"));
                     }
                 }
+
                 return sGroupIdAndName;
             }
             catch
@@ -79,17 +92,17 @@ namespace Claims.Application.CodeList.Helpers
         }
 
         /// <summary>
-        /// 
+        /// Get Single Long.
         /// </summary>
-        /// <param name="p_sFieldName"></param>
-        /// <param name="p_sTableName"></param>
-        /// <param name="p_sCriteria"></param>
-        /// <param name="p_sConnectString"></param>
-        /// <returns></returns>
+        /// <param name="p_sFieldName">p_sFieldName.</param>
+        /// <param name="p_sTableName">p_sTableName.</param>
+        /// <param name="p_sCriteria">p_sCriteria.</param>
+        /// <param name="p_sConnectString">p_sConnectString.</param>
+        /// <returns>long.</returns>
         internal long GetSingleLong(string p_sFieldName, string p_sTableName, string p_sCriteria, string p_sConnectString)
         {
             long lGetSingleLong = 0;
-            string sSql = "";
+            string sSql = string.Empty;
             try
             {
                 p_sCriteria = p_sCriteria.Trim().Length == 0 ? string.Empty : " WHERE " + p_sCriteria;
@@ -107,8 +120,8 @@ namespace Claims.Application.CodeList.Helpers
             {
                 throw p_objException;
             }
+
             return lGetSingleLong;
         }
-
     }
 }
