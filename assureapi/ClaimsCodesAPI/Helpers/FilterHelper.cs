@@ -13,8 +13,8 @@ namespace ClaimsCodesAPI.Helpers
     using Claims.Common;
     using Claims.Db;
     using Claims.Security;
+    using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
-    using Microsoft.Security.Application;
 
     /// <summary>
     /// Filter Helper.
@@ -58,7 +58,8 @@ namespace ClaimsCodesAPI.Helpers
         /// <returns>Dictionary.</returns>
         internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -165,7 +166,8 @@ namespace ClaimsCodesAPI.Helpers
         /// <returns>string</returns>
         internal static string GetQueryString(HttpRequest request, string key)
         {
-            var queryStrings = request.Query;
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+               var queryStrings = request.Query;
             if (queryStrings == null)
             {
                 return string.Empty;
@@ -177,7 +179,7 @@ namespace ClaimsCodesAPI.Helpers
                 return string.Empty;
             }
 
-            return Sanitizer.GetSafeHtmlFragment(match.Value);
+            return objHtmlSanitizer.Sanitize(match.Value);
         }
     }
 }
