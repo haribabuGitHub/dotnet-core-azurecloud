@@ -18,7 +18,7 @@ import { OrghlookupComponent } from './orghlookup/orghlookup.component';
 import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlookup-search.component';
 
 @NgModule({
-  declarations: [CodeLookupComponent, BaselookupComponent, OrghlookupComponent, OrghlookupSearchComponent],
+  declarations: [CodeLookupComponent, BaselookupComponent,UserLookupComponent, OrghlookupComponent, OrghlookupSearchComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -37,7 +37,7 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     TextinputModule,
     LabelModule
   ],
-  exports: [CodeLookupComponent, OrghlookupComponent],
+  exports: [CodeLookupComponent,UserLookupComponent, OrghlookupComponent],
   providers: [LookupService]
 })
 export class LookupModule {
