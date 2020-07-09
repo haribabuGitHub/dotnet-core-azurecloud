@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { RouteNavigationService, IworkScreen } from '../../services/route-navigation.service';
 
 @Component({
   selector: 'app-sidenav',
@@ -6,10 +7,15 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./sidenav.component.scss']
 })
 export class SidenavComponent implements OnInit {
-
-  constructor() { }
+  workScreen: Array<IworkScreen>;
+  constructor(private routeNavigationService: RouteNavigationService) {
+    this.workScreen = Array<IworkScreen>();
+  }
 
   ngOnInit() {
+    this.routeNavigationService.getWorkScreen().subscribe(x => {
+      this.workScreen.push(x);
+    });
   }
 
 }

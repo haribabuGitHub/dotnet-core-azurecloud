@@ -1,10 +1,8 @@
-import { MenuComponent } from './components/menu/menu.component';
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 const routes: Routes = [
 
-  { path: 'home', component: MenuComponent },
   {
     path: 'utilities', loadChildren: () =>
       import('../utilities/utilities.module').then(m => m.UtilitiesModule)

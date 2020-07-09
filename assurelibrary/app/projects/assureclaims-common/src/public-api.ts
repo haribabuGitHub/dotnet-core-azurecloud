@@ -31,6 +31,6 @@ export * from './lib/services/httpconfiguration/interceptor.service';
 export * from './lib/services/toaster/message.service';
 export * from './lib/components/confirmation-dialog/confirmation-dialog.service';
 
-export * from './lib/components/org-tree/org-tree.module';
+export * from './lib/components/tree/tree.module';
 export * from './lib/models/startup/configuration.model';
 export * from './lib/models/grid/grid.model';

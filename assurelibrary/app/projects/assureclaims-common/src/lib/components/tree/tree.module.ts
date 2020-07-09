@@ -1,20 +1,20 @@
-import { OrgTreeComponent } from './org-tree.component';
+import { TreeComponent } from './tree.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 
 
 @NgModule({
-  declarations: [OrgTreeComponent],
+  declarations: [TreeComponent],
   imports: [
     CommonModule
   ],
-  exports: [OrgTreeComponent]
+  exports: [TreeComponent]
 })
-export class OrgTreeModule {
+export class TreeModule {
     static forRoot() {
       return {
-        ngModule: OrgTreeModule
+        ngModule: TreeModule
       };
     }
 }

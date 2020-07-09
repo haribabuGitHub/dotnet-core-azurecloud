@@ -1,3 +1,5 @@
+import { MenuComponent } from './../core/components/menu/menu.component';
+import { UtilityMenuComponent } from './menu/menu.component';
 import { ShowErrorsComponent } from './error-template.component';
 import { DocumentSectionComponent } from './generalsystemparameter/document-section/document-section.component';
 import { ScriptEditorSectionComponent } from './generalsystemparameter/script-editor-section/script-editor-section.component';
@@ -28,7 +30,7 @@ import { EmployeeWorkShiftSectionComponent } from './generalsystemparameter/empl
 import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule } from '@angular/material';
+import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule, MatCardModule } from '@angular/material';
 import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 
 import {
@@ -81,7 +83,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
-    MedicalManagementSectionComponent
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent
   ],
   imports: [
     CommonModule,
@@ -107,7 +109,8 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     ButtonModule,
     NumberModule,
     TimepickerModule,
-    CrudTableModule
+    CrudTableModule,
+    MatCardModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })

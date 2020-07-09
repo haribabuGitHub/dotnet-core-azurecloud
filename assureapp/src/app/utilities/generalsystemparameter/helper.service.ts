@@ -221,7 +221,7 @@ export class GeneralsystemparameterService {
       doOfacCheck: [false],
       p2Url: [''],
       selectedClaimLink: [''],
-      psoEventId: [0],
+      // psoEventId: [0],
       enhancedNotesThreshold: [0],
       useTPA: [''],
       useNMVTISReqFields: [false],
@@ -363,7 +363,7 @@ export class GeneralsystemparameterService {
       searchExternalPolicyList: [],
       taskManagerEmailList: [],
       tmEmailUsersList: [[{}]],
-      tmUserId: [],
+      // tmUserId: [],
       autoPopulateClaimDateRptList: [],
       autoAssignAdjusterList: [],
       errors: []

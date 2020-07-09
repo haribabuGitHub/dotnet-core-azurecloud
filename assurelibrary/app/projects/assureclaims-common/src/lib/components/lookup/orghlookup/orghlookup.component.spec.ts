@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { OrgTreeComponent } from './org-tree.component';
+import { OrghlookupComponent } from './orghlookup.component';
 
-describe('OrgTreeComponent', () => {
-  let component: OrgTreeComponent;
-  let fixture: ComponentFixture<OrgTreeComponent>;
+describe('OrghlookupComponent', () => {
+  let component: OrghlookupComponent;
+  let fixture: ComponentFixture<OrghlookupComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ OrgTreeComponent ]
+      declarations: [ OrghlookupComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(OrgTreeComponent);
+    fixture = TestBed.createComponent(OrghlookupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
