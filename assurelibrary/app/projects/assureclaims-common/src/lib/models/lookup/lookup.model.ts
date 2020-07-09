@@ -100,4 +100,10 @@ export interface ILookupParams {
   key: string;
 }
 
+export interface IUsers {
+  id: number,
+  name: string,
+  email: string,
+  type: string
+}
 export type LookupType = 'codelookuptext' | 'codelookuptext';
