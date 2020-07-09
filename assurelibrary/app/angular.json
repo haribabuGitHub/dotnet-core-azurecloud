@@ -18,13 +18,8 @@
           "builder": "@angular-devkit/build-ng-packagr:build",
           "options": {
             "tsConfig": "projects/assureclaims-common/tsconfig.lib.json",
-            "project": "projects/assureclaims-common/ng-package.json",
-            "styles": [
-              "../app/node_modules/jstree/dist/themes/default/style.min.css"
-            ],
-            "scripts": ["../app/node_modules/jquery/dist/jquery.min.js",
-              "../app/node_modules/jstree/dist/jstree.min.js"
-            ]
+            "project": "projects/assureclaims-common/ng-package.json"
+
           }
         },
         "test": {
@@ -75,9 +70,11 @@
             ],
             "styles": [
               "projects/assureclaims-common-cdk/src/styles.scss",
+              "./node_modules/bootstrap/dist/css/bootstrap.css",
               "../app/node_modules/jstree/dist/themes/default/style.min.css"
             ],
             "scripts": ["../app/node_modules/jquery/dist/jquery.min.js",
+              "./node_modules/bootstrap/dist/js/bootstrap.js",
               "../app/node_modules/jstree/dist/jstree.min.js"
             ]
           },

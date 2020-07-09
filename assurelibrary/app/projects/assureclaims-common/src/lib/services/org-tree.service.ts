@@ -1,3 +1,4 @@
+import { IRequest, EMethod } from './../models/startup/configuration.model';
 import { Observable } from 'rxjs';
 import { HttpcallService } from './httpconfiguration/httpcall.service';
 import { Injectable } from '@angular/core';
@@ -9,18 +10,17 @@ export class OrgTreeService {
 
   constructor(private uxapicall: HttpcallService) { }
 
-  getTreeList(): Observable<any> {
-    const body = {
-      "bExpand": true,
-      "lLevel": 0, "lNode": 0,
-      "sNodCat": "", "sParent": "",
-      "sTableName": "", "lRowId": 0,
-      "sOrgCat": "", "sChkFilter": "0",
-      "sClaimDate": "", "sPolicyDate": "",
-      "sEventDate": "", "bLoadToLevel": false,
-      "bLookup": true, "allowedLevel": 8, "lSelectedId": 0,
-      "sSelectedLevel": ""
+  getTreeList(request: IRequest): Observable<any> {
+    switch (request.methodtype) {
+      case EMethod.GET:
+        return this.uxapicall.get(request.url);
+        break;
+      case EMethod.POST:
+        return this.uxapicall.post(request.url, request.body, request.params);
+        break;
+      default:
+        break;
     }
-    return this.uxapicall.post('http://localhost/riskmasterapi/org/treeview', body)
+
   }
 }

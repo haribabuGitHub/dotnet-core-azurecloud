@@ -25,6 +25,7 @@
     "@angular/router": "8.2.14",
     "@material-extended/mde": "^2.2.2",
     "@ng-bootstrap/ng-bootstrap": "^5.1.5",
+    "bootstrap": "^4.5.0",
     "ag-grid-angular": "^23.1.0",
     "ag-grid-community": "^23.1.0",
     "angular-2-local-storage": "^3.0.2",

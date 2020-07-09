@@ -126,32 +126,6 @@
   border-color: #d7d7d7;
 }
 
-.breadcrumb {
-  background-color: transparent;
-  margin-bottom: .2rem;
-  padding: 0px;
-}
-
-a {
-  color: #3a3a3a;
-  transition: color .2s;
-  outline: initial !important;
-}
-
-a:active,
-a:hover {
-  text-decoration: initial;
-  color: #145388;
-}
-
-@media (min-width: 767px) {
-  .collapse.dont-collapse-sm {
-    display: block;
-    height: auto !important;
-    visibility: visible;
-  }
-}
-
 
 /*
 .example-footer {

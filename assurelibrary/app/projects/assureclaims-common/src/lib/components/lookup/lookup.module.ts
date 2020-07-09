@@ -1,3 +1,8 @@
+import { LabelModule } from './../label/label.module';
+import { TextinputModule } from './../textinput/textinput.module';
+import { DropdownModule } from './../dropdown/dropdown.module';
+import { CheckboxModule } from './../checkbox/checkbox.module';
+import { TreeModule } from './../tree/tree.module';
 import { ButtonModule } from './../button/button.module';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,9 +14,11 @@ import { BaselookupComponent } from './baselookup/baselookup.component';
 import { CodeLookupComponent } from './codelookup/codelookup.component';
 import { DXCDialogModule } from 'dxc-ngx-cdk';
 import { UserLookupComponent } from './userlookup/userlookup.component';
+import { OrghlookupComponent } from './orghlookup/orghlookup.component';
+import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlookup-search.component';
 
 @NgModule({
-  declarations: [CodeLookupComponent, UserLookupComponent, BaselookupComponent],
+  declarations: [CodeLookupComponent, BaselookupComponent,UserLookupComponent, OrghlookupComponent, OrghlookupSearchComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -24,9 +31,13 @@ import { UserLookupComponent } from './userlookup/userlookup.component';
     GridModule,
     DXCDialogModule,
     ButtonModule,
-    MatTabsModule
+    TreeModule,
+    CheckboxModule,
+    DropdownModule,
+    TextinputModule,
+    LabelModule
   ],
-  exports: [CodeLookupComponent, UserLookupComponent],
+  exports: [CodeLookupComponent,UserLookupComponent, OrghlookupComponent],
   providers: [LookupService]
 })
 export class LookupModule {

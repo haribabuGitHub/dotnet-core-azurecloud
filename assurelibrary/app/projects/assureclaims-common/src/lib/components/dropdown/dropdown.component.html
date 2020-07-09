@@ -1,4 +1,5 @@
-<mat-form-field>
+<!-- <mat-form-field>
+  option {{options[0].label}} value {{options[0].value}}
   <mat-label>{{ label }}</mat-label>
   <mat-select disableOptionCentering [panelClass]="
       onlyHasIcons && !multiple
@@ -6,26 +7,14 @@
         : !onlyHasIcons && multiple
         ? 'dxc-panel-select-class multiple'
         : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'
-    " (selectionChange)="valueChanged($event)"
-    [disableRipple]="disableRipple" [required]="required"
-    [disabled]="disabled" [multiple]="multiple" [value]="renderedValue">
-    <!-- <mat-select-trigger>
-      <ng-container *ngIf="renderedValue && onlyHasIcons">
-        <div *ngFor="let icon of iconsToShow">
-          <img src="{{ icon }}" />
-        </div>
-      </ng-container>
-
-      <div *ngIf="renderedValue && !onlyHasIcons" [ngClass]="iconPosition === 'after' ? 'icon-after' : 'icon-before'">
-        <img *ngIf="iconsToShow[0] && !this.multiple && iconsToShow.length === 1" src="{{ iconsToShow[0] }}" />
-        <span>{{ labeltoShow }}</span>
-      </div>
-    </mat-select-trigger> -->
-
-    <mat-option theme *ngFor="let option of options" [value]="option.value"
+    " (selectionChange)="valueChanged($event)" [disableRipple]="disableRipple" [required]="required"
+     [multiple]="multiple" [value]="renderedValue">
+    <mat-option *ngFor="let option of options" [value]="option.value"
       [ngClass]="iconPosition === 'after' ? 'icon-after' : 'icon-before'">
-    {{ option.label }}
+      {{ option.label }}
     </mat-option>
   </mat-select>
   <input type="hidden" name="name" value="{{renderedValue}}" />
-</mat-form-field>
+</mat-form-field> -->
+<dxc-select [options]="options" [disabled]="disabled" [value]="value" [multiple]="multiple" [required]="required">
+</dxc-select>
