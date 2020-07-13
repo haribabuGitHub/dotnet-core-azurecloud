@@ -29,6 +29,7 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     MatIconModule,
     MatFormFieldModule,
     GridModule,
+    MatTabsModule,
     DXCDialogModule,
     ButtonModule,
     TreeModule,
