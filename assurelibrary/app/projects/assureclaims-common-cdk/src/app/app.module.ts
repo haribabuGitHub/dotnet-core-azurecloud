@@ -1,4 +1,4 @@
-import { OrgTreeModule } from './../../../assureclaims-common/src/lib/components/org-tree/org-tree.module';
+import { LookupModule } from './../../../assureclaims-common/src/lib/components/lookup/lookup.module';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 
@@ -15,7 +15,7 @@ import { AssureclaimsCommonModule } from './../../../assureclaims-common/src/lib
     AppRoutingModule,
     AssureclaimsCommonModule.forRoot(),
     LabelModule,
-    OrgTreeModule
+    LookupModule
   ],
   providers: [],
   bootstrap: [AppComponent]

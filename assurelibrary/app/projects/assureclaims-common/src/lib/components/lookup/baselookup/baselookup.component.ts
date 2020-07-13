@@ -13,6 +13,7 @@ import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
+
 @Component({
   selector: 'assureclaims-common-baselookup',
   templateUrl: './baselookup.component.html',
@@ -36,9 +37,13 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input('sourcerequest') codeRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
   @Input() codeGridStateReq: IRequest;
+  @Input('defaulttoolbar') defaulttoolbar: boolean = true;
+  @Input('customtoolbar') customtoolbar: boolean = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input() node = '';
+  @Input('setSelectionResult') setSelectionResult: (input: any) => [{}];
   @Input('gridstaterequest') gridStateRequest: IRequest;
+
 
   @Output()
   resultChange: EventEmitter<T | Array<T>> = new EventEmitter<T | Array<T>>();
@@ -77,7 +82,6 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
   constructor(private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
     console.log('this.type', this.lookupType);
-
   }
 
   ngOnInit() {
@@ -132,6 +136,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   chipmouseEnter = () => {
     this.removable = true;
   }
+
   chipmouseLeave = () => {
     this.removable = false;
   }
@@ -212,6 +217,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
     }, 0);
   }
+
   private _filter(val: string): Observable<T[]> {
     return this.lookupService.getData(this.codeRequest)
       .pipe(
@@ -222,31 +228,42 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   private setResult(val) {
-    switch (this.lookupType) {
-      case ELookupType.MULTI:
-        if (!this.resultValue) {
-          this.resultValue = [];
-        }
-        if (val.constructor === Array) {
-          val.forEach(element => {
-            const filteredValue = this.resultValue.filter((x) => x.id === element.id);
+    if (this.lookupType == ELookupType.MULTI) {
+      if (!this.resultValue) {
+        this.resultValue = [];
+      }
+    }
+    if (this.setSelectionResult) {
+      let updatedElement: Array<any> = this.setSelectionResult(val);
+      updatedElement.forEach(element => {
+        this.resultValue.push(element);
+        this.lookupDisplayFn(element);
+      });
+    }
+    else {
+      switch (this.lookupType) {
+        case ELookupType.MULTI:
+          if (val.constructor === Array) {
+            val.forEach(element => {
+              const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
             if (!filteredValue || filteredValue.length === 0) {
-              this.resultValue.push(element);
-              this.lookupDisplayFn(element);
+                this.resultValue.push(element);
+                this.lookupDisplayFn(element);
+              }
+            });
+          } else {
+            const filteredValue = this.resultValue.filter((x) => x.id === val.id);
+            if (!filteredValue) {
+              this.resultValue.push(val);
+              this.lookupDisplayFn(val);
             }
-          });
-        } else {
-          const filteredValue = this.resultValue.filter((x) => x.id === val.id);
-          if (!filteredValue) {
-            this.resultValue.push(val);
-            this.lookupDisplayFn(val);
           }
-        }
-        break;
-      default:
-        this.resultValue = val;
-        this.lookupDisplayFn(val);
-        break;
+          break;
+        default:
+          this.resultValue = val;
+          this.lookupDisplayFn(val);
+          break;
+      }
     }
   }
 

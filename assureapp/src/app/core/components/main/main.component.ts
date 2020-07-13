@@ -1,4 +1,5 @@
 import { Component, OnInit, HostBinding } from '@angular/core';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 
 @Component({
   selector: 'app-main',
@@ -7,9 +8,14 @@ import { Component, OnInit, HostBinding } from '@angular/core';
 })
 export class MainComponent implements OnInit {
   @HostBinding('attr.ngNoHost') noHost = '';
-  constructor() { }
+  routerIcon: any;
+  previousState: string;
+  constructor(router: Router, route: ActivatedRoute) {
+
+  }
 
   ngOnInit() {
   }
+
 
 }

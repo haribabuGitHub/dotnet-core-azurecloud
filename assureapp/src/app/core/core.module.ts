@@ -11,10 +11,11 @@ import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
 import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
-import { MenuComponent } from './components/menu/menu.component';
+import { RouteNavigationService } from './services/route-navigation.service';
+import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
 
 @NgModule({
-  declarations: [HeaderComponent, FooterComponent, SidenavComponent, MainComponent, MenuComponent, AppNumberValidateDirective],
+  declarations: [HeaderComponent, FooterComponent, SidenavComponent, MainComponent, AppNumberValidateDirective, NavigationBarComponent],
   imports: [
     CommonModule,
     MatDialogModule,
@@ -43,7 +44,7 @@ export class CoreModule {
   static forRoot(): ModuleWithProviders {
     return {
       ngModule: CoreModule,
-      providers: [ResourceRequestService]
+      providers: [ResourceRequestService, RouteNavigationService]
     };
   }
 }

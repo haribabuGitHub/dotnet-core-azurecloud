@@ -2,6 +2,7 @@ import { FormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DropdownComponent } from './dropdown.component';
+import { DXCSelectModule } from 'dxc-ngx-cdk';
 
 import { MatLabel, MatFormField, MatSelectModule, MatFormFieldModule } from '@angular/material';
 
@@ -11,7 +12,8 @@ import { MatLabel, MatFormField, MatSelectModule, MatFormFieldModule } from '@an
     CommonModule,
     MatSelectModule,
     MatFormFieldModule,
-    FormsModule
+    FormsModule,
+    DXCSelectModule
   ],
   exports: [DropdownComponent]
 })

@@ -7,6 +7,12 @@ import { HttpParams } from '@angular/common/http';
 import { baseCodesPath, baseResourcePath, baseGridStatePath } from '../../../core/services/service-resource.constant';
 
 
+const TreeSourceRequest: IRequest = {
+  url: 'http://localhost:62164/organisationhierarchy?format=tree&defaultlevel=F&allowedlevel=8&isfromlookup=true&effdatefilter=0',
+  methodtype: EMethod.GET
+};
+
+
 const gridRequest: IRequest = {
   url: baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'),
   methodtype: EMethod.GET,
@@ -34,6 +40,24 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
+
+  treeSourceRequest = TreeSourceRequest;
+  allowMultipleSelection = true;
+  topNode = [{
+    name: 'Organization Hierarchy',
+    text: 'Organization Hierarchy',
+    lastname: '3102016_PT21',
+    ischild: '1',
+    child_name: 'company',
+    code: 'C',
+    id: -20000,
+    level: '1',
+    children: [],
+    icon: 'material-icons mdi mdi-file-tree icontree',
+    state: { opened: true, disabled: true }
+  }];
+
+
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -51,6 +75,14 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
     this.canvasDocumentModelRequest.url = this.helper.getCodesPath(this.canvasDocumentModelRequest.url);
     this.resourceRequest.url = this.helper.getResourcePath(this.resourceRequest.url);
     this.gridStateRequest.url = this.helper.getResourcePath(this.gridStateRequest.url);
+
+    let params = new HttpParams();
+    params = params.append('format', 'tree');
+    params = params.append('defaultlevel', 'DT');
+    params = params.append('allowedlevel', '8');
+    params = params.append('isfromlookup', 'true');
+    params = params.append('effdatefilter', '0');
+
   }
 
   ngOnInit() {

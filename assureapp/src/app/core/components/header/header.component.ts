@@ -1,21 +1,28 @@
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ConfirmationDialogService } from 'assureclaims-common';
-
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss']
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   userZones: List<any>;
   useLoginName = '';
   showDefaultImage = false;
   userPhoto = '';
-  selectedIndex =1;
-  constructor(private helper: HeaderService, private confirmationDialogService: ConfirmationDialogService) { }
+  selectedIndex = 1;
+
+  constructor(private helper: HeaderService,
+
+    private confirmationDialogService: ConfirmationDialogService) {
+
+
+
+
+  }
 
   ngOnInit() {
     this.useLoginName = window.localStorage.getItem('rma.csc.com.setfullName');
@@ -27,6 +34,12 @@ export class HeaderComponent implements OnInit {
         this.showDefaultImage = true;
       }
     });
+
+
+  }
+
+  ngOnDestroy(){
+    ///this.router.uns
   }
 
   logout = () => {

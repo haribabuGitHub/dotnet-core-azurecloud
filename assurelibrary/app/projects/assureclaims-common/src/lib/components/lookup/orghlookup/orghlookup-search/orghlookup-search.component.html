@@ -1,0 +1,158 @@
+<div class="panel panel-info" panel-class="panel-info" is-open="isAccordianOpen" style="padding: 1.5%">
+  <div>
+    <div class="row panel-heading active" tabindex="0" style=""><label style="color: #fff">Org Hierarchy Options
+      </label></div>
+    <div class="row rowmargintop">
+    </div>
+    <div class="row">
+      <div class="col-md-12 ng-binding" style="font-size:12px;float:left;font-weight:700;
+        color:#1f74ad;background-color:#f0f8ff;">
+        {{resource.lblfilterOrgHierarchy}}</div>
+    </div>
+    <div class="row rowmargintop">
+    </div>
+    <div class="row">
+      <div class="form-group col-md-12">
+        <label for="exampleInputName2">{{resource.lblDefaultExpansion}}</label>
+        <div>
+          <assureclaims-common-dropdown labelPosition="after" [(value)]="defaultOrghLevel" [options]="orghLevel">
+          </assureclaims-common-dropdown>
+        </div>
+
+        <!-- <select name="orghLevel" role="combobox" aria-label="Default Expansion Level for List"
+          ng-model="orghierarchyVM.orghLevel_default" placeholder="Expansion Level" class="form-control select-panel-sm"
+          ng-init="" ng-change="orghierarchyVM.orghLevelChange(orghierarchyVM.orghLevel_default);"
+          ng-options="orghLevel_s.text for orghLevel_s in orghLevel.option"
+          ng-disabled="orghierarchyVM.DisableDefaultExpansion">
+        </select> -->
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12" style="font-size:12px;float:left;font-weight:700;color:#1f74ad;background-color:#f0f8ff;">
+        {{resource.lblSearchOrgHierarchy}}</div>
+    </div>
+    <div class="row rowmargintop">
+      <div class="form-group col-md-6">
+        <label for="exampleInputName2">{{resource.lblSearchSelectedBranch}}</label>
+        <!-- <input type="checkbox" role="checkbox" aria-label="Search Within Selected Branch"
+          ng-change="orghierarchyVM.SearchSpecificBranch(orghierarchyVM.SearchSpecificBranch.chk);"
+          class="form-control ng-pristine ng-untouched ng-empty ng-valid "
+          ng-model="orghierarchyVM.SearchSpecificBranch.chk" ng-disabled="orghierarchyVM.disableSearchSpecificchk"> -->
+        <div>
+          <assureclaims-common-checkbox labelPosition="after" [(checked)]="searchSpecificBranch">
+          </assureclaims-common-checkbox>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="exampleInputEmail2">{{resource.lblFilterEffectiveDate}}</label>
+        <!-- <input type="checkbox" role="checkbox" aria-label="{{::orghierarchyres.lblFilterEffectiveDate}}"
+          ng-change="orghierarchyVM.filterEffectiveDate(orghierarchyVM.sChkFilter.chk);;"
+          class="form-control ng-pristine ng-untouched ng-empty ng-valid "
+          ng-model="orghierarchyVM.sChkFilter.chk"> -->
+        <div>
+          <assureclaims-common-checkbox labelPosition="after" [(checked)]="sChkFilter">
+          </assureclaims-common-checkbox>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+
+      <div class="form-group col-md-6">
+        <label for="exampleInputName2">{{resource.lblSearchSpecific}}</label>
+        <!-- <select name="orghLevelSearch" role="combobox" aria-label="{{::orghierarchyres.lblSearchSpecific}}"
+          ng-model="orghierarchyVM.orghSearch.orghLevelSearch" placeholder="Organization Hierarchy"
+          class="form-control select-panel-sm" ng-init="orghierarchyVM.orghSearch.orghLevelSearch"
+          ng-options="orghLevel_s.text for orghLevel_s in orghLevel.option">
+        </select> -->
+        <div>
+          <assureclaims-common-dropdown labelPosition="after" [(value)]="orghLevelSearch" [options]="orghLevel">
+          </assureclaims-common-dropdown>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="exampleInputEmail2">String to Search</label>
+        <div>
+          <assureclaims-common-textinput size="fillParent" [(value)]="textSearch"></assureclaims-common-textinput>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="form-group col-md-6">
+        <label for="exampleInputEmail2">{{resource.lblSearchOrgHierarchy}}</label>
+        <div>
+          <assureclaims-common-textinput size="fillParent" [(value)]="orghCity"></assureclaims-common-textinput>
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="exampleInputEmail2">{{resource.lblStatebtn}}</label>
+        <!-- <p>
+          <rmalookup id="state" accessibility="[orghierarchyres.lblState, null, orghierarchyres.lblStateBtn ]"
+            label="State" type="codelookuptext" result="orghierarchyVM.orghSearch.state" params='{
+              "tableName": "states",
+              "sFieldName":"Org_txtstate_codelookup",
+              "ent_table": "",
+              "tableid": "",
+               "key":"codes" }' />
+        </p> -->
+        <div>
+          <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.SELECT"
+            [lookuptype]="lookupType.SINGLE" [(result)]="state" [sourcerequest]="gridRequest"
+            [resourcerequest]="apiResource"></assureclaims-common-code-lookup>
+        </div>
+      </div>
+
+    </div>
+    <div class="row">
+      <div class="form-group col-md-12">
+        <label for="exampleInputName2">{{resource.lblZipCode}}</label>
+        <!-- <input type="text" ng-model="orghierarchyVM.orghSearch.orghZipCode" placeholder="Zip Code" class="form-control"> -->
+        <div>
+          <assureclaims-common-textinput [(value)]="orghZipCode"></assureclaims-common-textinput>
+        </div>
+      </div>
+    </div>
+    <div class="row" *ngIf="allowClone">
+      <div class="col-md-12" style="font-size:12px;float:left;font-weight:700;color:#1f74ad;background-color:#f0f8ff;">
+        {{resource.lblOrgHierarchyCloning}}</div>
+    </div>
+    <div class="row rowmargintop">
+
+      <div class="form-group col-md-6" ng-show='!orghierarchyVM.bFromLookup'>
+        <!-- <input type="radio" class="reduceradiobuttonsize"
+          ng-change="orghierarchyVM.ClonetoNext(orghierarchyVM.clonedNext);"
+          data-ng-model="orghierarchyVM.clonedNext"
+          value="true" ng-disabled="orghierarchyVM.DisableCloneNext" />
+        <span class="spanlabel">{{::orghierarchyres.lblCloneNxtLevel}}</span> -->
+        <assureclaims-common-dropdown labelPosition="after" (onChange)="clonetoNext()" [(value)]="clonedNext"
+          [options]="orghLevel" [disabled]="clonedNextDisabled"></assureclaims-common-dropdown>
+      </div>
+
+      <div class="form-group col-md-6" ng-show='!orghierarchyVM.bFromLookup'>
+        <!-- <input type="radio" class="reduceradiobuttonsize"
+          ng-change="orghierarchyVM.CloneThroughLevel(orghierarchyVM.clonedThrough);"
+          data-ng-model="orghierarchyVM.clonedThrough" value="true"
+          ng-disabled="orghierarchyVM.DisableCloneThroughRadio" /> -->
+        <assureclaims-common-dropdown labelPosition="after" (onChange)="cloneThroughLevel()" [(value)]="clonedThrough"
+          [options]="orghLevel" [disabled]="clonedThroughDisabled"></assureclaims-common-dropdown>
+        <!-- <span class="spanlabel">{{::orghierarchyres.lblCloneThroughLevel}}</span> -->
+        <assureclaims-common-label [text]="resource.lblCloneThroughLevel"></assureclaims-common-label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="form-group col-md-12" ng-show='!orghierarchyVM.bFromLookup'>
+        <!-- <select name="orghCloneLevel" ng-model="orghierarchyVM.orghSearch.CloneLevel"
+        placeholder="Clone Level"
+          class="form-control select-panel-sm" ng-init=""
+          ng-options="orghLevel_s.text for orghLevel_s in orghLevel.option"
+          ng-disabled="orghierarchyVM.DisableCloneThrough">
+        </select> -->
+        <div>
+          <assureclaims-common-dropdown labelPosition="after" [(value)]="cloneLevel" [options]="orghLevel"
+            [disabled]="disableCloneThrough"></assureclaims-common-dropdown>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

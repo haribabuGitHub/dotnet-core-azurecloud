@@ -3,35 +3,14 @@
     <div class="scroll ps ps--active-y">
       <ul class="list-unstyled">
         <li class="active">
-          <a href="#">
+          <a>
             <i class="iconsminds-shop-4"></i>
             <span>Wrok in Progress</span>
           </a>
         </li>
-        <li class="item">
-          <a href="#">
-            <i class="iconsminds-digital-drawing"></i>Bank Account
-          </a>
-        </li>
-        <li class="item">
-          <a href="#">
-            <i class="iconsminds-air-balloon-1"></i> GC (041717)
-          </a>
-        </li>
-        <li class="item">
-          <a href="#">
-            <i class="iconsminds-pantone"></i> Word Merge
-            Email Details
-          </a>
-        </li>
-        <li class="item">
-          <a href="#">
-            <i class="iconsminds-three-arrow-fork"></i> Encounter Listing Report Config
-          </a>
-        </li>
-        <li class="item">
-          <a href="#">
-            <i class="iconsminds-three-arrow-fork"></i> Encounter Listing Report Config
+        <li class="item" *ngFor="let workScreen of workScreen; let i = index;">
+          <a routerlinkactive="active" class="active" [routerLink]="[workScreen.href]">
+            <i class="iconsminds-digital-drawing"></i>{{workScreen.title}}
           </a>
         </li>
       </ul>
