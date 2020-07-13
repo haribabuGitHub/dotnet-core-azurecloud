@@ -175,16 +175,16 @@ namespace Claims.UtilitiesAPI.Helpers
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
             {
-                objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
-                objLobParameter.MedicalReserveTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.MedicalReserveTypeCodeIds, objCache);
-                objLobParameter.RSWCLaimTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.RSWCLaimTypeCodeListIds, objCache);
-                objLobParameter.RSWCLaimStatusCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.RSWCLaimStatusCodeListIds, objCache);
-                objLobParameter.AutoCloseTransTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.AutoCloseTransTypeCodeListIds, objCache);
-                objLobParameter.AutoAdjustTransTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.AutoAdjustTransTypeCodeListIds, objCache);
-                objLobParameter.RsvCollRsvTypeCodeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.RsvCollRsvTypeCodeListIds, objCache);
-                objLobParameter.PerReserveTypesBalance = objUtilitiesHelper.setCodeListInfo(objLobParameter.PerReserveTypesBalanceIds, objCache);
-                objLobParameter.PerReserveTypesIncurred = objUtilitiesHelper.setCodeListInfo(objLobParameter.PerReserveTypesIncurredIds, objCache);
-                objLobParameter.DeductibleReservesTypeList = objUtilitiesHelper.setCodeListInfo(objLobParameter.DeductibleReservesTypeIds, objCache);
+                objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
+                objLobParameter.MedicalReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.MedicalReserveTypeCodeIds, objCache);
+                objLobParameter.RSWCLaimTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RSWCLaimTypeCodeListIds, objCache);
+                objLobParameter.RSWCLaimStatusCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RSWCLaimStatusCodeListIds, objCache);
+                objLobParameter.AutoCloseTransTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.AutoCloseTransTypeCodeListIds, objCache);
+                objLobParameter.AutoAdjustTransTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.AutoAdjustTransTypeCodeListIds, objCache);
+                objLobParameter.RsvCollRsvTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RsvCollRsvTypeCodeListIds, objCache);
+                objLobParameter.PerReserveTypesBalance = objUtilitiesHelper.SetCodeListInfo(objLobParameter.PerReserveTypesBalanceIds, objCache);
+                objLobParameter.PerReserveTypesIncurred = objUtilitiesHelper.SetCodeListInfo(objLobParameter.PerReserveTypesIncurredIds, objCache);
+                objLobParameter.DeductibleReservesTypeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.DeductibleReservesTypeIds, objCache);
             }
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();

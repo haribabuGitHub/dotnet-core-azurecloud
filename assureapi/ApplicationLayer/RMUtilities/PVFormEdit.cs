@@ -57,7 +57,12 @@ namespace Claims.Application.RMUtilities
                 if (object.ReferenceEquals(uxXsltTransform, null))
                 {
                     uxXsltTransform = new XslCompiledTransform();
-                    uxXsltTransform.Load(typeof(xmlTransform));
+                    RMConfigurator objRMConfig = new RMConfigurator(configKeys);
+                    XsltSettings sets = new XsltSettings(true, true);
+                    var resolver = new XmlUrlResolver();
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+                    uxXsltTransform.Load(sPath, sets, resolver);
+                    //uxXsltTransform.Load(typeof(xmlTransform));
                 }
 
                 return uxXsltTransform;
@@ -5299,6 +5304,7 @@ namespace Claims.Application.RMUtilities
                         {
                             XsltArgumentList xslArg = new XsltArgumentList();
                             StringWriter sw = new StringWriter();
+                             
                             UXXsltTransform.Transform(objXMLForm, xslArg, sw);
                             objUXView = XDocument.Parse(sw.ToString());
                             sSelectedButtons = ((XmlElement)p_objXMLDocument.SelectSingleNode("//Buttons")).InnerText;
@@ -6222,6 +6228,7 @@ namespace Claims.Application.RMUtilities
             XElement element = new XElement("form");
             XElement group = XElement.Parse(viewXml);
             element.Add(group);
+             
             UXXsltTransform.Transform(element.CreateReader(), xslArg, sw);
             group = XElement.Parse(sw.ToString());
             if (!object.ReferenceEquals(group, null) && !object.ReferenceEquals(group.Descendants("group"), null) && group.Descendants("group").Count() > 0)
