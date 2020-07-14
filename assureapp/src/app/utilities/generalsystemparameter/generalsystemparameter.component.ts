@@ -48,9 +48,12 @@ export class GeneralsystemparameterComponent implements OnInit {
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
     this.helper.save(setting).subscribe((response) => {
+
       if (response !== undefined &&
         response.errors !== undefined &&
         response.errors.length === 0) {
+        this.generalsettingForm.markAsPristine();
+        this.generalsettingForm.markAsUntouched();
         this.messageService.Success('Saved Successfully.');
       }
     });

@@ -27,7 +27,7 @@ export class OrghlookupSearchComponent implements OnInit {
   sChkFilterValue = false;
   orghLevelSearchValue = 0;
   orghCityValue = '';
-  stateValue: Code = { Id: 0, Desc: '', ShortCode: '', Table: '' };
+  stateValue: Code = { id: 0, desc: '', shortCode: '', table: '' };
   orghZipCodeValue = '';
   defaultOrghLevelValue = 7;
 

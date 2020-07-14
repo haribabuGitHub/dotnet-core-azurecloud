@@ -103,8 +103,13 @@
         <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
           #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
 
-        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0; width:4%; right: 0;float: right;
-        position: absolute; bottom: 10%;">
+        <div class="mat-select-arrow-wrapper" (click)="open($event)"
+        style="right: 0;
+        width: 8%;
+        right: 0;
+        float: right;
+        position: absolute;
+        bottom: 5%;">
           <div class="mat-select-arrow"></div>
         </div>
         <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
