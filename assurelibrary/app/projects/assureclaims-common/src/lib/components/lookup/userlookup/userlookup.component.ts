@@ -7,9 +7,6 @@ import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Helper } from '../../../helpers/grid/helper';
-import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
-import { isBuffer } from 'util';
-import { Console } from 'console';
 
 @Component({
   selector: 'assureclaims-common-user-lookup',

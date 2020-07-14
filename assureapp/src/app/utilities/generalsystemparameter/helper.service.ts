@@ -360,6 +360,9 @@ export class GeneralsystemparameterService {
       incidentCollectionList: [],
       jurisInPolicyTrackingList: [],
       orgLevelList: [],
+      psoEventIdList: [],
+      tmUserIdList: [],
+      languageFormatList:[],
       searchExternalPolicyList: [],
       taskManagerEmailList: [],
       tmEmailUsersList: [[{}]],
@@ -564,7 +567,7 @@ export class GeneralsystemparameterService {
     return this._reqResource.multiLingualResource(_request);
   }
 
-  getUtilityPath(href: string): string{
+  getUtilityPath(href: string): string {
     return this._reqResource.createUtiltyPath(href);
   }
 

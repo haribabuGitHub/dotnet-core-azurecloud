@@ -34,3 +34,4 @@ export * from './lib/components/confirmation-dialog/confirmation-dialog.service'
 export * from './lib/components/tree/tree.module';
 export * from './lib/models/startup/configuration.model';
 export * from './lib/models/grid/grid.model';
+export * from './lib/components/confirmation-dialog/confirmation-dialog.module';

@@ -1,7 +1,7 @@
 export interface TreeNode {
   name: string;
   text: string;
-  lastname: string;
+  lastName: string;
   ischild: string;
   child_name: string;
   code: string;
@@ -17,4 +17,7 @@ interface NodeState {
   disabled: boolean;
 }
 
-
+enum Action {
+  SELECTED,
+  CHILDEXPAND
+}

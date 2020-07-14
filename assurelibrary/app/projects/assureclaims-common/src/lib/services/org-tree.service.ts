@@ -23,4 +23,17 @@ export class OrgTreeService {
     }
 
   }
+
+  childNodeList(request: IRequest): Observable<any> {
+    switch (request.methodtype) {
+      case EMethod.GET:
+        return this.uxapicall.get(request.url);
+        break;
+      case EMethod.POST:
+        return this.uxapicall.post(request.url, request.body, request.params);
+        break;
+      default:
+        break;
+    }
+  }
 }

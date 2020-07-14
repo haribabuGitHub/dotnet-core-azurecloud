@@ -1,0 +1,10197 @@
+(function (global, factory) {
+    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('@angular/common/http'), require('rxjs/operators'), require('rxjs'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('emotion'), require('util'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
+    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', '@angular/common/http', 'rxjs/operators', 'rxjs', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'emotion', 'util', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
+    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.ng.common.http, global.rxjs.operators, global.rxjs, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.emotion, global.util, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
+}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, http, operators, rxjs, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, emotion, util, select, ngxMaterialTimepicker, dialog) { 'use strict';
+
+    pdfMake = pdfMake && pdfMake.hasOwnProperty('default') ? pdfMake['default'] : pdfMake;
+    pdfFonts = pdfFonts && pdfFonts.hasOwnProperty('default') ? pdfFonts['default'] : pdfFonts;
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/toaster/message.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var MessageToast = /** @class */ (function (_super) {
+        tslib.__extends(MessageToast, _super);
+        // constructor is only necessary when not using AoT
+        function MessageToast(toastrService, toastPackage) {
+            var _this = _super.call(this, toastrService, toastPackage) || this;
+            _this.toastrService = toastrService;
+            _this.toastPackage = toastPackage;
+            // used for demo purposes
+            _this.undoString = 'undo';
+            return _this;
+        }
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        MessageToast.prototype.action = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            event.stopPropagation();
+            this.undoString = 'undid';
+            this.toastPackage.triggerAction();
+            return false;
+        };
+        MessageToast.decorators = [
+            { type: core.Component, args: [{
+                        selector: '[pink-toast-component]',
+                        template: "\n  <div class=\"row\" [style.display]=\"state.value === 'inactive' ? 'none' : ''\">\n    <div class=\"col-9\">\n      <div *ngIf=\"title\" [class]=\"options.titleClass\" [attr.aria-label]=\"title\">\n        {{ title }}\n      </div>\n      <div *ngIf=\"message && options.enableHtml\" role=\"alert\" aria-live=\"polite\"\n        [class]=\"options.messageClass\" [innerHTML]=\"message\">\n      </div>\n      <div *ngIf=\"message && !options.enableHtml\" role=\"alert\" aria-live=\"polite\"\n        [class]=\"options.messageClass\" [attr.aria-label]=\"message\">\n        {{ message }}\n      </div>\n    </div>\n    <div class=\"col-3 text-right\">\n      <!-- <a *ngIf=\"!options.closeButton\" class=\"btn btn-pink btn-sm\" (click)=\"action($event)\">\n        {{ undoString }}\n      </a> -->\n      <a *ngIf=\"options.closeButton\" (click)=\"remove()\" class=\"btn btn-pink btn-sm\">\n        close\n      </a>\n    </div>\n  </div>\n  <div *ngIf=\"options.progressBar\">\n    <div class=\"toast-progress\" [style.width]=\"width + '%'\"></div>\n  </div>\n  ",
+                        animations: [
+                            animations.trigger('flyInOut', [
+                                animations.state('inactive', animations.style({
+                                    opacity: 0,
+                                })),
+                                animations.transition('inactive => active', animations.animate('400ms ease-out', animations.keyframes([
+                                    animations.style({
+                                        transform: 'translate3d(100%, 0, 0) skewX(-30deg)',
+                                        opacity: 0,
+                                    }),
+                                    animations.style({
+                                        transform: 'skewX(20deg)',
+                                        opacity: 1,
+                                    }),
+                                    animations.style({
+                                        transform: 'skewX(-5deg)',
+                                        opacity: 1,
+                                    }),
+                                    animations.style({
+                                        transform: 'none',
+                                        opacity: 1,
+                                    }),
+                                ]))),
+                                animations.transition('active => removed', animations.animate('400ms ease-out', animations.keyframes([
+                                    animations.style({
+                                        opacity: 1,
+                                    }),
+                                    animations.style({
+                                        transform: 'translate3d(100%, 0, 0) skewX(30deg)',
+                                        opacity: 0,
+                                    }),
+                                ]))),
+                            ]),
+                        ],
+                        preserveWhitespaces: false,
+                        styles: ["\n    :host {\n      /* background-color: #cb2431; */\n      position: relative;\n      overflow: hidden;\n      margin: 0 0 6px;\n      padding: 10px 10px 10px 10px;\n      width: 300px;\n      border-radius: 3px 3px 3px 3px;\n      color: #FFFFFF;\n      pointer-events: all;\n      cursor: pointer;\n    }\n    .btn-pink {\n      -webkit-backface-visibility: hidden;\n      -webkit-transform: translateZ(0);\n    }\n  "]
+                    }] }
+        ];
+        /** @nocollapse */
+        MessageToast.ctorParameters = function () { return [
+            { type: ngxToastr.ToastrService },
+            { type: ngxToastr.ToastPackage }
+        ]; };
+        return MessageToast;
+    }(ngxToastr.Toast));
+    if (false) {
+        /** @type {?} */
+        MessageToast.prototype.undoString;
+        /**
+         * @type {?}
+         * @protected
+         */
+        MessageToast.prototype.toastrService;
+        /** @type {?} */
+        MessageToast.prototype.toastPackage;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/toaster/message.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var MessageService = /** @class */ (function () {
+        function MessageService(toastr) {
+            this.toastr = toastr;
+        }
+        /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        MessageService.prototype.Success = /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        function (message, header) {
+            this.toastr.success(message, header, {
+                disableTimeOut: true,
+                positionClass: 'toast-bottom-right',
+            });
+        };
+        /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        MessageService.prototype.Error = /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        function (message, header) {
+            this.toastr.error(message, header, {
+                disableTimeOut: true,
+                positionClass: 'toast-top-full-width',
+            });
+        };
+        /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        MessageService.prototype.Warning = /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        function (message, header) {
+            this.toastr.warning(message, header, {
+                disableTimeOut: true,
+                positionClass: 'toast-top-full',
+            });
+        };
+        /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        MessageService.prototype.Info = /**
+         * @param {?} message
+         * @param {?=} header
+         * @return {?}
+         */
+        function (message, header) {
+            this.toastr.info(message, header, {
+                disableTimeOut: true,
+                positionClass: 'toast-bottom-right',
+            });
+        };
+        /**
+         * @private
+         * @param {?} message
+         * @return {?}
+         */
+        MessageService.prototype.Custom = /**
+         * @private
+         * @param {?} message
+         * @return {?}
+         */
+        function (message) {
+        };
+        MessageService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        MessageService.ctorParameters = function () { return [
+            { type: ngxToastr.ToastrService }
+        ]; };
+        /** @nocollapse */ MessageService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function MessageService_Factory() { return new MessageService(core.ɵɵinject(ngxToastr.ToastrService)); }, token: MessageService, providedIn: "root" });
+        return MessageService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        MessageService.prototype.toastr;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/httpconfiguration/httpcall.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var HttpcallService = /** @class */ (function () {
+        function HttpcallService(http) {
+            this.http = http;
+        }
+        /**
+         * @template T
+         * @param {?} url
+         * @param {?=} paramsQ
+         * @return {?}
+         */
+        HttpcallService.prototype.get = /**
+         * @template T
+         * @param {?} url
+         * @param {?=} paramsQ
+         * @return {?}
+         */
+        function (url, paramsQ) {
+            return this.http.get(url, { params: paramsQ });
+        };
+        /**
+         * @template T
+         * @param {?} url
+         * @param {?} body
+         * @param {?=} paramsQ
+         * @return {?}
+         */
+        HttpcallService.prototype.post = /**
+         * @template T
+         * @param {?} url
+         * @param {?} body
+         * @param {?=} paramsQ
+         * @return {?}
+         */
+        function (url, body, paramsQ) {
+            return this.http.post(url, body, { params: paramsQ });
+        };
+        /**
+         * @template T
+         * @param {?} url
+         * @param {?} body
+         * @return {?}
+         */
+        HttpcallService.prototype.put = /**
+         * @template T
+         * @param {?} url
+         * @param {?} body
+         * @return {?}
+         */
+        function (url, body) {
+            return this.http.put(url, body);
+        };
+        /**
+         * @template T
+         * @param {?} url
+         * @return {?}
+         */
+        HttpcallService.prototype.delete = /**
+         * @template T
+         * @param {?} url
+         * @return {?}
+         */
+        function (url) {
+            return this.http.delete(url);
+        };
+        /**
+         * @template T
+         * @param {?} url
+         * @param {?} body
+         * @return {?}
+         */
+        HttpcallService.prototype.patch = /**
+         * @template T
+         * @param {?} url
+         * @param {?} body
+         * @return {?}
+         */
+        function (url, body) {
+            return this.http.patch(url, body);
+        };
+        HttpcallService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        HttpcallService.ctorParameters = function () { return [
+            { type: http.HttpClient }
+        ]; };
+        /** @nocollapse */ HttpcallService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function HttpcallService_Factory() { return new HttpcallService(core.ɵɵinject(http.HttpClient)); }, token: HttpcallService, providedIn: "root" });
+        return HttpcallService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        HttpcallService.prototype.http;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/spinner/loader.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /**
+     * @record
+     */
+    function LoaderState() { }
+    if (false) {
+        /** @type {?} */
+        LoaderState.prototype.show;
+    }
+    var LoaderService = /** @class */ (function () {
+        function LoaderService() {
+            this.loaderSubject = new rxjs.Subject();
+            this.loaderState = this.loaderSubject.asObservable();
+        }
+        /**
+         * @return {?}
+         */
+        LoaderService.prototype.show = /**
+         * @return {?}
+         */
+        function () {
+            this.loaderSubject.next({ show: true });
+        };
+        /**
+         * @return {?}
+         */
+        LoaderService.prototype.hide = /**
+         * @return {?}
+         */
+        function () {
+            this.loaderSubject.next({ show: false });
+        };
+        LoaderService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        LoaderService.ctorParameters = function () { return []; };
+        /** @nocollapse */ LoaderService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function LoaderService_Factory() { return new LoaderService(); }, token: LoaderService, providedIn: "root" });
+        return LoaderService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        LoaderService.prototype.loaderSubject;
+        /** @type {?} */
+        LoaderService.prototype.loaderState;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/httpconfiguration/interceptor.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var InterceptorService = /** @class */ (function () {
+        function InterceptorService(injector) {
+            this.injector = injector;
+            this._loaderService = this.injector.get(LoaderService);
+            this._logService = this.injector.get(MessageService);
+        }
+        /**
+         * @param {?} request
+         * @param {?} next
+         * @return {?}
+         */
+        InterceptorService.prototype.intercept = /**
+         * @param {?} request
+         * @param {?} next
+         * @return {?}
+         */
+        function (request, next) {
+            var _this = this;
+            if (!request.url.endsWith('.json')) {
+                this._loaderService.show();
+            }
+            /** @type {?} */
+            var header = new http.HttpHeaders();
+            /** @type {?} */
+            var headerJson = {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                Authorization: 'bearer ' + ((localStorage.getItem('session') == null) ?
+                    localStorage.getItem('rma.csc.com.session').replace(/\"/g, '') : ''),
+                clientId: '' + localStorage.getItem('clientId') == null ?
+                    localStorage.getItem('rma.csc.com') : '0',
+                userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
+                dsnName: localStorage.getItem('rma.csc.com.dsnName').replace(/\"/g, ''),
+            };
+            /** @type {?} */
+            var headersConfig = new http.HttpHeaders(headerJson);
+            request = request.clone({
+                headers: headersConfig
+            });
+            return next.handle(request).pipe(operators.tap((/**
+             * @param {?} ev
+             * @return {?}
+             */
+            function (ev) {
+                if (ev.type !== 0 && !request.url.endsWith('.json')) {
+                    _this._loaderService.hide();
+                    if (ev.type === 4 && ev['body'] !== undefined && ev['body'].errors !== undefined) {
+                        ev['body'].errors.forEach((/**
+                         * @param {?} err
+                         * @return {?}
+                         */
+                        function (err) {
+                            if (err.type === 2) {
+                                _this._logService.Error(err.message, '');
+                            }
+                        }));
+                    }
+                }
+                else if (ev.type === 2 && !request.url.endsWith('.json')) {
+                    _this._logService.Error(ev);
+                }
+                if (ev instanceof http.HttpResponse) {
+                }
+            }), (/**
+             * @param {?} error
+             * @return {?}
+             */
+            function (error) {
+                if (error instanceof http.HttpErrorResponse) {
+                    if (error.url.indexOf('config.json') < 0) {
+                        // tslint:disable-next-line: no-shadowed-variable
+                        ///const header: string = error.status + ': ' + error.statusText;
+                        /** @type {?} */
+                        var message = error.error.title;
+                        _this._loaderService.hide();
+                        _this._logService.Error(message, '');
+                    }
+                }
+            })));
+        };
+        InterceptorService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        InterceptorService.ctorParameters = function () { return [
+            { type: core.Injector }
+        ]; };
+        /** @nocollapse */ InterceptorService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(core.ɵɵinject(core.INJECTOR)); }, token: InterceptorService, providedIn: "root" });
+        return InterceptorService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        InterceptorService.prototype._localstorage;
+        /**
+         * @type {?}
+         * @private
+         */
+        InterceptorService.prototype._logService;
+        /**
+         * @type {?}
+         * @private
+         */
+        InterceptorService.prototype._loaderService;
+        /**
+         * @type {?}
+         * @private
+         */
+        InterceptorService.prototype.injector;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/startup/configurationsetup.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var ConfigurationsetupService = /** @class */ (function () {
+        function ConfigurationsetupService() {
+            var _this = this;
+            this.config = (/**
+             * @param {?=} config
+             * @return {?}
+             */
+            function (config) {
+                _this.configservice = config;
+                return _this.configservice;
+            });
+        }
+        ConfigurationsetupService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        ConfigurationsetupService.ctorParameters = function () { return []; };
+        /** @nocollapse */ ConfigurationsetupService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function ConfigurationsetupService_Factory() { return new ConfigurationsetupService(); }, token: ConfigurationsetupService, providedIn: "root" });
+        return ConfigurationsetupService;
+    }());
+    if (false) {
+        /** @type {?} */
+        ConfigurationsetupService.prototype.configservice;
+        /** @type {?} */
+        ConfigurationsetupService.prototype.config;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/assureclaims-common.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var AssureclaimsCommonModule = /** @class */ (function () {
+        function AssureclaimsCommonModule() {
+        }
+        /**
+         * @return {?}
+         */
+        AssureclaimsCommonModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: AssureclaimsCommonModule,
+                providers: [HttpcallService, LoaderService, MessageService,
+                    ConfigurationsetupService, InterceptorService]
+            };
+        };
+        AssureclaimsCommonModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [
+                            MessageToast,
+                        ],
+                        entryComponents: [MessageToast],
+                        imports: [
+                            common.CommonModule,
+                            animations$1.BrowserAnimationsModule,
+                            forms.FormsModule,
+                            forms.ReactiveFormsModule,
+                            http.HttpClientModule,
+                            mde.MdePopoverModule,
+                            ngxToastr.ToastrModule.forRoot({ toastComponent: MessageToast }),
+                            ngxToastr.ToastContainerModule
+                        ],
+                        providers: [HttpcallService,
+                            InterceptorService,
+                            {
+                                provide: http.HTTP_INTERCEPTORS,
+                                useClass: InterceptorService,
+                                multi: true,
+                            }],
+                        exports: [http.HttpClientModule, MessageToast]
+                    },] }
+        ];
+        return AssureclaimsCommonModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/button/button.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var ButtonComponent = /** @class */ (function () {
+        function ButtonComponent() {
+            var _this = this;
+            this.iconname = '';
+            this.onclick = new core.EventEmitter();
+            this.onClick = (/**
+             * @return {?}
+             */
+            function () {
+                _this.onclick.emit();
+            });
+        }
+        /**
+         * @return {?}
+         */
+        ButtonComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        ButtonComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-button',
+                        template: "<button type=\"button\" mat-mini-fab class=\"icon-dxc icon-primary\" (click)=\"onClick()\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n",
+                        styles: [".btnIcon{background-color:rgba(0,0,0,.18)!important}.icon-dxc{box-sizing:border-box;position:relative;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;cursor:pointer;outline:0;border:none;-webkit-tap-highlight-color:transparent;display:inline-block;white-space:nowrap;text-decoration:none;vertical-align:baseline;text-align:center;margin:0;min-width:64px;line-height:36px;padding:0;border-radius:50%;overflow:visible;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);min-width:0;width:37px;height:37px;flex-shrink:0}.icon-dxc.icon-primary{outline:0;background-color:#dcdcdc;color:#fff;box-shadow:0 3px 5px -1px rgba(0,0,0,.2),0 6px 10px 0 rgba(0,0,0,.14),0 1px 18px 0 rgba(0,0,0,.12)}.icon-dxc .icon-dxc-wrapper{padding:unset;display:inline-block}.mat-icon{background-repeat:no-repeat;display:inline-block;fill:currentColor;color:#776d6d!important;height:22px;width:24px;text-align:center;vertical-align:middle}.mat-button-wrapper{padding:unset!important;display:inline-block!important;line-height:0!important}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        ButtonComponent.ctorParameters = function () { return []; };
+        ButtonComponent.propDecorators = {
+            iconname: [{ type: core.Input }],
+            onclick: [{ type: core.Output }]
+        };
+        return ButtonComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        ButtonComponent.prototype.iconname;
+        /** @type {?} */
+        ButtonComponent.prototype.onclick;
+        /** @type {?} */
+        ButtonComponent.prototype.onClick;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/button/button.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var ButtonModule = /** @class */ (function () {
+        function ButtonModule() {
+        }
+        /**
+         * @return {?}
+         */
+        ButtonModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: ButtonModule
+            };
+        };
+        ButtonModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [ButtonComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatIconModule
+                        ],
+                        exports: [ButtonComponent]
+                    },] }
+        ];
+        return ButtonModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/grid/gridaction.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /** @enum {number} */
+    var Action = {
+        SAVE: 0,
+        RESTORE: 1,
+        EXCEL: 2,
+        PDF: 3,
+        EDIT: 4,
+        VISIBILTY: 5,
+        REFRESH: 6,
+    };
+    Action[Action.SAVE] = 'SAVE';
+    Action[Action.RESTORE] = 'RESTORE';
+    Action[Action.EXCEL] = 'EXCEL';
+    Action[Action.PDF] = 'PDF';
+    Action[Action.EDIT] = 'EDIT';
+    Action[Action.VISIBILTY] = 'VISIBILTY';
+    Action[Action.REFRESH] = 'REFRESH';
+    /** @type {?} */
+    var gridaction = [
+        {
+            value: Action.SAVE,
+            iconName: 'save',
+            label: 'save'
+        },
+        {
+            value: Action.EDIT,
+            iconName: 'create',
+            label: 'edit'
+        },
+        {
+            value: Action.RESTORE,
+            iconName: 'restore',
+            label: 'reload'
+        },
+        {
+            value: Action.VISIBILTY,
+            iconName: 'remove_red_eye',
+            label: 'hideshow',
+        },
+        {
+            value: Action.PDF,
+            iconName: 'picture_as_pdf',
+            label: 'pdf'
+        },
+        {
+            value: Action.EXCEL,
+            iconName: 'insert_drive_file',
+            label: 'excel'
+        },
+    ];
+    /** @enum {number} */
+    var PagingAction = {
+        First: 0,
+        Next: 1,
+        Prev: 2,
+        Last: 3,
+    };
+    PagingAction[PagingAction.First] = 'First';
+    PagingAction[PagingAction.Next] = 'Next';
+    PagingAction[PagingAction.Prev] = 'Prev';
+    PagingAction[PagingAction.Last] = 'Last';
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/models/startup/configuration.model.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /**
+     * @record
+     */
+    function IConfig() { }
+    if (false) {
+        /** @type {?} */
+        IConfig.prototype.SERVER;
+        /** @type {?} */
+        IConfig.prototype.TIMEOUT;
+        /** @type {?} */
+        IConfig.prototype.AUTHENTICATIONKEY;
+        /** @type {?} */
+        IConfig.prototype.HELPLINK;
+    }
+    /**
+     * @record
+     */
+    function IFormat() { }
+    if (false) {
+        /** @type {?} */
+        IFormat.prototype.addressConfig;
+        /** @type {?} */
+        IFormat.prototype.commonValidations;
+        /** @type {?} */
+        IFormat.prototype.regionalFormats;
+        /** @type {?} */
+        IFormat.prototype.settings;
+    }
+    /**
+     * @record
+     */
+    function IAddressAutocomplete() { }
+    if (false) {
+        /** @type {?} */
+        IAddressAutocomplete.prototype.apiTypeVendor;
+        /** @type {?} */
+        IAddressAutocomplete.prototype.minLength;
+        /** @type {?} */
+        IAddressAutocomplete.prototype.useAutoComplete;
+    }
+    /**
+     * @record
+     */
+    function ISetting() { }
+    if (false) {
+        /** @type {?} */
+        ISetting.prototype.allowNoteClaimantLevel;
+        /** @type {?} */
+        ISetting.prototype.allowSaveState;
+        /** @type {?} */
+        ISetting.prototype.attachment;
+        /** @type {?} */
+        ISetting.prototype.baseCurrency;
+        /** @type {?} */
+        ISetting.prototype.buildVersion;
+        /** @type {?} */
+        ISetting.prototype.globalsetting;
+        /** @type {?} */
+        ISetting.prototype.gridType;
+        /** @type {?} */
+        ISetting.prototype.gstnLength;
+        /** @type {?} */
+        ISetting.prototype.isAllowNotification;
+        /** @type {?} */
+        ISetting.prototype.memoHeight;
+        /** @type {?} */
+        ISetting.prototype.notificationDuration;
+        /** @type {?} */
+        ISetting.prototype.notificationPopupDuration;
+        /** @type {?} */
+        ISetting.prototype.toasterDisplayTime;
+        /** @type {?} */
+        ISetting.prototype.typeaheadEntity;
+        /** @type {?} */
+        ISetting.prototype.typeaheadOthers;
+        /** @type {?} */
+        ISetting.prototype.userlocal;
+        /** @type {?} */
+        ISetting.prototype.utilitySetting;
+        /** @type {?} */
+        ISetting.prototype.windowPopupCount;
+    }
+    /**
+     * @record
+     */
+    function GlobalSetting() { }
+    if (false) {
+        /** @type {?} */
+        GlobalSetting.prototype.isEntityRoleOn;
+    }
+    /**
+     * @record
+     */
+    function ILocaleI() { }
+    if (false) {
+        /** @type {?} */
+        ILocaleI.prototype.culture;
+        /** @type {?} */
+        ILocaleI.prototype.dateFormat;
+        /** @type {?} */
+        ILocaleI.prototype.languageId;
+        /** @type {?} */
+        ILocaleI.prototype.languageName;
+        /** @type {?} */
+        ILocaleI.prototype.timeFormat;
+    }
+    /**
+     * @record
+     */
+    function IUtility() { }
+    if (false) {
+        /** @type {?} */
+        IUtility.prototype.isNoRequiredField;
+    }
+    /** @enum {number} */
+    var EAction = {
+        ADD: 0,
+        ONLOAD: 1,
+        ONREADY: 2,
+        REMOVE: 3,
+        SELECT: 4,
+        CHANGE: 5,
+        DELETE: 6,
+        BLUR: 7,
+        FOCUS: 8,
+        PANELOPEN: 9,
+    };
+    EAction[EAction.ADD] = 'ADD';
+    EAction[EAction.ONLOAD] = 'ONLOAD';
+    EAction[EAction.ONREADY] = 'ONREADY';
+    EAction[EAction.REMOVE] = 'REMOVE';
+    EAction[EAction.SELECT] = 'SELECT';
+    EAction[EAction.CHANGE] = 'CHANGE';
+    EAction[EAction.DELETE] = 'DELETE';
+    EAction[EAction.BLUR] = 'BLUR';
+    EAction[EAction.FOCUS] = 'FOCUS';
+    EAction[EAction.PANELOPEN] = 'PANELOPEN';
+    /**
+     * @record
+     */
+    function IRequest() { }
+    if (false) {
+        /** @type {?} */
+        IRequest.prototype.url;
+        /** @type {?} */
+        IRequest.prototype.methodtype;
+        /** @type {?|undefined} */
+        IRequest.prototype.params;
+        /** @type {?|undefined} */
+        IRequest.prototype.body;
+        /** @type {?|undefined} */
+        IRequest.prototype.serverSideFilter;
+    }
+    /**
+     * @record
+     */
+    function IResponse() { }
+    if (false) {
+        /** @type {?} */
+        IResponse.prototype._embedded;
+        /** @type {?} */
+        IResponse.prototype.count;
+        /** @type {?} */
+        IResponse.prototype.currentPageNumber;
+        /** @type {?} */
+        IResponse.prototype.start;
+        /** @type {?} */
+        IResponse.prototype.total;
+        /** @type {?} */
+        IResponse.prototype._links;
+    }
+    /**
+     * @record
+     */
+    function IAdditionalParams() { }
+    if (false) {
+        /** @type {?} */
+        IAdditionalParams.prototype.gridId;
+        /** @type {?} */
+        IAdditionalParams.prototype.totalCount;
+        /** @type {?} */
+        IAdditionalParams.prototype.pageSize;
+    }
+    /** @enum {number} */
+    var EMethod = {
+        GET: 0,
+        POST: 1,
+        PATCH: 2,
+        PUT: 3,
+        DELETE: 4,
+    };
+    EMethod[EMethod.GET] = 'GET';
+    EMethod[EMethod.POST] = 'POST';
+    EMethod[EMethod.PATCH] = 'PATCH';
+    EMethod[EMethod.PUT] = 'PUT';
+    EMethod[EMethod.DELETE] = 'DELETE';
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/grid/grid.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var GridService = /** @class */ (function () {
+        function GridService(uxapicall, configuration) {
+            this.uxapicall = uxapicall;
+            this.configuration = configuration;
+            this.gridRequestEvent = new rxjs.Subject();
+        }
+        /**
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        GridService.prototype.getState = /**
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        function (gridRequest) {
+            return this.uxapicall.get(gridRequest.url, gridRequest.params);
+        };
+        /**
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        GridService.prototype.getData = /**
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        function (gridRequest) {
+            /** @type {?} */
+            var url = gridRequest.url;
+            switch (gridRequest.methodtype) {
+                case EMethod.GET:
+                    return this.uxapicall.get(url, gridRequest.params);
+                    break;
+                case EMethod.POST:
+                    return this.uxapicall.post(url, gridRequest.body, gridRequest.params);
+                default:
+                    return this.uxapicall.get(url, gridRequest.params);
+                    break;
+            }
+        };
+        /**
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        GridService.prototype.getResource = /**
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        function (gridRequest) {
+            /** @type {?} */
+            var url = gridRequest.url;
+            switch (gridRequest.methodtype) {
+                case EMethod.GET:
+                    return this.uxapicall.get(url, gridRequest.params);
+                    break;
+                case EMethod.POST:
+                    return this.uxapicall.post(url, gridRequest.body, gridRequest.params);
+                default:
+                    return this.uxapicall.get(url, gridRequest.params);
+                    break;
+            }
+        };
+        /**
+         * @param {?} gridState
+         * @param {?} gridId
+         * @return {?}
+         */
+        GridService.prototype.saveState = /**
+         * @param {?} gridState
+         * @param {?} gridId
+         * @return {?}
+         */
+        function (gridState, gridId) {
+            /** @type {?} */
+            var coldef = { columns: {} };
+            coldef.columns = gridState;
+            /** @type {?} */
+            var url = '/RiskmasterAPI/commongrid/gridStates?global=false&gridId=' + gridId;
+            return this.uxapicall.post(url, coldef);
+        };
+        /**
+         * @param {?} gridId
+         * @return {?}
+         */
+        GridService.prototype.restoreState = /**
+         * @param {?} gridId
+         * @return {?}
+         */
+        function (gridId) {
+            /** @type {?} */
+            var url = '/RiskmasterAPI/commongrid/gridStates/' + gridId + '/restore';
+            return this.uxapicall.get(url);
+        };
+        GridService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        GridService.ctorParameters = function () { return [
+            { type: HttpcallService },
+            { type: ConfigurationsetupService }
+        ]; };
+        /** @nocollapse */ GridService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function GridService_Factory() { return new GridService(core.ɵɵinject(HttpcallService), core.ɵɵinject(ConfigurationsetupService)); }, token: GridService, providedIn: "root" });
+        return GridService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        GridService.prototype.gridRequestEvent;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridService.prototype.uxapicall;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridService.prototype.configuration;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/models/grid/grid.model.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var Environment = /** @class */ (function () {
+        function Environment() {
+        }
+        return Environment;
+    }());
+    /** @enum {number} */
+    var EPaging = {
+        FIRST: 0,
+        PREVIOUS: 1,
+        NEXT: 2,
+        LAST: 3,
+        MOVETO: 4,
+    };
+    EPaging[EPaging.FIRST] = 'FIRST';
+    EPaging[EPaging.PREVIOUS] = 'PREVIOUS';
+    EPaging[EPaging.NEXT] = 'NEXT';
+    EPaging[EPaging.LAST] = 'LAST';
+    EPaging[EPaging.MOVETO] = 'MOVETO';
+    /**
+     * @record
+     */
+    function IEventResponse() { }
+    if (false) {
+        /** @type {?} */
+        IEventResponse.prototype.eventtype;
+        /** @type {?|undefined} */
+        IEventResponse.prototype.cell;
+        /** @type {?|undefined} */
+        IEventResponse.prototype.data;
+    }
+    /**
+     * @record
+     */
+    function IEventRequest() { }
+    if (false) {
+        /** @type {?} */
+        IEventRequest.prototype.eventtype;
+        /** @type {?} */
+        IEventRequest.prototype.gridConfiguration;
+    }
+    /** @enum {number} */
+    var EventType = {
+        RELOAD: 0,
+        SELECTION: 1,
+        CLICK: 2,
+    };
+    EventType[EventType.RELOAD] = 'RELOAD';
+    EventType[EventType.SELECTION] = 'SELECTION';
+    EventType[EventType.CLICK] = 'CLICK';
+    /**
+     * @record
+     */
+    function IResource() { }
+    if (false) {
+        /** @type {?} */
+        IResource.prototype.title;
+        /** @type {?} */
+        IResource.prototype.refresh;
+        /** @type {?} */
+        IResource.prototype.setting;
+        /** @type {?} */
+        IResource.prototype.save;
+        /** @type {?} */
+        IResource.prototype.edit;
+        /** @type {?} */
+        IResource.prototype.reload;
+        /** @type {?} */
+        IResource.prototype.hideshow;
+        /** @type {?} */
+        IResource.prototype.pdf;
+        /** @type {?} */
+        IResource.prototype.excel;
+        /** @type {?} */
+        IResource.prototype.columneditlabel;
+        /** @type {?} */
+        IResource.prototype.columneditsave;
+        /** @type {?} */
+        IResource.prototype.columndisplaylabel;
+        /** @type {?} */
+        IResource.prototype.columndisplaysave;
+    }
+    /** @enum {string} */
+    var RowSelectionType = {
+        SINGLE: "single",
+        MULTI: "multiple",
+    };
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/grid/cellrender/cellrender.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CellrenderComponent = /** @class */ (function () {
+        function CellrenderComponent() {
+        }
+        /**
+         * @param {?} params
+         * @return {?}
+         */
+        CellrenderComponent.prototype.agInit = /**
+         * @param {?} params
+         * @return {?}
+         */
+        function (params) {
+            this.params = params;
+            this.gridAPIRow = params.data;
+        };
+        /**
+         * @return {?}
+         */
+        CellrenderComponent.prototype.invokeParentMethod = /**
+         * @return {?}
+         */
+        function () {
+            this.params.context.componentParent.gridEventCall(this.params.colDef, this.params.data, 'click');
+        };
+        /**
+         * @return {?}
+         */
+        CellrenderComponent.prototype.refresh = /**
+         * @return {?}
+         */
+        function () {
+            return false;
+        };
+        CellrenderComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-cellrender',
+                        template: "<div class=\"cell-wrap-text\" *ngIf=\"params.colDef.field == 'entryNotes'\">\n  <div style=\"float:left;\">\n      <span [ngSwitch]=\"gridAPIRow.img\">\n          <span *ngSwitchCase=\"'IMG_USER'\"> <img src=\"assets/images/img_user.png\" title=\"Same user diary ,  not overdue\">\n          </span>\n          <span *ngSwitchCase=\"'IMG_USERS'\"> <img src=\"assets/images/img_users.png\" title=\"Other user diary ,  not overdue\">\n          </span>\n          <span *ngSwitchCase=\"'IMG_USERS_OVERDUE'\"> <img src=\"assets/images/user_task_overdue.png\" title=\"Other user diary , Overdue\">\n          </span>\n          <span *ngSwitchCase=\"'IMG_USER_OVERDUE'\"> <img src=\"./assets/images/img_user_overdue.png\" title=\"Same user diary ,  Overdue\">\n          </span>\n          <span *ngSwitchCase=\"'IMG_SYSTEM_OVERDUE'\"> <img src=\"assets/images/img_system_overdue.png\" title=\"System diary ,  overdue\">\n          </span>\n          <span *ngSwitchCase=\"'IMG_SYSTEM'\"> <img src=\"assets/images/img_system_overdue.png\" title=\"System diary ,  notoverdue\">\n          </span>\n      </span>\n      <span [ngSwitch]=\"gridAPIRow.grpflag\"> <span *ngSwitchCase=\"true\"> <img src=\"assets/images/diary-users.png\"\n                  title=\"Group\"> </span> <span *ngSwitchCase=\"false\"> <img src=\"assets/images/diary-user.png\" title=\"User\">\n          </span> </span>\n  </div>\n  <div [ngSwitch]=\"gridAPIRow.priority\">\n      <div *ngSwitchCase=\"'Important'\">\n          <div style=\"float: left;width: 23px;    background: #EC4242;border-radius: 19px;font-size: 15px;font-weight:bold;padding-left: 10px;padding-top: 1%;padding-right: 11px;\"\n              class=\"cRadius\" class=\"bw35\">I</div>\n          <div style=\" margin-left: 26px;\">{{gridAPIRow.priority }}</div>\n      </div>\n      <div *ngSwitchCase=\"'Required'\">\n          <div>\n              <div style=\"float: left;width: 23px;background: #BADA55;border-radius: 157px;font-size: 14px;font-weight:bold;padding-left: 6px; padding-top: 1%;padding-right: 11px;\">R</div>\n              <div style=\"     margin-left: 26px;\">{{gridAPIRow.priority }}</div>\n          </div>\n      </div>\n      <div *ngSwitchCase=\"'Optional'\">\n          <div>\n              <div style=\"float: left;width: 23px;background: #73BBDC;border-radius: 19px;font-size: 16px;font-weight:bold;padding-left: 6px; padding-top: 1%;padding-right: 11px;\">O</div>\n              <div style=\" margin-left: 26px;\">{{gridAPIRow.priority }}</div>\n          </div>\n      </div>\n  </div>\n</div>\n<div class=\"ui-grid-cell-contents\" *ngIf=\"params.colDef.field == 'tasksubject'\">\n  <a style=\"cursor:pointer\" title=\"{{gridAPIRow.tasksubject }}  {{gridAPIRow.entryNotes}} {{gridAPIRow.regarding}}\"\n      (click)=\"invokeParentMethod();\">\n      <span class=\"ng-cell-headerName \"><b>Entry Id{{gridAPIRow.entry_id }} - {{gridAPIRow.tasksubject }}</b>\n      </span>\n  </a>\n  <br>\n  <span class=\"ng-cell-text txt1\">{{gridAPIRow.entryNotes}}</span><br> <span class=\"ng-cell-text txt1\">{{gridAPIRow.regarding}}</span>\n</div>\n<div *ngIf=\"params.colDef.field == 'action'\">\n  <span><i class=\"mdi mdi-content-copy\" (click)=\"invokeParentMethod();\"></i> </span>\n</div>\n\n<div *ngIf=\"params.colDef.field == 'errorLog' && gridAPIRow.errorLogList?.length\">\n<span><i class=\"mdi mdi-alert-circle-outline\" style=\"color: #EC4242;\" (click)=\"invokeParentMethod();\"></i> </span>\n</div>\n\n<div *ngIf=\"params.colDef.field == 'noteMemoCareTech'\">\n      <span><i class=\"materialdesign-icons mdi mdi-magnify\" style=\"border:none\" (click)=\"invokeParentMethod();\"></i> {{gridAPIRow.noteMemoCareTech}}</span>\n  </div>\n<div *ngIf=\"params.colDef.field == 'colorcode'\" class=\"ui-grid-cell-contents\">\n  <div style=\"float:left;\">\n      <span [ngSwitch]=\"gridAPIRow.colorCode\">\n          <span *ngSwitchCase=\"'5d9cec'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-blue\"></i>\n          </span>\n          <span *ngSwitchCase=\"'0a8a28'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-green\"></i>\n          </span>\n          <span *ngSwitchCase=\"'f05050'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-red\"></i>\n          </span>\n          <span *ngSwitchCase=\"'ff902b'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-orange\"></i>\n          </span>\n          <span *ngSwitchCase=\"'8929ef'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-purple\"></i>\n          </span>\n          <span *ngSwitchCase=\"'f5c962'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-yellow\"></i>\n          </span>\n          <span *ngSwitchCase=\"'A52A2A'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-brown\"></i>\n          </span>\n          <span *ngSwitchCase=\"'7266ba'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-voilet\"></i></span>\n          <span *ngSwitchCase=\"'6fd487'\">\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-lightgreen\"></i>\n          </span>\n          <span *ngSwitchCase=\"'fb59ee'\">\n              <i class=\"material-icons icon-pink\"></i>\n          </span>\n      </span>\n  </div>\n</div>\n<div *ngIf=\"params.colDef.field == 'timestamp'\">\n  <span class=\"ng-cell-headerName \">{{gridAPIRow.timestampText }}\n  </span>\n</div>\n",
+                        styles: [""]
+                    }] }
+        ];
+        return CellrenderComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        CellrenderComponent.prototype.params;
+        /** @type {?} */
+        CellrenderComponent.prototype.gridAPIRow;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/helpers/grid/helper.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var Helper = /** @class */ (function () {
+        function Helper() {
+            this.gridEventCall = new rxjs.Subject();
+            this.gridApi = null;
+            this.gridColumnApi = null;
+            this.gridEvent = this.gridEventCall.asObservable();
+            this.gridMap = {};
+            this.gridSelectedRows = immutable.List([]);
+        }
+        /**
+         * @param {?} eventType
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        Helper.prototype.gridEventRequest = /**
+         * @param {?} eventType
+         * @param {?} gridRequest
+         * @return {?}
+         */
+        function (eventType, gridRequest) {
+            /** @type {?} */
+            var gridRequestEvent = {
+                eventtype: EventType.RELOAD,
+                gridConfiguration: gridRequest
+            };
+            this.gridEventCall.next(gridRequestEvent);
+        };
+        /**
+         * @param {?=} rows
+         * @return {?}
+         */
+        Helper.prototype.gridSelectedRow = /**
+         * @param {?=} rows
+         * @return {?}
+         */
+        function (rows) {
+            if (rows) {
+                this.gridSelectedRows = immutable.List([]);
+                for (var i = 0; i < rows.length; i++) {
+                    this.gridSelectedRows = this.gridSelectedRows.push(rows[i].data);
+                }
+            }
+            return immutable.fromJS(this.gridSelectedRows);
+        };
+        /**
+         * @param {?} gridId
+         * @param {?=} additionalParams
+         * @return {?}
+         */
+        Helper.prototype.gridAdditonalParams = /**
+         * @param {?} gridId
+         * @param {?=} additionalParams
+         * @return {?}
+         */
+        function (gridId, additionalParams) {
+            if (additionalParams) {
+                if (this.gridMap[gridId]) {
+                    this.gridMap[gridId].params = additionalParams;
+                }
+                else {
+                    this.gridMap[gridId] = {};
+                    this.gridMap[gridId].params = additionalParams;
+                }
+            }
+            return this.gridMap[gridId].params;
+        };
+        /**
+         * @param {?} option
+         * @return {?}
+         */
+        Helper.prototype.loadGridOptions = /**
+         * @param {?} option
+         * @return {?}
+         */
+        function (option) {
+            /** @type {?} */
+            var options = {
+                columnDefs: [],
+                rowData: [],
+                enableSorting: true,
+                enableFilter: true,
+                enableColResize: true,
+                pagination: false,
+                suppressPaginationPanel: true,
+                enableServerSideSorting: false,
+                enableServerSideFilter: false,
+                floatingFilter: true,
+                rowHeight: 35,
+                context: {
+                    componentParent: option
+                }
+            };
+            // // if (option.allowRowSelection) {
+            // //   options.rowSelection = option.rowSelection;
+            // //   // tslint:disable-next-line: no-string-literal
+            // //   options['checkboxSelection'] = isFirstColumn;
+            // //   // tslint:disable-next-line: no-string-literal
+            // //   options['headerCheckboxSelection'] = isFirstColumn,
+            // //     options.rowDeselection = true;
+            // // }
+            return options;
+        };
+        /**
+         * @param {?} params
+         * @return {?}
+         */
+        Helper.prototype.onGridReady = /**
+         * @param {?} params
+         * @return {?}
+         */
+        function (params) {
+            this.gridApi = params.api;
+            this.gridColumnApi = params.columnApi;
+        };
+        Helper.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */ Helper.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function Helper_Factory() { return new Helper(); }, token: Helper, providedIn: "root" });
+        return Helper;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        Helper.prototype.gridEventCall;
+        /**
+         * @type {?}
+         * @private
+         */
+        Helper.prototype.gridApi;
+        /**
+         * @type {?}
+         * @private
+         */
+        Helper.prototype.gridColumnApi;
+        /** @type {?} */
+        Helper.prototype.gridEvent;
+        /** @type {?} */
+        Helper.prototype.gridMap;
+        /** @type {?} */
+        Helper.prototype.gridSelectedRows;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/basecomponent.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var BaseComponent = /** @class */ (function () {
+        function BaseComponent() {
+        }
+        return BaseComponent;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/grid/grid.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    pdfMake.vfs = pdfFonts.pdfMake.vfs;
+    var GridComponent = /** @class */ (function (_super) {
+        tslib.__extends(GridComponent, _super);
+        function GridComponent(gridService, commonServiceEvent, changeDetecorRef) {
+            var _this = _super.call(this) || this;
+            _this.gridService = gridService;
+            _this.commonServiceEvent = commonServiceEvent;
+            _this.changeDetecorRef = changeDetecorRef;
+            _this.page = 1;
+            _this.frameworkComponents = { cellRenderer: CellrenderComponent };
+            _this.components = { simpleCellRenderer: SimpleCellRenderer };
+            _this.showmenu = false;
+            _this.toggle = immutable.Map({});
+            _this.additionalParams = { gridId: '', totalCount: -1, pageSize: 0 };
+            _this.checked = true;
+            _this.paginationActions = ['prev', 'next', 'first', 'last'];
+            _this.visibilitySelected = [];
+            _this.actionSelected = '';
+            _this.gridActionOptions = gridaction;
+            _this.gridColumnModalOpen = false;
+            _this.gridColumnModalVisibilityOpen = false;
+            _this.gridAction = Action;
+            _this.pdfMake = pdfMake;
+            _this.searchBoxWidth = 0;
+            _this.paginatorWidth = 350;
+            _this.displayPanel = true;
+            _this.pagingAction = PagingAction;
+            _this.allowPaging = false;
+            _this.allowServerSideFilter = false;
+            _this.allowCleintSideFilter = false;
+            _this.allowServerSideSort = false;
+            _this.allowClientSideSort = false;
+            _this.allowRowSelection = false;
+            _this.rowSelection = RowSelectionType.SINGLE;
+            _this.width = 0;
+            _this.label = '';
+            _this.sharedParameter = '';
+            _this.node = '';
+            // tslint:disable-next-line: no-output-rename
+            _this.gridEvent = new core.EventEmitter();
+            _this.inputValue = '';
+            _this.searchChange = (/**
+             * @param {?} action
+             * @return {?}
+             */
+            function (action) {
+                switch (action) {
+                    case EAction.FOCUS:
+                        _this.calcStyle(false);
+                        break;
+                    default:
+                        break;
+                }
+            });
+            _this.openPanel = (/**
+             * @return {?}
+             */
+            function () {
+                _this.calcStyle(true);
+            });
+            _this.saveState = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var columnState = _this.gridColumnApi.getColumnState();
+                /** @type {?} */
+                var sortState = _this.gridApi.getSortModel();
+                /** @type {?} */
+                var originalColumnState = _this.gridOptions.columnDefs;
+                /** @type {?} */
+                var colDef = immutable.List([]);
+                colDef = buildColumnState(originalColumnState, columnState, sortState);
+                _this.gridService.saveState(colDef.toArray(), _this.gridId).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                function (response) {
+                    console.log(response);
+                }));
+                _this.gridColumnApi.setColumnState(colDef);
+                _this.gridColumnModalVisibilityOpen = false;
+                _this.gridColumnModalOpen = false;
+            });
+            _this.restorestate = (/**
+             * @return {?}
+             */
+            function () {
+                _this.gridService.restoreState(_this.gridId).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                function (response) {
+                    /** @type {?} */
+                    var gridContextMenu = immutable.Map(JSON.parse(response));
+                    _this.gridOptions.columnDefs = JSON.parse(response).columns;
+                    _this.gridColumnApi.setColumnState(JSON.parse(response).columns);
+                    _this.changeDetecorRef.markForCheck();
+                }));
+            });
+            _this.onHeaderChange = (/**
+             * @param {?} column
+             * @return {?}
+             */
+            function (column) {
+                /** @type {?} */
+                var col = _this.gridOptions.columnApi.getColumn(column.colId);
+                // obtain the column definition from the column
+                /** @type {?} */
+                var colDef = col.getColDef();
+                // update the header name
+                colDef.headerName = column.headerName;
+                // the column is now updated. to reflect the header change, get the grid refresh the header
+                _this.gridOptions.api.refreshHeader();
+            });
+            _this.pagingCall = (/**
+             * @param {?} pageNumber
+             * @param {?} action
+             * @return {?}
+             */
+            function (pageNumber, action) {
+                /** @type {?} */
+                var recordFetchLink = {
+                    url: '',
+                    methodtype: EMethod.GET
+                };
+                switch (action) {
+                    case _this.pagingAction.First:
+                        recordFetchLink.url = _this.links[0].first.href;
+                        break;
+                    case _this.pagingAction.Next:
+                        recordFetchLink.url = _this.links[0].next.href;
+                        break;
+                    case _this.pagingAction.Prev:
+                        recordFetchLink.url = _this.links[0].prev.href;
+                        break;
+                    case _this.pagingAction.Last:
+                        recordFetchLink.url = _this.links[0].last.href;
+                        break;
+                    default:
+                        break;
+                }
+                if (recordFetchLink.url === null) {
+                    return;
+                }
+                _this.page = pageNumber;
+                _this.gridRequest = recordFetchLink;
+                _this.nextRecord(_this.gridRequest);
+            });
+            _this.searchCall = (/**
+             * @param {?} searchCriteria
+             * @return {?}
+             */
+            function (searchCriteria) {
+                if (_this.allowCleintSideFilter) {
+                    _this.gridOptions.api.setFilterModel(null);
+                    searchCriteria.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    function (col) {
+                        /** @type {?} */
+                        var filterInstance = _this.gridApi.getFilterInstance(col.field);
+                        switch (col.type) {
+                            case 'string':
+                                filterInstance.setModel({ type: 'constains', filter: col.value });
+                                break;
+                            case 'number':
+                                filterInstance.setModel({ type: 'equals', filter: col.value });
+                                break;
+                            default:
+                                filterInstance.setModel({ type: 'constains', filter: col.value });
+                                break;
+                        }
+                        filterInstance.applyModel();
+                    }));
+                    _this.gridApi.onFilterChanged();
+                }
+                else if (_this.allowServerSideFilter) {
+                    /** @type {?} */
+                    var filterQuery_1 = new http.HttpParams();
+                    if (searchCriteria.length > 0) {
+                        searchCriteria.forEach((/**
+                         * @param {?} filter
+                         * @return {?}
+                         */
+                        function (filter) {
+                            filterQuery_1 = filterQuery_1.append(filter.field + '|^|filter', filter.value);
+                        }));
+                    }
+                    /** @type {?} */
+                    var queryKeys = _this.gridRequest.params ? _this.gridRequest.params.keys() : [];
+                    queryKeys.forEach((/**
+                     * @param {?} key
+                     * @return {?}
+                     */
+                    function (key) {
+                        if (key.indexOf('|^|filter') < 0) {
+                            /** @type {?} */
+                            var value = _this.gridRequest.params.get(key);
+                            filterQuery_1 = filterQuery_1.append(key, value);
+                        }
+                    }));
+                    _this.gridRequest.params = filterQuery_1;
+                    _this.gridUpdateRequestCall(_this.gridRequest);
+                }
+            });
+            _this.visibilityChange = (/**
+             * @param {?} fields
+             * @return {?}
+             */
+            function (fields) {
+                _this.columnVisibiltyOptions.forEach((/**
+                 * @param {?} field
+                 * @return {?}
+                 */
+                function (field) {
+                    _this.gridColumnApi.setColumnVisible(field.value, !(fields.indexOf(field.value) < 0));
+                }));
+            });
+            _this.gridActionChange = (/**
+             * @param {?} action
+             * @return {?}
+             */
+            function (action) {
+                // tslint:disable-next-line: radix
+                switch (parseInt(action)) {
+                    case Action.SAVE:
+                        _this.saveState();
+                        break;
+                    case Action.REFRESH:
+                        _this.gridRequestCall(_this.gridRequest);
+                        break;
+                    case Action.EXCEL:
+                        // const params = { processCellCallback: exportToColumn };
+                        // this.gridApi.exportDataAsCsv(params);
+                        _this.exportXLSX();
+                        break;
+                    case Action.PDF:
+                        ////this.generatePdf();
+                        _this.pdfExport();
+                        break;
+                    case Action.RESTORE:
+                        _this.restorestate();
+                        break;
+                    case Action.EDIT:
+                        _this.gridColumnModalOpen = true;
+                        break;
+                    case Action.VISIBILTY:
+                        _this.gridColumnModalVisibilityOpen = true;
+                        break;
+                    default:
+                        break;
+                }
+                _this.actionSelected = '';
+            });
+            _this.exportXLSX = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var data = [
+                    [] // header row
+                ];
+                /** @type {?} */
+                var rows = _this.gridOptions.rowData;
+                /** @type {?} */
+                var sheet = {};
+                /** @type {?} */
+                var j = 0;
+                /** @type {?} */
+                var columns = _this.gridOptions.columnDefs;
+                /** @type {?} */
+                var leftCol = [];
+                /** @type {?} */
+                var midCol = [];
+                /** @type {?} */
+                var rightCol = [];
+                columns.forEach((/**
+                 * @param {?} col
+                 * @return {?}
+                 */
+                function (col) {
+                    if ((col.headerName) && (col.headerName !== '')) {
+                        if (col.pinnedLeft && col.pinnedLeft === true) {
+                            leftCol.push(col);
+                        }
+                        else if (col.pinnedRight && col.pinnedRight === true) {
+                            rightCol.push(col);
+                        }
+                        else {
+                            midCol.push(col);
+                        }
+                    }
+                }));
+                /** @type {?} */
+                var fin = leftCol.concat(midCol).concat(rightCol);
+                fin.forEach((/**
+                 * @param {?} col
+                 * @param {?} i
+                 * @return {?}
+                 */
+                function (col, i) {
+                    // hide column header in export
+                    /** @type {?} */
+                    var showColHeader = true;
+                    if (col.exportToCol && col.exportToCol !== null
+                        && col.exportToCol !== '' && col.exportToCol === false) {
+                        showColHeader = false;
+                    }
+                    if (col.headerName) {
+                        if (!col.hide && col.headerName !== '') {
+                            /** @type {?} */
+                            var loc = xlsx.utils.encode_cell({
+                                r: 0,
+                                c: j
+                            });
+                            if (showColHeader) {
+                                sheet[loc] = {
+                                    v: col.headerName
+                                };
+                                j++;
+                            }
+                        }
+                    }
+                }));
+                /** @type {?} */
+                var endLoc;
+                rows.forEach((/**
+                 * @param {?} row
+                 * @param {?} ri
+                 * @return {?}
+                 */
+                function (row, ri) {
+                    ri += 1;
+                    /** @type {?} */
+                    var ci = 0;
+                    fin.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    function (col) {
+                        if (col.field !== 'selectionRowHeaderCol') {
+                            // hide column from export to excel
+                            /** @type {?} */
+                            var showCol = true;
+                            if (col.exportToCol
+                                && col.exportToCol !== null &&
+                                col.exportToCol !== ''
+                                && col.exportToCol === false) {
+                                showCol = false;
+                            }
+                            if (showCol && !col.hide) {
+                                /** @type {?} */
+                                var loc = xlsx.utils.encode_cell({
+                                    r: ri,
+                                    c: ci
+                                });
+                                if (col.exportToCol &&
+                                    col.exportToCol !== null &&
+                                    col.exportToCol !== '' &&
+                                    col.exportToCol.length > 0) {
+                                    /** @type {?} */
+                                    var val_1 = '';
+                                    col.exportToCol.forEach(col.exportToCol, (/**
+                                     * @param {?} item
+                                     * @return {?}
+                                     */
+                                    function (item) {
+                                        // val += row.entity[item.col];
+                                        val_1 += (row.entity[item.col]
+                                            && row.entity[item.col] != null) ? row.entity[item.col] + ' ' : '';
+                                    }));
+                                    sheet[loc] = {
+                                        v: val_1,
+                                        t: 's'
+                                    };
+                                }
+                                else {
+                                    //if (col.colDef.visible) {
+                                    sheet[loc] = {
+                                        v: ((row[col.field])
+                                            && row[col.field] != null) ?
+                                            row[col.field] : '',
+                                        t: 's'
+                                    };
+                                }
+                                endLoc = loc;
+                                ci += 1;
+                            }
+                        }
+                    }));
+                }));
+                /** @type {?} */
+                var aaa = 'A1';
+                sheet['!ref'] = xlsx.utils.encode_range({
+                    s: aaa,
+                    e: endLoc
+                });
+                /** @type {?} */
+                var workbook = {
+                    SheetNames: ['Sheet1'],
+                    Sheets: {
+                        Sheet1: sheet
+                    }
+                };
+                /** @type {?} */
+                var wopts = {};
+                /** @type {?} */
+                var wbout = xlsx.write(workbook, {
+                    bookType: 'xlsx',
+                    bookSST: false,
+                    type: 'binary'
+                });
+                fileSaver.saveAs(new Blob([s2ab(wbout)], {
+                    type: ''
+                }), _this.gridId + '.xlsx');
+                /**
+                 * @param {?} s
+                 * @return {?}
+                 */
+                function s2ab(s) {
+                    /** @type {?} */
+                    var buf = new ArrayBuffer(s.length);
+                    /** @type {?} */
+                    var view = new Uint8Array(buf);
+                    for (var i = 0; i != s.length; ++i)
+                        view[i] = s.charCodeAt(i) & 0xFF;
+                    return buf;
+                }
+            });
+            // gridColumnModalClose = () => {
+            // }
+            _this.gridColumnModalClose = (/**
+             * @return {?}
+             */
+            function () {
+                _this.gridColumnModalOpen = !_this.gridColumnModalOpen;
+            });
+            _this.gridColumnModalVisibilityClose = (/**
+             * @return {?}
+             */
+            function () {
+                _this.gridColumnModalVisibilityOpen = !_this.gridColumnModalVisibilityOpen;
+            });
+            _this.pdfExport = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var exportColumnHeaders = _this.getColumnHeaders();
+                /** @type {?} */
+                var exportData = _this.getData();
+                /** @type {?} */
+                var docDefinition = _this.prepareAsPdf(exportColumnHeaders, exportData);
+                /** @type {?} */
+                var isIEOrEdge = /msie\s|trident\/|edge\//i.test(window.navigator.userAgent);
+                if (isIEOrEdge) {
+                    _this.downloadPDF(_this.label, docDefinition);
+                }
+                else {
+                    pdfMake.createPdf(docDefinition).open();
+                }
+            });
+            _this.downloadPDF = (/**
+             * @param {?} fileName
+             * @param {?} docDefinition
+             * @return {?}
+             */
+            function (fileName, docDefinition) {
+                /** @type {?} */
+                var D = document;
+                /** @type {?} */
+                var a = D.createElement('a');
+                /** @type {?} */
+                var strMimeType = 'application/octet-stream;charset=utf-8';
+                /** @type {?} */
+                var rawFile;
+                /** @type {?} */
+                var ieVersion;
+                ieVersion = /*@cc_on!@*/ false || !!document['documentMode'];
+                /** @type {?} */
+                var doc = pdfMake.createPdf(docDefinition);
+                /** @type {?} */
+                var blob;
+                doc.getBuffer((/**
+                 * @param {?} buffer
+                 * @return {?}
+                 */
+                function (buffer) {
+                    blob = new Blob([buffer]);
+                    // IE10+
+                    if (navigator.msSaveBlob) {
+                        return navigator.msSaveBlob(blob, fileName);
+                    }
+                    // Previously:  && ieVersion < 10
+                    // ieVersion now returns a boolean for the
+                    // sake of sanity. We just check `msSaveBlob` first.
+                    if (ieVersion) {
+                        /** @type {?} */
+                        var frame = D.createElement('iframe');
+                        document.body.appendChild(frame);
+                        frame.contentWindow.document.open('text/html', 'replace');
+                        frame.contentWindow.document.write(blob);
+                        frame.contentWindow.document.close();
+                        frame.contentWindow.focus();
+                        frame.contentWindow.document.execCommand('SaveAs', true, fileName);
+                        document.body.removeChild(frame);
+                        return true;
+                    }
+                }));
+            });
+            _this.getColumnHeaders = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var headers = [];
+                _this.gridOptions.columnDefs.forEach((/**
+                 * @param {?} gridCol
+                 * @param {?} index
+                 * @return {?}
+                 */
+                function (gridCol, index) {
+                    headers.push({
+                        name: gridCol.field,
+                        displayName: gridCol.headerName,
+                        width: gridCol.width,
+                        align: gridCol.type === 'number' ? 'right' : 'left'
+                    });
+                }));
+                return headers;
+            });
+            _this.getData = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var data = [];
+                _this.gridOptions.rowData.forEach((/**
+                 * @param {?} row
+                 * @param {?} index
+                 * @return {?}
+                 */
+                function (row, index) {
+                    if (row.exporterEnableExporting !== false) {
+                        /** @type {?} */
+                        var extractedRow_1 = [];
+                        _this.gridOptions.columnDefs.forEach((/**
+                         * @param {?} gridCol
+                         * @param {?} index
+                         * @return {?}
+                         */
+                        function (gridCol, index) {
+                            if ((!gridCol.hide) &&
+                                gridCol.exporterSuppressExport !== true) {
+                                /** @type {?} */
+                                var cellValue = row[gridCol.field];
+                                /** @type {?} */
+                                var extractedField = {
+                                    value: _this.exporterFieldCallback(row, gridCol, cellValue)
+                                };
+                                extractedRow_1.push(extractedField);
+                            }
+                        }));
+                        data.push(extractedRow_1);
+                    }
+                }));
+                return data;
+            });
+            _this.formatRowAsPdf = (/**
+             * @return {?}
+             */
+            function () {
+                return (/**
+                 * @param {?} row
+                 * @return {?}
+                 */
+                function (row) {
+                    return row.map(_this.formatFieldAsPdfString);
+                });
+            });
+            _this.prepareAsPdf = (/**
+             * @param {?} exportColumnHeaders
+             * @param {?} exportData
+             * @return {?}
+             */
+            function (exportColumnHeaders, exportData) {
+                /** @type {?} */
+                var headerWidths = _this.calculatePdfHeaderWidths(exportColumnHeaders);
+                /** @type {?} */
+                var headerColumns = exportColumnHeaders.map((/**
+                 * @param {?} header
+                 * @return {?}
+                 */
+                function (header) {
+                    return { text: header.headerName, style: 'tableHeader' };
+                }));
+                /** @type {?} */
+                var stringData = exportData.map(_this.formatRowAsPdf());
+                /** @type {?} */
+                var allData = [headerColumns].concat(stringData);
+                /** @type {?} */
+                var docDefinition = {
+                    pageOrientation: 'landscape',
+                    pageSize: 'A4',
+                    content: [{
+                            style: 'tableStyle',
+                            table: {
+                                headerRows: 1,
+                                widths: headerWidths,
+                                body: allData
+                            }
+                        }],
+                    styles: {
+                        tableStyle: {
+                            padding: [0, 0, 0, 0]
+                        },
+                        tableHeader: {
+                            fontSize: 9,
+                            bold: true,
+                            italics: false,
+                            color: 'black'
+                        }
+                    },
+                    defaultStyle: {
+                        fontSize: 7
+                    }
+                };
+                docDefinition.header = {
+                    text: _this.label,
+                    style: 'headerStyle'
+                };
+                ////if (grid.options.exporterPdfFooter) {
+                docDefinition.footer = {
+                    text: 'currentPage.toString() + pageCount.toString()',
+                    style: 'footerStyle'
+                };
+                //// }
+                ////  docDefinition = () => {
+                docDefinition.styles.footerStyle = {
+                    fontSize: 10,
+                    bold: true,
+                    margin: [40, 0, 0, 0]
+                };
+                docDefinition.styles.headerStyle = {
+                    fontSize: 10,
+                    bold: true,
+                    margin: [40, 20, 0, 0]
+                };
+                //// return docDefinition;
+                //// };
+                return docDefinition;
+            });
+            _this.calculatePdfHeaderWidths = (/**
+             * @param {?} exportHeaders
+             * @return {?}
+             */
+            function (exportHeaders) {
+                /** @type {?} */
+                var baseGridWidth = 0;
+                exportHeaders.forEach((/**
+                 * @param {?} value
+                 * @return {?}
+                 */
+                function (value) {
+                    if (typeof (value.width) === 'number') {
+                        baseGridWidth += value.width;
+                    }
+                }));
+                /** @type {?} */
+                var extraColumns = 0;
+                exportHeaders.forEach((/**
+                 * @param {?} value
+                 * @return {?}
+                 */
+                function (value) {
+                    if (value.width === '*') {
+                        extraColumns += 100;
+                    }
+                    if (typeof (value.width) === 'string' && value.width.match(/(\d)*%/)) {
+                        // tslint:disable-next-line: radix
+                        /** @type {?} */
+                        var percent = parseInt(value.width.match(/(\d)*%/)[0]);
+                        value.width = baseGridWidth * percent / 100;
+                        extraColumns += value.width;
+                    }
+                }));
+                /** @type {?} */
+                var gridWidth = baseGridWidth + extraColumns;
+                return exportHeaders.map((/**
+                 * @param {?} header
+                 * @return {?}
+                 */
+                function (header) {
+                    return header.width === '*' ? header.width : header.width *
+                        675 / gridWidth;
+                }));
+            });
+            _this.exporterFieldCallback = (/**
+             * @param {?} row
+             * @param {?} col
+             * @param {?} value
+             * @return {?}
+             */
+            function (row, col, value) {
+                if (col.exportToCol && col.exportToCol !== null
+                    && col.exportToCol !== '') {
+                    /** @type {?} */
+                    var val_2 = '';
+                    col.exportToCol.forEach((/**
+                     * @param {?} item
+                     * @return {?}
+                     */
+                    function (item) {
+                        val_2 += row[item.col] ? row[item.col] + ' ' : '';
+                    }));
+                    value = val_2.trim();
+                }
+                return value;
+            });
+            _this.formatFieldAsPdfString = (/**
+             * @param {?} field
+             * @return {?}
+             */
+            function (field) {
+                /** @type {?} */
+                var returnVal;
+                if (field.value == null) { // we want to catch anything null-ish, hence just == not ===
+                    returnVal = '';
+                }
+                else if (typeof (field.value) === 'number') {
+                    returnVal = field.value.toString();
+                }
+                else if (typeof (field.value) === 'boolean') {
+                    returnVal = (field.value ? 'TRUE' : 'FALSE');
+                }
+                else if (typeof (field.value) === 'string') {
+                    returnVal = field.value.replace(/"/g, '""');
+                }
+                else {
+                    returnVal = JSON.stringify(field.value).replace(/^"/, '').replace(/"$/, '');
+                }
+                if (field.alignment && typeof (field.alignment) === 'string') {
+                    returnVal = { text: returnVal, alignment: field.alignment };
+                }
+                return returnVal;
+            });
+            _this.gridUpdateRequestCall = (/**
+             * @param {?} request
+             * @return {?}
+             */
+            function (request) {
+                _this.gridRequestCall(request);
+            });
+            _this.gridRequestCall = (/**
+             * @param {?} gridRequest
+             * @return {?}
+             */
+            function (gridRequest) {
+                _this.watcherSubscription = _this.gridService.getData(gridRequest).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                function (response) {
+                    _this.gridOptions.rowData = response._embedded[_this.node];
+                    ///this.gridId = response.additionalParams['gridId'];
+                    _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
+                    /// this.additionalParams = response.additionalParams;
+                    ///this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
+                    _this.changeDetecorRef.markForCheck();
+                    _this.gridApi.api.sizeColumnsToFit();
+                    setTimeout((/**
+                     * @return {?}
+                     */
+                    function () {
+                        _this.gridApi.api.resetRowHeights();
+                    }), 500);
+                    _this.watcherSubscription.unsubscribe();
+                }));
+            });
+            _this.nextRecord = (/**
+             * @param {?} pageRequest
+             * @return {?}
+             */
+            function (pageRequest) {
+                /** @type {?} */
+                var filterQuery = new http.HttpParams();
+                // filterQuery = filterQuery.append('PageNumber', pageNumber);
+                // filterQuery = filterQuery.append('start', pageNumber);
+                /** @type {?} */
+                var queryKeys = _this.gridRequest.params ? _this.gridRequest.params.keys() : [];
+                queryKeys.forEach((/**
+                 * @param {?} key
+                 * @return {?}
+                 */
+                function (key) {
+                    if (((/** @type {?} */ (key)) !== 'start') && ((/** @type {?} */ (key)) !== 'PageNumber')) {
+                        /** @type {?} */
+                        var value = _this.gridRequest.params.get(key);
+                        filterQuery = filterQuery.append(key, value);
+                    }
+                }));
+                pageRequest.params = filterQuery;
+                _this.gridUpdateRequestCall(pageRequest);
+            });
+            _this.calcStyle = (/**
+             * @param {?=} displayPanelV
+             * @return {?}
+             */
+            function (displayPanelV) {
+                if (displayPanelV === void 0) { displayPanelV = true; }
+                if (_this.width === 0) {
+                    _this.width = _this.field.nativeElement.clientWidth;
+                }
+                /** @type {?} */
+                var widthLeft = _this.width - _this.paginatorWidth;
+                if (widthLeft < 400) {
+                    if (!displayPanelV) {
+                        _this.searchBoxWidth = _this.width - 100;
+                    }
+                    else {
+                        _this.searchBoxWidth = 350;
+                    }
+                    _this.displayPanel = displayPanelV;
+                }
+                else {
+                    _this.searchBoxWidth = widthLeft - 40;
+                }
+            });
+            _this.gridEventCall = (/**
+             * @param {?} colDef
+             * @param {?} data
+             * @param {?} eventType
+             * @return {?}
+             */
+            function (colDef, data, eventType) {
+                /** @type {?} */
+                var arg = {
+                    cell: colDef,
+                    data: data,
+                    eventtype: EventType.CLICK
+                };
+                _this.gridEvent.emit(arg);
+            });
+            return _this;
+        }
+        /**
+         * @return {?}
+         */
+        GridComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            var _this = this;
+            this.gridOptions = this.commonServiceEvent.loadGridOptions(this);
+            this.gridService.getState(this.gridStateRequest).subscribe((/**
+             * @param {?} response
+             * @return {?}
+             */
+            function (response) {
+                _this.gridOptions.columnDefs = JSON.parse(response).columns;
+                _this.columnVisibiltyOptions =
+                    _this.processColumnVisibiltyState(_this.gridOptions.columnDefs);
+                _this.gridOptions.api.setColumnDefs(_this.gridOptions.columnDefs);
+            }));
+            this.gridService.getResource(this.respourceAPI).subscribe((/**
+             * @param {?} resource
+             * @return {?}
+             */
+            function (resource) {
+                _this.resource = resource;
+            }));
+            if (this.allowRowSelection) {
+                this.defaultColDef = {
+                    headerCheckboxSelection: isFirstColumn,
+                    checkboxSelection: isFirstColumn,
+                };
+            }
+            this.gridEventSubscription = this.commonServiceEvent.gridEvent
+                .subscribe((/**
+             * @param {?} gridRequestEvent
+             * @return {?}
+             */
+            function (gridRequestEvent) {
+                switch (gridRequestEvent.eventtype) {
+                    case EventType.RELOAD:
+                        _this.gridRequestCall(gridRequestEvent.gridConfiguration);
+                        break;
+                    default:
+                        break;
+                }
+            }));
+        };
+        /**
+         * @return {?}
+         */
+        GridComponent.prototype.ngAfterViewInit = /**
+         * @return {?}
+         */
+        function () {
+            this.calcStyle();
+            console.log(this.field);
+        };
+        /**
+         * @return {?}
+         */
+        GridComponent.prototype.ngOnChanges = /**
+         * @return {?}
+         */
+        function () {
+            //this.gridid = '';
+        };
+        /**
+         * @param {?} params
+         * @return {?}
+         */
+        GridComponent.prototype.onGridReady = /**
+         * @param {?} params
+         * @return {?}
+         */
+        function (params) {
+            var _this = this;
+            this.gridApi = params.api;
+            this.gridColumnApi = params.columnApi;
+            this.gridService.getData(this.gridRequest).subscribe((/**
+             * @param {?} response
+             * @return {?}
+             */
+            function (response) {
+                _this.gridOptions.rowData = response._embedded[_this.node];
+                //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
+                _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
+                _this.additionalParams.totalCount = response.total;
+                _this.additionalParams.pageSize = response.count;
+                _this.links = response._links;
+                //// this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
+                _this.changeDetecorRef.markForCheck();
+                if (_this.sharedParameter && response[_this.sharedParameter]) {
+                    _this.label = (response[_this.sharedParameter].label) ?
+                        response[_this.sharedParameter].label : _this.label;
+                }
+                params.api.sizeColumnsToFit();
+                setTimeout((/**
+                 * @return {?}
+                 */
+                function () {
+                    params.api.resetRowHeights();
+                }), 500);
+            }));
+        };
+        /**
+         * @param {?} column
+         * @return {?}
+         */
+        GridComponent.prototype.columnSelection = /**
+         * @param {?} column
+         * @return {?}
+         */
+        function (column) {
+            this.gridColumnApi.setColumnVisible(column.field, column.hide);
+            column.hide = !column.hide;
+        };
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        GridComponent.prototype.onSelectionChanged = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            /** @type {?} */
+            var row = event.api.getSelectedNodes();
+            this.commonServiceEvent.gridSelectedRow(row);
+            /** @type {?} */
+            var arg = {
+                eventtype: EventType.SELECTION
+            };
+            this.gridEvent.emit(arg);
+        };
+        /**
+         * @param {?} column
+         * @param {?} key
+         * @return {?}
+         */
+        GridComponent.prototype.pinSelection = /**
+         * @param {?} column
+         * @param {?} key
+         * @return {?}
+         */
+        function (column, key) {
+            this.gridColumnApi.setColumnPinned(column.field, key);
+            column.pinned = key;
+        };
+        /**
+         * @param {?} parms
+         * @return {?}
+         */
+        GridComponent.prototype.onFilterChanged = /**
+         * @param {?} parms
+         * @return {?}
+         */
+        function (parms) {
+            var _this = this;
+            if (!this.allowServerSideFilter) {
+                return;
+            }
+            /** @type {?} */
+            var filterManager = parms.api.filterManager.allFilters;
+            /** @type {?} */
+            var columns = Object.keys(filterManager);
+            /** @type {?} */
+            var filterQuery = new http.HttpParams();
+            if (columns.length > 0) {
+                // tslint:disable-next-line: prefer-for-of
+                for (var i = 0; i < columns.length; i++) {
+                    /** @type {?} */
+                    var filterVal = filterManager[columns[i]].filterPromise.resolution.getModel();
+                    if (filterVal && filterVal.filter && filterVal.filter !== '') {
+                        filterQuery = filterQuery.append(columns[i] + '|^|filter', filterVal.filter);
+                    }
+                }
+                /** @type {?} */
+                var queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+                queryKeys.forEach((/**
+                 * @param {?} key
+                 * @return {?}
+                 */
+                function (key) {
+                    if (key.indexOf('|^|filter') < 0) {
+                        /** @type {?} */
+                        var value = _this.gridRequest.params.get(key);
+                        filterQuery = filterQuery.append(key, value);
+                    }
+                }));
+                this.gridUpdateRequestCall(this.gridRequest);
+            }
+        };
+        /**
+         * @param {?} parms
+         * @return {?}
+         */
+        GridComponent.prototype.onFilterModified = /**
+         * @param {?} parms
+         * @return {?}
+         */
+        function (parms) {
+        };
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        GridComponent.prototype.onColumnResized = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            if (event.finished) {
+                this.gridApi.resetRowHeights();
+            }
+        };
+        /**
+         * @param {?} parms
+         * @return {?}
+         */
+        GridComponent.prototype.onSortChanged = /**
+         * @param {?} parms
+         * @return {?}
+         */
+        function (parms) {
+            var _this = this;
+            if (!this.allowServerSideSort) {
+                return;
+            }
+            /** @type {?} */
+            var sortinManager = parms.api.getSortModel();
+            if (sortinManager.length > 0) {
+                /** @type {?} */
+                var filterQuery_2 = new http.HttpParams();
+                filterQuery_2 = filterQuery_2.append(sortinManager[0].colId + '|^|sort', sortinManager[0].sort);
+                /** @type {?} */
+                var queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+                queryKeys.forEach((/**
+                 * @param {?} key
+                 * @return {?}
+                 */
+                function (key) {
+                    if (key.indexOf('|^|sort') < 0) {
+                        /** @type {?} */
+                        var value = _this.gridRequest.params.get(key);
+                        filterQuery_2 = filterQuery_2.append(key, value);
+                    }
+                }));
+                this.gridRequest.params = filterQuery_2;
+                this.gridUpdateRequestCall(this.gridRequest);
+            }
+        };
+        /**
+         * @param {?} colDef
+         * @return {?}
+         */
+        GridComponent.prototype.processColumnVisibiltyState = /**
+         * @param {?} colDef
+         * @return {?}
+         */
+        function (colDef) {
+            var _this = this;
+            /** @type {?} */
+            var options = [];
+            colDef.forEach((/**
+             * @param {?} col
+             * @return {?}
+             */
+            function (col) {
+                /** @type {?} */
+                var option = { value: '' };
+                option.value = col.field,
+                    option.label = col.headerName;
+                if (!col.hide) {
+                    _this.visibilitySelected.push(col.field);
+                }
+                options.push(option);
+            }));
+            return options;
+        };
+        /**
+         * @return {?}
+         */
+        GridComponent.prototype.generatePdf = /**
+         * @return {?}
+         */
+        function () {
+            /** @type {?} */
+            var keysArray = [];
+            this.gridOptions.columnDefs.forEach((/**
+             * @param {?} column
+             * @return {?}
+             */
+            function (column) {
+                keysArray.push(column['field']);
+            }));
+            /** @type {?} */
+            var documentDefinition = {
+                content: [
+                    {
+                        layout: 'lightHorizontalLines',
+                        // optional
+                        table: {
+                            // headers are automatically repeated if the table spans over multiple pages
+                            // you can declare how many rows should be treated as headers
+                            headerRows: 1,
+                            //  widths: [ '*', 'auto', 100, '*' ],
+                            body: []
+                        }
+                    }
+                ],
+                styles: {
+                    footerStyle: {
+                        fontSize: 10,
+                        bold: true,
+                        margin: [40, 0, 0, 0]
+                    },
+                    header: {
+                        fontSize: 20,
+                        bold: true,
+                        margin: [40, 20, 0, 0]
+                    }
+                }
+            };
+            documentDefinition.content[0].table.body.push(keysArray);
+            for (var i = 0; i < this.gridOptions.rowData.length; i++) {
+                /** @type {?} */
+                var row = [];
+                for (var j = 0; j < keysArray.length; j++) {
+                    /** @type {?} */
+                    var key = keysArray[j];
+                    row.push(this.gridOptions.rowData[i][key]);
+                }
+                documentDefinition.content[0].table.body.push(row);
+            }
+            //const documentDefinition = { content: 'This is an sample PDF printed with pdfMake' };
+            /** @type {?} */
+            var tableLayouts = {
+                exampleLayout: {
+                    hLineWidth: (/**
+                     * @param {?} i
+                     * @param {?} node
+                     * @return {?}
+                     */
+                    function (i, node) {
+                        if (i === 0 || i === node.table.body.length) {
+                            return 0;
+                        }
+                        return (i === node.table.headerRows) ? 2 : 1;
+                    }),
+                    vLineWidth: (/**
+                     * @param {?} i
+                     * @param {?} node
+                     * @return {?}
+                     */
+                    function (i, node) {
+                        return (i === 0 || i === node.table.widths.length) ? 2 : 1;
+                    }),
+                    hLineColor: (/**
+                     * @param {?} i
+                     * @param {?} node
+                     * @return {?}
+                     */
+                    function (i, node) {
+                        return (i === 0 || i === node.table.body.length) ? 'black' : 'gray';
+                    }),
+                    paddingLeft: (/**
+                     * @param {?} i
+                     * @param {?} node
+                     * @return {?}
+                     */
+                    function (i, node) {
+                        return (i === 0 || i === node.table.widths.length) ? 'black' : 'gray';
+                    }),
+                    paddingRight: (/**
+                     * @param {?} i
+                     * @param {?} node
+                     * @return {?}
+                     */
+                    function (i, node) {
+                        return (i === node.table.widths.length - 1) ? 0 : 8;
+                    })
+                }
+            };
+            this.pdfMake.createPdf(documentDefinition, tableLayouts).open();
+        };
+        GridComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-grid',
+                        template: "<div class=\"row mb-4\">\r\n  <div class=\"col-12 mb-4\">\r\n    <div class=\"card\">\r\n      <div class=\"card-body\">\r\n        <div class=\"paginator-container\" #assuregrid>\r\n          <div className=\"test-case\" id=\"fillParent-size\" class=\"outer-div\">\r\n            <dxc-box size=\"fillParent\" margin=\"\" padding=\"\">\r\n              <!-- <dxc-box size=\"fitcontent\" margin=\"small\" shadowDepth=2 style=\"background-color: #617888 !Important;\r\n        /* width: 50%; */\r\n        display: flex;\r\n        margin-top: 5px;\r\n        margin-bottom: 5px;\r\n        margin-right: 0px;\">\r\n\r\n      </dxc-box> -->\r\n              <div [style.width.px]=\"searchBoxWidth\">\r\n                <assureclaims-common-search [widthcontent]=\"searchBoxWidth\" [filterList]=\"gridOptions?.columnDefs\"\r\n                  (resultSet)=\"searchCall($event)\" (searchEvent)=\"searchChange($event)\">\r\n                </assureclaims-common-search>\r\n              </div>\r\n              <div [style.width.px]=\"paginatorWidth\">\r\n\r\n                <assureclaims-common-paginator *ngIf=\"allowPaging && displayPanel\"\r\n                  [totalItems]=\"additionalParams.totalCount\" [itemsPerPage]=\"additionalParams.pageSize\"\r\n                  [currentPage]=\"page\" (nextFunction)=\"pagingCall($event,  pagingAction.Next)\"\r\n                  (prevFunction)=\"pagingCall($event, pagingAction.Prev)\"\r\n                  (firstFunction)=\"pagingCall($event,  pagingAction.First)\"\r\n                  (lastFunction)=\"pagingCall($event,  pagingAction.Last)\" [paginationActions]=\"paginationActions\" style=\"display: flex;\r\n      /* width: 40%; */\r\n      margin-top: 7px;\r\n      margin-bottom: 5px;\r\n      margin-right: 0px;\r\n      margin-left: 0; float: right;\">\r\n                </assureclaims-common-paginator>\r\n\r\n              </div>\r\n\r\n              <div [hidden]=\"!displayPanel\" role=\"refresh\" matTooltip=\"resource?.reload\" class=\"bar-icon\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px; position: inherit;\">\r\n                <a target=\"_self\" (click)=\"gridActionChange(gridAction.REFRESH)\">\r\n                  <img mat-button class=\"prefixElement image-icon\" src=\"../assets/images/refresh-black-18dp.svg\" />\r\n                </a>\r\n              </div>\r\n              <div [hidden]=\"!displayPanel\" role=\"setting\" class=\"bar-icon2\" matTooltip=\"resource?.setting\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px;position: inherit;\">\r\n                <a target=\"_self\" [matMenuTriggerFor]=\"gridaction\">\r\n                  <img mat-button class=\"prefixElement image-icon\" src=\"../assets/images/settings-black-18dp (1).svg\" />\r\n                </a>\r\n                <mat-menu #gridaction=\"matMenu\">\r\n                  <ng-container *ngFor=\"let action of gridActionOptions\">\r\n                    <ng-template *ngIf=\"action.triggerFor;then showBlock; else notShowBlock\">\r\n                    </ng-template>\r\n                    <ng-template #showBlock>\r\n                      <dxc-select (valueChange)=\"visibilityChange($event)\" [(value)]=\"visibilitySelected\"\r\n                        multiple=\"true\" size=\"small\" label=\"\" [options]=\"columnVisibiltyOptions\"></dxc-select>\r\n                    </ng-template>\r\n                    <ng-template #notShowBlock>\r\n                      <span mat-menu-item (click)=\"gridActionChange(action.value)\">\r\n                        <mat-icon aria-hidden=\"false\" aria-label=\"action.label\">{{action.iconName}}</mat-icon>\r\n                        {{action.label}}\r\n                      </span>\r\n                    </ng-template>\r\n                  </ng-container>\r\n                </mat-menu>\r\n              </div>\r\n              <div [hidden]=\"displayPanel\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      margin-top: 20px;position: inherit;\">\r\n                <span (click)=\"openPanel()\">\r\n                  <a target=\"_self\">\r\n                    <span class=\"material-icons\">\r\n                      keyboard_backspace\r\n                    </span>\r\n                  </a>\r\n                </span>\r\n              </div>\r\n            </dxc-box>\r\n          </div>\r\n          <ag-grid-angular #agGrid style=\"width: 100%; height: 400px;\" id=\"myGrid\" class=\"ag-theme-balham\"\r\n            [gridOptions]=\"gridOptions\" (gridReady)=\"onGridReady($event)\" (columnResized)=\"onColumnResized($event)\"\r\n            (filterChanged)=\"onFilterChanged($event)\" (sortChanged)=\"onSortChanged($event)\"\r\n            (filterModified)=\"onFilterModified($event);\" [frameworkComponents]=\"frameworkComponents\"\r\n            [components]=\"components\" (selectionChanged)=\"onSelectionChanged($event)\" [rowSelection]=\"rowSelection\"\r\n            [defaultColDef]=\"defaultColDef\" [floatingFilter]=\"false\"></ag-grid-angular>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n<dxc-dialog *ngIf=\"gridColumnModalVisibilityOpen\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"gridColumnModalVisibilityClose()\">\r\n  <h3 matSubheader>{{resource?.columndisplaylabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columndisplaysave\">\r\n    <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <dxc-checkbox [(checked)]=\"!column.hide\" [label]=\"column.headerName\" labelPosition=\"after\"\r\n        (checkedChange)=\"columnSelection(column)\">\r\n      </dxc-checkbox>\r\n      <mat-label>{{column.headerName}}</mat-label>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalOpen\" isCloseVisible=\"true\" (onCloseClick)=\"gridColumnModalClose()\">\r\n  <h3 matSubheader>{{resource?.columneditlabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columneditsave\">\r\n    <!-- <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a> -->\r\n    <assureclaims-common-button iconname=\"save\" (onclick)=\"saveState()\"></assureclaims-common-button>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <mat-form-field class=\"example-full-width\">\r\n        <mat-label>{{column.headerName}}</mat-label>\r\n        <input matInput placeholder=\"column.headerName\" [(ngModel)]=\"column.headerName\" (blur)=\"onHeaderChange(column)\">\r\n      </mat-form-field>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n",
+                        changeDetection: core.ChangeDetectionStrategy.OnPush,
+                        styles: [".outer-div{background-color:#fff!important}.box-height{height:50px}.search-box{background-color:#617888!important;margin:2px}.paginator{float:right;position:absolute;right:4%}.bar-icon{display:-webkit-box;display:flex;float:right;height:50px;position:absolute;right:4%;top:3%}.bar-icon2{display:-webkit-box;display:flex;float:right;height:50px;position:absolute;right:2%;top:3%}.image-icon{display:block;margin-left:18px}dxc-paginator::ng-deep .paginator-container{display:-webkit-box;display:flex;height:50px;background-color:#d1d9e0!important}dxc-paginator::ng-deep .paginator-container button:disabled{background-color:transparent!important;opacity:.3!important}dxc-paginator::ng-deep .labels-container{display:-webkit-box;display:flex;width:100%;-webkit-box-pack:end;justify-content:flex-end;-webkit-box-align:center;align-items:center;margin:0 40px 0 20px;font-size:12px}dxc-paginator::ng-deep .mat-flat-button{padding:8px;min-width:calc(100% - 22px);border-radius:4px;width:100%;line-height:14px;font-size:8px;font-weight:500;white-space:normal;letter-spacing:1px}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}.nameSearch{width:100%;font-size:13px;padding:7px 10px;-webkit-transition:.25s;transition:.25s;background:0 0;outline:initial!important;border-radius:15px;line-height:1;border:1px solid #8f8f8f;color:#3a3a3a;height:initial}.card{border:initial;background:#fff;border-radius:.75rem;box-shadow:0 1px 15px rgba(0,0,0,.04),0 1px 6px rgba(0,0,0,.04)}.buttonHover{background-color:rgba(60,64,67,.08);border-radius:50%;padding:8px;outline:0}.numbers{background-color:rgba(60,64,67,.08);border-radius:4px;height:36px;min-width:80px;outline:0}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        GridComponent.ctorParameters = function () { return [
+            { type: GridService },
+            { type: Helper },
+            { type: core.ChangeDetectorRef }
+        ]; };
+        GridComponent.propDecorators = {
+            field: [{ type: core.ViewChild, args: ['assuregrid', { read: core.ElementRef, static: false },] }],
+            gridId: [{ type: core.Input, args: ['gridid',] }],
+            gridRequest: [{ type: core.Input, args: ['gridrequest',] }],
+            respourceAPI: [{ type: core.Input, args: ['resource',] }],
+            gridStateRequest: [{ type: core.Input, args: ['gridstaterequest',] }],
+            allowPaging: [{ type: core.Input, args: ['paging',] }],
+            allowServerSideFilter: [{ type: core.Input, args: ['serversidefilter',] }],
+            allowCleintSideFilter: [{ type: core.Input, args: ['clientsidefilter',] }],
+            allowServerSideSort: [{ type: core.Input, args: ['serversidesort',] }],
+            allowClientSideSort: [{ type: core.Input, args: ['clientsidesort',] }],
+            allowRowSelection: [{ type: core.Input, args: ['allowrowselection',] }],
+            rowSelection: [{ type: core.Input, args: ['rowselection',] }],
+            width: [{ type: core.Input, args: ['width',] }],
+            label: [{ type: core.Input, args: ['label',] }],
+            sharedParameter: [{ type: core.Input, args: ['sharedparameter',] }],
+            node: [{ type: core.Input }],
+            gridEvent: [{ type: core.Output, args: ['gridEvent',] }]
+        };
+        return GridComponent;
+    }(BaseComponent));
+    if (false) {
+        /** @type {?} */
+        GridComponent.prototype.field;
+        /** @type {?} */
+        GridComponent.prototype.gridApi;
+        /** @type {?} */
+        GridComponent.prototype.gridColumnApi;
+        /** @type {?} */
+        GridComponent.prototype.page;
+        /** @type {?} */
+        GridComponent.prototype.frameworkComponents;
+        /** @type {?} */
+        GridComponent.prototype.components;
+        /** @type {?} */
+        GridComponent.prototype.showmenu;
+        /** @type {?} */
+        GridComponent.prototype.toggle;
+        /** @type {?} */
+        GridComponent.prototype.gridOptions;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.watcherSubscription;
+        /** @type {?} */
+        GridComponent.prototype.gridEventSubscription;
+        /** @type {?} */
+        GridComponent.prototype.additionalParams;
+        /** @type {?} */
+        GridComponent.prototype.checked;
+        /** @type {?} */
+        GridComponent.prototype.paginationActions;
+        /** @type {?} */
+        GridComponent.prototype.visibilitySelected;
+        /** @type {?} */
+        GridComponent.prototype.actionSelected;
+        /** @type {?} */
+        GridComponent.prototype.columnVisibiltyOptions;
+        /** @type {?} */
+        GridComponent.prototype.gridActionOptions;
+        /** @type {?} */
+        GridComponent.prototype.gridColumnModalOpen;
+        /** @type {?} */
+        GridComponent.prototype.gridColumnModalVisibilityOpen;
+        /** @type {?} */
+        GridComponent.prototype.gridAction;
+        /** @type {?} */
+        GridComponent.prototype.pdfMake;
+        /** @type {?} */
+        GridComponent.prototype.resource;
+        /** @type {?} */
+        GridComponent.prototype.searchBoxWidth;
+        /** @type {?} */
+        GridComponent.prototype.paginatorWidth;
+        /** @type {?} */
+        GridComponent.prototype.defaultColDef;
+        /** @type {?} */
+        GridComponent.prototype.displayPanel;
+        /** @type {?} */
+        GridComponent.prototype.links;
+        /** @type {?} */
+        GridComponent.prototype.pagingAction;
+        /** @type {?} */
+        GridComponent.prototype.gridId;
+        /** @type {?} */
+        GridComponent.prototype.gridRequest;
+        /** @type {?} */
+        GridComponent.prototype.respourceAPI;
+        /** @type {?} */
+        GridComponent.prototype.gridStateRequest;
+        /** @type {?} */
+        GridComponent.prototype.allowPaging;
+        /** @type {?} */
+        GridComponent.prototype.allowServerSideFilter;
+        /** @type {?} */
+        GridComponent.prototype.allowCleintSideFilter;
+        /** @type {?} */
+        GridComponent.prototype.allowServerSideSort;
+        /** @type {?} */
+        GridComponent.prototype.allowClientSideSort;
+        /** @type {?} */
+        GridComponent.prototype.allowRowSelection;
+        /** @type {?} */
+        GridComponent.prototype.rowSelection;
+        /** @type {?} */
+        GridComponent.prototype.width;
+        /** @type {?} */
+        GridComponent.prototype.label;
+        /** @type {?} */
+        GridComponent.prototype.sharedParameter;
+        /** @type {?} */
+        GridComponent.prototype.node;
+        /** @type {?} */
+        GridComponent.prototype.gridEvent;
+        /** @type {?} */
+        GridComponent.prototype.inputValue;
+        /** @type {?} */
+        GridComponent.prototype.searchChange;
+        /** @type {?} */
+        GridComponent.prototype.openPanel;
+        /** @type {?} */
+        GridComponent.prototype.saveState;
+        /** @type {?} */
+        GridComponent.prototype.restorestate;
+        /** @type {?} */
+        GridComponent.prototype.onHeaderChange;
+        /** @type {?} */
+        GridComponent.prototype.pagingCall;
+        /** @type {?} */
+        GridComponent.prototype.searchCall;
+        /** @type {?} */
+        GridComponent.prototype.visibilityChange;
+        /** @type {?} */
+        GridComponent.prototype.gridActionChange;
+        /** @type {?} */
+        GridComponent.prototype.exportXLSX;
+        /** @type {?} */
+        GridComponent.prototype.gridColumnModalClose;
+        /** @type {?} */
+        GridComponent.prototype.gridColumnModalVisibilityClose;
+        /** @type {?} */
+        GridComponent.prototype.pdfExport;
+        /** @type {?} */
+        GridComponent.prototype.downloadPDF;
+        /** @type {?} */
+        GridComponent.prototype.getColumnHeaders;
+        /** @type {?} */
+        GridComponent.prototype.getData;
+        /** @type {?} */
+        GridComponent.prototype.formatRowAsPdf;
+        /** @type {?} */
+        GridComponent.prototype.prepareAsPdf;
+        /** @type {?} */
+        GridComponent.prototype.calculatePdfHeaderWidths;
+        /** @type {?} */
+        GridComponent.prototype.exporterFieldCallback;
+        /** @type {?} */
+        GridComponent.prototype.formatFieldAsPdfString;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.gridUpdateRequestCall;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.gridRequestCall;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.nextRecord;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.calcStyle;
+        /** @type {?} */
+        GridComponent.prototype.gridEventCall;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.gridService;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.commonServiceEvent;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.changeDetecorRef;
+    }
+    /**
+     * @param {?} params
+     * @return {?}
+     */
+    function SimpleCellRenderer(params) {
+        /** @type {?} */
+        var eDiv = document.createElement('div');
+        eDiv.innerHTML = '<span class="my-css-class"><b><a class="btn-simple">' + params.data[params.colDef.field] + '</a ></b></span>';
+        /** @type {?} */
+        var eButton = eDiv.querySelectorAll('.btn-simple')[0];
+        eButton.addEventListener('click', (/**
+         * @return {?}
+         */
+        function () {
+            params.context.componentParent.gridEventCall(params.colDef, params.data, 'click');
+        }));
+        return eDiv;
+    }
+    /**
+     * @param {?} originalColumnState
+     * @param {?} columnState
+     * @param {?} sortState
+     * @return {?}
+     */
+    function buildColumnState(originalColumnState, columnState, sortState) {
+        /** @type {?} */
+        var colDef = immutable.List([]);
+        var _loop_1 = function (i) {
+            /** @type {?} */
+            var column = originalColumnState.filter((/**
+             * @param {?} x
+             * @return {?}
+             */
+            function (x) { return x.field === columnState[i].colId; }))[0];
+            if (column) {
+                colDef = colDef.push({
+                    colId: columnState[i].colId,
+                    headerName: column.headerName ? column.headerName.replace(':', '') : '',
+                    field: columnState[i].colId,
+                    minWidth: column.minWidth,
+                    width: columnState[i].width,
+                    filter: column.filter,
+                    hide: columnState[i].hide,
+                    cellRenderer: column.cellRenderer,
+                    filterParams: column.filterParams,
+                    suppressFilter: column.suppressFilter,
+                    sortable: column.sortable,
+                    autoHeight: column.autoHeight,
+                    cellClass: column.cellClass,
+                    draggable: column.draggable,
+                    resizeable: column.resizeable,
+                    pinned: columnState[i].pinned
+                });
+            }
+        };
+        for (var i = 0; i < columnState.length; i++) {
+            _loop_1(i);
+        }
+        return colDef;
+    }
+    /**
+     * @param {?} params
+     * @return {?}
+     */
+    function exportToColumn(params) {
+        if (params.column.colDef.exportToCol) {
+            /** @type {?} */
+            var val_3 = '';
+            params.column.colDef.exportToCol.forEach((/**
+             * @param {?} column
+             * @return {?}
+             */
+            function (column) {
+                val_3 += params.node.data[column.name] ? params.node.data[column.name] : '';
+            }));
+            return val_3;
+        }
+        else {
+            return params.value;
+        }
+    }
+    /**
+     * @param {?} params
+     * @return {?}
+     */
+    function isFirstColumn(params) {
+        /** @type {?} */
+        var displayedColumns = params.columnApi.getAllDisplayedColumns();
+        /** @type {?} */
+        var thisIsFirstColumn = displayedColumns[0] === params.column;
+        return thisIsFirstColumn;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/search/search.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /**
+     * @record
+     */
+    function IFilter() { }
+    if (false) {
+        /** @type {?} */
+        IFilter.prototype.field;
+        /** @type {?} */
+        IFilter.prototype.headerName;
+        /** @type {?} */
+        IFilter.prototype.chipText;
+        /** @type {?|undefined} */
+        IFilter.prototype.type;
+        /** @type {?|undefined} */
+        IFilter.prototype.value;
+    }
+    var SearchComponent = /** @class */ (function () {
+        function SearchComponent(el, renderer) {
+            // // this.filteredCriteriaList = this.searchCtrl.valueChanges.pipe(
+            // //   startWith(null),
+            // //   map((filterCriteriaCol: IFilter | null) => filterCriteriaCol ?
+            // //     this._filter(filterCriteriaCol) : this.allCriteriaList.slice()));
+            var _this = this;
+            this.el = el;
+            this.renderer = renderer;
+            this.filterList = new Array();
+            this.opertaor = ':';
+            this.widthcontent = 0;
+            this.searchEvent = new core.EventEmitter();
+            this.resultSet = new core.EventEmitter();
+            this.visible = true;
+            this.selectable = true;
+            this.removable = true;
+            this.separatorKeysCodes = [keycodes.ENTER, keycodes.COMMA];
+            this.searchCtrl = new forms.FormControl();
+            this.resultDisplay = [];
+            this.result = new Array();
+            this.allCriteriaList = new Array();
+            this.chipCount = 0;
+            this.onFocus = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                //// this.calcStyle();
+                _this.searchEvent.emit(EAction.FOCUS);
+            });
+            this.onBlur = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                // const chipWrapper = (this.el.nativeElement)
+                //   .querySelector('.mat-chip-list-wrapper');
+                // if (chipWrapper) {
+                //   chipWrapper.style.height = '40px';
+                //   chipWrapper.style.overflow = 'hidden';
+                // }
+                _this.searchEvent.emit(EAction.BLUR);
+            });
+            this.onBlur1 = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                _this.searchEvent.emit(EAction.BLUR);
+            });
+            this.filteredCriteriaList = this.searchCtrl.valueChanges
+                .pipe(operators.startWith(''), operators.map((/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) { return ((typeof value === 'string') || value === null) ? value : value.headerName; })), operators.map((/**
+             * @param {?} name
+             * @return {?}
+             */
+            function (name) { return name ? _this._filter(name) : _this.allCriteriaList.slice(); })));
+        }
+        /**
+         * @return {?}
+         */
+        SearchComponent.prototype.ngAfterViewInit = /**
+         * @return {?}
+         */
+        function () {
+            var _this = this;
+            setTimeout((/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var el = _this.field.nativeElement.querySelector('.mat-form-field-infix');
+                el.style.width = 'auto';
+                el.style['margin-left'] = '2%';
+                el = _this.field.nativeElement.querySelector('input.mat-chip-input');
+                //// el.style.width = '800px';
+                el = _this.field.nativeElement.querySelector('mat-form-field-flex');
+                if (el) {
+                    el.style['background-color'] = '#23608a';
+                    el.style['border-bottom'] = '2px solid white';
+                }
+            }));
+        };
+        /**
+         * @return {?}
+         */
+        SearchComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        SearchComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            if (changes.filterList && (!changes.filterList.firstChange && (changes.filterList.previousValue !== changes.filterList.currentValue))) {
+                this.allCriteriaList = changes.filterList.currentValue;
+            }
+        };
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        SearchComponent.prototype.add = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            var _this = this;
+            /** @type {?} */
+            var input = event.input;
+            /** @type {?} */
+            var value = event.value;
+            if ((value || '').trim()) {
+                /** @type {?} */
+                var searchCriteria = value.split(':');
+                if (searchCriteria.length === 2) {
+                    /** @type {?} */
+                    var valueFilter = this.allCriteriaList.filter((/**
+                     * @param {?} option
+                     * @return {?}
+                     */
+                    function (option) { return option.headerName.toLowerCase()
+                        .indexOf(value[0].toLowerCase().trim()) === 0; }));
+                    if (valueFilter && valueFilter.length === 1) {
+                        /** @type {?} */
+                        var resultSet = {
+                            field: valueFilter[0].field,
+                            chipText: value,
+                            headerName: valueFilter[0].headerName,
+                            value: searchCriteria[1].trim(),
+                            type: valueFilter[0].type
+                        };
+                        this.result.push(resultSet);
+                        this.resultDisplay.push(resultSet);
+                        this.searchEvent.emit(EAction.ADD);
+                        this.search();
+                    }
+                }
+            }
+            if (input) {
+                input.value = '';
+            }
+            this.searchCtrl.setValue('');
+            setTimeout((/**
+             * @return {?}
+             */
+            function () {
+                _this.calcStyle();
+            }), 0);
+        };
+        /**
+         * @return {?}
+         */
+        SearchComponent.prototype.search = /**
+         * @return {?}
+         */
+        function () {
+            this.resultSet.emit(this.result);
+        };
+        /**
+         * @param {?} filterCriteriaCol
+         * @return {?}
+         */
+        SearchComponent.prototype.remove = /**
+         * @param {?} filterCriteriaCol
+         * @return {?}
+         */
+        function (filterCriteriaCol) {
+            var _this = this;
+            /** @type {?} */
+            var index = this.resultDisplay.indexOf(filterCriteriaCol);
+            /** @type {?} */
+            var resultIndex = this.result.indexOf(filterCriteriaCol);
+            if (index >= 0) {
+                this.resultDisplay.splice(index, 1);
+                this.result.splice(resultIndex, 1);
+                this.searchEvent.emit(EAction.REMOVE);
+            }
+            this.search();
+            setTimeout((/**
+             * @return {?}
+             */
+            function () {
+                _this.calcStyle();
+            }), 0);
+        };
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        SearchComponent.prototype.selected = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            //// this.resultDisplay.push(event.option.viewValue);
+            /** @type {?} */
+            var val = event.option.viewValue;
+            val = val.replace(':', '');
+            val += ':';
+            this.filterInput.nativeElement.value = val;
+            this.searchEvent.emit(EAction.ADD);
+            this.searchCtrl.setValue(null);
+        };
+        /**
+         * @param {?} user
+         * @return {?}
+         */
+        SearchComponent.prototype.displayFn = /**
+         * @param {?} user
+         * @return {?}
+         */
+        function (user) {
+            return user && user.headerName ? user.headerName : '';
+        };
+        /**
+         * @private
+         * @param {?} name
+         * @return {?}
+         */
+        SearchComponent.prototype._filter = /**
+         * @private
+         * @param {?} name
+         * @return {?}
+         */
+        function (name) {
+            /** @type {?} */
+            var filterValue = name.toLowerCase();
+            return this.allCriteriaList.filter((/**
+             * @param {?} option
+             * @return {?}
+             */
+            function (option) { return option.headerName.toLowerCase().indexOf(filterValue) === 0; }));
+        };
+        /**
+         * @private
+         * @return {?}
+         */
+        SearchComponent.prototype.calcStyle = /**
+         * @private
+         * @return {?}
+         */
+        function () {
+            /** @type {?} */
+            var chipElementList = ((/** @type {?} */ (this.el.nativeElement)))
+                .querySelectorAll('.mat-chip');
+            /** @type {?} */
+            var calcWidth = 0;
+            if (chipElementList) {
+                this.chipCount = 0;
+                // tslint:disable-next-line: prefer-for-of
+                for (var i = 0; i < chipElementList.length; i++) {
+                    calcWidth += chipElementList[i].clientWidth;
+                    if (calcWidth >= (this.widthcontent - 80)) {
+                        if (chipElementList.length === (i + 1) && calcWidth < (this.widthcontent - 80)) {
+                        }
+                        else {
+                            this.chipCount = chipElementList.length - i;
+                        }
+                        break;
+                    }
+                }
+            }
+            if (calcWidth >= (this.widthcontent - 80)) {
+                /** @type {?} */
+                var chipWrapper_1 = (this.el.nativeElement)
+                    .querySelector('.mat-chip-list-wrapper');
+                if (chipWrapper_1) {
+                    chipWrapper_1.style.height = '40px';
+                    chipWrapper_1.style.overflow = 'hidden';
+                    this.renderer.listen(chipWrapper_1, 'click', (/**
+                     * @return {?}
+                     */
+                    function () {
+                        removewrapper(chipWrapper_1);
+                    }));
+                }
+            }
+            else {
+                /** @type {?} */
+                var chipWrapper = (this.el.nativeElement)
+                    .querySelector('.mat-chip-list-wrapper');
+                removewrapper(chipWrapper);
+            }
+        };
+        SearchComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-search',
+                        template: "<mat-form-field class=\"example-chip-list chipdxc\" #field (blur)=\"onBlur1($event)\">\n  <mat-chip-list #chipList aria-label=\"Filter selection\">\n    <mat-chip *ngFor=\"let selectedFilter of resultDisplay\" class=\"chipfilter\"\n    [selectable]=\"selectable\" [removable]=\"removable\"\n      (removed)=\"remove(selectedFilter)\">\n      {{selectedFilter.chipText}}\n      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\n    </mat-chip>\n    <div *ngIf=\"chipCount > 0\" style=\"position: absolute;\n  top: 0;\n  bottom: 0;\n  right: 0;\n  line-height: 1; top: 12px;\">\n      <a target=\"_self\" id=\"gwt-debug-filterBox-Expand\" style=\"    color: #16b;\n      text-decoration: none;\">({{chipCount}})</a>\n    </div>\n    <!-- <div style=\"display: inline-flex;\">\n      <img matPrefix class=\"prefixElement\" src=\"../assets/images/search-white-18dp.svg\" (click)=\"search()\"\n        style=\"padding-left: 5px;\" />\n\n    </div> -->\n    <input class=\"searchcontainer\" (focus)=\"onFocus($event)\" (blur)=\"onBlur($event)\"\n      placeholder=\"{{resultDisplay.length > 0 ? 'Add more filter': 'Filter by column name....'}}\" #filterInput\n      [formControl]=\"searchCtrl\" [matAutocomplete]=\"auto\" [matChipInputFor]=\"chipList\"\n      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\" (matChipInputTokenEnd)=\"add($event)\">\n  </mat-chip-list>\n  <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event)\" [displayWith]=\"displayFn\">\n    <mat-option *ngFor=\"let filterCriteriaCol of filteredCriteriaList | async\" [value]=\"filterCriteriaCol\">\n      {{filterCriteriaCol.headerName}}\n    </mat-option>\n  </mat-autocomplete>\n</mat-form-field>\n",
+                        styles: [".mat-form-field-infix{display:block;position:relative;-webkit-box-flex:1;flex:auto;min-width:0;width:100%}font{color:#fff}.searchcontainer{width:200px}@media (min-width:576px){.searchcontainer{width:200px}}@media (min-width:768px){.searchcontainer{width:400px}}@media (min-width:992px){.searchcontainer{width:700px}}mat-form-field::ng-deep .mat-form-field-infix{border-top:0!important}.chipfilter{margin-bottom:4%}.chipdxc{top:50%}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        SearchComponent.ctorParameters = function () { return [
+            { type: core.ElementRef },
+            { type: core.Renderer2 }
+        ]; };
+        SearchComponent.propDecorators = {
+            filterList: [{ type: core.Input }],
+            opertaor: [{ type: core.Input }],
+            widthcontent: [{ type: core.Input }],
+            searchEvent: [{ type: core.Output }],
+            resultSet: [{ type: core.Output }],
+            filterInput: [{ type: core.ViewChild, args: ['filterInput', { static: false },] }],
+            field: [{ type: core.ViewChild, args: ['field', { read: core.ElementRef, static: false },] }],
+            matAutocomplete: [{ type: core.ViewChild, args: ['auto', { static: false },] }],
+            chiplist: [{ type: core.ViewChild, args: ['chipList', { read: core.ElementRef, static: false },] }]
+        };
+        return SearchComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        SearchComponent.prototype.filterList;
+        /** @type {?} */
+        SearchComponent.prototype.opertaor;
+        /** @type {?} */
+        SearchComponent.prototype.widthcontent;
+        /** @type {?} */
+        SearchComponent.prototype.searchEvent;
+        /** @type {?} */
+        SearchComponent.prototype.resultSet;
+        /** @type {?} */
+        SearchComponent.prototype.visible;
+        /** @type {?} */
+        SearchComponent.prototype.selectable;
+        /** @type {?} */
+        SearchComponent.prototype.removable;
+        /** @type {?} */
+        SearchComponent.prototype.separatorKeysCodes;
+        /** @type {?} */
+        SearchComponent.prototype.searchCtrl;
+        /** @type {?} */
+        SearchComponent.prototype.filteredCriteriaList;
+        /** @type {?} */
+        SearchComponent.prototype.resultDisplay;
+        /** @type {?} */
+        SearchComponent.prototype.result;
+        /** @type {?} */
+        SearchComponent.prototype.listenerHandler;
+        /** @type {?} */
+        SearchComponent.prototype.allCriteriaList;
+        /** @type {?} */
+        SearchComponent.prototype.chipCount;
+        /** @type {?} */
+        SearchComponent.prototype.filterInput;
+        /** @type {?} */
+        SearchComponent.prototype.field;
+        /** @type {?} */
+        SearchComponent.prototype.matAutocomplete;
+        /** @type {?} */
+        SearchComponent.prototype.chiplist;
+        /** @type {?} */
+        SearchComponent.prototype.onFocus;
+        /** @type {?} */
+        SearchComponent.prototype.onBlur;
+        /** @type {?} */
+        SearchComponent.prototype.onBlur1;
+        /**
+         * @type {?}
+         * @private
+         */
+        SearchComponent.prototype.el;
+        /**
+         * @type {?}
+         * @private
+         */
+        SearchComponent.prototype.renderer;
+    }
+    /**
+     * @param {?} chipWrapper
+     * @return {?}
+     */
+    function removewrapper(chipWrapper) {
+        chipWrapper.style.height = '';
+        chipWrapper.style.overflow = '';
+        chipWrapper.removeAllListeners();
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/paginator/paginator.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var PaginatorComponent = /** @class */ (function () {
+        function PaginatorComponent() {
+            this.firstFunction = new core.EventEmitter();
+            this.nextFunction = new core.EventEmitter();
+            this.prevFunction = new core.EventEmitter();
+            this.lastFunction = new core.EventEmitter();
+            this.buttonMargin = { left: 'xxsmall', right: 'xxsmall' };
+            this.firstImgSrc = "../../assets/previousPage.svg";
+            this.prevImgSrc = "../../assets/previous.svg";
+            this.nextImgSrc = "../../assets/next.svg";
+            this.lastImgSrc = "../../assets/nextPage.svg";
+            this.showFirst = false;
+            this.showLast = false;
+            this.showNext = false;
+            this.showPrev = false;
+            this.defaultInputs = new rxjs.BehaviorSubject({
+                currentPage: 1,
+                itemsPerPage: 5,
+                totalItems: 1,
+                paginationActions: 0,
+            });
+            this.currentPage = 1;
+            this.itemsPerPage = 5;
+            this.totalItems = 1;
+        }
+        /**
+         * @return {?}
+         */
+        PaginatorComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.calculateInternalValues(this.defaultInputs.getValue());
+            this.setButtonVisibility(this.paginationActions);
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        PaginatorComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            /** @type {?} */
+            var inputs = Object.keys(changes).reduce((/**
+             * @param {?} result
+             * @param {?} item
+             * @return {?}
+             */
+            function (result, item) {
+                result[item] = changes[item].currentValue;
+                return result;
+            }), {});
+            this.defaultInputs.next(tslib.__assign({}, this.defaultInputs.getValue(), inputs));
+            this.calculateInternalValues(this.defaultInputs.getValue());
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PaginatorComponent.prototype.onFirstHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.currentPage = 1;
+            this.firstFunction.emit(this.currentPage);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PaginatorComponent.prototype.onNextHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.currentPage = +this.currentPage + 1;
+            this.nextFunction.emit(this.currentPage);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PaginatorComponent.prototype.onPrevHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.currentPage = +this.currentPage - 1;
+            this.prevFunction.emit(this.currentPage);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PaginatorComponent.prototype.onLastHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.currentPage = this.totalPages;
+            this.lastFunction.emit(this.currentPage);
+        };
+        /**
+         * @private
+         * @param {?} paginationActions
+         * @return {?}
+         */
+        PaginatorComponent.prototype.setButtonVisibility = /**
+         * @private
+         * @param {?} paginationActions
+         * @return {?}
+         */
+        function (paginationActions) {
+            var _this = this;
+            if (paginationActions) {
+                paginationActions.forEach((/**
+                 * @param {?} item
+                 * @return {?}
+                 */
+                function (item) {
+                    switch (item) {
+                        case 'first':
+                            _this.showFirst = true;
+                            break;
+                        case 'next':
+                            _this.showNext = true;
+                            break;
+                        case 'prev':
+                            _this.showPrev = true;
+                            break;
+                        case 'last':
+                            _this.showLast = true;
+                            break;
+                    }
+                    ;
+                }));
+            }
+            else {
+                this.showFirst = true;
+                this.showNext = true;
+                this.showPrev = true;
+                this.showLast = true;
+            }
+        };
+        /**
+         * @private
+         * @param {?} input
+         * @return {?}
+         */
+        PaginatorComponent.prototype.calculateInternalValues = /**
+         * @private
+         * @param {?} input
+         * @return {?}
+         */
+        function (input) {
+            this.totalPages = Math.ceil(input.totalItems / input.itemsPerPage);
+            this.currentPageInternal = input.currentPage === -1 ? input.totalPages : input.currentPage;
+            this.minItemsPerPage = this.currentPageInternal === 1 ? this.currentPageInternal : (this.currentPageInternal - 1) * input.itemsPerPage + 1;
+            this.maxItemsPerPage = this.minItemsPerPage - 1 + input.itemsPerPage > input.totalItems ? input.totalItems : this.minItemsPerPage - 1 + input.itemsPerPage;
+        };
+        PaginatorComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-paginator',
+                        template: "<div class=\"paginator-container\" style=\"display: flex;\">\n  <div class=\"labels-container\" >\n    <dxc-button type=\"button\" *ngIf=\"showFirst\" mode=\"flat\" (onClick)=\"onFirstHandler($event)\" size=\"small\" [margin]=\"buttonMargin\"\n      [iconSrc]=\"firstImgSrc\" [disabled]=\"currentPageInternal === 1\"\n      style=\"margin-left: 2px; margin-right: 2px; width: 22px;\"></dxc-button>\n    <dxc-button type=\"button\" *ngIf=\"showPrev\" mode=\"flat\" (onClick)=\"onPrevHandler($event)\" size=\"small\" [margin]=\"buttonMargin\"\n      [iconSrc]=\"prevImgSrc\" [disabled]=\"currentPageInternal === 1\" style=\"margin-left: 2px; margin-right: 2px; width: 22px;\"></dxc-button>\n    <span style=\"font-size: 12px;\">\n      {{minItemsPerPage}} to {{maxItemsPerPage}} of {{totalItems}}\n    </span>\n    <dxc-button type=\"button\" *ngIf=\"showNext\" mode=\"flat\" (onClick)=\"onNextHandler($event)\" size=\"small\" [margin]=\"buttonMargin\"\n      [iconSrc]=\"nextImgSrc\" [disabled]=\"currentPageInternal === totalPages\" style=\"margin-left: 2px; margin-right: 2px; width: 22px;\"></dxc-button>\n    <dxc-button type=\"button\" *ngIf=\"showLast\" mode=\"flat\" (onClick)=\"onLastHandler($event)\" size=\"small\" [margin]=\"buttonMargin\"\n      [iconSrc]=\"lastImgSrc\" [disabled]=\"currentPageInternal === totalPages\" style=\"margin-left: 2px; margin-right: 2px; width: 22px;\"></dxc-button>\n  </div>\n</div>\n",
+                        styles: ["dxc-button::ng-deep .mat-flat-button{box-shadow:none!important;background:0 0!important;padding:0!important}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        PaginatorComponent.ctorParameters = function () { return []; };
+        PaginatorComponent.propDecorators = {
+            currentPage: [{ type: core.Input }],
+            itemsPerPage: [{ type: core.Input }],
+            totalItems: [{ type: core.Input }],
+            paginationActions: [{ type: core.Input }],
+            firstFunction: [{ type: core.Output }],
+            nextFunction: [{ type: core.Output }],
+            prevFunction: [{ type: core.Output }],
+            lastFunction: [{ type: core.Output }]
+        };
+        return PaginatorComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        PaginatorComponent.prototype.currentPage;
+        /** @type {?} */
+        PaginatorComponent.prototype.itemsPerPage;
+        /** @type {?} */
+        PaginatorComponent.prototype.totalItems;
+        /** @type {?} */
+        PaginatorComponent.prototype.paginationActions;
+        /** @type {?} */
+        PaginatorComponent.prototype.firstFunction;
+        /** @type {?} */
+        PaginatorComponent.prototype.nextFunction;
+        /** @type {?} */
+        PaginatorComponent.prototype.prevFunction;
+        /** @type {?} */
+        PaginatorComponent.prototype.lastFunction;
+        /** @type {?} */
+        PaginatorComponent.prototype.buttonMargin;
+        /** @type {?} */
+        PaginatorComponent.prototype.firstImgSrc;
+        /** @type {?} */
+        PaginatorComponent.prototype.prevImgSrc;
+        /** @type {?} */
+        PaginatorComponent.prototype.nextImgSrc;
+        /** @type {?} */
+        PaginatorComponent.prototype.lastImgSrc;
+        /** @type {?} */
+        PaginatorComponent.prototype.totalPages;
+        /** @type {?} */
+        PaginatorComponent.prototype.currentPageInternal;
+        /** @type {?} */
+        PaginatorComponent.prototype.minItemsPerPage;
+        /** @type {?} */
+        PaginatorComponent.prototype.maxItemsPerPage;
+        /** @type {?} */
+        PaginatorComponent.prototype.showFirst;
+        /** @type {?} */
+        PaginatorComponent.prototype.showLast;
+        /** @type {?} */
+        PaginatorComponent.prototype.showNext;
+        /** @type {?} */
+        PaginatorComponent.prototype.showPrev;
+        /** @type {?} */
+        PaginatorComponent.prototype.defaultInputs;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/paginator/paginator.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var PaginatorModule = /** @class */ (function () {
+        function PaginatorModule() {
+        }
+        /**
+         * @return {?}
+         */
+        PaginatorModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: PaginatorModule
+            };
+        };
+        PaginatorModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [PaginatorComponent],
+                        imports: [
+                            common.CommonModule,
+                            dxcNgxCdk.DxcButtonModule,
+                            dxcNgxCdk.DxcPaginatorModule
+                        ],
+                        exports: [PaginatorComponent]
+                    },] }
+        ];
+        return PaginatorModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/grid/grid.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var GridModule = /** @class */ (function () {
+        function GridModule() {
+        }
+        /**
+         * @return {?}
+         */
+        GridModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: GridModule,
+                providers: [GridService, Helper]
+            };
+        };
+        GridModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [GridComponent, CellrenderComponent, SearchComponent],
+                        imports: [
+                            common.CommonModule,
+                            common.CommonModule,
+                            forms.FormsModule,
+                            forms.ReactiveFormsModule,
+                            http.HttpClientModule,
+                            material.MatIconModule,
+                            material.MatInputModule,
+                            material.MatAutocompleteModule,
+                            material.MatChipsModule,
+                            material.MatSelectModule,
+                            material.MatListModule,
+                            material.MatMenuModule,
+                            material.MatTooltipModule,
+                            dxcNgxCdk.DxcCheckboxModule, dxcNgxCdk.DXCInputTextModule, dxcNgxCdk.DxcButtonModule,
+                            dxcNgxCdk.DxcBoxModule,
+                            dxcNgxCdk.DXCSelectModule,
+                            dxcNgxCdk.DXCDialogModule,
+                            PaginatorModule,
+                            ButtonModule,
+                            agGridAngular.AgGridModule.withComponents([]),
+                        ],
+                        exports: [GridComponent]
+                    },] }
+        ];
+        return GridModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/checkbox/checkbox.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CheckboxComponent = /** @class */ (function () {
+        function CheckboxComponent() {
+            var _this = this;
+            this.checkedChange = new core.EventEmitter();
+            this.onChange = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.checked = value;
+                _this.onChecked(_this.checked);
+                _this.checkedChange.emit(_this.checked);
+            });
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onChecked = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) { _this.checked = value; });
+        }
+        /**
+         * @return {?}
+         */
+        CheckboxComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        CheckboxComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.checked = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        CheckboxComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onChecked = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        CheckboxComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        CheckboxComponent.prototype.setDisabledState = /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        function (boolV) {
+            this.disabled = boolV;
+        };
+        CheckboxComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-checkbox',
+                        template: "<dxc-checkbox [checked]=\"checked\" [label]=\"label\" (onChange)=\"onChange($event)\"\n[labelPosition]=\"labelPosition\" [disabled]=\"disabled\"></dxc-checkbox>\n",
+                        providers: [
+                            {
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return CheckboxComponent; })),
+                                multi: true
+                            }
+                        ],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        CheckboxComponent.ctorParameters = function () { return []; };
+        CheckboxComponent.propDecorators = {
+            value: [{ type: core.Input }],
+            theme: [{ type: core.Input }],
+            checked: [{ type: core.Input }],
+            disableRipple: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            required: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            name: [{ type: core.Input }],
+            id: [{ type: core.Input }],
+            labelPosition: [{ type: core.Input }],
+            margin: [{ type: core.Input }],
+            size: [{ type: core.Input }],
+            checkedChange: [{ type: core.Output }]
+        };
+        return CheckboxComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        CheckboxComponent.prototype.value;
+        /** @type {?} */
+        CheckboxComponent.prototype.theme;
+        /** @type {?} */
+        CheckboxComponent.prototype.checked;
+        /** @type {?} */
+        CheckboxComponent.prototype.disableRipple;
+        /** @type {?} */
+        CheckboxComponent.prototype.disabled;
+        /** @type {?} */
+        CheckboxComponent.prototype.required;
+        /** @type {?} */
+        CheckboxComponent.prototype.label;
+        /** @type {?} */
+        CheckboxComponent.prototype.name;
+        /** @type {?} */
+        CheckboxComponent.prototype.id;
+        /** @type {?} */
+        CheckboxComponent.prototype.labelPosition;
+        /** @type {?} */
+        CheckboxComponent.prototype.margin;
+        /** @type {?} */
+        CheckboxComponent.prototype.size;
+        /** @type {?} */
+        CheckboxComponent.prototype.checkedChange;
+        /** @type {?} */
+        CheckboxComponent.prototype.onChange;
+        /** @type {?} */
+        CheckboxComponent.prototype.onTouched;
+        /** @type {?} */
+        CheckboxComponent.prototype.onChecked;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/checkbox/checkbox.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CheckboxModule = /** @class */ (function () {
+        function CheckboxModule() {
+        }
+        /**
+         * @return {?}
+         */
+        CheckboxModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: CheckboxModule
+            };
+        };
+        CheckboxModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [CheckboxComponent],
+                        imports: [
+                            common.CommonModule,
+                            dxcNgxCdk.DxcCheckboxModule
+                        ],
+                        exports: [CheckboxComponent]
+                    },] }
+        ];
+        return CheckboxModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/textinput/textinput.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TextinputComponent = /** @class */ (function () {
+        function TextinputComponent() {
+            var _this = this;
+            this.theme = 'light';
+            this.disabled = false;
+            this.required = false;
+            this.multiline = false;
+            this.invalid = false;
+            this.onClickSuffix = new core.EventEmitter();
+            this.onClickPrefix = new core.EventEmitter();
+            this.onChange = new core.EventEmitter();
+            this.onBlur = new core.EventEmitter();
+            this.valueChange = new core.EventEmitter();
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onChangeRegister = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+            this.onChanges = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.value = value;
+                _this.valueChange.emit(value);
+                _this.onChangeRegister(value);
+                _this.onChange.emit(value);
+            });
+            this.onClickPrefixs = (/**
+             * @return {?}
+             */
+            function () {
+                _this.onClickPrefix.emit();
+            });
+            this.onClickSuffixs = (/**
+             * @return {?}
+             */
+            function () {
+                _this.onClickSuffix.emit();
+            });
+            this.onBlurs = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.value = value;
+                _this.valueChange.emit(value);
+                _this.onChangeRegister(value);
+                _this.onBlur.emit(value);
+            });
+        }
+        /**
+         * @return {?}
+         */
+        TextinputComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        TextinputComponent.prototype.onClickSuffixHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onClickSuffix.emit($event);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        TextinputComponent.prototype.onClickPrefixHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onClickPrefix.emit($event);
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        TextinputComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.value = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TextinputComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onChangeRegister = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TextinputComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        /**
+         * @param {?} boolv
+         * @return {?}
+         */
+        TextinputComponent.prototype.setDisabledState = /**
+         * @param {?} boolv
+         * @return {?}
+         */
+        function (boolv) {
+            this.disabled = boolv;
+        };
+        TextinputComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-textinput',
+                        template: "<dxc-input-text label=\"\" [assistiveText]=\"assistiveText\" [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\" [prefix]=\"prefix\"\r\n  [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\"\r\n    (onChange)=\"onChanges($event)\" (onBlur)=\"onBlurs($event)\" (onClickSuffix)=\"onClickSuffixs()\"\r\n    (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\" [required]=\"required\"></dxc-input-text>\r\n\r\n\r\n    <!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
+                        providers: [
+                            {
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return TextinputComponent; })),
+                                multi: true
+                            }
+                        ],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        TextinputComponent.ctorParameters = function () { return []; };
+        TextinputComponent.propDecorators = {
+            prefix: [{ type: core.Input }],
+            suffix: [{ type: core.Input }],
+            prefixIconSrc: [{ type: core.Input }],
+            suffixIconSrc: [{ type: core.Input }],
+            theme: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            required: [{ type: core.Input }],
+            multiline: [{ type: core.Input }],
+            invalid: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            assistiveText: [{ type: core.Input }],
+            name: [{ type: core.Input }],
+            value: [{ type: core.Input }],
+            margin: [{ type: core.Input }],
+            size: [{ type: core.Input }],
+            onClickSuffix: [{ type: core.Output }],
+            onClickPrefix: [{ type: core.Output }],
+            onChange: [{ type: core.Output }],
+            onBlur: [{ type: core.Output }],
+            valueChange: [{ type: core.Output }]
+        };
+        return TextinputComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        TextinputComponent.prototype.prefix;
+        /** @type {?} */
+        TextinputComponent.prototype.suffix;
+        /** @type {?} */
+        TextinputComponent.prototype.prefixIconSrc;
+        /** @type {?} */
+        TextinputComponent.prototype.suffixIconSrc;
+        /** @type {?} */
+        TextinputComponent.prototype.theme;
+        /** @type {?} */
+        TextinputComponent.prototype.disabled;
+        /** @type {?} */
+        TextinputComponent.prototype.required;
+        /** @type {?} */
+        TextinputComponent.prototype.multiline;
+        /** @type {?} */
+        TextinputComponent.prototype.invalid;
+        /** @type {?} */
+        TextinputComponent.prototype.label;
+        /** @type {?} */
+        TextinputComponent.prototype.assistiveText;
+        /** @type {?} */
+        TextinputComponent.prototype.name;
+        /** @type {?} */
+        TextinputComponent.prototype.value;
+        /** @type {?} */
+        TextinputComponent.prototype.margin;
+        /** @type {?} */
+        TextinputComponent.prototype.size;
+        /** @type {?} */
+        TextinputComponent.prototype.onClickSuffix;
+        /** @type {?} */
+        TextinputComponent.prototype.onClickPrefix;
+        /** @type {?} */
+        TextinputComponent.prototype.onChange;
+        /** @type {?} */
+        TextinputComponent.prototype.onBlur;
+        /** @type {?} */
+        TextinputComponent.prototype.valueChange;
+        /** @type {?} */
+        TextinputComponent.prototype.onTouched;
+        /** @type {?} */
+        TextinputComponent.prototype.onChangeRegister;
+        /** @type {?} */
+        TextinputComponent.prototype.onChanges;
+        /** @type {?} */
+        TextinputComponent.prototype.onClickPrefixs;
+        /** @type {?} */
+        TextinputComponent.prototype.onClickSuffixs;
+        /** @type {?} */
+        TextinputComponent.prototype.onBlurs;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/textinput/textinput.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TextinputModule = /** @class */ (function () {
+        function TextinputModule() {
+        }
+        /**
+         * @return {?}
+         */
+        TextinputModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: TextinputModule
+            };
+        };
+        TextinputModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [TextinputComponent],
+                        imports: [
+                            common.CommonModule,
+                            forms.ReactiveFormsModule,
+                            material.MatInputModule,
+                            material.MatCheckboxModule,
+                            dxcNgxCdk.DXCInputTextModule
+                        ],
+                        exports: [TextinputComponent]
+                    },] }
+        ];
+        return TextinputModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/scss/variables.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /** @type {?} */
+    var colors = {
+        black: "#000000",
+        lightBlack: "#212121",
+        white: "#FFFFFF",
+        darkWhite: "#EEEEEE",
+        yellow: "#FFED00",
+        darkGrey: "#666666",
+        lightGrey: "#D9D9D9",
+        darkRed: "#D0011B",
+        lightRed: "#FF6161",
+        //Alert colors
+        lightBlue: "#CEE0F5",
+        lightYellow: "#FCF2BD",
+        lightPink: "#F9CFCF",
+        lightGreen: "#DBF1C4"
+    };
+    /** @type {?} */
+    var spaces = {
+        xxsmall: "6px",
+        xsmall: "16px",
+        small: "24px",
+        medium: "36px",
+        large: "48px",
+        xlarge: "64px",
+        xxlarge: "100px"
+    };
+    /** @type {?} */
+    var responsiveSizes = {
+        mobileSmall: "320",
+        mobileMedium: "375",
+        mobileLarge: "425",
+        tablet: "768",
+        laptop: "1024",
+        desktop: "1440"
+    };
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/scss/utils.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CssUtils = /** @class */ (function () {
+        function CssUtils() {
+        }
+        /**
+         * @param {?} margin
+         * @return {?}
+         */
+        CssUtils.prototype.getMargins = /**
+         * @param {?} margin
+         * @return {?}
+         */
+        function (margin) {
+            return margin && typeof margin !== "object"
+                ? emotion.css(templateObject_1 || (templateObject_1 = tslib.__makeTemplateObject(["\n          margin: ", ";\n        "], ["\n          margin: ", ";\n        "])), spaces[margin]) : margin && margin !== null
+                ? emotion.css(templateObject_2 || (templateObject_2 = tslib.__makeTemplateObject(["\n          margin-left: ", ";\n          margin-top: ", ";\n          margin-right: ", ";\n          margin-bottom: ", ";\n        "], ["\n          margin-left: ", ";\n          margin-top: ", ";\n          margin-right: ", ";\n          margin-bottom: ", ";\n        "])), spaces[margin["left"]], spaces[margin["top"]], spaces[margin["right"]], spaces[margin["bottom"]]) : emotion.css(templateObject_3 || (templateObject_3 = tslib.__makeTemplateObject(["\n          margin: 0px;\n        "], ["\n          margin: 0px;\n        "])));
+        };
+        /**
+         * @param {?} margin
+         * @return {?}
+         */
+        CssUtils.prototype.getTopMargin = /**
+         * @param {?} margin
+         * @return {?}
+         */
+        function (margin) {
+            return margin && typeof margin !== "object"
+                ? emotion.css(templateObject_4 || (templateObject_4 = tslib.__makeTemplateObject(["\n          margin-top: ", ";\n        "], ["\n          margin-top: ", ";\n        "])), spaces[margin]) : margin && margin !== null
+                ? emotion.css(templateObject_5 || (templateObject_5 = tslib.__makeTemplateObject(["\n          margin-top: ", ";\n        "], ["\n          margin-top: ", ";\n        "])), spaces[margin["top"]]) : emotion.css(templateObject_6 || (templateObject_6 = tslib.__makeTemplateObject(["\n          margin: 0px;\n        "], ["\n          margin: 0px;\n        "])));
+        };
+        /**
+         * @param {?} padding
+         * @return {?}
+         */
+        CssUtils.prototype.getPaddings = /**
+         * @param {?} padding
+         * @return {?}
+         */
+        function (padding) {
+            return padding && typeof padding !== "object"
+                ? emotion.css(templateObject_7 || (templateObject_7 = tslib.__makeTemplateObject(["\n          padding: ", ";\n        "], ["\n          padding: ", ";\n        "])), spaces[padding]) : padding && padding !== null
+                ? emotion.css(templateObject_8 || (templateObject_8 = tslib.__makeTemplateObject(["\n          padding-left: ", ";\n          padding-top: ", ";\n          padding-right: ", ";\n          padding-bottom: ", ";\n        "], ["\n          padding-left: ", ";\n          padding-top: ", ";\n          padding-right: ", ";\n          padding-bottom: ", ";\n        "])), spaces[padding["left"]], spaces[padding["top"]], spaces[padding["right"]], spaces[padding["bottom"]]) : emotion.css(templateObject_9 || (templateObject_9 = tslib.__makeTemplateObject(["\n          padding: 0px;\n        "], ["\n          padding: 0px;\n        "])));
+        };
+        /**
+         * @param {?} sizes
+         * @param {?} inputs
+         * @return {?}
+         */
+        CssUtils.prototype.calculateWidth = /**
+         * @param {?} sizes
+         * @param {?} inputs
+         * @return {?}
+         */
+        function (sizes, inputs) {
+            /** @type {?} */
+            var width = sizes[inputs.size];
+            /** @type {?} */
+            var margins = "";
+            if (inputs.size === "fillParent" && inputs.margin) {
+                margins = this.getPaddingOrMargin(sizes, inputs.margin);
+            }
+            /** @type {?} */
+            var paddings = "";
+            if (inputs.padding) {
+                paddings = this.getPaddingOrMargin(sizes, inputs.padding);
+            }
+            if (paddings || margins) {
+                return emotion.css(templateObject_10 || (templateObject_10 = tslib.__makeTemplateObject(["\n        width: calc(", " ", " ", ");\n      "], ["\n        width: calc(", " ", " ", ");\n      "])), width, paddings, margins);
+            }
+            else {
+                return emotion.css(templateObject_11 || (templateObject_11 = tslib.__makeTemplateObject(["\n        width: ", ";\n      "], ["\n        width: ", ";\n      "])), width);
+            }
+        };
+        /**
+         * @param {?} size
+         * @param {?} paddingOrMargin
+         * @return {?}
+         */
+        CssUtils.prototype.getPaddingOrMargin = /**
+         * @param {?} size
+         * @param {?} paddingOrMargin
+         * @return {?}
+         */
+        function (size, paddingOrMargin) {
+            /** @type {?} */
+            var finalPaddingOrMargin = "";
+            if (paddingOrMargin && typeof paddingOrMargin !== "object") {
+                finalPaddingOrMargin =
+                    " - " + spaces[paddingOrMargin] + " - " + spaces[paddingOrMargin];
+            }
+            else if (size) {
+                if (!paddingOrMargin["right"] && paddingOrMargin["left"]) {
+                    finalPaddingOrMargin = " - " + spaces[paddingOrMargin["left"]];
+                }
+                else if (!paddingOrMargin["left"] && paddingOrMargin["right"]) {
+                    finalPaddingOrMargin = " - " + spaces[paddingOrMargin["right"]];
+                }
+                else if (paddingOrMargin["left"] && paddingOrMargin["right"]) {
+                    finalPaddingOrMargin =
+                        " - " +
+                            spaces[paddingOrMargin["left"]] +
+                            " - " +
+                            spaces[paddingOrMargin["right"]];
+                }
+            }
+            return finalPaddingOrMargin;
+        };
+        /**
+         * @param {?} size
+         * @param {?} padding
+         * @return {?}
+         */
+        CssUtils.prototype.calculateWidthWithSize = /**
+         * @param {?} size
+         * @param {?} padding
+         * @return {?}
+         */
+        function (size, padding) {
+            /** @type {?} */
+            var paddings = "";
+            if (padding) {
+                paddings =
+                    padding && typeof padding !== "object"
+                        ? " - " + spaces[padding] + " - " + spaces[padding]
+                        : padding && size
+                            ? padding["right"] === undefined && padding["left"]
+                                ? " - " + spaces[padding["left"]]
+                                : padding["left"] === undefined && padding["right"]
+                                    ? " - " + spaces[padding["right"]]
+                                    : padding["left"] && padding["right"]
+                                        ? " - " + spaces[padding["left"]] + " - " + spaces[padding["right"]]
+                                        : ""
+                            : "";
+            }
+            return emotion.css(templateObject_12 || (templateObject_12 = tslib.__makeTemplateObject(["\n      width: calc(", " ", ");\n    "], ["\n      width: calc(", " ", ");\n    "])), size, paddings);
+        };
+        /**
+         * @param {?} sizes
+         * @param {?} margin
+         * @return {?}
+         */
+        CssUtils.prototype.calculateMinWidth = /**
+         * @param {?} sizes
+         * @param {?} margin
+         * @return {?}
+         */
+        function (sizes, margin) {
+            /** @type {?} */
+            var value = margin && typeof margin !== "object"
+                ? emotion.css(templateObject_13 || (templateObject_13 = tslib.__makeTemplateObject(["\n            min-width: calc(\n              ", " - ", " - ", "\n            );\n          "], ["\n            min-width: calc(\n              ", " - ", " - ", "\n            );\n          "])), sizes["small"], spaces[margin], spaces[margin]) : margin
+                ? margin["right"] === undefined && margin["left"]
+                    ? emotion.css(templateObject_14 || (templateObject_14 = tslib.__makeTemplateObject(["\n              min-width: calc(", " - ", ");\n            "], ["\n              min-width: calc(", " - ", ");\n            "])), sizes["small"], spaces[margin["left"]]) : margin["left"] === undefined && margin["right"]
+                    ? emotion.css(templateObject_15 || (templateObject_15 = tslib.__makeTemplateObject(["\n              min-width: calc(", " - ", ");\n            "], ["\n              min-width: calc(", " - ", ");\n            "])), sizes["small"], spaces[margin["right"]]) : margin["left"] && margin["right"]
+                    ? emotion.css(templateObject_16 || (templateObject_16 = tslib.__makeTemplateObject(["\n              min-width: calc(\n                ", " - ", " -", "\n              );\n            "], ["\n              min-width: calc(\n                ", " - ", " -", "\n              );\n            "])), sizes["small"], spaces[margin["left"]], spaces[margin["right"]]) : emotion.css(templateObject_17 || (templateObject_17 = tslib.__makeTemplateObject(["\n              min-width: ", ";\n            "], ["\n              min-width: ", ";\n            "])), sizes["small"])
+                : emotion.css(templateObject_18 || (templateObject_18 = tslib.__makeTemplateObject(["\n            min-width: ", ";\n          "], ["\n            min-width: ", ";\n          "])), sizes["small"]);
+            return value;
+        };
+        /**
+         * @param {?} shadowDepth
+         * @return {?}
+         */
+        CssUtils.prototype.getBoxShadow = /**
+         * @param {?} shadowDepth
+         * @return {?}
+         */
+        function (shadowDepth) {
+            switch (shadowDepth) {
+                case "1":
+                    return emotion.css(templateObject_19 || (templateObject_19 = tslib.__makeTemplateObject(["\n          box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2),\n            0px 1px 1px 0px rgba(0, 0, 0, 0.14),\n            0px 1px 3px 0px rgba(0, 0, 0, 0.12);\n        "], ["\n          box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2),\n            0px 1px 1px 0px rgba(0, 0, 0, 0.14),\n            0px 1px 3px 0px rgba(0, 0, 0, 0.12);\n        "])));
+                case "2":
+                    return emotion.css(templateObject_20 || (templateObject_20 = tslib.__makeTemplateObject(["\n          box-shadow: 0px 3px 3px -2px rgba(0, 0, 0, 0.2),\n            0px 3px 4px 0px rgba(0, 0, 0, 0.14),\n            0px 1px 8px 0px rgba(0, 0, 0, 0.12);\n        "], ["\n          box-shadow: 0px 3px 3px -2px rgba(0, 0, 0, 0.2),\n            0px 3px 4px 0px rgba(0, 0, 0, 0.14),\n            0px 1px 8px 0px rgba(0, 0, 0, 0.12);\n        "])));
+                default:
+                    return emotion.css(templateObject_21 || (templateObject_21 = tslib.__makeTemplateObject(["\n          box-shadow: none;\n        "], ["\n          box-shadow: none;\n        "])));
+            }
+        };
+        return CssUtils;
+    }());
+    var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16, templateObject_17, templateObject_18, templateObject_19, templateObject_20, templateObject_21;
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/password/password.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var PasswordComponent = /** @class */ (function () {
+        function PasswordComponent(utils) {
+            var _this = this;
+            this.utils = utils;
+            this.theme = "light";
+            this.disabled = false;
+            this.required = false;
+            this.multiline = false;
+            this.invalid = false;
+            this.allowVisibility = false;
+            this.onClickSuffix = new core.EventEmitter();
+            this.onClickPrefix = new core.EventEmitter();
+            this.onChange = new core.EventEmitter();
+            this.onBlur = new core.EventEmitter();
+            this.renderedValue = '';
+            this.selectionStart = 0;
+            this.selectionEnd = 0;
+            this.clicked = false;
+            this.type = 'password';
+            this.visibleIconName = 'visibility';
+            this.sizes = {
+                small: "42px",
+                medium: "240px",
+                large: "480px",
+                fillParent: "100%"
+            };
+            this.defaultInputs = new rxjs.BehaviorSubject({
+                prefix: null,
+                suffix: null,
+                prefixIconSrc: null,
+                suffixIconSrc: null,
+                theme: "light",
+                disabled: false,
+                required: false,
+                multiline: false,
+                invalid: false,
+                label: null,
+                assistiveText: null,
+                placeholder: null,
+                name: null,
+                value: null,
+                margin: null,
+                size: "medium"
+            });
+            this.formControl = new forms.FormControl();
+            this.matcher = new InvalidStateMatcher();
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onChangeRegister = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+            this.changeVisible = (/**
+             * @return {?}
+             */
+            function () {
+                if (_this.type === 'password') {
+                    _this.type = 'text';
+                    _this.visibleIconName = 'visibility_off';
+                }
+                else {
+                    _this.type = 'password';
+                    _this.visibleIconName = 'visibility';
+                }
+            });
+        }
+        /**
+         * @return {?}
+         */
+        PasswordComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.renderedValue = this.value || '';
+            this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        };
+        /**
+         * @return {?}
+         */
+        PasswordComponent.prototype.ngAfterViewChecked = /**
+         * @return {?}
+         */
+        function () {
+            if (this._valueChangeTrack) {
+                this._valueChangeTrack = false;
+                this.multiline ? this.setCursorSelection(this.multiInput) : this.setCursorSelection(this.singleInput);
+            }
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        PasswordComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.value = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        PasswordComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onChangeRegister = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        PasswordComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        PasswordComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            // if (this.theme === "dark") {
+            //   this.isLight = false;
+            //   this.isDark = true;
+            // } else {
+            //   this.isLight = true;
+            //   this.isDark = false;
+            // }
+            // this.isDisabled = this.disabled;
+            this.renderedValue = this.value || '';
+            this.label = this.label || '';
+            this.matcher.setInvalid(this.invalid);
+            /** @type {?} */
+            var inputs = Object.keys(changes).reduce((/**
+             * @param {?} result
+             * @param {?} item
+             * @return {?}
+             */
+            function (result, item) {
+                result[item] = changes[item].currentValue;
+                return result;
+            }), {});
+            this.defaultInputs.next(tslib.__assign({}, this.defaultInputs.getValue(), inputs));
+            this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+            this._valueChangeTrack = true;
+            this.onChangeRegister(this.renderedValue);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PasswordComponent.prototype.onChanged = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.clicked = false;
+            // this.selectionStart = $event.target.selectionStart;
+            // this.selectionEnd = $event.target.selectionEnd;
+            this.onChange.emit($event.target.value);
+            this.renderedValue = $event.target.value;
+            this.onChangeRegister(this.renderedValue);
+        };
+        /**
+         * internal click event handler
+         *
+         * @param $event
+         */
+        /**
+         * internal click event handler
+         *
+         * @param {?} $event
+         * @return {?}
+         */
+        PasswordComponent.prototype.onClickHandle = /**
+         * internal click event handler
+         *
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.clicked = true;
+        };
+        /**
+         *Executed when input lost the focus
+         */
+        /**
+         * Executed when input lost the focus
+         * @param {?} $event
+         * @return {?}
+         */
+        PasswordComponent.prototype.onBlurHandle = /**
+         * Executed when input lost the focus
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onBlur.emit(this.renderedValue);
+            this.onChangeRegister(this.renderedValue);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PasswordComponent.prototype.onClickSuffixHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onClickSuffix.emit($event);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        PasswordComponent.prototype.onClickPrefixHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onClickPrefix.emit($event);
+        };
+        /**
+         * @private
+         * @param {?} input
+         * @return {?}
+         */
+        PasswordComponent.prototype.setCursorSelection = /**
+         * @private
+         * @param {?} input
+         * @return {?}
+         */
+        function (input) {
+            if (!this.clicked && input) {
+                // input.nativeElement.selectionStart = this.selectionStart;
+                // input.nativeElement.selectionEnd = this.selectionEnd;
+            }
+        };
+        /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        PasswordComponent.prototype.calculateWidth = /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        function (inputs) {
+            if (inputs.size === "fillParent") {
+                return this.utils.calculateWidth(this.sizes, inputs);
+            }
+            // return css`
+            //   width: ${this.sizes[inputs.size]};
+            // `;
+        };
+        /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        PasswordComponent.prototype.getDynamicStyle = /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        function (inputs) {
+            return emotion.css(templateObject_1$1 || (templateObject_1$1 = tslib.__makeTemplateObject(["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      textarea {\n        min-height: 76px;\n        max-height: 100px;\n        ", "\n        max-width: 726px;\n        &::-webkit-scrollbar {\n          width: 3px;\n        }\n        &::-webkit-scrollbar-track {\n          background-color: var(--lightGrey, #D9D9D9);\n          border-radius: 3px;\n        }\n        &::-webkit-scrollbar-thumb {\n          background-color: var(--darkGrey, #666666);\n          border-radius: 3px;\n        }\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "], ["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      textarea {\n        min-height: 76px;\n        max-height: 100px;\n        ", "\n        max-width: 726px;\n        &::-webkit-scrollbar {\n          width: 3px;\n        }\n        &::-webkit-scrollbar-track {\n          background-color: var(--lightGrey, #D9D9D9);\n          border-radius: 3px;\n        }\n        &::-webkit-scrollbar-thumb {\n          background-color: var(--darkGrey, #666666);\n          border-radius: 3px;\n        }\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin), this.utils.calculateMinWidth(this.sizes, inputs.margin));
+        };
+        PasswordComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-password',
+                        template: "\r\n<mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n  <span\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefix && !prefixIconSrc\">\r\n    {{ prefix }}</span\r\n  >\r\n  <img\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\"\r\n  />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n  <input\r\n    *ngIf=\"!multiline\"\r\n    matInput\r\n    #dxcSingleInput\r\n    [value]=\"renderedValue\"\r\n    (input)=\"onChanged($event)\"\r\n    (blur)=\"onBlurHandle($event)\"\r\n    (click)=\"onClickHandle($event)\"\r\n    [required]=\"required\"\r\n    [name]=\"name\"\r\n    [type]=\"type\"\r\n    [errorStateMatcher]=\"matcher\"\r\n    [placeholder]=\"placeholder\"\r\n    />\r\n  <span\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffix && !suffixIconSrc\"\r\n    >{{ suffix }}</span\r\n  >\r\n  <img\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\"\r\n    src=\"{{ suffixIconSrc }}\"\r\n  />\r\n  <assureclaims-common-button *ngIf=\"allowVisibility\" [iconname]=\"visibleIconName\" (onclick)=\"changeVisible()\"></assureclaims-common-button>\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n",
+                        providers: [CssUtils, {
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return PasswordComponent; })),
+                                multi: true
+                            }],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        PasswordComponent.ctorParameters = function () { return [
+            { type: CssUtils }
+        ]; };
+        PasswordComponent.propDecorators = {
+            className: [{ type: core.HostBinding, args: ["class",] }],
+            prefix: [{ type: core.Input }],
+            suffix: [{ type: core.Input }],
+            prefixIconSrc: [{ type: core.Input }],
+            suffixIconSrc: [{ type: core.Input }],
+            theme: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            required: [{ type: core.Input }],
+            multiline: [{ type: core.Input }],
+            invalid: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            assistiveText: [{ type: core.Input }],
+            name: [{ type: core.Input }],
+            value: [{ type: core.Input }],
+            placeholder: [{ type: core.Input }],
+            allowVisibility: [{ type: core.Input }],
+            margin: [{ type: core.Input }],
+            size: [{ type: core.Input }],
+            onClickSuffix: [{ type: core.Output }],
+            onClickPrefix: [{ type: core.Output }],
+            onChange: [{ type: core.Output }],
+            onBlur: [{ type: core.Output }],
+            singleInput: [{ type: core.ViewChild, args: ['dxcSingleInput', { static: false },] }],
+            multiInput: [{ type: core.ViewChild, args: ['dxcMultiInput', { static: false },] }]
+        };
+        return PasswordComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        PasswordComponent.prototype.className;
+        /** @type {?} */
+        PasswordComponent.prototype.prefix;
+        /** @type {?} */
+        PasswordComponent.prototype.suffix;
+        /** @type {?} */
+        PasswordComponent.prototype.prefixIconSrc;
+        /** @type {?} */
+        PasswordComponent.prototype.suffixIconSrc;
+        /** @type {?} */
+        PasswordComponent.prototype.theme;
+        /** @type {?} */
+        PasswordComponent.prototype.disabled;
+        /** @type {?} */
+        PasswordComponent.prototype.required;
+        /** @type {?} */
+        PasswordComponent.prototype.multiline;
+        /** @type {?} */
+        PasswordComponent.prototype.invalid;
+        /** @type {?} */
+        PasswordComponent.prototype.label;
+        /** @type {?} */
+        PasswordComponent.prototype.assistiveText;
+        /** @type {?} */
+        PasswordComponent.prototype.name;
+        /** @type {?} */
+        PasswordComponent.prototype.value;
+        /** @type {?} */
+        PasswordComponent.prototype.placeholder;
+        /** @type {?} */
+        PasswordComponent.prototype.allowVisibility;
+        /** @type {?} */
+        PasswordComponent.prototype.margin;
+        /** @type {?} */
+        PasswordComponent.prototype.size;
+        /** @type {?} */
+        PasswordComponent.prototype.onClickSuffix;
+        /** @type {?} */
+        PasswordComponent.prototype.onClickPrefix;
+        /** @type {?} */
+        PasswordComponent.prototype.onChange;
+        /** @type {?} */
+        PasswordComponent.prototype.onBlur;
+        /** @type {?} */
+        PasswordComponent.prototype.renderedValue;
+        /**
+         * @type {?}
+         * @private
+         */
+        PasswordComponent.prototype._valueChangeTrack;
+        /** @type {?} */
+        PasswordComponent.prototype.singleInput;
+        /** @type {?} */
+        PasswordComponent.prototype.multiInput;
+        /** @type {?} */
+        PasswordComponent.prototype.selectionStart;
+        /** @type {?} */
+        PasswordComponent.prototype.selectionEnd;
+        /** @type {?} */
+        PasswordComponent.prototype.clicked;
+        /** @type {?} */
+        PasswordComponent.prototype.type;
+        /** @type {?} */
+        PasswordComponent.prototype.visibleIconName;
+        /** @type {?} */
+        PasswordComponent.prototype.sizes;
+        /** @type {?} */
+        PasswordComponent.prototype.defaultInputs;
+        /** @type {?} */
+        PasswordComponent.prototype.formControl;
+        /** @type {?} */
+        PasswordComponent.prototype.matcher;
+        /** @type {?} */
+        PasswordComponent.prototype.onTouched;
+        /** @type {?} */
+        PasswordComponent.prototype.onChangeRegister;
+        /** @type {?} */
+        PasswordComponent.prototype.changeVisible;
+        /**
+         * @type {?}
+         * @private
+         */
+        PasswordComponent.prototype.utils;
+    }
+    /**
+     * Error when invalid control is dirty, touched, or submitted.
+     */
+    var /**
+     * Error when invalid control is dirty, touched, or submitted.
+     */
+    InvalidStateMatcher = /** @class */ (function () {
+        function InvalidStateMatcher() {
+        }
+        /**
+         * @return {?}
+         */
+        InvalidStateMatcher.prototype.isErrorState = /**
+         * @return {?}
+         */
+        function () {
+            return this.invalid;
+        };
+        /**
+         * @param {?} invalid
+         * @return {?}
+         */
+        InvalidStateMatcher.prototype.setInvalid = /**
+         * @param {?} invalid
+         * @return {?}
+         */
+        function (invalid) {
+            this.invalid = invalid;
+        };
+        return InvalidStateMatcher;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        InvalidStateMatcher.prototype.invalid;
+    }
+    var templateObject_1$1;
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/password/password.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var PasswordModule = /** @class */ (function () {
+        function PasswordModule() {
+        }
+        /**
+         * @return {?}
+         */
+        PasswordModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: PasswordModule
+            };
+        };
+        PasswordModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [PasswordComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatInputModule,
+                            material.MatCheckboxModule,
+                            ButtonModule
+                        ], exports: [PasswordComponent]
+                    },] }
+        ];
+        return PasswordModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/number/number.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var NumberComponent = /** @class */ (function () {
+        function NumberComponent(utils) {
+            this.utils = utils;
+            this.theme = "light";
+            this.disabled = false;
+            this.required = false;
+            this.multiline = false;
+            this.invalid = false;
+            this.allowVisibility = false;
+            this.minValue = 0;
+            this.maxValue = -1;
+            this.decimalPlace = 0;
+            this.allowDecimal = false;
+            this.onClickSuffix = new core.EventEmitter();
+            this.onClickPrefix = new core.EventEmitter();
+            this.onChange = new core.EventEmitter();
+            this.onBlur = new core.EventEmitter();
+            this.renderedValue = '';
+            this.selectionStart = 0;
+            this.selectionEnd = 0;
+            this.clicked = false;
+            this.type = 'number';
+            this.sizes = {
+                small: "42px",
+                medium: "240px",
+                large: "480px",
+                fillParent: "100%"
+            };
+            this.defaultInputs = new rxjs.BehaviorSubject({
+                prefix: null,
+                suffix: null,
+                prefixIconSrc: null,
+                suffixIconSrc: null,
+                theme: "light",
+                disabled: false,
+                required: false,
+                multiline: false,
+                invalid: false,
+                label: null,
+                assistiveText: null,
+                placeholder: null,
+                name: null,
+                value: null,
+                margin: null,
+                size: "medium"
+            });
+            this.formControl = new forms.FormControl();
+            this.matcher = new InvalidStateMatcher$1();
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onChangeRegister = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+        }
+        /**
+         * @return {?}
+         */
+        NumberComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.renderedValue = formatNumber(this.minValue, this.maxValue, this.allowDecimal, this.decimalPlace, this.value || '');
+            this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        };
+        /**
+         * @return {?}
+         */
+        NumberComponent.prototype.ngAfterViewChecked = /**
+         * @return {?}
+         */
+        function () {
+            if (this._valueChangeTrack) {
+                this._valueChangeTrack = false;
+                this.multiline ? this.setCursorSelection(this.multiInput) : this.setCursorSelection(this.singleInput);
+            }
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        NumberComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.value = formatNumber(this.minValue, this.maxValue, this.allowDecimal, this.decimalPlace, val);
+            this.renderedValue = this.value;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        NumberComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onChangeRegister = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        NumberComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        NumberComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            // if (this.theme === "dark") {
+            //   this.isLight = false;
+            //   this.isDark = true;
+            // } else {
+            //   this.isLight = true;
+            //   this.isDark = false;
+            // }
+            // this.isDisabled = this.disabled;
+            this.renderedValue = formatNumber(this.minValue, this.maxValue, this.allowDecimal, this.decimalPlace, this.value || '');
+            this.label = this.label || '';
+            this.matcher.setInvalid(this.invalid);
+            /** @type {?} */
+            var inputs = Object.keys(changes).reduce((/**
+             * @param {?} result
+             * @param {?} item
+             * @return {?}
+             */
+            function (result, item) {
+                result[item] = changes[item].currentValue;
+                return result;
+            }), {});
+            this.defaultInputs.next(tslib.__assign({}, this.defaultInputs.getValue(), inputs));
+            this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+            this._valueChangeTrack = true;
+            this.onChangeRegister(this.renderedValue);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        NumberComponent.prototype.onChanged = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.clicked = false;
+            $event.target.value = formatNumber(this.minValue, this.maxValue, this.allowDecimal, this.decimalPlace, $event.target.value);
+            this.onChange.emit($event.target.value);
+            this.renderedValue = $event.target.value;
+            this.onChangeRegister(this.renderedValue);
+        };
+        /**
+         * internal click event handler
+         *
+         * @param $event
+         */
+        /**
+         * internal click event handler
+         *
+         * @param {?} $event
+         * @return {?}
+         */
+        NumberComponent.prototype.onClickHandle = /**
+         * internal click event handler
+         *
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.clicked = true;
+        };
+        /**
+         *Executed when input lost the focus
+         */
+        /**
+         * Executed when input lost the focus
+         * @param {?} $event
+         * @return {?}
+         */
+        NumberComponent.prototype.onBlurHandle = /**
+         * Executed when input lost the focus
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.renderedValue = formatNumber(this.minValue, this.maxValue, this.allowDecimal, this.decimalPlace, this.renderedValue);
+            this.onBlur.emit(this.renderedValue);
+            this.onChangeRegister(this.renderedValue);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        NumberComponent.prototype.onClickSuffixHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onClickSuffix.emit($event);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        NumberComponent.prototype.onClickPrefixHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onClickPrefix.emit($event);
+        };
+        /**
+         * @private
+         * @param {?} input
+         * @return {?}
+         */
+        NumberComponent.prototype.setCursorSelection = /**
+         * @private
+         * @param {?} input
+         * @return {?}
+         */
+        function (input) {
+            if (!this.clicked && input) {
+                // input.nativeElement.selectionStart = this.selectionStart;
+                // input.nativeElement.selectionEnd = this.selectionEnd;
+            }
+        };
+        /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        NumberComponent.prototype.calculateWidth = /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        function (inputs) {
+            if (inputs.size === "fillParent") {
+                return this.utils.calculateWidth(this.sizes, inputs);
+            }
+            // return css`
+            //   width: ${this.sizes[inputs.size]};
+            // `;
+        };
+        /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        NumberComponent.prototype.getDynamicStyle = /**
+         * @param {?} inputs
+         * @return {?}
+         */
+        function (inputs) {
+            return emotion.css(templateObject_1$2 || (templateObject_1$2 = tslib.__makeTemplateObject(["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      textarea {\n        min-height: 76px;\n        max-height: 100px;\n        ", "\n        max-width: 726px;\n        &::-webkit-scrollbar {\n          width: 3px;\n        }\n        &::-webkit-scrollbar-track {\n          background-color: var(--lightGrey, #D9D9D9);\n          border-radius: 3px;\n        }\n        &::-webkit-scrollbar-thumb {\n          background-color: var(--darkGrey, #666666);\n          border-radius: 3px;\n        }\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "], ["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      textarea {\n        min-height: 76px;\n        max-height: 100px;\n        ", "\n        max-width: 726px;\n        &::-webkit-scrollbar {\n          width: 3px;\n        }\n        &::-webkit-scrollbar-track {\n          background-color: var(--lightGrey, #D9D9D9);\n          border-radius: 3px;\n        }\n        &::-webkit-scrollbar-thumb {\n          background-color: var(--darkGrey, #666666);\n          border-radius: 3px;\n        }\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin), this.utils.calculateMinWidth(this.sizes, inputs.margin));
+        };
+        NumberComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-number',
+                        template: "\r\n<mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n  <span\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefix && !prefixIconSrc\">\r\n    {{ prefix }}</span\r\n  >\r\n  <img\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\"\r\n  />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n  <input\r\n    *ngIf=\"!multiline\"\r\n    matInput\r\n    #dxcSingleInput\r\n    [value]=\"renderedValue\"\r\n    (input)=\"onChanged($event)\"\r\n    (blur)=\"onBlurHandle($event)\"\r\n    (click)=\"onClickHandle($event)\"\r\n    [required]=\"required\"\r\n    [name]=\"name\"\r\n    [type]=\"type\"\r\n    [errorStateMatcher]=\"matcher\"\r\n    [placeholder]=\"placeholder\"\r\n    />\r\n  <span\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffix && !suffixIconSrc\"\r\n    >{{ suffix }}</span\r\n  >\r\n  <img\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\"\r\n    src=\"{{ suffixIconSrc }}\"\r\n  />\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n",
+                        providers: [CssUtils, {
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return NumberComponent; })),
+                                multi: true
+                            }],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        NumberComponent.ctorParameters = function () { return [
+            { type: CssUtils }
+        ]; };
+        NumberComponent.propDecorators = {
+            className: [{ type: core.HostBinding, args: ["class",] }],
+            prefix: [{ type: core.Input }],
+            suffix: [{ type: core.Input }],
+            prefixIconSrc: [{ type: core.Input }],
+            suffixIconSrc: [{ type: core.Input }],
+            theme: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            required: [{ type: core.Input }],
+            multiline: [{ type: core.Input }],
+            invalid: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            assistiveText: [{ type: core.Input }],
+            name: [{ type: core.Input }],
+            value: [{ type: core.Input }],
+            placeholder: [{ type: core.Input }],
+            allowVisibility: [{ type: core.Input }],
+            margin: [{ type: core.Input }],
+            size: [{ type: core.Input }],
+            minValue: [{ type: core.Input }],
+            maxValue: [{ type: core.Input }],
+            decimalPlace: [{ type: core.Input }],
+            allowDecimal: [{ type: core.Input }],
+            onClickSuffix: [{ type: core.Output }],
+            onClickPrefix: [{ type: core.Output }],
+            onChange: [{ type: core.Output }],
+            onBlur: [{ type: core.Output }],
+            singleInput: [{ type: core.ViewChild, args: ['dxcSingleInput', { static: false },] }],
+            multiInput: [{ type: core.ViewChild, args: ['dxcMultiInput', { static: false },] }]
+        };
+        return NumberComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        NumberComponent.prototype.className;
+        /** @type {?} */
+        NumberComponent.prototype.prefix;
+        /** @type {?} */
+        NumberComponent.prototype.suffix;
+        /** @type {?} */
+        NumberComponent.prototype.prefixIconSrc;
+        /** @type {?} */
+        NumberComponent.prototype.suffixIconSrc;
+        /** @type {?} */
+        NumberComponent.prototype.theme;
+        /** @type {?} */
+        NumberComponent.prototype.disabled;
+        /** @type {?} */
+        NumberComponent.prototype.required;
+        /** @type {?} */
+        NumberComponent.prototype.multiline;
+        /** @type {?} */
+        NumberComponent.prototype.invalid;
+        /** @type {?} */
+        NumberComponent.prototype.label;
+        /** @type {?} */
+        NumberComponent.prototype.assistiveText;
+        /** @type {?} */
+        NumberComponent.prototype.name;
+        /** @type {?} */
+        NumberComponent.prototype.value;
+        /** @type {?} */
+        NumberComponent.prototype.placeholder;
+        /** @type {?} */
+        NumberComponent.prototype.allowVisibility;
+        /** @type {?} */
+        NumberComponent.prototype.margin;
+        /** @type {?} */
+        NumberComponent.prototype.size;
+        /** @type {?} */
+        NumberComponent.prototype.minValue;
+        /** @type {?} */
+        NumberComponent.prototype.maxValue;
+        /** @type {?} */
+        NumberComponent.prototype.decimalPlace;
+        /** @type {?} */
+        NumberComponent.prototype.allowDecimal;
+        /** @type {?} */
+        NumberComponent.prototype.onClickSuffix;
+        /** @type {?} */
+        NumberComponent.prototype.onClickPrefix;
+        /** @type {?} */
+        NumberComponent.prototype.onChange;
+        /** @type {?} */
+        NumberComponent.prototype.onBlur;
+        /** @type {?} */
+        NumberComponent.prototype.renderedValue;
+        /**
+         * @type {?}
+         * @private
+         */
+        NumberComponent.prototype._valueChangeTrack;
+        /** @type {?} */
+        NumberComponent.prototype.singleInput;
+        /** @type {?} */
+        NumberComponent.prototype.multiInput;
+        /** @type {?} */
+        NumberComponent.prototype.selectionStart;
+        /** @type {?} */
+        NumberComponent.prototype.selectionEnd;
+        /** @type {?} */
+        NumberComponent.prototype.clicked;
+        /** @type {?} */
+        NumberComponent.prototype.type;
+        /** @type {?} */
+        NumberComponent.prototype.sizes;
+        /** @type {?} */
+        NumberComponent.prototype.defaultInputs;
+        /** @type {?} */
+        NumberComponent.prototype.formControl;
+        /** @type {?} */
+        NumberComponent.prototype.matcher;
+        /** @type {?} */
+        NumberComponent.prototype.onTouched;
+        /** @type {?} */
+        NumberComponent.prototype.onChangeRegister;
+        /**
+         * @type {?}
+         * @private
+         */
+        NumberComponent.prototype.utils;
+    }
+    /**
+     * Error when invalid control is dirty, touched, or submitted.
+     */
+    var /**
+     * Error when invalid control is dirty, touched, or submitted.
+     */
+    InvalidStateMatcher$1 = /** @class */ (function () {
+        function InvalidStateMatcher() {
+        }
+        /**
+         * @return {?}
+         */
+        InvalidStateMatcher.prototype.isErrorState = /**
+         * @return {?}
+         */
+        function () {
+            return this.invalid;
+        };
+        /**
+         * @param {?} invalid
+         * @return {?}
+         */
+        InvalidStateMatcher.prototype.setInvalid = /**
+         * @param {?} invalid
+         * @return {?}
+         */
+        function (invalid) {
+            this.invalid = invalid;
+        };
+        return InvalidStateMatcher;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        InvalidStateMatcher$1.prototype.invalid;
+    }
+    /**
+     * @param {?} minValue
+     * @param {?} maxValue
+     * @param {?} allowdecimalvalue
+     * @param {?} decimalPlace
+     * @param {?} value
+     * @return {?}
+     */
+    function formatNumber(minValue, maxValue, allowdecimalvalue, decimalPlace, value) {
+        /** @type {?} */
+        var transformedInput;
+        if (value) {
+            if (allowdecimalvalue) {
+                /** @type {?} */
+                var valString = value.toString();
+                transformedInput = parseFloat(valString.replace(/[^0-9\.]/g, ''));
+            }
+            else {
+                /** @type {?} */
+                var valString = value.toString();
+                transformedInput = parseFloat(valString.replace(/[^0-9]/g, ''));
+            }
+            if (maxValue && maxValue !== -1) {
+                if (parseFloat(transformedInput) > parseFloat(maxValue)) {
+                    transformedInput = 0;
+                }
+            }
+            if (transformedInput !== 0) {
+                /** @type {?} */
+                var transformedInputV = transformedInput.toString();
+                transformedInput = parseFloat(transformedInputV.replace(/\b(?:0*(0\.\d+)|0+)/g, '$1'));
+            }
+            if (transformedInput === '')
+                transformedInput = 0;
+            return transformedInput;
+        }
+        else {
+            return 0;
+        }
+    }
+    var templateObject_1$2;
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/number/number.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var NumberModule = /** @class */ (function () {
+        function NumberModule() {
+        }
+        /**
+         * @return {?}
+         */
+        NumberModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: NumberModule
+            };
+        };
+        NumberModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [NumberComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatInputModule,
+                            material.MatCheckboxModule
+                        ],
+                        exports: [NumberComponent]
+                    },] }
+        ];
+        return NumberModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/radio/radio.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var RadioComponent = /** @class */ (function () {
+        function RadioComponent() {
+            var _this = this;
+            this.registerOnChangeFn = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+            this.registerOnTouchFn = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onCheckedChange = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.registerOnChangeFn(value);
+                _this.onChange.emit(value);
+            });
+            this.onChange = new core.EventEmitter();
+        }
+        /**
+         * @return {?}
+         */
+        RadioComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.renderedChecked = this.checked;
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        RadioComponent.prototype.onValueChange = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onChange.emit($event.source.checked);
+            if (this.checked === undefined || this.checked === null) {
+                this.renderedChecked = $event.source.checked;
+            }
+            else {
+                $event.source.checked = this.renderedChecked;
+                $event.source._inputElement.nativeElement.checked = this.renderedChecked;
+            }
+            this.onCheckedChange(this.renderedChecked);
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        RadioComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            this.renderedChecked = this.checked;
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        RadioComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.checked = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        RadioComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnChangeFn = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        RadioComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnTouchFn = fn;
+        };
+        /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        RadioComponent.prototype.setDisabledState = /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        function (boolV) {
+            this.disabled = boolV;
+        };
+        RadioComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-radio',
+                        template: "<!-- <dxc-radio [label]=\"label\" [required]=\"required\" [(checked)]=\"checked\"\n(checkedChange)=\"onCheckedChange($event)\" [size]=\"size\">\n</dxc-radio> -->\n<mat-radio-button\n[labelPosition]=\"labelPosition ? labelPosition :  'after'\" [disabled]=\"disabled\" [name]=\"name\"\n  [required]=\"required\" (change)=\"onValueChange($event)\" [disableRipple]=\"disableRipple\"\n   [checked]=\"checked\"\n  [value]=\"value\">\n  <span *ngIf=\"label\" [ngClass]=\"labelPosition === 'before' ? 'label-before' : 'label-after'\">\n    <span *ngIf=\"required\" class=\"mat-radio-required\">*</span>\n    <span>{{label}}</span>\n  </span>\n</mat-radio-button>\n",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return RadioComponent; })),
+                                multi: true
+                            }],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        RadioComponent.ctorParameters = function () { return []; };
+        RadioComponent.propDecorators = {
+            checked: [{ type: core.Input }],
+            theme: [{ type: core.Input }],
+            disableRipple: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            name: [{ type: core.Input }],
+            required: [{ type: core.Input }],
+            labelPosition: [{ type: core.Input }],
+            margin: [{ type: core.Input }],
+            size: [{ type: core.Input }],
+            value: [{ type: core.Input }],
+            onChange: [{ type: core.Output }]
+        };
+        return RadioComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        RadioComponent.prototype.checked;
+        /** @type {?} */
+        RadioComponent.prototype.theme;
+        /** @type {?} */
+        RadioComponent.prototype.disableRipple;
+        /** @type {?} */
+        RadioComponent.prototype.disabled;
+        /** @type {?} */
+        RadioComponent.prototype.label;
+        /** @type {?} */
+        RadioComponent.prototype.name;
+        /** @type {?} */
+        RadioComponent.prototype.required;
+        /** @type {?} */
+        RadioComponent.prototype.labelPosition;
+        /** @type {?} */
+        RadioComponent.prototype.margin;
+        /** @type {?} */
+        RadioComponent.prototype.size;
+        /** @type {?} */
+        RadioComponent.prototype.value;
+        /** @type {?} */
+        RadioComponent.prototype.onChange;
+        /** @type {?} */
+        RadioComponent.prototype.renderedChecked;
+        /** @type {?} */
+        RadioComponent.prototype.registerOnChangeFn;
+        /** @type {?} */
+        RadioComponent.prototype.registerOnTouchFn;
+        /** @type {?} */
+        RadioComponent.prototype.onCheckedChange;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/radio/radio.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var RadioModule = /** @class */ (function () {
+        function RadioModule() {
+        }
+        /**
+         * @return {?}
+         */
+        RadioModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: RadioModule,
+            };
+        };
+        RadioModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [RadioComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatRadioModule
+                        ],
+                        exports: [RadioComponent]
+                    },] }
+        ];
+        return RadioModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/label/label.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var LabelComponent = /** @class */ (function () {
+        function LabelComponent(changeDetecorRef) {
+            this.changeDetecorRef = changeDetecorRef;
+            this.text = '';
+        }
+        /**
+         * @return {?}
+         */
+        LabelComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} change
+         * @return {?}
+         */
+        LabelComponent.prototype.ngOnChanges = /**
+         * @param {?} change
+         * @return {?}
+         */
+        function (change) {
+            if (change.text !== undefined
+                && (change.text.currentValue !== change.text.previousValue)) {
+                this.changeDetecorRef.markForCheck();
+            }
+        };
+        LabelComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-label',
+                        template: "<label for=\"{{text}}\" class=\"control-label text-decoration\" matTooltip=\"{{text}}\" attr.aria-label=\"{{text}}\">{{text}}</label>\r\n",
+                        changeDetection: core.ChangeDetectionStrategy.OnPush,
+                        styles: [".text-decoration{display:inline-block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        LabelComponent.ctorParameters = function () { return [
+            { type: core.ChangeDetectorRef }
+        ]; };
+        LabelComponent.propDecorators = {
+            text: [{ type: core.Input }]
+        };
+        return LabelComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        LabelComponent.prototype.text;
+        /**
+         * @type {?}
+         * @private
+         */
+        LabelComponent.prototype.changeDetecorRef;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/label/label.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var LabelModule = /** @class */ (function () {
+        function LabelModule() {
+        }
+        /**
+         * @return {?}
+         */
+        LabelModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: LabelModule
+            };
+        };
+        LabelModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [LabelComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatTooltipModule
+                        ],
+                        exports: [LabelComponent]
+                    },] }
+        ];
+        return LabelModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/dropdown/dropdown.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var DropdownComponent = /** @class */ (function () {
+        function DropdownComponent() {
+            var _this = this;
+            this.isLight = true;
+            this.isDark = false;
+            this.onlyHasIcons = false;
+            this.theme = "light";
+            this.disableRipple = false;
+            this.disabled = false;
+            this.required = false;
+            this.iconPosition = "before";
+            this.size = "fillParent";
+            this.onChange = new core.EventEmitter();
+            this.onSelect = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { _this.value = val; });
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.iconsToShow = []; //Auxiliar property used to get iconSRC for several values
+            //Auxiliar property used to get iconSRC for several values
+            this.labeltoShow = []; //The value is not the correct valur to display. Use label instead
+            this.defaultInputs = new rxjs.BehaviorSubject({
+                theme: "light",
+                multiple: false,
+                disableRipple: true,
+                disabled: false,
+                required: false,
+                iconPosition: "before",
+                label: "",
+                size: "medium"
+            });
+            this.sizes = {
+                small: "60px",
+                medium: "240px",
+                large: "480px",
+                fillParent: "100%"
+            };
+        }
+        /**
+         * @return {?}
+         */
+        DropdownComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.renderedValue = this.value || '';
+            if (this.renderedValue) {
+                this.getIconAndLabelByValue(this.renderedValue);
+            }
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        DropdownComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            if (this.theme === "dark") {
+                this.isLight = false;
+                this.isDark = true;
+            }
+            else {
+                this.isLight = true;
+                this.isDark = false;
+            }
+            this.hasOptionsOnlyIcons();
+            this.renderedValue = this.value || '';
+            if (this._dxcSelect)
+                this._dxcSelect.writeValue(this.renderedValue);
+            this.getIconAndLabelByValue(this.renderedValue);
+            /** @type {?} */
+            var inputs = Object.keys(changes).reduce((/**
+             * @param {?} result
+             * @param {?} item
+             * @return {?}
+             */
+            function (result, item) {
+                result[item] = changes[item].currentValue;
+                return result;
+            }), {});
+            this.defaultInputs.next(tslib.__assign({}, this.defaultInputs.getValue(), inputs));
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        DropdownComponent.prototype.valueChanged = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.value = $event.value;
+            this.onChange.emit($event.value);
+            // if (this.value === undefined || this.value === null) {
+            //   this.renderedValue = $event.value;
+            //   this.getIconAndLabelByValue(this.renderedValue);
+            //   this.onSelect($event.value);
+            // } else {
+            //   $event.source._selectionModel.clear();
+            //   $event.source.writeValue(this.renderedValue);
+            //   this.renderedValue = $event.value;
+            //   this.onSelect($event.value);
+            // }
+            this.onSelect($event.value);
+        };
+        /**
+         * @return {?}
+         */
+        DropdownComponent.prototype.hasOptionsOnlyIcons = /**
+         * @return {?}
+         */
+        function () {
+            if (this.options) {
+                this.onlyHasIcons = this.options.every((/**
+                 * @param {?} option
+                 * @return {?}
+                 */
+                function (option) { return option.iconSrc && !option.label; }));
+            }
+        };
+        /**
+         * @param {?} value
+         * @return {?}
+         */
+        DropdownComponent.prototype.getIconAndLabelByValue = /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            var _this = this;
+            this.iconsToShow = [];
+            this.labeltoShow = [];
+            /** @type {?} */
+            var multipleValue = util.isArray(value) ? value : [value];
+            multipleValue.map((/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                if (_this.options[value - 1]) {
+                    _this.iconsToShow.push(_this.options[value - 1].iconSrc);
+                    _this.labeltoShow.push(_this.options[value - 1].label);
+                }
+            }));
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        DropdownComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.value = val;
+            this.renderedValue = this.value || '';
+            if (this.renderedValue) {
+                this.getIconAndLabelByValue(this.renderedValue);
+            }
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        DropdownComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onSelect = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        DropdownComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        DropdownComponent.prototype.setDisabledState = /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        function (boolV) {
+            this.disabled = boolV;
+        };
+        DropdownComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-dropdown',
+                        template: "<!-- <mat-form-field>\r\n  option {{options[0].label}} value {{options[0].value}}\r\n  <mat-label>{{ label }}</mat-label>\r\n  <mat-select disableOptionCentering [panelClass]=\"\r\n      onlyHasIcons && !multiple\r\n        ? 'dxc-panel-select-class panel-icons'\r\n        : !onlyHasIcons && multiple\r\n        ? 'dxc-panel-select-class multiple'\r\n        : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'\r\n    \" (selectionChange)=\"valueChanged($event)\" [disableRipple]=\"disableRipple\" [required]=\"required\"\r\n     [multiple]=\"multiple\" [value]=\"renderedValue\">\r\n    <mat-option *ngFor=\"let option of options\" [value]=\"option.value\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\">\r\n      {{ option.label }}\r\n    </mat-option>\r\n  </mat-select>\r\n  <input type=\"hidden\" name=\"name\" value=\"{{renderedValue}}\" />\r\n</mat-form-field> -->\r\n<dxc-select [options]=\"options\" [disabled]=\"disabled\" [value]=\"value\"\r\n [multiple]=\"multiple\" [required]=\"required\" [size]=\"size\" (onChange)=\"valueChanged($event)\">\r\n</dxc-select>\r\n\r\n<!-- <dxc-select label=\"Uncontrolled\" [options]=\"optionsWithIconAndLabels\" size=\"medium\" margin=\"xsmall\"></dxc-select> -->\r\n",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return DropdownComponent; })),
+                                multi: true
+                            }],
+                        styles: [":host.dxc-dark .menu-buttom-label-wrapper{color:var(--white,#fff);background:var(--black,#000)}:host.dxc-dark .menu-buttom-label-wrapper.menu-opened{background:var(--lightBlack,#212121)}:host.dxc-dark .menu-buttom-label{color:var(--white,#fff)}:host.dxc-dark .arrow-down{border-top:5px solid var(--white,#fff)}:host.dxc-dark .arrow-up{border-bottom:5px solid var(--white,#fff)}:host.dxc-dark button.mat-button.basic{background-color:var(--white,#fff);color:var(--black,#000);border:none}:host.dxc-dark button.mat-button.basic .menu-buttom-label{color:var(--black,#000)}:host.dxc-dark button.mat-button.basic .arrow-down{border-top:5px solid var(--black,#000)}:host.dxc-dark button.mat-button.basic .arrow-up{border-bottom:5px solid var(--black,#000)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content{background:var(--black,#000)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content .mat-menu-item:hover{color:var(--black,#000);background:var(--darkWhite,#eee)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content .mat-menu-item:active{color:var(--white,#fff);background:var(--darkGrey,#666)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic{background-color:var(--white,#fff)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic .mat-menu-content{background-color:var(--white,#fff)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic .mat-menu-content .mat-menu-item{color:var(--black,#000)}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        DropdownComponent.ctorParameters = function () { return []; };
+        DropdownComponent.propDecorators = {
+            className: [{ type: core.HostBinding, args: ["class",] }],
+            isLight: [{ type: core.HostBinding, args: ["class.dxc-light",] }],
+            isDark: [{ type: core.HostBinding, args: ["class.dxc-dark",] }],
+            onlyHasIcons: [{ type: core.HostBinding, args: ["class.select-icons",] }],
+            theme: [{ type: core.Input }],
+            multiple: [{ type: core.Input }],
+            value: [{ type: core.Input }],
+            options: [{ type: core.Input }],
+            disableRipple: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            required: [{ type: core.Input }],
+            name: [{ type: core.Input }],
+            iconPosition: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            margin: [{ type: core.Input }],
+            size: [{ type: core.Input }],
+            onChange: [{ type: core.Output }],
+            _dxcSelect: [{ type: core.ViewChild, args: ['dxcSelect', { static: false },] }]
+        };
+        return DropdownComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        DropdownComponent.prototype.className;
+        /** @type {?} */
+        DropdownComponent.prototype.isLight;
+        /** @type {?} */
+        DropdownComponent.prototype.isDark;
+        /** @type {?} */
+        DropdownComponent.prototype.onlyHasIcons;
+        /** @type {?} */
+        DropdownComponent.prototype.theme;
+        /** @type {?} */
+        DropdownComponent.prototype.multiple;
+        /** @type {?} */
+        DropdownComponent.prototype.value;
+        /** @type {?} */
+        DropdownComponent.prototype.options;
+        /** @type {?} */
+        DropdownComponent.prototype.disableRipple;
+        /** @type {?} */
+        DropdownComponent.prototype.disabled;
+        /** @type {?} */
+        DropdownComponent.prototype.required;
+        /** @type {?} */
+        DropdownComponent.prototype.name;
+        /** @type {?} */
+        DropdownComponent.prototype.iconPosition;
+        /** @type {?} */
+        DropdownComponent.prototype.label;
+        /** @type {?} */
+        DropdownComponent.prototype.margin;
+        /** @type {?} */
+        DropdownComponent.prototype.size;
+        /** @type {?} */
+        DropdownComponent.prototype.onChange;
+        /** @type {?} */
+        DropdownComponent.prototype.renderedValue;
+        /** @type {?} */
+        DropdownComponent.prototype.onSelect;
+        /** @type {?} */
+        DropdownComponent.prototype.onTouched;
+        /** @type {?} */
+        DropdownComponent.prototype.iconsToShow;
+        /** @type {?} */
+        DropdownComponent.prototype.labeltoShow;
+        /** @type {?} */
+        DropdownComponent.prototype._dxcSelect;
+        /** @type {?} */
+        DropdownComponent.prototype.defaultInputs;
+        /** @type {?} */
+        DropdownComponent.prototype.sizes;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/dropdown/dropdown.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var DropdownModule = /** @class */ (function () {
+        function DropdownModule() {
+        }
+        /**
+         * @return {?}
+         */
+        DropdownModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: DropdownModule
+            };
+        };
+        DropdownModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [DropdownComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatSelectModule,
+                            material.MatFormFieldModule,
+                            forms.FormsModule,
+                            dxcNgxCdk.DXCSelectModule
+                        ],
+                        exports: [DropdownComponent]
+                    },] }
+        ];
+        return DropdownModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/org-tree.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var OrgTreeService = /** @class */ (function () {
+        function OrgTreeService(uxapicall) {
+            this.uxapicall = uxapicall;
+        }
+        /**
+         * @param {?} request
+         * @return {?}
+         */
+        OrgTreeService.prototype.getTreeList = /**
+         * @param {?} request
+         * @return {?}
+         */
+        function (request) {
+            switch (request.methodtype) {
+                case EMethod.GET:
+                    return this.uxapicall.get(request.url);
+                    break;
+                case EMethod.POST:
+                    return this.uxapicall.post(request.url, request.body, request.params);
+                    break;
+                default:
+                    break;
+            }
+        };
+        /**
+         * @param {?} request
+         * @return {?}
+         */
+        OrgTreeService.prototype.childNodeList = /**
+         * @param {?} request
+         * @return {?}
+         */
+        function (request) {
+            switch (request.methodtype) {
+                case EMethod.GET:
+                    return this.uxapicall.get(request.url);
+                    break;
+                case EMethod.POST:
+                    return this.uxapicall.post(request.url, request.body, request.params);
+                    break;
+                default:
+                    break;
+            }
+        };
+        OrgTreeService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        OrgTreeService.ctorParameters = function () { return [
+            { type: HttpcallService }
+        ]; };
+        /** @nocollapse */ OrgTreeService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function OrgTreeService_Factory() { return new OrgTreeService(core.ɵɵinject(HttpcallService)); }, token: OrgTreeService, providedIn: "root" });
+        return OrgTreeService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        OrgTreeService.prototype.uxapicall;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/tree/tree.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TreeComponent = /** @class */ (function () {
+        function TreeComponent(helper) {
+            this.helper = helper;
+            this.topNode = new Array();
+            this.allowMultipleSelection = false;
+            this.reload = false;
+            this.action = new core.EventEmitter();
+            this.resultChange = new core.EventEmitter();
+            this.registerOnChangeFn = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+            this.registerOnTouchFn = (/**
+             * @return {?}
+             */
+            function () { });
+        }
+        Object.defineProperty(TreeComponent.prototype, "result", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.resultValue;
+            },
+            set: /**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                this.resultValue = val;
+                this.resultChange.emit(this.resultValue);
+                this.registerOnChangeFn(this.resultValue);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        /**
+         * @return {?}
+         */
+        TreeComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.populateTree();
+        };
+        /**
+         * @param {?} changes
+         * @return {?}
+         */
+        TreeComponent.prototype.ngOnChanges = /**
+         * @param {?} changes
+         * @return {?}
+         */
+        function (changes) {
+            if (changes.reload && changes.rleoad.firstChange ||
+                (changes.reload.currentValue !== changes.reload.previousValue)) {
+                if (this.reload) {
+                    this.populateTree();
+                }
+            }
+        };
+        /**
+         * @private
+         * @param {?=} level
+         * @param {?=} type
+         * @param {?=} config
+         * @return {?}
+         */
+        TreeComponent.prototype.populateTree = /**
+         * @private
+         * @param {?=} level
+         * @param {?=} type
+         * @param {?=} config
+         * @return {?}
+         */
+        function (level, type, config) {
+            var _this = this;
+            this.helper.getTreeList(this.treeRequest).subscribe((/**
+             * @param {?} response
+             * @return {?}
+             */
+            function (response) {
+                /** @type {?} */
+                var topNode = _this.topNode;
+                topNode[0].children = response.client;
+                _this.treeDOM(topNode, config);
+            }));
+        };
+        /**
+         * @param {?} data
+         * @param {?} config
+         * @return {?}
+         */
+        TreeComponent.prototype.treeDOM = /**
+         * @param {?} data
+         * @param {?} config
+         * @return {?}
+         */
+        function (data, config) {
+            if (config && config.reload) {
+                if (!$('#treecontainer').jstree(true)) {
+                    this.CreateTreeDOM(data);
+                }
+                else {
+                    /** @type {?} */
+                    var self_1 = this;
+                    $('#treecontainer').jstree(true).settings.core.data = (/**
+                     * @param {?} obj
+                     * @param {?} cb
+                     * @return {?}
+                     */
+                    function (obj, cb) {
+                        var _this = this;
+                        if (obj.id === '#') {
+                            cb.call(this, data);
+                            $('#treecontainer').jstree(true)._data.core.state.core.open = [];
+                        }
+                        else {
+                            this.rghChildNode.parentFuncId = obj.original.id;
+                            ///himaa this.this.orghChildNode.chkFilter = orghierarchyVM.sChkFilter.chk ? 1 : 0;
+                            ///this.this.orghChildNode.codeid = obj.original.code;
+                            /** @type {?} */
+                            var requestI = {
+                                url: obj.original._links.children.href,
+                                methodtype: EMethod.GET
+                            };
+                            self_1.helper.childNodeList(requestI).subscribe((/**
+                             * @param {?} childNode
+                             * @return {?}
+                             */
+                            function (childNode) {
+                                cb.call(_this, childNode);
+                            }));
+                        }
+                    });
+                    $('#treecontainer').jstree().refresh();
+                }
+            }
+            else {
+                this.CreateTreeDOM(data);
+            }
+        };
+        /**
+         * @param {?} data
+         * @return {?}
+         */
+        TreeComponent.prototype.CreateTreeDOM = /**
+         * @param {?} data
+         * @return {?}
+         */
+        function (data) {
+            var _this = this;
+            /** @type {?} */
+            var self = this;
+            $('#treecontainer').jstree({
+                core: {
+                    multiple: this.allowMultipleSelection,
+                    data: (/**
+                     * @param {?} obj
+                     * @param {?} cb
+                     * @return {?}
+                     */
+                    function (obj, cb) {
+                        var _this = this;
+                        if (obj.id === '#') {
+                            cb.call(this, data);
+                        }
+                        else {
+                            //this.orghChildNode.parentFuncId = obj.original.id;
+                            ////jhomaaa this.orghChildNode.chkFilter = orghierarchyVM.sChkFilter.chk ? 1 : 0;
+                            /// this.orghChildNode.codeid = obj.original.code;
+                            /** @type {?} */
+                            var requestI = {
+                                url: obj.original._links.children.href,
+                                methodtype: EMethod.GET
+                            };
+                            self.helper.childNodeList(requestI).subscribe((/**
+                             * @param {?} childNode
+                             * @return {?}
+                             */
+                            function (childNode) {
+                                cb.call(_this, childNode);
+                            }));
+                        }
+                    })
+                },
+                themes: {
+                    theme: 'classic',
+                    dots: true,
+                    icons: true
+                },
+                plugins: ['contextmenu', 'themes', 'json_data'],
+                contextmenu: {
+                    select_node: false,
+                    items: this.reportMenu
+                }
+            });
+            $('#treecontainer').on('changed.jstree', (/**
+             * @param {?} e
+             * @param {?} node
+             * @return {?}
+             */
+            function (e, node) {
+                if (node.action === 'select_node') {
+                    _this.result = (/** @type {?} */ (node.node.original));
+                    _this.action.emit(EAction.SELECT);
+                }
+            }));
+            $('#treecontainer').on('click', '.jstree-disabled', (/**
+             * @param {?} e
+             * @param {?} data
+             * @return {?}
+             */
+            function (e, data) {
+                /** @type {?} */
+                var nodeModel = new Object();
+                /** @type {?} */
+                var nodeId = e.currentTarget.id.split('_')[0];
+                if (nodeId) {
+                    /** @type {?} */
+                    var jstreeDomModel = $('#treecontainer').jstree(true)._model.data;
+                    if (jstreeDomModel) {
+                        nodeModel = jstreeDomModel[nodeId].original;
+                    }
+                }
+                if (nodeModel['id']) {
+                    _this.result = (/** @type {?} */ (nodeModel));
+                }
+            }));
+            $('#treecontainer').on('open_node.jstree', (/**
+             * @param {?} e
+             * @param {?} data
+             * @return {?}
+             */
+            function (e, data) {
+                console.log('event', e);
+                console.log('event data', data);
+                // orghierarchyService.getTreeDetails().then(function (response) {
+                //        data.instance.create_node(data.node, [{ "id": 2, "text": "Child node 1", "children": true },{ "id": 3, "text": "Child node 2" }])
+                //     // cb.call(this,
+                //     //     ['Root 22', 'Root 2']);
+                // })
+            }));
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        TreeComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.resultValue = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TreeComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnChangeFn = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TreeComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnTouchFn = fn;
+        };
+        /**
+         * @param {?} node
+         * @return {?}
+         */
+        TreeComponent.prototype.reportMenu = /**
+         * @param {?} node
+         * @return {?}
+         */
+        function (node) {
+            var _this = this;
+            // build your menu depending on node id
+            return {
+                createItem: {
+                    label: 'Expand',
+                    // "action": function (obj) { alert(obj.text()) },
+                    _class: 'class',
+                    submenu: {
+                        company: {
+                            label: 'Comapny',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'CO', text: 'Company', id: 1006, level: 2 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        },
+                        operation: {
+                            label: 'Operation',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'O', text: 'Operation', id: 1007, level: 3 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        },
+                        region: {
+                            label: 'Region',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'R', text: 'Region', id: 1008, level: 4 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        },
+                        division: {
+                            label: 'Division',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'D', text: 'Division', id: 1009, level: 5 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        },
+                        location: {
+                            label: 'Location',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'L', text: 'Location', id: 1010, level: 6 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        },
+                        facility: {
+                            label: 'Facility',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'F', text: 'Facility', id: 1011, level: 7 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        },
+                        department: {
+                            label: 'Department',
+                            action: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) { _this.expandTreeNode(node); }),
+                            _class: 'class',
+                            level: { value: 'DT', text: 'Department', id: 1012, level: 8 },
+                            _disabled: (/**
+                             * @param {?} node
+                             * @return {?}
+                             */
+                            function (node) {
+                                return _this.disableNodeLevel(node);
+                            })
+                        }
+                    }
+                }
+            };
+        };
+        /**
+         * @param {?} node
+         * @return {?}
+         */
+        TreeComponent.prototype.expandTreeNode = /**
+         * @param {?} node
+         * @return {?}
+         */
+        function (node) {
+            /** @type {?} */
+            var inst = $.jstree.reference(node.reference);
+            /** @type {?} */
+            var item = inst.get_node(node.reference);
+            /** @type {?} */
+            var level = node.item.level;
+        };
+        /**
+         * @param {?} node
+         * @return {?}
+         */
+        TreeComponent.prototype.disableNodeLevel = /**
+         * @param {?} node
+         * @return {?}
+         */
+        function (node) {
+            /** @type {?} */
+            var inst = $.jstree.reference(node.reference);
+            /** @type {?} */
+            var item = inst.get_node(node.reference);
+            /** @type {?} */
+            var level = node.item.level;
+        };
+        TreeComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-org-tree',
+                        template: "<div id=\"treecontainer\"></div>\r\n\r\n",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return TreeComponent; })),
+                                multi: true
+                            }],
+                        styles: [".jstree-node{display:block;margin:0;padding:0;list-style-type:none;list-style-image:none;white-space:nowrap}.jstree-children,.jstree-container-ul{display:block;margin:0;padding:0;list-style-type:none;list-style-image:none}.jstree-anchor{display:inline-block;color:#000;white-space:nowrap;padding:0 4px 0 1px;margin:0;vertical-align:top;text-decoration:none;color:inherit}.jstree-anchor:focus{outline:0}.jstree-anchor:active,.jstree-anchor:hover,.jstree-anchor:link,.jstree-anchor:visited{text-decoration:none;color:inherit}.jstree-anchor>.jstree-themeicon{margin-right:2px}.jstree-anchor>.jstree-themeicon-hidden{display:none}.jstree-icon,.jstree-icon:empty{display:inline-block;text-decoration:none;margin:0;padding:0;vertical-align:top;text-align:center}.jstree-ocl{cursor:pointer}.jstree-leaf>.jstree-ocl{cursor:default}.jstree .jstree-open>.jstree-children{display:block}.jstree .jstree-closed>.jstree-children,.jstree .jstree-leaf>.jstree-children,.jstree-hidden,.jstree-no-icons .jstree-themeicon,.jstree-node.jstree-hidden{display:none}.jstree-rtl .jstree-anchor{padding:0 1px 0 4px}.jstree-rtl .jstree-anchor>.jstree-themeicon{margin-left:2px;margin-right:0}.jstree-rtl .jstree-node{margin-left:0}.jstree-rtl .jstree-container-ul>.jstree-node{margin-right:0}.jstree-wholerow-ul{position:relative;display:inline-block;min-width:100%}.jstree-wholerow-ul .jstree-leaf>.jstree-ocl{cursor:pointer}.jstree-wholerow-ul .jstree-anchor,.jstree-wholerow-ul .jstree-icon{position:relative}.jstree-wholerow-ul .jstree-wholerow{width:100%;cursor:pointer;position:absolute;left:0;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.jstree-contextmenu .jstree-anchor{-webkit-user-select:none;-webkit-touch-callout:none}.vakata-context{display:none;margin:0;padding:2px;position:absolute;background:#f5f5f5;border:1px solid #979797;box-shadow:2px 2px 2px #999}.vakata-context ul{margin:-2.7em 0 0 -4px;padding:2px;position:absolute;background:#f5f5f5;border:1px solid #979797;box-shadow:2px 2px 2px #999;list-style:none;left:100%}.vakata-context .vakata-context-right ul{left:auto;right:100%;margin-left:auto;margin-right:-4px}.vakata-context li{list-style:none}.vakata-context li>a{display:block;padding:0 2em;text-decoration:none;width:auto;color:#000;white-space:nowrap;line-height:2.4em;text-shadow:1px 1px 0 #fff;border-radius:1px}.vakata-context li>a:hover{position:relative;background-color:#e8eff7;box-shadow:0 0 2px #0a6aa1}.vakata-context li>a:focus{outline:0}.vakata-context li>a>i{text-decoration:none;display:inline-block;width:2.4em;height:2.4em;background:0 0;margin:0 0 0 -2em;vertical-align:top;text-align:center;line-height:2.4em}.vakata-context li>a>i:empty{width:2.4em;line-height:2.4em}.vakata-context li>a .vakata-contextmenu-sep{display:inline-block;width:1px;height:2.4em;background:#fff;margin:0 .5em 0 0;border-left:1px solid #e2e3e3}.vakata-context li>a.vakata-context-parent{background-image:url(data:image/gif;base64,R0lGODlhCwAHAIAAACgoKP///yH5BAEAAAEALAAAAAALAAcAAAIORI4JlrqN1oMSnmmZDQUAOw==);background-position:right center;background-repeat:no-repeat}.vakata-context .vakata-context-hover>a{position:relative;background-color:#e8eff7;box-shadow:0 0 2px #0a6aa1}.vakata-context .vakata-context-separator>a,.vakata-context .vakata-context-separator>a:hover{background:#fff;border:0;border-top:1px solid #e2e3e3;height:1px;min-height:1px;max-height:1px;padding:0;margin:0 0 0 2.4em;border-left:1px solid #e0e0e0;text-shadow:0 0 0 transparent;box-shadow:0 0 0 transparent;border-radius:0}.vakata-context .vakata-contextmenu-disabled a,.vakata-context .vakata-contextmenu-disabled a:hover{color:silver;background-color:transparent;border:0;box-shadow:0 0 0}.vakata-context .vakata-contextmenu-disabled>a>i{-webkit-filter:grayscale(100%);filter:grayscale(100%)}.vakata-context .vakata-contextmenu-shortcut{font-size:.8em;color:silver;opacity:.5;display:none}.vakata-context-rtl ul{left:auto;right:100%;margin-left:auto;margin-right:-4px}.vakata-context-rtl li>a.vakata-context-parent{background-image:url(data:image/gif;base64,R0lGODlhCwAHAIAAACgoKP///yH5BAEAAAEALAAAAAALAAcAAAINjI+AC7rWHIsPtmoxLAA7);background-position:left center;background-repeat:no-repeat}.vakata-context-rtl li>a>i{margin:0 -2em 0 0}.vakata-context-rtl li>a .vakata-contextmenu-sep{margin:0 0 0 .5em;border-left-color:#fff;background:#e2e3e3}.vakata-context-rtl .vakata-context-separator>a{margin:0 2.4em 0 0;border-left:0;border-right:1px solid #e2e3e3}.vakata-context-rtl .vakata-context-left ul{right:auto;left:100%;margin-left:-4px;margin-right:auto}#jstree-marker{position:absolute;top:0;left:0;margin:-5px 0 0;padding:0;border-right:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:5px solid;width:0;height:0;font-size:0;line-height:0}#jstree-dnd{line-height:16px;margin:0;padding:4px}#jstree-dnd .jstree-icon{display:inline-block;text-decoration:none;margin:0 2px 0 0;padding:0;width:16px;height:16px}#jstree-dnd .jstree-copy{display:inline-block;text-decoration:none;margin:0 2px;padding:0;width:16px;height:16px}#jstree-dnd .jstree-ok{background:green}#jstree-dnd .jstree-er{background:red}.jstree-default .jstree-node{background-color:transparent;min-height:24px;line-height:24px;margin-left:24px;min-width:24px;background-image:url(32px.png);background-position:-292px -4px;background-repeat:repeat-y}.jstree-default .jstree-icon{background-repeat:no-repeat;background-color:transparent;width:24px;height:24px;line-height:24px;background-image:url(32px.png)}.jstree-default .jstree-icon:empty{width:24px;height:24px;line-height:24px}.jstree-default .jstree-anchor{-webkit-transition:background-color .15s,box-shadow .15s;transition:background-color .15s,box-shadow .15s;line-height:24px;height:24px}.jstree-default .jstree-anchor>.jstree-undetermined{background-position:-196px -4px}.jstree-default .jstree-anchor>.jstree-undetermined:hover{background-position:-196px -36px}.jstree-default .jstree-animated{-webkit-transition:background-color .15s,box-shadow .15s;transition:background-color .15s,box-shadow .15s}.jstree-default .jstree-wholerow{-webkit-transition:background-color .15s,box-shadow .15s;transition:background-color .15s,box-shadow .15s;box-sizing:border-box;height:24px}.jstree-default .jstree-context,.jstree-default .jstree-hovered{background:#e7f4f9;border-radius:2px;box-shadow:inset 0 0 1px #ccc}.jstree-default .jstree-clicked{background:#beebff;border-radius:2px;box-shadow:inset 0 0 1px #999}.jstree-default .jstree-no-icons .jstree-anchor>.jstree-themeicon{display:none}.jstree-default .jstree-disabled{background:0 0;color:#666}.jstree-default .jstree-disabled>.jstree-icon{opacity:.8;filter:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='jstree-grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#jstree-grayscale\");filter:gray;-webkit-filter:grayscale(100%)}.jstree-default .jstree-disabled.jstree-hovered{background:0 0;box-shadow:none}.jstree-default .jstree-disabled.jstree-clicked{background:#efefef}.jstree-default .jstree-search{font-style:italic;color:#8b0000;font-weight:700}.jstree-default .jstree-no-checkboxes .jstree-checkbox{display:none!important}.jstree-default>.jstree-striped{min-width:100%;display:inline-block;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAkCAMAAAB/qqA+AAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMNAMM9s3UAAAAXSURBVHjajcEBAQAAAIKg/H/aCQZ70AUBjAATb6YPDgAAAABJRU5ErkJggg==) left top/auto 48px}.jstree-default>.jstree-wholerow-ul .jstree-clicked,.jstree-default>.jstree-wholerow-ul .jstree-hovered{background:0 0;box-shadow:none;border-radius:0}.jstree-default .jstree-wholerow-hovered{background:#e7f4f9}.jstree-default .jstree-wholerow-clicked{background:#beebff;background:-webkit-gradient(linear,left top,left bottom,from(#beebff),to(#a8e4ff));background:linear-gradient(to bottom,#beebff 0,#a8e4ff 100%)}.jstree-default .jstree-last{background:0 0}.jstree-default .jstree-open>.jstree-ocl{background-position:-132px -4px}.jstree-default .jstree-closed>.jstree-ocl{background-position:-100px -4px}.jstree-default .jstree-leaf>.jstree-ocl{background-position:-68px -4px}.jstree-default .jstree-themeicon{background-position:-260px -4px}.jstree-default>.jstree-no-dots .jstree-leaf>.jstree-ocl,.jstree-default>.jstree-no-dots .jstree-node{background:0 0}.jstree-default>.jstree-no-dots .jstree-open>.jstree-ocl{background-position:-36px -4px}.jstree-default>.jstree-no-dots .jstree-closed>.jstree-ocl{background-position:-4px -4px}.jstree-default .jstree-checkbox{background-position:-164px -4px}.jstree-default .jstree-checkbox:hover{background-position:-164px -36px}.jstree-default .jstree-checked>.jstree-checkbox{background-position:-228px -4px}.jstree-default .jstree-checked>.jstree-checkbox:hover{background-position:-228px -36px}.jstree-default .jstree-checkbox-disabled{opacity:.8;filter:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='jstree-grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#jstree-grayscale\");filter:gray;-webkit-filter:grayscale(100%)}.jstree-default .jstree-themeicon-custom{background-color:transparent;background-image:none;background-position:0 0}.jstree-default>.jstree-container-ul .jstree-loading>.jstree-ocl{background:url(throbber.gif) center center no-repeat}.jstree-default>.jstree-container-ul>.jstree-node{margin-left:0;margin-right:0}.jstree-default .jstree-file{background:url(32px.png) -100px -68px no-repeat}.jstree-default .jstree-folder{background:url(32px.png) -260px -4px no-repeat}.jstree-default .jstree-ellipsis{overflow:hidden}.jstree-default .jstree-ellipsis .jstree-anchor{width:calc(100% - 29px);text-overflow:ellipsis;overflow:hidden}.jstree-default.jstree-checkbox-no-clicked .jstree-clicked{background:0 0;box-shadow:none}.jstree-default.jstree-checkbox-no-clicked .jstree-clicked.jstree-hovered{background:#e7f4f9}.jstree-default.jstree-checkbox-no-clicked>.jstree-wholerow-ul .jstree-wholerow-clicked{background:0 0}.jstree-default.jstree-checkbox-no-clicked>.jstree-wholerow-ul .jstree-wholerow-clicked.jstree-wholerow-hovered{background:#e7f4f9}.jstree-default.jstree-rtl .jstree-node{margin-right:24px;background-position:100% 1px;background-repeat:repeat-y;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAACAQMAAAB49I5GAAAABlBMVEUAAAAdHRvEkCwcAAAAAXRSTlMAQObYZgAAAAxJREFUCNdjAAMOBgAAGAAJMwQHdQAAAABJRU5ErkJggg==)}.jstree-default.jstree-rtl .jstree-last{background:0 0}.jstree-default.jstree-rtl .jstree-open>.jstree-ocl{background-position:-132px -36px}.jstree-default.jstree-rtl .jstree-closed>.jstree-ocl{background-position:-100px -36px}.jstree-default.jstree-rtl .jstree-leaf>.jstree-ocl{background-position:-68px -36px}.jstree-default.jstree-rtl>.jstree-no-dots .jstree-leaf>.jstree-ocl,.jstree-default.jstree-rtl>.jstree-no-dots .jstree-node{background:0 0}.jstree-default.jstree-rtl>.jstree-no-dots .jstree-open>.jstree-ocl{background-position:-36px -36px}.jstree-default.jstree-rtl>.jstree-no-dots .jstree-closed>.jstree-ocl{background-position:-4px -36px}.jstree-default.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox{background-position:-228px -4px}.jstree-default.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox:hover{background-position:-228px -36px}#jstree-dnd.jstree-default{line-height:24px;padding:0 4px}#jstree-dnd.jstree-default .jstree-ok{background-image:url(32px.png);background-repeat:no-repeat;background-color:transparent;background-position:-4px -68px}#jstree-dnd.jstree-default .jstree-er{background-image:url(32px.png);background-repeat:no-repeat;background-color:transparent;background-position:-36px -68px}#jstree-dnd.jstree-default i{background:0 0;width:24px;height:24px;line-height:24px}.jstree-default-small .jstree-node{min-height:18px;line-height:18px;margin-left:18px;min-width:18px;background-image:url(32px.png);background-position:-295px -7px;background-repeat:repeat-y}.jstree-default-small .jstree-anchor{line-height:18px;height:18px}.jstree-default-small .jstree-anchor>.jstree-undetermined{background-position:-199px -7px}.jstree-default-small .jstree-anchor>.jstree-undetermined:hover{background-position:-199px -39px}.jstree-default-small .jstree-icon{width:18px;height:18px;line-height:18px;background-image:url(32px.png)}.jstree-default-small .jstree-icon:empty{width:18px;height:18px;line-height:18px}.jstree-default-small .jstree-wholerow{height:18px}.jstree-default-small .jstree-last{background:0 0}.jstree-default-small .jstree-open>.jstree-ocl{background-position:-135px -7px}.jstree-default-small .jstree-closed>.jstree-ocl{background-position:-103px -7px}.jstree-default-small .jstree-leaf>.jstree-ocl{background-position:-71px -7px}.jstree-default-small .jstree-themeicon{background-position:-263px -7px}.jstree-default-small>.jstree-no-dots .jstree-leaf>.jstree-ocl,.jstree-default-small>.jstree-no-dots .jstree-node{background:0 0}.jstree-default-small>.jstree-no-dots .jstree-open>.jstree-ocl{background-position:-39px -7px}.jstree-default-small>.jstree-no-dots .jstree-closed>.jstree-ocl{background-position:-7px -7px}.jstree-default-small .jstree-disabled,.jstree-default-small .jstree-disabled.jstree-hovered{background:0 0}.jstree-default-small .jstree-disabled.jstree-clicked{background:#efefef}.jstree-default-small .jstree-checkbox{background-position:-167px -7px}.jstree-default-small .jstree-checkbox:hover{background-position:-167px -39px}.jstree-default-small .jstree-checked>.jstree-checkbox{background-position:-231px -7px}.jstree-default-small .jstree-checked>.jstree-checkbox:hover{background-position:-231px -39px}.jstree-default-small .jstree-checkbox-disabled{opacity:.8;filter:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='jstree-grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#jstree-grayscale\");filter:gray;-webkit-filter:grayscale(100%)}.jstree-default-small>.jstree-striped{background-size:auto 36px}.jstree-default-small .jstree-themeicon-custom{background-color:transparent;background-image:none;background-position:0 0}.jstree-default-small>.jstree-container-ul .jstree-loading>.jstree-ocl{background:url(throbber.gif) center center no-repeat}.jstree-default-small>.jstree-container-ul>.jstree-node{margin-left:0;margin-right:0}.jstree-default-small .jstree-file{background:url(32px.png) -103px -71px no-repeat}.jstree-default-small .jstree-folder{background:url(32px.png) -263px -7px no-repeat}.jstree-default-small .jstree-ellipsis{overflow:hidden}.jstree-default-small .jstree-ellipsis .jstree-anchor{width:calc(100% - 23px);text-overflow:ellipsis;overflow:hidden}.jstree-default-small.jstree-rtl .jstree-node{margin-right:18px;background-position:100% 1px;background-repeat:repeat-y;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAACAQMAAABv1h6PAAAABlBMVEUAAAAdHRvEkCwcAAAAAXRSTlMAQObYZgAAAAxJREFUCNdjAAMHBgAAiABBI4gz9AAAAABJRU5ErkJggg==)}.jstree-default-small.jstree-rtl .jstree-last{background:0 0}.jstree-default-small.jstree-rtl .jstree-open>.jstree-ocl{background-position:-135px -39px}.jstree-default-small.jstree-rtl .jstree-closed>.jstree-ocl{background-position:-103px -39px}.jstree-default-small.jstree-rtl .jstree-leaf>.jstree-ocl{background-position:-71px -39px}.jstree-default-small.jstree-rtl>.jstree-no-dots .jstree-leaf>.jstree-ocl,.jstree-default-small.jstree-rtl>.jstree-no-dots .jstree-node{background:0 0}.jstree-default-small.jstree-rtl>.jstree-no-dots .jstree-open>.jstree-ocl{background-position:-39px -39px}.jstree-default-small.jstree-rtl>.jstree-no-dots .jstree-closed>.jstree-ocl{background-position:-7px -39px}.jstree-default-small.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox{background-position:-231px -7px}.jstree-default-small.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox:hover{background-position:-231px -39px}#jstree-dnd.jstree-default-small{line-height:18px;padding:0 4px}#jstree-dnd.jstree-default-small .jstree-ok{background-image:url(32px.png);background-repeat:no-repeat;background-color:transparent;background-position:-7px -71px}#jstree-dnd.jstree-default-small .jstree-er{background-image:url(32px.png);background-repeat:no-repeat;background-color:transparent;background-position:-39px -71px}#jstree-dnd.jstree-default-small i{background:0 0;width:18px;height:18px;line-height:18px}.jstree-default-large .jstree-node{min-height:32px;line-height:32px;margin-left:32px;min-width:32px;background-image:url(32px.png);background-position:-288px 0;background-repeat:repeat-y}.jstree-default-large .jstree-anchor{line-height:32px;height:32px}.jstree-default-large .jstree-anchor>.jstree-undetermined{background-position:-192px 0}.jstree-default-large .jstree-anchor>.jstree-undetermined:hover{background-position:-192px -32px}.jstree-default-large .jstree-icon{width:32px;height:32px;line-height:32px;background-image:url(32px.png)}.jstree-default-large .jstree-icon:empty{width:32px;height:32px;line-height:32px}.jstree-default-large .jstree-wholerow{height:32px}.jstree-default-large .jstree-last{background:0 0}.jstree-default-large .jstree-open>.jstree-ocl{background-position:-128px 0}.jstree-default-large .jstree-closed>.jstree-ocl{background-position:-96px 0}.jstree-default-large .jstree-leaf>.jstree-ocl{background-position:-64px 0}.jstree-default-large .jstree-themeicon{background-position:-256px 0}.jstree-default-large>.jstree-no-dots .jstree-leaf>.jstree-ocl,.jstree-default-large>.jstree-no-dots .jstree-node{background:0 0}.jstree-default-large>.jstree-no-dots .jstree-open>.jstree-ocl{background-position:-32px 0}.jstree-default-large>.jstree-no-dots .jstree-closed>.jstree-ocl{background-position:0 0}.jstree-default-large .jstree-disabled,.jstree-default-large .jstree-disabled.jstree-hovered{background:0 0}.jstree-default-large .jstree-disabled.jstree-clicked{background:#efefef}.jstree-default-large .jstree-checkbox{background-position:-160px 0}.jstree-default-large .jstree-checkbox:hover{background-position:-160px -32px}.jstree-default-large .jstree-checked>.jstree-checkbox{background-position:-224px 0}.jstree-default-large .jstree-checked>.jstree-checkbox:hover{background-position:-224px -32px}.jstree-default-large .jstree-checkbox-disabled{opacity:.8;filter:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='jstree-grayscale'><feColorMatrix type='matrix' values='0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0.3333 0.3333 0.3333 0 0 0 0 0 1 0'/></filter></svg>#jstree-grayscale\");filter:gray;-webkit-filter:grayscale(100%)}.jstree-default-large>.jstree-striped{background-size:auto 64px}.jstree-default-large .jstree-themeicon-custom{background-color:transparent;background-image:none;background-position:0 0}.jstree-default-large>.jstree-container-ul .jstree-loading>.jstree-ocl{background:url(throbber.gif) center center no-repeat}.jstree-default-large>.jstree-container-ul>.jstree-node{margin-left:0;margin-right:0}.jstree-default-large .jstree-file{background:url(32px.png) -96px -64px no-repeat}.jstree-default-large .jstree-folder{background:url(32px.png) -256px 0 no-repeat}.jstree-default-large .jstree-ellipsis{overflow:hidden}.jstree-default-large .jstree-ellipsis .jstree-anchor{width:calc(100% - 37px);text-overflow:ellipsis;overflow:hidden}.jstree-default-large.jstree-rtl .jstree-node{margin-right:32px;background-position:100% 1px;background-repeat:repeat-y;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAACAQMAAAAD0EyKAAAABlBMVEUAAAAdHRvEkCwcAAAAAXRSTlMAQObYZgAAAAxJREFUCNdjgIIGBgABCgCBvVLXcAAAAABJRU5ErkJggg==)}.jstree-default-large.jstree-rtl .jstree-last{background:0 0}.jstree-default-large.jstree-rtl .jstree-open>.jstree-ocl{background-position:-128px -32px}.jstree-default-large.jstree-rtl .jstree-closed>.jstree-ocl{background-position:-96px -32px}.jstree-default-large.jstree-rtl .jstree-leaf>.jstree-ocl{background-position:-64px -32px}.jstree-default-large.jstree-rtl>.jstree-no-dots .jstree-leaf>.jstree-ocl,.jstree-default-large.jstree-rtl>.jstree-no-dots .jstree-node{background:0 0}.jstree-default-large.jstree-rtl>.jstree-no-dots .jstree-open>.jstree-ocl{background-position:-32px -32px}.jstree-default-large.jstree-rtl>.jstree-no-dots .jstree-closed>.jstree-ocl{background-position:0 -32px}.jstree-default-large.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox{background-position:-224px 0}.jstree-default-large.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox:hover{background-position:-224px -32px}#jstree-dnd.jstree-default-large{line-height:32px;padding:0 4px}#jstree-dnd.jstree-default-large .jstree-ok{background-image:url(32px.png);background-repeat:no-repeat;background-color:transparent;background-position:0 -64px}#jstree-dnd.jstree-default-large .jstree-er{background-image:url(32px.png);background-repeat:no-repeat;background-color:transparent;background-position:-32px -64px}#jstree-dnd.jstree-default-large i{background:0 0;width:32px;height:32px;line-height:32px}@media (max-width:768px){#jstree-dnd.jstree-dnd-responsive{line-height:40px;font-weight:700;font-size:1.1em;text-shadow:1px 1px #fff}#jstree-dnd.jstree-dnd-responsive>i{background:0 0;width:40px;height:40px}#jstree-dnd.jstree-dnd-responsive>.jstree-ok{background-image:url(40px.png);background-position:0 -200px;background-size:120px 240px}#jstree-dnd.jstree-dnd-responsive>.jstree-er{background-image:url(40px.png);background-position:-40px -200px;background-size:120px 240px}#jstree-marker.jstree-dnd-responsive{border-left-width:10px;border-top-width:10px;border-bottom-width:10px;margin-top:-10px}.jstree-default-responsive .jstree-icon{width:40px;height:40px;line-height:40px;background-image:url(40px.png);background-size:120px 240px}.jstree-default-responsive .jstree-icon:empty{width:40px;height:40px;line-height:40px}.jstree-default-responsive .jstree-node{background:url(40px.png) -80px 0/120px 240px repeat-y;min-height:40px;line-height:40px;margin-left:40px;min-width:40px;white-space:nowrap}.jstree-default-responsive .jstree-node>.jstree-ocl{background-image:url(40px.png);background-size:120px 240px}.jstree-default-responsive .jstree-leaf>.jstree-ocl{background:-40px -120px}.jstree-default-responsive .jstree-anchor{line-height:40px;height:40px;font-weight:700;font-size:1.1em;text-shadow:1px 1px #fff}.jstree-default-responsive .jstree-anchor>.jstree-undetermined,.jstree-default-responsive .jstree-anchor>.jstree-undetermined:hover{background-position:0 -120px}.jstree-default-responsive>.jstree-container-ul>.jstree-node{margin-left:0;margin-right:0}.jstree-default-responsive .jstree-ocl{background-size:120px 240px}.jstree-default-responsive .jstree-themeicon{background-position:-40px -40px;background-image:url(40px.png);background-size:120px 240px}.jstree-default-responsive .jstree-checkbox{background-position:-40px -80px;background-image:url(40px.png);background-size:120px 240px}.jstree-default-responsive .jstree-checkbox:hover{background-position:-40px -80px}.jstree-default-responsive .jstree-open>.jstree-ocl{background-position:0 0!important}.jstree-default-responsive .jstree-closed>.jstree-ocl{background-position:0 -40px!important}.jstree-default-responsive .jstree-checked>.jstree-checkbox,.jstree-default-responsive .jstree-checked>.jstree-checkbox:hover{background-position:0 -80px}.jstree-default-responsive>.jstree-striped{background:0 0}.jstree-default-responsive .jstree-wholerow{border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(64,64,64,.2);background:#ebebeb;height:40px}.jstree-default-responsive .jstree-wholerow-hovered{background:#e7f4f9}.jstree-default-responsive .jstree-wholerow-clicked{background:#beebff}.jstree-default-responsive .jstree-children .jstree-last>.jstree-wholerow{box-shadow:inset 0 -6px 3px -5px #666}.jstree-default-responsive .jstree-children .jstree-open>.jstree-wholerow{box-shadow:inset 0 6px 3px -5px #666;border-top:0}.jstree-default-responsive .jstree-children .jstree-open+.jstree-open{box-shadow:none}.jstree-default-responsive .jstree-last{background:0 0}.jstree-default-responsive .jstree-last>.jstree-ocl{background-position:-40px -160px}.jstree-default-responsive .jstree-themeicon-custom{background-color:transparent;background-image:none;background-position:0 0}.jstree-default-responsive .jstree-file{background:url(40px.png) 0 -160px/120px 240px no-repeat}.jstree-default-responsive .jstree-folder{background:url(40px.png) -40px -40px/120px 240px no-repeat}.jstree-default-responsive.jstree-rtl .jstree-node{margin-left:0;margin-right:40px;background:0 0}.jstree-default-responsive.jstree-rtl .jstree-container-ul>.jstree-node{margin-right:0}.jstree-default-responsive.jstree-rtl .jstree-leaf>.jstree-ocl{background:0 0}.jstree-default-responsive.jstree-rtl .jstree-closed>.jstree-ocl{background-position:-40px 0!important}.jstree-default-responsive.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox,.jstree-default-responsive.jstree-checkbox-selection .jstree-clicked>.jstree-checkbox:hover{background-position:0 -80px}}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        TreeComponent.ctorParameters = function () { return [
+            { type: OrgTreeService }
+        ]; };
+        TreeComponent.propDecorators = {
+            treeRequest: [{ type: core.Input, args: ['treerequest',] }],
+            topNode: [{ type: core.Input, args: ['topnode',] }],
+            allowMultipleSelection: [{ type: core.Input, args: ['allowmultipleselection',] }],
+            reload: [{ type: core.Input }],
+            action: [{ type: core.Output }],
+            resultChange: [{ type: core.Output }],
+            result: [{ type: core.Input }]
+        };
+        return TreeComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        TreeComponent.prototype.resultValue;
+        /** @type {?} */
+        TreeComponent.prototype.treeRequest;
+        /** @type {?} */
+        TreeComponent.prototype.topNode;
+        /** @type {?} */
+        TreeComponent.prototype.allowMultipleSelection;
+        /** @type {?} */
+        TreeComponent.prototype.reload;
+        /** @type {?} */
+        TreeComponent.prototype.action;
+        /** @type {?} */
+        TreeComponent.prototype.resultChange;
+        /** @type {?} */
+        TreeComponent.prototype.registerOnChangeFn;
+        /** @type {?} */
+        TreeComponent.prototype.registerOnTouchFn;
+        /**
+         * @type {?}
+         * @private
+         */
+        TreeComponent.prototype.helper;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/tree/tree.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TreeModule = /** @class */ (function () {
+        function TreeModule() {
+        }
+        /**
+         * @return {?}
+         */
+        TreeModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: TreeModule
+            };
+        };
+        TreeModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [TreeComponent],
+                        imports: [
+                            common.CommonModule
+                        ],
+                        exports: [TreeComponent]
+                    },] }
+        ];
+        return TreeModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/lookup/lookup.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var LookupService = /** @class */ (function () {
+        function LookupService(callService, configuration) {
+            this.callService = callService;
+            this.configuration = configuration;
+        }
+        /**
+         * @param {?} request
+         * @return {?}
+         */
+        LookupService.prototype.getData = /**
+         * @param {?} request
+         * @return {?}
+         */
+        function (request) {
+            /** @type {?} */
+            var url = request.url;
+            switch (request.methodtype) {
+                case EMethod.POST:
+                    return this.callService.post(url, request.body, request.params);
+                    break;
+                default:
+                    return this.callService.get(url, request.params);
+                    break;
+            }
+        };
+        LookupService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        LookupService.ctorParameters = function () { return [
+            { type: HttpcallService },
+            { type: ConfigurationsetupService }
+        ]; };
+        /** @nocollapse */ LookupService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function LookupService_Factory() { return new LookupService(core.ɵɵinject(HttpcallService), core.ɵɵinject(ConfigurationsetupService)); }, token: LookupService, providedIn: "root" });
+        return LookupService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        LookupService.prototype.callService;
+        /**
+         * @type {?}
+         * @private
+         */
+        LookupService.prototype.configuration;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/models/lookup/lookup.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var Lookup = /** @class */ (function () {
+        function Lookup() {
+        }
+        return Lookup;
+    }());
+    /** @enum {number} */
+    var ELookupType = {
+        SINGLE: 0,
+        MULTI: 1,
+    };
+    ELookupType[ELookupType.SINGLE] = 'SINGLE';
+    ELookupType[ELookupType.MULTI] = 'MULTI';
+    /** @enum {number} */
+    var Mode = {
+        SELECT: 0,
+        GRID: 1,
+    };
+    Mode[Mode.SELECT] = 'SELECT';
+    Mode[Mode.GRID] = 'GRID';
+    /** @enum {number} */
+    var GridMode = {
+        SELECT: 0,
+        MODAl: 1,
+    };
+    GridMode[GridMode.SELECT] = 'SELECT';
+    GridMode[GridMode.MODAl] = 'MODAl';
+    /**
+     * @record
+     */
+    function Code() { }
+    if (false) {
+        /** @type {?} */
+        Code.prototype.Id;
+        /** @type {?} */
+        Code.prototype.Table;
+        /** @type {?} */
+        Code.prototype.ShortCode;
+        /** @type {?} */
+        Code.prototype.Desc;
+    }
+    /** @enum {number} */
+    var EUserLookupOptions = {
+        MyUsers: 0,
+        Users: 1,
+        Groups: 2,
+    };
+    EUserLookupOptions[EUserLookupOptions.MyUsers] = 'MyUsers';
+    EUserLookupOptions[EUserLookupOptions.Users] = 'Users';
+    EUserLookupOptions[EUserLookupOptions.Groups] = 'Groups';
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/lookup/baselookup/baselookup.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /**
+     * @template T
+     */
+    var BaselookupComponent = /** @class */ (function () {
+        function BaselookupComponent(lookupService, commonServiceEvent, gridService) {
+            var _this = this;
+            this.lookupService = lookupService;
+            this.commonServiceEvent = commonServiceEvent;
+            this.gridService = gridService;
+            this.lookupType = ELookupType.SINGLE;
+            this.mode = Mode.SELECT;
+            this.gridMode = GridMode.MODAl;
+            this.defaulttoolbar = true;
+            this.customtoolbar = false;
+            this.customPanel = false;
+            this.overrideModal = false;
+            this.node = '';
+            this.resultChange = new core.EventEmitter();
+            this.lookupEvent = new core.EventEmitter();
+            this.isPanelOpen = false;
+            this.isPanelOpenChange = new core.EventEmitter();
+            this.visible = true;
+            this.selectable = true;
+            this.removable = true;
+            this.separatorKeysCodes = [keycodes.ENTER, keycodes.COMMA];
+            this.lookupCtrl = new forms.FormControl();
+            this.lookupTypeValues = ELookupType;
+            this.lookupModeValues = Mode;
+            this.chipwidth = 272;
+            this.displayValue = '';
+            this.hideTemplateBox = false;
+            this.RowSelectionTypeValues = RowSelectionType;
+            this.gridModeValues = GridMode;
+            this.calcRight = undefined;
+            this.calcBottom = undefined;
+            this.gridEventResponse = (/**
+             * @param {?} ev
+             * @return {?}
+             */
+            function (ev) {
+                switch (ev.eventtype) {
+                    case EventType.CLICK:
+                        _this.setResult(ev.data);
+                        _this.lookupEvent.emit(EAction.ADD);
+                        _this.isPanelOpen = !_this.isPanelOpen;
+                        break;
+                    default:
+                        break;
+                }
+            });
+            this.open = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                _this.hideTemplateBox = false;
+                setTimeout((/**
+                 * @return {?}
+                 */
+                function () {
+                    _this.isPanelOpen = !_this.isPanelOpen;
+                    _this.calcGridWidth();
+                }), 0);
+                _this.lookupEvent.emit(EAction.PANELOPEN);
+            });
+            this.openPanelList = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                setTimeout((/**
+                 * @return {?}
+                 */
+                function () {
+                    _this.searchInput2.openPanel();
+                }), 0);
+            });
+            this.calcWidth = (/**
+             * @return {?}
+             */
+            function () {
+                // tslint:disable-next-line: radix
+                if (_this.lookupformfield && _this.lookupformfield.nativeElement && _this.lookupformfield.nativeElement.offsetWidth) {
+                    _this.chipwidth = (_this.lookupformfield.nativeElement.offsetWidth - 42);
+                }
+                // console.log(this.myDiv.nativeElement.innerHTML);
+            });
+            this.chipmouseEnter = (/**
+             * @return {?}
+             */
+            function () {
+                _this.removable = true;
+            });
+            this.chipmouseLeave = (/**
+             * @return {?}
+             */
+            function () {
+                _this.removable = false;
+            });
+            this.lookupDisplayFn = (/**
+             * @param {?} item
+             * @return {?}
+             */
+            function (item) {
+                if (_this.displayFn) {
+                    _this.displayValue = _this.displayFn(item);
+                    return _this.displayValue;
+                }
+            });
+            this.rowSelection = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var selectedRows = _this.commonServiceEvent.gridSelectedRows.toJS();
+                _this.result = selectedRows;
+                _this.isPanelOpen = false;
+                _this.lookupEvent.emit(EAction.ADD);
+            });
+            this.calcGridWidth = (/**
+             * @return {?}
+             */
+            function () {
+                setTimeout((/**
+                 * @return {?}
+                 */
+                function () {
+                    if (_this.gridTemplate1 && _this.gridTemplate1.nativeElement && _this.gridTemplate1.nativeElement.offsetLeft) {
+                        _this.calcRight = (window.innerWidth - _this.gridTemplate1.nativeElement.offsetLeft) < 850 ?
+                            0 : _this.gridTemplate1.nativeElement.offsetLeft;
+                    }
+                    if (_this.gridTemplate1 && _this.gridTemplate1.nativeElement && _this.gridTemplate1.nativeElement.offsetTop) {
+                        _this.calcBottom = (window.innerHeight) - (_this.gridTemplate1.nativeElement.offsetTop) < 250 ?
+                            '150px' : _this.gridTemplate1.nativeElement.offsetTop + 'px';
+                    }
+                }), 0);
+            });
+            console.log('this.type', this.lookupType);
+        }
+        Object.defineProperty(BaselookupComponent.prototype, "result", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.resultValue;
+            },
+            set: /**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                this.setResult(val);
+                this.resultChange.emit(this.resultValue);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        /**
+         * @return {?}
+         */
+        BaselookupComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            if (this.lookupType === this.lookupTypeValues.SINGLE) {
+                this.removable = false;
+            }
+            this.configureFilteredOptions();
+            this.lookupEvent.emit(EAction.ONLOAD);
+        };
+        /**
+         * @return {?}
+         */
+        BaselookupComponent.prototype.ngAfterViewInit = /**
+         * @return {?}
+         */
+        function () {
+            if (this.lookupType === this.lookupTypeValues.SINGLE) {
+                this.calcWidth();
+            }
+        };
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        BaselookupComponent.prototype.add = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            /** @type {?} */
+            var input = event.input;
+            /** @type {?} */
+            var value = event.value;
+            if ((value || '').trim()) {
+                this.result.push(value.trim());
+            }
+            if (input) {
+                input.value = '';
+            }
+            this.lookupCtrl.setValue(null);
+            this.lookupEvent.emit(EAction.ADD);
+        };
+        /**
+         * @param {?} code
+         * @return {?}
+         */
+        BaselookupComponent.prototype.remove = /**
+         * @param {?} code
+         * @return {?}
+         */
+        function (code) {
+            switch (this.lookupType) {
+                case this.lookupTypeValues.MULTI:
+                    /** @type {?} */
+                    var index = this.result.indexOf(code);
+                    if (index >= 0) {
+                        this.result.splice(index, 1);
+                    }
+                    break;
+                default:
+                    this.hideTemplateBox = false;
+                    this.result = typeof (keycodes.T);
+                    this.lookupDisplayFn(this.result);
+                    break;
+            }
+            this.lookupEvent.emit(EAction.REMOVE);
+        };
+        /**
+         * @param {?} event
+         * @return {?}
+         */
+        BaselookupComponent.prototype.selected = /**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            this.result = ((/** @type {?} */ (event.option.value)));
+            this.searchInput.nativeElement.value = '';
+            this.lookupCtrl.setValue(null);
+            this.hideTemplateBox = true;
+            this.lookupEvent.emit(EAction.ADD);
+        };
+        /**
+         * @return {?}
+         */
+        BaselookupComponent.prototype.panelOpen = /**
+         * @return {?}
+         */
+        function () {
+            //// this.isPanelOpen = true;
+            this.isPanelOpen = false;
+        };
+        /**
+         * @return {?}
+         */
+        BaselookupComponent.prototype.panelClose = /**
+         * @return {?}
+         */
+        function () {
+            //// this.isPanelOpen = false;
+        };
+        /**
+         * @private
+         * @param {?} val
+         * @return {?}
+         */
+        BaselookupComponent.prototype._filter = /**
+         * @private
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            var _this = this;
+            return this.lookupService.getData(this.codeRequest)
+                .pipe(operators.map((/**
+             * @param {?} response
+             * @return {?}
+             */
+            function (response) { return response.list.filter((/**
+             * @param {?} option
+             * @return {?}
+             */
+            function (option) {
+                return _this.displayFn(option);
+            })); })));
+        };
+        /**
+         * @private
+         * @param {?} val
+         * @return {?}
+         */
+        BaselookupComponent.prototype.setResult = /**
+         * @private
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            var _this = this;
+            if (this.lookupType === ELookupType.MULTI) {
+                if (!this.resultValue) {
+                    this.resultValue = [];
+                }
+            }
+            if (this.setSelectionResult) {
+                /** @type {?} */
+                var updatedElement = this.setSelectionResult(val);
+                updatedElement.forEach((/**
+                 * @param {?} element
+                 * @return {?}
+                 */
+                function (element) {
+                    _this.resultValue.push(element);
+                    _this.lookupDisplayFn(element);
+                }));
+            }
+            else {
+                switch (this.lookupType) {
+                    case ELookupType.MULTI:
+                        if (val && val.constructor === Array) {
+                            val.forEach((/**
+                             * @param {?} element
+                             * @return {?}
+                             */
+                            function (element) {
+                                /** @type {?} */
+                                var filteredValue = _this.resultValue.filter((/**
+                                 * @param {?} x
+                                 * @return {?}
+                                 */
+                                function (x) { return (x.id === element.id); }));
+                                if (!filteredValue || filteredValue.length === 0) {
+                                    _this.resultValue.push(element);
+                                    _this.lookupDisplayFn(element);
+                                }
+                            }));
+                        }
+                        else {
+                            /** @type {?} */
+                            var filteredValue = this.resultValue.filter((/**
+                             * @param {?} x
+                             * @return {?}
+                             */
+                            function (x) { return x.id === val.id; }));
+                            if (!filteredValue) {
+                                this.resultValue.push(val);
+                                this.lookupDisplayFn(val);
+                            }
+                        }
+                        break;
+                    default:
+                        this.resultValue = val;
+                        this.lookupDisplayFn(val);
+                        break;
+                }
+            }
+        };
+        /**
+         * @private
+         * @return {?}
+         */
+        BaselookupComponent.prototype.configureFilteredOptions = /**
+         * @private
+         * @return {?}
+         */
+        function () {
+            var _this = this;
+            if (this.mode === Mode.SELECT) {
+                this.filteredOptions = this._filter('');
+            }
+            else {
+                this.filteredOptions = this.lookupCtrl.valueChanges.pipe(operators.debounceTime(400), operators.distinctUntilChanged(), operators.switchMap((/**
+                 * @param {?} value
+                 * @return {?}
+                 */
+                function (value) {
+                    return _this._filter(value || '');
+                })), operators.finalize((/**
+                 * @return {?}
+                 */
+                function () { _this.lookupEvent.emit(EAction.ONREADY); })));
+            }
+        };
+        BaselookupComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-baselookup',
+                        template: "<!-- <button mat-raised-button color=\"primary\" (click)=\"open()\">Primary</button> -->\r\n<mat-form-field class=\"example-chip-list\" #lookupformfield style>\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n    <div id=\"multichips\">\r\n      <mat-chip-list id=\"multichips\" #chipList aria-label=\"\">\r\n        <mat-chip *ngFor=\"let item of result\" [selectable]=\"selectable\" [removable]=\"removable\"\r\n          (removed)=\"remove(item)\" style=\"margin-bottom: 2%;\">\r\n          {{lookupDisplayFn(item)}}\r\n          <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n        </mat-chip>\r\n      </mat-chip-list>\r\n    </div>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.SINGLE\">\r\n    <mat-chip-list #chipList aria-label=\"\">\r\n      <mat-chip *ngIf=\"displayValue !==''\" [style.width.px]=\"chipwidth\" [style.display]=\"'block'\"\r\n        [style.background-color]=\"'#fafafa'\" [selectable]=\"selectable\" [removable]=\"removable\"\r\n        (removed)=\"remove(result)\" (mouseenter)=\"chipmouseEnter() \" (mouseleave)=\"chipmouseLeave()\">\r\n        {{lookupDisplayFn(result)}}\r\n        <mat-icon matChipRemove class=\"\" *ngIf=\"removable\" [style.float]=\"'right'\">cancel</mat-icon>\r\n      </mat-chip>\r\n      <ng-container *ngTemplateOutlet=\"modeSingleTemplate\">\r\n      </ng-container>\r\n    </mat-chip-list>\r\n  </ng-container>\r\n</mat-form-field>\r\n\r\n<ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n  <ng-container *ngTemplateOutlet=\"modeMultiTemplate\">\r\n  </ng-container>\r\n</ng-container>\r\n<ng-container [ngSwitch]=\"mode\">\r\n  <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n    <ng-container *ngTemplateOutlet=\"gridoverlaytemplate;\">\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-container>\r\n\r\n\r\n<ng-template #modeSingleTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <input matInput *ngIf=\"displayValue ===''\" focus=\"true\" placeholder=\"Search....\" #searchInput\r\n        [formControl]=\"lookupCtrl\" class=\"mat-input-element\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n      <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"open($event)\" style=\"right: 0;\r\n        float: right;\r\n        position: absolute;\">\r\n        <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n          expand_more\r\n        </span>\r\n      </span> -->\r\n      <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"width:4%; right: 0;float: right;\r\n      position: absolute;\">\r\n        <div class=\"mat-select-arrow\"></div>\r\n      </div>\r\n      <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n        (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n          {{code['desc']}}\r\n        </mat-option>\r\n      </mat-autocomplete>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateTemplate>\r\n  <input matInput *ngIf=\"!hideTemplateBox\" focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n    #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\" />\r\n  <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\r\n      float: right;\r\n      position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n      expand_more\r\n    </span>\r\n  </span> -->\r\n  <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"right: 0; float: right;\r\n  position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <div class=\"mat-select-arrow\"></div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{code['desc']}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n\r\n<ng-template #modeMultiTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateMultiTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n        <input matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n          #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n\r\n        <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"right: 0; width:4%; right: 0;float: right;\r\n        position: absolute; bottom: 10%;\">\r\n          <div class=\"mat-select-arrow\"></div>\r\n        </div>\r\n        <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n          (optionSelected)=\"selected($event)\">\r\n          <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{lookupDisplayFn(code)}}\r\n          </mat-option>\r\n        </mat-autocomplete>\r\n      </div>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateMultiTemplate>\r\n  <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n    <input matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n      #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n    <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\">\r\n      <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n        expand_more\r\n      </span>\r\n    </span> -->\r\n    <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"width:4%; right: 0;float: right;\r\n    position: absolute; bottom: 10%;\">\r\n      <div class=\"mat-select-arrow\"></div>\r\n    </div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{lookupDisplayFn(code)}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n<ng-template #gridoverlaytemplate>\r\n  <div id=\"{{id}}_gridtemplate\" #gridTemplate1 class=\"cdk-overlay-pane-grid\" [style.right]=\"calcRight\"\r\n    [style.bottom]=\"calcBottom\" *ngIf=\"isPanelOpen && gridMode === gridModeValues.SELECT\">\r\n    <div class=\"mat-autocomplete-panel mat-autocomplete-visible\">\r\n      <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: true}\"></ng-container>\r\n    </div>\r\n  </div>\r\n</ng-template>\r\n\r\n<ng-template #gridTemplate let-gridwidth=\"width\" let-gridclose=\"close\">\r\n  <div style=\"padding: 15px;\">\r\n    <div class=\"lookupIcon\" style=\"padding: 0px 0px 10px 0px;\">\r\n      <span>\r\n        <assureclaims-common-button iconname=\"done\" (onclick)=\"rowSelection()\"></assureclaims-common-button>\r\n      </span>\r\n      <span class=\"closeIcon\" style=\"float: right;\" *ngIf=\"gridclose\">\r\n        <a target=\"_self\" (click)=\"isPanelOpen = !isPanelOpen\">\r\n          <svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\">\r\n            <path\r\n              d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n            </path>\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n          </svg>\r\n        </a>\r\n      </span>\r\n    </div>\r\n    <assureclaims-common-grid [gridid]=\"id\" [paging]=\"true\" [width]=\"gridwidth\" [resource]=\"resourceRequest\"\r\n      (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"lookupType === lookupTypeValues.MULTI ? true: false\"\r\n      [rowselection]=\"lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE\"\r\n      [gridrequest]=\"codeRequest\" [gridstaterequest]=\"gridStateRequest\" [node]=\"node\" [serversidefilter]=\"true\">\r\n    </assureclaims-common-grid>\r\n  </div>\r\n</ng-template>\r\n\r\n\r\n<dxc-dialog *ngIf=\"!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div style=\"    color: #ffffff;\r\n  background-color: #175782 !important;\r\n  border-color: #175782 !important;\r\n  display: flex;\r\n  padding: 0% 1.2% 0% 1.2% !important;\">\r\n    <h4 class=\"modal-title\">{{label}}</h4>\r\n  </div>\r\n  <div>\r\n    <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: false}\"></ng-container>\r\n  </div>\r\n</dxc-dialog>\r\n",
+                        encapsulation: core.ViewEncapsulation.None,
+                        styles: [".example-chip-list{width:100%}.mat-input-element{-webkit-animation:0s 1ms cdk-text-field-autofill-end;animation:0s 1ms cdk-text-field-autofill-end;-webkit-appearance:none;font:inherit;background:0 0;color:currentColor;border:none;outline:0;padding:0;margin:0;height:36px;width:100%;max-width:100%;vertical-align:bottom;text-align:inherit}[hidden]:not([broken]){display:none!important}.button{outline:0;background:rgba(38,50,56,.8);float:left;height:42px;width:42px;text-align:center;border:0;color:#fff;font:16px/1 FontAwesome;text-rendering:auto;text-shadow:0 1px 1px rgba(0,0,0,.2);-webkit-transition:background-color .4s;transition:background-color .4s;border-radius:0 4px 4px 0}.button:hover{background-color:rgba(0,150,136,.8)}mat-form-field::ng-deep .mat-form-field-flex{background-color:rgba(246,246,246,.04);padding:0}mat-form-field::ng-deep .mat-form-field-infix{padding:.15em 0 .3em}::-webkit-scrollbar-track{-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.3);border-radius:10px}::-webkit-scrollbar-thumb{border-radius:10px;-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.5)}#multichips .mat-chip-list-wrapper{display:block!important;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:0!important;width:100%;height:100px;overflow-y:scroll;background:#d2d6dc}#multichips .mat-chip-list-wrapper::-webkit-scrollbar{background:#54544136!important;width:10px}#multichips .mat-chip.mat-standard-chip{background-color:#fff;color:rgba(0,0,0,.87)}#multichips .mat-chip-list-wrapper:hover::-webkit-scrollbar{background:#ffffe0}.mat-chip-list-wrapper{display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:-12px!important}.matremove:hover{color:rgba(0,0,0,.87)!important}.matremove{color:#ffff!important}.mat-chip{font-size:12px!important;font-weight:400!important}.cdk-overlay-pane-grid{position:fixed;pointer-events:auto;box-sizing:border-box;z-index:1000;display:-webkit-box;display:flex;width:850px;max-height:100%}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper{padding-bottom:1.05em!important}.mat-form-field-appearance-legacy .mat-form-field-infix{padding:0}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        BaselookupComponent.ctorParameters = function () { return [
+            { type: LookupService },
+            { type: Helper },
+            { type: GridService }
+        ]; };
+        BaselookupComponent.propDecorators = {
+            searchInput: [{ type: core.ViewChild, args: ['searchInput', { read: core.ElementRef, static: false },] }],
+            searchInput2: [{ type: core.ViewChild, args: ['input', { static: false },] }],
+            matAutocomplete: [{ type: core.ViewChild, args: ['auto', { static: false },] }],
+            lookupformfield: [{ type: core.ViewChild, args: ['lookupformfield', { read: core.ElementRef, static: false },] }],
+            gridTemplate1: [{ type: core.ViewChild, args: ['gridTemplate1', { read: core.ElementRef, static: false },] }],
+            id: [{ type: core.Input, args: ['id',] }],
+            lookupType: [{ type: core.Input, args: ['lookuptype',] }],
+            mode: [{ type: core.Input, args: ['mode',] }],
+            gridMode: [{ type: core.Input, args: ['gridmode',] }],
+            label: [{ type: core.Input, args: ['label',] }],
+            key: [{ type: core.Input, args: ['key',] }],
+            required: [{ type: core.Input, args: ['required',] }],
+            codeRequest: [{ type: core.Input, args: ['sourcerequest',] }],
+            resourceRequest: [{ type: core.Input, args: ['resourcerequest',] }],
+            codeGridStateReq: [{ type: core.Input }],
+            defaulttoolbar: [{ type: core.Input, args: ['defaulttoolbar',] }],
+            customtoolbar: [{ type: core.Input, args: ['customtoolbar',] }],
+            customPanel: [{ type: core.Input, args: ['custompanel',] }],
+            overrideModal: [{ type: core.Input, args: ['overridemodal',] }],
+            displayFn: [{ type: core.Input, args: ['displayfn',] }],
+            node: [{ type: core.Input }],
+            setSelectionResult: [{ type: core.Input, args: ['setSelectionResult',] }],
+            gridStateRequest: [{ type: core.Input, args: ['gridstaterequest',] }],
+            resultChange: [{ type: core.Output }],
+            lookupEvent: [{ type: core.Output }],
+            result: [{ type: core.Input }],
+            isPanelOpen: [{ type: core.Input }],
+            isPanelOpenChange: [{ type: core.Output }],
+            templateRef: [{ type: core.ContentChild, args: [core.TemplateRef, { static: true },] }]
+        };
+        return BaselookupComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        BaselookupComponent.prototype.searchInput;
+        /** @type {?} */
+        BaselookupComponent.prototype.searchInput2;
+        /** @type {?} */
+        BaselookupComponent.prototype.matAutocomplete;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupformfield;
+        /** @type {?} */
+        BaselookupComponent.prototype.gridTemplate1;
+        /** @type {?} */
+        BaselookupComponent.prototype.id;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupType;
+        /** @type {?} */
+        BaselookupComponent.prototype.mode;
+        /** @type {?} */
+        BaselookupComponent.prototype.gridMode;
+        /** @type {?} */
+        BaselookupComponent.prototype.label;
+        /** @type {?} */
+        BaselookupComponent.prototype.key;
+        /** @type {?} */
+        BaselookupComponent.prototype.required;
+        /** @type {?} */
+        BaselookupComponent.prototype.codeRequest;
+        /** @type {?} */
+        BaselookupComponent.prototype.resourceRequest;
+        /** @type {?} */
+        BaselookupComponent.prototype.codeGridStateReq;
+        /** @type {?} */
+        BaselookupComponent.prototype.defaulttoolbar;
+        /** @type {?} */
+        BaselookupComponent.prototype.customtoolbar;
+        /** @type {?} */
+        BaselookupComponent.prototype.customPanel;
+        /** @type {?} */
+        BaselookupComponent.prototype.overrideModal;
+        /** @type {?} */
+        BaselookupComponent.prototype.displayFn;
+        /** @type {?} */
+        BaselookupComponent.prototype.node;
+        /** @type {?} */
+        BaselookupComponent.prototype.setSelectionResult;
+        /** @type {?} */
+        BaselookupComponent.prototype.gridStateRequest;
+        /** @type {?} */
+        BaselookupComponent.prototype.resultChange;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupEvent;
+        /** @type {?} */
+        BaselookupComponent.prototype.resultValue;
+        /** @type {?} */
+        BaselookupComponent.prototype.isPanelOpen;
+        /** @type {?} */
+        BaselookupComponent.prototype.isPanelOpenChange;
+        /** @type {?} */
+        BaselookupComponent.prototype.visible;
+        /** @type {?} */
+        BaselookupComponent.prototype.selectable;
+        /** @type {?} */
+        BaselookupComponent.prototype.removable;
+        /** @type {?} */
+        BaselookupComponent.prototype.separatorKeysCodes;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupCtrl;
+        /** @type {?} */
+        BaselookupComponent.prototype.filteredOptions;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupTypeValues;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupModeValues;
+        /** @type {?} */
+        BaselookupComponent.prototype.chipwidth;
+        /** @type {?} */
+        BaselookupComponent.prototype.displayValue;
+        /** @type {?} */
+        BaselookupComponent.prototype.hideTemplateBox;
+        /** @type {?} */
+        BaselookupComponent.prototype.RowSelectionTypeValues;
+        /** @type {?} */
+        BaselookupComponent.prototype.gridModeValues;
+        /** @type {?} */
+        BaselookupComponent.prototype.calcRight;
+        /** @type {?} */
+        BaselookupComponent.prototype.calcBottom;
+        /** @type {?} */
+        BaselookupComponent.prototype.templateRef;
+        /** @type {?} */
+        BaselookupComponent.prototype.gridEventResponse;
+        /** @type {?} */
+        BaselookupComponent.prototype.open;
+        /** @type {?} */
+        BaselookupComponent.prototype.openPanelList;
+        /** @type {?} */
+        BaselookupComponent.prototype.calcWidth;
+        /** @type {?} */
+        BaselookupComponent.prototype.chipmouseEnter;
+        /** @type {?} */
+        BaselookupComponent.prototype.chipmouseLeave;
+        /** @type {?} */
+        BaselookupComponent.prototype.lookupDisplayFn;
+        /** @type {?} */
+        BaselookupComponent.prototype.rowSelection;
+        /** @type {?} */
+        BaselookupComponent.prototype.calcGridWidth;
+        /**
+         * @type {?}
+         * @private
+         */
+        BaselookupComponent.prototype.lookupService;
+        /**
+         * @type {?}
+         * @private
+         */
+        BaselookupComponent.prototype.commonServiceEvent;
+        /**
+         * @type {?}
+         * @private
+         */
+        BaselookupComponent.prototype.gridService;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/lookup/codelookup/codelookup.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CodeLookupComponent = /** @class */ (function (_super) {
+        tslib.__extends(CodeLookupComponent, _super);
+        function CodeLookupComponent() {
+            var _this = _super.call(this) || this;
+            _this.lookupType = ELookupType.SINGLE;
+            _this.mode = Mode.SELECT;
+            _this.gridMode = GridMode.MODAl;
+            _this.resultChange = new core.EventEmitter();
+            _this.registerOnChangeFn = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+            _this.registerOnTouchFn = (/**
+             * @return {?}
+             */
+            function () { });
+            _this.displayFn = (/**
+             * @param {?} code
+             * @return {?}
+             */
+            function (code) {
+                if (code && (code.shortCode || code.desc)) {
+                    return code.shortCode + ' ' + code.desc;
+                }
+                else {
+                    return '';
+                }
+            });
+            _this.lookupEvent = (/**
+             * @param {?} action
+             * @return {?}
+             */
+            function (action) {
+                switch (action) {
+                    case EAction.ADD:
+                        _this.registerOnChangeFn(_this.result);
+                        break;
+                    case EAction.REMOVE:
+                        _this.registerOnChangeFn(_this.result);
+                        break;
+                    default:
+                        break;
+                }
+            });
+            console.log('this.type', _this.lookupType);
+            return _this;
+            // setTimeout(() => {
+            //   this.result = {
+            //     id: 22,
+            //     shortCode: 'new',
+            //     desc: 'New Code'
+            //   };
+            // }, 20000);
+        }
+        Object.defineProperty(CodeLookupComponent.prototype, "result", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.resultValue;
+            },
+            set: /**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                this.resultValue = val;
+                this.resultChange.emit(this.resultValue);
+                // this.registerOnChangeFn(this.resultValue);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        /**
+         * @return {?}
+         */
+        CodeLookupComponent.prototype.ngOnChange = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        CodeLookupComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.resultValue = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        CodeLookupComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnChangeFn = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        CodeLookupComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnTouchFn = fn;
+        };
+        /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        CodeLookupComponent.prototype.setDisabledState = /**
+         * @param {?} boolV
+         * @return {?}
+         */
+        function (boolV) {
+            this.disabled = boolV;
+        };
+        CodeLookupComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-code-lookup',
+                        template: "<assureclaims-common-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\"\r\n  [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\"\r\n  [resourcerequest]=\"resourceRequest\" (lookupEvent)=\"lookupEvent($event)\" [gridstaterequest]=\"gridStateRequest\"\r\n   [displayfn]=\"displayFn\" node=\"codes\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return CodeLookupComponent; })),
+                                multi: true
+                            }],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        CodeLookupComponent.ctorParameters = function () { return []; };
+        CodeLookupComponent.propDecorators = {
+            appFoo: [{ type: core.ViewChild, args: ['appFoo', { static: false },] }],
+            id: [{ type: core.Input, args: ['id',] }],
+            lookupType: [{ type: core.Input, args: ['lookuptype',] }],
+            mode: [{ type: core.Input, args: ['mode',] }],
+            gridMode: [{ type: core.Input, args: ['gridmode',] }],
+            label: [{ type: core.Input, args: ['label',] }],
+            key: [{ type: core.Input, args: ['key',] }],
+            required: [{ type: core.Input, args: ['isrequired',] }],
+            codeRequest: [{ type: core.Input, args: ['sourcerequest',] }],
+            gridStateRequest: [{ type: core.Input, args: ['gridstaterequest',] }],
+            resourceRequest: [{ type: core.Input, args: ['resourcerequest',] }],
+            disabled: [{ type: core.Input, args: ['disabled',] }],
+            resultChange: [{ type: core.Output }],
+            result: [{ type: core.Input }]
+        };
+        return CodeLookupComponent;
+    }(BaseComponent));
+    if (false) {
+        /** @type {?} */
+        CodeLookupComponent.prototype.resultValue;
+        /** @type {?} */
+        CodeLookupComponent.prototype.appFoo;
+        /** @type {?} */
+        CodeLookupComponent.prototype.id;
+        /** @type {?} */
+        CodeLookupComponent.prototype.lookupType;
+        /** @type {?} */
+        CodeLookupComponent.prototype.mode;
+        /** @type {?} */
+        CodeLookupComponent.prototype.gridMode;
+        /** @type {?} */
+        CodeLookupComponent.prototype.label;
+        /** @type {?} */
+        CodeLookupComponent.prototype.key;
+        /** @type {?} */
+        CodeLookupComponent.prototype.required;
+        /** @type {?} */
+        CodeLookupComponent.prototype.codeRequest;
+        /** @type {?} */
+        CodeLookupComponent.prototype.gridStateRequest;
+        /** @type {?} */
+        CodeLookupComponent.prototype.resourceRequest;
+        /** @type {?} */
+        CodeLookupComponent.prototype.disabled;
+        /** @type {?} */
+        CodeLookupComponent.prototype.resultChange;
+        /** @type {?} */
+        CodeLookupComponent.prototype.registerOnChangeFn;
+        /** @type {?} */
+        CodeLookupComponent.prototype.registerOnTouchFn;
+        /** @type {?} */
+        CodeLookupComponent.prototype.displayFn;
+        /** @type {?} */
+        CodeLookupComponent.prototype.lookupEvent;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/lookup/userlookup/userlookup.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var UserLookupComponent = /** @class */ (function (_super) {
+        tslib.__extends(UserLookupComponent, _super);
+        function UserLookupComponent(commonServiceEvent) {
+            var _this = _super.call(this) || this;
+            _this.commonServiceEvent = commonServiceEvent;
+            _this.lookupType = ELookupType.MULTI;
+            _this.mode = Mode.GRID;
+            _this.gridMode = GridMode.MODAl;
+            _this.userlookupoptions = [EUserLookupOptions.MyUsers, EUserLookupOptions.Users, EUserLookupOptions.Groups];
+            _this.resultChange = new core.EventEmitter();
+            _this.selectedIndex = 0;
+            _this.allowMyUsers = false;
+            _this.allowUsers = false;
+            _this.allowGroups = false;
+            _this.gridId = '';
+            _this.rowIdentity = '';
+            _this.registerOnChangeFn = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) { });
+            _this.registerOnTouchFn = (/**
+             * @return {?}
+             */
+            function () { });
+            _this.lookupEvent = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                console.log('lookup event');
+                console.log(value);
+            });
+            _this.getMyUsersList = (/**
+             * @return {?}
+             */
+            function () {
+                _this.gridStateRequest = _this.userGridStateRequest;
+                _this.gridId = "myusersgrid";
+                _this.rowIdentity = "users";
+                _this.gridRequest = _this.userGridRequest;
+                if (_this.gridRequest) {
+                    if (_this.gridRequest.params) {
+                        _this.gridRequest.params = _this.gridRequest.params.append('view', 'myuser');
+                    }
+                    else {
+                        _this.gridRequest.params = new http.HttpParams().set('view', 'myuser');
+                    }
+                }
+            });
+            _this.getUsersList = (/**
+             * @return {?}
+             */
+            function () {
+                _this.gridStateRequest = _this.userGridStateRequest;
+                _this.gridId = "usersgrid";
+                _this.rowIdentity = "users";
+                _this.gridRequest = _this.userGridRequest;
+                if (_this.gridRequest) {
+                    if (_this.gridRequest.params && _this.gridRequest.params.has('view')) {
+                        _this.gridRequest.params = _this.gridRequest.params.delete('view');
+                    }
+                }
+            });
+            _this.getGroupsList = (/**
+             * @return {?}
+             */
+            function () {
+                _this.gridStateRequest = _this.groupGridStateRequest;
+                _this.gridId = "groupsgrid";
+                _this.rowIdentity = "groups";
+                _this.gridRequest = _this.groupGridRequest;
+            });
+            _this.tabSelection = (/**
+             * @param {?} tabInfo
+             * @return {?}
+             */
+            function (tabInfo) {
+                if (tabInfo && tabInfo.tab) {
+                    /** @type {?} */
+                    var tabLabel = tabInfo.tab.textLabel;
+                    switch (tabLabel) {
+                        case EUserLookupOptions.MyUsers:
+                            _this.getMyUsersList();
+                            break;
+                        case EUserLookupOptions.Users:
+                            _this.getUsersList();
+                            break;
+                        case EUserLookupOptions.Groups:
+                            _this.getGroupsList();
+                            break;
+                    }
+                    _this.selectedIndex = tabInfo.index;
+                }
+            });
+            _this.displayFn = (/**
+             * @param {?} user
+             * @return {?}
+             */
+            function (user) {
+                if (user && user.name) {
+                    return user.name;
+                }
+                else {
+                    return '';
+                }
+            });
+            _this.setResult = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                /** @type {?} */
+                var resultValues = [];
+                switch (_this.lookupType) {
+                    case ELookupType.MULTI:
+                        if (!_this.resultValue) {
+                            _this.resultValue = [];
+                        }
+                        if (val.constructor === Array) {
+                            val.forEach((/**
+                             * @param {?} element
+                             * @return {?}
+                             */
+                            function (element) {
+                                /** @type {?} */
+                                var filteredValue = _this.resultValue.filter((/**
+                                 * @param {?} x
+                                 * @return {?}
+                                 */
+                                function (x) { return (x.id === element.id && x.type === element.type); }));
+                                if (filteredValue == null || (filteredValue != null && filteredValue.length === 0) && element != null && element.id > 0) {
+                                    resultValues.push(element);
+                                }
+                            }));
+                        }
+                        else {
+                            /** @type {?} */
+                            var filteredValue = _this.resultValue.filter((/**
+                             * @param {?} x
+                             * @return {?}
+                             */
+                            function (x) { return (x.id === val.id && x.type === val.type); }));
+                            if (!filteredValue && val.id > 0) {
+                                resultValues.push(val);
+                            }
+                        }
+                        break;
+                    default:
+                        resultValues = val != null && val.id > 0 ? val : resultValues;
+                        break;
+                }
+                return resultValues;
+            });
+            return _this;
+        }
+        Object.defineProperty(UserLookupComponent.prototype, "result", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.resultValue;
+            },
+            set: /**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                console.log('call user lookup');
+                this.resultValue = val;
+                this.resultChange.emit(this.resultValue);
+                this.registerOnChangeFn(this.resultValue);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        /**
+         * @return {?}
+         */
+        UserLookupComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.UpdateLookupOptions();
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        UserLookupComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            if (val)
+                this.resultValue = val;
+            else
+                this.resultValue = this.lookupType === ELookupType.MULTI ? [] : {};
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        UserLookupComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnChangeFn = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        UserLookupComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnTouchFn = fn;
+        };
+        /**
+         * @private
+         * @return {?}
+         */
+        UserLookupComponent.prototype.UpdateLookupOptions = /**
+         * @private
+         * @return {?}
+         */
+        function () {
+            var _this = this;
+            this.userlookupoptions.forEach((/**
+             * @param {?} option
+             * @return {?}
+             */
+            function (option) {
+                switch (option) {
+                    case EUserLookupOptions.MyUsers:
+                        _this.allowMyUsers = true;
+                        break;
+                    case EUserLookupOptions.Users:
+                        _this.allowUsers = true;
+                        break;
+                    case EUserLookupOptions.Groups:
+                        _this.allowGroups = true;
+                        break;
+                }
+            }));
+            if (this.userlookupoptions.indexOf(EUserLookupOptions.MyUsers) >= 0)
+                this.getMyUsersList();
+            else if (this.userlookupoptions.indexOf(EUserLookupOptions.Users) >= 0)
+                this.getUsersList();
+            else if (this.userlookupoptions.indexOf(EUserLookupOptions.Groups) >= 0)
+                this.getGroupsList();
+        };
+        UserLookupComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-user-lookup',
+                        template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"gridRequest\"\r\n    [gridstaterequest]=\"gridStateRequest\" [setSelectionResult]=\"setResult\" [node]=\"rowIdentity\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #appFoo>\r\n    <ng-container content=\"toolbar\">\r\n        <mat-tab-group animationDuration=\"900ms\" [(selectedIndex)]=\"selectedIndex\" (selectedTabChange)=\"tabSelection($event)\">\r\n            <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n                <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n                    <span>My User's</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n                    <span>User's</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n                    <span>Group's</span>\r\n                </ng-template>\r\n            </mat-tab>\r\n        </mat-tab-group>\r\n    </ng-container>\r\n</assureclaims-common-baselookup>",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return UserLookupComponent; })),
+                                multi: true
+                            }],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        UserLookupComponent.ctorParameters = function () { return [
+            { type: Helper }
+        ]; };
+        UserLookupComponent.propDecorators = {
+            appFoo: [{ type: core.ViewChild, args: ['appFoo', { static: false },] }],
+            id: [{ type: core.Input, args: ['id',] }],
+            lookupType: [{ type: core.Input, args: ['lookuptype',] }],
+            mode: [{ type: core.Input, args: ['mode',] }],
+            gridMode: [{ type: core.Input, args: ['gridmode',] }],
+            label: [{ type: core.Input, args: ['label',] }],
+            key: [{ type: core.Input, args: ['key',] }],
+            required: [{ type: core.Input, args: ['isrequired',] }],
+            userGridRequest: [{ type: core.Input, args: ['usergridrequest',] }],
+            groupGridRequest: [{ type: core.Input, args: ['groupgridrequest',] }],
+            userGridStateRequest: [{ type: core.Input, args: ['usergridstaterequest',] }],
+            groupGridStateRequest: [{ type: core.Input, args: ['groupgridstaterequest',] }],
+            resourceRequest: [{ type: core.Input, args: ['resourcerequest',] }],
+            disabled: [{ type: core.Input, args: ['disabled',] }],
+            userlookupoptions: [{ type: core.Input, args: ['userlookupoptions',] }],
+            resultChange: [{ type: core.Output }],
+            result: [{ type: core.Input }]
+        };
+        return UserLookupComponent;
+    }(BaseComponent));
+    if (false) {
+        /** @type {?} */
+        UserLookupComponent.prototype.appFoo;
+        /** @type {?} */
+        UserLookupComponent.prototype.id;
+        /** @type {?} */
+        UserLookupComponent.prototype.lookupType;
+        /** @type {?} */
+        UserLookupComponent.prototype.mode;
+        /** @type {?} */
+        UserLookupComponent.prototype.gridMode;
+        /** @type {?} */
+        UserLookupComponent.prototype.label;
+        /** @type {?} */
+        UserLookupComponent.prototype.key;
+        /** @type {?} */
+        UserLookupComponent.prototype.required;
+        /** @type {?} */
+        UserLookupComponent.prototype.userGridRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.groupGridRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.userGridStateRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.groupGridStateRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.resourceRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.disabled;
+        /** @type {?} */
+        UserLookupComponent.prototype.userlookupoptions;
+        /** @type {?} */
+        UserLookupComponent.prototype.resultChange;
+        /** @type {?} */
+        UserLookupComponent.prototype.resultValue;
+        /** @type {?} */
+        UserLookupComponent.prototype.selectedIndex;
+        /** @type {?} */
+        UserLookupComponent.prototype.allowMyUsers;
+        /** @type {?} */
+        UserLookupComponent.prototype.allowUsers;
+        /** @type {?} */
+        UserLookupComponent.prototype.allowGroups;
+        /** @type {?} */
+        UserLookupComponent.prototype.gridRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.gridStateRequest;
+        /** @type {?} */
+        UserLookupComponent.prototype.gridId;
+        /** @type {?} */
+        UserLookupComponent.prototype.rowIdentity;
+        /** @type {?} */
+        UserLookupComponent.prototype.registerOnChangeFn;
+        /** @type {?} */
+        UserLookupComponent.prototype.registerOnTouchFn;
+        /** @type {?} */
+        UserLookupComponent.prototype.lookupEvent;
+        /** @type {?} */
+        UserLookupComponent.prototype.getMyUsersList;
+        /** @type {?} */
+        UserLookupComponent.prototype.getUsersList;
+        /** @type {?} */
+        UserLookupComponent.prototype.getGroupsList;
+        /** @type {?} */
+        UserLookupComponent.prototype.tabSelection;
+        /** @type {?} */
+        UserLookupComponent.prototype.displayFn;
+        /** @type {?} */
+        UserLookupComponent.prototype.setResult;
+        /**
+         * @type {?}
+         * @private
+         */
+        UserLookupComponent.prototype.commonServiceEvent;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/lookup/orghlookup/orghlookup.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /** @enum {number} */
+    var View = {
+        GRID: 0,
+        TREE: 1,
+    };
+    View[View.GRID] = 'GRID';
+    View[View.TREE] = 'TREE';
+    /** @type {?} */
+    var orghLevel = [
+        {
+            shortCode: 'C',
+            label: 'Client',
+            value: 1005
+        },
+        {
+            shortCode: 'CO',
+            label: 'Company',
+            value: 1006
+        },
+        {
+            shortCode: 'O',
+            label: 'Operation',
+            value: 1007
+        },
+        {
+            shortCode: 'R',
+            label: 'Region',
+            value: 1008
+        },
+        {
+            shortCode: 'D',
+            label: 'Division',
+            value: 1009
+        },
+        {
+            shortCode: 'L',
+            label: 'Location',
+            value: 1010
+        },
+        {
+            shortCode: 'F',
+            label: 'Facility',
+            value: 1011
+        },
+        {
+            shortCode: 'DT',
+            label: 'Department',
+            value: 1012
+        }
+    ];
+    var OrghlookupComponent = /** @class */ (function (_super) {
+        tslib.__extends(OrghlookupComponent, _super);
+        function OrghlookupComponent() {
+            var _this = _super.call(this) || this;
+            _this.topNode = new Array();
+            _this.label = 'Orgh Lookup Text';
+            _this.allowMultipleSelection = false;
+            _this.orghLevel = orghLevel;
+            _this.isPanelOpen = false;
+            _this.ViewType = View;
+            _this.currentView = View.TREE;
+            _this.lookupType = ELookupType.MULTI;
+            _this.mode = Mode.GRID;
+            _this.gridMode = GridMode.MODAl;
+            _this.action = new core.EventEmitter();
+            _this.resultChange = new core.EventEmitter();
+            _this.selectedIndex = 0;
+            _this.allowMyUsers = false;
+            _this.allowUsers = false;
+            _this.allowGroups = false;
+            _this.gridId = '';
+            _this.rowIdentity = '';
+            _this.defaultOrghLevel = 8;
+            _this.searchSpecificBranch = false;
+            _this.sChkFilter = false;
+            _this.orghLevelSearch = 1;
+            _this.textSearch = '';
+            _this.orghCity = '';
+            _this.orghZipCode = '';
+            _this.registerOnChangeFn = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) { });
+            _this.registerOnTouchFn = (/**
+             * @return {?}
+             */
+            function () { });
+            _this.reset = (/**
+             * @return {?}
+             */
+            function () {
+            });
+            _this.lookupEvent = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                console.log('lookup event');
+                console.log(value);
+                if (value === EAction.PANELOPEN) {
+                    _this.isPanelOpen = true;
+                }
+            });
+            _this.openedChange = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                debugger;
+            });
+            _this.displayFn = (/**
+             * @param {?} code
+             * @return {?}
+             */
+            function (code) {
+                if (code && code.text) {
+                    return code.text;
+                }
+                else if (code && code.lastName) {
+                    return code.lastName;
+                }
+                else {
+                    return '';
+                }
+            });
+            _this.search = (/**
+             * @return {?}
+             */
+            function () {
+                if (_this.sidenav.opened) {
+                    console.log(_this.defaultOrghLevel);
+                    console.log(_this.searchSpecificBranch);
+                    console.log(_this.sChkFilter);
+                    console.log(_this.orghLevelSearch);
+                    console.log(_this.textSearch);
+                    console.log(_this.orghCity);
+                    console.log(_this.state);
+                    console.log(_this.orghZipCode);
+                }
+                else {
+                    _this.sidenav.open();
+                }
+            });
+            _this.actionChange = (/**
+             * @param {?} event
+             * @return {?}
+             */
+            function (event) {
+                switch (event) {
+                    case EAction.SELECT:
+                        if (_this.result && _this.result.id > 0) {
+                            _this.isPanelOpen = false;
+                            _this.registerOnChangeFn(_this.result);
+                        }
+                        break;
+                    case EAction.REMOVE:
+                        _this.registerOnChangeFn(_this.result);
+                        break;
+                    default:
+                        break;
+                }
+                _this.action.emit(event);
+            });
+            _this.treeView = (/**
+             * @return {?}
+             */
+            function () {
+                _this.currentView = View.TREE;
+            });
+            _this.gridView = (/**
+             * @return {?}
+             */
+            function () {
+                _this.currentView = View.GRID;
+            });
+            return _this;
+        }
+        Object.defineProperty(OrghlookupComponent.prototype, "result", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.resultValue;
+            },
+            set: /**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                console.log('call user lookup');
+                this.resultValue = val;
+                this.resultChange.emit(this.resultValue);
+                this.registerOnChangeFn(this.resultValue);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        /**
+         * @return {?}
+         */
+        OrghlookupComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        OrghlookupComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            if (val) {
+                this.resultValue = val;
+            }
+            else {
+                this.resultValue = this.lookupType === ELookupType.MULTI ? [] : {};
+            }
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        OrghlookupComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnChangeFn = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        OrghlookupComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.registerOnTouchFn = fn;
+        };
+        OrghlookupComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-orghlookup',
+                        template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"treeRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n\r\n\r\n<dxc-dialog *ngIf=\"isPanelOpen\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div style=\"padding: 15px;\">\r\n    <div style=\"    color: #ffffff;\r\n    background-color: #175782 !important;\r\n    border-color: #175782 !important;\r\n    display: flex;\r\n    padding: 0% 1.2% 0% 1.2% !important;\">\r\n      <h4 class=\"modal-title\">{{label}}</h4>\r\n    </div>\r\n    <div class=\"mb-2\">\r\n      <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"search\" (onclick)=\"search()\">\r\n      </assureclaims-common-button>\r\n      <assureclaims-common-button iconname=\"restore\" (onclick)=\"reset()\"></assureclaims-common-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left bdrRight\">\r\n          <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"account_tree\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"view_module\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n\r\n        </span>\r\n        <!-- <span class=\"mr-3 mb-2 d-inline-block float-md-left\"><a href=\"#\" class=\"mr-2 view-icon\"><span\r\n              class=\"icon-dxc-wrapper\">\r\n              <i class=\"mat-icon material-icons\" aria-hidden=\"true\"></i>\r\n            </span>\r\n          </a></span> -->\r\n      </div>\r\n    </div>\r\n    <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n      <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n        <div class=\"container-fluid\">\r\n          <div class=\"row mb-4\">\r\n            <div class=\"col-12 mb-4\">\r\n              <div class=\"card\">\r\n                <div class=\"card-body\">\r\n                  <assureclaims-common-orghlookup-search *ngIf=\"currentView === ViewType.TREE\" [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                    [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"sChkFilter\"\r\n                    [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                    [(state)]=\"state\" [(orghZipCode)]=\"orghZipCode\">\r\n                  </assureclaims-common-orghlookup-search>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </div>\r\n      </mat-drawer>\r\n      <div class=\"example-sidenav-content\">\r\n        <!-- <div class=\"togglePnlColps\">\r\n          <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n              role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n        </div> -->\r\n        <assureclaims-common-org-tree [treerequest]=\"treeRequest\" [allowmultipleselection]=\"allowMultipleSelection\"\r\n          (action)=\"actionChange($event)\" [topnode]=\"topNode\" [(result)]=\"result\"></assureclaims-common-org-tree>\r\n      </div>\r\n    </mat-drawer-container>\r\n\r\n  </div>\r\n\r\n</dxc-dialog>\r\n",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return OrghlookupComponent; })),
+                                multi: true
+                            }],
+                        styles: [".toggleSliderBtn{height:75px;width:15px;color:#000;box-shadow:0 1px 1px 1px #bebebe;margin-top:50%;background:#fff;background:-webkit-gradient(linear,left top,right top,from(white),to(#f2f2f2));background:linear-gradient(to right,#fff 0,#f2f2f2 100%);border:1px solid #bebebe;border-left:0;border-top-right-radius:30px;border-bottom-right-radius:30px}.toggleBtnBox{cursor:pointer;display:inline-block;height:100%;padding:22px 0;width:100%;text-align:center;font-weight:bolder;font-family:cursive;font-size:20px}.togglePnlColps{width:1.2%;float:left;padding-top:calc(50vh - 84px)}.sidenavwidth{width:100%!important;height:45vh}::ng-deep.dialogContainer{overflow:unset;max-width:100%;min-width:1200px!important;min-height:72px;box-shadow:rgba(0,0,0,.2) 0 1px 3px;padding:0;display:-webkit-box;display:flex;max-height:calc(100% - 96px);-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;position:relative;overflow-y:auto;border-radius:4px;color:rgba(0,0,0,.87);-webkit-transition:box-shadow .3s cubic-bezier(.4,0,.2,1);transition:box-shadow .3s cubic-bezier(.4,0,.2,1);background-color:var(--white)}dxc-select ::ng-deep{width:unset!important}#org-container{font-family:Arial;height:420px;border:2px dashed #aaa;border-radius:5px;overflow:auto;text-align:center}.node1{position:relative;right:10px}.node2{position:relative;right:4px}.orgchart{box-sizing:border-box;display:inline-block;min-height:202px;min-width:202px;-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;background:#fff;border:1px dashed transparent;padding:0 6%}.orgchart>table:first-child{margin:20px auto}.orgchart table{border-spacing:0;border-collapse:separate}.orgchart td{text-align:center;vertical-align:top;padding:0}.orgchart .lines .downLine{border:1px dotted #005488;margin:0 auto;height:20px;width:2px;float:none}.orgchart .lines .rightLine{border-right:1px dotted #005488;float:none;border-radius:0}.orgchart .lines:nth-child(3) td{box-sizing:border-box;height:20px}.orgchart .lines .leftLine{border-left:1px dotted #005488;float:none;border-radius:0}.orgchart .lines .topLine{border-top:2px dotted #005488}.bdrRight{border-right:1px solid #005488}.orgchart .node .edge{font-size:15px;position:absolute;color:#776d6d;cursor:default;-webkit-transition:.2s;transition:.2s}.orgchart .node .verticalEdge{width:calc(100% - 10px);width:-moz-calc(100% - 10px);left:5px}.orgchart .node .bottomEdge{bottom:-4px}.search-popup{color:#333;border-radius:0 0 .3rem .3rem;box-shadow:0 .2rem .4rem .2rem rgba(0,0,0,.19);width:100%;position:absolute;left:0;top:50px;background:#fff;z-index:999;display:none;padding-left:50px!important;padding-right:50px!important}.search-popup .search-wrapper{max-width:1100px;margin:auto;position:relative;height:90px}.search-popup .search-heading{font-family:HelveticaNeue,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;font-weight:700;font-size:20px;color:#333}.search-popup .search-header{display:none;-webkit-box-pack:center;justify-content:center;position:relative}.ek-global-navigation *{margin:0;padding:0}.search-popup .search-container{width:100%;box-sizing:border-box;padding-left:120px;padding-top:15px;display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;line-height:normal}.search-popup .search-box{-webkit-box-flex:8.3;flex:8.3;position:relative;margin-right:16px}.search-popup .search-box__input{background:#fff;border:1px solid #666;border-radius:3px;width:100%;box-sizing:border-box;font-size:20px;color:#333;outline:0;box-shadow:inset 4px 4px 0 0 #f2f2f2;padding:25px 30px 10px 20px}.search-popup .search-box__label{font-family:HelveticaNeue,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;font-weight:200;font-size:16px;color:#333;position:absolute;top:20px;left:20px}.search-popup .search-button{-webkit-box-flex:1.5;flex:1.5}.search-popup .search-button-input{font-family:HelveticaNeue,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;background:#015488;border-radius:3px;padding:22px;width:100%;box-sizing:border-box;border:0;font-weight:700;font-size:14px;color:#fff}.search-popup .search-close-btn{position:absolute;top:30px;text-align:center;box-sizing:border-box;cursor:pointer;right:10px}@media only screen and (min-width:1023px){.ek-global-navigation__secondarymenu>ul>li a.search-selector-list-item-link{padding-bottom:15px;margin:auto 3px}}.search-popup .search-close-btn a{font-size:10px;text-decoration:none;padding:10px;opacity:1;color:#000;cursor:pointer}.ek-global-navigation__secondarymenu ul li a{font-family:HelveticaNeue,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;color:#fff;text-decoration:none;padding:20px 10px;font-weight:700;font-size:14px;text-transform:uppercase;text-align:center;display:-webkit-box;display:flex;line-height:normal;height:100%;box-sizing:border-box;-webkit-box-align:center;align-items:center;position:relative}.search-popup .search-close-btn a>span{font-family:HelveticaNeue-Light,Helvetica Neue Light,Helvetica Neue,Helvetica,Arial,Lucida Grande,sans-serif;font-weight:200}.ek-global-navigation .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        OrghlookupComponent.ctorParameters = function () { return []; };
+        OrghlookupComponent.propDecorators = {
+            treeRequest: [{ type: core.Input, args: ['treerequest',] }],
+            topNode: [{ type: core.Input, args: ['topnode',] }],
+            label: [{ type: core.Input }],
+            allowMultipleSelection: [{ type: core.Input, args: ['allowmultipleselection',] }],
+            sidenav: [{ type: core.ViewChild, args: ['drawer', { static: false },] }],
+            id: [{ type: core.Input, args: ['id',] }],
+            lookupType: [{ type: core.Input, args: ['lookuptype',] }],
+            mode: [{ type: core.Input, args: ['mode',] }],
+            gridMode: [{ type: core.Input, args: ['gridmode',] }],
+            key: [{ type: core.Input, args: ['key',] }],
+            required: [{ type: core.Input, args: ['isrequired',] }],
+            resourceRequest: [{ type: core.Input, args: ['resourcerequest',] }],
+            action: [{ type: core.Output }],
+            disabled: [{ type: core.Input, args: ['disabled',] }],
+            resultChange: [{ type: core.Output }],
+            result: [{ type: core.Input }]
+        };
+        return OrghlookupComponent;
+    }(BaseComponent));
+    if (false) {
+        /** @type {?} */
+        OrghlookupComponent.prototype.treeRequest;
+        /** @type {?} */
+        OrghlookupComponent.prototype.topNode;
+        /** @type {?} */
+        OrghlookupComponent.prototype.label;
+        /** @type {?} */
+        OrghlookupComponent.prototype.allowMultipleSelection;
+        /** @type {?} */
+        OrghlookupComponent.prototype.sidenav;
+        /** @type {?} */
+        OrghlookupComponent.prototype.orghLevel;
+        /** @type {?} */
+        OrghlookupComponent.prototype.isPanelOpen;
+        /** @type {?} */
+        OrghlookupComponent.prototype.ViewType;
+        /** @type {?} */
+        OrghlookupComponent.prototype.currentView;
+        /** @type {?} */
+        OrghlookupComponent.prototype.id;
+        /** @type {?} */
+        OrghlookupComponent.prototype.lookupType;
+        /** @type {?} */
+        OrghlookupComponent.prototype.mode;
+        /** @type {?} */
+        OrghlookupComponent.prototype.gridMode;
+        /** @type {?} */
+        OrghlookupComponent.prototype.key;
+        /** @type {?} */
+        OrghlookupComponent.prototype.required;
+        /** @type {?} */
+        OrghlookupComponent.prototype.resourceRequest;
+        /** @type {?} */
+        OrghlookupComponent.prototype.action;
+        /** @type {?} */
+        OrghlookupComponent.prototype.disabled;
+        /** @type {?} */
+        OrghlookupComponent.prototype.resultChange;
+        /** @type {?} */
+        OrghlookupComponent.prototype.resultValue;
+        /** @type {?} */
+        OrghlookupComponent.prototype.selectedIndex;
+        /** @type {?} */
+        OrghlookupComponent.prototype.allowMyUsers;
+        /** @type {?} */
+        OrghlookupComponent.prototype.allowUsers;
+        /** @type {?} */
+        OrghlookupComponent.prototype.allowGroups;
+        /** @type {?} */
+        OrghlookupComponent.prototype.gridRequest;
+        /** @type {?} */
+        OrghlookupComponent.prototype.gridStateRequest;
+        /** @type {?} */
+        OrghlookupComponent.prototype.gridId;
+        /** @type {?} */
+        OrghlookupComponent.prototype.rowIdentity;
+        /** @type {?} */
+        OrghlookupComponent.prototype.defaultOrghLevel;
+        /** @type {?} */
+        OrghlookupComponent.prototype.searchSpecificBranch;
+        /** @type {?} */
+        OrghlookupComponent.prototype.sChkFilter;
+        /** @type {?} */
+        OrghlookupComponent.prototype.orghLevelSearch;
+        /** @type {?} */
+        OrghlookupComponent.prototype.textSearch;
+        /** @type {?} */
+        OrghlookupComponent.prototype.orghCity;
+        /** @type {?} */
+        OrghlookupComponent.prototype.state;
+        /** @type {?} */
+        OrghlookupComponent.prototype.orghZipCode;
+        /** @type {?} */
+        OrghlookupComponent.prototype.registerOnChangeFn;
+        /** @type {?} */
+        OrghlookupComponent.prototype.registerOnTouchFn;
+        /** @type {?} */
+        OrghlookupComponent.prototype.reset;
+        /** @type {?} */
+        OrghlookupComponent.prototype.lookupEvent;
+        /** @type {?} */
+        OrghlookupComponent.prototype.openedChange;
+        /** @type {?} */
+        OrghlookupComponent.prototype.displayFn;
+        /** @type {?} */
+        OrghlookupComponent.prototype.search;
+        /** @type {?} */
+        OrghlookupComponent.prototype.actionChange;
+        /** @type {?} */
+        OrghlookupComponent.prototype.treeView;
+        /** @type {?} */
+        OrghlookupComponent.prototype.gridView;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/service-resource.constant.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /** @type {?} */
+    var baseCodesPath = '/codestable/{codetable}/codes';
+    /** @type {?} */
+    var baseResourcePath = '/resource/pages/{pageid}';
+    /** @type {?} */
+    var baseGridStatePath = '/resource/gridstate/{gridid}';
+    /** @enum {string} */
+    var ServiceRequest = {
+        CLAIMSERVER: "CLAIMSERVER",
+        CODESERVER: "CODESERVER",
+        RESOURCESERVER: "RESOURCESERVER",
+        UTITILTYSERVER: "UTITILTYSERVER",
+        BASEAPISERVER: "BASEAPISERVER",
+    };
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/lookup/orghlookup/orghlookup-search/orghlookup-search.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /** @type {?} */
+    var GridStateRequest = {
+        url: baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'),
+        methodtype: EMethod.GET,
+        params: new http.HttpParams()
+            .set('gridId', 'codelookuptext1')
+            .set('start', '0')
+    };
+    var OrghlookupSearchComponent = /** @class */ (function () {
+        function OrghlookupSearchComponent(config) {
+            var _this = this;
+            this.config = config;
+            this.textSearchValue = '';
+            this.searchSpecificBranchValue = false;
+            this.sChkFilterValue = false;
+            this.orghLevelSearchValue = 0;
+            this.orghCityValue = '';
+            this.stateValue = { Id: 0, Desc: '', ShortCode: '', Table: '' };
+            this.orghZipCodeValue = '';
+            this.defaultOrghLevelValue = 7;
+            this.searchClick = new core.EventEmitter();
+            this.searchSpecificBranchChange = new core.EventEmitter();
+            this.sChkFilterChange = new core.EventEmitter();
+            this.orghLevelSearchChange = new core.EventEmitter();
+            this.textSearchChange = new core.EventEmitter();
+            this.orghCityChange = new core.EventEmitter();
+            this.stateChange = new core.EventEmitter();
+            this.orghZipCodeChange = new core.EventEmitter();
+            this.defaultOrghLevelChange = new core.EventEmitter();
+            this.lookupType = ELookupType;
+            this.lookupModeType = Mode;
+            this.GridModeValues = GridMode;
+            this.clonedNextDisabled = true;
+            this.clonedThroughDisabled = true;
+            this.disableCloneThrough = true;
+            this.resource = {
+                branchselection: 'Please select a Branch.',
+                clonelevelselection: 'Please select a level for which cloning has to be performed.',
+                clonesuccess: 'Cloning Done Successfully.',
+                incorrectchildadd: 'No Child node can be added to the Department level.',
+                incorrectnodeselect: "Proper Level need to be selected in Org Hierarchy\n      tree view for Cloning.",
+                lblCity: 'City', lblCloneNxtLevel: 'Clone To Next Level',
+                lblCloneThroughLevel: 'Clone Through Level',
+                lblDefaultExpansion: 'Default Expansion Level for List',
+                lblFilterEffectiveDate: 'Filter by Effective Date',
+                lblfilterOrgHierarchy: 'Tree View filter',
+                lblLoadlevel: 'Load To Level',
+                lblorganizationhierarchy: 'Org Hierarchy Options',
+                lblOrgHierarchyCloning: 'Cloning', lblSearchOrgHierarchy: 'Search',
+                lblSearchSelectedBranch: 'Search Within Selected Branch',
+                lblSearchSpecific: 'Search Specific Level',
+                lblSearchString: 'String to Search', lblState: 'State',
+                lblStatebtn: 'State', lblZipCode: 'Zip Code',
+                nonodeselect: 'No Node Selected',
+                selectnodeedit: 'Please select a node to edit.',
+                ttadvancesearch: 'Advance Search', ttclone: 'Clone',
+                ttcomplete: 'Complete', ttedit: 'Edit', ttgridview: 'Gridview',
+                ttnew: 'New', ttprint: 'Print', ttreset: 'Reset', ttsearch: 'Search',
+                tttreeview: 'Treeview'
+            };
+            this.clonetoNext = (/**
+             * @return {?}
+             */
+            function () {
+            });
+            this.defaultOrghLevelChangeFn = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.searchClick.emit(0);
+                _this.defaultOrghLevel = value;
+            });
+            this.orghLevelSearchFn = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.orghLevelSearch = value;
+            });
+            this.cloneThroughLevel = (/**
+             * @return {?}
+             */
+            function () {
+            });
+            /** @type {?} */
+            var urlI = this.config.configservice.SERVER[ServiceRequest.RESOURCESERVER] + GridStateRequest.url;
+            this.gridStateRequest = {
+                url: urlI,
+                methodtype: GridStateRequest.methodtype,
+                params: GridStateRequest.params
+            };
+        }
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "searchSpecificBranch", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.searchSpecificBranchValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.searchSpecificBranchValue = value;
+                this.searchSpecificBranchChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "sChkFilter", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.sChkFilterValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.sChkFilterValue = value;
+                this.sChkFilterChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "orghLevelSearch", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.orghLevelSearchValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.orghLevelSearchValue = value;
+                this.orghLevelSearchChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "textSearch", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.textSearchValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.textSearchValue = value;
+                this.textSearchChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "orghCity", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.orghCityValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.orghCityValue = value;
+                this.orghCityChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "state", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.stateValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.stateValue = value;
+                this.stateChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "orghZipCode", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.orghZipCodeValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.orghZipCodeValue = value;
+                this.orghZipCodeChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        Object.defineProperty(OrghlookupSearchComponent.prototype, "defaultOrghLevel", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this.defaultOrghLevelValue;
+            },
+            set: /**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                this.defaultOrghLevelValue = value;
+                this.defaultOrghLevelChange.emit(value);
+            },
+            enumerable: true,
+            configurable: true
+        });
+        /**
+         * @return {?}
+         */
+        OrghlookupSearchComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        OrghlookupSearchComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-orghlookup-search',
+                        template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\" style=\"padding: 1.5%\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\" style=\"\">\r\n      <label style=\"color: #fff\">Org Hierarchy Options\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource.lblfilterOrgHierarchy}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblDefaultExpansion\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\" (onChange)=\"defaultOrghLevelChangeFn($event)\">\r\n          </assureclaims-common-dropdown>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblSearchSelectedBranch\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\">\r\n          </assureclaims-common-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblFilterEffectiveDate\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </assureclaims-common-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblSearchSpecific\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\"\r\n          (onChange)=\"orghLevelSearchFn($event)\"\r\n            [options]=\"orghLevel\">\r\n          </assureclaims-common-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"'String to Search'\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-textinput size=\"fillParent\" [(value)]=\"textSearch\"></assureclaims-common-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblSearchOrgHierarchy\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-textinput size=\"fillParent\" [(value)]=\"orghCity\"></assureclaims-common-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblStatebtn\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-code-lookup [mode]=\"lookupModeType.GRID\" [gridmode]=\"GridModeValues.MODAl\"\r\n            [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\" [sourcerequest]=\"gridStateRequest\"\r\n            [resourcerequest]=\"apiResource\"></assureclaims-common-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <assureclaims-common-label [text]=\"resource.lblZipCode\"></assureclaims-common-label>\r\n        <div>\r\n          <assureclaims-common-textinput [(value)]=\"orghZipCode\"></assureclaims-common-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        OrghlookupSearchComponent.ctorParameters = function () { return [
+            { type: ConfigurationsetupService }
+        ]; };
+        OrghlookupSearchComponent.propDecorators = {
+            searchClick: [{ type: core.Output }],
+            orghLevel: [{ type: core.Input }],
+            searchSpecificBranchChange: [{ type: core.Output }],
+            searchSpecificBranch: [{ type: core.Input }],
+            sChkFilterChange: [{ type: core.Output }],
+            sChkFilter: [{ type: core.Input }],
+            orghLevelSearchChange: [{ type: core.Output }],
+            orghLevelSearch: [{ type: core.Input }],
+            textSearchChange: [{ type: core.Output }],
+            textSearch: [{ type: core.Input }],
+            orghCityChange: [{ type: core.Output }],
+            orghCity: [{ type: core.Input }],
+            stateChange: [{ type: core.Output }],
+            state: [{ type: core.Input }],
+            orghZipCodeChange: [{ type: core.Output }],
+            orghZipCode: [{ type: core.Input }],
+            defaultOrghLevelChange: [{ type: core.Output }],
+            defaultOrghLevel: [{ type: core.Input }],
+            apiResource: [{ type: core.Input }]
+        };
+        return OrghlookupSearchComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.textSearchValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.searchSpecificBranchValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.sChkFilterValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghLevelSearchValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghCityValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.stateValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghZipCodeValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.defaultOrghLevelValue;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.searchClick;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghLevel;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.searchSpecificBranchChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.sChkFilterChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghLevelSearchChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.textSearchChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghCityChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.stateChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghZipCodeChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.defaultOrghLevelChange;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.apiResource;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.lookupType;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.lookupModeType;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.GridModeValues;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.clonedNextDisabled;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.clonedThroughDisabled;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.disableCloneThrough;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.gridStateRequest;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.resource;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.clonetoNext;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.defaultOrghLevelChangeFn;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghLevelSearchFn;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.cloneThroughLevel;
+        /**
+         * @type {?}
+         * @private
+         */
+        OrghlookupSearchComponent.prototype.config;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/lookup/lookup.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var LookupModule = /** @class */ (function () {
+        function LookupModule() {
+        }
+        /**
+         * @return {?}
+         */
+        LookupModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: LookupModule
+            };
+        };
+        LookupModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [CodeLookupComponent, BaselookupComponent, OrghlookupComponent, OrghlookupSearchComponent, UserLookupComponent],
+                        imports: [
+                            common.CommonModule,
+                            forms.FormsModule,
+                            forms.ReactiveFormsModule,
+                            material.MatAutocompleteModule,
+                            material.MatOptionModule,
+                            material.MatChipsModule,
+                            material.MatIconModule,
+                            material.MatFormFieldModule,
+                            GridModule,
+                            dxcNgxCdk.DXCDialogModule,
+                            ButtonModule,
+                            TreeModule,
+                            CheckboxModule,
+                            DropdownModule,
+                            TextinputModule,
+                            LabelModule,
+                            material.MatTabsModule,
+                            material.MatSidenavModule
+                        ],
+                        exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
+                        providers: [LookupService]
+                    },] }
+        ];
+        return LookupModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/dialog/dialog.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var DialogComponent = /** @class */ (function () {
+        function DialogComponent() {
+            this.onCloseClick = new core.EventEmitter();
+            this.onBackgroundClick = new core.EventEmitter();
+        }
+        /**
+         * @return {?}
+         */
+        DialogComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        DialogComponent.prototype.onCloseHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onCloseClick.emit($event);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        DialogComponent.prototype.onBackgroundClickHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onBackgroundClick.emit($event);
+        };
+        DialogComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-dialog',
+                        template: "<dxc-dialog [overlay]=\"overlay\" [padding]=\"padding\" [isCloseVisible]=\"isCloseVisible\"\n  (onCloseClick)=\"onCloseHandler($event)\" (onBackgroundClick)=\"onBackgroundClickHandler($event)\">\n  <ng-content></ng-content>\n</dxc-dialog>\n",
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        DialogComponent.ctorParameters = function () { return []; };
+        DialogComponent.propDecorators = {
+            overlay: [{ type: core.Input }],
+            isCloseVisible: [{ type: core.Input }],
+            padding: [{ type: core.Input }],
+            onCloseClick: [{ type: core.Output }],
+            onBackgroundClick: [{ type: core.Output }]
+        };
+        return DialogComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        DialogComponent.prototype.overlay;
+        /** @type {?} */
+        DialogComponent.prototype.isCloseVisible;
+        /** @type {?} */
+        DialogComponent.prototype.padding;
+        /** @type {?} */
+        DialogComponent.prototype.onCloseClick;
+        /** @type {?} */
+        DialogComponent.prototype.onBackgroundClick;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/dialog/dialog.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var DialogModule = /** @class */ (function () {
+        function DialogModule() {
+        }
+        /**
+         * @return {?}
+         */
+        DialogModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: DialogModule
+            };
+        };
+        DialogModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [DialogComponent],
+                        imports: [
+                            common.CommonModule,
+                            dxcNgxCdk.DXCDialogModule
+                        ],
+                        exports: [DialogComponent]
+                    },] }
+        ];
+        return DialogModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/timepicker/timepicker.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TimepickerComponent = /** @class */ (function () {
+        function TimepickerComponent() {
+            var _this = this;
+            this.disabled = false;
+            this.defaultTime = '00:00';
+            this.format = 24;
+            this.min = 24;
+            this.max = 24;
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onChangeRegister = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+            });
+            this.timeChanged = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                _this.onChangeRegister(val);
+                _this.defaultTime = val;
+                _this.timeModel = val;
+            });
+        }
+        /**
+         * @return {?}
+         */
+        TimepickerComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        TimepickerComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.timeModel = val;
+            this.defaultTime = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TimepickerComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onChangeRegister = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TimepickerComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        TimepickerComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-timepicker',
+                        template: "<div class=\"mat-form-field-infix\">\r\n  <ngx-timepicker-field [format]=\"format\" [defaultTime]=\"defaultTime\" [disabled]=\"disabled\"\r\n  (timeChanged)=\"timeChanged($event)\"></ngx-timepicker-field>\r\n</div>\r\n",
+                        providers: [{
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return TimepickerComponent; })),
+                                multi: true
+                            }],
+                        styles: [".table{width:unset!important;margin-bottom:1rem;color:#212529}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        TimepickerComponent.ctorParameters = function () { return []; };
+        TimepickerComponent.propDecorators = {
+            timeModel: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            defaultTime: [{ type: core.Input }],
+            format: [{ type: core.Input }],
+            min: [{ type: core.Input }],
+            max: [{ type: core.Input }]
+        };
+        return TimepickerComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        TimepickerComponent.prototype.timeModel;
+        /** @type {?} */
+        TimepickerComponent.prototype.disabled;
+        /** @type {?} */
+        TimepickerComponent.prototype.defaultTime;
+        /** @type {?} */
+        TimepickerComponent.prototype.format;
+        /** @type {?} */
+        TimepickerComponent.prototype.min;
+        /** @type {?} */
+        TimepickerComponent.prototype.max;
+        /** @type {?} */
+        TimepickerComponent.prototype.onTouched;
+        /** @type {?} */
+        TimepickerComponent.prototype.onChangeRegister;
+        /** @type {?} */
+        TimepickerComponent.prototype.timeChanged;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/timepicker/timepicker.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TimepickerModule = /** @class */ (function () {
+        function TimepickerModule() {
+        }
+        /**
+         * @return {?}
+         */
+        TimepickerModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: TimepickerModule
+            };
+        };
+        TimepickerModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [TimepickerComponent],
+                        imports: [
+                            common.CommonModule,
+                            forms.FormsModule,
+                            ngxMaterialTimepicker.NgxMaterialTimepickerModule
+                        ],
+                        exports: [TimepickerComponent, ngxMaterialTimepicker.NgxMaterialTimepickerModule]
+                    },] }
+        ];
+        return TimepickerModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/error-template.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var ShowErrorsComponent = /** @class */ (function () {
+        function ShowErrorsComponent() {
+        }
+        /**
+         * @return {?}
+         */
+        ShowErrorsComponent.prototype.shouldShowErrors = /**
+         * @return {?}
+         */
+        function () {
+            return this.control &&
+                this.control.errors &&
+                (this.control.dirty || this.control.touched);
+        };
+        /**
+         * @return {?}
+         */
+        ShowErrorsComponent.prototype.listOfErrors = /**
+         * @return {?}
+         */
+        function () {
+            var _this = this;
+            return Object.keys(this.control.errors)
+                .map((/**
+             * @param {?} field
+             * @return {?}
+             */
+            function (field) { return _this.getMessage(field, _this.control.errors[field]); }));
+        };
+        /**
+         * @private
+         * @param {?} type
+         * @param {?} params
+         * @return {?}
+         */
+        ShowErrorsComponent.prototype.getMessage = /**
+         * @private
+         * @param {?} type
+         * @param {?} params
+         * @return {?}
+         */
+        function (type, params) {
+            return ShowErrorsComponent.errorMessages[type];
+        };
+        ShowErrorsComponent.errorMessages = {
+            required: 'This field is required'
+        };
+        ShowErrorsComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'show-errors',
+                        template: "\n   <ul *ngIf=\"shouldShowErrors()\">\n     <li style=\"color: red\" *ngFor=\"let error of listOfErrors()\">{{error}}</li>\n   </ul>\n "
+                    }] }
+        ];
+        ShowErrorsComponent.propDecorators = {
+            control: [{ type: core.Input }]
+        };
+        return ShowErrorsComponent;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        ShowErrorsComponent.errorMessages;
+        /**
+         * @type {?}
+         * @private
+         */
+        ShowErrorsComponent.prototype.control;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/services/crud-table/crud-table.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CrudTableService = /** @class */ (function () {
+        function CrudTableService(callService, configuration) {
+            this.callService = callService;
+            this.configuration = configuration;
+        }
+        /**
+         * @param {?} request
+         * @return {?}
+         */
+        CrudTableService.prototype.getData = /**
+         * @param {?} request
+         * @return {?}
+         */
+        function (request) {
+            /** @type {?} */
+            var url = request.url;
+            switch (request.methodtype) {
+                case EMethod.POST:
+                    return this.callService.post(url, request.body, request.params);
+                    break;
+                default:
+                    return this.callService.get(url, request.params);
+                    break;
+            }
+        };
+        /**
+         * @param {?} request
+         * @param {?} data
+         * @return {?}
+         */
+        CrudTableService.prototype.saveData = /**
+         * @param {?} request
+         * @param {?} data
+         * @return {?}
+         */
+        function (request, data) {
+            /** @type {?} */
+            var url = request.url;
+            switch (request.methodtype) {
+                case EMethod.POST:
+                    return this.callService.post(url, data, request.params);
+                    break;
+                case EMethod.PATCH:
+                    return this.callService.patch(url, data);
+                    break;
+                case EMethod.DELETE:
+                    return this.callService.delete(url);
+                    break;
+                case EMethod.PUT:
+                    return this.callService.put(url, data);
+                    break;
+            }
+        };
+        /**
+         * @param {?} request
+         * @param {?} identifier
+         * @param {?} row
+         * @return {?}
+         */
+        CrudTableService.prototype.deleteData = /**
+         * @param {?} request
+         * @param {?} identifier
+         * @param {?} row
+         * @return {?}
+         */
+        function (request, identifier, row) {
+            /** @type {?} */
+            var url = request.url.replace('{' + identifier + '}', row[identifier]);
+            return this.callService.delete(url);
+        };
+        CrudTableService.decorators = [
+            { type: core.Injectable }
+        ];
+        /** @nocollapse */
+        CrudTableService.ctorParameters = function () { return [
+            { type: HttpcallService },
+            { type: ConfigurationsetupService }
+        ]; };
+        return CrudTableService;
+    }());
+    if (false) {
+        /**
+         * @type {?}
+         * @private
+         */
+        CrudTableService.prototype.callService;
+        /**
+         * @type {?}
+         * @private
+         */
+        CrudTableService.prototype.configuration;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/crud-table/crud-table.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var AssureCrudTableComponent = /** @class */ (function () {
+        function AssureCrudTableComponent(fb, dialog, helper, messageService) {
+            var _this = this;
+            this.fb = fb;
+            this.dialog = dialog;
+            this.helper = helper;
+            this.messageService = messageService;
+            this.allowpagination = false;
+            this.allowserverSideRequest = false;
+            this.isAddRequired = false;
+            this.uniqueIdentifier = '';
+            //Child to Parent
+            this.action = new core.EventEmitter();
+            this.displayedColumns = null;
+            this.editableFields = [];
+            this.dateFields = [];
+            this.paginationOptions = [];
+            this.selectedRowIndex = -1;
+            this.expandedElement = null;
+            this.loaded = false;
+            this.dataSource = new material.MatTableDataSource(null);
+            this.setDataSourceAttributes = (/**
+             * @return {?}
+             */
+            function () {
+                _this.dataSource.sort = _this.sort;
+            });
+            this.addRow = (/**
+             * @return {?}
+             */
+            function () {
+                if (_this.isAddRequired) {
+                    /** @type {?} */
+                    var cols = tslib.__spread([_this.uniqueIdentifier], _this.displayedColumns, _this.editableFields);
+                    /** @type {?} */
+                    var newRow_1 = {};
+                    newRow_1[_this.uniqueIdentifier] = 0;
+                    _this.crudOpertaionForm = _this.fb.group({});
+                    cols.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    function (col) {
+                        if (col && col.toLowerCase() !== 'actions') {
+                            if (col && col.toLowerCase() === _this.uniqueIdentifier.toLowerCase()) {
+                                newRow_1[col] = 0;
+                                _this.crudOpertaionForm.addControl(col, new forms.FormControl(0, (_this.requiredField && _this.requiredField.indexOf(col) >= 0) ? forms.Validators.required : null));
+                            }
+                            else {
+                                newRow_1[col] = '';
+                                _this.crudOpertaionForm.addControl(col, new forms.FormControl('', (_this.requiredField && _this.requiredField.indexOf(col) >= 0) ? forms.Validators.required : null));
+                            }
+                        }
+                    }));
+                    /** @type {?} */
+                    var data = _this.dataSource.data;
+                    data.unshift(newRow_1);
+                    _this.expandedElement = newRow_1;
+                    _this.dataSource.data = tslib.__spread(data);
+                }
+            });
+            this.deleteRow = (/**
+             * @param {?} row
+             * @return {?}
+             */
+            function (row) {
+                /** @type {?} */
+                var index = _this.dataSource.data.indexOf(row);
+                _this.dataSource.data.splice(index, 1);
+                /** @type {?} */
+                var data = _this.dataSource.data;
+                _this.dataSource.data = tslib.__spread(data);
+                _this.helper.deleteData(_this.deleteRequest, _this.uniqueIdentifier, row).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                function (response) {
+                    _this.messageService.Success(_this.resource.deleteSuccess);
+                }));
+            });
+            this.rowsave = (/**
+             * @param {?} row
+             * @return {?}
+             */
+            function (row) {
+                if (_this.crudOpertaionForm.invalid) {
+                    return false;
+                }
+                /** @type {?} */
+                var Id = row[_this.uniqueIdentifier];
+                _this.helper.saveData(_this.createRequest, _this.crudOpertaionForm.getRawValue()).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                function (response) {
+                    // const data = this.dataSource.data.forEach((rowloop) => {
+                    //   if (rowloop[this.uniqueIdentifier] === Id) {
+                    //     rowloop = response;
+                    //   }
+                    // });
+                    /** @type {?} */
+                    var j = 0;
+                    for (var i = 0; i < _this.dataSource.data.length; i++) {
+                        if (_this.dataSource.data[i][_this.uniqueIdentifier] === Id) {
+                            _this.dataSource.data[i] = response;
+                            j = i;
+                        }
+                    }
+                    /** @type {?} */
+                    var data = _this.dataSource.data;
+                    data[j] = response;
+                    _this.dataSource.data = tslib.__spread(data);
+                    _this.messageService.Success(_this.resource.saveSuccess);
+                }));
+            });
+            this.closeExpandRow = (/**
+             * @param {?} row
+             * @return {?}
+             */
+            function (row) {
+                _this.expandedElement = null;
+                _this.crudOpertaionForm = _this.fb.group({});
+            });
+            this.expandRow = (/**
+             * @param {?} row
+             * @return {?}
+             */
+            function (row) {
+                _this.expandedElement = _this.expandedElement === row ? null : row;
+                if (_this.expandedElement === null) {
+                    _this.crudOpertaionForm = _this.fb.group({});
+                }
+                else {
+                    _this.crudOpertaionForm = _this.fb.group({});
+                    _this.crudOpertaionForm.addControl(_this.uniqueIdentifier, new forms.FormControl(row[_this.uniqueIdentifier]));
+                    _this.editableFields.forEach((/**
+                     * @param {?} ctrl
+                     * @return {?}
+                     */
+                    function (ctrl) {
+                        _this.crudOpertaionForm.addControl(ctrl, new forms.FormControl(_this.expandedElement[ctrl], (_this.requiredField && _this.requiredField.indexOf(ctrl) >= 0) ? forms.Validators.required : null));
+                    }));
+                }
+            });
+            this.bindOptions = (/**
+             * @return {?}
+             */
+            function () {
+                _this.displayedColumns = _this.columns;
+                _this.editableFields = _this.editableColumns;
+                _this.crudOpertaionForm = _this.fb.group({});
+                if (_this.allowserverSideRequest) {
+                    _this.getData();
+                }
+                else {
+                    _this.dataSource.data = _this.data;
+                    _this.paginationOptions = _this.pageSizeOptions; // page size options
+                    _this.dataSource.paginator = _this.paginator; // pagination
+                    _this.loaded = true;
+                }
+                if (_this.displayedColumns.length === 0) {
+                    //// future Implementation
+                }
+                if (_this.editableFields.length === 0) {
+                    //// future Implementation
+                }
+            });
+            this.getData = (/**
+             * @return {?}
+             */
+            function () {
+                _this.helper.getData(_this.sourceRequest).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                function (response) {
+                    _this.dataSource.data = response;
+                }));
+            });
+        }
+        /**
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            this.isSearchable = this.searchable; // search
+            this.maxCharsInColumn = this.maxChar; // maximum charatcters in a column
+            this.dataSource.data = [];
+            this.dataSource.paginator = this.paginator;
+            this.dataSource.sort = this.sort;
+            this.bindOptions();
+        };
+        // Search
+        // Search
+        /**
+         * @param {?} filterValue
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.applyFilter = 
+        // Search
+        /**
+         * @param {?} filterValue
+         * @return {?}
+         */
+        function (filterValue) {
+            this.dataSource.filter = filterValue.trim().toLowerCase();
+        };
+        /**
+         * @param {?} rowData
+         * @param {?} i
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.openEdit = /**
+         * @param {?} rowData
+         * @param {?} i
+         * @return {?}
+         */
+        function (rowData, i) {
+            this.k = i;
+            this.highlight(rowData);
+        };
+        /**
+         * @param {?} rowData
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.closeEdit = /**
+         * @param {?} rowData
+         * @return {?}
+         */
+        function (rowData) {
+            this.k = -1;
+            this.selectedRowIndex = -1;
+        };
+        /**
+         * @param {?} date
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.formatDate = /**
+         * @param {?} date
+         * @return {?}
+         */
+        function (date) {
+            /** @type {?} */
+            var monthNames = [
+                "January", "February", "March",
+                "April", "May", "June", "July",
+                "August", "September", "October",
+                "November", "December"
+            ];
+            /** @type {?} */
+            var day = date.getDate();
+            /** @type {?} */
+            var monthIndex = date.getMonth();
+            /** @type {?} */
+            var year = date.getFullYear();
+            return year + '-' + [monthIndex + 1] + '-' + day;
+        };
+        /**
+         * @param {?} rowData
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.doneEdit = /**
+         * @param {?} rowData
+         * @return {?}
+         */
+        function (rowData) {
+            for (var prop in rowData) {
+                if (rowData[prop] instanceof Date) {
+                    rowData[prop] = this.formatDate(rowData[prop]);
+                }
+            }
+            rowData["operation"] = 'updated';
+            this.action.emit(rowData);
+        };
+        /**
+         * @param {?} rowData
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.openDialog = /**
+         * @param {?} rowData
+         * @return {?}
+         */
+        function (rowData) {
+            debugger;
+            // const dialogRef = this.dialog.open(DialogComponent, {
+            //   width: rowData === 'add' ? '300px' : '250px',
+            //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData
+            // });
+            // dialogRef.afterClosed().subscribe(result => {
+            //   if (result.data && result.data.operation === 'deleted') { //doneDelete
+            //     this.action.emit(result.data);
+            //     this.removeFromArray(result.data)
+            //     if (this.notification && this.notification.length > 0)
+            //       this.UI_notifications(this.notification[0], this.notification[1]);
+            //     else
+            //       this.UI_notifications('', 'Delete action completed!');// default delete notification
+            //   }
+            //   if (result.data && result.data.operation === 'added') { //doneAdd
+            //     this.action.emit(result.data);
+            //     if (this.notification && this.notification.length > 0)
+            //       this.UI_notifications(this.notification[0], this.notification[1]);
+            //     else
+            //       this.UI_notifications('', 'Add action completed!');// default add notification
+            //   }
+            // });
+        };
+        /**
+         * @param {?} elementToBeDeleted
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.removeFromArray = /**
+         * @param {?} elementToBeDeleted
+         * @return {?}
+         */
+        function (elementToBeDeleted) {
+            /** @type {?} */
+            var index = this.data.indexOf(elementToBeDeleted);
+            if (index !== -1) {
+                this.data.splice(index, 1); // remove element
+                this.dataSource.data = this.data; // update table
+            }
+        };
+        // Highlight row on edit click
+        // Highlight row on edit click
+        /**
+         * @param {?} row
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.highlight = 
+        // Highlight row on edit click
+        /**
+         * @param {?} row
+         * @return {?}
+         */
+        function (row) {
+            this.selectedRowIndex = row.id;
+        };
+        // UI toast notifications
+        // UI toast notifications
+        /**
+         * @param {?} status
+         * @param {?} message
+         * @return {?}
+         */
+        AssureCrudTableComponent.prototype.UI_notifications = 
+        // UI toast notifications
+        /**
+         * @param {?} status
+         * @param {?} message
+         * @return {?}
+         */
+        function (status, message) {
+            this.closeEdit('UI_notifications');
+        };
+        AssureCrudTableComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-crud-table',
+                        template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<table mat-table [dataSource]=\"dataSource\" matSort class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th mat-header-cell *matHeaderCellDef mat-sort-header> {{resource[column]}}\r\n      <div id=\"addRowDv\" class=\"row-create\" *ngIf=\"isAddRequired && last\">\r\n        <assureclaims-common-button iconname=\"add\" (onclick)=\"addRow()\"></assureclaims-common-button>\r\n      </div>\r\n    </th>\r\n    <td mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='actions')\">{{element[column]}}</p>\r\n      <div class=\"example-button-row expand-row-class\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\">\r\n            <assureclaims-common-button iconname=\"create\" (onclick)=\"expandRow(element)\"></assureclaims-common-button>\r\n          </div>\r\n          <div class=\"example-button-container\">\r\n            <assureclaims-common-button iconname=\"delete\" (onclick)=\"deleteRow(element)\"></assureclaims-common-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.length !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <assureclaims-common-button iconname=\"save\" (onclick)=\"rowsave(element)\"></assureclaims-common-button>\r\n            </div>\r\n            <a href=\"javascript:void(0);\" class=\"close-icon\" (click)=\"closeExpandRow(element)\">\r\n              <span class=\"closeIcon ng-star-inserted\"><svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"\r\n                  xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path\r\n                    d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n                  </path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg></span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <div class=\"col-md-4\">\r\n                <assureclaims-common-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" disabled=\"true\"\r\n                  size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </assureclaims-common-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div>\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns;\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\"></mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
+                        providers: [CrudTableService],
+                        animations: [
+                            animations.trigger('detailExpand', [
+                                animations.state('collapsed', animations.style({ height: '0px', minHeight: '0' })),
+                                animations.state('expanded', animations.style({ height: '*' })),
+                                animations.transition('expanded <=> collapsed', animations.animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
+                            ]),
+                        ],
+                        styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.container:hover>td>div{visibility:visible}.row-create{float:right;right:2%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative}.form-width{width:100%}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;padding-right:2%}.close-icon{position:absolute;right:0;top:0}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        AssureCrudTableComponent.ctorParameters = function () { return [
+            { type: forms.FormBuilder },
+            { type: material.MatDialog },
+            { type: CrudTableService },
+            { type: MessageService }
+        ]; };
+        AssureCrudTableComponent.propDecorators = {
+            data: [{ type: core.Input }],
+            columns: [{ type: core.Input }],
+            editableColumns: [{ type: core.Input }],
+            dateColumns: [{ type: core.Input }],
+            requiredField: [{ type: core.Input }],
+            allowpagination: [{ type: core.Input }],
+            pageSizeOptions: [{ type: core.Input }],
+            notification: [{ type: core.Input }],
+            searchable: [{ type: core.Input }],
+            maxChar: [{ type: core.Input }],
+            sourceRequest: [{ type: core.Input }],
+            deleteRequest: [{ type: core.Input }],
+            editRequest: [{ type: core.Input }],
+            createRequest: [{ type: core.Input }],
+            allowserverSideRequest: [{ type: core.Input }],
+            isAddRequired: [{ type: core.Input }],
+            uniqueIdentifier: [{ type: core.Input }],
+            resource: [{ type: core.Input }],
+            action: [{ type: core.Output }],
+            paginator: [{ type: core.ViewChild, args: [material.MatPaginator, { read: core.ElementRef, static: false },] }],
+            sort: [{ type: core.ViewChild, args: [material.MatSort, { read: core.ElementRef, static: false },] }]
+        };
+        return AssureCrudTableComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.data;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.columns;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.editableColumns;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.dateColumns;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.requiredField;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.allowpagination;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.pageSizeOptions;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.notification;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.searchable;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.maxChar;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.sourceRequest;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.deleteRequest;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.editRequest;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.createRequest;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.allowserverSideRequest;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.isAddRequired;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.uniqueIdentifier;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.resource;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.action;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.paginator;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.sort;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.crudOpertaionForm;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.displayedColumns;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.editableFields;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.dateFields;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.paginationOptions;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.k;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.rowData;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.isSearchable;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.selectedRowIndex;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.maxCharsInColumn;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.message;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.isEnabled;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.expandedElement;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.loaded;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.dataSource;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.setDataSourceAttributes;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.addRow;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.deleteRow;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.rowsave;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.closeExpandRow;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.expandRow;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.bindOptions;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.getData;
+        /**
+         * @type {?}
+         * @private
+         */
+        AssureCrudTableComponent.prototype.fb;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.dialog;
+        /**
+         * @type {?}
+         * @private
+         */
+        AssureCrudTableComponent.prototype.helper;
+        /**
+         * @type {?}
+         * @private
+         */
+        AssureCrudTableComponent.prototype.messageService;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/crud-table/crud-table.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CrudTableModule = /** @class */ (function () {
+        function CrudTableModule() {
+        }
+        /**
+         * @return {?}
+         */
+        CrudTableModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: CrudTableModule
+            };
+        };
+        CrudTableModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [AssureCrudTableComponent, ShowErrorsComponent],
+                        imports: [
+                            common.CommonModule, material.MatTableModule, material.MatPaginatorModule, material.MatFormFieldModule, material.MatInputModule, material.MatDialogModule,
+                            material.MatButtonModule, material.MatIconModule,
+                            material.MatGridListModule, material.MatSortModule, material.MatCardModule, material.MatTooltipModule, material.MatDatepickerModule, material.MatNativeDateModule,
+                            forms.FormsModule,
+                            forms.ReactiveFormsModule,
+                            ButtonModule,
+                            TextinputModule
+                        ],
+                        exports: [AssureCrudTableComponent]
+                    },] }
+        ];
+        return CrudTableModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/confirmation-dialog/confirmation-dialog.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /**
+     * @record
+     */
+    function DialogData() { }
+    if (false) {
+        /** @type {?} */
+        DialogData.prototype.cancelText;
+        /** @type {?} */
+        DialogData.prototype.confirmText;
+        /** @type {?} */
+        DialogData.prototype.message;
+        /** @type {?} */
+        DialogData.prototype.title;
+    }
+    var ConfirmationDialogComponent = /** @class */ (function () {
+        function ConfirmationDialogComponent(data, mdDialogRef) {
+            this.data = data;
+            this.mdDialogRef = mdDialogRef;
+        }
+        /**
+         * @return {?}
+         */
+        ConfirmationDialogComponent.prototype.cancel = /**
+         * @return {?}
+         */
+        function () {
+            this.close(false);
+        };
+        /**
+         * @param {?} value
+         * @return {?}
+         */
+        ConfirmationDialogComponent.prototype.close = /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this.mdDialogRef.close(value);
+        };
+        /**
+         * @return {?}
+         */
+        ConfirmationDialogComponent.prototype.confirm = /**
+         * @return {?}
+         */
+        function () {
+            this.close(true);
+        };
+        /**
+         * @return {?}
+         */
+        ConfirmationDialogComponent.prototype.onEsc = /**
+         * @return {?}
+         */
+        function () {
+            this.close(false);
+        };
+        ConfirmationDialogComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-confirmation-dialog',
+                        template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" style=\"margin-right:10px;\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        ConfirmationDialogComponent.ctorParameters = function () { return [
+            { type: undefined, decorators: [{ type: core.Inject, args: [material.MAT_DIALOG_DATA,] }] },
+            { type: material.MatDialogRef }
+        ]; };
+        ConfirmationDialogComponent.propDecorators = {
+            onEsc: [{ type: core.HostListener, args: ["keydown.esc",] }]
+        };
+        return ConfirmationDialogComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        ConfirmationDialogComponent.prototype.data;
+        /**
+         * @type {?}
+         * @private
+         */
+        ConfirmationDialogComponent.prototype.mdDialogRef;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/confirmation-dialog/confirmation-dialog.service.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var ConfirmationDialogService = /** @class */ (function () {
+        function ConfirmationDialogService(dialog) {
+            this.dialog = dialog;
+        }
+        /**
+         * @param {?} options
+         * @return {?}
+         */
+        ConfirmationDialogService.prototype.confirm = /**
+         * @param {?} options
+         * @return {?}
+         */
+        function (options) {
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+                data: {
+                    title: options.title,
+                    message: options.message,
+                    cancelText: options.cancelText,
+                    confirmText: options.confirmText
+                }
+            });
+        };
+        /**
+         * @return {?}
+         */
+        ConfirmationDialogService.prototype.confirmed = /**
+         * @return {?}
+         */
+        function () {
+            return this.dialogRef.afterClosed().pipe(operators.take(1), operators.map((/**
+             * @param {?} res
+             * @return {?}
+             */
+            function (res) {
+                return res;
+            })));
+        };
+        ConfirmationDialogService.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */
+        ConfirmationDialogService.ctorParameters = function () { return [
+            { type: material.MatDialog }
+        ]; };
+        /** @nocollapse */ ConfirmationDialogService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function ConfirmationDialogService_Factory() { return new ConfirmationDialogService(core.ɵɵinject(dialog.MatDialog)); }, token: ConfirmationDialogService, providedIn: "root" });
+        return ConfirmationDialogService;
+    }());
+    if (false) {
+        /** @type {?} */
+        ConfirmationDialogService.prototype.dialogRef;
+        /**
+         * @type {?}
+         * @private
+         */
+        ConfirmationDialogService.prototype.dialog;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/confirmation-dialog/confirmation-dialog.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var ConfirmationDialogModule = /** @class */ (function () {
+        function ConfirmationDialogModule() {
+        }
+        /**
+         * @return {?}
+         */
+        ConfirmationDialogModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: ConfirmationDialogModule,
+                providers: [ConfirmationDialogService]
+            };
+        };
+        ConfirmationDialogModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [ConfirmationDialogComponent],
+                        imports: [
+                            common.CommonModule,
+                            material.MatDialogModule,
+                            material.MatButtonModule
+                        ],
+                        exports: [ConfirmationDialogComponent],
+                        entryComponents: [ConfirmationDialogComponent]
+                    },] }
+        ];
+        return ConfirmationDialogModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/models/lookup/lookup.model.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    /**
+     * @record
+     */
+    function ILookup() { }
+    if (false) {
+        /** @type {?} */
+        ILookup.prototype.ClaimantEid;
+        /** @type {?} */
+        ILookup.prototype.CoverageKey;
+        /** @type {?} */
+        ILookup.prototype.CovgSeqNum;
+        /** @type {?} */
+        ILookup.prototype.CovTypeCodeId;
+        /** @type {?} */
+        ILookup.prototype.CurrentPageNumber;
+        /** @type {?} */
+        ILookup.prototype.DeptEId;
+        /** @type {?} */
+        ILookup.prototype.DescriptionSearch;
+        /** @type {?} */
+        ILookup.prototype.EventDate;
+        /** @type {?} */
+        ILookup.prototype.EventId;
+        /** @type {?} */
+        ILookup.prototype.FieldName;
+        /** @type {?} */
+        ILookup.prototype.Filter;
+        /** @type {?} */
+        ILookup.prototype.FormName;
+        /** @type {?} */
+        ILookup.prototype.Index;
+        /** @type {?} */
+        ILookup.prototype.InsuredEid;
+        /** @type {?} */
+        ILookup.prototype.IsFFPmt;
+        /** @type {?} */
+        ILookup.prototype.Jurisdiction;
+        /** @type {?} */
+        ILookup.prototype.LOB;
+        /** @type {?} */
+        ILookup.prototype.LookupString;
+        /** @type {?} */
+        ILookup.prototype.LookupType;
+        /** @type {?} */
+        ILookup.prototype.LossTypeCodeId;
+        /** @type {?} */
+        ILookup.prototype.orgLevel;
+        /** @type {?} */
+        ILookup.prototype.ParentCodeID;
+        /** @type {?} */
+        ILookup.prototype.PolicyId;
+        /** @type {?} */
+        ILookup.prototype.PolicyLOB;
+        /** @type {?} */
+        ILookup.prototype.PolUnitRowId;
+        /** @type {?} */
+        ILookup.prototype.RcRowId;
+        /** @type {?} */
+        ILookup.prototype.RsvStatusParent;
+        /** @type {?} */
+        ILookup.prototype.SessionClaimId;
+        /** @type {?} */
+        ILookup.prototype.SessionLOB;
+        /** @type {?} */
+        ILookup.prototype.sPayCol;
+        /** @type {?} */
+        ILookup.prototype.Title;
+        /** @type {?} */
+        ILookup.prototype.TransId;
+        /** @type {?} */
+        ILookup.prototype.TransSeqNum;
+        /** @type {?} */
+        ILookup.prototype.TriggerDate;
+        /** @type {?} */
+        ILookup.prototype.TypeLimits;
+    }
+    /**
+     * @record
+     */
+    function ICodes() { }
+    if (false) {
+        /** @type {?} */
+        ICodes.prototype.id;
+        /** @type {?} */
+        ICodes.prototype.shortCode;
+        /** @type {?} */
+        ICodes.prototype.desc;
+        /** @type {?|undefined} */
+        ICodes.prototype.codeTable;
+        /** @type {?|undefined} */
+        ICodes.prototype.display;
+    }
+    /**
+     * @record
+     */
+    function ICodeLookup() { }
+    if (false) {
+        /** @type {?} */
+        ICodeLookup.prototype.bIsMobileAdjuster;
+        /** @type {?} */
+        ICodeLookup.prototype.bIsMobilityAdjuster;
+        /** @type {?} */
+        ICodeLookup.prototype.ClaimantEid;
+        /** @type {?} */
+        ICodeLookup.prototype.CoverageKey;
+        /** @type {?} */
+        ICodeLookup.prototype.CovgSeqNum;
+        /** @type {?} */
+        ICodeLookup.prototype.CovTypeCodeId;
+        /** @type {?} */
+        ICodeLookup.prototype.DeptEId;
+        /** @type {?} */
+        ICodeLookup.prototype.EventDate;
+        /** @type {?} */
+        ICodeLookup.prototype.EventId;
+        /** @type {?} */
+        ICodeLookup.prototype.FieldName;
+        /** @type {?} */
+        ICodeLookup.prototype.Filter;
+        /** @type {?} */
+        ICodeLookup.prototype.FormName;
+        /** @type {?} */
+        ICodeLookup.prototype.InsuredEid;
+        /** @type {?} */
+        ICodeLookup.prototype.IsFFPmt;
+        /** @type {?} */
+        ICodeLookup.prototype.Jurisdiction;
+        /** @type {?} */
+        ICodeLookup.prototype.LOB;
+        /** @type {?} */
+        ICodeLookup.prototype.LossTypeCodeId;
+        /** @type {?} */
+        ICodeLookup.prototype.PageNumber;
+        /** @type {?} */
+        ICodeLookup.prototype.ParentCodeID;
+        /** @type {?} */
+        ICodeLookup.prototype.PolicyId;
+        /** @type {?} */
+        ICodeLookup.prototype.PolicyLOB;
+        /** @type {?} */
+        ICodeLookup.prototype.PolUnitRowId;
+        /** @type {?} */
+        ICodeLookup.prototype.RcRowId;
+        /** @type {?} */
+        ICodeLookup.prototype.RecordCount;
+        /** @type {?} */
+        ICodeLookup.prototype.RsvStatusParent;
+        /** @type {?} */
+        ICodeLookup.prototype.SessionClaimId;
+        /** @type {?} */
+        ICodeLookup.prototype.SessionLOB;
+        /** @type {?} */
+        ICodeLookup.prototype.ShowCheckBox;
+        /** @type {?} */
+        ICodeLookup.prototype.SortColumn;
+        /** @type {?} */
+        ICodeLookup.prototype.SortOrder;
+        /** @type {?} */
+        ICodeLookup.prototype.sPayCol;
+        /** @type {?} */
+        ICodeLookup.prototype.TableName;
+        /** @type {?} */
+        ICodeLookup.prototype.Title;
+        /** @type {?} */
+        ICodeLookup.prototype.TransId;
+        /** @type {?} */
+        ICodeLookup.prototype.TransSeqNum;
+        /** @type {?} */
+        ICodeLookup.prototype.TriggerDate;
+        /** @type {?} */
+        ICodeLookup.prototype.TypeLimits;
+        /** @type {?} */
+        ICodeLookup.prototype.ClaimType;
+        /** @type {?} */
+        ICodeLookup.prototype.CountryID;
+    }
+    /**
+     * @record
+     */
+    function ILookupResponse() { }
+    if (false) {
+        /** @type {?} */
+        ILookupResponse.prototype.codes;
+    }
+    /**
+     * @record
+     */
+    function ILookupParams() { }
+    if (false) {
+        /** @type {?} */
+        ILookupParams.prototype.tableName;
+        /** @type {?} */
+        ILookupParams.prototype.fieldName;
+        /** @type {?} */
+        ILookupParams.prototype.fieldTitle;
+        /** @type {?} */
+        ILookupParams.prototype.search;
+        /** @type {?} */
+        ILookupParams.prototype.filter;
+        /** @type {?} */
+        ILookupParams.prototype.key;
+    }
+    /**
+     * @record
+     */
+    function IUsers() { }
+    if (false) {
+        /** @type {?} */
+        IUsers.prototype.id;
+        /** @type {?} */
+        IUsers.prototype.name;
+        /** @type {?} */
+        IUsers.prototype.email;
+        /** @type {?} */
+        IUsers.prototype.type;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/assurespinner/assurespinner.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var AssurespinnerComponent = /** @class */ (function () {
+        function AssurespinnerComponent(loaderService) {
+            this.loaderService = loaderService;
+            this.show = false;
+            this.type = 'indeterminate';
+            this.theme = 'light';
+            this.showValue = false;
+            this.mode = 'large';
+        }
+        /**
+         * @return {?}
+         */
+        AssurespinnerComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+            var _this = this;
+            this.subscription = this.loaderService.loaderState
+                .subscribe((/**
+             * @param {?} state
+             * @return {?}
+             */
+            function (state) {
+                _this.show = state.show;
+                //     this.changeDetectionRef.markForCheck();
+            }));
+        };
+        AssurespinnerComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-spinner',
+                        template: "<div [hidden]=\"!show\" class=\"spinner-wrapper\">\n  <dxc-spinner class=\"marginspinner\" [overlay]=\"overlay\" [theme]=\"theme\" [value]=\"value\" [margin]=\"margin\" [label]=\"label\"\n    [showValue]=\"showValue\" [mode]=\"mode\"></dxc-spinner>\n</div>\n",
+                        styles: [".spinner-wrapper{text-align:center;-webkit-box-pack:center;justify-content:center;position:absolute;z-index:99999;width:99.9%;height:99.9%;background:rgba(153,153,153,.6)}.spinner-wrapper-preview{position:absolute;z-index:999999;top:3%;left:40%}.spinner>div{width:11px;height:11px;background-color:#2462b9;border-radius:100%;display:inline-block;-webkit-animation:1.4s ease-in-out infinite both sk-bouncedelay;animation:1.4s ease-in-out infinite both sk-bouncedelay}.marginspinner{margin-top:40vh}"]
+                    }] }
+        ];
+        /** @nocollapse */
+        AssurespinnerComponent.ctorParameters = function () { return [
+            { type: LoaderService }
+        ]; };
+        AssurespinnerComponent.propDecorators = {
+            theme: [{ type: core.Input }],
+            value: [{ type: core.Input }],
+            label: [{ type: core.Input }],
+            showValue: [{ type: core.Input }],
+            overlay: [{ type: core.Input }],
+            mode: [{ type: core.Input }],
+            margin: [{ type: core.Input }]
+        };
+        return AssurespinnerComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        AssurespinnerComponent.prototype.show;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.type;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.theme;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.value;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.label;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.showValue;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.overlay;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.mode;
+        /** @type {?} */
+        AssurespinnerComponent.prototype.margin;
+        /**
+         * @type {?}
+         * @private
+         */
+        AssurespinnerComponent.prototype.subscription;
+        /**
+         * @type {?}
+         * @private
+         */
+        AssurespinnerComponent.prototype.loaderService;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/assurespinner/assurespinner.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var AssurespinnerModule = /** @class */ (function () {
+        function AssurespinnerModule() {
+        }
+        /**
+         * @return {?}
+         */
+        AssurespinnerModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: AssurespinnerModule,
+            };
+        };
+        AssurespinnerModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [AssurespinnerComponent],
+                        imports: [
+                            common.CommonModule,
+                            dxcNgxCdk.DxcSpinnerModule
+                        ],
+                        exports: [AssurespinnerComponent]
+                    },] }
+        ];
+        return AssurespinnerModule;
+    }());
+
+    exports.AssureclaimsCommonModule = AssureclaimsCommonModule;
+    exports.AssurespinnerModule = AssurespinnerModule;
+    exports.ButtonModule = ButtonModule;
+    exports.CheckboxModule = CheckboxModule;
+    exports.ConfigurationsetupService = ConfigurationsetupService;
+    exports.ConfirmationDialogModule = ConfirmationDialogModule;
+    exports.ConfirmationDialogService = ConfirmationDialogService;
+    exports.CrudTableModule = CrudTableModule;
+    exports.DialogModule = DialogModule;
+    exports.DropdownModule = DropdownModule;
+    exports.EAction = EAction;
+    exports.ELookupType = ELookupType;
+    exports.EMethod = EMethod;
+    exports.EPaging = EPaging;
+    exports.EUserLookupOptions = EUserLookupOptions;
+    exports.Environment = Environment;
+    exports.EventType = EventType;
+    exports.GridMode = GridMode;
+    exports.GridModule = GridModule;
+    exports.HttpcallService = HttpcallService;
+    exports.InterceptorService = InterceptorService;
+    exports.LabelModule = LabelModule;
+    exports.Lookup = Lookup;
+    exports.LookupModule = LookupModule;
+    exports.MessageService = MessageService;
+    exports.MessageToast = MessageToast;
+    exports.Mode = Mode;
+    exports.NumberModule = NumberModule;
+    exports.PaginatorModule = PaginatorModule;
+    exports.PasswordModule = PasswordModule;
+    exports.RadioModule = RadioModule;
+    exports.RowSelectionType = RowSelectionType;
+    exports.TextinputModule = TextinputModule;
+    exports.TimepickerModule = TimepickerModule;
+    exports.TreeModule = TreeModule;
+    exports.ɵa = LoaderService;
+    exports.ɵb = GridComponent;
+    exports.ɵba = TimepickerComponent;
+    exports.ɵbb = AssureCrudTableComponent;
+    exports.ɵbc = CrudTableService;
+    exports.ɵbd = ShowErrorsComponent;
+    exports.ɵbe = ConfirmationDialogComponent;
+    exports.ɵbf = AssurespinnerComponent;
+    exports.ɵc = BaseComponent;
+    exports.ɵd = GridService;
+    exports.ɵe = Helper;
+    exports.ɵf = CellrenderComponent;
+    exports.ɵg = SearchComponent;
+    exports.ɵh = PaginatorComponent;
+    exports.ɵi = ButtonComponent;
+    exports.ɵj = CheckboxComponent;
+    exports.ɵk = TextinputComponent;
+    exports.ɵl = PasswordComponent;
+    exports.ɵm = CssUtils;
+    exports.ɵn = NumberComponent;
+    exports.ɵo = RadioComponent;
+    exports.ɵp = CodeLookupComponent;
+    exports.ɵq = BaselookupComponent;
+    exports.ɵr = LookupService;
+    exports.ɵs = OrghlookupComponent;
+    exports.ɵt = OrghlookupSearchComponent;
+    exports.ɵu = UserLookupComponent;
+    exports.ɵv = TreeComponent;
+    exports.ɵw = OrgTreeService;
+    exports.ɵx = DropdownComponent;
+    exports.ɵy = LabelComponent;
+    exports.ɵz = DialogComponent;
+
+    Object.defineProperty(exports, '__esModule', { value: true });
+
+})));
+//# sourceMappingURL=assureclaims-common.umd.js.map

@@ -1,6 +1,19 @@
-import { IRequest } from './../../../models/startup/configuration.model';
+import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
+import { baseCodesPath, ServiceRequest } from './../../../service-resource.constant';
+import { HttpParams } from '@angular/common/http';
+import { ICodes } from './../../../models/lookup/lookup.model';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { BaseComponent } from './../../basecomponent';
+import { IRequest, EAction, EMethod } from './../../../models/startup/configuration.model';
 import { TreeNode } from './../../tree/tree.interface';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, forwardRef, Output, EventEmitter, ViewChild, AfterViewInit } from '@angular/core';
+import { ELookupType, Mode, GridMode, EUserLookupOptions } from '../../../models/lookup/lookup';
+import { MatSidenav } from '@angular/material';
+
+enum View {
+  GRID,
+  TREE
+}
 
 const orghLevel = [
   {
@@ -49,18 +62,160 @@ const orghLevel = [
 @Component({
   selector: 'assureclaims-common-orghlookup',
   templateUrl: './orghlookup.component.html',
-  styleUrls: ['./orghlookup.component.scss']
+  styleUrls: ['./orghlookup.component.scss'],
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => OrghlookupComponent),
+    multi: true
+  }]
 })
-export class OrghlookupComponent implements OnInit {
+export class OrghlookupComponent extends BaseComponent implements ControlValueAccessor {
   @Input('treerequest') treeRequest: IRequest;
   @Input('topnode') topNode = new Array<TreeNode>();
+  @Input() label = 'Orgh Lookup Text';
   @Input('allowmultipleselection') allowMultipleSelection = false;
-
+  @ViewChild('drawer', { static: false }) sidenav: MatSidenav;
   orghLevel = orghLevel;
+  isPanelOpen = false;
+  ViewType = View;
+  currentView = View.TREE;
+  @Input('id') id: string;
+  @Input('lookuptype') lookupType: ELookupType = ELookupType.MULTI;
+  @Input('mode') mode: Mode = Mode.GRID;
+  @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
+  @Input('key') key: string;
+  @Input('isrequired') required: boolean;
+  @Input('resourcerequest') resourceRequest: IRequest;
 
-  constructor() { }
+  @Output() action = new EventEmitter<EAction>();
+
+  @Input('disabled') disabled: false;
+
+  @Output()
+  resultChange: EventEmitter<TreeNode | Array<TreeNode>> = new EventEmitter<TreeNode | Array<TreeNode>>();
+
+
+  @Input()
+  get result() {
+    return this.resultValue;
+  }
+
+  set result(val) {
+    console.log('call user lookup');
+    this.resultValue = val;
+    this.resultChange.emit(this.resultValue);
+    this.registerOnChangeFn(this.resultValue);
+  }
+
+
+
+  resultValue;
+  selectedIndex: number = 0;
+  allowMyUsers: boolean = false;
+  allowUsers: boolean = false;
+  allowGroups: boolean = false;
+  gridRequest: IRequest;
+  gridStateRequest: IRequest;
+  gridId: string = '';
+  rowIdentity: string = '';
+  defaultOrghLevel = 8;
+  searchSpecificBranch = false;
+  sChkFilter = false;
+  orghLevelSearch = 1;
+  textSearch = '';
+  orghCity = '';
+  state: ICodes;
+  orghZipCode = '';
+
+  registerOnChangeFn = (value) => { };
+  registerOnTouchFn = () => { };
+
+
+  constructor() {
+    super();
+
+  }
 
   ngOnInit() {
   }
+  reset = () => {
 
+  }
+
+  lookupEvent = (value) => {
+    console.log('lookup event');
+    console.log(value);
+    if (value === EAction.PANELOPEN) {
+      this.isPanelOpen = true;
+    }
+  }
+
+  openedChange = (event) => {
+    debugger;
+
+  }
+
+  writeValue(val: any): void {
+    if (val) {
+      this.resultValue = val;
+    } else {
+      this.resultValue = this.lookupType === ELookupType.MULTI ? [] : {};
+    }
+  }
+
+  registerOnChange(fn: any): void {
+    this.registerOnChangeFn = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.registerOnTouchFn = fn;
+  }
+
+  displayFn = (code: TreeNode) => {
+    if (code && code.text) {
+      return code.text;
+    } else if (code && code.lastName) {
+      return code.lastName;
+    } else {
+      return '';
+    }
+  }
+
+  search = () => {
+    if (this.sidenav.opened) {
+      console.log(this.defaultOrghLevel);
+      console.log(this.searchSpecificBranch);
+      console.log(this.sChkFilter);
+      console.log(this.orghLevelSearch);
+      console.log(this.textSearch);
+      console.log(this.orghCity);
+      console.log(this.state);
+      console.log(this.orghZipCode);
+    } else {
+      this.sidenav.open();
+    }
+  }
+
+  actionChange = (event: EAction) => {
+    switch (event) {
+      case EAction.SELECT:
+        if (this.result && this.result.id > 0) {
+          this.isPanelOpen = false;
+          this.registerOnChangeFn(this.result);
+        }
+        break;
+      case EAction.REMOVE:
+        this.registerOnChangeFn(this.result);
+        break;
+      default:
+        break;
+    }
+    this.action.emit(event);
+  }
+  treeView = () => {
+    this.currentView = View.TREE;
+  }
+  gridView = () => {
+    this.currentView = View.GRID;
+  }
 }

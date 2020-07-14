@@ -1,16 +1,16 @@
 <div class="paginator-container" style="display: flex;">
   <div class="labels-container" >
-    <dxc-button *ngIf="showFirst" mode="flat" (onClick)="onFirstHandler($event)" size="small" [margin]="buttonMargin"
+    <dxc-button type="button" *ngIf="showFirst" mode="flat" (onClick)="onFirstHandler($event)" size="small" [margin]="buttonMargin"
       [iconSrc]="firstImgSrc" [disabled]="currentPageInternal === 1"
       style="margin-left: 2px; margin-right: 2px; width: 22px;"></dxc-button>
-    <dxc-button *ngIf="showPrev" mode="flat" (onClick)="onPrevHandler($event)" size="small" [margin]="buttonMargin"
+    <dxc-button type="button" *ngIf="showPrev" mode="flat" (onClick)="onPrevHandler($event)" size="small" [margin]="buttonMargin"
       [iconSrc]="prevImgSrc" [disabled]="currentPageInternal === 1" style="margin-left: 2px; margin-right: 2px; width: 22px;"></dxc-button>
     <span style="font-size: 12px;">
       {{minItemsPerPage}} to {{maxItemsPerPage}} of {{totalItems}}
     </span>
-    <dxc-button *ngIf="showNext" mode="flat" (onClick)="onNextHandler($event)" size="small" [margin]="buttonMargin"
+    <dxc-button type="button" *ngIf="showNext" mode="flat" (onClick)="onNextHandler($event)" size="small" [margin]="buttonMargin"
       [iconSrc]="nextImgSrc" [disabled]="currentPageInternal === totalPages" style="margin-left: 2px; margin-right: 2px; width: 22px;"></dxc-button>
-    <dxc-button *ngIf="showLast" mode="flat" (onClick)="onLastHandler($event)" size="small" [margin]="buttonMargin"
+    <dxc-button type="button" *ngIf="showLast" mode="flat" (onClick)="onLastHandler($event)" size="small" [margin]="buttonMargin"
       [iconSrc]="lastImgSrc" [disabled]="currentPageInternal === totalPages" style="margin-left: 2px; margin-right: 2px; width: 22px;"></dxc-button>
   </div>
 </div>

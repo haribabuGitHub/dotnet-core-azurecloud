@@ -15,5 +15,6 @@ export declare class DxcDialogComponent {
     ngOnChanges(changes: SimpleChanges): void;
     onCloseHandler($event: any): void;
     onBackgroundClickHandler($event: any): void;
+    private overlayStyle;
     getDynamicStyle(inputs: any): string;
 }

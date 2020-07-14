@@ -1,6 +1,7 @@
 import { EventEmitter, OnChanges, SimpleChanges } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../utils";
+import { MatSelect } from '@angular/material/select';
 export declare class DxcSelectComponent implements OnChanges {
     private utils;
     className: any;
@@ -23,9 +24,11 @@ export declare class DxcSelectComponent implements OnChanges {
     label: string;
     margin: any;
     size: string;
-    valueChange: EventEmitter<any>;
+    onChange: EventEmitter<any>;
+    renderedValue: string | string[];
     iconsToShow: string[];
     labeltoShow: string[];
+    _dxcSelect: MatSelect;
     defaultInputs: BehaviorSubject<any>;
     sizes: {
         small: string;
