@@ -112,7 +112,8 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   gridEventResponse = (ev) => {
     switch (ev.eventtype) {
       case EventType.CLICK:
-        this.setResult(ev.data);
+        // this.setResult(ev.data);
+        this.result = ev.data;
         this.lookupEvent.emit(Action.ADD);
         this.isPanelOpen = !this.isPanelOpen;
         break;

@@ -44,8 +44,11 @@
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblDept4AutoPopulate"></assureclaims-common-label>
       <div>
-        <assureclaims-common-orghlookup [treerequest]="treeSourceRequest" [lookuptype]="lookupType.SINGLE"
-          [allowmultipleselection]="allowMultipleSelection" [topnode]="topNode"></assureclaims-common-orghlookup>
+        <assureclaims-common-orghlookup
+        [treerequest]="treeSourceRequest"
+        [lookuptype]="lookupType.SINGLE"
+          [allowmultipleselection]="allowMultipleSelection"
+          [topnode]="topNode" formControlName="autoFillDpteid"></assureclaims-common-orghlookup>
 
       </div>
     </div>

@@ -1,6 +1,9 @@
-<assureclaims-common-baselookup [id]="gridId" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)"
-  [customtoolbar]="true" [defaulttoolbar]="false" [custompanel]="true" [mode]="mode" [label]="label" [key]="key"
-  [required]="required" [(result)]="result" [gridmode]="gridMode" [sourcerequest]="treeRequest" [overridemodal]="true"
+<assureclaims-common-baselookup [id]="gridId" [lookuptype]="lookupType"
+(lookupEvent)="lookupEvent($event)"
+  [customtoolbar]="true" [defaulttoolbar]="false" [custompanel]="true"
+   [mode]="mode" [label]="label" [key]="key"
+  [required]="required" [(result)]="result" [gridmode]="gridMode"
+  [sourcerequest]="treeRequest" [overridemodal]="true"
   [resourcerequest]="resourceRequest" [displayfn]="displayFn" #appFoo>
 </assureclaims-common-baselookup>
 
@@ -57,7 +60,7 @@
               role="button" tabindex="0">&lt;</span></div>
         </div> -->
         <assureclaims-common-org-tree [treerequest]="treeRequest" [allowmultipleselection]="allowMultipleSelection"
-          (action)="actionChange($event)" [topnode]="topNode" [(result)]="result"></assureclaims-common-org-tree>
+          (action)="actionChange($event)" [topnode]="topNode" [(result)]="treeresult"></assureclaims-common-org-tree>
       </div>
     </mat-drawer-container>
 

@@ -52,7 +52,7 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   }
 
 
-  registerOnChangeFn = (val) => { };
+  registerOnChangeFn = (val) => { this.result = val; };
   registerOnTouchFn = () => { };
 
   constructor() {

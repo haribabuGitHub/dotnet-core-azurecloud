@@ -7,7 +7,7 @@ import { BaseComponent } from './../../basecomponent';
 import { IRequest, EAction, EMethod } from './../../../models/startup/configuration.model';
 import { TreeNode } from './../../tree/tree.interface';
 import { Component, OnInit, Input, forwardRef, Output, EventEmitter, ViewChild, AfterViewInit } from '@angular/core';
-import { ELookupType, Mode, GridMode, EUserLookupOptions } from '../../../models/lookup/lookup';
+import { ELookupType, Mode, GridMode, EUserLookupOptions, Code } from '../../../models/lookup/lookup';
 import { MatSidenav } from '@angular/material';
 
 enum View {
@@ -70,17 +70,15 @@ const orghLevel = [
   }]
 })
 export class OrghlookupComponent extends BaseComponent implements ControlValueAccessor {
+
+
   @Input('treerequest') treeRequest: IRequest;
   @Input('topnode') topNode = new Array<TreeNode>();
   @Input() label = 'Orgh Lookup Text';
   @Input('allowmultipleselection') allowMultipleSelection = false;
   @ViewChild('drawer', { static: false }) sidenav: MatSidenav;
-  orghLevel = orghLevel;
-  isPanelOpen = false;
-  ViewType = View;
-  currentView = View.TREE;
   @Input('id') id: string;
-  @Input('lookuptype') lookupType: ELookupType = ELookupType.MULTI;
+  @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
   @Input('mode') mode: Mode = Mode.GRID;
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('key') key: string;
@@ -92,8 +90,31 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
   @Input('disabled') disabled: false;
 
   @Output()
-  resultChange: EventEmitter<TreeNode | Array<TreeNode>> = new EventEmitter<TreeNode | Array<TreeNode>>();
+  resultChange: EventEmitter<Code | Array<Code>> = new EventEmitter<Code | Array<Code>>();
 
+  @Output()
+  treeresultChange: EventEmitter<TreeNode | Array<TreeNode>> = new EventEmitter<TreeNode | Array<TreeNode>>();
+
+
+  @Input()
+  get treeresult() {
+    return this.treeResultValue;
+  }
+
+  set treeresult(val: TreeNode) {
+    this.treeResultValue = val;
+    switch (this.lookupType) {
+      case ELookupType.SINGLE:
+        let targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
+        targetValue.id = val.id;
+        targetValue.desc = val.lastName;
+        targetValue.shortCode = val.code;
+        this.result = targetValue;
+        break;
+      default:
+        break;
+    }
+  }
 
   @Input()
   get result() {
@@ -108,8 +129,12 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
   }
 
 
-
+  orghLevel = orghLevel;
+  isPanelOpen = false;
+  ViewType = View;
+  currentView = View.TREE;
   resultValue;
+  treeResultValue;
   selectedIndex: number = 0;
   allowMyUsers: boolean = false;
   allowUsers: boolean = false;
@@ -127,7 +152,7 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
   state: ICodes;
   orghZipCode = '';
 
-  registerOnChangeFn = (value) => { };
+  registerOnChangeFn = (value) => { this.result = value; };
   registerOnTouchFn = () => { };
 
 
@@ -171,11 +196,9 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
     this.registerOnTouchFn = fn;
   }
 
-  displayFn = (code: TreeNode) => {
-    if (code && code.text) {
-      return code.text;
-    } else if (code && code.lastName) {
-      return code.lastName;
+  displayFn = (code: ICodes) => {
+    if (code && (code.shortCode || code.desc)) {
+      return code.shortCode + ' ' + code.desc;
     } else {
       return '';
     }

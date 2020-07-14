@@ -297,7 +297,7 @@ export class GeneralsystemparameterService {
       stratawareConsumerUrl: [''], //doubt
       stratwareServiceUrl: [''], //doubt
       fnolReserve: [false], //doubt
-      autoFillDpteid: [], //doubt
+      autoFillDpteid: [{ shortCode: '', desc: '', id: 0 }],
       useToken: [false], // doubt
       useTokenActivationCode: [''], // doubt
       useMedicalManagement: [false], //doubt
@@ -362,7 +362,7 @@ export class GeneralsystemparameterService {
       orgLevelList: [],
       psoEventIdList: [],
       tmUserIdList: [],
-      languageFormatList:[],
+      languageFormatList: [],
       searchExternalPolicyList: [],
       taskManagerEmailList: [],
       tmEmailUsersList: [[{}]],

@@ -13,10 +13,10 @@ export declare enum GridMode {
     MODAl = 1
 }
 export interface Code {
-    Id: number;
-    Table: string;
-    ShortCode: string;
-    Desc: string;
+    id: number;
+    table: string;
+    shortCode: string;
+    desc: string;
 }
 export declare enum EUserLookupOptions {
     MyUsers = 0,

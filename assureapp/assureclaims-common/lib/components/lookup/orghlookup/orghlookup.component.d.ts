@@ -4,7 +4,7 @@ import { BaseComponent } from './../../basecomponent';
 import { IRequest, EAction } from './../../../models/startup/configuration.model';
 import { TreeNode } from './../../tree/tree.interface';
 import { EventEmitter } from '@angular/core';
-import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
+import { ELookupType, Mode, GridMode, Code } from '../../../models/lookup/lookup';
 import { MatSidenav } from '@angular/material';
 declare enum View {
     GRID = 0,
@@ -16,14 +16,6 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     label: string;
     allowMultipleSelection: boolean;
     sidenav: MatSidenav;
-    orghLevel: {
-        shortCode: string;
-        label: string;
-        value: number;
-    }[];
-    isPanelOpen: boolean;
-    ViewType: typeof View;
-    currentView: View;
     id: string;
     lookupType: ELookupType;
     mode: Mode;
@@ -33,9 +25,20 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     resourceRequest: IRequest;
     action: EventEmitter<EAction>;
     disabled: false;
-    resultChange: EventEmitter<TreeNode | Array<TreeNode>>;
+    resultChange: EventEmitter<Code | Array<Code>>;
+    treeresultChange: EventEmitter<TreeNode | Array<TreeNode>>;
+    treeresult: TreeNode;
     result: any;
+    orghLevel: {
+        shortCode: string;
+        label: string;
+        value: number;
+    }[];
+    isPanelOpen: boolean;
+    ViewType: typeof View;
+    currentView: View;
     resultValue: any;
+    treeResultValue: any;
     selectedIndex: number;
     allowMyUsers: boolean;
     allowUsers: boolean;
@@ -62,7 +65,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
-    displayFn: (code: TreeNode) => string;
+    displayFn: (code: ICodes) => string;
     search: () => void;
     actionChange: (event: EAction) => void;
     treeView: () => void;
