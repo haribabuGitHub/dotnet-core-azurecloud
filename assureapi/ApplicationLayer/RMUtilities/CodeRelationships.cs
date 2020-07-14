@@ -156,13 +156,7 @@ namespace Claims.Application.RMUtilities
                             tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
                             subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
                         }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = (int)TableIDs.COMPONENT;
-                            tableId2 = (int)TableIDs.ROLE;
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
                             tableId1 = (int)TableIDs.COMPONENT;
                             tableId2 = (int)TableIDs.ROLE;
@@ -349,21 +343,7 @@ namespace Claims.Application.RMUtilities
                                 tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
                             }
                         }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.ROLE;
-                                tableId2 = (int)TableIDs.COMPONENT;
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.COMPONENT;
-                                tableId2 = (int)TableIDs.ROLE;
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
                             subTableId = objCache.GetTableId("ROL_AND_COMP");
                             if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
@@ -583,22 +563,7 @@ namespace Claims.Application.RMUtilities
                                 tableId2 = objCache.GetTableId("CLAIM_TYPE");
                             }
                         }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.ROLE;
-                                tableId2 = (int)TableIDs.COMPONENT;
-                                pageType = "O";
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.COMPONENT;
-                                tableId2 = (int)TableIDs.ROLE;
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
                             subTableId = objCache.GetTableId("ROL_AND_COMP");
                             if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
@@ -904,29 +869,7 @@ namespace Claims.Application.RMUtilities
                                 }
                             }
                         }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.COMPONENT;
-                                tableId2 = (int)TableIDs.ROLE;
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.ROLE;
-                                tableId2 = (int)TableIDs.COMPONENT;
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
                             subTableId = objCache.GetTableId("ROL_AND_COMP");
                             if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
