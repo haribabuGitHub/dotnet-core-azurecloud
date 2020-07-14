@@ -6,7 +6,7 @@ import { TreeModule } from './../tree/tree.module';
 import { ButtonModule } from './../button/button.module';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatAutocompleteModule, MatOptionModule, MatChipsModule, MatIconModule, MatFormFieldModule } from '@angular/material';
+import { MatTabsModule, MatAutocompleteModule, MatOptionModule, MatChipsModule, MatIconModule, MatFormFieldModule, MatSidenavModule } from '@angular/material';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridModule } from '../grid/grid.module';
 import { LookupService } from '../../services/lookup/lookup.service';
@@ -18,7 +18,7 @@ import { OrghlookupComponent } from './orghlookup/orghlookup.component';
 import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlookup-search.component';
 
 @NgModule({
-  declarations: [CodeLookupComponent, BaselookupComponent,UserLookupComponent, OrghlookupComponent, OrghlookupSearchComponent],
+  declarations: [CodeLookupComponent, BaselookupComponent, OrghlookupComponent, OrghlookupSearchComponent, UserLookupComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -36,9 +36,11 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     CheckboxModule,
     DropdownModule,
     TextinputModule,
-    LabelModule
+    LabelModule,
+    MatTabsModule,
+    MatSidenavModule
   ],
-  exports: [CodeLookupComponent,UserLookupComponent, OrghlookupComponent],
+  exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
   providers: [LookupService]
 })
 export class LookupModule {

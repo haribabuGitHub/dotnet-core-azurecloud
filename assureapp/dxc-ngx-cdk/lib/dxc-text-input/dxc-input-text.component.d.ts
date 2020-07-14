@@ -1,10 +1,12 @@
 import { OnChanges, EventEmitter, SimpleChanges } from "@angular/core";
-import { FormControl } from "@angular/forms";
 import { ErrorStateMatcher } from "@angular/material";
 import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../utils";
-export declare class DxcTextInputComponent implements OnChanges {
+import { ElementRef, OnInit, AfterViewChecked, ChangeDetectorRef } from "@angular/core";
+import { FormControl } from "@angular/forms";
+export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterViewChecked {
     private utils;
+    private ref;
     className: any;
     isLight: boolean;
     isDark: boolean;
@@ -16,18 +18,28 @@ export declare class DxcTextInputComponent implements OnChanges {
     theme: string;
     disabled: boolean;
     required: boolean;
-    multiline: boolean;
     invalid: boolean;
     label: String;
     assistiveText: string;
     name: string;
     value: string;
+    placeholder: string;
+    autocompleteOptions: any;
     margin: any;
     size: string;
     onClickSuffix: EventEmitter<any>;
     onClickPrefix: EventEmitter<any>;
-    onChange: EventEmitter<any>;
+    onChange: EventEmitter<string>;
     onBlur: EventEmitter<any>;
+    loading: BehaviorSubject<boolean>;
+    renderedValue: string;
+    private _valueChangeTrack;
+    options: any[];
+    dxcAutocompleteMenu: string;
+    singleInput: ElementRef;
+    selectionStart: number;
+    selectionEnd: number;
+    clicked: boolean;
     sizes: {
         small: string;
         medium: string;
@@ -37,18 +49,30 @@ export declare class DxcTextInputComponent implements OnChanges {
     defaultInputs: BehaviorSubject<any>;
     formControl: FormControl;
     matcher: InvalidStateMatcher;
-    constructor(utils: CssUtils);
+    constructor(utils: CssUtils, ref: ChangeDetectorRef);
     ngOnInit(): void;
+    private bindAutocompleteOptions;
+    ngAfterViewChecked(): void;
     ngOnChanges(changes: SimpleChanges): void;
     onChanged($event: any): void;
+    onClickOption($event: any): void;
+    autocompleteFunction(value: any): void;
+    /**
+     * internal click event handler
+     *
+     * @param $event
+     */
+    onClickHandle($event: any): void;
     /**
      *Executed when input lost the focus
      */
     onBlurHandle($event: any): void;
     onClickSuffixHandler($event: any): void;
     onClickPrefixHandler($event: any): void;
+    private setCursorSelection;
     calculateWidth(inputs: any): string;
     getDynamicStyle(inputs: any): string;
+    getAutoCompleteStyle(): string;
 }
 /** Error when invalid control is dirty, touched, or submitted. */
 declare class InvalidStateMatcher implements ErrorStateMatcher {

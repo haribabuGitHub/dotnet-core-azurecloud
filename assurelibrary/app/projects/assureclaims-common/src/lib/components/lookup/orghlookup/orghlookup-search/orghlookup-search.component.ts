@@ -1,5 +1,20 @@
+import { ConfigurationsetupService } from './../../../../services/startup/configurationsetup.service';
+import { HttpParams } from '@angular/common/http';
+import { baseCodesPath, ServiceRequest } from './../../../../service-resource.constant';
+import { IRequest, EMethod } from './../../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode, Code } from './../../../../models/lookup/lookup';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+
+
+const GridStateRequest: IRequest = {
+  url: baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'),
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+    .set('gridId', 'codelookuptext1')
+    .set('start', '0')
+};
+
+
 
 @Component({
   selector: 'assureclaims-common-orghlookup-search',
@@ -7,21 +22,105 @@ import { Component, OnInit, Input } from '@angular/core';
   styleUrls: ['./orghlookup-search.component.scss']
 })
 export class OrghlookupSearchComponent implements OnInit {
-  @Input() searchSpecificBranch = false;
-  @Input() sChkFilter = false;
-  @Input() orghLevelSearch;
-  @Input() textSearch = '';
-  @Input() orghCity;
-  @Input() state: Code;
-  @Input() gridRequest;
+  textSearchValue = '';
+  searchSpecificBranchValue = false;
+  sChkFilterValue = false;
+  orghLevelSearchValue = 0;
+  orghCityValue = '';
+  stateValue: Code = { Id: 0, Desc: '', ShortCode: '', Table: '' };
+  orghZipCodeValue = '';
+  defaultOrghLevelValue = 7;
+
+  @Output() searchClick = new EventEmitter<any>();
+
+  @Input() orghLevel;
+
+  @Output() searchSpecificBranchChange = new EventEmitter<boolean>();
+  @Input()
+  get searchSpecificBranch() {
+    return this.searchSpecificBranchValue;
+  }
+  set searchSpecificBranch(value) {
+    this.searchSpecificBranchValue = value;
+    this.searchSpecificBranchChange.emit(value);
+  }
+
+
+  @Output() sChkFilterChange = new EventEmitter<boolean>();
+  @Input()
+  get sChkFilter() {
+    return this.sChkFilterValue;
+  }
+  set sChkFilter(value) {
+    this.sChkFilterValue = value;
+    this.sChkFilterChange.emit(value);
+  }
+
+  @Output() orghLevelSearchChange = new EventEmitter<number | string>();
+  @Input()
+  get orghLevelSearch() {
+    return this.orghLevelSearchValue;
+  }
+  set orghLevelSearch(value) {
+    this.orghLevelSearchValue = value;
+    this.orghLevelSearchChange.emit(value);
+  }
+
+  @Output() textSearchChange = new EventEmitter<string>();
+  @Input()
+  get textSearch() {
+    return this.textSearchValue;
+  }
+  set textSearch(value) {
+    this.textSearchValue = value;
+    this.textSearchChange.emit(value);
+  }
+
+  @Output() orghCityChange = new EventEmitter<string>();
+  @Input()
+  get orghCity() {
+    return this.orghCityValue;
+  }
+  set orghCity(value) {
+    this.orghCityValue = value;
+    this.orghCityChange.emit(value);
+  }
+
+  @Output() stateChange = new EventEmitter<Code>();
+  @Input()
+  get state() {
+    return this.stateValue;
+  }
+  set state(value) {
+    this.stateValue = value;
+    this.stateChange.emit(value);
+  }
+
+  @Output() orghZipCodeChange = new EventEmitter<string>();
+  @Input()
+  get orghZipCode() {
+    return this.orghZipCodeValue;
+  }
+  set orghZipCode(value) {
+    this.orghZipCodeValue = value;
+    this.orghZipCodeChange.emit(value);
+  }
+
+
+  @Output() defaultOrghLevelChange = new EventEmitter<number | string>();
+  @Input()
+  get defaultOrghLevel() {
+    return this.defaultOrghLevelValue;
+  }
+  set defaultOrghLevel(value) {
+    this.defaultOrghLevelValue = value;
+    this.defaultOrghLevelChange.emit(value);
+  }
+
+
   @Input() apiResource;
-  @Input() allowClone = false;
-  @Input() orghZipCode = '';
-  @Input() orghLevel: any;
-  @Input() clonedNext;
-  @Input() clonedThrough;
-  @Input() cloneLevel;
-  @Input() defaultOrghLevel = 7;
+
+
 
   lookupType = ELookupType;
   lookupModeType = Mode;
@@ -29,6 +128,7 @@ export class OrghlookupSearchComponent implements OnInit {
   clonedNextDisabled = true;
   clonedThroughDisabled = true;
   disableCloneThrough = true;
+  gridStateRequest: IRequest;
 
   resource = {
     branchselection: 'Please select a Branch.',
@@ -56,13 +156,30 @@ export class OrghlookupSearchComponent implements OnInit {
     ttnew: 'New', ttprint: 'Print', ttreset: 'Reset', ttsearch: 'Search',
     tttreeview: 'Treeview'
   };
-  constructor() { }
+  constructor(private config: ConfigurationsetupService) {
+    const urlI = this.config.configservice.SERVER[ServiceRequest.RESOURCESERVER] + GridStateRequest.url;
+
+    this.gridStateRequest = {
+      url: urlI,
+      methodtype: GridStateRequest.methodtype,
+      params: GridStateRequest.params
+    };
+  }
 
   ngOnInit() {
   }
 
   clonetoNext = () => {
 
+  }
+
+  defaultOrghLevelChangeFn = (value) => {
+    this.searchClick.emit(0);
+    this.defaultOrghLevel = value;
+  }
+
+  orghLevelSearchFn = (value) => {
+    this.orghLevelSearch = value;
   }
 
   cloneThroughLevel = () => {

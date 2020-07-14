@@ -2,6 +2,7 @@ import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ConfirmationDialogService } from 'assureclaims-common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-header',
@@ -15,7 +16,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   userPhoto = '';
   selectedIndex = 1;
 
-  constructor(private helper: HeaderService,
+  constructor(private helper: HeaderService,private router: Router,
 
     private confirmationDialogService: ConfirmationDialogService) {
 
@@ -57,5 +58,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     });
   }
 
+  home = () =>{
+    this.router.navigateByUrl('../utilities');
+  }
 
 }

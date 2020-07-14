@@ -1,0 +1,26 @@
+import { OnInit, EventEmitter } from '@angular/core';
+import { ControlValueAccessor } from '@angular/forms';
+export declare class CheckboxComponent implements OnInit, ControlValueAccessor {
+    value: string;
+    theme: string;
+    checked: boolean;
+    disableRipple: boolean;
+    disabled: boolean | string;
+    required: boolean | string;
+    label: string;
+    name: string;
+    id: string;
+    labelPosition: string;
+    margin: any;
+    size: any;
+    checkedChange: EventEmitter<any>;
+    constructor();
+    ngOnInit(): void;
+    onChange: (value: any) => void;
+    onTouched: () => void;
+    onChecked: (value: any) => void;
+    writeValue(val: any): void;
+    registerOnChange(fn: any): void;
+    registerOnTouched(fn: any): void;
+    setDisabledState(boolV: any): void;
+}

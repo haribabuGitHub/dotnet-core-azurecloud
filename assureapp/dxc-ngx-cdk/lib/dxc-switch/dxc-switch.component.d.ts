@@ -2,10 +2,8 @@ import { OnChanges, SimpleChanges } from "@angular/core";
 import { EventEmitter } from '@angular/core';
 import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../utils";
-import { ThemeService } from "../theme/theme.service";
 export declare class DxcSwitchComponent implements OnChanges {
     private utils;
-    private themeService;
     className: any;
     isLight: boolean;
     isDark: boolean;
@@ -21,7 +19,8 @@ export declare class DxcSwitchComponent implements OnChanges {
     labelPosition: string;
     margin: any;
     size: any;
-    checkedChange: EventEmitter<any>;
+    onChange: EventEmitter<any>;
+    renderedChecked: boolean;
     defaultInputs: BehaviorSubject<any>;
     sizes: {
         small: string;
@@ -32,10 +31,9 @@ export declare class DxcSwitchComponent implements OnChanges {
     };
     ngOnChanges(changes: SimpleChanges): void;
     ngOnInit(): void;
-    constructor(utils: CssUtils, themeService: ThemeService);
-    onChange(event: any): void;
+    constructor(utils: CssUtils);
+    onChangeHandler($event: any): void;
     calculateWidth(margin: any, size: any): string;
     setTextAlign(labelPosition: any): string;
-    setBarColor(): string;
     getDynamicStyle(inputs: any): string;
 }

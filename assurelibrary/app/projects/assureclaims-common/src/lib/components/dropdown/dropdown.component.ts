@@ -44,12 +44,12 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   @Input() public iconPosition: string = "before";
   @Input() public label: string;
   @Input() public margin: any;
-  @Input() public size: string = "medium";
+  @Input() public size: string = "fillParent";
 
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
 
   renderedValue: string | string[];
-  onSelect = (val) => { };
+  onSelect = (val) => {this.value = val; };
   onTouched = () => { };
 
 
@@ -109,17 +109,20 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   }
 
   public valueChanged($event: any): void {
+    this.value = $event.value;
     this.onChange.emit($event.value);
-    if (this.value === undefined || this.value === null) {
-      this.renderedValue = $event.value;
-      this.getIconAndLabelByValue(this.renderedValue);
-      this.onSelect($event.value);
-    } else {
-      $event.source._selectionModel.clear();
-      $event.source.writeValue(this.renderedValue);
-      this.renderedValue = $event.value;
-      this.onSelect($event.value);
-    }
+    // if (this.value === undefined || this.value === null) {
+    //   this.renderedValue = $event.value;
+    //   this.getIconAndLabelByValue(this.renderedValue);
+    //   this.onSelect($event.value);
+    // } else {
+    //   $event.source._selectionModel.clear();
+    //   $event.source.writeValue(this.renderedValue);
+    //   this.renderedValue = $event.value;
+    //   this.onSelect($event.value);
+    // }
+
+    this.onSelect($event.value);
   }
 
   public hasOptionsOnlyIcons() {

@@ -16,5 +16,8 @@
   </mat-select>
   <input type="hidden" name="name" value="{{renderedValue}}" />
 </mat-form-field> -->
-<dxc-select [options]="options" [disabled]="disabled" [value]="value" [multiple]="multiple" [required]="required">
+<dxc-select [options]="options" [disabled]="disabled" [value]="value"
+ [multiple]="multiple" [required]="required" [size]="size" (onChange)="valueChanged($event)">
 </dxc-select>
+
+<!-- <dxc-select label="Uncontrolled" [options]="optionsWithIconAndLabels" size="medium" margin="xsmall"></dxc-select> -->

@@ -36,7 +36,6 @@ export declare class DxcFooterComponent implements OnChanges {
     ngOnChanges(changes: SimpleChanges): void;
     getLogoDxc(): string;
     setFooterContainerStyle(input: any, responsive: any): string;
-    setFooterHeaderStyle(): string;
     setChildComponentsStyle(inputs: any): string;
     setFooterFooterStyle(responsive: any): string;
 }

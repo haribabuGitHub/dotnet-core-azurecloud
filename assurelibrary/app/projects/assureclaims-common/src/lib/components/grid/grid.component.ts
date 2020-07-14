@@ -241,7 +241,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
         }
       }
 
-      const queryKeys = this.gridRequest.params.keys();
+      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       queryKeys.forEach((key) => {
         if (key.indexOf('|^|filter') < 0) {
           const value = this.gridRequest.params.get(key);
@@ -269,7 +269,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     if (sortinManager.length > 0) {
       let filterQuery = new HttpParams();
       filterQuery = filterQuery.append(sortinManager[0].colId + '|^|sort', sortinManager[0].sort);
-      const queryKeys = this.gridRequest.params.keys();
+      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       queryKeys.forEach((key) => {
         if (key.indexOf('|^|sort') < 0) {
           const value = this.gridRequest.params.get(key);
@@ -288,19 +288,23 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     }
     switch (action) {
       case this.pagingAction.First:
-        recordFetchLink.url = this.links[0].first;
+        recordFetchLink.url = this.links[0].first.href;
         break;
       case this.pagingAction.Next:
-        recordFetchLink.url = this.links[0].next;
+        recordFetchLink.url = this.links[0].next.href;
         break;
       case this.pagingAction.Prev:
-        recordFetchLink.url = this.links[0].prev;
+        recordFetchLink.url = this.links[0].prev.href;
         break;
       case this.pagingAction.Last:
-        recordFetchLink.url = this.links[0].last;
+        recordFetchLink.url = this.links[0].last.href;
         break;
       default:
         break;
+    }
+
+    if (recordFetchLink.url === null) {
+      return;
     }
     this.page = pageNumber;
     this.gridRequest = recordFetchLink;
@@ -333,7 +337,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
           filterQuery = filterQuery.append(filter.field + '|^|filter', filter.value);
         });
       }
-      const queryKeys = this.gridRequest.params.keys();
+      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       queryKeys.forEach((key) => {
         if (key.indexOf('|^|filter') < 0) {
           const value = this.gridRequest.params.get(key);
@@ -872,7 +876,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     let filterQuery = new HttpParams();
     // filterQuery = filterQuery.append('PageNumber', pageNumber);
     // filterQuery = filterQuery.append('start', pageNumber);
-    const queryKeys = this.gridRequest.params.keys();
+    const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
 
     queryKeys.forEach((key) => {
       if ((key as string !== 'start') && (key as string !== 'PageNumber')) {
@@ -932,7 +936,7 @@ function buildColumnState(originalColumnState, columnState, sortState) {
     if (column) {
       colDef = colDef.push({
         colId: columnState[i].colId,
-        headerName: column.headerName,
+        headerName: column.headerName ? column.headerName.replace(':', '') : '',
         field: columnState[i].colId,
         minWidth: column.minWidth,
         width: columnState[i].width,

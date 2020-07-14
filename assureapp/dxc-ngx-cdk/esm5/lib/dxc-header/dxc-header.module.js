@@ -7,7 +7,6 @@ import { NgModule } from "@angular/core";
 import { MatToolbarModule } from "@angular/material";
 import { CommonModule } from "@angular/common";
 import { DxcHeaderComponent } from "./dxc-header.component";
-import { ThemeModule, defaultTheme } from "../theme";
 var DXCHeaderModule = /** @class */ (function () {
     function DXCHeaderModule() {
     }
@@ -16,11 +15,7 @@ var DXCHeaderModule = /** @class */ (function () {
                     declarations: [DxcHeaderComponent],
                     imports: [
                         CommonModule,
-                        MatToolbarModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatToolbarModule
                     ],
                     exports: [DxcHeaderComponent]
                 },] }
@@ -28,4 +23,4 @@ var DXCHeaderModule = /** @class */ (function () {
     return DXCHeaderModule;
 }());
 export { DXCHeaderModule };
-//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZHhjLWhlYWRlci5tb2R1bGUuanMiLCJzb3VyY2VSb290Ijoibmc6Ly9AZGlhYXMvZHhjLW5neC1jZGsvIiwic291cmNlcyI6WyJsaWIvZHhjLWhlYWRlci9keGMtaGVhZGVyLm1vZHVsZS50cyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiOzs7OztBQUFBLE9BQU8sRUFBRSxRQUFRLEVBQUUsTUFBTSxlQUFlLENBQUM7QUFDekMsT0FBTyxFQUFFLGdCQUFnQixFQUFFLE1BQU0sbUJBQW1CLENBQUM7QUFDckQsT0FBTyxFQUFFLFlBQVksRUFBRSxNQUFNLGlCQUFpQixDQUFDO0FBQy9DLE9BQU8sRUFBRSxrQkFBa0IsRUFBRSxNQUFNLHdCQUF3QixDQUFDO0FBQzVELE9BQU8sRUFBRSxXQUFXLEVBQUUsWUFBWSxFQUFFLE1BQU0sVUFBVSxDQUFDO0FBRXJEO0lBQUE7SUFZOEIsQ0FBQzs7Z0JBWjlCLFFBQVEsU0FBQztvQkFDUixZQUFZLEVBQUUsQ0FBQyxrQkFBa0IsQ0FBQztvQkFDbEMsT0FBTyxFQUFFO3dCQUNQLFlBQVk7d0JBQ1osZ0JBQWdCO3dCQUNoQixXQUFXLENBQUMsT0FBTyxDQUFDOzRCQUNsQixNQUFNLEVBQUUsQ0FBQyxZQUFZLENBQUM7NEJBQ3RCLE1BQU0sRUFBRSxTQUFTO3lCQUNsQixDQUFDO3FCQUNIO29CQUNELE9BQU8sRUFBRSxDQUFDLGtCQUFrQixDQUFDO2lCQUM5Qjs7SUFDNkIsc0JBQUM7Q0FBQSxBQVovQixJQVkrQjtTQUFsQixlQUFlIiwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgTmdNb2R1bGUgfSBmcm9tIFwiQGFuZ3VsYXIvY29yZVwiO1xyXG5pbXBvcnQgeyBNYXRUb29sYmFyTW9kdWxlIH0gZnJvbSBcIkBhbmd1bGFyL21hdGVyaWFsXCI7XHJcbmltcG9ydCB7IENvbW1vbk1vZHVsZSB9IGZyb20gXCJAYW5ndWxhci9jb21tb25cIjtcclxuaW1wb3J0IHsgRHhjSGVhZGVyQ29tcG9uZW50IH0gZnJvbSBcIi4vZHhjLWhlYWRlci5jb21wb25lbnRcIjtcclxuaW1wb3J0IHsgVGhlbWVNb2R1bGUsIGRlZmF1bHRUaGVtZSB9IGZyb20gXCIuLi90aGVtZVwiO1xyXG5cclxuQE5nTW9kdWxlKHtcclxuICBkZWNsYXJhdGlvbnM6IFtEeGNIZWFkZXJDb21wb25lbnRdLFxyXG4gIGltcG9ydHM6IFtcclxuICAgIENvbW1vbk1vZHVsZSxcclxuICAgIE1hdFRvb2xiYXJNb2R1bGUsXHJcbiAgICBUaGVtZU1vZHVsZS5mb3JSb290KHtcclxuICAgICAgdGhlbWVzOiBbZGVmYXVsdFRoZW1lXSxcclxuICAgICAgYWN0aXZlOiBcImRlZmF1bHRcIlxyXG4gICAgfSlcclxuICBdLFxyXG4gIGV4cG9ydHM6IFtEeGNIZWFkZXJDb21wb25lbnRdXHJcbn0pXHJcbmV4cG9ydCBjbGFzcyBEWENIZWFkZXJNb2R1bGUge31cclxuIl19
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZHhjLWhlYWRlci5tb2R1bGUuanMiLCJzb3VyY2VSb290Ijoibmc6Ly9AZGlhYXMvZHhjLW5neC1jZGsvIiwic291cmNlcyI6WyJsaWIvZHhjLWhlYWRlci9keGMtaGVhZGVyLm1vZHVsZS50cyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiOzs7OztBQUFBLE9BQU8sRUFBRSxRQUFRLEVBQUUsTUFBTSxlQUFlLENBQUM7QUFDekMsT0FBTyxFQUFFLGdCQUFnQixFQUFFLE1BQU0sbUJBQW1CLENBQUM7QUFDckQsT0FBTyxFQUFFLFlBQVksRUFBRSxNQUFNLGlCQUFpQixDQUFDO0FBQy9DLE9BQU8sRUFBRSxrQkFBa0IsRUFBRSxNQUFNLHdCQUF3QixDQUFDO0FBRTVEO0lBQUE7SUFROEIsQ0FBQzs7Z0JBUjlCLFFBQVEsU0FBQztvQkFDUixZQUFZLEVBQUUsQ0FBQyxrQkFBa0IsQ0FBQztvQkFDbEMsT0FBTyxFQUFFO3dCQUNQLFlBQVk7d0JBQ1osZ0JBQWdCO3FCQUNqQjtvQkFDRCxPQUFPLEVBQUUsQ0FBQyxrQkFBa0IsQ0FBQztpQkFDOUI7O0lBQzZCLHNCQUFDO0NBQUEsQUFSL0IsSUFRK0I7U0FBbEIsZUFBZSIsInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IE5nTW9kdWxlIH0gZnJvbSBcIkBhbmd1bGFyL2NvcmVcIjtcclxuaW1wb3J0IHsgTWF0VG9vbGJhck1vZHVsZSB9IGZyb20gXCJAYW5ndWxhci9tYXRlcmlhbFwiO1xyXG5pbXBvcnQgeyBDb21tb25Nb2R1bGUgfSBmcm9tIFwiQGFuZ3VsYXIvY29tbW9uXCI7XHJcbmltcG9ydCB7IER4Y0hlYWRlckNvbXBvbmVudCB9IGZyb20gXCIuL2R4Yy1oZWFkZXIuY29tcG9uZW50XCI7XHJcblxyXG5ATmdNb2R1bGUoe1xyXG4gIGRlY2xhcmF0aW9uczogW0R4Y0hlYWRlckNvbXBvbmVudF0sXHJcbiAgaW1wb3J0czogW1xyXG4gICAgQ29tbW9uTW9kdWxlLFxyXG4gICAgTWF0VG9vbGJhck1vZHVsZVxyXG4gIF0sXHJcbiAgZXhwb3J0czogW0R4Y0hlYWRlckNvbXBvbmVudF1cclxufSlcclxuZXhwb3J0IGNsYXNzIERYQ0hlYWRlck1vZHVsZSB7fVxyXG4iXX0=
