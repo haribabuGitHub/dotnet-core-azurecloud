@@ -13,8 +13,8 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Common;
     using Claims.UtilitiesAPI.Models;
     using Claims.UtilitiesAPI.Models.Supplements;
+    using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
-    using Microsoft.Security.Application;
 
 
     /// <summary>
@@ -30,7 +30,8 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <returns>Dictionary.</returns>
         internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
