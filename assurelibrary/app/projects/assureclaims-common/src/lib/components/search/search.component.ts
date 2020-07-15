@@ -66,6 +66,7 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
     setTimeout(() => {
       let el = this.field.nativeElement.querySelector('.mat-form-field-infix');
       el.style.width = 'auto';
+      el.style['margin-left'] = '2%';
       el = this.field.nativeElement.querySelector('input.mat-chip-input');
       //// el.style.width = '800px';
       el = this.field.nativeElement.querySelector('mat-form-field-flex');
@@ -160,7 +161,10 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
 
   selected(event: MatAutocompleteSelectedEvent): void {
     //// this.resultDisplay.push(event.option.viewValue);
-    this.filterInput.nativeElement.value = event.option.viewValue;
+    let val = event.option.viewValue;
+    val = val.replace(':', '');
+    val += ':';
+    this.filterInput.nativeElement.value = val;
     this.searchEvent.emit(EAction.ADD);
     this.searchCtrl.setValue(null);
   }

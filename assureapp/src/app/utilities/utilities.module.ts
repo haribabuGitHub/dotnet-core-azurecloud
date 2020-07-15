@@ -1,3 +1,4 @@
+import { ModalFormComponent } from './../core/components/modal-form.component';
 import { MenuComponent } from './../core/components/menu/menu.component';
 import { UtilityMenuComponent } from './menu/menu.component';
 import { ShowErrorsComponent } from './error-template.component';
@@ -36,7 +37,8 @@ import { NgxMatTimepickerModule } from '@angular-material-components/datetime-pi
 import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
-  ButtonModule, NumberModule, TimepickerModule, CrudTableModule
+  ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
+  ConfirmationDialogModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -65,7 +67,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
 
 
 @NgModule({
-  declarations: [UtilitiesComponent, GeneralsystemparameterComponent,
+  declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
     ListComponent, ExampleComponent, ClaimsectionComponent,
     EmailsectionComponent, EventsectionComponent,
     GeneralsectionComponent, PolicysectionComponent,

@@ -1,7 +1,7 @@
 import { OnInit, SimpleChanges } from "@angular/core";
 import { EventEmitter } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
-import { CssUtils } from "../utils";
+import { CssUtils } from '../utils';
 export declare class DxcRadioComponent implements OnInit {
     private utils;
     checked: boolean;
@@ -12,12 +12,14 @@ export declare class DxcRadioComponent implements OnInit {
     name: string;
     required: boolean | string;
     labelPosition: string;
-    checkedChange: EventEmitter<any>;
     margin: string;
     size: string;
+    value: string;
+    onChange: EventEmitter<any>;
     className: any;
     isLight: boolean;
     isDark: boolean;
+    renderedChecked: boolean;
     defaultInputs: BehaviorSubject<any>;
     sizes: {
         small: string;
@@ -30,7 +32,8 @@ export declare class DxcRadioComponent implements OnInit {
     constructor(utils: CssUtils);
     calculateWidth(inputs: any): string;
     ngOnInit(): void;
-    onChange(event: any): void;
+    onValueChange($event: any): void;
     setTextAlign(labelPosition: any): string;
     getDynamicStyle(inputs: any): string;
+    ngOnDestroy(): void;
 }

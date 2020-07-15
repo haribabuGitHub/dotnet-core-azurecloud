@@ -11,7 +11,6 @@ export declare class DxcBoxComponent implements OnInit {
     size: string;
     sizes: {
         small: string;
-        smallplus: string;
         medium: string;
         large: string;
         fillParent: string;

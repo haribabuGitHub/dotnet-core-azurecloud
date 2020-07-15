@@ -1,14 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using Claims.Application.RMUtilities;
-using Claims.ExceptionTypes;
-using Claims.BusinessAdaptor.Common;
-using System.Xml;
-using Claims.Common;
-namespace Claims.BusinessAdaptor
+﻿namespace Claims.BusinessAdaptor.RMUtilities
 {
+    using System;
+    using System.Xml;
+    using Claims.Application.RMUtilities;
+    using Claims.ExceptionTypes;
+    using Claims.BusinessAdaptor.Common;
+    using Claims.Common;
+
     /// <summary>
     ///Purpose :   Contains the methods for Code Relationships.
     /// </summary>
@@ -23,13 +21,12 @@ namespace Claims.BusinessAdaptor
         /// <returns></returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            CodeRelationships objFormSetup = null;
+            CodeRelationships objFormSetup;
             try
             {
                 objFormSetup = new CodeRelationships(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 objFormSetup.LanguageCode = base.userLogin.objUser.NlsCode;
                 p_objXmlOut = objFormSetup.Get(p_objXmlIn);
-
                 return true;
 
             }
@@ -43,22 +40,17 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("CodeRelationshipsAdaptor.Get.Error",base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFormSetup = null;
-            }
         }
 
 
         public bool GetSubData(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            CodeRelationships objFormSetup = null;
+            CodeRelationships objFormSetup;
             try
             {
                 objFormSetup = new CodeRelationships(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 objFormSetup.LanguageCode = base.userLogin.objUser.NlsCode;
                 p_objXmlOut = objFormSetup.GetSubData(p_objXmlIn);
-
                 return true;
 
             }
@@ -72,10 +64,6 @@ namespace Claims.BusinessAdaptor
                 p_objErrOut.Add(p_objException, Globalization.GetString("CodeRelationshipsAdaptor.GetSubData.Error",base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objFormSetup = null;
-            }
         }
 
         /// <summary>
@@ -87,12 +75,13 @@ namespace Claims.BusinessAdaptor
         /// <returns></returns>
         public bool GetRelatedLossComponents(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            CodeRelationships objSys = null; 		
+            CodeRelationships objFormSetup; 		
             try
             {
 
-                objSys = new CodeRelationships(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSys.GetRelatedLossComponents(p_objXmlIn);
+                objFormSetup = new CodeRelationships(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objFormSetup.LanguageCode = base.userLogin.objUser.NlsCode;
+                p_objXmlOut = objFormSetup.GetRelatedLossComponents(p_objXmlIn);
                 return true;
             }
             catch (RMAppException p_objException)
@@ -104,10 +93,6 @@ namespace Claims.BusinessAdaptor
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("CodeRelationshipsAdaptor.Save.Error",base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 
@@ -120,12 +105,13 @@ namespace Claims.BusinessAdaptor
         /// <returns></returns>
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            CodeRelationships objSys = null; 		
+            CodeRelationships objFormSetup; 		
             try
             {
 
-                objSys = new CodeRelationships(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSys.Save(p_objXmlIn);
+                objFormSetup = new CodeRelationships(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objFormSetup.LanguageCode = base.userLogin.objUser.NlsCode;
+                p_objXmlOut = objFormSetup.Save(p_objXmlIn);
                 return true;
             }
             catch (RMAppException p_objException)
@@ -137,10 +123,6 @@ namespace Claims.BusinessAdaptor
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("CodeRelationshipsAdaptor.Save.Error",base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objSys = null;
             }
         }
 

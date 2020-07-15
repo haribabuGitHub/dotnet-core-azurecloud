@@ -2,9 +2,13 @@ import { OnInit, EventEmitter, SimpleChanges } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 export declare class DxcPaginatorComponent implements OnInit {
     currentPage: number;
+    private _currentPage;
     itemsPerPage: number;
+    private _itemsPerPage;
     totalItems: number;
+    private _totalItems;
     paginationActions: Array<string>;
+    private _paginationActions;
     firstFunction: EventEmitter<any>;
     nextFunction: EventEmitter<any>;
     prevFunction: EventEmitter<any>;

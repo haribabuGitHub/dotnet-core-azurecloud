@@ -18,10 +18,10 @@ export enum GridMode {
 
 
 export interface Code {
-  Id: number;
-  Table: string;
-  ShortCode: string;
-  Desc: string;
+  id: number;
+  table: string;
+  shortCode: string;
+  desc: string;
 }
 
 export enum EUserLookupOptions

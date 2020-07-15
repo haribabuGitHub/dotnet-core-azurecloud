@@ -10,6 +10,10 @@
   <ItemGroup>
     <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
     <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="4.7.0" />
     <PackageReference Include="System.Data.OleDb" Version="4.7.0" />
     <PackageReference Include="System.Data.SqlClient" Version="4.8.1" />

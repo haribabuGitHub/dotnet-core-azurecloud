@@ -9,4 +9,5 @@ export declare class ThemeDirective implements OnInit, OnDestroy {
     ngOnInit(): void;
     ngOnDestroy(): void;
     updateTheme(theme: Theme): void;
+    private getTheme;
 }

@@ -1,0 +1,38 @@
+import { OnInit, EventEmitter } from '@angular/core';
+import { ControlValueAccessor } from '@angular/forms';
+export declare class TextinputComponent implements OnInit, ControlValueAccessor {
+    prefix: string;
+    suffix: string;
+    prefixIconSrc: string;
+    suffixIconSrc: string;
+    theme: string;
+    disabled: boolean;
+    required: boolean;
+    multiline: boolean;
+    invalid: boolean;
+    label: string;
+    assistiveText: string;
+    name: string;
+    value: string;
+    margin: any;
+    size: string;
+    onClickSuffix: EventEmitter<any>;
+    onClickPrefix: EventEmitter<any>;
+    onChange: EventEmitter<any>;
+    onBlur: EventEmitter<any>;
+    valueChange: EventEmitter<string>;
+    constructor();
+    onTouched: () => void;
+    onChangeRegister: (val: any) => void;
+    ngOnInit(): void;
+    onChanges: (value: any) => void;
+    onClickPrefixs: () => void;
+    onClickSuffixs: () => void;
+    onClickSuffixHandler($event: any): void;
+    onClickPrefixHandler($event: any): void;
+    onBlurs: (value: any) => void;
+    writeValue(val: any): void;
+    registerOnChange(fn: any): void;
+    registerOnTouched(fn: any): void;
+    setDisabledState(boolv: boolean): void;
+}

@@ -297,7 +297,7 @@ export class GeneralsystemparameterService {
       stratawareConsumerUrl: [''], //doubt
       stratwareServiceUrl: [''], //doubt
       fnolReserve: [false], //doubt
-      autoFillDpteid: [], //doubt
+      autoFillDpteid: [{ shortCode: '', desc: '', id: 0 }],
       useToken: [false], // doubt
       useTokenActivationCode: [''], // doubt
       useMedicalManagement: [false], //doubt
@@ -360,6 +360,9 @@ export class GeneralsystemparameterService {
       incidentCollectionList: [],
       jurisInPolicyTrackingList: [],
       orgLevelList: [],
+      psoEventIdList: [],
+      tmUserIdList: [],
+      languageFormatList: [],
       searchExternalPolicyList: [],
       taskManagerEmailList: [],
       tmEmailUsersList: [[{}]],
@@ -564,7 +567,7 @@ export class GeneralsystemparameterService {
     return this._reqResource.multiLingualResource(_request);
   }
 
-  getUtilityPath(href: string): string{
+  getUtilityPath(href: string): string {
     return this._reqResource.createUtiltyPath(href);
   }
 

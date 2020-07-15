@@ -1,4 +1,3 @@
-/// <reference types="node" />
 import { OnInit, SimpleChanges } from '@angular/core';
 import { EventEmitter } from 'events';
 import { DxcTabsComponent } from '../dxc-tabs/dxc-tabs.component';
@@ -7,12 +6,16 @@ export declare class DxcTabbedSectionComponent implements OnInit {
     tabsMode: string;
     tabsTheme: string;
     disableTabsRipple: boolean;
+    private _disableTabsRipple;
     stickAtPx: number;
+    private _stickAtPx;
     sections: Array<any>;
+    private _sections;
     sectionTabGroup: DxcTabsComponent;
     tabChange: EventEmitter;
     selectecTab: number;
     styledDxcSectionTabbedGroup: string;
+    tabId: number;
     private TABS_HEIGHT;
     offset: number;
     defaultInputs: BehaviorSubject<any>;

@@ -143,3 +143,99 @@ ul {
 .active .nav-indicator {
   transform: scaleY(1);
 }
+
+.jstree-icon {
+  background-image: url("assets/images/32px.png") !important
+}
+
+.jstree-default .jstree-file {
+  background: url("assets/images/32px.png") -100px -68px no-repeat !important
+}
+
+.jstree-default .jstree-folder {
+  background: url("assets/images/32px.png") -260px -4px no-repeat !important
+}
+
+.jstree-default>.jstree-container-ul .jstree-loading>.jstree-ocl {
+  background: url("assets/images/throbber.gif") center center no-repeat !important
+}
+
+.jstree-default-small>.jstree-container-ul .jstree-loading>.jstree-ocl {
+  background: url("assets/images/throbber.gif") center center no-repeat !important
+}
+
+.jstree-default-large>.jstree-container-ul .jstree-loading>.jstree-ocl {
+  background: url("assets/images/throbber.gif") center center no-repeat !important
+}
+
+
+.icon-dxc {
+  box-sizing: border-box;
+  position: relative;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: baseline;
+  text-align: center;
+  margin: 0;
+  min-width: 64px;
+  line-height: 36px;
+  padding: 0 16px;
+  border-radius: 4px;
+  overflow: visible;
+  transform: translate3d(0, 0, 0);
+  transition: background 400ms cubic-bezier(0.25, 0.8, 0.25, 1),box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 0;
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+  padding: 0;
+  flex-shrink: 0;
+  }
+  .icon-dxc.icon-primary {
+  background-color: #dcdcdc;
+  color: #fff;
+  box-shadow: 0 1px 0px 0px rgba(0,0,0,.2), 0 4px 10px 0 rgba(0,0,0,.14), 0 1px 2px 0 rgba(0,0,0,.12);
+  }
+  .icon-dxc .icon-dxc-wrapper {
+  padding: 9px 0;
+  display: inline-block;
+  line-height: 24px;
+  }
+  .mat-icon {
+  background-repeat: no-repeat;
+  display: inline-block;
+  fill: currentColor;
+  height: 24px;
+  width: 24px;
+  }
+  .material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  }
+  .separator {
+  border-bottom: 1px solid #d7d7d7;
+  margin-bottom: 12px !important;
+  }
+  .toolbar-space {
+  padding: 1% 0% 1% 0%;
+  }

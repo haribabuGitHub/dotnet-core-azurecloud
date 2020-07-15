@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Subject, Observable } from 'rxjs';
-
-
+import { Subject, Observable, BehaviorSubject } from 'rxjs';
+import { FormGroup } from '@angular/forms';
 
 export interface IRoute {
   title: string;
@@ -22,9 +21,11 @@ export interface IworkScreen {
 export class RouteNavigationService {
   private routeDatasubject = null;
   private workScreenSubject = null;
+  private formGroupCtrlSubject = null;
 
   constructor() {
     this.routeDatasubject = new Subject<any>();
+    this.formGroupCtrlSubject = new BehaviorSubject<any>({});
     this.workScreenSubject = new Subject<Array<IworkScreen>>();
   }
 
@@ -48,6 +49,14 @@ export class RouteNavigationService {
 
   getWorkScreen(): Observable<IworkScreen> {
     return this.workScreenSubject.asObservable();
+  }
+
+  setFormCtrl(message: FormGroup) {
+    this.formGroupCtrlSubject.next(message);
+  }
+
+  getFormCtrl(): Observable<FormGroup> {
+    return this.formGroupCtrlSubject.asObservable();
   }
 
 }

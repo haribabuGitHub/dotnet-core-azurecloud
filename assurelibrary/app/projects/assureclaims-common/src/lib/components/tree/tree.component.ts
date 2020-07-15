@@ -1,7 +1,8 @@
+import { Action } from './../grid/gridaction';
 import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
-import { IRequest } from './../../models/startup/configuration.model';
+import { IRequest, EMethod, EAction } from './../../models/startup/configuration.model';
 import { OrgTreeService } from '../../services/org-tree.service';
-import { Component, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, forwardRef, OnChanges, SimpleChanges } from '@angular/core';
 import { TreeNode } from './tree.interface';
 declare var $: any;
 
@@ -15,13 +16,16 @@ declare var $: any;
     multi: true
   }]
 })
-export class TreeComponent implements OnInit, ControlValueAccessor {
+export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
   resultValue: TreeNode | Array<TreeNode>;
 
 
   @Input('treerequest') treeRequest: IRequest;
   @Input('topnode') topNode = new Array<TreeNode>();
   @Input('allowmultipleselection') allowMultipleSelection = false;
+  @Input() reload = false;
+  @Output() action = new EventEmitter<EAction>();
+
   @Output()
   resultChange: EventEmitter<TreeNode | Array<TreeNode>> =
     new EventEmitter<TreeNode | Array<TreeNode>>();
@@ -49,6 +53,15 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
     this.populateTree();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.reload && changes.rleoad.firstChange ||
+      (changes.reload.currentValue !== changes.reload.previousValue)) {
+      if (this.reload) {
+        this.populateTree();
+      }
+    }
+  }
+
 
   private populateTree(level?, type?, config?) {
     this.helper.getTreeList(this.treeRequest).subscribe((response) => {
@@ -65,6 +78,7 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
       if (!$('#treecontainer').jstree(true)) {
         this.CreateTreeDOM(data);
       } else {
+        let self = this;
         $('#treecontainer').jstree(true).settings.core.data = function (obj, cb) {
           if (obj.id === '#') {
             cb.call(this, data);
@@ -72,8 +86,12 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
           } else {
             this.rghChildNode.parentFuncId = obj.original.id;
             ///himaa this.this.orghChildNode.chkFilter = orghierarchyVM.sChkFilter.chk ? 1 : 0;
-            this.this.orghChildNode.codeid = obj.original.code;
-            this.helper.childNodeList(this.orghChildNode).then(function (childNode) {
+            ///this.this.orghChildNode.codeid = obj.original.code;
+            let requestI: IRequest = {
+              url: obj.original._links.children.href,
+              methodtype: EMethod.GET
+            }
+            self.helper.childNodeList(requestI).subscribe((childNode) => {
               cb.call(this, childNode);
             });
           }
@@ -86,6 +104,7 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
   }
 
   CreateTreeDOM(data) {
+    var self = this;
     $('#treecontainer').jstree({
       core: {
         multiple: this.allowMultipleSelection,
@@ -95,8 +114,13 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
           } else {
             //this.orghChildNode.parentFuncId = obj.original.id;
             ////jhomaaa this.orghChildNode.chkFilter = orghierarchyVM.sChkFilter.chk ? 1 : 0;
-           /// this.orghChildNode.codeid = obj.original.code;
-            this.helper.childNodeList(this.orghChildNode).then(function (childNode) {
+            /// this.orghChildNode.codeid = obj.original.code;
+
+            let requestI: IRequest = {
+              url: obj.original._links.children.href,
+              methodtype: EMethod.GET
+            }
+            self.helper.childNodeList(requestI).subscribe((childNode) => {
               cb.call(this, childNode);
             });
           }
@@ -110,17 +134,16 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
       plugins: ['contextmenu', 'themes', 'json_data'],
       contextmenu: {
         select_node: false,
-        // himmaaa  'items': reportMenu
+        items: this.reportMenu
       }
 
     });
 
     $('#treecontainer').on('changed.jstree', (e, node) => {
-      // if (angular.equals(node.action, 'select_node')) {
-      //   orghierarchyVM.showSelected(node.node.original, true);
-      // } else {
-      //   //orghierarchyVM.showSelected(node.node.original, false);
-      // }
+      if (node.action === 'select_node') {
+        this.result = node.node.original as TreeNode;
+        this.action.emit(EAction.SELECT);
+      }
     });
 
     $('#treecontainer').on('click', '.jstree-disabled', (e, data) => {
@@ -130,8 +153,11 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
         const jstreeDomModel = $('#treecontainer').jstree(true)._model.data;
         if (jstreeDomModel) {
           nodeModel = jstreeDomModel[nodeId].original;
-          this.result = nodeModel as TreeNode;
         }
+      }
+
+      if (nodeModel['id']) {
+        this.result = nodeModel as TreeNode;
       }
     });
 
@@ -161,4 +187,95 @@ export class TreeComponent implements OnInit, ControlValueAccessor {
   registerOnTouched(fn: any): void {
     this.registerOnTouchFn = fn;
   }
+
+  reportMenu(node) {
+    // build your menu depending on node id
+    return {
+      createItem: {
+        label: 'Expand',
+        // "action": function (obj) { alert(obj.text()) },
+        _class: 'class',
+        submenu: {
+          company: {
+            label: 'Comapny',
+            action: (node) => { this.expandTreeNode(node); },
+            _class: 'class',
+            level: { value: 'CO', text: 'Company', id: 1006, level: 2 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          },
+          operation: {
+            label: 'Operation',
+            action: (node) => { this.expandTreeNode(node) },
+            _class: 'class',
+            level: { value: 'O', text: 'Operation', id: 1007, level: 3 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          },
+          region: {
+            label: 'Region',
+            action: (node) => { this.expandTreeNode(node) },
+            _class: 'class',
+            level: { value: 'R', text: 'Region', id: 1008, level: 4 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          },
+          division: {
+            label: 'Division',
+            action: (node) => { this.expandTreeNode(node) },
+            _class: 'class',
+            level: { value: 'D', text: 'Division', id: 1009, level: 5 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          },
+          location: {
+            label: 'Location',
+            action: (node) => { this.expandTreeNode(node) },
+            _class: 'class',
+            level: { value: 'L', text: 'Location', id: 1010, level: 6 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          },
+          facility: {
+            label: 'Facility',
+            action: (node) => { this.expandTreeNode(node); },
+            _class: 'class',
+            level: { value: 'F', text: 'Facility', id: 1011, level: 7 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          },
+          department: {
+            label: 'Department',
+            action: (node) => { this.expandTreeNode(node) },
+            _class: 'class',
+            level: { value: 'DT', text: 'Department', id: 1012, level: 8 },
+            _disabled: (node) => {
+              return this.disableNodeLevel(node);
+            }
+          }
+        }
+      }
+    };
+  }
+
+  expandTreeNode(node) {
+    let inst = $.jstree.reference(node.reference)
+      , item = inst.get_node(node.reference)
+      , level = node.item.level
+  }
+
+  disableNodeLevel(node) {
+    var inst = $.jstree.reference(node.reference)
+      , item = inst.get_node(node.reference)
+      , level = node.item.level
+
+
+  }
+
 }

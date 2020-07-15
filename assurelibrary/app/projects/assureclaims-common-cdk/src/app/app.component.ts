@@ -1,3 +1,5 @@
+import { LookupType } from './../../../assureclaims-common/src/lib/models/lookup/lookup.model';
+import { Mode, GridMode, ELookupType } from './../../../assureclaims-common/src/lib/models/lookup/lookup';
 import { IRequest, EMethod } from './../../../assureclaims-common/src/lib/models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { TreeNode } from './../../../assureclaims-common/src/lib/components/tree/tree.interface';
@@ -20,10 +22,15 @@ export class AppComponent implements OnInit {
   title = 'assureclaims-common-cdk';
   treeSourceRequest = TreeSourceRequest;
   allowMultipleSelection = true;
+  orgResult = {id: 0, shortCode: '', desc:''};
+
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
   topNode: Array<TreeNode> = [{
     name: 'Organization Hierarchy',
     text: 'Organization Hierarchy',
-    lastname: '3102016_PT21',
+    lastName: '3102016_PT21',
     ischild: '1',
     child_name: 'company',
     code: 'C',

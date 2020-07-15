@@ -1,7 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { ConfirmationDialogService } from 'assureclaims-common';
+import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
+import { Component, OnInit, SkipSelf } from '@angular/core';
+import { Location } from '@angular/common';
+
 import { IRoute, IworkScreen, RouteNavigationService } from '../../services/route-navigation.service';
 import { Subscription } from 'rxjs';
-import { Router, NavigationStart, NavigationEnd, Event, NavigationError } from '@angular/router';
+import { Router, NavigationStart, ActivatedRoute, NavigationEnd, Event, NavigationError, ActivatedRouteSnapshot } from '@angular/router';
 
 
 @Component({
@@ -15,7 +19,11 @@ export class NavigationBarComponent implements OnInit {
   currentRoute = Array<IRoute>();
   workScreens = Array<IworkScreen>();
 
-  constructor(private router: Router, private routeNavigationService: RouteNavigationService) { }
+  constructor(private router: Router, private route: ActivatedRoute,
+    private location: Location,
+    private routeNavigationService: RouteNavigationService,
+    private confirmationDialogService: ConfirmationDialogService) {
+  }
 
   ngOnInit() {
     this.router.events.subscribe((event: Event) => {
@@ -32,7 +40,7 @@ export class NavigationBarComponent implements OnInit {
         for (let i = 0; i < url.length; i++) {
           const name = url[i];
           if (name !== '') {
-            let href = (i === 0) ? '..' : '';
+            let href = (i === 0) ? '' : '';
 
             href = href + '/' + name;
             const routeO: IRoute = {
@@ -57,14 +65,12 @@ export class NavigationBarComponent implements OnInit {
           const workScreen: IworkScreen = {
             name: screenIdentifier,
             title: title,
-            href: '../' + event.url,
+            href: '/' + event.url,
             route: this.currentRoute
           };
           this.workScreens.push(workScreen);
           this.routeNavigationService.setWorkScreen(workScreen);
         }
-
-
       }
 
       if (event instanceof NavigationError) {
@@ -78,6 +84,37 @@ export class NavigationBarComponent implements OnInit {
       debugger;
       this.dataPassed = x;
     });
+
+    this.router.routeReuseStrategy.shouldReuseRoute = () => { return false; }
   }
+  refresh = () => {
+    let isFormDirty = false;
+    this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
+    if (!isFormDirty) {
+      this.router.navigateByUrl(this.router.url);
+    } else {
+      const options = {
+        title: 'Confirmation',
+        message: 'Data has been changed. Are you sure you want to navigate?',
+        cancelText: 'Cancel',
+        confirmText: 'Confirm'
+      };
+
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.router.navigateByUrl(this.router.url);
+        }
+      });
+    }
+    // this.router.navigateByUrl('/utilities/systemparameter', { skipLocationChange: true }).then(() => {
+    //   this.router.navigate(['/utilities/systemparameter']);
+    // });
+
+  }
+
+  // ngOnDestroy() {
+  //   this.subscription.unsubscribe();
+  // }
 
 }

@@ -1,6 +1,7 @@
-<mat-form-field class="example-chip-list" #field (blur)="onBlur1($event)">
+<mat-form-field class="example-chip-list chipdxc" #field (blur)="onBlur1($event)">
   <mat-chip-list #chipList aria-label="Filter selection">
-    <mat-chip *ngFor="let selectedFilter of resultDisplay" [selectable]="selectable" [removable]="removable"
+    <mat-chip *ngFor="let selectedFilter of resultDisplay" class="chipfilter"
+    [selectable]="selectable" [removable]="removable"
       (removed)="remove(selectedFilter)">
       {{selectedFilter.chipText}}
       <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
@@ -10,7 +11,7 @@
   bottom: 0;
   right: 0;
   line-height: 1; top: 12px;">
-      <a href="#" id="gwt-debug-filterBox-Expand" style="    color: #16b;
+      <a target="_self" id="gwt-debug-filterBox-Expand" style="    color: #16b;
       text-decoration: none;">({{chipCount}})</a>
     </div>
     <!-- <div style="display: inline-flex;">

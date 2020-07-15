@@ -1,5 +1,8 @@
 import { ButtonComponent } from './../../button/button.component';
-import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, AfterViewInit, ViewEncapsulation } from '@angular/core';
+import {
+  Component, ElementRef, ViewChild, OnInit, Input, Output,
+  EventEmitter, AfterViewInit, ViewEncapsulation, ContentChild, TemplateRef
+} from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
 import { MatAutocompleteSelectedEvent, MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -39,6 +42,8 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input() codeGridStateReq: IRequest;
   @Input('defaulttoolbar') defaulttoolbar: boolean = true;
   @Input('customtoolbar') customtoolbar: boolean = false;
+  @Input('custompanel') customPanel = false;
+  @Input('overridemodal') overrideModal = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input() node = '';
   @Input('setSelectionResult') setSelectionResult: (input: any) => [{}];
@@ -63,7 +68,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
 
   resultValue;
-  isPanelOpen = false;
+  @Input() isPanelOpen = false;
+
+  @Output() isPanelOpenChange = new EventEmitter<boolean>();
   visible = true;
   selectable = true;
   removable = true;
@@ -72,7 +79,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   filteredOptions: Observable<T[]>;
   lookupTypeValues = ELookupType;
   lookupModeValues = Mode;
-  chipwidth = 172;
+  chipwidth = 272;
   displayValue = '';
   hideTemplateBox = false;
   RowSelectionTypeValues = RowSelectionType;
@@ -83,6 +90,10 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   constructor(private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
     console.log('this.type', this.lookupType);
   }
+
+  @ContentChild(TemplateRef, { static: true })
+  templateRef: TemplateRef<any>;
+
 
   ngOnInit() {
     if (this.lookupType === this.lookupTypeValues.SINGLE) {
@@ -101,7 +112,8 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   gridEventResponse = (ev) => {
     switch (ev.eventtype) {
       case EventType.CLICK:
-        this.setResult(ev.data);
+        // this.setResult(ev.data);
+        this.result = ev.data;
         this.lookupEvent.emit(Action.ADD);
         this.isPanelOpen = !this.isPanelOpen;
         break;
@@ -117,6 +129,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
       this.isPanelOpen = !this.isPanelOpen;
       this.calcGridWidth();
     }, 0);
+    this.lookupEvent.emit(Action.PANELOPEN);
   }
 
   openPanelList = (event) => {
@@ -228,7 +241,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   private setResult(val) {
-    if (this.lookupType == ELookupType.MULTI) {
+    if (this.lookupType === ELookupType.MULTI) {
       if (!this.resultValue) {
         this.resultValue = [];
       }
@@ -243,10 +256,10 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
     else {
       switch (this.lookupType) {
         case ELookupType.MULTI:
-          if (val.constructor === Array) {
+          if (val && val.constructor === Array) {
             val.forEach(element => {
               const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
-            if (!filteredValue || filteredValue.length === 0) {
+              if (!filteredValue || filteredValue.length === 0) {
                 this.resultValue.push(element);
                 this.lookupDisplayFn(element);
               }

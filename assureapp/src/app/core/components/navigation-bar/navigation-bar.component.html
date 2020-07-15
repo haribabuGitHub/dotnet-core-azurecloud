@@ -1,7 +1,7 @@
 <div class="row">
   <div class="col-12">
     <div class="mb-2 ml-2 mt-2">
-      <div class="collapse dont-collapse-sm" id="displayOptions" style="
+      <div class="collapse dont-collapse-sm" id="displayOptions" *ngIf="currentRoute.length  > 0" style="
           border: 1px solid #ddd;
           padding: 0.5% 1% 0.2% 1%;
           border-radius: 9px;
@@ -10,9 +10,7 @@
           <ol class="breadcrumb pt-0">
             <li class="breadcrumb-item" *ngFor="let screen of currentRoute; let last = last;">
               <ng-container *ngIf="screen.title !==''">
-
-                <a *ngIf="!last"
-                routerlinkactive="active" class="active" [routerLink]="[screen.url]">
+                <a *ngIf="!last" routerlinkactive="active" class="active" [routerLink]="[screen.url]">
                   {{screen.title}}
                 </a>
                 <a *ngIf="last">{{screen.title}}</a>
@@ -20,9 +18,18 @@
             </li>
           </ol>
         </nav>
-        <div class="float-md-right"><span class="mb-2 d-inline-block float-md-left"><a href="#"
-              class="mr-2 view-icon"><i class="simple-icon-magic-wand"></i> </a>
-            <a href="#" class="mr-2 view-icon"><i class="simple-icon-magic-wand"></i></a></span></div>
+        <div class="float-md-right">
+          <span class="mb-2 d-inline-block float-md-left">
+            <a target="_self" class="mr-2 view-icon" (click)="refresh()">
+              <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
+                refresh
+              </mat-icon>
+            </a>
+            <a href="#" class="mr-2 view-icon">
+              <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
+                close
+              </mat-icon>
+            </a></span></div>
       </div>
     </div>
   </div>

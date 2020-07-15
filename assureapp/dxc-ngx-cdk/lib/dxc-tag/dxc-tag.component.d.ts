@@ -33,7 +33,6 @@ export declare class DxcTagComponent implements OnInit {
     };
     onClickHandler($event: any): void;
     getShadowDepth(): string;
-    getStyledLink(): string;
     setDxcTagDynamicStyle(input: any): string;
     setTagContentDynamicStyle(input: any): string;
     setIconContainerDynamicStyle(input: any): string;
