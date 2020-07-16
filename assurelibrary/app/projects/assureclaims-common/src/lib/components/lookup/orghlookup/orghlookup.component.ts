@@ -125,7 +125,7 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
     console.log('call user lookup');
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
-    this.registerOnChangeFn(this.resultValue);
+    // this.registerOnChangeFn(this.resultValue);
   }
 
 

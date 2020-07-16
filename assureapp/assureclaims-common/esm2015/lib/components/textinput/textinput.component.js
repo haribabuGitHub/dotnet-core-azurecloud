@@ -121,7 +121,7 @@ TextinputComponent.decorators = [
                         multi: true
                     }
                 ],
-                styles: ["assureclaims-common-textinput .mat-form-field-wrapper{padding-bottom:0!important}"]
+                styles: ["dxc-input-text::ng-deep .mat-form-field-wrapper{padding-bottom:0!important}dxc-input-text::ng-deep .mat-form-field-appearance-standard .mat-form-field-flex{padding-top:0!important}"]
             }] }
 ];
 /** @nocollapse */

@@ -54,10 +54,11 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.reload && changes.rleoad.firstChange ||
+    if (changes.reload !== undefined && changes.rleoad.firstChange ||
       (changes.reload.currentValue !== changes.reload.previousValue)) {
       if (this.reload) {
         this.populateTree();
+        this.reload = false;
       }
     }
   }

@@ -35,16 +35,16 @@ export class RouteNavigationService {
     this.routeDatasubject.next(message);
   }
 
-  clearRouteData() {
-    this.routeDatasubject.next();
-  }
-
   getRouteData(): Observable<any> {
     return this.routeDatasubject.asObservable();
   }
 
   setWorkScreen(message: IworkScreen) {
     this.workScreenSubject.next(message);
+  }
+
+  removeWorkScreen(index: number) {
+    this.workScreenSubject.next(index);
   }
 
   getWorkScreen(): Observable<IworkScreen> {

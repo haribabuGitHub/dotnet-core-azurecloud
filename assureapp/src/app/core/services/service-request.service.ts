@@ -37,6 +37,9 @@ export class ResourceRequestService {
     return this.resourceRequest(request);
   }
 
+  createClaimAPIPath(href: string): string {
+    return this.config.configservice.SERVER[ServiceRequest.BASEAPISERVER] + href;
+  }
 
   createClaimPath(href: string): string {
     return this.config.configservice.SERVER[ServiceRequest.CLAIMSERVER] + href;

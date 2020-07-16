@@ -19,7 +19,6 @@ import { DxcButtonModule, DxcPaginatorModule, DxcCheckboxModule, DXCInputTextMod
 import { ENTER, COMMA, T } from '@angular/cdk/keycodes';
 import '@angular/material/autocomplete';
 import { css } from 'emotion';
-import { isArray } from 'util';
 import '@angular/material/select';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { MatDialog as MatDialog$1 } from '@angular/material/dialog';
@@ -396,7 +395,7 @@ class InterceptorService {
             clientId: '' + localStorage.getItem('clientId') == null ?
                 localStorage.getItem('rma.csc.com') : '0',
             userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-            dsnName: localStorage.getItem('rma.csc.com.dsnName').replace(/\"/g, ''),
+            dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, ''),
         };
         /** @type {?} */
         const headersConfig = new HttpHeaders(headerJson);
@@ -3674,7 +3673,7 @@ TextinputComponent.decorators = [
                         multi: true
                     }
                 ],
-                styles: ["assureclaims-common-textinput .mat-form-field-wrapper{padding-bottom:0!important}"]
+                styles: ["dxc-input-text::ng-deep .mat-form-field-wrapper{padding-bottom:0!important}dxc-input-text::ng-deep .mat-form-field-appearance-standard .mat-form-field-flex{padding-top:0!important}"]
             }] }
 ];
 /** @nocollapse */
@@ -5359,90 +5358,21 @@ class DropdownComponent {
      */
     ngOnInit() {
         this.renderedValue = this.value || '';
-        if (this.renderedValue) {
-            this.getIconAndLabelByValue(this.renderedValue);
-        }
     }
     /**
      * @param {?} changes
      * @return {?}
      */
     ngOnChanges(changes) {
-        if (this.theme === "dark") {
-            this.isLight = false;
-            this.isDark = true;
-        }
-        else {
-            this.isLight = true;
-            this.isDark = false;
-        }
-        this.hasOptionsOnlyIcons();
-        this.renderedValue = this.value || '';
-        if (this._dxcSelect)
-            this._dxcSelect.writeValue(this.renderedValue);
-        this.getIconAndLabelByValue(this.renderedValue);
-        /** @type {?} */
-        const inputs = Object.keys(changes).reduce((/**
-         * @param {?} result
-         * @param {?} item
-         * @return {?}
-         */
-        (result, item) => {
-            result[item] = changes[item].currentValue;
-            return result;
-        }), {});
-        this.defaultInputs.next(Object.assign({}, this.defaultInputs.getValue(), inputs));
     }
     /**
      * @param {?} $event
      * @return {?}
      */
     valueChanged($event) {
-        this.value = $event.value;
-        this.onChange.emit($event.value);
-        // if (this.value === undefined || this.value === null) {
-        //   this.renderedValue = $event.value;
-        //   this.getIconAndLabelByValue(this.renderedValue);
-        //   this.onSelect($event.value);
-        // } else {
-        //   $event.source._selectionModel.clear();
-        //   $event.source.writeValue(this.renderedValue);
-        //   this.renderedValue = $event.value;
-        //   this.onSelect($event.value);
-        // }
-        this.onSelect($event.value);
-    }
-    /**
-     * @return {?}
-     */
-    hasOptionsOnlyIcons() {
-        if (this.options) {
-            this.onlyHasIcons = this.options.every((/**
-             * @param {?} option
-             * @return {?}
-             */
-            option => option.iconSrc && !option.label));
-        }
-    }
-    /**
-     * @param {?} value
-     * @return {?}
-     */
-    getIconAndLabelByValue(value) {
-        this.iconsToShow = [];
-        this.labeltoShow = [];
-        /** @type {?} */
-        const multipleValue = isArray(value) ? value : [value];
-        multipleValue.map((/**
-         * @param {?} value
-         * @return {?}
-         */
-        value => {
-            if (this.options[value - 1]) {
-                this.iconsToShow.push(this.options[value - 1].iconSrc);
-                this.labeltoShow.push(this.options[value - 1].label);
-            }
-        }));
+        this.value = $event;
+        this.onChange.emit($event);
+        this.onSelect($event);
     }
     /**
      * @param {?} val
@@ -5450,10 +5380,7 @@ class DropdownComponent {
      */
     writeValue(val) {
         this.value = val;
-        this.renderedValue = this.value || '';
-        if (this.renderedValue) {
-            this.getIconAndLabelByValue(this.renderedValue);
-        }
+        this.renderedValue = this.value;
     }
     /**
      * @param {?} fn
@@ -5711,10 +5638,11 @@ class TreeComponent {
      * @return {?}
      */
     ngOnChanges(changes) {
-        if (changes.reload && changes.rleoad.firstChange ||
+        if (changes.reload !== undefined && changes.rleoad.firstChange ||
             (changes.reload.currentValue !== changes.reload.previousValue)) {
             if (this.reload) {
                 this.populateTree();
+                this.reload = false;
             }
         }
     }
@@ -7515,7 +7443,7 @@ class OrghlookupComponent extends BaseComponent {
         console.log('call user lookup');
         this.resultValue = val;
         this.resultChange.emit(this.resultValue);
-        this.registerOnChangeFn(this.resultValue);
+        // this.registerOnChangeFn(this.resultValue);
     }
     /**
      * @return {?}

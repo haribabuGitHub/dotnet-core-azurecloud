@@ -33,7 +33,7 @@ export class InterceptorService implements HttpInterceptor {
       clientId: '' + localStorage.getItem('clientId') == null ?
         localStorage.getItem('rma.csc.com') : '0',
       userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-      dsnName: localStorage.getItem('rma.csc.com.dsnName').replace(/\"/g, ''),
+      dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, ''),
     };
     const headersConfig = new HttpHeaders(headerJson);
 

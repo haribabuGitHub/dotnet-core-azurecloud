@@ -26,11 +26,13 @@
     "@material-extended/mde": "^2.2.2",
     "ag-grid-angular": "^23.1.1",
     "ag-grid-community": "^23.1.1",
+    "angular-2-local-storage": "^3.0.2",
     "bootstrap": "^4.5.0",
     "emotion": "10.0.27",
     "file-saver": "^2.0.2",
     "immutable": "^4.0.0-rc.12",
     "jquery": "^3.5.1",
+    "jstree": "^3.3.10",
     "moment": "^2.24.0",
     "ng-click-outside": "^6.0.0",
     "ngx-mask": "^8.2.0",
@@ -41,7 +43,6 @@
     "tslib": "^1.10.0",
     "vanilla-text-mask": "^5.1.1",
     "xlsx": "^0.16.1",
-    "jstree": "^3.3.10",
     "zone.js": "~0.9.1"
   },
   "devDependencies": {

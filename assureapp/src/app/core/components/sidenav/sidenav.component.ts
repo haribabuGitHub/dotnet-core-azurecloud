@@ -14,7 +14,11 @@ export class SidenavComponent implements OnInit {
 
   ngOnInit() {
     this.routeNavigationService.getWorkScreen().subscribe(x => {
-      this.workScreen.push(x);
+      if (typeof (x) === 'number') {
+        this.workScreen.splice(x, 1);
+      } else {
+        this.workScreen.push(x);
+      }
     });
   }
 
