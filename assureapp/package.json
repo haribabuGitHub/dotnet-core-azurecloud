@@ -26,7 +26,6 @@
     "@material-extended/mde": "^2.2.2",
     "ag-grid-angular": "^23.1.1",
     "ag-grid-community": "^23.1.1",
-    "assureclaims-common": "file:./dist/dxc-ngx-cdk",
     "bootstrap": "^4.5.0",
     "emotion": "10.0.27",
     "file-saver": "^2.0.2",
