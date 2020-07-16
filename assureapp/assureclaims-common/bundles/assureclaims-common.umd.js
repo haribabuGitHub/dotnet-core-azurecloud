@@ -1,8 +1,8 @@
 (function (global, factory) {
-    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('@angular/common/http'), require('rxjs/operators'), require('rxjs'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('emotion'), require('util'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
-    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', '@angular/common/http', 'rxjs/operators', 'rxjs', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'emotion', 'util', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
-    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.ng.common.http, global.rxjs.operators, global.rxjs, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.emotion, global.util, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
-}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, http, operators, rxjs, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, emotion, util, select, ngxMaterialTimepicker, dialog) { 'use strict';
+    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('@angular/common/http'), require('rxjs/operators'), require('rxjs'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('emotion'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
+    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', '@angular/common/http', 'rxjs/operators', 'rxjs', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'emotion', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
+    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.ng.common.http, global.rxjs.operators, global.rxjs, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.emotion, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
+}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, http, operators, rxjs, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, emotion, select, ngxMaterialTimepicker, dialog) { 'use strict';
 
     pdfMake = pdfMake && pdfMake.hasOwnProperty('default') ? pdfMake['default'] : pdfMake;
     pdfFonts = pdfFonts && pdfFonts.hasOwnProperty('default') ? pdfFonts['default'] : pdfFonts;
@@ -400,7 +400,7 @@
                 clientId: '' + localStorage.getItem('clientId') == null ?
                     localStorage.getItem('rma.csc.com') : '0',
                 userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-                dsnName: localStorage.getItem('rma.csc.com.dsnName').replace(/\"/g, ''),
+                dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, ''),
             };
             /** @type {?} */
             var headersConfig = new http.HttpHeaders(headerJson);
@@ -3954,7 +3954,7 @@
                                 multi: true
                             }
                         ],
-                        styles: ["assureclaims-common-textinput .mat-form-field-wrapper{padding-bottom:0!important}"]
+                        styles: ["dxc-input-text::ng-deep .mat-form-field-wrapper{padding-bottom:0!important}dxc-input-text::ng-deep .mat-form-field-appearance-standard .mat-form-field-flex{padding-top:0!important}"]
                     }] }
         ];
         /** @nocollapse */
@@ -5668,9 +5668,6 @@
          */
         function () {
             this.renderedValue = this.value || '';
-            if (this.renderedValue) {
-                this.getIconAndLabelByValue(this.renderedValue);
-            }
         };
         /**
          * @param {?} changes
@@ -5681,30 +5678,6 @@
          * @return {?}
          */
         function (changes) {
-            if (this.theme === "dark") {
-                this.isLight = false;
-                this.isDark = true;
-            }
-            else {
-                this.isLight = true;
-                this.isDark = false;
-            }
-            this.hasOptionsOnlyIcons();
-            this.renderedValue = this.value || '';
-            if (this._dxcSelect)
-                this._dxcSelect.writeValue(this.renderedValue);
-            this.getIconAndLabelByValue(this.renderedValue);
-            /** @type {?} */
-            var inputs = Object.keys(changes).reduce((/**
-             * @param {?} result
-             * @param {?} item
-             * @return {?}
-             */
-            function (result, item) {
-                result[item] = changes[item].currentValue;
-                return result;
-            }), {});
-            this.defaultInputs.next(tslib.__assign({}, this.defaultInputs.getValue(), inputs));
         };
         /**
          * @param {?} $event
@@ -5715,59 +5688,9 @@
          * @return {?}
          */
         function ($event) {
-            this.value = $event.value;
-            this.onChange.emit($event.value);
-            // if (this.value === undefined || this.value === null) {
-            //   this.renderedValue = $event.value;
-            //   this.getIconAndLabelByValue(this.renderedValue);
-            //   this.onSelect($event.value);
-            // } else {
-            //   $event.source._selectionModel.clear();
-            //   $event.source.writeValue(this.renderedValue);
-            //   this.renderedValue = $event.value;
-            //   this.onSelect($event.value);
-            // }
-            this.onSelect($event.value);
-        };
-        /**
-         * @return {?}
-         */
-        DropdownComponent.prototype.hasOptionsOnlyIcons = /**
-         * @return {?}
-         */
-        function () {
-            if (this.options) {
-                this.onlyHasIcons = this.options.every((/**
-                 * @param {?} option
-                 * @return {?}
-                 */
-                function (option) { return option.iconSrc && !option.label; }));
-            }
-        };
-        /**
-         * @param {?} value
-         * @return {?}
-         */
-        DropdownComponent.prototype.getIconAndLabelByValue = /**
-         * @param {?} value
-         * @return {?}
-         */
-        function (value) {
-            var _this = this;
-            this.iconsToShow = [];
-            this.labeltoShow = [];
-            /** @type {?} */
-            var multipleValue = util.isArray(value) ? value : [value];
-            multipleValue.map((/**
-             * @param {?} value
-             * @return {?}
-             */
-            function (value) {
-                if (_this.options[value - 1]) {
-                    _this.iconsToShow.push(_this.options[value - 1].iconSrc);
-                    _this.labeltoShow.push(_this.options[value - 1].label);
-                }
-            }));
+            this.value = $event;
+            this.onChange.emit($event);
+            this.onSelect($event);
         };
         /**
          * @param {?} val
@@ -5779,10 +5702,7 @@
          */
         function (val) {
             this.value = val;
-            this.renderedValue = this.value || '';
-            if (this.renderedValue) {
-                this.getIconAndLabelByValue(this.renderedValue);
-            }
+            this.renderedValue = this.value;
         };
         /**
          * @param {?} fn
@@ -6073,10 +5993,11 @@
          * @return {?}
          */
         function (changes) {
-            if (changes.reload && changes.rleoad.firstChange ||
+            if (changes.reload !== undefined && changes.rleoad.firstChange ||
                 (changes.reload.currentValue !== changes.reload.previousValue)) {
                 if (this.reload) {
                     this.populateTree();
+                    this.reload = false;
                 }
             }
         };
@@ -8032,7 +7953,7 @@
                 console.log('call user lookup');
                 this.resultValue = val;
                 this.resultChange.emit(this.resultValue);
-                this.registerOnChangeFn(this.resultValue);
+                // this.registerOnChangeFn(this.resultValue);
             },
             enumerable: true,
             configurable: true

@@ -20,7 +20,6 @@ import { DxcButtonModule, DxcPaginatorModule, DxcCheckboxModule, DXCInputTextMod
 import { ENTER, COMMA, T } from '@angular/cdk/keycodes';
 import '@angular/material/autocomplete';
 import { css } from 'emotion';
-import { isArray } from 'util';
 import '@angular/material/select';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { MatDialog as MatDialog$1 } from '@angular/material/dialog';
@@ -418,7 +417,7 @@ var InterceptorService = /** @class */ (function () {
             clientId: '' + localStorage.getItem('clientId') == null ?
                 localStorage.getItem('rma.csc.com') : '0',
             userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-            dsnName: localStorage.getItem('rma.csc.com.dsnName').replace(/\"/g, ''),
+            dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, ''),
         };
         /** @type {?} */
         var headersConfig = new HttpHeaders(headerJson);
@@ -3972,7 +3971,7 @@ var TextinputComponent = /** @class */ (function () {
                             multi: true
                         }
                     ],
-                    styles: ["assureclaims-common-textinput .mat-form-field-wrapper{padding-bottom:0!important}"]
+                    styles: ["dxc-input-text::ng-deep .mat-form-field-wrapper{padding-bottom:0!important}dxc-input-text::ng-deep .mat-form-field-appearance-standard .mat-form-field-flex{padding-top:0!important}"]
                 }] }
     ];
     /** @nocollapse */
@@ -5686,9 +5685,6 @@ var DropdownComponent = /** @class */ (function () {
      */
     function () {
         this.renderedValue = this.value || '';
-        if (this.renderedValue) {
-            this.getIconAndLabelByValue(this.renderedValue);
-        }
     };
     /**
      * @param {?} changes
@@ -5699,30 +5695,6 @@ var DropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function (changes) {
-        if (this.theme === "dark") {
-            this.isLight = false;
-            this.isDark = true;
-        }
-        else {
-            this.isLight = true;
-            this.isDark = false;
-        }
-        this.hasOptionsOnlyIcons();
-        this.renderedValue = this.value || '';
-        if (this._dxcSelect)
-            this._dxcSelect.writeValue(this.renderedValue);
-        this.getIconAndLabelByValue(this.renderedValue);
-        /** @type {?} */
-        var inputs = Object.keys(changes).reduce((/**
-         * @param {?} result
-         * @param {?} item
-         * @return {?}
-         */
-        function (result, item) {
-            result[item] = changes[item].currentValue;
-            return result;
-        }), {});
-        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
     };
     /**
      * @param {?} $event
@@ -5733,59 +5705,9 @@ var DropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.value = $event.value;
-        this.onChange.emit($event.value);
-        // if (this.value === undefined || this.value === null) {
-        //   this.renderedValue = $event.value;
-        //   this.getIconAndLabelByValue(this.renderedValue);
-        //   this.onSelect($event.value);
-        // } else {
-        //   $event.source._selectionModel.clear();
-        //   $event.source.writeValue(this.renderedValue);
-        //   this.renderedValue = $event.value;
-        //   this.onSelect($event.value);
-        // }
-        this.onSelect($event.value);
-    };
-    /**
-     * @return {?}
-     */
-    DropdownComponent.prototype.hasOptionsOnlyIcons = /**
-     * @return {?}
-     */
-    function () {
-        if (this.options) {
-            this.onlyHasIcons = this.options.every((/**
-             * @param {?} option
-             * @return {?}
-             */
-            function (option) { return option.iconSrc && !option.label; }));
-        }
-    };
-    /**
-     * @param {?} value
-     * @return {?}
-     */
-    DropdownComponent.prototype.getIconAndLabelByValue = /**
-     * @param {?} value
-     * @return {?}
-     */
-    function (value) {
-        var _this = this;
-        this.iconsToShow = [];
-        this.labeltoShow = [];
-        /** @type {?} */
-        var multipleValue = isArray(value) ? value : [value];
-        multipleValue.map((/**
-         * @param {?} value
-         * @return {?}
-         */
-        function (value) {
-            if (_this.options[value - 1]) {
-                _this.iconsToShow.push(_this.options[value - 1].iconSrc);
-                _this.labeltoShow.push(_this.options[value - 1].label);
-            }
-        }));
+        this.value = $event;
+        this.onChange.emit($event);
+        this.onSelect($event);
     };
     /**
      * @param {?} val
@@ -5797,10 +5719,7 @@ var DropdownComponent = /** @class */ (function () {
      */
     function (val) {
         this.value = val;
-        this.renderedValue = this.value || '';
-        if (this.renderedValue) {
-            this.getIconAndLabelByValue(this.renderedValue);
-        }
+        this.renderedValue = this.value;
     };
     /**
      * @param {?} fn
@@ -6091,10 +6010,11 @@ var TreeComponent = /** @class */ (function () {
      * @return {?}
      */
     function (changes) {
-        if (changes.reload && changes.rleoad.firstChange ||
+        if (changes.reload !== undefined && changes.rleoad.firstChange ||
             (changes.reload.currentValue !== changes.reload.previousValue)) {
             if (this.reload) {
                 this.populateTree();
+                this.reload = false;
             }
         }
     };
@@ -8050,7 +7970,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
             console.log('call user lookup');
             this.resultValue = val;
             this.resultChange.emit(this.resultValue);
-            this.registerOnChangeFn(this.resultValue);
+            // this.registerOnChangeFn(this.resultValue);
         },
         enumerable: true,
         configurable: true
