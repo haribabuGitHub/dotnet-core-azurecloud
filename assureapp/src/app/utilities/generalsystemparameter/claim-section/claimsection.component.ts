@@ -8,8 +8,9 @@ import { baseCodesPath, baseResourcePath, baseGridStatePath } from '../../../cor
 
 
 const TreeSourceRequest: IRequest = {
-  url: 'http://localhost:62164/organisationhierarchy?format=tree&defaultlevel=F&allowedlevel=8&isfromlookup=true&effdatefilter=0',
-  methodtype: EMethod.GET
+  url: 'http://localhost:62164/organisationhierarchy',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
 };
 
 
@@ -82,7 +83,8 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
     params = params.append('allowedlevel', '8');
     params = params.append('isfromlookup', 'true');
     params = params.append('effdatefilter', '0');
-
+    this.treeSourceRequest.params = new HttpParams();
+    this.treeSourceRequest.params = params;
   }
 
   ngOnInit() {

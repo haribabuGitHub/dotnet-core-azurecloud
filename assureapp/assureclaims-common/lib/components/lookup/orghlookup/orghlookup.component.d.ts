@@ -29,6 +29,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     treeresultChange: EventEmitter<TreeNode | Array<TreeNode>>;
     treeresult: TreeNode;
     result: any;
+    reloadTree: boolean;
     orghLevel: {
         shortCode: string;
         label: string;
@@ -68,7 +69,9 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     displayFn: (code: ICodes) => string;
     search: () => void;
     actionChange: (event: EAction) => void;
+    searchClickFn: (event: any) => void;
     treeView: () => void;
     gridView: () => void;
+    gridEventResponse: (ev: any) => void;
 }
 export {};

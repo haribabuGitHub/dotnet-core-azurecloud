@@ -413,7 +413,7 @@ var InterceptorService = /** @class */ (function () {
             'Content-Type': 'application/json',
             Accept: 'application/json',
             Authorization: 'bearer ' + ((localStorage.getItem('session') == null) ?
-                localStorage.getItem('rma.csc.com.session').replace(/\"/g, '') : ''),
+                '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
             clientId: '' + localStorage.getItem('clientId') == null ?
                 localStorage.getItem('rma.csc.com') : '0',
             userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
@@ -5901,7 +5901,7 @@ var OrgTreeService = /** @class */ (function () {
     function (request) {
         switch (request.methodtype) {
             case EMethod.GET:
-                return this.uxapicall.get(request.url);
+                return this.uxapicall.get(request.url, request.params);
                 break;
             case EMethod.POST:
                 return this.uxapicall.post(request.url, request.body, request.params);
@@ -6010,7 +6010,7 @@ var TreeComponent = /** @class */ (function () {
      * @return {?}
      */
     function (changes) {
-        if (changes.reload !== undefined && changes.rleoad.firstChange ||
+        if (changes.reload !== undefined && changes.reload.firstChange ||
             (changes.reload.currentValue !== changes.reload.previousValue)) {
             if (this.reload) {
                 this.populateTree();
@@ -7813,6 +7813,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
         _this.action = new EventEmitter();
         _this.resultChange = new EventEmitter();
         _this.treeresultChange = new EventEmitter();
+        _this.reloadTree = false;
         _this.orghLevel = orghLevel;
         _this.isPanelOpen = false;
         _this.ViewType = View;
@@ -7879,14 +7880,22 @@ var OrghlookupComponent = /** @class */ (function (_super) {
          */
         function () {
             if (_this.sidenav.opened) {
-                console.log(_this.defaultOrghLevel);
+                _this.treeRequest.params.append('defaultlevel', _this.searchSpecificBranch.toString());
+                _this.treeRequest.params.append('format', 'tree');
+                _this.treeRequest.params.append('effdatefilter', _this.sChkFilter.toString());
+                _this.treeRequest.params.append('level', _this.orghLevelSearch.toString());
+                _this.treeRequest.params.append('city', _this.orghCity);
+                _this.treeRequest.params.append('zip', _this.orghZipCode);
+                _this.treeRequest.params.append('searchlookup', _this.textSearch);
+                _this.treeRequest.params.append('state', _this.state.id.toString());
+                _this.reloadTree = true;
                 console.log(_this.searchSpecificBranch);
-                console.log(_this.sChkFilter);
-                console.log(_this.orghLevelSearch);
-                console.log(_this.textSearch);
-                console.log(_this.orghCity);
-                console.log(_this.state);
-                console.log(_this.orghZipCode);
+                // console.log(this.sChkFilter);
+                // console.log(this.orghLevelSearch);
+                // console.log(this.textSearch);
+                // console.log(this.orghCity);
+                // console.log(this.state);
+                // console.log(this.orghZipCode);
             }
             else {
                 _this.sidenav.open();
@@ -7912,17 +7921,54 @@ var OrghlookupComponent = /** @class */ (function (_super) {
             }
             _this.action.emit(event);
         });
+        _this.searchClickFn = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            switch (event) {
+                case 0:
+                    _this.orghLevel.forEach((/**
+                     * @param {?} level
+                     * @return {?}
+                     */
+                    function (level) {
+                        if (level.value === _this.defaultOrghLevel) {
+                            _this.treeRequest.params.append('defaultlevel', level.shortCode);
+                            _this.reloadTree = true;
+                        }
+                    }));
+                    break;
+                default:
+                    break;
+            }
+        });
         _this.treeView = (/**
          * @return {?}
          */
         function () {
             _this.currentView = View.TREE;
+            _this.treeRequest.params.append('format', 'tree');
         });
         _this.gridView = (/**
          * @return {?}
          */
         function () {
             _this.currentView = View.GRID;
+            _this.treeRequest.params.append('format', 'grid');
+        });
+        _this.gridEventResponse = (/**
+         * @param {?} ev
+         * @return {?}
+         */
+        function (ev) {
+            switch (ev.eventtype) {
+                case EventType.CLICK:
+                    // this.setResult(ev.data);
+                    break;
+                default:
+                    break;
+            }
         });
         return _this;
     }
@@ -8024,7 +8070,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
     OrghlookupComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-orghlookup',
-                    template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\"\r\n(lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\"\r\n   [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\"\r\n  [sourcerequest]=\"treeRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n\r\n\r\n<dxc-dialog *ngIf=\"isPanelOpen\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div style=\"padding: 15px;\">\r\n    <div style=\"    color: #ffffff;\r\n    background-color: #175782 !important;\r\n    border-color: #175782 !important;\r\n    display: flex;\r\n    padding: 0% 1.2% 0% 1.2% !important;\">\r\n      <h4 class=\"modal-title\">{{label}}</h4>\r\n    </div>\r\n    <div class=\"mb-2\">\r\n      <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"search\" (onclick)=\"search()\">\r\n      </assureclaims-common-button>\r\n      <assureclaims-common-button iconname=\"restore\" (onclick)=\"reset()\"></assureclaims-common-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left bdrRight\">\r\n          <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"account_tree\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"view_module\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n\r\n        </span>\r\n        <!-- <span class=\"mr-3 mb-2 d-inline-block float-md-left\"><a href=\"#\" class=\"mr-2 view-icon\"><span\r\n              class=\"icon-dxc-wrapper\">\r\n              <i class=\"mat-icon material-icons\" aria-hidden=\"true\"></i>\r\n            </span>\r\n          </a></span> -->\r\n      </div>\r\n    </div>\r\n    <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n      <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n        <div class=\"container-fluid\">\r\n          <div class=\"row mb-4\">\r\n            <div class=\"col-12 mb-4\">\r\n              <div class=\"card\">\r\n                <div class=\"card-body\">\r\n                  <assureclaims-common-orghlookup-search *ngIf=\"currentView === ViewType.TREE\" [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                    [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"sChkFilter\"\r\n                    [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                    [(state)]=\"state\" [(orghZipCode)]=\"orghZipCode\">\r\n                  </assureclaims-common-orghlookup-search>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </div>\r\n      </mat-drawer>\r\n      <div class=\"example-sidenav-content\">\r\n        <!-- <div class=\"togglePnlColps\">\r\n          <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n              role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n        </div> -->\r\n        <assureclaims-common-org-tree [treerequest]=\"treeRequest\" [allowmultipleselection]=\"allowMultipleSelection\"\r\n          (action)=\"actionChange($event)\" [topnode]=\"topNode\" [(result)]=\"treeresult\"></assureclaims-common-org-tree>\r\n      </div>\r\n    </mat-drawer-container>\r\n\r\n  </div>\r\n\r\n</dxc-dialog>\r\n",
+                    template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"treeRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n\r\n\r\n<dxc-dialog *ngIf=\"isPanelOpen\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div style=\"padding: 15px;\">\r\n    <div style=\"    color: #ffffff;\r\n    background-color: #175782 !important;\r\n    border-color: #175782 !important;\r\n    display: flex;\r\n    padding: 0% 1.2% 0% 1.2% !important;\">\r\n      <h4 class=\"modal-title\">{{label}}</h4>\r\n    </div>\r\n    <div class=\"mb-2\">\r\n      <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"search\" (onclick)=\"search()\">\r\n      </assureclaims-common-button>\r\n      <assureclaims-common-button iconname=\"restore\" (onclick)=\"reset()\"></assureclaims-common-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left bdrRight\">\r\n          <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"account_tree\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button style=\"padding-right: .5rem;\" iconname=\"view_module\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n\r\n        </span>\r\n        <!-- <span class=\"mr-3 mb-2 d-inline-block float-md-left\"><a href=\"#\" class=\"mr-2 view-icon\"><span\r\n              class=\"icon-dxc-wrapper\">\r\n              <i class=\"mat-icon material-icons\" aria-hidden=\"true\"></i>\r\n            </span>\r\n          </a></span> -->\r\n      </div>\r\n    </div>\r\n    <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n      <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n        <div class=\"container-fluid\">\r\n          <div class=\"row mb-4\">\r\n            <div class=\"col-12 mb-4\">\r\n              <div class=\"card\">\r\n                <div class=\"card-body\">\r\n                  <assureclaims-common-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                    [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"sChkFilter\"\r\n                    [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                    [(state)]=\"state\" [(orghZipCode)]=\"orghZipCode\" (searchClick)=\"searchClickFn($event)\">\r\n                  </assureclaims-common-orghlookup-search>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </div>\r\n      </mat-drawer>\r\n      <div class=\"example-sidenav-content\">\r\n        <!-- <div class=\"togglePnlColps\">\r\n          <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n              role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n        </div> -->\r\n        <assureclaims-common-org-tree *ngIf=\"currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n          [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n          [(result)]=\"treeresult\" [reload]=\"reloadTree\"></assureclaims-common-org-tree>\r\n        <assureclaims-common-grid *ngIf=\"currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n          [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\"\r\n          allowrowselection=\"false\"\r\n          rowselection=\"0\"\r\n          [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\" serversidefilter=\"false\">\r\n        </assureclaims-common-grid>\r\n      </div>\r\n    </mat-drawer-container>\r\n\r\n  </div>\r\n\r\n</dxc-dialog>\r\n",
                     providers: [{
                             provide: NG_VALUE_ACCESSOR,
                             useExisting: forwardRef((/**
@@ -8094,6 +8140,8 @@ if (false) {
     /** @type {?} */
     OrghlookupComponent.prototype.treeresultChange;
     /** @type {?} */
+    OrghlookupComponent.prototype.reloadTree;
+    /** @type {?} */
     OrghlookupComponent.prototype.orghLevel;
     /** @type {?} */
     OrghlookupComponent.prototype.isPanelOpen;
@@ -8154,9 +8202,13 @@ if (false) {
     /** @type {?} */
     OrghlookupComponent.prototype.actionChange;
     /** @type {?} */
+    OrghlookupComponent.prototype.searchClickFn;
+    /** @type {?} */
     OrghlookupComponent.prototype.treeView;
     /** @type {?} */
     OrghlookupComponent.prototype.gridView;
+    /** @type {?} */
+    OrghlookupComponent.prototype.gridEventResponse;
 }
 
 /**
