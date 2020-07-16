@@ -61,9 +61,13 @@ namespace Claims.Application.RMUtilities
                 if (object.ReferenceEquals(uxXsltTransform, null))
                 {
                     uxXsltTransform = new XslCompiledTransform();
-                    uxXsltTransform.Load(typeof(xmlTransform));
+                    RMConfigurator objRMConfig = new RMConfigurator(configKeys);
+                    XsltSettings sets = new XsltSettings(true, true);
+                    var resolver = new XmlUrlResolver();
+                    string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+                    uxXsltTransform.Load(sPath, sets, resolver);
+                    //uxXsltTransform.Load(typeof(xmlTransform));
                 }
-
                 return uxXsltTransform;
             }
         }
@@ -502,6 +506,7 @@ namespace Claims.Application.RMUtilities
                         }
                         else
                         {
+                             
                             UXXsltTransform.Transform(objXMLFormDoc, xslArg, sw);
                             objXMLFormDocUX.LoadXml(sw.ToString());
                         }
@@ -984,8 +989,8 @@ namespace Claims.Application.RMUtilities
                                     objTempXmlDoc.LoadXml(objViewUX.OuterXml);
                                     UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objTempXmlDoc, m_iClientId, configKeys);                            
                                 }
-                             
-                                UXXsltTransform.Transform(objTempXmlDoc, xslArg, sw);
+                                 
+                              UXXsltTransform.Transform(objTempXmlDoc, xslArg, sw);
                                 objViewUX.LoadXml(sw.ToString());
                                 objParamUX.Value = objViewUX.OuterXml;
                             }
@@ -1110,6 +1115,7 @@ namespace Claims.Application.RMUtilities
             XElement element = new XElement("form");
             XElement group = XElement.Parse(viewXml);
             element.Add(group);
+
             UXXsltTransform.Transform(element.CreateReader(), xslArg, sw);
             group = XElement.Parse(sw.ToString());
             if (!object.ReferenceEquals(group, null) && !object.ReferenceEquals(group.Descendants("group"), null) && group.Descendants("group").Count() > 0)

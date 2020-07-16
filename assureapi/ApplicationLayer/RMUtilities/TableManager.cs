@@ -42,7 +42,7 @@ namespace Claims.Application.RMUtilities
         /// Connection String List property
         /// </summary>
         private ConnectionStrings connectionStrings;
-
+        
         /// <summary>
         /// Default Connection String
         /// </summary>
@@ -2568,14 +2568,17 @@ namespace Claims.Application.RMUtilities
                                 {
                                     if (row["FORM_NAME"].ToString().IndexOf("admintracking") < 0)
                                     {
-                                        UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdoc, false, out retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
+                                        UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdoc, false, ref  retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
                                     }
                                     else if (sFormName.IndexOf("admintracking.xml") > -1)
                                     {
-                                        UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdoc, true, out retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
+                                        UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdoc, true, ref retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
                                         XslCompiledTransform XctModify = new XslCompiledTransform();
-                                        XctModify.Load(typeof(xmlTransform));
-
+                                        RMConfigurator objRMConfig = new RMConfigurator(configKeys);
+                                        XsltSettings sets = new XsltSettings(true, true);
+                                        var resolver = new XmlUrlResolver();
+                                        string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+                                        XctModify.Load(sPath, sets, resolver);
                                         foreach (string[] arrItem in retAdminTables)
                                         {
                                             xUXdoc = new XmlDocument();
@@ -2585,14 +2588,17 @@ namespace Claims.Application.RMUtilities
                                             sbAdminTablesCount.Remove(0, sbAdminTablesCount.Length);
                                             ((XmlElement)xdocAdmin.GetElementsByTagName("form")[0]).SetAttribute("supp", arrItem[0].ToString());
                                             ((XmlNode)xdocAdmin.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = "admintracking|" + arrItem[0].ToString();
-                                            UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdocAdmin, false, out retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
+                                            UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdocAdmin, false,  ref retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
                                             this.SetTopDownAndReadOnly(xdoc, out isTopDown, out isReadOnly);
                                             this.SetTopDownAndReadOnly(xUXdoc, out isTopDown, out isReadOnly);
                                             ((XmlElement)xUXdoc.GetElementsByTagName("form")[0]).SetAttribute("supp", arrItem[0].ToString());
                                             ((XmlNode)xUXdoc.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = String.Format("admintracking|{0}", arrItem[0].ToString());
-                                            UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xUXdoc, false, out retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
+                                            UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xUXdoc, false, ref retAdminTables, null, CurrentMode, "", CurrentSection, m_iClientId, configKeys, connectionStrings, iAdmintrackingTableType);
                                             XsltArgumentList xslArg = new XsltArgumentList();
                                             StringWriter sw = new StringWriter();
+                                            
+                                            MemoryStream objXmlStream = new MemoryStream();
+                                            XmlWriter objXmlWriter = new XmlTextWriter(objXmlStream, System.Text.Encoding.UTF8);
                                             XctModify.Transform(xUXdoc, xslArg, sw);
                                             XmlDocument objUpdXml = new XmlDocument();
                                             objUpdXml.LoadXml(sw.ToString());
@@ -2834,7 +2840,7 @@ namespace Claims.Application.RMUtilities
                 PowerViewUpgrade pvUpgrade = new PowerViewUpgrade(m_iClientId, configKeys, connectionStrings);
                 oConn.Open();
                 objJuris = new XmlDocument();
-                UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdoc, false, out retAdminTables, objJuris, CurrentMode, sStateSuppName,CurrentSection,m_iClientId, configKeys, connectionStrings);
+                UTILITY.AddSuppDefinitionPowerViewUpgrade(m_sUserId, m_sPassword, m_netViewFormsConnString, m_sDSNName, xdoc, false, ref  retAdminTables, objJuris, CurrentMode, sStateSuppName,CurrentSection,m_iClientId, configKeys, connectionStrings);
                 objJurisData = objJuris.SelectNodes("/JurisData/*");
 
                 foreach (XmlNode objJurisNode in objJurisData)
