@@ -29,7 +29,7 @@ export class InterceptorService implements HttpInterceptor {
       'Content-Type': 'application/json',
       Accept: 'application/json',
       Authorization: 'bearer ' + ((localStorage.getItem('session') == null) ?
-        localStorage.getItem('rma.csc.com.session').replace(/\"/g, '') : ''),
+        '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
       clientId: '' + localStorage.getItem('clientId') == null ?
         localStorage.getItem('rma.csc.com') : '0',
       userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),

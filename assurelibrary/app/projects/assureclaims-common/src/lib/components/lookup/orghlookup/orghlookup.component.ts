@@ -1,3 +1,4 @@
+import { EventType } from './../../../models/grid/grid.model';
 import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import { baseCodesPath, ServiceRequest } from './../../../service-resource.constant';
 import { HttpParams } from '@angular/common/http';
@@ -128,7 +129,7 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
     // this.registerOnChangeFn(this.resultValue);
   }
 
-
+  reloadTree = false;
   orghLevel = orghLevel;
   isPanelOpen = false;
   ViewType = View;
@@ -206,14 +207,23 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
 
   search = () => {
     if (this.sidenav.opened) {
-      console.log(this.defaultOrghLevel);
+      this.treeRequest.params.append('defaultlevel',  this.searchSpecificBranch.toString());
+      this.treeRequest.params.append('format', 'tree');
+      this.treeRequest.params.append('effdatefilter', this.sChkFilter.toString());
+      this.treeRequest.params.append('level', this.orghLevelSearch.toString());
+      this.treeRequest.params.append('city', this.orghCity);
+      this.treeRequest.params.append('zip', this.orghZipCode);
+
+      this.treeRequest.params.append('searchlookup', this.textSearch);
+      this.treeRequest.params.append('state', this.state.id.toString());
+      this.reloadTree = true;
       console.log(this.searchSpecificBranch);
-      console.log(this.sChkFilter);
-      console.log(this.orghLevelSearch);
-      console.log(this.textSearch);
-      console.log(this.orghCity);
-      console.log(this.state);
-      console.log(this.orghZipCode);
+      // console.log(this.sChkFilter);
+      // console.log(this.orghLevelSearch);
+      // console.log(this.textSearch);
+      // console.log(this.orghCity);
+      // console.log(this.state);
+      // console.log(this.orghZipCode);
     } else {
       this.sidenav.open();
     }
@@ -235,10 +245,38 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
     }
     this.action.emit(event);
   }
+
+  searchClickFn = (event) => {
+    switch (event) {
+      case 0:
+        this.orghLevel.forEach((level) => {
+          if (level.value === this.defaultOrghLevel) {
+            this.treeRequest.params.append('defaultlevel', level.shortCode);
+            this.reloadTree = true;
+          }
+        });
+        break;
+
+      default:
+        break;
+    }
+  }
   treeView = () => {
     this.currentView = View.TREE;
+    this.treeRequest.params.append('format', 'tree');
   }
   gridView = () => {
     this.currentView = View.GRID;
+    this.treeRequest.params.append('format', 'grid');
+  }
+
+  gridEventResponse = (ev) => {
+    switch (ev.eventtype) {
+      case EventType.CLICK:
+        // this.setResult(ev.data);
+        break;
+      default:
+        break;
+    }
   }
 }

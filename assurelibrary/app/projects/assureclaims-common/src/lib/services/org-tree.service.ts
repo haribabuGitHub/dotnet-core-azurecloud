@@ -13,7 +13,7 @@ export class OrgTreeService {
   getTreeList(request: IRequest): Observable<any> {
     switch (request.methodtype) {
       case EMethod.GET:
-        return this.uxapicall.get(request.url);
+        return this.uxapicall.get(request.url, request.params);
         break;
       case EMethod.POST:
         return this.uxapicall.post(request.url, request.body, request.params);
