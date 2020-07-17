@@ -289,23 +289,23 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             Dictionary<string, string> filterData = new Dictionary<string, string>();
                             string sortColumn = string.Empty;
                             string sortOrder = string.Empty;
-                            long entityId = this.Request.Query.TryGetValue("defaultlevelid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long);
                             long stateId = this.Request.Query.TryGetValue("stateid", out StringValues stateIdentifier) ? Convert.ToInt64(stateIdentifier) : default(long);
                             string city = this.Request.Query.TryGetValue("city", out StringValues cityName) ? Convert.ToString(cityName) : string.Empty;
                             string searchLookUp = this.Request.Query.TryGetValue("searchstring", out StringValues sLookup) ? Convert.ToString(sLookup) : string.Empty;
                             string zip = this.Request.Query.TryGetValue("zip", out StringValues zipCode) ? Convert.ToString(zipCode) : string.Empty;
                             int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+                            defaultLevel = string.IsNullOrEmpty(defaultLevel) ? "C" : defaultLevel;
                             objOrgHierarchyHelper.SetFilterData(this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
                             int sortingOrder = Convert.ToInt32(objOrgHierarchyHelper.MapSortOrder(sortColumn, sortOrder));
-                            orgHierarchyList = await objOrgHierarchyHelper.GetOrgHierarchyGridView(this.configKeys, this.connectionStringKeys, this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, entityId, searchLookUp, city, stateId, zip, 0, start, sortingOrder, filterData);
+                            orgHierarchyList = await objOrgHierarchyHelper.GetOrgHierarchyGridView(this.configKeys, this.connectionStringKeys, this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, defaultLevel, searchLookUp, city, stateId, zip, 0, start, sortingOrder, filterData);
                             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
                             if (orgHierarchyList.List.Count > 0)
                             {
-                                objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.httpContextAccessor, requestParams, orgHierarchyList, start);
+                                objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start);
                             }
                             else
                             {
-                                objOrgHierarchyHelper.NoRecord(objOrganisationHierarchyData, start, 10);
+                                objOrgHierarchyHelper.NoRecord(this.UserLogin, objOrganisationHierarchyData, start, 10);
                             }
 
                             return new OkObjectResult(objOrganisationHierarchyData);
@@ -400,9 +400,22 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                         break;
                     case "list":
                         {
+                            OrgHierarchyList orgHierarchyList = new OrgHierarchyList();
                             int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
                             objHelper.SetFilterData(this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
-                            return new OkObjectResult(await objHelper.GetOrgHierarchyListByLevel(this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, entityId, searchLookup, city, stateId, zip, start, filterData, sortColumn, sortOrder));
+                            orgHierarchyList = await objHelper.GetOrgHierarchyListByLevel(this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, entityId, searchLookup, city, stateId, zip, start, filterData, sortColumn, sortOrder);
+
+                            OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
+                            if (orgHierarchyList.List.Count > 0)
+                            {
+                                objOrganisationHierarchyData = objHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start);
+                            }
+                            else
+                            {
+                                objHelper.NoRecord(this.UserLogin, objOrganisationHierarchyData, start, 10);
+                            }
+
+                            return new OkObjectResult(objOrganisationHierarchyData);
                         }
 
                     default:

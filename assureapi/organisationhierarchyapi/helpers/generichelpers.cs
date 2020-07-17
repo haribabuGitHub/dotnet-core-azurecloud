@@ -172,7 +172,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>object of childLink class.</returns>
         public static ChildLink GetChildLink(IUrlHelper url, int parentId)
         {
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
             ChildLink childLink = new ChildLink();
             LinkInfo linkInfo = new LinkInfo();
             linkInfo.Href = url.Link("OrganisationHierarchyChildren", new { entityid = parentId });

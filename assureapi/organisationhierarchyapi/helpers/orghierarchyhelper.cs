@@ -365,7 +365,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="sortOrder">the sort order.</param>
         /// <param name="objFilterData">the objFilterData.</param>
         /// <returns>the object of OrgHierarchyList.</returns>
-        internal async Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, UserLogin userlogin, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData)
+        internal async Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, UserLogin userlogin, SysSettings systemSettings, bool isOracleDatabase, string nodeCat, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData)
         {
             bool isBesEnabled = userlogin.objRiskmasterDatabase.OrgSecFlag;
             string connectionString = userlogin.objRiskmasterDatabase.ConnectionString;
@@ -389,6 +389,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
                 }
 
+                int entityId = this.GetCodeTableId(nodeCat);
                 searchCriteria = searchCriteria.Replace("'", "''");
                 cityName = cityName.Replace("'", "''");
                 zipCode = zipCode.Replace("'", "''");
@@ -849,6 +850,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
                 this.clientId = userLogin.ClientId;
                 this.userId = userLogin.UserId;
+                this.languageCode = userLogin.objUser.NlsCode.ToString();
                 if (searchCriteria.IndexOf("*", 0) > -1)
                 {
                     operatorExpresion = "LIKE";
@@ -1409,7 +1411,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
-        internal OrganisationHierarchyData FormatResponse(IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start)
+        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start)
         {
             ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
@@ -1422,11 +1424,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objOrganisationHierarchyData.Links.Add(this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total));
             }
 
+            objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
+
             return objOrganisationHierarchyData;
         }
 
-        internal void NoRecord(OrganisationHierarchyData objOrganisationHierarchyData, int start, int pageSize)
+        internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, int start, int pageSize)
         {
+            objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
             objOrganisationHierarchyData.Total = 0;
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
@@ -2408,7 +2413,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="zipCode">Zip.</param>
         /// <param name="userIdentifier">User id.</param>
         /// <returns>Returns grid view sql.</returns>
-        private string GetGridViewSQL(long entityId, long recordId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, string cityName, long stateId, string zipCode, long userIdentifier)
+        private string GetGridViewSQL(int entityId, long recordId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, string cityName, long stateId, string zipCode, long userIdentifier)
         {
             try
             {
@@ -4228,6 +4233,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     orghStructure.ErrorText = p_sErrorMessage;
                 }
 
+                orghStructure.OrgLevelList = this.GetOrgLevelList(this.connectionString);
                 return orghStructure;
             }
             catch (Exception ex)
@@ -4268,7 +4274,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     orghStructure.ErrorText = p_sErrorMessage;
                 }
-
+                orghStructure.OrgLevelList = this.GetOrgLevelList(this.connectionString);
                 return orghStructure;
             }
             catch (Exception ex)
@@ -4435,6 +4441,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 }
 
                 objOrg = this.MakeJSON(objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
             }
             catch (Exception ex)
             {
@@ -4449,6 +4456,35 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return objOrg;
+        }
+
+        /// <summary>
+        /// Gets the org level list.
+        /// </summary>
+        /// <param name="connString">The connection string.</param>
+        /// <returns></returns>
+        internal List<OrganisationLevelData> GetOrgLevelList(string connString)
+        {
+            List<OrganisationLevelData> lstOrganisationLevelData = new List<OrganisationLevelData>();
+
+            try
+            {
+                string sSQL = "SELECT G.TABLE_ID,GT.TABLE_NAME,* FROM GLOSSARY G JOIN GLOSSARY_TEXT GT ON G.TABLE_ID = GT.TABLE_ID WHERE G.TABLE_ID IN (1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012)";
+                using (DbReader objDbReader = DbFactory.GetDbReader(connString, sSQL))
+                {
+                    while (objDbReader.Read())
+                    {
+                        OrganisationLevelData objBindList = new OrganisationLevelData() { Label = objDbReader.GetString("TABLE_NAME"), Value = objDbReader.GetInt32("TABLE_ID") };
+                        lstOrganisationLevelData.Add(objBindList);
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return lstOrganisationLevelData;
         }
 
         private CustomOrganizationHierarchy OpenToThisLevelCustom(IUrlHelper url, int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, int allowedLevel, long maximumNumberItem, long rootLoadToLevel = -1)
@@ -4855,7 +4891,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
                     }
                 }
-
+                objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
                 return objOrg;
             }
             catch (Exception ex)

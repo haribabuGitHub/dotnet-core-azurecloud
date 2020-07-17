@@ -14,6 +14,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
     public class OrganizationHierarchy
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="OrganizationHierarchy"/> class.
+        /// </summary>
+        public OrganizationHierarchy()
+        {
+            this.OrgLevelList = new List<OrganisationLevelData>();
+        }
+
+        /// <summary>
         /// Gets or sets the client.
         /// </summary>
         /// <value>
@@ -44,5 +52,36 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// The error text.
         /// </value>
         public string ErrorText { get; set; }
+
+        /// <summary>
+        /// Gets or sets the org level list.
+        /// </summary>
+        /// <value>
+        /// The org level list.
+        /// </value>
+        public List<OrganisationLevelData> OrgLevelList { get; set; }
     }
+
+    /// <summary>
+    /// Organisation Level Data.
+    /// </summary>
+    public class OrganisationLevelData
+    {
+        /// <summary>
+        /// Gets or sets the value.
+        /// </summary>
+        /// <value>
+        /// The value.
+        /// </value>
+        public int Value { get; set; }
+
+        /// <summary>
+        /// Gets or sets the label.
+        /// </summary>
+        /// <value>
+        /// The label.
+        /// </value>
+        public string Label { get; set; }
+    }
+
 }

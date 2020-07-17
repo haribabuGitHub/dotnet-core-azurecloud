@@ -14,6 +14,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
     public class OrgHierarchyList
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="OrgHierarchyList"/> class.
+        /// </summary>
+        public OrgHierarchyList()
+        {
+            this.List = new List<OrganisationHierarchyListView>();
+        }
+
+        /// <summary>
         /// Gets or sets the errortext.
         /// </summary>
         /// <value>
@@ -47,8 +55,19 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public ListOrganisationHierarchy Embedded { get; set; }
     }
 
+    /// <summary>
+    /// ListOrganisationHierarchy model class.
+    /// </summary>
     public class ListOrganisationHierarchy
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ListOrganisationHierarchy"/> class.
+        /// </summary>
+        public ListOrganisationHierarchy()
+        {
+            this.OrgHierarchy = new List<OrganisationHierarchyListView>();
+        }
+
         /// <summary>
         /// Gets or sets Users.
         /// </summary>
@@ -104,6 +123,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </summary>
         [JsonPropertyName("_links")]
         public List<NavigationLinks> Links { get; set; }
+
+        /// <summary>
+        /// Gets or sets the org level list.
+        /// </summary>
+        /// <value>
+        /// The org level list.
+        /// </value>
+        public List<OrganisationLevelData> OrgLevelList { get; set; }
     }
 
     /// <summary>
