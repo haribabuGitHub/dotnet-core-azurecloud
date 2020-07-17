@@ -48,7 +48,7 @@ namespace Claims.ResourceAPI.Helpers
 
             lock (synObj)
             {
-                bool IsPageKeyExit = false;
+                bool isPageKeyExit = false;
                 Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName, userLanguageCode, clientId, configKeys, ConnectionStringKeys);
                 if (resourceCache.ContainsKey(userLanguageCode))
                 {
@@ -56,7 +56,7 @@ namespace Claims.ResourceAPI.Helpers
                     resCacheByKeyPage = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string).ToDictionary(dict => dict.Key, dict => dict.Value);
                     if (resCacheByKeyPage.Count == 0)
                     {
-                        IsPageKeyExit = true;
+                        isPageKeyExit = true;
                         resourcesValuesFromDB.ToList().ForEach(keyValue =>
                         {
                             if (!resCacheByKey.ContainsKey(keyValue.Key))
@@ -69,8 +69,9 @@ namespace Claims.ResourceAPI.Helpers
                 else
                 {
                     resourceCache.Add(userLanguageCode, resourcesValuesFromDB);
+                    isPageKeyExit = true;
                 }
-                if (IsPageKeyExit)
+                if (isPageKeyExit)
                 {
                     resourcesValuesFromDB.ToList().ForEach(keyValue => resources.Add(keyValue.Key.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries).Last(), keyValue.Value));
                 }

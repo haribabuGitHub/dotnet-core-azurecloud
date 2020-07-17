@@ -1,9 +1,10 @@
-﻿using Claims.Model;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-
+﻿
 namespace Claims.UtilitiesAPI
 {
+    using Claims.Model;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+
     public class ConnectionStringProvider : IConnectionStringProvider
     {
         private readonly ConnectionStrings connectionStrings;

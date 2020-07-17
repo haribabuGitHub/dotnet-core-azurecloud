@@ -1,4 +1,3 @@
-using Claims.Model;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -21,6 +20,9 @@ namespace Claims.ResourceAPI
         // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public void ConfigureServices(IServiceCollection services)
         {
+            services.ConfigureServices(this.Configuration);
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            services.SetupJWTServices(this.Configuration);
             services.AddControllers();
 
             services.AddCors(options =>
@@ -32,12 +34,6 @@ namespace Claims.ResourceAPI
                     policy.AllowAnyHeader();
                 });
             });
-
-            if (Configuration.GetValue<bool>("CloudDeployed"))
-                services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
-            else
-                services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -53,7 +49,7 @@ namespace Claims.ResourceAPI
             app.UseHttpsRedirection();
 
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>
