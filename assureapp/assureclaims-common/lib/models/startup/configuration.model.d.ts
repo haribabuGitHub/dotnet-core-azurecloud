@@ -7,6 +7,11 @@ export interface IConfig {
     TIMEOUT: string;
     AUTHENTICATIONKEY: string;
     HELPLINK: string;
+    REQUIRED: RequiredFormat;
+}
+export declare enum RequiredFormat {
+    UNDERLINE = 0,
+    STAR = 1
 }
 export interface IFormat {
     addressConfig: IAddressAutocomplete;

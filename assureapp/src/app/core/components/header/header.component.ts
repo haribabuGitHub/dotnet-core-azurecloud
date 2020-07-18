@@ -511,7 +511,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 }
 
 function closeWindowByName(winName) {
-  debugger;
   let existingWindow = window.open('', winName);
   existingWindow.onbeforeunload = null;
   existingWindow.close();

@@ -33,6 +33,7 @@ export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
     customtoolbar: boolean;
     customPanel: boolean;
     overrideModal: boolean;
+    disabled: boolean;
     displayFn: (input: any) => '';
     node: string;
     setSelectionResult: (input: any) => [{}];
