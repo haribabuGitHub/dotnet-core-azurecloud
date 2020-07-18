@@ -16,6 +16,7 @@ export declare class TextinputComponent implements OnInit, ControlValueAccessor 
     value: string;
     margin: any;
     size: string;
+    type: string;
     onClickSuffix: EventEmitter<any>;
     onClickPrefix: EventEmitter<any>;
     onChange: EventEmitter<any>;

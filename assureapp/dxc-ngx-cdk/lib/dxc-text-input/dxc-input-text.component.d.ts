@@ -15,6 +15,7 @@ export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterVi
     suffix: string;
     prefixIconSrc: string;
     suffixIconSrc: string;
+    type: string;
     theme: string;
     disabled: boolean;
     required: boolean;

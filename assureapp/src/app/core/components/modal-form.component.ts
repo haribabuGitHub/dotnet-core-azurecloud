@@ -23,7 +23,6 @@ export class ModalFormComponent implements OnInit, AfterContentInit {
     console.log(this.formGroup.dirty);
     console.log(Object.getOwnPropertyNames(this.formGroup)); // seems correct?
     this.formGroup.valueChanges.subscribe(() => {
-      debugger;
       this.routeNavigationService.setFormCtrl(this.formGroup);
       console.groupCollapsed('value change');
       console.log('value', this.formGroup.value);
