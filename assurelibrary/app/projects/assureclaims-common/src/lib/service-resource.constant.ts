@@ -6,6 +6,7 @@ export const baseGridStatePath = '/resource/gridstate/{gridid}';
 export enum ServiceRequest {
   CLAIMSERVER = 'CLAIMSERVER',
   CODESERVER = 'CODESERVER',
+  ENTITYSERVER = 'ENTITYSERVER',
   RESOURCESERVER = 'RESOURCESERVER',
   UTITILTYSERVER = 'UTITILTYSERVER',
   BASEAPISERVER = 'BASEAPISERVER'

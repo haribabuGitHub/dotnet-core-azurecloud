@@ -84,12 +84,10 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
+  @Input() gridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
-
   @Output() action = new EventEmitter<EAction>();
-
   @Input('disabled') disabled: false;
-
   @Output()
   resultChange: EventEmitter<Code | Array<Code>> = new EventEmitter<Code | Array<Code>>();
 
@@ -130,29 +128,26 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
   }
 
   reloadTree = false;
-  orghLevel = orghLevel;
   isPanelOpen = false;
   ViewType = View;
   currentView = View.TREE;
   resultValue;
   treeResultValue;
   selectedIndex: number = 0;
-  allowMyUsers: boolean = false;
-  allowUsers: boolean = false;
-  allowGroups: boolean = false;
   gridRequest: IRequest;
-  gridStateRequest: IRequest;
-  gridId: string = '';
-  rowIdentity: string = '';
+  params = new HttpParams();
+  orghLevel = orghLevel;
+  gridId = '';
   defaultOrghLevel = 8;
+  isfromlookup = true;
   searchSpecificBranch = false;
-  sChkFilter = false;
+  effdatefilter = false;
   orghLevelSearch = 1;
   textSearch = '';
   orghCity = '';
   state: ICodes;
   orghZipCode = '';
-
+  allowedlevel = 8;
   registerOnChangeFn = (value) => { this.result = value; };
   registerOnTouchFn = () => { };
 
@@ -163,7 +158,40 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
   }
 
   ngOnInit() {
+    this.currentView = this.treeRequest.params.get('format') !== null ?
+      View[this.treeRequest.params.get('format')] : View.TREE;
+
+    const defaultlevelCode = this.treeRequest.params.get('defaultlevel') !== null ?
+      this.treeRequest.params.get('defaultlevel') : 'DT';
+
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      const l = this.orghLevel[i];
+      if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+        this.defaultOrghLevel = l.value;
+      }
+    }
+
+
+    const allowedlevelCode = this.treeRequest.params.get('allowedlevel') !== null ?
+      this.treeRequest.params.get('allowedlevel') : 'DT';
+
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      const l = this.orghLevel[i];
+      if (allowedlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+        this.allowedlevel = l.value;
+      }
+    }
+
+    this.isfromlookup = this.treeRequest.params.get('isfromlookup') !== null ?
+      this.treeRequest.params.get('isfromlookup') as unknown as boolean : true;
+
+    this.effdatefilter = this.treeRequest.params.get('effdatefilter') !== null ?
+      this.treeRequest.params.get('effdatefilter') as unknown as boolean : false;
+
   }
+
   reset = () => {
 
   }
@@ -207,23 +235,16 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
 
   search = () => {
     if (this.sidenav.opened) {
-      this.treeRequest.params.append('defaultlevel',  this.searchSpecificBranch.toString());
+      this.treeRequest.params.append('defaultlevel', this.searchSpecificBranch.toString());
       this.treeRequest.params.append('format', 'tree');
-      this.treeRequest.params.append('effdatefilter', this.sChkFilter.toString());
+      this.treeRequest.params.append('effdatefilter', this.effdatefilter.toString());
       this.treeRequest.params.append('level', this.orghLevelSearch.toString());
       this.treeRequest.params.append('city', this.orghCity);
       this.treeRequest.params.append('zip', this.orghZipCode);
-
       this.treeRequest.params.append('searchlookup', this.textSearch);
       this.treeRequest.params.append('state', this.state.id.toString());
       this.reloadTree = true;
       console.log(this.searchSpecificBranch);
-      // console.log(this.sChkFilter);
-      // console.log(this.orghLevelSearch);
-      // console.log(this.textSearch);
-      // console.log(this.orghCity);
-      // console.log(this.state);
-      // console.log(this.orghZipCode);
     } else {
       this.sidenav.open();
     }
@@ -261,13 +282,39 @@ export class OrghlookupComponent extends BaseComponent implements ControlValueAc
         break;
     }
   }
+
   treeView = () => {
     this.currentView = View.TREE;
-    this.treeRequest.params.append('format', 'tree');
+    let params = new HttpParams();
+    params = params.append('format', 'tree');
+    params = params.append('defaultlevel', 'DT');
+
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      if (this.defaultOrghLevel === this.orghLevel[i].value) {
+        params = params.set('defaultlevel', this.orghLevel[i].shortCode);
+      }
+    }
+
+    params = params.append('allowedlevel', 'DT');
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      if (this.allowedlevel === this.orghLevel[i].value) {
+        params = params.set('defaultlevel', this.orghLevel[i].shortCode);
+      }
+    }
+
+    params = params.append('isfromlookup', this.isfromlookup.toString());
+    params = params.append('effdatefilter', this.effdatefilter.toString());
+
+    this.treeRequest.params = params;
   }
+
   gridView = () => {
     this.currentView = View.GRID;
-    this.treeRequest.params.append('format', 'grid');
+    let params = new HttpParams();
+    params = params.set('format', 'list');
+    this.treeRequest.params = params;
   }
 
   gridEventResponse = (ev) => {

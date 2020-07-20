@@ -28,10 +28,10 @@ export class InterceptorService implements HttpInterceptor {
     const headerJson = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: 'bearer ' + ((localStorage.getItem('session') == null) ?
+      Authorization: 'bearer ' + ((localStorage.getItem('rma.csc.com.session') == null) ?
         '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
-      clientId: '' + localStorage.getItem('clientId') == null ?
-        localStorage.getItem('rma.csc.com') : '0',
+      clientId: '' + localStorage.getItem('rma.csc.com.clientId') == null ?
+        localStorage.getItem('rma.csc.com.clientId') : '0',
       userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
       dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, ''),
     };

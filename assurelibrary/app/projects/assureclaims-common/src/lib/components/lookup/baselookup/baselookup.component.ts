@@ -44,6 +44,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input('customtoolbar') customtoolbar: boolean = false;
   @Input('custompanel') customPanel = false;
   @Input('overridemodal') overrideModal = false;
+  @Input() disabled = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input() node = '';
   @Input('setSelectionResult') setSelectionResult: (input: any) => [{}];
