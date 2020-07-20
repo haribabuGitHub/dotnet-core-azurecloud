@@ -43,6 +43,9 @@ namespace OrganisationHierarchyAPI
         /// <param name="services">the services.</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.ConfigureServices(this.Configuration);
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            services.SetupJWTServices(this.Configuration);
             services.AddControllers();
 
             services.AddCors(options =>
@@ -55,17 +58,6 @@ namespace OrganisationHierarchyAPI
                     policy.AllowAnyHeader();
                 });
             });
-
-            if (this.Configuration.GetValue<bool>("CloudDeployed"))
-            {
-                services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
-            }
-            else
-            {
-                services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
-            }
-
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
 
         /// <summary>
@@ -81,12 +73,9 @@ namespace OrganisationHierarchyAPI
             }
 
             app.UseCors();
-
-
             app.UseHttpsRedirection();
-
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>

@@ -14,6 +14,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -22,6 +23,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     /// <summary>
     /// OrgHierarchy Controller.
     /// </summary>
+    [Authorize]
     [Route("organisationhierarchy")]
     [ApiController]
     public class OrgHierarchyController : ControllerBase
@@ -160,7 +162,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
-                    this.userLogin = object.ReferenceEquals(this.Request.HttpContext.Items["UserLogin"] as UserLogin, null) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
 
                 return this.userLogin;

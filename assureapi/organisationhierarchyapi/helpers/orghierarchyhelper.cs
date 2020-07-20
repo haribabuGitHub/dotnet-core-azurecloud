@@ -19,9 +19,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Security.Application;
     using Newtonsoft.Json;
     using Claims.OrganisationHierarchyAPI.Models;
+    using Ganss.XSS;
 
     /// <summary>
     /// OrgHierarchy Helper class.
@@ -1394,8 +1394,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
         internal Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
             return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
-                Sanitizer.GetSafeHtmlFragment(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+                objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start)
