@@ -265,7 +265,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             {
                 string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
                 string defaultLevel = this.Request.Query.TryGetValue("defaultlevel", out StringValues defLevel) ? Convert.ToString(defLevel) : string.Empty;
-                int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
+                string allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToString(levelAllowed) : string.Empty;
                 bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromLookup) ? Convert.ToBoolean(isFromLookup) : false;
                 string effdatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToString(chkFilter) : string.Empty;
                 long maximumNumberItem = !string.IsNullOrEmpty(this.configKeys.GetValue<string>("MaximumNumberItem")) ? Convert.ToInt64(this.configKeys.GetValue<string>("MaximumNumberItem")) : 3500;
@@ -375,10 +375,10 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             try
             {
                 string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
-                int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
+                string allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToString(levelAllowed) : string.Empty;
                 bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromlookup) ? Convert.ToBoolean(isFromlookup) : false;
                 string effdatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToString(chkFilter) : string.Empty;
-                long level = this.Request.Query.TryGetValue("level", out StringValues levelCount) ? Convert.ToInt64(levelCount) : default(long);
+               // long level = this.Request.Query.TryGetValue("level", out StringValues levelCount) ? Convert.ToInt64(levelCount) : default(long);
                 long entityId = this.Request.Query.TryGetValue("entityid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long);
                 string searchLookup = this.Request.Query.TryGetValue("searchlookup", out StringValues search) ? Convert.ToString(search) : string.Empty;
                 string city = this.Request.Query.TryGetValue("city", out StringValues cityName) ? Convert.ToString(cityName) : string.Empty;
@@ -394,7 +394,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 {
                     case "tree":
                         {
-                            objReturn = await objHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, level, searchLookup, city, stateId, zip, effdatefilter, isfromlookup, allowedLevel, entityId);
+                            objReturn = await objHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, allowedLevel, searchLookup, city, stateId, zip, effdatefilter, isfromlookup, entityId);
                         }
 
                         break;
@@ -420,7 +420,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
                     default:
                         {
-                            objReturn = await objHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, level, searchLookup, city, stateId, zip, effdatefilter, isfromlookup, allowedLevel, entityId);
+                            objReturn = await objHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, allowedLevel, searchLookup, city, stateId, zip, effdatefilter, isfromlookup, entityId);
                         }
 
                         break;

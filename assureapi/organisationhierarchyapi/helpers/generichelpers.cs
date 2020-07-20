@@ -23,7 +23,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="parent_id_selector">The parent_id_selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
-        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="allowedLevelCode">The allowed level code.</param>
         /// <param name="rootLoadToLevel">the rootLoadToLevel.</param>
         /// <param name="rootClientId">the rootClientId.</param>
         /// <param name="url">the url.</param>
@@ -35,7 +35,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             Func<OrgHierarchyElement, long> parent_id_selector,
             int nodeCatTableId,
             bool isLookup,
-            int allowedLevel,
+            string allowedLevelCode,
             long rootLoadToLevel,
             long rootClientId,
             IUrlHelper url,
@@ -59,12 +59,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     Code = c.Code,
                     State = new NodeState
                     {
-                        Disabled = (isLookup && allowedLevel != -1 && allowedLevel != GetLevel(c.Code)) ? true : false,
+                        Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(c.Code, StringComparison.InvariantCultureIgnoreCase)) ? true : false,
                         Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                     },
                     Level = c.Level,
                     Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, url, id_selector(c)),
+                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, id_selector(c)),
                 };
             }
         }
@@ -77,7 +77,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="parent_id_selector">The parent_id_selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
-        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="allowedLevelCode">The allowed level code.</param>
         /// <param name="rootLoadToLevel">rootLoadToLevel.</param>
         /// <param name="rootClientId">rootClientId.</param>
         /// <param name="entityid">entityid.</param>
@@ -90,7 +90,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             Func<OrgHierarchyElement, long> parent_id_selector,
             int nodeCatTableId,
             bool isLookup,
-            int allowedLevel,
+            string allowedLevelCode,
             long rootLoadToLevel,
             long rootClientId,
             long entityid,
@@ -120,7 +120,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     },
                     Level = c.Level,
                     Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, c.Id, url, id_selector(c)),
+                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, c.Id, url, id_selector(c)),
                 };
             }
         }
