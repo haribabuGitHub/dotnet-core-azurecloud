@@ -1,5 +1,6 @@
 <!-- <button mat-raised-button color="primary" (click)="open()">Primary</button> -->
-<mat-form-field class="example-chip-list" #lookupformfield style>
+<mat-form-field class="example-chip-list" #lookupformfield
+[class.disabled]="disabled">
   <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
     <div id="multichips">
       <mat-chip-list id="multichips" #chipList aria-label="">

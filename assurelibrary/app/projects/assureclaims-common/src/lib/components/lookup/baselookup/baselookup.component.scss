@@ -182,3 +182,26 @@ assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field
 .mat-form-field-appearance-legacy .mat-form-field-infix {
   padding: 0;
 }
+
+
+.disabled {
+cursor: not-allowed;
+  pointer-events: none;
+  .mat-form-field-suffix {
+    opacity: 0.3;
+  }
+  .mat-form-field-underline {
+    background-color: var(--lightGrey,#d9d9d9)
+  }
+  ::ng-deep {
+    .mat-form-field-label-wrapper label mat-label,
+    .mat-hint,
+    input {
+      color: var(--darkGrey, #666666);
+    }
+    .mat-form-field-ripple,
+    .mat-form-field-underline {
+      background-color: var(--lightGrey,#d9d9d9)
+    }
+  }
+}

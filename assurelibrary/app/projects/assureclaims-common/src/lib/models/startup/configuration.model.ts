@@ -7,6 +7,13 @@ export interface IConfig {
   TIMEOUT: string;
   AUTHENTICATIONKEY: string;
   HELPLINK: string;
+  REQUIRED: RequiredFormat;
+}
+
+
+export enum RequiredFormat {
+  UNDERLINE,
+  STAR
 }
 
 export interface IFormat {
