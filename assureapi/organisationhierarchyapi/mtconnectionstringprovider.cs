@@ -2,7 +2,7 @@
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
-namespace OrganisationHierarchyAPI
+namespace Claims.OrganisationHierarchyAPI
 {
     using System.Collections.Generic;
     using Claims.Db;

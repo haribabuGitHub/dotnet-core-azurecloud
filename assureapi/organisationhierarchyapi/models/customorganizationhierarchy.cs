@@ -5,14 +5,21 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using System;
     using System.Collections.Generic;
 
     /// <summary>
-    /// CustomOrganizationHierarchy class.
+    /// Custom OrganizationHierarchy class.
     /// </summary>
     public class CustomOrganizationHierarchy
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CustomOrganizationHierarchy"/> class.
+        /// </summary>
+        public CustomOrganizationHierarchy()
+        {
+            this.OrgLevelList = new List<OrganisationLevelData>();
+        }
+
         /// <summary>
         /// Gets or sets the data.
         /// </summary>
@@ -36,5 +43,13 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// The error text.
         /// </value>
         public string ErrorText { get; set; }
+
+        /// <summary>
+        /// Gets or sets the org level list.
+        /// </summary>
+        /// <value>
+        /// The org level list.
+        /// </value>
+        public List<OrganisationLevelData> OrgLevelList { get; set; }
     }
 }
