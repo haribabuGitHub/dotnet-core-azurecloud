@@ -1,3 +1,4 @@
+import { baseCodesPath, baseResourcePath, baseGridStatePath } from './../../core/services/service-resource.constant';
 import { ResourceRequestService } from './../../core/services/service-request.service';
 import { List } from 'immutable';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
@@ -37,7 +38,7 @@ export class GeneralsystemparameterService {
       rowId: ['0'],
       editLevel: [''],
       hierarchyLevelValues: [''],
-      autoSelectPolicy: [false],
+      autoSelectPolicy: [false, Validators.required],
       defaultDept: [false],
       addAdjAsPI: [false],
       useClaimantName: [false],
@@ -45,7 +46,7 @@ export class GeneralsystemparameterService {
       // useAutoClaimReported: [false],
       rbAutoAssignClaimReported: [0],
       autoPopulateDpt: [false],
-      canvasDocumentType: [{ shortCode: '', desc: '', id: 0 }],
+      canvasDocumentType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }],
       defaultTime: [false],
       unitStat: [false],
       brS2FeeTbl: [false],
@@ -72,7 +73,7 @@ export class GeneralsystemparameterService {
       addModifyAddress: [{ value: false, disabled: true }],
       mulBodyInjIllMapping: [false],
       statusActive: [false],
-      codeList: [10],
+      codeList: [{ value: 10, disabled: true }],
       resultEnhNot: [0],
       resultLkpUp: [0],
       resultQuickLkpUp: [0],
@@ -383,41 +384,43 @@ export class GeneralsystemparameterService {
   }
 
   get policySearchOptions() {
-    // const policySearchOptions = List<any>([
-    //   { label: 'Search External Policies Based on Claim Date', value: 0 },
-    //   { label: 'Search External Policies Based on Event Date', value: 1 }]);
     return this.policySearchOptionsList;
   }
 
 
   set policySearchOptions(val) {
-    // const policySearchOptions = List<any>([
-    //   { label: 'Search External Policies Based on Claim Date', value: 0 },
-    //   { label: 'Search External Policies Based on Event Date', value: 1 }]);
     this.policySearchOptionsList = val;
   }
 
   get assignAdjusterOption() {
-    // const assignAdjusterOption = List<any>([
-    //   { label: 'None', value: 0 },
-    //   { label: 'Date/Time Assigned', value: 1 },
-    //   { label: 'Work Items', value: 2 }
-    // ]);
     return this.assignAdjusterOptionList;
   }
 
   set assignAdjusterOption(val) {
-    // const policySearchOptions = List<any>([
-    //   { label: 'Search External Policies Based on Claim Date', value: 0 },
-    //   { label: 'Search External Policies Based on Event Date', value: 1 }]);
     this.assignAdjusterOptionList = val;
   }
+
+  get TreeRequestURL() {
+    const TreeRequestURL = 'organisationhierarchy';
+    return TreeRequestURL;
+  }
+
+  get CodeGridRequestURL() {
+    const CodeGridRequestURL = baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE');
+    return CodeGridRequestURL;
+  }
+
+  get ResourceRequestURL() {
+    const ResourceRequestURL = baseResourcePath.replace('{pageid}', '9112');
+    return ResourceRequestURL;
+  }
+
+  get BaseGridStateURL() {
+    const BaseGridStatePath = baseGridStatePath;
+    return BaseGridStatePath;
+  }
+
   get AutoPopulateClaimDateRptOption() {
-    //  this.autoPoulateOptions = List<any>([
-    //   { label: 'None', value: 0 },
-    //   { label: 'Populate Claim Date Reported with Date of Claim', value: 2 },
-    //   { label: 'Populate Claim Date Reported with Date of System', value: 3 }
-    // ]);
     return this.autoPoulateOptions;
   }
   set AutoPopulateClaimDateRptOption(val: List<any>) {
@@ -505,36 +508,16 @@ export class GeneralsystemparameterService {
   }
 
   get orghLevelOptions() {
-    // return [
-    //   { label: 'None', value: 0 },
-    //   { label: 'Client', value: 1005 },
-    //   { label: 'Company', value: 1006 },
-    //   { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
-    //   { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
-    //   { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }];
-
     return this.orghLevelOptionsList;
   }
 
   set orghLevelOptions(val) {
-    // return [
-    //   { label: 'None', value: 0 },
-    //   { label: 'Client', value: 1005 },
-    //   { label: 'Company', value: 1006 },
-    //   { label: 'Operation', value: 1007 }, { label: 'Region', value: 1008 },
-    //   { label: 'Division', value: 1009 }, { label: 'Location', value: 1010 },
-    //   { label: 'Facility', value: 1011 }, { label: 'Department', value: 1012 }];
-
     this.orghLevelOptionsList = val;
   }
   get taskEmailNotificationOption() {
-    // return [{ label: 'None', value: -1 }, { label: 'For tasks executed with error', value: 0 },
-    // { label: 'For all Task Status', value: 1 }]
     return this.taskEmailNotificationOptionList;
   }
   set taskEmailNotificationOption(val) {
-    // return [{ label: 'None', value: -1 }, { label: 'For tasks executed with error', value: 0 },
-    // { label: 'For all Task Status', value: 1 }]
     this.taskEmailNotificationOptionList = val;
   }
 
@@ -544,7 +527,7 @@ export class GeneralsystemparameterService {
 
   getSettings(): Observable<any> {
     const _request: IRequest = {
-      url: '/GeneralSystemParameter/',
+      url: 'GeneralSystemParameter/',
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);
@@ -552,7 +535,7 @@ export class GeneralsystemparameterService {
 
   getResource(): Observable<any> {
     const _request: IRequest = {
-      url: '/resource/pages/' + utilitiesResourcePageId,
+      url: 'resource/pages/' + utilitiesResourcePageId,
       methodtype: EMethod.GET
     };
     return this._reqResource.multiLingualResource(_request);
@@ -560,7 +543,7 @@ export class GeneralsystemparameterService {
 
   save(setting): Observable<any> {
     const _request: IRequest = {
-      url: '/GeneralSystemParameter/',
+      url: 'GeneralSystemParameter/',
       methodtype: EMethod.POST,
       body: setting
     };
@@ -579,36 +562,20 @@ export class GeneralsystemparameterService {
     return this._reqResource.createResourcePath(href);
   }
 
+  getEntityPath(href: string): string {
+    return this._reqResource.createEnitiyPath(href);
+  }
+
 }
 
-// function conditionalValidator(predicate?, validator?) {
-
-//   return (formControl => {
-//     if (!formControl.parent) {
-//       return null;
-//     }
-//     const a = formControl.parent.get('multipleInsurer').value;
-//     if (a) {
-//       debugger;
-//       ///return Validators.(formControl);
-//        formControl.disable();
-//       ///formControl.enable(); //Validators.required(formControl);
-
-//     } else {
-//        formControl.enable();
-//     }
-//     return null;
-//   })
-// }
 
 function ageRangeValidator(controlName: string): ValidatorFn {
   return (control: AbstractControl): { [key: string]: boolean } | null => {
     if (control.value !== undefined &&
       control.value) {
-      return { 'ageRange': true };
+      return { ageRange: true };
     }
     return null;
   };
-
 
 }

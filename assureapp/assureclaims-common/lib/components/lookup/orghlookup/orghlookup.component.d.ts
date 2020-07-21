@@ -1,3 +1,4 @@
+import { HttpParams } from '@angular/common/http';
 import { ICodes } from './../../../models/lookup/lookup.model';
 import { ControlValueAccessor } from '@angular/forms';
 import { BaseComponent } from './../../basecomponent';
@@ -22,6 +23,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     gridMode: GridMode;
     key: string;
     required: boolean;
+    gridStateRequest: IRequest;
     resourceRequest: IRequest;
     action: EventEmitter<EAction>;
     disabled: false;
@@ -29,32 +31,31 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     treeresultChange: EventEmitter<TreeNode | Array<TreeNode>>;
     treeresult: TreeNode;
     result: any;
-    orghLevel: {
-        shortCode: string;
-        label: string;
-        value: number;
-    }[];
+    reloadTree: boolean;
     isPanelOpen: boolean;
     ViewType: typeof View;
     currentView: View;
     resultValue: any;
     treeResultValue: any;
     selectedIndex: number;
-    allowMyUsers: boolean;
-    allowUsers: boolean;
-    allowGroups: boolean;
     gridRequest: IRequest;
-    gridStateRequest: IRequest;
+    params: HttpParams;
+    orghLevel: {
+        shortCode: string;
+        label: string;
+        value: number;
+    }[];
     gridId: string;
-    rowIdentity: string;
     defaultOrghLevel: number;
+    isfromlookup: boolean;
     searchSpecificBranch: boolean;
-    sChkFilter: boolean;
+    effdatefilter: boolean;
     orghLevelSearch: number;
     textSearch: string;
     orghCity: string;
     state: ICodes;
     orghZipCode: string;
+    allowedlevel: number;
     registerOnChangeFn: (value: any) => void;
     registerOnTouchFn: () => void;
     constructor();
@@ -68,7 +69,9 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     displayFn: (code: ICodes) => string;
     search: () => void;
     actionChange: (event: EAction) => void;
+    searchClickFn: (event: any) => void;
     treeView: () => void;
     gridView: () => void;
+    gridEventResponse: (ev: any) => void;
 }
 export {};

@@ -39,6 +39,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Input() public value: string;
   @Input() public margin: any;
   @Input() public size: string;
+  @Input() public type = 'text';
 
   @Output() public onClickSuffix: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onClickPrefix: EventEmitter<any> = new EventEmitter<any>();
@@ -76,7 +77,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   }
 
   public onClickPrefixHandler($event): void {
-      this.onClickPrefix.emit($event);
+    this.onClickPrefix.emit($event);
   }
 
   onBlurs = (value) => {

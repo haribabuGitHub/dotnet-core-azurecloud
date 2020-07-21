@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Claims.Model;
 using Claims.ResourceAPI.Helpers;
 using Claims.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace Claims.ResourceAPI.Controllers
 {
+    [Authorize]
     [Route("[controller]")]
     [ApiController]
     public class ResourceController : ControllerBase
@@ -117,7 +119,7 @@ namespace Claims.ResourceAPI.Controllers
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
-                    this.userLogin = (object.ReferenceEquals(this.Request.HttpContext.Items["UserLogin"] as UserLogin, null)) ? new UserLogin(UserName, DSNName, ClientId, configKeys, ConnectionStringKeys) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(UserName, DSNName, ClientId, configKeys, ConnectionStringKeys);
                 }
 
                 return this.userLogin;

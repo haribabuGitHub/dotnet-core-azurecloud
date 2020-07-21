@@ -14,6 +14,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -22,6 +23,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     /// <summary>
     /// OrgHierarchy Controller.
     /// </summary>
+    [Authorize]
     [Route("organisationhierarchy")]
     [ApiController]
     public class OrgHierarchyController : ControllerBase
@@ -160,7 +162,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
-                    this.userLogin = object.ReferenceEquals(this.Request.HttpContext.Items["UserLogin"] as UserLogin, null) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
 
                 return this.userLogin;
@@ -265,12 +267,17 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             {
                 string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
                 string defaultLevel = this.Request.Query.TryGetValue("defaultlevel", out StringValues defLevel) ? Convert.ToString(defLevel) : string.Empty;
-                int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
+                string allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToString(levelAllowed) : string.Empty;
                 bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromLookup) ? Convert.ToBoolean(isFromLookup) : false;
                 string effdatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToString(chkFilter) : string.Empty;
                 long maximumNumberItem = !string.IsNullOrEmpty(this.configKeys.GetValue<string>("MaximumNumberItem")) ? Convert.ToInt64(this.configKeys.GetValue<string>("MaximumNumberItem")) : 3500;
 
-                // TODO:
+                long selectedEntityId = this.Request.Query.TryGetValue("selectedentityid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long);
+                long stateId = this.Request.Query.TryGetValue("stateid", out StringValues stateIdentifier) ? Convert.ToInt64(stateIdentifier) : default(long);
+                string city = this.Request.Query.TryGetValue("city", out StringValues cityName) ? Convert.ToString(cityName) : string.Empty;
+                string searchLookUp = this.Request.Query.TryGetValue("searchlookup", out StringValues sLookup) ? Convert.ToString(sLookup) : string.Empty;
+                string zip = this.Request.Query.TryGetValue("zip", out StringValues zipCode) ? Convert.ToString(zipCode) : string.Empty;
+                int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
                 OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper();
                 OrganizationHierarchy objOrganizationHierarchy = new OrganizationHierarchy();
                 Dictionary<string, string> requestParams = new Dictionary<string, string>();
@@ -279,7 +286,14 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 {
                     case "tree":
                         {
-                            objOrganizationHierarchy = objOrgHierarchyHelper.GetOrgHierarchyTreeView(this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem, this.UserLogin);
+                            if (selectedEntityId > 0 || stateId > 0 || !string.IsNullOrEmpty(city) || !string.IsNullOrEmpty(searchLookUp) || !string.IsNullOrEmpty(zip))
+                            {
+                                objOrganizationHierarchy = await objOrgHierarchyHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, allowedLevel, searchLookUp, city, stateId, zip, effdatefilter, isfromlookup, selectedEntityId);
+                            }
+                            else
+                            {
+                                objOrganizationHierarchy = objOrgHierarchyHelper.GetOrgHierarchyTreeView(this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem, this.UserLogin);
+                            }
                         }
 
                         break;
@@ -289,23 +303,29 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             Dictionary<string, string> filterData = new Dictionary<string, string>();
                             string sortColumn = string.Empty;
                             string sortOrder = string.Empty;
-                            long entityId = this.Request.Query.TryGetValue("defaultlevelid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long);
-                            long stateId = this.Request.Query.TryGetValue("stateid", out StringValues stateIdentifier) ? Convert.ToInt64(stateIdentifier) : default(long);
-                            string city = this.Request.Query.TryGetValue("city", out StringValues cityName) ? Convert.ToString(cityName) : string.Empty;
-                            string searchLookUp = this.Request.Query.TryGetValue("searchstring", out StringValues sLookup) ? Convert.ToString(sLookup) : string.Empty;
-                            string zip = this.Request.Query.TryGetValue("zip", out StringValues zipCode) ? Convert.ToString(zipCode) : string.Empty;
-                            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+                            
                             objOrgHierarchyHelper.SetFilterData(this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
-                            int sortingOrder = Convert.ToInt32(objOrgHierarchyHelper.MapSortOrder(sortColumn, sortOrder));
-                            orgHierarchyList = await objOrgHierarchyHelper.GetOrgHierarchyGridView(this.configKeys, this.connectionStringKeys, this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, entityId, searchLookUp, city, stateId, zip, 0, start, sortingOrder, filterData);
-                            OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
-                            if (orgHierarchyList.List.Count > 0)
+
+                            if (selectedEntityId > 0)
                             {
-                                objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.httpContextAccessor, requestParams, orgHierarchyList, start);
+                                orgHierarchyList = await objOrgHierarchyHelper.GetOrgHierarchyListByLevel(this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, selectedEntityId, searchLookUp, city, stateId, zip, start, filterData, sortColumn, sortOrder);
                             }
                             else
                             {
-                                objOrgHierarchyHelper.NoRecord(objOrganisationHierarchyData, start, 10);
+                                defaultLevel = string.IsNullOrEmpty(defaultLevel) ? "C" : defaultLevel;
+                                int sortingOrder = Convert.ToInt32(objOrgHierarchyHelper.MapSortOrder(sortColumn, sortOrder));
+                                orgHierarchyList = await objOrgHierarchyHelper.GetOrgHierarchyGridView(this.configKeys, this.connectionStringKeys, this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, defaultLevel, searchLookUp, city, stateId, zip, 0, start, sortingOrder, filterData);
+                            }
+
+                            OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
+
+                            if (orgHierarchyList.List.Count > 0)
+                            {
+                                objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start);
+                            }
+                            else
+                            {
+                                objOrgHierarchyHelper.NoRecord(this.UserLogin, objOrganisationHierarchyData, start, 10);
                             }
 
                             return new OkObjectResult(objOrganisationHierarchyData);
@@ -353,67 +373,6 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 OrgHierarchyHelper objHelper = new OrgHierarchyHelper();
                 orgHierarchyChild = await objHelper.GetOrgHierarchyChildren(this.Url, this.UserLogin, isfromlookup, effdatefilter, entityid, allowedLevel);
                 return new OkObjectResult(orgHierarchyChild);
-            }
-            catch (Exception e)
-            {
-                return this.Ok(new APIMessage() { Message = e.Message, Type = MessageType.ERROR });
-            }
-        }
-
-        /// <summary>
-        /// The organisation hierarchy search.
-        /// </summary>
-        /// <returns>The organisation hierarchy search data.</returns>
-        [Route("search", Name = "OrganisationHierarchySearch")]
-        [HttpGet]
-        public async Task<IActionResult> OrganisationHierarchySearch()
-        {
-            Dictionary<string, string> filterData = new Dictionary<string, string>();
-            string sortColumn = string.Empty;
-            string sortOrder = string.Empty;
-            OrganizationHierarchy objReturn = new OrganizationHierarchy();
-            try
-            {
-                string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
-                int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
-                bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromlookup) ? Convert.ToBoolean(isFromlookup) : false;
-                string effdatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToString(chkFilter) : string.Empty;
-                long level = this.Request.Query.TryGetValue("level", out StringValues levelCount) ? Convert.ToInt64(levelCount) : default(long);
-                long entityId = this.Request.Query.TryGetValue("entityid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long);
-                string searchLookup = this.Request.Query.TryGetValue("searchlookup", out StringValues search) ? Convert.ToString(search) : string.Empty;
-                string city = this.Request.Query.TryGetValue("city", out StringValues cityName) ? Convert.ToString(cityName) : string.Empty;
-                long stateId = this.Request.Query.TryGetValue("stateid", out StringValues state) ? Convert.ToInt64(state) : default(long);
-                string zip = this.Request.Query.TryGetValue("zip", out StringValues zipCode) ? Convert.ToString(zipCode) : string.Empty;
-
-                // TODO:
-                long maximumNumberItem = !string.IsNullOrEmpty(this.configKeys.GetValue<string>("MaximumNumberItem")) ? Convert.ToInt64(this.configKeys.GetValue<string>("MaximumNumberItem")) : 3500;
-                OrgHierarchyHelper objHelper = new OrgHierarchyHelper();
-                Dictionary<string, string> requestParams = new Dictionary<string, string>();
-                requestParams = objHelper.GetQueryStrings(this.Request);
-                switch (format)
-                {
-                    case "tree":
-                        {
-                            objReturn = await objHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, level, searchLookup, city, stateId, zip, effdatefilter, isfromlookup, allowedLevel, entityId);
-                        }
-
-                        break;
-                    case "list":
-                        {
-                            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
-                            objHelper.SetFilterData(this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
-                            return new OkObjectResult(await objHelper.GetOrgHierarchyListByLevel(this.LocalCache, this.UserLogin, this.SystemSettings, this.IsOracleDatabase, entityId, searchLookup, city, stateId, zip, start, filterData, sortColumn, sortOrder));
-                        }
-
-                    default:
-                        {
-                            objReturn = await objHelper.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.UserLogin, this.IsOracleDatabase, level, searchLookup, city, stateId, zip, effdatefilter, isfromlookup, allowedLevel, entityId);
-                        }
-
-                        break;
-                }
-
-                return new OkObjectResult(objReturn);
             }
             catch (Exception e)
             {

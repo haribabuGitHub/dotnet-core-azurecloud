@@ -41,8 +41,6 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
     valueChanged($event: any): void;
-    hasOptionsOnlyIcons(): void;
-    getIconAndLabelByValue(value: any): void;
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;

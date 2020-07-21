@@ -1,15 +1,14 @@
-﻿using System;
-using System.Xml.Linq;
-using Claims.Common;
-using Claims.Model;
-using Claims.UtilitiesAPI.Helpers;
-using Claims.UtilitiesAPI.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Primitives;
-
-namespace Claims.UtilitiesAPI.Controllers
+﻿namespace Claims.UtilitiesAPI.Controllers
 {
+    using System;
+    using System.Xml.Linq;
+    using Claims.Common;
+    using Claims.Model;
+    using Claims.UtilitiesAPI.Helpers;
+    using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
+
     [Route("[controller]")]
     [ApiController]
     public class LOBParameterController : NonFDMBaseController

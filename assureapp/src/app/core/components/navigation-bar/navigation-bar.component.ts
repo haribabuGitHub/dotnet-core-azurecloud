@@ -18,6 +18,7 @@ export class NavigationBarComponent implements OnInit {
   dataPassed: any;
   currentRoute = Array<IRoute>();
   workScreens = Array<IworkScreen>();
+  currentWorkScreenIndex = -1;
 
   constructor(private router: Router, private route: ActivatedRoute,
     private location: Location,
@@ -57,6 +58,7 @@ export class NavigationBarComponent implements OnInit {
         for (let i = 0; i < this.workScreens.length; i++) {
           if (this.workScreens[i].name.toLowerCase() === screenIdentifier.toLowerCase()) {
             isExist = true;
+            this.currentWorkScreenIndex = i;
             break;
           }
         }
@@ -69,6 +71,7 @@ export class NavigationBarComponent implements OnInit {
             route: this.currentRoute
           };
           this.workScreens.push(workScreen);
+          this.currentWorkScreenIndex = this.workScreens.length - 1;
           this.routeNavigationService.setWorkScreen(workScreen);
         }
       }
@@ -81,7 +84,6 @@ export class NavigationBarComponent implements OnInit {
       }
     });
     this.subscription = this.routeNavigationService.getRouteData().subscribe(x => {
-      debugger;
       this.dataPassed = x;
     });
 
@@ -113,8 +115,37 @@ export class NavigationBarComponent implements OnInit {
 
   }
 
+  close = () => {
+    let isFormDirty = false;
+    this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
+    if (!isFormDirty) {
+      routeNavigationOnClose(this);
+    } else {
+      const options = {
+        title: 'Confirmation',
+        message: 'Data has been changed. Are you sure you want to navigate?',
+        cancelText: 'Cancel',
+        confirmText: 'Confirm'
+      };
+
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          routeNavigationOnClose(this);
+        }
+      });
+    }
+
+  }
   // ngOnDestroy() {
   //   this.subscription.unsubscribe();
   // }
 
+}
+
+function routeNavigationOnClose(vm) {
+  vm.currentRoute = [];
+  vm.router.navigateByUrl('/');
+  vm.workScreens.splice(vm.currentWorkScreenIndex, 1);
+  vm.routeNavigationService.removeWorkScreen(vm.currentWorkScreenIndex);
 }

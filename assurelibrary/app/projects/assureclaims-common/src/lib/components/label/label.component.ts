@@ -1,3 +1,5 @@
+import { RequiredFormat } from './../../models/startup/configuration.model';
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 
 @Component({
@@ -8,7 +10,14 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectionStra
 })
 export class LabelComponent implements OnInit, OnChanges {
   @Input() text = '';
-  constructor(private changeDetecorRef: ChangeDetectorRef) { }
+  @Input() required = false;
+
+  requiredFormat = RequiredFormat.STAR;
+  requiredFormatList = RequiredFormat;
+
+  constructor(private changeDetecorRef: ChangeDetectorRef, private configService: ConfigurationsetupService) {
+    this.requiredFormat = this.configService.configservice.REQUIRED;
+  }
 
   ngOnInit() {
   }

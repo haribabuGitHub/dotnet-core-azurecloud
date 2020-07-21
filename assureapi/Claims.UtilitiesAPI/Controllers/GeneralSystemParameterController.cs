@@ -1,29 +1,30 @@
-﻿using System.Collections.Generic;
-using Microsoft.AspNetCore.Mvc;
-using Claims.UtilitiesAPI.Models;
-using Claims.UtilitiesAPI.Helpers;
-using Newtonsoft.Json.Schema;
-using System.Xml.Linq;
-using Claims.Model;
-using Microsoft.Extensions.Configuration;
-using System;
-using Claims.Common;
-using System.Xml;
-using Microsoft.Extensions.Primitives;
-
-namespace Claims.UtilitiesAPI.Controllers
+﻿namespace Claims.UtilitiesAPI.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Xml.Linq;
+    using Claims.Common;
+    using Claims.Model;
+    using Claims.UtilitiesAPI.Helpers;
+    using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json.Schema;
+
     [Route("[controller]")]
     [ApiController]
+    [Authorize]
     public class GeneralSystemParameterController : NonFDMBaseController
     {
         /// <summary>
-        /// AppSetting Keys
+        /// AppSetting keys.
         /// </summary>
         private IConfiguration configKeys;
 
         /// <summary>
-        /// Connection String List
+        /// Connection string list.
         /// </summary>
         private ConnectionStrings ConnectionStringKeys;
 

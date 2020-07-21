@@ -1,10 +1,10 @@
-<dxc-input-text label="" [assistiveText]="assistiveText" [suffixIconSrc]="suffixIconSrc" [suffix]="suffix" [prefix]="prefix"
-  [prefixIconSrc]="prefixIconSrc" [(value)]="value" [size]="'fillParent'"
-    (onChange)="onChanges($event)" (onBlur)="onBlurs($event)" (onClickSuffix)="onClickSuffixs()"
-    (onClickPrefix)="onClickPrefixs()" [size]="size" [required]="required"></dxc-input-text>
+<dxc-input-text label="" [assistiveText]="assistiveText" [suffixIconSrc]="suffixIconSrc" [suffix]="suffix"
+  [prefix]="prefix" [prefixIconSrc]="prefixIconSrc" [(value)]="value" [size]="'fillParent'" [type]="type"
+  (onChange)="onChanges($event)" (onBlur)="onBlurs($event)" (onClickSuffix)="onClickSuffixs()"
+  (onClickPrefix)="onClickPrefixs()" [size]="size" [required]="required" [disabled]="disabled"></dxc-input-text>
 
 
-    <!-- <mat-form-field [class.disabled]="disabled" appearance="standard">
+<!-- <mat-form-field [class.disabled]="disabled" appearance="standard">
       <span
         matPrefix
         (click)="onClickPrefixHandler($event)"

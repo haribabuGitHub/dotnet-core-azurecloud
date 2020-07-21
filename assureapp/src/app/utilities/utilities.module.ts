@@ -1,3 +1,4 @@
+import { IsRequired } from './../core/validators/validation';
 import { ModalFormComponent } from './../core/components/modal-form.component';
 import { MenuComponent } from './../core/components/menu/menu.component';
 import { UtilityMenuComponent } from './menu/menu.component';
@@ -85,7 +86,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
-    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired
   ],
   imports: [
     CommonModule,
