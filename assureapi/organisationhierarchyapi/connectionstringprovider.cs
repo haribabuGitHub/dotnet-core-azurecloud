@@ -2,7 +2,7 @@
 // Copyright © 2020, DXC
 // [Copyright]
 // </copyright>
-namespace OrganisationHierarchyAPI
+namespace Claims.OrganisationHierarchyAPI
 {
     using Claims.Model;
     using Microsoft.AspNetCore.Http;

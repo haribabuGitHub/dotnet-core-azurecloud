@@ -1,10 +1,8 @@
 // <copyright file="startup.cs" company="DXC">
 // Copyright (c) DXC. All rights reserved.
 // </copyright>
-namespace OrganisationHierarchyAPI
+namespace Claims.OrganisationHierarchyAPI
 {
-    using System.IO;
-    using Claims.Model;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;

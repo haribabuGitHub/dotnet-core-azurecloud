@@ -1,16 +1,10 @@
 // <copyright file="program.cs" company="DXC">
 // Copyright (c) DXC. All rights reserved.
 // </copyright>
-namespace OrganisationHierarchyAPI
+namespace Claims.OrganisationHierarchyAPI
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
-    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Program class.

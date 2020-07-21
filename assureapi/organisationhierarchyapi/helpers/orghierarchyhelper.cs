@@ -4450,14 +4450,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// Gets the org level list.
         /// </summary>
         /// <param name="connString">The connection string.</param>
-        /// <returns></returns>
+        /// <returns>list of object of OrganisationLevelData model class.</returns>
         internal List<OrganisationLevelData> GetOrgLevelList(string connString)
         {
             List<OrganisationLevelData> lstOrganisationLevelData = new List<OrganisationLevelData>();
 
             try
             {
-                string sSQL = "SELECT G.TABLE_ID,GT.TABLE_NAME,* FROM GLOSSARY G JOIN GLOSSARY_TEXT GT ON G.TABLE_ID = GT.TABLE_ID WHERE G.TABLE_ID IN (1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012)";
+                string sSQL = "SELECT G.TABLE_ID,GT.TABLE_NAME FROM GLOSSARY G JOIN GLOSSARY_TEXT GT ON G.TABLE_ID = GT.TABLE_ID WHERE G.TABLE_ID IN (1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012)";
                 using (DbReader objDbReader = DbFactory.GetDbReader(connString, sSQL))
                 {
                     while (objDbReader.Read())

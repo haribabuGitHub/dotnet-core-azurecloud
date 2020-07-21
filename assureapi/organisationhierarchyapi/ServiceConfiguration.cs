@@ -1,7 +1,7 @@
 ﻿// <copyright file="ServiceConfigurator.cs" company="DXC">
 // Copyright (c) DXC. All rights reserved.
 // </copyright>
-namespace OrganisationHierarchyAPI
+namespace Claims.OrganisationHierarchyAPI
 {
     using System;
     using System.Collections.Generic;
