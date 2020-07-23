@@ -2,6 +2,11 @@ import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions } from 'assureclaims-common';
+import { HttpParams } from '@angular/common/http';
+import { ConfigurationsetupService } from 'assureclaims-common';
+import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
+
 
 @Component({
   selector: 'app-task-manager-section',
@@ -13,8 +18,46 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
 
+  userGridRequest: IRequest = {
+    // url: this.configService.configservice['CODESERVER'] + '/users',
+    url: baseUsersPath,
+    methodtype: EMethod.GET,
+    params: new HttpParams()
+      .set('loginName', 'dxc')
+      .set('start', '0')
+  };
+  
+  groupGridRequest: IRequest = {
+    url: baseGroupsPath,
+    methodtype: EMethod.GET,
+    params: new HttpParams()
+      .set('loginName', 'dxc')
+      .set('start', '0')
+  };
+  
+  userGridStateRequest: IRequest = {
+    url: baseGridStatePath.replace('{gridid}', 'userlookupmultitext'),
+    methodtype: EMethod.GET,
+  };
+  
+  groupGridStateRequest: IRequest = {
+    url: baseGridStatePath.replace('{gridid}', 'grouplookupmultitext'),
+    methodtype: EMethod.GET,
+  };
+
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  canvasUserListRequest = this.userGridRequest;
+  lookupType = ELookupType;
+  userLookupOptions = EUserLookupOptions;
+  resourceRequest = {
+    
+  };
   taskManagerEmailOptions: any;
-  constructor(private helper: GeneralsystemparameterService) { }
+  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService) {
+
+
+  }
 
   ngOnInit() {
     this.parentFormGroup.get('tmEmailNotification').valueChanges.subscribe((val) => {
@@ -29,7 +72,6 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   }
 
   taskManagerEmailOptionsChange = (event) => {
-    debugger;
   }
 
   ngOnChanges(changes: SimpleChanges) {

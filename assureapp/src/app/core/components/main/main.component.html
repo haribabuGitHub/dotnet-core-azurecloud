@@ -12,10 +12,11 @@
 
   <mat-sidenav-content style="margin-left: 120px;margin-left: 9%;
   margin-right: 2%;margin-bottom: 4%;">
-    <div style="   color: black;
+    <app-navigation-bar></app-navigation-bar>
+
+    <!-- <div style="   color: black;
   background: white;  display: flex;
   position: fixed;
-  z-index: 5;
   padding-left: 2vw;
   padding-right: 5vw;
   border-bottom: 2px;
@@ -30,7 +31,7 @@
   list-style: none;
   vertical-align: middle;">
       <div style="width:92%">
-      <!-- breadcrumb -->
+
       </div>
       <div style="float: right; display: flex">
         <a>
@@ -41,14 +42,14 @@
         </a>
       </div>
 
-    </div>
-    <div style="position:relative;padding:0px;margin:36px 0px 10px 6px">
+    </div> -->
+    <div style="position:relative;padding:0px;">
       <router-outlet></router-outlet>
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>
-<ng-container>
+<!-- <ng-container>
   <app-footer></app-footer>
-</ng-container>
+</ng-container> -->
 
 <!-- <mat-toolbar class="example-footer">Footer</mat-toolbar> -->

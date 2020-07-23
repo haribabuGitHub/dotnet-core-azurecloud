@@ -1,13 +1,12 @@
-using Claims.Model;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-
 namespace Claims.UtilitiesAPI
 {
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
+
     public class Startup
     {
         public Startup(IConfiguration configuration)
@@ -20,6 +19,9 @@ namespace Claims.UtilitiesAPI
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.ConfigureServices(this.Configuration);
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            services.SetupJWTServices(this.Configuration);
             services.AddControllers();
 
             services.AddCors(options =>
@@ -32,12 +34,6 @@ namespace Claims.UtilitiesAPI
                     policy.AllowAnyHeader();
                 });
             });
-
-            if (Configuration.GetValue<bool>("CloudDeployed"))
-                services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
-            else
-                services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -49,14 +45,10 @@ namespace Claims.UtilitiesAPI
             }
 
             app.UseCors();
-
-
             app.UseHttpsRedirection();
-
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
-
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

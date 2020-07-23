@@ -1,0 +1,35 @@
+import { EAction } from './../../../models/startup/configuration.model';
+import { EventEmitter } from '@angular/core';
+import { IRequest } from '../../../models/startup/configuration.model';
+import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
+import { ICodes } from '../../../models/lookup/lookup.model';
+import { BaselookupComponent } from '../baselookup/baselookup.component';
+import { BaseComponent } from '../../basecomponent';
+import { ControlValueAccessor } from '@angular/forms';
+export declare class CodeLookupComponent extends BaseComponent implements ControlValueAccessor {
+    resultValue: ICodes | Array<ICodes>;
+    appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
+    id: string;
+    lookupType: ELookupType;
+    mode: Mode;
+    gridMode: GridMode;
+    label: string;
+    key: string;
+    required: boolean;
+    codeRequest: IRequest;
+    gridStateRequest: IRequest;
+    resourceRequest: IRequest;
+    disabled: false;
+    resultChange: EventEmitter<ICodes | Array<ICodes>>;
+    result: ICodes | ICodes[];
+    registerOnChangeFn: (val: any) => void;
+    registerOnTouchFn: () => void;
+    constructor();
+    ngOnChange(): void;
+    displayFn: (code: ICodes) => string;
+    writeValue(val: any): void;
+    registerOnChange(fn: any): void;
+    registerOnTouched(fn: any): void;
+    setDisabledState(boolV: any): void;
+    lookupEvent: (action: EAction) => void;
+}

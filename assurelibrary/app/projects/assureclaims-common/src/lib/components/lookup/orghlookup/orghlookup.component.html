@@ -1,0 +1,73 @@
+<assureclaims-common-baselookup [id]="gridId" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)"
+  [customtoolbar]="true" [defaulttoolbar]="false" [custompanel]="true" [mode]="mode" [label]="label" [key]="key"
+  [required]="required" [(result)]="result" [gridmode]="gridMode" [sourcerequest]="treeRequest" [overridemodal]="true"
+  [resourcerequest]="resourceRequest" [displayfn]="displayFn" #appFoo>
+</assureclaims-common-baselookup>
+
+
+<dxc-dialog *ngIf="isPanelOpen" isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
+  <div style="padding: 15px;">
+    <div style="    color: #ffffff;
+    background-color: #175782 !important;
+    border-color: #175782 !important;
+    display: flex;
+    padding: 0% 1.2% 0% 1.2% !important;">
+      <h4 class="modal-title">{{label}}</h4>
+    </div>
+    <div class="mb-2">
+      <assureclaims-common-button style="padding-right: .5rem;" iconname="search" (onclick)="search()">
+      </assureclaims-common-button>
+      <assureclaims-common-button iconname="restore" (onclick)="reset()"></assureclaims-common-button>
+      <div class="float-md-right">
+        <span class="mr-3 mb-2 d-inline-block float-md-left bdrRight">
+          <assureclaims-common-button style="padding-right: .5rem;" iconname="account_tree" (onclick)="treeView()">
+          </assureclaims-common-button>
+          <assureclaims-common-button style="padding-right: .5rem;" iconname="view_module" (onclick)="gridView()">
+          </assureclaims-common-button>
+
+        </span>
+        <!-- <span class="mr-3 mb-2 d-inline-block float-md-left"><a href="#" class="mr-2 view-icon"><span
+              class="icon-dxc-wrapper">
+              <i class="mat-icon material-icons" aria-hidden="true"></i>
+            </span>
+          </a></span> -->
+      </div>
+    </div>
+    <mat-drawer-container class="example-container" [hasBackdrop]="true">
+      <mat-drawer #drawer class="example-sidenav sidenavwidth" mode="over" (openedChange)="openedChange($event)">
+        <div class="container-fluid">
+          <div class="row mb-4">
+            <div class="col-12 mb-4">
+              <div class="card">
+                <div class="card-body">
+                  <assureclaims-common-orghlookup-search [orghLevel]="orghLevel" [(defaultOrghLevel)]="defaultOrghLevel"
+                    [(searchSpecificBranch)]="searchSpecificBranch" [(sChkFilter)]="effdatefilter"
+                    [(orghLevelSearch)]="orghLevelSearch" [(textSearch)]="textSearch" [(orghCity)]="orghCity"
+                    [(state)]="state" [(orghZipCode)]="orghZipCode" (searchClick)="searchClickFn($event)">
+                  </assureclaims-common-orghlookup-search>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-drawer>
+      <div class="example-sidenav-content">
+        <!-- <div class="togglePnlColps">
+          <div class="toggleSliderBtn"><span (click)="drawer.toggle()" title="Collapse" class="toggleBtnBox ng-binding"
+              role="button" tabindex="0">&lt;</span></div>
+        </div> -->
+        <assureclaims-common-org-tree *ngIf="currentView === ViewType.TREE" [treerequest]="treeRequest"
+          [allowmultipleselection]="allowMultipleSelection" (action)="actionChange($event)" [topnode]="topNode"
+          [(result)]="treeresult" [reload]="reloadTree"></assureclaims-common-org-tree>
+        <assureclaims-common-grid *ngIf="currentView === ViewType.GRID" [gridid]="id" [paging]="true"
+          [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)"
+          allowrowselection="false"
+          rowselection="0"
+          [gridrequest]="treeRequest" [gridstaterequest]="gridStateRequest" serversidefilter="false">
+        </assureclaims-common-grid>
+      </div>
+    </mat-drawer-container>
+
+  </div>
+
+</dxc-dialog>

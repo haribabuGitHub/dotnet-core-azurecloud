@@ -324,7 +324,6 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             // Create output envelope doc and root node (ResultMessage)
             XmlDocument xmlOutEnv = new XmlDocument();
-            // JP TMP 01.18.2006   XmlElement xmlRoot = xmlOutEnv.CreateElement("ResultMessage", XML_NAMESPACE);
             XmlElement xmlRoot = xmlOutEnv.CreateElement("ResultMessage");
             xmlOutEnv.AppendChild(xmlRoot);
 
@@ -332,7 +331,6 @@ namespace Claims.UtilitiesAPI.Helpers
             formatErrorXML(xmlOutEnv, xmlRoot, bCallResult, errors);
 
             // Add output document
-            // JP TMP 01.18.2006   XmlElement xmlDocEnv = xmlOutEnv.CreateElement("Document", XML_NAMESPACE);
             XmlElement xmlDocEnv = xmlOutEnv.CreateElement("Document");
             xmlRoot.AppendChild(xmlDocEnv);
 
@@ -349,12 +347,10 @@ namespace Claims.UtilitiesAPI.Helpers
             XmlElement xmlMsgsRoot = null;
 
             // Create error root element (MsgStatus)
-            // JP TMP 01.18.2006   XmlElement xmlErrRoot = xmlDoc.CreateElement("MsgStatus", XML_NAMESPACE);
             XmlElement xmlErrRoot = xmlDoc.CreateElement("MsgStatus");
             xmlRoot.AppendChild(xmlErrRoot);
 
             // Add overall result status
-            // JP TMP 01.18.2006   xmlElement = xmlDoc.CreateElement("MsgStatusCd", XML_NAMESPACE);
             xmlElement = xmlDoc.CreateElement("MsgStatusCd");
             if (bCallResult)
                 xmlElement.InnerText = "Success";
@@ -380,38 +376,32 @@ namespace Claims.UtilitiesAPI.Helpers
                     if (bIsError && bIsWarning && err.ErrorType == BusinessAdaptorErrorType.Warning)
                         continue;
                     // ... add individual error messages/warnings (if no errors, there will still be an empty ExtendedStatus element)
-                    // JP TMP 01.18.2006   xmlMsgsRoot = xmlDoc.CreateElement("ExtendedStatus", XML_NAMESPACE);
                     xmlMsgsRoot = xmlDoc.CreateElement("ExtendedStatus");
                     xmlErrRoot.AppendChild(xmlMsgsRoot);
 
                     if (err.oException == null)
                     {  // non-Exception case - use what is in ErrorCode and ErrorDescription directly.
                         // ... add error code/number
-                        // JP TMP 01.18.2006   xmlElement = xmlDoc.CreateElement("ExtendedStatusCd", XML_NAMESPACE);
                         xmlElement = xmlDoc.CreateElement("ExtendedStatusCd");
                         xmlElement.InnerText = err.ErrorCode;
                         xmlMsgsRoot.AppendChild(xmlElement);
 
                         // ... add error description
-                        // JP TMP 01.18.2006   xmlElement = xmlDoc.CreateElement("ExtendedStatusDesc", XML_NAMESPACE);
                         xmlElement = xmlDoc.CreateElement("ExtendedStatusDesc");
-                        // RMA 6444 - Remove the token if present
                         xmlElement.InnerText = err.ErrorDescription.Replace("~~BlankKey", "");
                         xmlMsgsRoot.AppendChild(xmlElement);
                     }  // non-Exception case
                     else
-                    {  // Exception case
-                        // Determine error code - assembly + exception type
-                        // JP TMP 01.18.2006   xmlElement = xmlDoc.CreateElement("ExtendedStatusCd", XML_NAMESPACE);
+                    {  
+                        // Exception case Determine error code - assembly + exception type
                         xmlElement = xmlDoc.CreateElement("ExtendedStatusCd");
                         xmlElement.InnerText = String.Format("{0}.{1}", err.oException.Source, err.oException.GetType().Name);
                         xmlMsgsRoot.AppendChild(xmlElement);
 
                         // ... add error description
-                        // JP TMP 01.18.2006   xmlElement = xmlDoc.CreateElement("ExtendedStatusDesc", XML_NAMESPACE);
                         xmlElement = xmlDoc.CreateElement("ExtendedStatusDesc");
 
-                        // RMA 6444 - In case the Key is not present in DB, and while throwing the error back to CommonWebService, if an exception is also sent, then it used to check if the 
+                        // In case the Key is not present in DB, and while throwing the error back to CommonWebService, if an exception is also sent, then it used to check if the 
                         // the Error Description is blank, then it used to display the exception message. But now as we are sending the key, it was failing that condition.
                         // So now checking if the message ends with this token we are displaying the Exception Message
                         if (!string.IsNullOrEmpty(err.ErrorDescription) && !err.ErrorDescription.EndsWith("~~BlankKey"))
@@ -420,10 +410,9 @@ namespace Claims.UtilitiesAPI.Helpers
                             xmlElement.InnerText = err.oException.Message.Replace("~~BlankKey", "");
 
                         xmlMsgsRoot.AppendChild(xmlElement);
-                    }  // Exception case
+                    }
 
                     // ...add error type
-                    // JP TMP 01.18.2006   xmlElement = xmlDoc.CreateElement("ExtendedMsgType", XML_NAMESPACE);
                     xmlElement = xmlDoc.CreateElement("ExtendedMsgType");
                     switch (err.ErrorType)
                     {

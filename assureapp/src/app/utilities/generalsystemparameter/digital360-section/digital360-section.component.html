@@ -4,7 +4,7 @@
     <label for="Use Digital 360 Integration" class="control-label">Use Digital 360 Integration
     </label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+      <assureclaims-common-checkbox labelPosition="after"
         formControlName="useDigital360">
       </assureclaims-common-checkbox>
     </div>
@@ -15,7 +15,7 @@
     <label for="Digital 360 Url" class="control-label">Digital 360 Url
     </label>
     <div>
-      <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+      <assureclaims-common-textinput labelPosition="after"
         formControlName="digital360Url">
       </assureclaims-common-textinput>
     </div>
@@ -23,7 +23,7 @@
   <div class="col-md-4">
     <label for="Digital 360 User Id" class="control-label">Digital 360 User Id</label>
     <div>
-      <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+      <assureclaims-common-textinput labelPosition="after"
         formControlName="digital360UserId">
       </assureclaims-common-textinput>
     </div>
@@ -31,7 +31,7 @@
   <div class="col-md-4">
     <label for="Digital 360 Password" class="control-label">Digital 360 Password</label>
     <div>
-      <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+      <assureclaims-common-textinput labelPosition="after"
         formControlName="digital360Password">
       </assureclaims-common-textinput>
     </div>
@@ -41,7 +41,7 @@
   <div class="col-md-4">
     <label for="Organization Id" class="control-label">Organization Id</label>
     <div>
-      <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+      <assureclaims-common-textinput labelPosition="after"
         formControlName="digital360OrganizationId">
       </assureclaims-common-textinput>
     </div>
@@ -50,7 +50,7 @@
     <label for="Template Id" class="control-label">Template Id
     </label>
     <div>
-      <assureclaims-common-textinput labelPosition="after" (onChange)="onChange()"
+      <assureclaims-common-textinput labelPosition="after"
         formControlName="digital360TemplateId">
       </assureclaims-common-textinput>
     </div>
@@ -70,7 +70,7 @@
     <label for="Event Status" class="control-label">Event Status</label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="eventStatusCode360">
       </assureclaims-common-code-lookup>
     </div>
@@ -80,7 +80,7 @@
     </label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="departmentCode360">
       </assureclaims-common-code-lookup>
     </div>
@@ -89,7 +89,7 @@
     <label for="Policy Lob for General Claim" class="control-label">Policy Lob for General Claim</label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="policyLobCodeGC360">
       </assureclaims-common-code-lookup>
     </div>
@@ -100,7 +100,7 @@
     <label for="Claim Type for General Claim" class="control-label">Claim Type for General Claim</label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="claimTypeCodeGC360">
       </assureclaims-common-code-lookup>
     </div>
@@ -110,7 +110,7 @@
     </label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="policyLobCodeVA360">
       </assureclaims-common-code-lookup>
     </div>
@@ -120,7 +120,7 @@
     </label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="claimTypeCodeVA360">
       </assureclaims-common-code-lookup>
     </div>
@@ -132,7 +132,7 @@
     </label>
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
+        [lookuptype]="lookupType.SINGLE"
         [resourcerequest]="resourceRequest" formControlName="claimStatusCode360">
       </assureclaims-common-code-lookup>
     </div>

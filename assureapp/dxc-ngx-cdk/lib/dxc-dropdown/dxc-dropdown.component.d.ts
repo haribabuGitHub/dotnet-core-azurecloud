@@ -22,7 +22,7 @@ export declare class DxcDropdownComponent implements OnChanges, AfterViewChecked
     showCaret: boolean;
     iconSrc: string;
     label: string;
-    selectOption: EventEmitter<any>;
+    onSelectOption: EventEmitter<any>;
     dropdownButton: any;
     menuOptions: string;
     defaultInputs: BehaviorSubject<any>;

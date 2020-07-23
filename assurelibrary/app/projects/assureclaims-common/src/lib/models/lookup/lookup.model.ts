@@ -45,6 +45,7 @@ export interface ICodes {
   display?: string;
 }
 
+
 export interface ICodeLookup {
   bIsMobileAdjuster: string;
   bIsMobilityAdjuster: string;
@@ -100,4 +101,10 @@ export interface ILookupParams {
   key: string;
 }
 
+export interface IUsers {
+  id: number,
+  name: string,
+  email: string,
+  type: string
+}
 export type LookupType = 'codelookuptext' | 'codelookuptext';

@@ -1,11 +1,19 @@
 import { ICodes } from '../lookup/lookup.model';
 import { HttpParams } from '@angular/common/http';
+import { List } from 'immutable';
 
 export interface IConfig {
   SERVER: { [key: string]: string };
   TIMEOUT: string;
   AUTHENTICATIONKEY: string;
   HELPLINK: string;
+  REQUIRED: RequiredFormat;
+}
+
+
+export enum RequiredFormat {
+  UNDERLINE,
+  STAR
 }
 
 export interface IFormat {
@@ -68,7 +76,8 @@ export enum EAction {
   CHANGE,
   DELETE,
   BLUR,
-  FOCUS
+  FOCUS,
+  PANELOPEN
 }
 
 export interface IRequest {
@@ -80,9 +89,12 @@ export interface IRequest {
 }
 
 export interface IResponse {
-  list: Array<any>;
-  additionalParams: IAdditionalParams;
-  state: string;
+  _embedded: Array<any>;
+  count: number;
+  currentPageNumber: number;
+  start: number;
+  total: number;
+  _links: any;
 }
 
 export interface IAdditionalParams {
@@ -94,5 +106,7 @@ export interface IAdditionalParams {
 export enum EMethod {
   GET,
   POST,
-  PATCH
+  PATCH,
+  PUT,
+  DELETE
 }

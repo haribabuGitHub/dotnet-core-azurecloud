@@ -1,5 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { RouteNavigationService } from '../core/services/route-navigation.service';
+
+const TitleResource = {
+  utilities: 'Configuration Management',
+  systemparameter: 'General System Parameter',
+};
 
 @Component({
   selector: 'app-utilities',
@@ -8,7 +14,14 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class UtilitiesComponent implements OnInit {
   txtSearch = '';
-  constructor(route: ActivatedRoute) {
+  titleResource = TitleResource;
+
+  constructor(route: ActivatedRoute, private routeNavigationService: RouteNavigationService) {
+    route.url.subscribe(() => {
+      const data = route.snapshot.firstChild.data;
+      data.title = this.titleResource;
+      this.routeNavigationService.sendRouteData(data);
+    });
   }
 
   ngOnInit() {

@@ -1,11 +1,15 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
-const routes: Routes = [{ path: 'utilities', loadChildren: () =>
-import('../utilities/utilities.module').then(m => m.UtilitiesModule) }];
+const routes: Routes = [
+
+  {
+    path: 'utilities', loadChildren: () =>
+      import('../utilities/utilities.module').then(m => m.UtilitiesModule)
+  }];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { useHash: true, onSameUrlNavigation: 'reload' })],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

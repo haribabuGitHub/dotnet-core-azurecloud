@@ -17,6 +17,7 @@ export declare class DxcToggleComponent implements OnChanges {
     isLight: boolean;
     isDark: boolean;
     onClick: EventEmitter<any>;
+    renderedSelected: boolean;
     defaultInputs: BehaviorSubject<any>;
     constructor(utils: CssUtils);
     ngOnInit(): void;

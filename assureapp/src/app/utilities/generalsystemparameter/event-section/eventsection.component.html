@@ -18,7 +18,7 @@
     <div class="col-md-4">
       <label for="Include Year In Event Number" class="control-label">Include Year In Event Number</label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="evIncludeYearFlag">
+        <assureclaims-common-checkbox labelPosition="after"  formControlName="evIncludeYearFlag">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -43,9 +43,14 @@
       <label for="Event Types Excluded in PSO Reporting System" class="control-label">Event Types Excluded
         in PSO Reporting System</label>
       <div>
-        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="psoEventTypes">
+        <assureclaims-common-code-lookup
+         [mode]="lookupMode.GRID"
+         [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.MULTI"
+          [sourcerequest]="eventTypeRequest"
+          [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest"
+          formControlName="psoEventTypes">
         </assureclaims-common-code-lookup>
       </div>
     </div>

@@ -5,7 +5,7 @@
       <label for="Filter Policy based on LOB" class="control-label">Filter Policy based on LOB
       </label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        <assureclaims-common-checkbox labelPosition="after"
           formControlName="usePolicyLOBFilter">
         </assureclaims-common-checkbox>
       </div>
@@ -15,7 +15,7 @@
         Department (Claim Level) for Policy Verification
       </label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        <assureclaims-common-checkbox labelPosition="after"
           formControlName="useInsuredClaimDept">
         </assureclaims-common-checkbox>
       </div>
@@ -27,7 +27,7 @@
         Tracking
       </label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="showJurisdiction">
+        <assureclaims-common-checkbox labelPosition="after"  formControlName="showJurisdiction">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -35,11 +35,11 @@
   <div class="row">
     <div class="col-md-12">
       <mat-radio-group aria-label="Select an option">
-        <assureclaims-common-radio label="Event State" labelPosition="after" (onChange)="onChange()"
+        <assureclaims-common-radio label="Event State" labelPosition="after"
           formControlName="state" value="1">
         </assureclaims-common-radio>
         <assureclaims-common-radio label="Search External Policies Based on Event Date" labelPosition="after"
-          (onChange)="onChange()" formControlName="state" value="2">
+           formControlName="state" value="2">
         </assureclaims-common-radio>
       </mat-radio-group>
     </div>

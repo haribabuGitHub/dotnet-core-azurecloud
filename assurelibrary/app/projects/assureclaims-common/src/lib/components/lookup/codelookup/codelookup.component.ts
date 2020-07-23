@@ -1,3 +1,4 @@
+import { EAction } from './../../../models/startup/configuration.model';
 import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
@@ -47,11 +48,11 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   set result(val) {
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
-    this.registerOnChangeFn(this.resultValue);
+    // this.registerOnChangeFn(this.resultValue);
   }
 
 
-  registerOnChangeFn = (val) => { };
+  registerOnChangeFn = (val) => { this.result = val; };
   registerOnTouchFn = () => { };
 
   constructor() {
@@ -93,4 +94,18 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   setDisabledState(boolV): void {
     this.disabled = boolV;
   }
+
+  lookupEvent = (action: EAction) => {
+    switch (action) {
+      case EAction.ADD:
+        this.registerOnChangeFn(this.result);
+        break;
+      case EAction.REMOVE:
+        this.registerOnChangeFn(this.result);
+        break;
+      default:
+        break;
+    }
+  }
+
 }

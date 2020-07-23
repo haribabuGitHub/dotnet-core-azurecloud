@@ -1,19 +1,23 @@
-import { EventEmitter, Directive, ElementRef, Input, Output, NgModule, InjectionToken, Injectable, Inject, Component, HostBinding, ViewChild, ChangeDetectionStrategy, HostListener, ChangeDetectorRef, QueryList, ContentChildren } from '@angular/core';
-import { __assign, __values, __makeTemplateObject } from 'tslib';
-import { CommonModule, DatePipe } from '@angular/common';
-import { Subject, BehaviorSubject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { EventEmitter, Directive, ElementRef, Input, Output, NgModule, Injectable, Optional, Inject, Component, HostBinding, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, QueryList, ContentChildren, InjectionToken, TemplateRef, IterableDiffers, ViewContainerRef, ɵɵdefineInjectable, ViewEncapsulation, ContentChild, EmbeddedViewRef, isDevMode, Attribute, ComponentFactoryResolver } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { Subject, BehaviorSubject, isObservable, of } from 'rxjs';
+import { __makeTemplateObject, __assign, __extends, __values } from 'tslib';
 import { css } from 'emotion';
-import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatDatepickerModule, MatNativeDateModule, MatInputModule, MatFormFieldModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule, MatTooltipModule } from '@angular/material';
+import { coerceBooleanProperty, coerceNumberProperty, coerceArray } from '@angular/cdk/coercion';
+import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatInputModule, MatFormFieldModule, MatAutocompleteModule, MatDatepickerModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule, MatTooltipModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import * as momentImported from 'moment';
-import { NgxMaskModule } from 'ngx-mask';
-import { maskInput } from 'vanilla-text-mask/dist/vanillaTextMask.js';
-import { MatMomentDateModule, MomentDateAdapter } from '@angular/material-moment-adapter';
-import { BrowserModule } from '@angular/platform-browser';
+import '@angular/material/datepicker';
+import { MdePopoverTrigger, MdePopoverModule } from '@material-extended/mde';
+import { MAT_MOMENT_DATE_FORMATS, MatMomentDateModule, MomentDateAdapter } from '@angular/material-moment-adapter';
+import { ClickOutsideModule } from 'ng-click-outside';
 import { isArray } from 'util';
+import '@angular/material/select';
 import { EventEmitter as EventEmitter$1 } from 'events';
+import { Directionality } from '@angular/cdk/bidi';
+import { isDataSource, DataSource } from '@angular/cdk/collections';
+import { takeUntil } from 'rxjs/operators';
 
 /**
  * @fileoverview added by tsickle
@@ -124,73 +128,21 @@ var ScrollSpyModule = /** @class */ (function () {
 
 /**
  * @fileoverview added by tsickle
- * Generated from: lib/theme/symbols.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/** @type {?} */
-var THEMES = new InjectionToken('THEMES');
-/** @type {?} */
-var ACTIVE_THEME = new InjectionToken('ACTIVE_THEME');
-/**
- * @record
- */
-function Theme() { }
-if (false) {
-    /** @type {?} */
-    Theme.prototype.name;
-    /** @type {?} */
-    Theme.prototype.properties;
-}
-/**
- * @record
- */
-function ThemeOptions() { }
-if (false) {
-    /** @type {?} */
-    ThemeOptions.prototype.themes;
-    /** @type {?} */
-    ThemeOptions.prototype.active;
-}
-
-/**
- * @fileoverview added by tsickle
  * Generated from: lib/theme/theme.service.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 var ThemeService = /** @class */ (function () {
-    function ThemeService(themes, theme) {
-        this.themes = themes;
-        this.theme = theme;
+    function ThemeService() {
         this.themeChange = new EventEmitter();
     }
     /**
-     * @param {?} name
      * @return {?}
      */
     ThemeService.prototype.getTheme = /**
-     * @param {?} name
-     * @return {?}
-     */
-    function (name) {
-        /** @type {?} */
-        var theme = this.themes.find((/**
-         * @param {?} t
-         * @return {?}
-         */
-        function (t) { return t.name === name; }));
-        if (!theme) {
-            throw new Error("Theme not found: '" + name + "'");
-        }
-        return theme;
-    };
-    /**
-     * @return {?}
-     */
-    ThemeService.prototype.getActiveTheme = /**
      * @return {?}
      */
     function () {
-        return this.getTheme(this.theme);
+        return this.theme;
     };
     /**
      * @param {?} propName
@@ -201,19 +153,7 @@ var ThemeService = /** @class */ (function () {
      * @return {?}
      */
     function (propName) {
-        return this.getActiveTheme().properties[propName];
-    };
-    /**
-     * @param {?} name
-     * @return {?}
-     */
-    ThemeService.prototype.setTheme = /**
-     * @param {?} name
-     * @return {?}
-     */
-    function (name) {
-        this.theme = name;
-        this.themeChange.emit(this.getActiveTheme());
+        return this.theme.properties[propName];
     };
     /**
      * @param {?} theme
@@ -224,41 +164,19 @@ var ThemeService = /** @class */ (function () {
      * @return {?}
      */
     function (theme) {
-        this.themes.push(theme);
-    };
-    /**
-     * @param {?} name
-     * @param {?} properties
-     * @return {?}
-     */
-    ThemeService.prototype.updateTheme = /**
-     * @param {?} name
-     * @param {?} properties
-     * @return {?}
-     */
-    function (name, properties) {
-        /** @type {?} */
-        var theme = this.getTheme(name);
-        theme.properties = __assign({}, theme.properties, properties);
-        if (name === this.theme) {
-            this.themeChange.emit(theme);
-        }
+        this.theme = theme;
+        this.themeChange.emit(this.theme);
     };
     ThemeService.decorators = [
         { type: Injectable }
     ];
     /** @nocollapse */
-    ThemeService.ctorParameters = function () { return [
-        { type: Array, decorators: [{ type: Inject, args: [THEMES,] }] },
-        { type: String, decorators: [{ type: Inject, args: [ACTIVE_THEME,] }] }
-    ]; };
+    ThemeService.ctorParameters = function () { return []; };
     return ThemeService;
 }());
 if (false) {
     /** @type {?} */
     ThemeService.prototype.themeChange;
-    /** @type {?} */
-    ThemeService.prototype.themes;
     /** @type {?} */
     ThemeService.prototype.theme;
 }
@@ -281,21 +199,7 @@ var ThemeDirective = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        var _this = this;
-        /** @type {?} */
-        var active = this._themeService.getActiveTheme();
-        if (active) {
-            this.updateTheme(active);
-        }
-        this._themeService.themeChange
-            .pipe(takeUntil(this._destroy$))
-            .subscribe((/**
-         * @param {?} theme
-         * @return {?}
-         */
-        function (theme) {
-            _this.updateTheme(theme);
-        }));
+        this.getTheme();
     };
     /**
      * @return {?}
@@ -316,26 +220,35 @@ var ThemeDirective = /** @class */ (function () {
      * @return {?}
      */
     function (theme) {
-        var e_1, _a;
         for (var key in theme.properties) {
             this._elementRef.nativeElement.style.setProperty(key, theme.properties[key]);
         }
-        try {
-            // remove old theme
-            for (var _b = __values(this._themeService.theme), _c = _b.next(); !_c.done; _c = _b.next()) {
-                var name_1 = _c.value;
-                this._elementRef.nativeElement.classList.remove(name_1 + "-theme");
+    };
+    /**
+     * @private
+     * @return {?}
+     */
+    ThemeDirective.prototype.getTheme = /**
+     * @private
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        if (this._themeService !== null && this._themeService !== undefined) {
+            /** @type {?} */
+            var active = this._themeService.getTheme();
+            if (active) {
+                this.updateTheme(active);
             }
+            this._themeService.themeChange
+                .subscribe((/**
+             * @param {?} theme
+             * @return {?}
+             */
+            function (theme) {
+                _this.updateTheme(theme);
+            }));
         }
-        catch (e_1_1) { e_1 = { error: e_1_1 }; }
-        finally {
-            try {
-                if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
-            }
-            finally { if (e_1) throw e_1.error; }
-        }
-        // alias element with theme name
-        this._elementRef.nativeElement.classList.add(theme.name + "-theme");
     };
     ThemeDirective.decorators = [
         { type: Directive, args: [{
@@ -345,7 +258,7 @@ var ThemeDirective = /** @class */ (function () {
     /** @nocollapse */
     ThemeDirective.ctorParameters = function () { return [
         { type: ElementRef },
-        { type: ThemeService, decorators: [{ type: Inject, args: ['ThemeService',] }] }
+        { type: ThemeService, decorators: [{ type: Optional }, { type: Inject, args: ['ThemeService',] }] }
     ]; };
     return ThemeDirective;
 }());
@@ -375,29 +288,6 @@ if (false) {
 var ThemeModule = /** @class */ (function () {
     function ThemeModule() {
     }
-    /**
-     * @param {?} options
-     * @return {?}
-     */
-    ThemeModule.forRoot = /**
-     * @param {?} options
-     * @return {?}
-     */
-    function (options) {
-        return {
-            ngModule: ThemeModule,
-            providers: [
-                {
-                    provide: THEMES,
-                    useValue: options.themes
-                },
-                {
-                    provide: ACTIVE_THEME,
-                    useValue: options.active
-                }
-            ]
-        };
-    };
     ThemeModule.decorators = [
         { type: NgModule, args: [{
                     imports: [CommonModule],
@@ -643,9 +533,7 @@ var DxcAccordionComponent = /** @class */ (function () {
     function DxcAccordionComponent(cssUtils) {
         this.cssUtils = cssUtils;
         this.disabled = false;
-        this.isExpanded = false;
         this.onClick = new EventEmitter();
-        this.opened = false;
         this.isLight = true;
         this.isDark = false;
         this.defaultInputs = new BehaviorSubject({
@@ -654,6 +542,21 @@ var DxcAccordionComponent = /** @class */ (function () {
             disabled: false
         });
     }
+    Object.defineProperty(DxcAccordionComponent.prototype, "isExpanded", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._isExpanded; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._isExpanded = coerceBooleanProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
     /**
      * @return {?}
      */
@@ -661,6 +564,7 @@ var DxcAccordionComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
+        this.renderedIsExpanded = this.isExpanded || false;
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
     };
     /**
@@ -683,6 +587,7 @@ var DxcAccordionComponent = /** @class */ (function () {
             this.isLight = true;
             this.isDark = false;
         }
+        this.renderedIsExpanded = this.isExpanded;
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
          * @param {?} result
@@ -706,9 +611,12 @@ var DxcAccordionComponent = /** @class */ (function () {
      */
     function ($event) {
         if (!this.disabled) {
-            this.opened = !this.opened;
-            this.onClick.emit(this.opened);
+            this.onClick.emit(!this.renderedIsExpanded);
+            if (this.isExpanded === undefined || this.isExpanded === null) {
+                this.renderedIsExpanded = !this.renderedIsExpanded;
+            }
         }
+        this.renderedIsExpanded === true ? this._matExpansionPanel.open() : this._matExpansionPanel.close();
     };
     /**
      * @param {?} inputs
@@ -724,9 +632,9 @@ var DxcAccordionComponent = /** @class */ (function () {
     DxcAccordionComponent.decorators = [
         { type: Component, args: [{
                     selector: 'dxc-accordion',
-                    template: "<mat-accordion [ngClass] = \"[mode === 'alternative' ? 'alternative': 'default']\">\r\n  <mat-expansion-panel [ngClass] = \"[disabled ? 'disabled': '']\" [disabled]=\"disabled\" [expanded]=\"isExpanded\">\r\n    <mat-expansion-panel-header (click) = \"onClickHandler($event)\" [expandedHeight]=\"'48px'\">\r\n      <mat-panel-title [ngClass]=\"iconPosition === 'after' ? 'after' : 'before'\">\r\n        <span *ngIf=\"label\">{{label}}</span>\r\n        <img [src]=\"iconSrc\" *ngIf=\"iconSrc\">\r\n      </mat-panel-title>\r\n      <mat-panel-description>\r\n        <span *ngIf=\"assistiveText\">{{assistiveText}}</span>\r\n      </mat-panel-description>\r\n      <span class=\"caret-indicator\">\r\n        <svg class=\"up\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z\"/><path d=\"M0 0h24v24H0z\" fill=\"none\"/></svg>\r\n        <svg class=\"down\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z\"/><path fill=\"none\" d=\"M0 0h24v24H0V0z\"/></svg>\r\n      </span>\r\n    </mat-expansion-panel-header>\r\n\r\n    <ng-content></ng-content>\r\n\r\n  </mat-expansion-panel>\r\n</mat-accordion>\r\n",
+                    template: "<mat-accordion [ngClass] = \"[mode === 'alternative' ? 'alternative': 'default']\">\r\n  <mat-expansion-panel #matExpansionPanel [ngClass] = \"[disabled ? 'disabled': '']\" [disabled]=\"disabled\" [expanded]=\"renderedIsExpanded\">\r\n    <mat-expansion-panel-header (click)=\"onClickHandler($event)\" [expandedHeight]=\"'48px'\">\r\n      <mat-panel-title [ngClass]=\"iconPosition === 'after' ? 'after' : 'before'\">\r\n        <span *ngIf=\"label\">{{label}}</span>\r\n        <img [src]=\"iconSrc\" *ngIf=\"iconSrc\">\r\n      </mat-panel-title>\r\n      <mat-panel-description>\r\n        <span *ngIf=\"assistiveText\">{{assistiveText}}</span>\r\n      </mat-panel-description>\r\n      <span class=\"caret-indicator\">\r\n        <svg class=\"up\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z\"/><path d=\"M0 0h24v24H0z\" fill=\"none\"/></svg>\r\n        <svg class=\"down\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z\"/><path fill=\"none\" d=\"M0 0h24v24H0V0z\"/></svg>\r\n      </span>\r\n    </mat-expansion-panel-header>\r\n\r\n    <ng-content></ng-content>\r\n\r\n  </mat-expansion-panel>\r\n</mat-accordion>\r\n",
                     providers: [CssUtils],
-                    styles: [":host{display:block}:host mat-accordion{display:block}:host mat-accordion mat-expansion-panel ::ng-deep{box-shadow:0 6px 10px var(--black) 24}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header{font-size:16px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header span.mat-expansion-indicator{display:none}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header span.mat-content{-webkit-box-align:center;align-items:center}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title img{width:20px;height:20px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.after{-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.after img{margin-left:10px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.before{-webkit-box-orient:horizontal;-webkit-box-direction:reverse;flex-direction:row-reverse;-webkit-box-pack:end;justify-content:flex-end}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.before img{margin-right:10px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-description{font-size:14px;font-style:italic;-webkit-box-pack:end;justify-content:flex-end;margin-right:30px}", ":host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{max-height:64px;padding:8px 30px}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightGrey)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--black)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--darkGrey)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--darkGrey)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:1px solid var(--lightGrey);border-bottom-left-radius:0;border-bottom-right-radius:0}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--black)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.down{display:none}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{display:block;fill:var(--black)}:host.light mat-accordion mat-expansion-panel.disabled{background-color:var(--white);opacity:.65;cursor:not-allowed}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:8px 30px}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:block;fill:var(--lightGrey)}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{display:none}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled){background-color:var(--black)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{padding:8px 30px}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightBlack)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--white)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--lightGrey)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-indicator::after,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:1px solid var(--darkGrey)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-indicator::after,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--white)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{fill:var(--white)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep div.mat-expansion-panel-content div.mat-expansion-panel-body{color:var(--white)}:host.light mat-accordion.alternative mat-expansion-panel.disabled{background-color:var(--black);opacity:.8;cursor:not-allowed}:host.light mat-accordion.alternative mat-expansion-panel.disabled mat-expansion-panel-header{max-height:64px}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:6px 30px}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{fill:var(--white);opacity:.5;display:block}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--white);opacity:.5}", ":host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{max-height:64px;padding:8px 30px}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightGrey)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--black)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--darkGrey)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--darkGrey)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:1px solid var(--lightGrey);border-bottom-left-radius:0;border-bottom-right-radius:0}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--black)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.down{display:none}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{display:block;fill:var(--black)}:host.dark mat-accordion mat-expansion-panel.disabled{background-color:var(--white);opacity:1;cursor:not-allowed}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:8px 30px}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{fill:var(--lightGrey)}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled){background-color:var(--black);border:2px solid var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{padding:6px 28px}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightBlack)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--lightGrey)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-indicator::after,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:2px solid var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-indicator::after,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{display:block;fill:var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep div.mat-expansion-panel-content div.mat-expansion-panel-body{color:var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel.disabled{background-color:var(--black);border:2px solid var(--lightGrey);opacity:.65;cursor:not-allowed}:host.dark mat-accordion.alternative mat-expansion-panel.disabled mat-expansion-panel-header{max-height:64px}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:6px 28px}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{display:block;opacity:.5;fill:var(--white)}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--white);opacity:.5}"]
+                    styles: [":host{display:block}:host mat-accordion{display:block}:host mat-accordion mat-expansion-panel ::ng-deep{box-shadow:0 6px 10px var(--black,#000) 24}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header{font-size:16px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header span.mat-expansion-indicator{display:none}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header span.mat-content{align-items:center}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title{display:flex;align-items:center}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title img{width:20px;height:20px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.after{flex-direction:row}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.after img{margin-left:10px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.before{flex-direction:row-reverse;justify-content:flex-end}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-title.before img{margin-right:10px}:host mat-accordion mat-expansion-panel ::ng-deep mat-expansion-panel-header mat-panel-description{font-size:14px;font-style:italic;justify-content:flex-end;margin-right:30px}", ":host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{max-height:64px;padding:8px 30px}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightGrey,#d9d9d9)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--black,#000)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--darkGrey,#666)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--darkGrey,#666)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:1px solid var(--lightGrey,#d9d9d9);border-bottom-left-radius:0;border-bottom-right-radius:0}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--black,#000)}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.down{display:none}:host.light mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{display:block;fill:var(--black,#000)}:host.light mat-accordion mat-expansion-panel.disabled{background-color:var(--white,#fff);opacity:.65;cursor:not-allowed}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:8px 30px}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:block;fill:var(--lightGrey,#d9d9d9)}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{display:none}:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey,#d9d9d9)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled){background-color:var(--black,#000)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{padding:8px 30px}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightBlack,#212121)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--white,#fff)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--lightGrey,#d9d9d9)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-indicator::after,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey,#d9d9d9)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:1px solid var(--darkGrey,#666)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-indicator::after,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--white,#fff)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{fill:var(--white,#fff)}:host.light mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep div.mat-expansion-panel-content div.mat-expansion-panel-body{color:var(--white,#fff)}:host.light mat-accordion.alternative mat-expansion-panel.disabled{background-color:var(--black,#000);opacity:.8;cursor:not-allowed}:host.light mat-accordion.alternative mat-expansion-panel.disabled mat-expansion-panel-header{max-height:64px}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:6px 30px}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{fill:var(--white,#fff);opacity:.5;display:block}:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.light mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--white,#fff);opacity:.5}", ":host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{max-height:64px;padding:8px 30px}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightGrey,#d9d9d9)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--black,#000)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--darkGrey,#666)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--darkGrey,#666)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:1px solid var(--lightGrey,#d9d9d9);border-bottom-left-radius:0;border-bottom-right-radius:0}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--black,#000)}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.down{display:none}:host.dark mat-accordion mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{display:block;fill:var(--black,#000)}:host.dark mat-accordion mat-expansion-panel.disabled{background-color:var(--white,#fff);opacity:1;cursor:not-allowed}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:8px 30px}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{fill:var(--lightGrey,#d9d9d9)}:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey,#d9d9d9)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled){background-color:var(--black,#000);border:2px solid var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header{padding:6px 28px}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover{background-color:var(--lightBlack,#212121)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header:hover .mat-expansion-panel-header-title{color:var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header svg.down{fill:var(--lightGrey,#d9d9d9)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-indicator::after,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--lightGrey,#d9d9d9)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded{border-bottom:2px solid var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-indicator::after,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded .mat-expansion-panel-header-title{color:var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep mat-expansion-panel-header.mat-expanded svg.up{display:block;fill:var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel:not(.disabled) ::ng-deep div.mat-expansion-panel-content div.mat-expansion-panel-body{color:var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel.disabled{background-color:var(--black,#000);border:2px solid var(--lightGrey,#d9d9d9);opacity:.65;cursor:not-allowed}:host.dark mat-accordion.alternative mat-expansion-panel.disabled mat-expansion-panel-header{max-height:64px}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header{padding:6px 28px}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.up{display:none}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header svg.down{display:block;opacity:.5;fill:var(--white,#fff)}:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-description,:host.dark mat-accordion.alternative mat-expansion-panel.disabled ::ng-deep mat-expansion-panel-header .mat-expansion-panel-header-title{color:var(--white,#fff);opacity:.5}"]
                 }] }
     ];
     /** @nocollapse */
@@ -740,14 +648,15 @@ var DxcAccordionComponent = /** @class */ (function () {
         iconPosition: [{ type: Input }],
         assistiveText: [{ type: Input }],
         disabled: [{ type: Input }],
-        isExpanded: [{ type: Input }],
         onClick: [{ type: Output }],
         theme: [{ type: Input }],
         margin: [{ type: Input }],
         padding: [{ type: Input }],
+        isExpanded: [{ type: Input }],
         className: [{ type: HostBinding, args: ["class",] }],
         isLight: [{ type: HostBinding, args: ['class.light',] }],
-        isDark: [{ type: HostBinding, args: ['class.dark',] }]
+        isDark: [{ type: HostBinding, args: ['class.dark',] }],
+        _matExpansionPanel: [{ type: ViewChild, args: ['matExpansionPanel', { static: true },] }]
     };
     return DxcAccordionComponent;
 }());
@@ -765,23 +674,28 @@ if (false) {
     /** @type {?} */
     DxcAccordionComponent.prototype.disabled;
     /** @type {?} */
-    DxcAccordionComponent.prototype.isExpanded;
-    /** @type {?} */
     DxcAccordionComponent.prototype.onClick;
     /** @type {?} */
     DxcAccordionComponent.prototype.theme;
     /** @type {?} */
-    DxcAccordionComponent.prototype.opened;
-    /** @type {?} */
     DxcAccordionComponent.prototype.margin;
     /** @type {?} */
     DxcAccordionComponent.prototype.padding;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcAccordionComponent.prototype._isExpanded;
     /** @type {?} */
     DxcAccordionComponent.prototype.className;
     /** @type {?} */
     DxcAccordionComponent.prototype.isLight;
     /** @type {?} */
     DxcAccordionComponent.prototype.isDark;
+    /** @type {?} */
+    DxcAccordionComponent.prototype._matExpansionPanel;
+    /** @type {?} */
+    DxcAccordionComponent.prototype.renderedIsExpanded;
     /** @type {?} */
     DxcAccordionComponent.prototype.defaultInputs;
     /**
@@ -803,7 +717,12 @@ var DxcAccordionModule = /** @class */ (function () {
     DxcAccordionModule.decorators = [
         { type: NgModule, args: [{
                     declarations: [DxcAccordionComponent],
-                    imports: [CommonModule, MatExpansionModule, MatIconModule, BrowserAnimationsModule],
+                    imports: [
+                        CommonModule,
+                        MatExpansionModule,
+                        MatIconModule,
+                        BrowserAnimationsModule
+                    ],
                     exports: [DxcAccordionComponent]
                 },] }
     ];
@@ -933,9 +852,9 @@ var DxcAlertComponent = /** @class */ (function () {
     DxcAlertComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-alert",
-                    template: "<div class=\"alert\" [ngClass]=\"{ modal: mode == 'modal' }\" theme>\r\n  <div\r\n    class=\"backOverlay\"\r\n    (click)=\"onCloseHandler($event)\"\r\n    [ngClass]=\"{ backVisible: mode == 'modal' }\"\r\n    *ngIf=\"mode == 'modal'\"\r\n  ></div>\r\n  <div\r\n    class=\"container\"\r\n    [ngClass]=\"{\r\n      infoHeader: type == 'info',\r\n      warningHeader: type == 'warning',\r\n      errorHeader: type == 'error',\r\n      confirmHeader: type == 'confirm'\r\n    }\"\r\n  >\r\n    <div class=\"alertHeader\">\r\n      <div *ngIf=\"type == 'info'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#4A90E2\"\r\n          >\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n            <path\r\n              d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z\"\r\n            />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          INFORMATION\r\n        </span>\r\n      </div>\r\n      <div *ngIf=\"type == 'warning'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#FFD806\"\r\n          >\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n            <path d=\"M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z\" />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          WARNING\r\n        </span>\r\n      </div>\r\n      <div *ngIf=\"type == 'error'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#EE2222\"\r\n          >\r\n            <path\r\n              d=\"M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z\"\r\n            />\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          ERROR\r\n        </span>\r\n      </div>\r\n      <div *ngIf=\"type == 'confirm'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#7ED321\"\r\n          >\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n            <path\r\n              d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z\"\r\n            />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          SUCCESS\r\n        </span>\r\n      </div>\r\n      <span *ngIf=\"inlineText\" class=\"spacer\"> - </span>\r\n      <div class=\"inlineContainer\">\r\n        <span *ngIf=\"inlineText\" class=\"inlineText\"> {{ inlineText }} </span>\r\n        <span\r\n          class=\"closeIcon\"\r\n          *ngIf=\"isCloseVisible || mode == 'modal'\"\r\n          (click)=\"onCloseHandler($event)\"\r\n        >\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n          >\r\n            <path\r\n              d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n            />\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n          </svg>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div #contents class=\"contentContainer\">\r\n      <ng-content></ng-content>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                    template: "<div class=\"alert\" [ngClass]=\"{ modal: mode == 'modal' }\">\r\n  <div\r\n    class=\"backOverlay\"\r\n    (click)=\"onCloseHandler($event)\"\r\n    [ngClass]=\"{ backVisible: mode == 'modal' }\"\r\n    *ngIf=\"mode == 'modal'\"\r\n  ></div>\r\n  <div\r\n    class=\"container\"\r\n    [ngClass]=\"{\r\n      infoHeader: type == 'info',\r\n      warningHeader: type == 'warning',\r\n      errorHeader: type == 'error',\r\n      confirmHeader: type == 'confirm'\r\n    }\"\r\n  >\r\n    <div class=\"alertHeader\">\r\n      <div *ngIf=\"type == 'info'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#4A90E2\"\r\n          >\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n            <path\r\n              d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z\"\r\n            />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          INFORMATION\r\n        </span>\r\n      </div>\r\n      <div *ngIf=\"type == 'warning'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#FFD806\"\r\n          >\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n            <path d=\"M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z\" />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          WARNING\r\n        </span>\r\n      </div>\r\n      <div *ngIf=\"type == 'error'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#EE2222\"\r\n          >\r\n            <path\r\n              d=\"M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z\"\r\n            />\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          ERROR\r\n        </span>\r\n      </div>\r\n      <div *ngIf=\"type == 'confirm'\" class=\"headerLabel\">\r\n        <div class=\"icon\">\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n            fill=\"#7ED321\"\r\n          >\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n            <path\r\n              d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z\"\r\n            />\r\n          </svg>\r\n        </div>\r\n        <span class=\"mainLabel\">\r\n          SUCCESS\r\n        </span>\r\n      </div>\r\n      <span *ngIf=\"inlineText\" class=\"spacer\"> - </span>\r\n      <div class=\"inlineContainer\">\r\n        <span *ngIf=\"inlineText\" class=\"inlineText\"> {{ inlineText }} </span>\r\n        <span\r\n          class=\"closeIcon\"\r\n          *ngIf=\"isCloseVisible || mode == 'modal'\"\r\n          (click)=\"onCloseHandler($event)\"\r\n          data-testId=\"closeIcon\"\r\n        >\r\n          <svg\r\n            xmlns=\"http://www.w3.org/2000/svg\"\r\n            width=\"24\"\r\n            height=\"24\"\r\n            viewBox=\"0 0 24 24\"\r\n          >\r\n            <path\r\n              d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n            />\r\n            <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n          </svg>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div #contents class=\"contentContainer\">\r\n      <ng-content></ng-content>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                     providers: [CssUtils],
-                    styles: [":host .alert{display:-webkit-box;display:flex}:host .alert.modal{width:100%;height:100%;-webkit-box-pack:center;justify-content:center;-webkit-box-align:center;align-items:center;top:0;left:0;position:fixed;z-index:312}:host .alert.modal .container{max-height:50vh;height:auto}:host .alert.modal .container .contentContainer.content{display:block;font:14px Open Sans;padding:4px 53px 20px;overflow:auto;height:calc(100% - 48px - 24px)}:host .alert.modal .container .contentContainer.content ::ng-deep span{display:block}:host .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;background-color:transparent;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1)}:host .backVisible{background-color:rgba(0,0,0,.7)}:host .container{outline:0;opacity:1;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1);box-shadow:rgba(0,0,0,.2) 0 1px 3px;border-radius:4px;z-index:1}:host .container .alertHeader{max-height:100%;position:relative;color:rgba(0,0,0,.87);-webkit-transition:box-shadow .3s cubic-bezier(.4,0,.2,1);transition:box-shadow .3s cubic-bezier(.4,0,.2,1);display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}:host .container .alertHeader .inlineContainer{padding-right:12px;display:-webkit-box;display:flex;-webkit-box-flex:1;flex-grow:1;overflow:hidden;-webkit-box-align:center;align-items:center}:host .container .alertHeader .headerLabel{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}:host .container .alertHeader .headerLabel .icon{padding:12px;display:-webkit-inline-box;display:inline-flex;border-top-left-radius:4px;border-bottom-left-radius:4px}:host .container .alertHeader .headerLabel .mainLabel{padding:0 10px 0 0}:host .container .alertHeader .closeIcon{display:-webkit-box;display:flex;-webkit-box-pack:end;justify-content:flex-end}:host .container .alertHeader .closeIcon svg{cursor:pointer;width:20px;height:20px}:host .container .alertHeader .spacer{font:bolder 12px Open Sans;margin-right:10px}:host .container .alertHeader .inlineText{font:12px Open Sans;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}:host .container .contentContainer:not(.content){display:none}:host .container .content{display:block;font:14px Open Sans;padding:4px 53px 20px}:host .infoHeader{background-color:var(--lightBlue)}:host .warningHeader{background-color:var(--lightYellow)}:host .errorHeader{background-color:var(--lightPink)}:host .confirmHeader{background-color:var(--lightGreen)}"]
+                    styles: [":host .alert{display:flex}:host .alert.modal{width:100%;height:100%;justify-content:center;align-items:center;top:0;left:0;position:fixed;z-index:312}:host .alert.modal .container{max-height:50vh;height:auto}:host .alert.modal .container .contentContainer.content{display:block;font:14px Open Sans;padding:4px 53px 20px;overflow:auto;height:calc(100% - 48px - 24px)}:host .alert.modal .container .contentContainer.content ::ng-deep span{display:block}:host .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;background-color:transparent;transition:opacity 225ms cubic-bezier(.4,0,.2,1)}:host .backVisible{background-color:rgba(0,0,0,.7)}:host .container{outline:0;opacity:1;transition:opacity 225ms cubic-bezier(.4,0,.2,1);box-shadow:rgba(0,0,0,.2) 0 1px 3px;border-radius:4px;z-index:1}:host .container .alertHeader{max-height:100%;position:relative;color:rgba(0,0,0,.87);transition:box-shadow .3s cubic-bezier(.4,0,.2,1);display:flex;align-items:center}:host .container .alertHeader .inlineContainer{padding-right:12px;display:flex;flex-grow:1;overflow:hidden;align-items:center}:host .container .alertHeader .headerLabel{display:flex;align-items:center}:host .container .alertHeader .headerLabel .icon{padding:12px;display:inline-flex;border-top-left-radius:4px;border-bottom-left-radius:4px}:host .container .alertHeader .headerLabel .mainLabel{padding:0 10px 0 0;font-weight:700}:host .container .alertHeader .closeIcon{display:flex;justify-content:flex-end}:host .container .alertHeader .closeIcon svg{cursor:pointer;width:20px;height:20px}:host .container .alertHeader .spacer{font:bolder 12px Open Sans;margin-right:10px}:host .container .alertHeader .inlineText{font:12px Open Sans;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}:host .container .contentContainer:not(.content){display:none}:host .container .content{display:block;font:14px Open Sans;padding:4px 53px 20px}:host .infoHeader{background-color:var(--lightBlue,#cee0f5)}:host .warningHeader{background-color:var(--lightYellow,#fcf2bd)}:host .errorHeader{background-color:var(--lightPink,#f9cfcf)}:host .confirmHeader{background-color:var(--lightGreen,#dbf1c4)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -987,37 +906,6 @@ var templateObject_1$2, templateObject_2$1, templateObject_3$1, templateObject_4
 
 /**
  * @fileoverview added by tsickle
- * Generated from: lib/theme/defaultTheme.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/** @type {?} */
-var defaultTheme = {
-    name: 'default',
-    properties: {
-        '--black': '#000000',
-        '--lightBlack': '#212121',
-        '--white': '#FFFFFF',
-        '--darkWhite': '#EEEEEE',
-        '--yellow': '#FFED00',
-        '--darkGrey': '#666666',
-        '--lightGrey': '#D9D9D9',
-        '--darkRed': '#D0011B',
-        '--lightRed': '#FF6161',
-        '--lightBlue': '#CEE0F5',
-        '--lightYellow': '#FCF2BD',
-        '--lightPink': '#F9CFCF',
-        '--lightGreen': '#DBF1C4'
-    }
-};
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/theme/index.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-
-/**
- * @fileoverview added by tsickle
  * Generated from: lib/dxc-alert/dxc-alert.module.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -1027,11 +915,7 @@ var DXCAlertModule = /** @class */ (function () {
     DXCAlertModule.decorators = [
         { type: NgModule, args: [{
                     declarations: [DxcAlertComponent],
-                    imports: [CommonModule, MatSnackBarModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })],
+                    imports: [CommonModule, MatSnackBarModule],
                     exports: [DxcAlertComponent]
                 },] }
     ];
@@ -1048,7 +932,6 @@ var DxcBoxComponent = /** @class */ (function () {
         this.utils = utils;
         this.sizes = {
             small: "60px",
-            smallplus: "120px",
             medium: "240px",
             large: "480px",
             fillParent: "100%",
@@ -1119,7 +1002,7 @@ var DxcBoxComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_3$2 || (templateObject_3$2 = __makeTemplateObject(["\n      display: ", ";\n      border-radius: 4px;\n      overflow: hidden;\n\n      ", "\n      ", "\n      ", "\n      ", "\n    "], ["\n      display: ", ";\n      border-radius: 4px;\n      overflow: hidden;\n\n      ", "\n      ", "\n      ", "\n      ", "\n    "])), inputs.display, this.utils.getBoxShadow(inputs.shadowDepth), this.utils.getMargins(inputs.margin), this.utils.getPaddings(inputs.padding), this.calculateWidth(inputs));
+        return css(templateObject_3$2 || (templateObject_3$2 = __makeTemplateObject(["\n      display: ", ";\n      border-radius: 4px;\n      overflow: hidden;\n  \n      ", "\n      ", "\n      ", "\n      ", "\n    "], ["\n      display: ", ";\n      border-radius: 4px;\n      overflow: hidden;\n  \n      ", "\n      ", "\n      ", "\n      ", "\n    "])), inputs.display, this.utils.getBoxShadow(inputs.shadowDepth), this.utils.getMargins(inputs.margin), this.utils.getPaddings(inputs.padding), this.calculateWidth(inputs));
     };
     DxcBoxComponent.decorators = [
         { type: Component, args: [{
@@ -1305,9 +1188,9 @@ var DxcButtonComponent = /** @class */ (function () {
     DxcButtonComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-button",
-                    template: "<button\r\n  theme\r\n  *ngIf=\"mode !== 'raised' && mode !== 'outlined' && mode !== 'flat'\"\r\n  mat-button\r\n  [disabled]=\"disabled\"\r\n  [disableRipple]=\"disableRipple\"\r\n  (click)=\"onClickHandler($event)\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before \"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\" icon-after\"\r\n  />\r\n</button>\r\n<button\r\n  theme\r\n  *ngIf=\"mode === 'raised'\"\r\n  mat-raised-button\r\n  [disabled]=\"disabled\"\r\n  (click)=\"onClickHandler($event)\"\r\n  [disableRipple]=\"disableRipple\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before\"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\"icon-after\"\r\n  />\r\n</button>\r\n<button\r\n  theme\r\n  *ngIf=\"mode === 'outlined'\"\r\n  mat-stroked-button\r\n  [disabled]=\"disabled\"\r\n  (click)=\"onClickHandler($event)\"\r\n  [disableRipple]=\"disableRipple\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before\"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\"icon-after\"\r\n  />\r\n</button>\r\n<button\r\n  theme\r\n  (click)=\"onClickHandler($event)\"\r\n  *ngIf=\"mode === 'flat'\"\r\n  mat-flat-button\r\n  [disabled]=\"disabled\"\r\n  [disableRipple]=\"disableRipple\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before \"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\"icon-after\"\r\n  />\r\n</button>\r\n",
+                    template: "<button type=\"button\"\r\n  *ngIf=\"mode !== 'raised' && mode !== 'outlined' && mode !== 'flat'\"\r\n  mat-button\r\n  [disabled]=\"disabled\"\r\n  (click)=\"onClickHandler($event)\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before \"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\" icon-after\"\r\n  />\r\n</button>\r\n<button type=\"button\"\r\n  *ngIf=\"mode === 'raised'\"\r\n  mat-raised-button\r\n  [disabled]=\"disabled\"\r\n  (click)=\"onClickHandler($event)\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before\"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\"icon-after\"\r\n  />\r\n</button>\r\n<button type=\"button\"\r\n  *ngIf=\"mode === 'outlined'\"\r\n  mat-stroked-button\r\n  [disabled]=\"disabled\"\r\n  (click)=\"onClickHandler($event)\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before\"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\"icon-after\"\r\n  />\r\n</button>\r\n<button type=\"button\"\r\n  (click)=\"onClickHandler($event)\"\r\n  *ngIf=\"mode === 'flat'\"\r\n  mat-flat-button\r\n  [disabled]=\"disabled\"\r\n>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before \"\r\n  />\r\n  <span *ngIf=\"label\">{{ label }}</span>\r\n  <img\r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition !== 'before'\"\r\n    class=\"icon-after\"\r\n  />\r\n</button>\r\n",
                     providers: [CssUtils],
-                    styles: [":host.light button:disabled ::ng-deep span.mat-button-wrapper>span{color:var(--black)}:host.light button.mat-flat-button:hover:not([disabled]){background-color:var(--lightGrey)}:host.light button.mat-button,:host.light button.mat-raised-button{background-color:var(--yellow);color:var(--black)}:host.light button.mat-button:hover:not([disabled]),:host.light button.mat-raised-button:hover:not([disabled]){background-color:var(--black);color:var(--yellow)}:host.light button.mat-button ::ng-deep .mat-ripple-element,:host.light button.mat-raised-button ::ng-deep .mat-ripple-element{background-color:var(--white);opacity:.3}:host.light button.mat-raised-button{box-shadow:0 1.5px 3px 0 rgba(0,0,0,.16)!important}:host.light button.mat-button{background-color:var(--yellow);color:var(--black)}:host.light button.mat-button .mat-button-focus-overlay .mat-ripple-element,:host.light button.mat-button .mat-button-ripple.mat-ripple .mat-ripple-element{background-color:var(--darkGrey);opacity:.75}:host.light button.mat-button:hover:not([disabled]){background-color:var(--black);color:var(--yellow)}:host.light button.mat-button:hover:not([disabled]) span.mat-button-wrapper{z-index:5}:host.light button.mat-button:hover:not([disabled]) .mat-button-ripple.mat-ripple{background-color:var(--black)}:host.light button.mat-button:hover:not([disabled]) .mat-button-focus-overlay,:host.light button.mat-button:hover:not([disabled]) .mat-button-ripple.mat-ripple{z-index:-5}:host.light button.mat-button:hover:not([disabled]) .mat-button-focus-overlay .mat-ripple-element,:host.light button.mat-button:hover:not([disabled]) .mat-button-ripple.mat-ripple .mat-ripple-element{background-color:var(--darkGrey);opacity:.75}:host.light button.mat-stroked-button ::ng-deep .mat-ripple-element{background-color:var(--darkGrey)}:host.light button.mat-stroked-button:not([disabled]){border:2px solid var(--black)}:host.light button.mat-stroked-button:disabled{border-width:2px;border-color:var(--lightGrey)}:host.light button.mat-stroked-button:disabled ::ng-deep span.mat-button-wrapper>span{color:var(--lightGrey)}:host.light button.mat-stroked-button:hover:not([disabled]){background-color:transparent;border-color:var(--yellow)}:host.light button.mat-stroked-button:hover:not([disabled]) ::ng-deep .mat-button-focus-overlay{opacity:0}", ":host.dark button:disabled ::ng-deep span.mat-button-wrapper span{color:var(--black);opacity:1}:host.dark button.mat-button,:host.dark button.mat-raised-button{background:var(--yellow)}:host.dark button.mat-button:disabled,:host.dark button.mat-raised-button:disabled{opacity:.5}:host.dark button.mat-button:hover:not([disabled]),:host.dark button.mat-raised-button:hover:not([disabled]){background:var(--lightBlack);color:var(--yellow)}:host.dark button.mat-button ::ng-deep .mat-ripple-element,:host.dark button.mat-raised-button ::ng-deep .mat-ripple-element{background-color:var(--white);opacity:.4}:host.dark button.mat-raised-button{box-shadow:0 2px 3px rgba(0,0,0,.16)!important}:host.dark button.mat-stroked-button{color:var(--white);background:0 0;border-color:var(--white);border-width:2px;border-radius:2px}:host.dark button.mat-stroked-button:hover:not([disabled]){border-color:var(--yellow)}:host.dark button.mat-stroked-button ::ng-deep span.mat-button-wrapper span{color:var(--white)}:host.dark button.mat-stroked-button ::ng-deep .mat-ripple-element{background-color:var(--lightGrey);opacity:.3}:host.dark button.mat-flat-button{background-color:transparent}:host.dark button.mat-flat-button:hover:not([disabled]){background:var(--lightGrey)}:host.dark button.mat-flat-button:hover:not([disabled]) ::ng-deep span.mat-button-wrapper>span{color:var(--black)}:host.dark button.mat-flat-button:disabled{background-color:var(--darkGrey)}:host.dark button.mat-flat-button:disabled ::ng-deep span.mat-button-wrapper>span{color:var(--white)}:host.dark button.mat-flat-button ::ng-deep span.mat-button-wrapper>span{color:var(--white)}"]
+                    styles: [":host.light button:disabled ::ng-deep span.mat-button-wrapper>span{color:var(--black,#000)}:host.light button.mat-flat-button:hover:not([disabled]){background-color:var(--lightGrey,#d9d9d9)}:host.light button.mat-button,:host.light button.mat-raised-button{background-color:var(--yellow,#ffed00);color:var(--black,#000)}:host.light button.mat-button:hover:not([disabled]),:host.light button.mat-raised-button:hover:not([disabled]){background-color:var(--black,#000);color:var(--yellow,#ffed00)}:host.light button.mat-button ::ng-deep .mat-ripple-element,:host.light button.mat-raised-button ::ng-deep .mat-ripple-element{background-color:var(--white,#fff);opacity:.3}:host.light button.mat-raised-button{box-shadow:0 1.5px 3px 0 rgba(0,0,0,.16)!important}:host.light button.mat-button{background-color:var(--yellow,#ffed00);color:var(--black,#000)}:host.light button.mat-button .mat-button-focus-overlay .mat-ripple-element,:host.light button.mat-button .mat-button-ripple.mat-ripple .mat-ripple-element{background-color:var(--darkGrey,#666);opacity:.75}:host.light button.mat-button:hover:not([disabled]){background-color:var(--black,#000);color:var(--yellow,#ffed00)}:host.light button.mat-button:hover:not([disabled]) span.mat-button-wrapper{z-index:5}:host.light button.mat-button:hover:not([disabled]) .mat-button-ripple.mat-ripple{background-color:var(--black,#000)}:host.light button.mat-button:hover:not([disabled]) .mat-button-focus-overlay,:host.light button.mat-button:hover:not([disabled]) .mat-button-ripple.mat-ripple{z-index:-5}:host.light button.mat-button:hover:not([disabled]) .mat-button-focus-overlay .mat-ripple-element,:host.light button.mat-button:hover:not([disabled]) .mat-button-ripple.mat-ripple .mat-ripple-element{background-color:var(--darkGrey,#666);opacity:.75}:host.light button.mat-stroked-button ::ng-deep .mat-ripple-element{background-color:var(--darkGrey,#666)}:host.light button.mat-stroked-button:not([disabled]){border:2px solid var(--black,#000)}:host.light button.mat-stroked-button:disabled{border-width:2px;border-color:var(--lightGrey,#d9d9d9)}:host.light button.mat-stroked-button:disabled ::ng-deep span.mat-button-wrapper>span{color:var(--lightGrey,#d9d9d9)}:host.light button.mat-stroked-button:hover:not([disabled]){background-color:transparent;border-color:var(--yellow,#ffed00)}:host.light button.mat-stroked-button:hover:not([disabled]) ::ng-deep .mat-button-focus-overlay{opacity:0}", ":host.dark button:disabled ::ng-deep span.mat-button-wrapper span{color:var(--black,#000);opacity:1}:host.dark button.mat-button,:host.dark button.mat-raised-button{background:var(--yellow,#ffed00)}:host.dark button.mat-button:disabled,:host.dark button.mat-raised-button:disabled{opacity:.5}:host.dark button.mat-button:hover:not([disabled]),:host.dark button.mat-raised-button:hover:not([disabled]){background:var(--lightBlack,#212121);color:var(--yellow,#ffed00)}:host.dark button.mat-button ::ng-deep .mat-ripple-element,:host.dark button.mat-raised-button ::ng-deep .mat-ripple-element{background-color:var(--white,#fff);opacity:.4}:host.dark button.mat-raised-button{box-shadow:0 2px 3px rgba(0,0,0,.16)!important}:host.dark button.mat-stroked-button{color:var(--white,#fff);background:0 0;border-color:var(--white,#fff);border-width:2px;border-radius:2px}:host.dark button.mat-stroked-button:hover:not([disabled]){border-color:var(--yellow,#ffed00)}:host.dark button.mat-stroked-button ::ng-deep span.mat-button-wrapper span{color:var(--white,#fff)}:host.dark button.mat-stroked-button ::ng-deep .mat-ripple-element{background-color:var(--lightGrey,#d9d9d9);opacity:.3}:host.dark button.mat-flat-button{background-color:transparent}:host.dark button.mat-flat-button:hover:not([disabled]){background:var(--lightGrey,#d9d9d9)}:host.dark button.mat-flat-button:hover:not([disabled]) ::ng-deep span.mat-button-wrapper>span{color:var(--black,#000)}:host.dark button.mat-flat-button:disabled{background-color:var(--darkGrey,#666)}:host.dark button.mat-flat-button:disabled ::ng-deep span.mat-button-wrapper>span{color:var(--white,#fff)}:host.dark button.mat-flat-button ::ng-deep span.mat-button-wrapper>span{color:var(--white,#fff)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -1384,11 +1267,7 @@ var DxcButtonModule = /** @class */ (function () {
                     imports: [
                         CommonModule,
                         MatButtonModule,
-                        MatIconModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatIconModule
                     ],
                     exports: [DxcButtonComponent]
                 },] }
@@ -1497,7 +1376,7 @@ var DxcCardComponent = /** @class */ (function () {
      */
     function (theme, href, outlined) {
         if (theme === "dark") {
-            return css(templateObject_1$5 || (templateObject_1$5 = __makeTemplateObject(["\n        mat-card {\n          background-color: var(--black);\n          color: white;\n          ", "\n        }\n\n        mat-card.outlined {\n          border: solid white 2px;\n          color: white;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ", "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "], ["\n        mat-card {\n          background-color: var(--black);\n          color: white;\n          ",
+            return css(templateObject_1$5 || (templateObject_1$5 = __makeTemplateObject(["\n        mat-card {\n          background-color: var(--black, black);\n          color: white;\n          ", "\n        }\n\n        mat-card.outlined {\n          border: solid white 2px;\n          color: white;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ", "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "], ["\n        mat-card {\n          background-color: var(--black, black);\n          color: white;\n          ",
                 "\n        }\n\n        mat-card.outlined {\n          border: solid white 2px;\n          color: white;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ",
                 "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "])), !outlined
                 ? this.utils.getBoxShadow("1")
@@ -1506,7 +1385,7 @@ var DxcCardComponent = /** @class */ (function () {
                 : this.utils.getBoxShadow("1"), this.getBorderOnHover(href));
         }
         else if (theme === "medium") {
-            return css(templateObject_2$4 || (templateObject_2$4 = __makeTemplateObject(["\n        mat-card {\n          background-color: var(--lightBlack);\n          color: white;\n          ", "\n        }\n\n        mat-card.outlined {\n          border: solid white 2px;\n          color: white;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ", "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "], ["\n        mat-card {\n          background-color: var(--lightBlack);\n          color: white;\n          ",
+            return css(templateObject_2$4 || (templateObject_2$4 = __makeTemplateObject(["\n        mat-card {\n          background-color: var(--lightBlack, #212121);\n          color: white;\n          ", "\n        }\n\n        mat-card.outlined {\n          border: solid white 2px;\n          color: white;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ", "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "], ["\n        mat-card {\n          background-color: var(--lightBlack, #212121);\n          color: white;\n          ",
                 "\n        }\n\n        mat-card.outlined {\n          border: solid white 2px;\n          color: white;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ",
                 "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "])), !outlined
                 ? this.utils.getBoxShadow("1")
@@ -1515,7 +1394,7 @@ var DxcCardComponent = /** @class */ (function () {
                 : this.utils.getBoxShadow("1"), this.getBorderOnHover(href));
         }
         else {
-            return css(templateObject_3$4 || (templateObject_3$4 = __makeTemplateObject(["\n        mat-card {\n          background-color: var(--white);\n          color: black;\n          ", "\n        }\n\n        mat-card.outlined {\n          border: solid black 2px;\n          color: black;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ", "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "], ["\n        mat-card {\n          background-color: var(--white);\n          color: black;\n          ",
+            return css(templateObject_3$4 || (templateObject_3$4 = __makeTemplateObject(["\n        mat-card {\n          background-color: var(--white, white);\n          color: black;\n          ", "\n        }\n\n        mat-card.outlined {\n          border: solid black 2px;\n          color: black;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ", "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "], ["\n        mat-card {\n          background-color: var(--white, white);\n          color: black;\n          ",
                 "\n        }\n\n        mat-card.outlined {\n          border: solid black 2px;\n          color: black;\n          max-width: 396px;\n          max-height: 216px;\n        }\n        mat-card:hover {\n          ",
                 "\n        }\n        mat-card.outlined:hover {\n          ", "\n        }\n      "])), !outlined
                 ? this.utils.getBoxShadow("1")
@@ -1550,7 +1429,7 @@ var DxcCardComponent = /** @class */ (function () {
      */
     function (href) {
         if (this.onClick.observers.length > 0 || href) {
-            return css(templateObject_6$2 || (templateObject_6$2 = __makeTemplateObject(["\n        border-color: var(--yellow);\n      "], ["\n        border-color: var(--yellow);\n      "])));
+            return css(templateObject_6$2 || (templateObject_6$2 = __makeTemplateObject(["\n        border-color: var(--yellow, #FFED00);\n      "], ["\n        border-color: var(--yellow, #FFED00);\n      "])));
         }
         else {
             return css(templateObject_7$2 || (templateObject_7$2 = __makeTemplateObject([""], [""])));
@@ -1662,7 +1541,10 @@ var DxcCardModule = /** @class */ (function () {
     DxcCardModule.decorators = [
         { type: NgModule, args: [{
                     declarations: [DxcCardComponent],
-                    imports: [CommonModule, MatCardModule],
+                    imports: [
+                        CommonModule,
+                        MatCardModule,
+                    ],
                     exports: [DxcCardComponent]
                 },] }
     ];
@@ -1691,7 +1573,7 @@ var DxcCheckboxComponent = /** @class */ (function () {
             id: null,
             labelPosition: "before",
             margin: null,
-            size: "medium"
+            size: "fitContent"
         });
         this.sizes = {
             small: "120px",
@@ -1700,7 +1582,7 @@ var DxcCheckboxComponent = /** @class */ (function () {
             fillParent: "100%",
             fitContent: "unset"
         };
-        this.checkedChange = new EventEmitter();
+        this.onChange = new EventEmitter();
     }
     /**
      * @param {?} changes
@@ -1719,6 +1601,7 @@ var DxcCheckboxComponent = /** @class */ (function () {
             this.isLight = true;
             this.isDark = false;
         }
+        this.renderedChecked = this.checked;
         this.labelPosition === "after" ? "after" : "before";
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
@@ -1740,6 +1623,7 @@ var DxcCheckboxComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
+        this.renderedChecked = this.checked;
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
         if (this.required === "") {
             this.required = true;
@@ -1755,15 +1639,24 @@ var DxcCheckboxComponent = /** @class */ (function () {
         }
     };
     /**
-     * @param {?} event
+     * @param {?} $event
      * @return {?}
      */
     DxcCheckboxComponent.prototype.onValueChange = /**
-     * @param {?} event
+     * @param {?} $event
      * @return {?}
      */
-    function (event) {
-        this.checkedChange.emit(event.checked);
+    function ($event) {
+        this.onChange.emit($event.checked);
+        if (this.checked === undefined || this.checked === null) {
+            this.renderedChecked = $event.checked;
+        }
+        else {
+            this.renderedChecked = $event.checked;
+            $event.source.checked = this.renderedChecked;
+            $event.source._checked = this.renderedChecked;
+            $event.source._inputElement.nativeElement.checked = this.renderedChecked;
+        }
     };
     /**
      * @param {?} margin
@@ -1803,15 +1696,15 @@ var DxcCheckboxComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_4$3 || (templateObject_4$3 = __makeTemplateObject(["\n      ", "\n      ", "\n      display: inline-flex;\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: black !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "], ["\n      ", "\n      ",
-            "\n      display: inline-flex;\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: black !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs.margin, inputs.size), this.setTextAlign(inputs.labelPosition));
+        return css(templateObject_4$3 || (templateObject_4$3 = __makeTemplateObject(["\n      ", "\n      ", "\n      display: inline-flex;\n      .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,\n      .mat-checkbox-checked.mat-accent .mat-checkbox-background{\n          background: var(--yellow) !important;\n      }\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: black !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "], ["\n      ", "\n      ",
+            "\n      display: inline-flex;\n      .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,\n      .mat-checkbox-checked.mat-accent .mat-checkbox-background{\n          background: var(--yellow) !important;\n      }\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: black !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs.margin, inputs.size), this.setTextAlign(inputs.labelPosition));
     };
     DxcCheckboxComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-checkbox",
-                    template: "<mat-checkbox\r\n  [checked]=\"checked\"\r\n  [labelPosition]=\"labelPosition ? labelPosition :  'before'\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [value]=\"value\"\r\n  [disabled]=\"disabled\"\r\n  [required]=\"required\"\r\n  [name]=\"name\"\r\n  [id]=\"id\"\r\n  (change)=\"onValueChange($event)\"\r\n  theme\r\n  >\r\n  <span *ngIf=\"label\" class=\"checkboxLabel\">\r\n    <span *ngIf=\"required\" class=\"mat-checkbox-required\" >*</span>\r\n    <span>{{ label }}</span>\r\n  </span>\r\n</mat-checkbox>\r\n",
+                    template: "<mat-checkbox\r\n  theme\r\n  [checked]=\"renderedChecked\"\r\n  [labelPosition]=\"labelPosition ? labelPosition :  'before'\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [value]=\"value\"\r\n  [disabled]=\"disabled\"\r\n  [required]=\"required\"\r\n  [name]=\"name\"\r\n  [id]=\"id\"\r\n  (change)=\"onValueChange($event)\"\r\n  data-testid=\"dxcCheckbox\"\r\n  >\r\n  <span *ngIf=\"label\" class=\"checkboxLabel\">\r\n    <span *ngIf=\"required\" class=\"mat-checkbox-required\" >*</span>\r\n    <span>{{ label }}</span>\r\n  </span>\r\n</mat-checkbox>\r\n",
                     providers: [CssUtils],
-                    styles: ["", ":host.light{display:-webkit-inline-box;display:inline-flex}:host.light mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-ripple-element{background-color:var(--darkGrey)}:host.light mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame{border-color:var(--darkGrey)}:host.light mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-background .mat-checkbox-mixedmark{background-color:var(--black)}:host.light mat-checkbox ::ng-deep.mat-checkbox-checked .mat-checkbox-frame{border-color:var(--yellow)}:host.light mat-checkbox ::ng-deep .mat-checkbox-label .mat-checkbox-required{color:var(--darkRed);margin-right:1px}:host.light mat-checkbox.mat-checkbox-disabled{cursor:not-allowed}:host.light mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-inner-container .mat-checkbox-background svg path.mat-checkbox-checkmark-path{stroke:var(--white)!important}:host.light mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-label{color:var(--darkGrey);opacity:.5}:host.light mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-frame{opacity:.5}", ":host.dark{display:-webkit-inline-box;display:inline-flex}:host.dark mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-ripple-element{background-color:var(--white)}:host.dark mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame{border-color:var(--white)}:host.dark mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-background .mat-checkbox-mixedmark{background-color:transparent}:host.dark mat-checkbox ::ng-deep.mat-checkbox-checked .mat-checkbox-frame{border-color:var(--yellow)}:host.dark mat-checkbox ::ng-deep .mat-checkbox-label{color:var(--white)}:host.dark mat-checkbox ::ng-deep .mat-checkbox-label .mat-checkbox-required{color:var(--lightRed);margin-right:1px}:host.dark mat-checkbox.mat-checkbox-disabled{cursor:not-allowed}:host.dark mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-frame{border-color:var(--darkGrey)!important}:host.dark mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-label{color:var(--white);opacity:.7}:host.dark mat-checkbox.mat-checkbox-disabled.mat-checkbox-checked ::ng-deep .mat-checkbox-background{background-color:var(--darkGrey)!important}"]
+                    styles: ["", ":host.light{display:inline-flex}:host.light mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-ripple-element{background-color:var(--darkGrey,#666)}:host.light mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame{border-color:var(--darkGrey,#666)}:host.light mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-background .mat-checkbox-mixedmark{background-color:var(--black,#000)}:host.light mat-checkbox ::ng-deep.mat-checkbox-checked .mat-checkbox-frame{border-color:var(--yellow,#ffed00)}:host.light mat-checkbox ::ng-deep .mat-checkbox-label .mat-checkbox-required{color:var(--darkRed,#d0011b);margin-right:1px}:host.light mat-checkbox.mat-checkbox-disabled{cursor:not-allowed}:host.light mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-inner-container .mat-checkbox-background svg path.mat-checkbox-checkmark-path{stroke:var(--white,#fff)!important}:host.light mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-label{color:var(--darkGrey,#666);opacity:.5}:host.light mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-frame{opacity:.5}", ":host.dark{display:inline-flex}:host.dark mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-ripple-element{background-color:var(--white,#fff)}:host.dark mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame{border-color:var(--white,#fff)}:host.dark mat-checkbox ::ng-deep label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-background .mat-checkbox-mixedmark{background-color:transparent}:host.dark mat-checkbox ::ng-deep.mat-checkbox-checked .mat-checkbox-frame{border-color:var(--yellow,#ffed00)}:host.dark mat-checkbox ::ng-deep .mat-checkbox-label{color:var(--white,#fff)}:host.dark mat-checkbox ::ng-deep .mat-checkbox-label .mat-checkbox-required{color:var(--lightRed,#ff6161);margin-right:1px}:host.dark mat-checkbox.mat-checkbox-disabled{cursor:not-allowed}:host.dark mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-frame{border-color:var(--darkGrey,#666)!important}:host.dark mat-checkbox.mat-checkbox-disabled ::ng-deep .mat-checkbox-label{color:var(--white,#fff);opacity:.7}:host.dark mat-checkbox.mat-checkbox-disabled.mat-checkbox-checked ::ng-deep .mat-checkbox-background{background-color:var(--darkGrey,#666)!important}"]
                 }] }
     ];
     /** @nocollapse */
@@ -1831,7 +1724,7 @@ var DxcCheckboxComponent = /** @class */ (function () {
         labelPosition: [{ type: Input }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
-        checkedChange: [{ type: Output }],
+        onChange: [{ type: Output }],
         className: [{ type: HostBinding, args: ["class",] }],
         isLight: [{ type: HostBinding, args: ["class.light",] }],
         isDark: [{ type: HostBinding, args: ["class.dark",] }]
@@ -1864,13 +1757,15 @@ if (false) {
     /** @type {?} */
     DxcCheckboxComponent.prototype.size;
     /** @type {?} */
-    DxcCheckboxComponent.prototype.checkedChange;
+    DxcCheckboxComponent.prototype.onChange;
     /** @type {?} */
     DxcCheckboxComponent.prototype.className;
     /** @type {?} */
     DxcCheckboxComponent.prototype.isLight;
     /** @type {?} */
     DxcCheckboxComponent.prototype.isDark;
+    /** @type {?} */
+    DxcCheckboxComponent.prototype.renderedChecked;
     /** @type {?} */
     DxcCheckboxComponent.prototype.defaultInputs;
     /** @type {?} */
@@ -1896,12 +1791,9 @@ var DxcCheckboxModule = /** @class */ (function () {
                     declarations: [DxcCheckboxComponent],
                     imports: [
                         CommonModule,
-                        MatCheckboxModule,
                         FormsModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatCheckboxModule,
+                        ThemeModule
                     ],
                     exports: [DxcCheckboxComponent]
                 },] }
@@ -1916,63 +1808,58 @@ var DxcCheckboxModule = /** @class */ (function () {
  */
 /** @type {?} */
 var moment = momentImported;
-/** @enum {number} */
-var Formats = {
-    "MM/DD/YYYY": 0,
-    "DD/MM/YYYY": 1,
-    "YYYY/MM/DD": 2,
-    "YYYY-MM-DD": 3,
-    "DD-MM-YYYY": 4,
-    "MM-DD-YYYY": 5,
-    "DD.MM.YYYY": 6,
-    "MM.DD.YYYY": 7,
-    "YYYY.MM.DD": 8,
-};
-Formats[Formats["MM/DD/YYYY"]] = "MM/DD/YYYY";
-Formats[Formats["DD/MM/YYYY"]] = "DD/MM/YYYY";
-Formats[Formats["YYYY/MM/DD"]] = "YYYY/MM/DD";
-Formats[Formats["YYYY-MM-DD"]] = "YYYY-MM-DD";
-Formats[Formats["DD-MM-YYYY"]] = "DD-MM-YYYY";
-Formats[Formats["MM-DD-YYYY"]] = "MM-DD-YYYY";
-Formats[Formats["DD.MM.YYYY"]] = "DD.MM.YYYY";
-Formats[Formats["MM.DD.YYYY"]] = "MM.DD.YYYY";
-Formats[Formats["YYYY.MM.DD"]] = "YYYY.MM.DD";
 var DxcDateComponent = /** @class */ (function () {
-    function DxcDateComponent(utils, datePipe) {
+    function DxcDateComponent(utils) {
         this.utils = utils;
-        this.datePipe = datePipe;
-        this.onChange = new EventEmitter();
+        this.format = 'dd-MM-yyyy';
+        this.theme = 'light';
         this.onInputChange = new EventEmitter();
+        this.onBlur = new EventEmitter();
         this.isLight = true;
         this.isDark = false;
         this.isDisabled = false;
         this.defaultInputs = new BehaviorSubject({
-            min: null,
-            max: null,
             value: null,
+            format: "dd-MM-yyyy",
+            label: null,
             theme: "light",
-            invalid: false,
-            disabled: false,
-            disableRipple: false,
-            required: false,
-            assistiveText: null,
             iconSrc: null,
             name: null,
-            id: null,
-            format: "DD/MM/YYYY",
-            showMask: true,
-            label: null,
+            disabled: false,
+            required: false,
+            assistiveText: null,
+            invalid: false,
+            disableRipple: false,
             margin: null,
             size: "medium"
         });
-        this.matcher = new InvalidStateMatcher();
-        this.formControl = new FormControl();
-        this.sizes = {
-            medium: "240px",
-            large: "480px",
-            fillParent: "100%"
-        };
+        this._sizes = ['medium', 'large', 'fillParent'];
+        this._isOpenClicked = false;
+        this._isCalendarOpened = false;
+        this._isSelectingDate = false;
     }
+    /**
+     * @private
+     * @return {?}
+     */
+    DxcDateComponent.prototype.calculateComponentValues = /**
+     * @private
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this.size = this.size ? this._sizes.find((/**
+         * @param {?} item
+         * @return {?}
+         */
+        function (item) { return item === _this.size; })) : 'medium';
+        this.popOverOffsetX = this.size === 'fillParent' ? null : '130';
+        this.isDisabled = this.disabled;
+        this.format = this.format ? this.format : this.defaultInputs.getValue().format;
+        this.renderedValue = this.value;
+        this.dateValue = this.getMomentValue(this.renderedValue, this.format);
+        this.calendarIconSrc = this.theme === 'light' ? "../../assets/calendar.svg" : "../../assets/calendar_dark.svg";
+    };
     /**
      * @return {?}
      */
@@ -1980,22 +1867,9 @@ var DxcDateComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        var _this = this;
+        this.calculateComponentValues();
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
-        this.format =
-            this.format != null
-                ? this.format.toUpperCase()
-                : this.defaultInputs.getValue().format;
-        this.checkFormat();
-        this.showValue = this.getTransformedValue();
-        this.maskObject = { format: this.format, showMask: this.showMask };
-        this.matcher.setInvalid(this.invalid);
-        this.picker.openedStream.subscribe((/**
-         * @return {?}
-         */
-        function () {
-            _this.picker._datepickerInput["_dateFormats"].display.dateInput = _this.format.toUpperCase();
-        }));
+        this.calendarDynamicStyle = "" + this.getCalendarContentStyle();
     };
     /**
      * @param {?} changes
@@ -2014,13 +1888,424 @@ var DxcDateComponent = /** @class */ (function () {
             this.isLight = true;
             this.isDark = false;
         }
+        this.calculateComponentValues();
+        /** @type {?} */
+        var inputs = Object.keys(changes).reduce((/**
+         * @param {?} result
+         * @param {?} item
+         * @return {?}
+         */
+        function (result, item) {
+            result[item] = changes[item].currentValue;
+            return result;
+        }), {});
+        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        this.calendarDynamicStyle = "" + this.getCalendarContentStyle();
+    };
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    DxcDateComponent.prototype.onInputChangeHandler = /**
+     * @param {?} value
+     * @return {?}
+     */
+    function (value) {
+        if (this._isCalendarOpened)
+            this.closeCalendar();
+        /** @type {?} */
+        var _dateValue = this.getMomentValue(value, this.format);
+        /** @type {?} */
+        var _dateReturn = {
+            stringValue: value,
+            dateValue: _dateValue.isValid() ? _dateValue.toDate() : null
+        };
+        this.onInputChange.emit(_dateReturn);
+        if (!this.value) {
+            this.renderedValue = value;
+            this.dateValue = _dateValue;
+        }
+    };
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    DxcDateComponent.prototype.onSelectedChangeHandler = /**
+     * @param {?} value
+     * @return {?}
+     */
+    function (value) {
+        /** @type {?} */
+        var _stringValue = this.getDateStringValue(value, this.format);
+        /** @type {?} */
+        var _dateReturn = {
+            stringValue: _stringValue,
+            dateValue: value.isValid() ? value.toDate() : null
+        };
+        this.onInputChange.emit(_dateReturn);
+        if (!this.value) {
+            this.dateValue = value;
+            this.renderedValue = _stringValue;
+        }
+        this.closeCalendar();
+    };
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    DxcDateComponent.prototype.onBlurHandler = /**
+     * @param {?} value
+     * @return {?}
+     */
+    function (value) {
+        this.onBlur.emit(value);
+    };
+    /**
+     * @return {?}
+     */
+    DxcDateComponent.prototype.onClickOutsideHandler = /**
+     * @return {?}
+     */
+    function () {
+        if (this._isCalendarOpened) {
+            if (!this._isOpenClicked && !this._isSelectingDate) {
+                this.closeCalendar();
+            }
+            else {
+                this._isOpenClicked = false;
+                this._isSelectingDate = false;
+            }
+        }
+    };
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    DxcDateComponent.prototype.openCalendar = /**
+     * @param {?} event
+     * @return {?}
+     */
+    function (event) {
+        this._dxcCalendar.activeDate = this.dateValue.isValid() ? this.dateValue : moment();
+        this._dxcCalendar.currentView = 'month';
+        this._dxcTrigger.openPopover();
+        this.resetCalendarState(true);
+    };
+    /**
+     * @return {?}
+     */
+    DxcDateComponent.prototype.closeCalendar = /**
+     * @return {?}
+     */
+    function () {
+        this._dxcTrigger.closePopover();
+        this.resetCalendarState();
+    };
+    /**
+     * @return {?}
+     */
+    DxcDateComponent.prototype.onSelectingDateHandler = /**
+     * @return {?}
+     */
+    function () {
+        this._isSelectingDate = true;
+    };
+    /**
+     * @private
+     * @param {?=} value
+     * @return {?}
+     */
+    DxcDateComponent.prototype.resetCalendarState = /**
+     * @private
+     * @param {?=} value
+     * @return {?}
+     */
+    function (value) {
+        if (value === void 0) { value = false; }
+        this._isOpenClicked = this._isCalendarOpened = this._isSelectingDate = value;
+    };
+    /**
+     * @private
+     * @param {?} value
+     * @param {?} format
+     * @return {?}
+     */
+    DxcDateComponent.prototype.getMomentValue = /**
+     * @private
+     * @param {?} value
+     * @param {?} format
+     * @return {?}
+     */
+    function (value, format) {
+        return moment(value, format.toUpperCase(), true);
+    };
+    /**
+     * @private
+     * @param {?} value
+     * @param {?} format
+     * @return {?}
+     */
+    DxcDateComponent.prototype.getDateStringValue = /**
+     * @private
+     * @param {?} value
+     * @param {?} format
+     * @return {?}
+     */
+    function (value, format) {
+        return value.format(format.toUpperCase());
+    };
+    /**
+     * @return {?}
+     */
+    DxcDateComponent.prototype.getCalendarContentStyle = /**
+     * @return {?}
+     */
+    function () {
+        return css(templateObject_1$7 || (templateObject_1$7 = __makeTemplateObject(["\n      width: 297px;\n      background: white;\n\n      .mat-calendar {\n        width: 100%;\n      }\n      .mat-calendar-content {\n        height: 88%;\n      }\n      .mat-calendar-table {\n        height: 100%;\n      }\n      .mat-calendar-header {\n        color: black;\n        padding: 0px;\n        margin-bottom: 5px;\n        .mat-calendar-controls {\n          margin: 0px;\n        }\n        .mat-calendar-arrow {\n          margin-left: 8px;\n        }\n      }\n      .mat-calendar-table-header th {\n        font-size: 12px;\n      }\n\n      .mat-calendar-period-button {\n        font-size: 16px;\n      }\n      .mat-calendar-body-selected {\n        border-color: var(--black, black);\n        background-color: var(--black, black);\n        color: var(--yellow, yellow);\n        &:hover {\n          background-color: var(--black, black)\n        }\n        &.mat-calendar-body-today {\n          border: none;\n          box-shadow: none;\n        }\n      }\n      mat-month-view .mat-calendar-body-cell-content {\n        width: 28px;\n        height: 28px;\n      }\n      td:not(.mat-calendar-body-disabled) .mat-calendar-body-cell-content {\n        &:not(.mat-calendar-body-selected):hover {\n          background-color: var(--lightGrey, #D9D9D9) !important;\n        }\n        mat-multi-year-view .mat-calendar-body-cell-content,\n        mat-year-view .mat-calendar-body-cell-content {\n          width: 55px;\n          height: 33px;\n        }\n        .mat-calendar-period-button {\n          padding: 0px;\n          height: 34px;\n          width: 94px;\n          &:hover {\n            background: #00000012;\n          }\n        }\n      }\n     "], ["\n      width: 297px;\n      background: white;\n\n      .mat-calendar {\n        width: 100%;\n      }\n      .mat-calendar-content {\n        height: 88%;\n      }\n      .mat-calendar-table {\n        height: 100%;\n      }\n      .mat-calendar-header {\n        color: black;\n        padding: 0px;\n        margin-bottom: 5px;\n        .mat-calendar-controls {\n          margin: 0px;\n        }\n        .mat-calendar-arrow {\n          margin-left: 8px;\n        }\n      }\n      .mat-calendar-table-header th {\n        font-size: 12px;\n      }\n\n      .mat-calendar-period-button {\n        font-size: 16px;\n      }\n      .mat-calendar-body-selected {\n        border-color: var(--black, black);\n        background-color: var(--black, black);\n        color: var(--yellow, yellow);\n        &:hover {\n          background-color: var(--black, black)\n        }\n        &.mat-calendar-body-today {\n          border: none;\n          box-shadow: none;\n        }\n      }\n      mat-month-view .mat-calendar-body-cell-content {\n        width: 28px;\n        height: 28px;\n      }\n      td:not(.mat-calendar-body-disabled) .mat-calendar-body-cell-content {\n        &:not(.mat-calendar-body-selected):hover {\n          background-color: var(--lightGrey, #D9D9D9) !important;\n        }\n        mat-multi-year-view .mat-calendar-body-cell-content,\n        mat-year-view .mat-calendar-body-cell-content {\n          width: 55px;\n          height: 33px;\n        }\n        .mat-calendar-period-button {\n          padding: 0px;\n          height: 34px;\n          width: 94px;\n          &:hover {\n            background: #00000012;\n          }\n        }\n      }\n     "])));
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcDateComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_2$6 || (templateObject_2$6 = __makeTemplateObject(["\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .disabled {\n        cursor: not-allowed;\n      }\n    "], ["\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .disabled {\n        cursor: not-allowed;\n      }\n    "])));
+    };
+    DxcDateComponent.decorators = [
+        { type: Component, args: [{
+                    selector: "dxc-date",
+                    template: "  <dxc-input-text\r\n    [label]=\"label\"\r\n    [required]=\"required\"\r\n    [value]=\"renderedValue\"\r\n    [invalid]=\"invalid\"\r\n    [assistiveText]=\"assistiveText\"\r\n    [suffixIconSrc]=\"calendarIconSrc\"\r\n    (onChange)=\"onInputChangeHandler($event)\"\r\n    (onBlur)=\"onBlurHandler($event)\"\r\n    (onClickSuffix)=\"openCalendar($event)\"\r\n    [margin]=\"margin\"\r\n    [size]=\"size\"\r\n    [placeholder]=\"format\"\r\n    [mdePopoverTriggerFor]=\"dxcPopover\"\r\n    mdePopoverTriggerOn=\"none\"\r\n    [mdePopoverOffsetX]=\"popOverOffsetX\"\r\n    [mdePopoverPositionX]=\"'before'\"\r\n  ></dxc-input-text>\r\n\r\n  <mde-popover #dxcPopover=\"mdePopover\" [mdePopoverOverlapTrigger]=\"false\"\r\n    [mdePopoverCloseOnClick]=\"false\" [mdePopoverArrowWidth]=\"0\" >\r\n    <div [class]=\"calendarDynamicStyle\">\r\n      <dxc-box theme size=\"fillParent\" padding=\"xsmall\" >\r\n        <mat-calendar #dxcCalendar\r\n          [selected]=\"dateValue\"\r\n          (selectedChange)=\"onSelectedChangeHandler($event)\"\r\n          (yearSelected)=\"onSelectingDateHandler()\"\r\n          (monthSelected)=\"onSelectingDateHandler()\"\r\n          (clickOutside)=\"onClickOutsideHandler()\"\r\n          >\r\n        </mat-calendar>\r\n      </dxc-box>\r\n    </div>\r\n  </mde-popover>\r\n",
+                    providers: [CssUtils],
+                    styles: [":host.dxc-light ::ng-deep .mat-form-field-infix .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-hint{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--darkGrey,#666)}:host.dxc-light ::ng-deep .mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--black,#000)}:host.dxc-light ::ng-deep .mat-icon-button:hover .mat-button-ripple{background-color:var(--darkGrey,#666);opacity:.25}:host.dxc-light .mat-form-field.disabled{opacity:.3;pointer-events:none}", ":host.dxc-dark .mat-hint,:host.dxc-dark mat-form-field:not(.mat-form-field-invalid),:host.dxc-dark mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input{caret-color:var(--white,#fff);color:var(--white,#fff)}:host.dxc-dark input::-webkit-input-placeholder{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input::-moz-placeholder{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input:-ms-input-placeholder{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input::-ms-input-placeholder{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input::placeholder{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark .mat-focused .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--white,#fff)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-prefix span,:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-suffix span{color:var(--yellow,#ffed00)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-ripple{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field.disabled{pointer-events:none}:host.dxc-dark .mat-form-field.disabled .mat-form-field-suffix{opacity:.3}:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-hint,:host.dxc-dark .mat-form-field.disabled ::ng-deep input{color:var(--darkGrey,#666)}:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-form-field-ripple,:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-form-field-underline{background-color:var(--darkGrey,#666)}:host.dxc-dark ::ng-deep .mat-form-field-infix .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-focused .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep label.mat-form-field-label.mat-form-field-empty{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty){color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-icon-button:hover .mat-button-ripple{background-color:var(--white,#fff);opacity:.25}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-ripple{background-color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-hint{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-underline{background-color:var(--lightRed,#ff6161)}"]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcDateComponent.ctorParameters = function () { return [
+        { type: CssUtils }
+    ]; };
+    DxcDateComponent.propDecorators = {
+        value: [{ type: Input }],
+        format: [{ type: Input }],
+        label: [{ type: Input }],
+        theme: [{ type: Input }],
+        iconSrc: [{ type: Input }],
+        name: [{ type: Input }],
+        disabled: [{ type: Input }],
+        required: [{ type: Input }],
+        assistiveText: [{ type: Input }],
+        invalid: [{ type: Input }],
+        disableRipple: [{ type: Input }],
+        margin: [{ type: Input }],
+        size: [{ type: Input }],
+        onInputChange: [{ type: Output }],
+        onBlur: [{ type: Output }],
+        className: [{ type: HostBinding, args: ["class",] }],
+        isLight: [{ type: HostBinding, args: ["class.dxc-light",] }],
+        isDark: [{ type: HostBinding, args: ["class.dxc-dark",] }],
+        isDisabled: [{ type: HostBinding, args: ["class.disabled",] }],
+        _dxcTrigger: [{ type: ViewChild, args: [MdePopoverTrigger, { static: false },] }],
+        _dxcCalendar: [{ type: ViewChild, args: ['dxcCalendar', { static: false },] }]
+    };
+    return DxcDateComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcDateComponent.prototype.value;
+    /** @type {?} */
+    DxcDateComponent.prototype.format;
+    /** @type {?} */
+    DxcDateComponent.prototype.label;
+    /** @type {?} */
+    DxcDateComponent.prototype.theme;
+    /** @type {?} */
+    DxcDateComponent.prototype.iconSrc;
+    /** @type {?} */
+    DxcDateComponent.prototype.name;
+    /** @type {?} */
+    DxcDateComponent.prototype.disabled;
+    /** @type {?} */
+    DxcDateComponent.prototype.required;
+    /** @type {?} */
+    DxcDateComponent.prototype.assistiveText;
+    /** @type {?} */
+    DxcDateComponent.prototype.invalid;
+    /** @type {?} */
+    DxcDateComponent.prototype.disableRipple;
+    /** @type {?} */
+    DxcDateComponent.prototype.margin;
+    /** @type {?} */
+    DxcDateComponent.prototype.size;
+    /** @type {?} */
+    DxcDateComponent.prototype.onInputChange;
+    /** @type {?} */
+    DxcDateComponent.prototype.onBlur;
+    /** @type {?} */
+    DxcDateComponent.prototype.className;
+    /** @type {?} */
+    DxcDateComponent.prototype.isLight;
+    /** @type {?} */
+    DxcDateComponent.prototype.isDark;
+    /** @type {?} */
+    DxcDateComponent.prototype.isDisabled;
+    /** @type {?} */
+    DxcDateComponent.prototype.defaultInputs;
+    /** @type {?} */
+    DxcDateComponent.prototype.renderedValue;
+    /** @type {?} */
+    DxcDateComponent.prototype.dateValue;
+    /** @type {?} */
+    DxcDateComponent.prototype.calendarIconSrc;
+    /** @type {?} */
+    DxcDateComponent.prototype.popOverOffsetX;
+    /** @type {?} */
+    DxcDateComponent.prototype.calendarDynamicStyle;
+    /** @type {?} */
+    DxcDateComponent.prototype._dxcTrigger;
+    /** @type {?} */
+    DxcDateComponent.prototype._dxcCalendar;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcDateComponent.prototype._sizes;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcDateComponent.prototype._isOpenClicked;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcDateComponent.prototype._isCalendarOpened;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcDateComponent.prototype._isSelectingDate;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcDateComponent.prototype.utils;
+}
+var templateObject_1$7, templateObject_2$6;
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-text-input/dxc-input-text.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcTextInputComponent = /** @class */ (function () {
+    function DxcTextInputComponent(utils, ref) {
+        this.utils = utils;
+        this.ref = ref;
+        this.isLight = true;
+        this.isDark = false;
+        this.isDisabled = false;
+        this.type = 'text';
+        this.theme = "light";
+        this.disabled = false;
+        this.required = false;
+        this.invalid = false;
+        this.onClickSuffix = new EventEmitter();
+        this.onClickPrefix = new EventEmitter();
+        this.onChange = new EventEmitter();
+        this.onBlur = new EventEmitter();
+        this.loading = new BehaviorSubject(false);
+        this.renderedValue = "";
+        this.options = [];
+        this.dxcAutocompleteMenu = this.getAutoCompleteStyle();
+        this.selectionStart = 0;
+        this.selectionEnd = 0;
+        this.clicked = false;
+        this.sizes = {
+            small: "42px",
+            medium: "240px",
+            large: "480px",
+            fillParent: "100%"
+        };
+        this.defaultInputs = new BehaviorSubject({
+            prefix: null,
+            suffix: null,
+            prefixIconSrc: null,
+            suffixIconSrc: null,
+            theme: "light",
+            disabled: false,
+            required: false,
+            invalid: false,
+            label: null,
+            assistiveText: null,
+            placeholder: null,
+            name: null,
+            value: null,
+            margin: null,
+            size: "medium"
+        });
+        this.formControl = new FormControl();
+        this.matcher = new InvalidStateMatcher();
+    }
+    /**
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this.renderedValue = this.value || "";
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        this.bindAutocompleteOptions();
+        this.autocompleteFunction("");
+    };
+    /**
+     * @private
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.bindAutocompleteOptions = /**
+     * @private
+     * @return {?}
+     */
+    function () {
+        if (this.autocompleteOptions && Array.isArray(this.autocompleteOptions)) {
+            this.options = this.autocompleteOptions;
+        }
+    };
+    /**
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.ngAfterViewChecked = /**
+     * @return {?}
+     */
+    function () {
+        if (this._valueChangeTrack) {
+            this._valueChangeTrack = false;
+            this.setCursorSelection(this.singleInput);
+        }
+    };
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        if (this.theme === "dark") {
+            this.isLight = false;
+            this.isDark = true;
+        }
+        else {
+            this.isLight = true;
+            this.isDark = false;
+        }
         this.isDisabled = this.disabled;
-        this.format =
-            this.format != null
-                ? this.format.toUpperCase()
-                : this.defaultInputs.getValue().format;
-        this.showValue = this.getTransformedValue();
-        this.maskObject = { format: this.format, showMask: this.showMask };
+        this.renderedValue = this.value || "";
+        this.label = this.label || "";
         this.matcher.setInvalid(this.invalid);
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
@@ -2034,204 +2319,330 @@ var DxcDateComponent = /** @class */ (function () {
         }), {});
         this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        this._valueChangeTrack = true;
     };
     /**
      * @param {?} $event
      * @return {?}
      */
-    DxcDateComponent.prototype.valueChanged = /**
+    DxcTextInputComponent.prototype.onChanged = /**
      * @param {?} $event
      * @return {?}
      */
     function ($event) {
-        /** @type {?} */
-        var _dateValue = moment($event, this.format, true);
-        if (_dateValue.isValid()) {
-            this.value = $event;
-            this.showValue = this.datePipe.transform(this.value, this.dateFormat());
-            this.onChange.emit({ stringValue: this.value, dateValue: this.showValue });
+        this.clicked = false;
+        this.selectionStart = $event.target.selectionStart;
+        this.selectionEnd = $event.target.selectionEnd;
+        this.onChange.emit($event.target.value);
+        this.autocompleteFunction($event.target.value);
+        if (this.value === undefined || this.value === null) {
+            this.renderedValue = $event.target.value;
         }
         else {
-            this.onChange.emit({ stringValue: this.value, dateValue: this.showValue });
+            $event.target.value = this.renderedValue;
         }
     };
     /**
      * @param {?} $event
      * @return {?}
      */
-    DxcDateComponent.prototype.dateInput = /**
+    DxcTextInputComponent.prototype.onClickOption = /**
      * @param {?} $event
      * @return {?}
      */
     function ($event) {
-        this.onInputChange.emit($event.targetElement.value);
-    };
-    /**
-     * @return {?}
-     */
-    DxcDateComponent.prototype.dateFormat = /**
-     * @return {?}
-     */
-    function () {
-        return this.format.toLowerCase().replace(/m/g, "M");
-    };
-    /**
-     * Check the user format and throw an error if it is not compatible
-     */
-    /**
-     * Check the user format and throw an error if it is not compatible
-     * @private
-     * @return {?}
-     */
-    DxcDateComponent.prototype.checkFormat = /**
-     * Check the user format and throw an error if it is not compatible
-     * @private
-     * @return {?}
-     */
-    function () {
-        /** @type {?} */
-        var isFormatCorrect = Object.values(Formats).includes(this.format);
-        if (!isFormatCorrect) {
-            throw new Error("Invalid Date format");
+        this.onChange.emit($event);
+        if (this.value === undefined || this.value === null) {
+            this.renderedValue = $event;
+        }
+        else {
+            this.singleInput.nativeElement.value = this.renderedValue;
         }
     };
     /**
-     * @private
+     * @param {?} value
      * @return {?}
      */
-    DxcDateComponent.prototype.getTransformedValue = /**
-     * @private
+    DxcTextInputComponent.prototype.autocompleteFunction = /**
+     * @param {?} value
      * @return {?}
      */
-    function () {
-        /** @type {?} */
-        var value = this.datePipe.transform(this.value, this.dateFormat());
-        return value !== undefined && value !== null ?
-            new Date(value) : undefined;
+    function (value) {
+        var _this = this;
+        if (value &&
+            value !== undefined &&
+            this.autocompleteOptions &&
+            Array.isArray(this.autocompleteOptions)) {
+            /** @type {?} */
+            var inputValue_1 = value.toLowerCase();
+            this.options = this.autocompleteOptions.filter((/**
+             * @param {?} option
+             * @return {?}
+             */
+            function (option) {
+                return option.toLowerCase().includes(inputValue_1);
+            }));
+        }
+        else if (this.autocompleteOptions &&
+            typeof this.autocompleteOptions === "function") {
+            this.loading.next(true);
+            this.autocompleteOptions(value).subscribe((/**
+             * @param {?} autocompleteOptionsList
+             * @return {?}
+             */
+            function (autocompleteOptionsList) {
+                _this.options = autocompleteOptionsList;
+                _this.ref.markForCheck();
+                _this.loading.next(false);
+            }), (/**
+             * @param {?} err
+             * @return {?}
+             */
+            function (err) { return (_this.options = ["Error"]); }));
+        }
+    };
+    /**
+     * internal click event handler
+     *
+     * @param $event
+     */
+    /**
+     * internal click event handler
+     *
+     * @param {?} $event
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.onClickHandle = /**
+     * internal click event handler
+     *
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        this.clicked = true;
+    };
+    /**
+     *Executed when input lost the focus
+     */
+    /**
+     * Executed when input lost the focus
+     * @param {?} $event
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.onBlurHandle = /**
+     * Executed when input lost the focus
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        this.onBlur.emit(this.renderedValue);
+    };
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.onClickSuffixHandler = /**
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        this.onClickSuffix.emit($event);
+    };
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.onClickPrefixHandler = /**
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        this.onClickPrefix.emit($event);
+    };
+    /**
+     * @private
+     * @param {?} input
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.setCursorSelection = /**
+     * @private
+     * @param {?} input
+     * @return {?}
+     */
+    function (input) {
+        if (!this.clicked && input) {
+            input.nativeElement.selectionStart = this.selectionStart;
+            input.nativeElement.selectionEnd = this.selectionEnd;
+        }
     };
     /**
      * @param {?} inputs
      * @return {?}
      */
-    DxcDateComponent.prototype.getDynamicStyle = /**
+    DxcTextInputComponent.prototype.calculateWidth = /**
      * @param {?} inputs
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_1$7 || (templateObject_1$7 = __makeTemplateObject(["\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .disabled {\n        cursor: not-allowed;\n      }\n      .mat-icon-button {\n        width: 33px;\n        height: 33px;\n        .mat-button-ripple {\n          width: 33px;\n          height: 33px;\n        }\n      }\n      .mat-form-field-suffix {\n        margin-right: 8px;\n      }\n\n      .mat-form-field {\n        ", "\n        ", "\n        line-height: unset;\n        &.form-field-should-float {\n          label {\n            color: black;\n          }\n        }\n      }\n\n      img {\n        width: 20px;\n        height: 20px;\n      }\n\n      .mat-form-field-wrapper {\n      }\n      .mat-datepicker-toggle-default-icon {\n        width: 20px !important;\n        height: 20px;\n      }\n      .mat-form-field-infix {\n      }\n      .mat-form-field-infix .mat-form-field-label-wrapper {\n        display: flex;\n        .mat-form-field-label {\n          flex-direction: row-reverse;\n          justify-content: flex-end;\n          display: flex !important;\n        }\n      }\n\n      .dxc-date-date-panel {\n        padding: 20px;\n        height: 314px;\n        width: 256px;\n\n        .mat-calendar-content {\n          height: 88%;\n        }\n        .mat-calendar-table {\n          height: 100%;\n        }\n        .mat-calendar-header {\n          color: black;\n          padding: 0px;\n          .mat-calendar-controls {\n            margin: 0px;\n          }\n          .mat-calendar-arrow {\n            margin-left: 8px;\n          }\n        }\n        div.mat-calendar-body-selected {\n          border-color: var(--black);\n          background: var(--black);\n          color: var(--yellow);\n        }\n        mat-month-view .mat-calendar-body-cell-content {\n          width: 28px;\n          height: 28px;\n        }\n        td:not(.mat-calendar-body-disabled) .mat-calendar-body-cell-content {\n          &:hover {\n            background-color: var(--lightGrey) !important;\n          }\n          mat-multi-year-view .mat-calendar-body-cell-content,\n          mat-year-view .mat-calendar-body-cell-content {\n            width: 55px;\n            height: 33px;\n          }\n          .mat-calendar-period-button {\n            padding: 0px;\n            height: 34px;\n            width: 94px;\n            &:hover {\n              background: #00000012;\n            }\n          }\n        }\n      }\n    "], ["\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .disabled {\n        cursor: not-allowed;\n      }\n      .mat-icon-button {\n        width: 33px;\n        height: 33px;\n        .mat-button-ripple {\n          width: 33px;\n          height: 33px;\n        }\n      }\n      .mat-form-field-suffix {\n        margin-right: 8px;\n      }\n\n      .mat-form-field {\n        ", "\n        ", "\n        line-height: unset;\n        &.form-field-should-float {\n          label {\n            color: black;\n          }\n        }\n      }\n\n      img {\n        width: 20px;\n        height: 20px;\n      }\n\n      .mat-form-field-wrapper {\n      }\n      .mat-datepicker-toggle-default-icon {\n        width: 20px !important;\n        height: 20px;\n      }\n      .mat-form-field-infix {\n      }\n      .mat-form-field-infix .mat-form-field-label-wrapper {\n        display: flex;\n        .mat-form-field-label {\n          flex-direction: row-reverse;\n          justify-content: flex-end;\n          display: flex !important;\n        }\n      }\n\n      .dxc-date-date-panel {\n        padding: 20px;\n        height: 314px;\n        width: 256px;\n\n        .mat-calendar-content {\n          height: 88%;\n        }\n        .mat-calendar-table {\n          height: 100%;\n        }\n        .mat-calendar-header {\n          color: black;\n          padding: 0px;\n          .mat-calendar-controls {\n            margin: 0px;\n          }\n          .mat-calendar-arrow {\n            margin-left: 8px;\n          }\n        }\n        div.mat-calendar-body-selected {\n          border-color: var(--black);\n          background: var(--black);\n          color: var(--yellow);\n        }\n        mat-month-view .mat-calendar-body-cell-content {\n          width: 28px;\n          height: 28px;\n        }\n        td:not(.mat-calendar-body-disabled) .mat-calendar-body-cell-content {\n          &:hover {\n            background-color: var(--lightGrey) !important;\n          }\n          mat-multi-year-view .mat-calendar-body-cell-content,\n          mat-year-view .mat-calendar-body-cell-content {\n            width: 55px;\n            height: 33px;\n          }\n          .mat-calendar-period-button {\n            padding: 0px;\n            height: 34px;\n            width: 94px;\n            &:hover {\n              background: #00000012;\n            }\n          }\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.utils.calculateWidth(this.sizes, inputs));
+        if (inputs.size === "fillParent") {
+            return this.utils.calculateWidth(this.sizes, inputs);
+        }
+        return css(templateObject_1$8 || (templateObject_1$8 = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
     };
-    DxcDateComponent.decorators = [
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_2$7 || (templateObject_2$7 = __makeTemplateObject(["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "], ["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin));
+    };
+    /**
+     * @return {?}
+     */
+    DxcTextInputComponent.prototype.getAutoCompleteStyle = /**
+     * @return {?}
+     */
+    function () {
+        return css(templateObject_3$6 || (templateObject_3$6 = __makeTemplateObject(["\n      &::-webkit-scrollbar {\n        width: 3px;\n      }\n      &::-webkit-scrollbar-track {\n        background-color: var(--lightGrey, #d9d9d9);\n        border-radius: 3px;\n      }\n      &::-webkit-scrollbar-thumb {\n        background-color: var(--darkGrey, #666666);\n        border-radius: 3px;\n      }\n    "], ["\n      &::-webkit-scrollbar {\n        width: 3px;\n      }\n      &::-webkit-scrollbar-track {\n        background-color: var(--lightGrey, #d9d9d9);\n        border-radius: 3px;\n      }\n      &::-webkit-scrollbar-thumb {\n        background-color: var(--darkGrey, #666666);\n        border-radius: 3px;\n      }\n    "])));
+    };
+    DxcTextInputComponent.decorators = [
         { type: Component, args: [{
-                    selector: "dxc-date",
-                    template: " <mat-form-field theme [class.disabled]=\"disabled\"> \r\n  <mat-label *ngIf=\"label && (showValue === null  || showValue === undefined)\">{{ label }}</mat-label>\r\n  <input\r\n    matInput\r\n    [min]=\"min\"\r\n    [max]=\"max\"\r\n    [matDatepicker]=\"picker\"\r\n    [required]=\"required\"\r\n    [dxcMask]=\"maskObject\"\r\n    [formControl]=\"formControl\"\r\n    [errorStateMatcher]=\"matcher\"\r\n    (dateInput)=\"dateInput($event)\"\r\n    (dateChange)=\"valueChanged($event)\"\r\n    placeholder={{format}}\r\n    [(ngModel)] = \"showValue\"\r\n    (change)=\"valueChanged($event)\"\r\n  /> \r\n  <mat-datepicker-toggle matSuffix [for]=\"picker\">\r\n    <img *ngIf=\"iconSrc\" matDatepickerToggleIcon src=\"{{ iconSrc }}\" />\r\n  </mat-datepicker-toggle>\r\n  <mat-datepicker [panelClass]=\"'dxc-date-date-panel'\" #picker></mat-datepicker>\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n",
-                    providers: [CssUtils, DatePipe],
-                    styles: [":host.dxc-light ::ng-deep .mat-form-field-infix .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-hint{color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--darkGrey)}:host.dxc-light ::ng-deep .mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--darkRed)}:host.dxc-light ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--black)}:host.dxc-light ::ng-deep .mat-icon-button:hover .mat-button-ripple{background-color:var(--darkGrey);opacity:.25}:host.dxc-light .mat-form-field.disabled{opacity:.3;pointer-events:none}", ":host.dxc-dark .mat-hint,:host.dxc-dark mat-form-field:not(.mat-form-field-invalid),:host.dxc-dark mat-label{color:var(--lightGrey)}:host.dxc-dark input{caret-color:var(--white);color:var(--white)}:host.dxc-dark input::-webkit-input-placeholder{color:var(--lightGrey)}:host.dxc-dark input::-moz-placeholder{color:var(--lightGrey)}:host.dxc-dark input:-ms-input-placeholder{color:var(--lightGrey)}:host.dxc-dark input::-ms-input-placeholder{color:var(--lightGrey)}:host.dxc-dark input::placeholder{color:var(--lightGrey)}:host.dxc-dark .mat-focused .mat-form-field-empty mat-label{color:var(--white)}:host.dxc-dark label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--white)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-prefix span,:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-suffix span{color:var(--yellow)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-ripple{background-color:var(--white)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-underline{background-color:var(--white)}:host.dxc-dark .mat-form-field.disabled{pointer-events:none}:host.dxc-dark .mat-form-field.disabled .mat-form-field-suffix{opacity:.3}:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-hint,:host.dxc-dark .mat-form-field.disabled ::ng-deep input{color:var(--darkGrey)}:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-form-field-ripple,:host.dxc-dark .mat-form-field.disabled ::ng-deep .mat-form-field-underline{background-color:var(--darkGrey)}:host.dxc-dark ::ng-deep .mat-form-field-infix .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-focused .mat-form-field-empty mat-label{color:var(--white)}:host.dxc-dark ::ng-deep label.mat-form-field-label.mat-form-field-empty{color:var(--lightGrey)}:host.dxc-dark ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty){color:var(--white)}:host.dxc-dark ::ng-deep .mat-icon-button:hover .mat-button-ripple{background-color:var(--white);opacity:.25}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-ripple{background-color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-hint{color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--lightGrey)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-underline{background-color:var(--lightRed)}"]
+                    selector: "dxc-input-text",
+                    template: "<mat-form-field\r\n  [class.invalid]=\"invalid\"\r\n  [class.disabled]=\"disabled\"\r\n  appearance=\"standard\"\r\n>\r\n  <span\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefix && !prefixIconSrc\"\r\n  >\r\n    {{ prefix }}</span\r\n  >\r\n  <img\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\"\r\n  />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n  <input\r\n    matInput\r\n    #dxcSingleInput\r\n    [value]=\"renderedValue\"\r\n    (input)=\"onChanged($event)\"\r\n    (blur)=\"onBlurHandle($event)\"\r\n    (click)=\"onClickHandle($event)\"\r\n    [required]=\"required\"\r\n    [name]=\"name\"\r\n    [type]=\"type\"\r\n    [errorStateMatcher]=\"matcher\"\r\n    [placeholder]=\"placeholder\"\r\n    [matAutocomplete]=\"auto\"\r\n    [formControl]=\"formControl\"\r\n    [attr.aria-label]=\"label\"\r\n  />\r\n  <span\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffix && !suffixIconSrc\"\r\n    >{{ suffix }}</span\r\n  >\r\n  <img\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\"\r\n    src=\"{{ suffixIconSrc }}\"\r\n  />\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n\r\n<mat-autocomplete [class]=\"dxcAutocompleteMenu\" #auto=\"matAutocomplete\">\r\n  <ng-container *ngIf=\"!loading.getValue()\">\r\n    <mat-option\r\n      (click)=\"onClickOption(option)\"\r\n      *ngFor=\"let option of options\"\r\n      [value]=\"option\"\r\n      >{{ option }}\r\n    </mat-option>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"loading.getValue()\">\r\n    <mat-option disabled=true>Searching... </mat-option>\r\n  </ng-container>\r\n</mat-autocomplete>\r\n",
+                    changeDetection: ChangeDetectionStrategy.OnPush,
+                    providers: [CssUtils],
+                    styles: [":host.dxc-light .mat-form-field.disabled{pointer-events:none}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-hint{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep.mat-focused .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light ::ng-deep .mat-form-field-underline{background-color:var(--black,#000)}:host.dxc-light ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty){color:var(--black,#000)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-hint{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-underline{background-color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--darkGrey,#666)}:host.dxc-light ::ng-deep .mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed,#d0011b)}", ":host.dxc-dark .mat-hint,:host.dxc-dark mat-form-field,:host.dxc-dark mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input{caret-color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-focused .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-hint{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-ripple,:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-underline{background-color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-prefix span,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-suffix span{color:var(--yellow,#ffed00)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-ripple{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled{pointer-events:none}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-hint,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep input{color:var(--darkGrey,#666)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-ripple,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-underline{background-color:var(--darkGrey,#666)}:host.dxc-dark ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--lightRed,#ff6161)}"]
                 }] }
     ];
     /** @nocollapse */
-    DxcDateComponent.ctorParameters = function () { return [
+    DxcTextInputComponent.ctorParameters = function () { return [
         { type: CssUtils },
-        { type: DatePipe }
+        { type: ChangeDetectorRef }
     ]; };
-    DxcDateComponent.propDecorators = {
-        min: [{ type: Input }],
-        max: [{ type: Input }],
-        value: [{ type: Input }],
-        theme: [{ type: Input }],
-        invalid: [{ type: Input }],
-        disableRipple: [{ type: Input }],
-        disabled: [{ type: Input }],
-        required: [{ type: Input }],
-        assistiveText: [{ type: Input }],
-        iconSrc: [{ type: Input }],
-        name: [{ type: Input }],
-        id: [{ type: Input }],
-        format: [{ type: Input }],
-        showMask: [{ type: Input }],
-        label: [{ type: Input }],
-        margin: [{ type: Input }],
-        size: [{ type: Input }],
-        onChange: [{ type: Output }],
-        onInputChange: [{ type: Output }],
+    DxcTextInputComponent.propDecorators = {
         className: [{ type: HostBinding, args: ["class",] }],
         isLight: [{ type: HostBinding, args: ["class.dxc-light",] }],
         isDark: [{ type: HostBinding, args: ["class.dxc-dark",] }],
         isDisabled: [{ type: HostBinding, args: ["class.disabled",] }],
-        picker: [{ type: ViewChild, args: ["picker", { static: true },] }]
+        prefix: [{ type: Input }],
+        suffix: [{ type: Input }],
+        prefixIconSrc: [{ type: Input }],
+        suffixIconSrc: [{ type: Input }],
+        type: [{ type: Input }],
+        theme: [{ type: Input }],
+        disabled: [{ type: Input }],
+        required: [{ type: Input }],
+        invalid: [{ type: Input }],
+        label: [{ type: Input }],
+        assistiveText: [{ type: Input }],
+        name: [{ type: Input }],
+        value: [{ type: Input }],
+        placeholder: [{ type: Input }],
+        autocompleteOptions: [{ type: Input }],
+        margin: [{ type: Input }],
+        size: [{ type: Input }],
+        onClickSuffix: [{ type: Output }],
+        onClickPrefix: [{ type: Output }],
+        onChange: [{ type: Output }],
+        onBlur: [{ type: Output }],
+        singleInput: [{ type: ViewChild, args: ["dxcSingleInput", { static: false },] }]
     };
-    return DxcDateComponent;
+    return DxcTextInputComponent;
 }());
 if (false) {
     /** @type {?} */
-    DxcDateComponent.prototype.min;
+    DxcTextInputComponent.prototype.className;
     /** @type {?} */
-    DxcDateComponent.prototype.max;
+    DxcTextInputComponent.prototype.isLight;
     /** @type {?} */
-    DxcDateComponent.prototype.value;
+    DxcTextInputComponent.prototype.isDark;
     /** @type {?} */
-    DxcDateComponent.prototype.theme;
+    DxcTextInputComponent.prototype.isDisabled;
     /** @type {?} */
-    DxcDateComponent.prototype.invalid;
+    DxcTextInputComponent.prototype.prefix;
     /** @type {?} */
-    DxcDateComponent.prototype.disableRipple;
+    DxcTextInputComponent.prototype.suffix;
     /** @type {?} */
-    DxcDateComponent.prototype.disabled;
+    DxcTextInputComponent.prototype.prefixIconSrc;
     /** @type {?} */
-    DxcDateComponent.prototype.required;
+    DxcTextInputComponent.prototype.suffixIconSrc;
     /** @type {?} */
-    DxcDateComponent.prototype.assistiveText;
+    DxcTextInputComponent.prototype.type;
     /** @type {?} */
-    DxcDateComponent.prototype.iconSrc;
+    DxcTextInputComponent.prototype.theme;
     /** @type {?} */
-    DxcDateComponent.prototype.name;
+    DxcTextInputComponent.prototype.disabled;
     /** @type {?} */
-    DxcDateComponent.prototype.id;
+    DxcTextInputComponent.prototype.required;
     /** @type {?} */
-    DxcDateComponent.prototype.format;
+    DxcTextInputComponent.prototype.invalid;
     /** @type {?} */
-    DxcDateComponent.prototype.showMask;
+    DxcTextInputComponent.prototype.label;
     /** @type {?} */
-    DxcDateComponent.prototype.label;
+    DxcTextInputComponent.prototype.assistiveText;
     /** @type {?} */
-    DxcDateComponent.prototype.margin;
+    DxcTextInputComponent.prototype.name;
     /** @type {?} */
-    DxcDateComponent.prototype.size;
+    DxcTextInputComponent.prototype.value;
     /** @type {?} */
-    DxcDateComponent.prototype.onChange;
+    DxcTextInputComponent.prototype.placeholder;
     /** @type {?} */
-    DxcDateComponent.prototype.onInputChange;
+    DxcTextInputComponent.prototype.autocompleteOptions;
     /** @type {?} */
-    DxcDateComponent.prototype.className;
+    DxcTextInputComponent.prototype.margin;
     /** @type {?} */
-    DxcDateComponent.prototype.isLight;
+    DxcTextInputComponent.prototype.size;
     /** @type {?} */
-    DxcDateComponent.prototype.isDark;
+    DxcTextInputComponent.prototype.onClickSuffix;
     /** @type {?} */
-    DxcDateComponent.prototype.isDisabled;
+    DxcTextInputComponent.prototype.onClickPrefix;
     /** @type {?} */
-    DxcDateComponent.prototype.defaultInputs;
+    DxcTextInputComponent.prototype.onChange;
     /** @type {?} */
-    DxcDateComponent.prototype.maskObject;
+    DxcTextInputComponent.prototype.onBlur;
     /** @type {?} */
-    DxcDateComponent.prototype.matcher;
+    DxcTextInputComponent.prototype.loading;
     /** @type {?} */
-    DxcDateComponent.prototype.formControl;
-    /** @type {?} */
-    DxcDateComponent.prototype.showValue;
-    /** @type {?} */
-    DxcDateComponent.prototype.picker;
-    /** @type {?} */
-    DxcDateComponent.prototype.sizes;
+    DxcTextInputComponent.prototype.renderedValue;
     /**
      * @type {?}
      * @private
      */
-    DxcDateComponent.prototype.utils;
+    DxcTextInputComponent.prototype._valueChangeTrack;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.options;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.dxcAutocompleteMenu;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.singleInput;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.selectionStart;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.selectionEnd;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.clicked;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.sizes;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.defaultInputs;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.formControl;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.matcher;
     /**
      * @type {?}
      * @private
      */
-    DxcDateComponent.prototype.datePipe;
+    DxcTextInputComponent.prototype.utils;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcTextInputComponent.prototype.ref;
 }
 /**
  * Error when invalid control is dirty, touched, or submitted.
@@ -2241,7 +2652,6 @@ var /**
  */
 InvalidStateMatcher = /** @class */ (function () {
     function InvalidStateMatcher() {
-        this.invalid = false;
     }
     /**
      * @return {?}
@@ -2272,148 +2682,65 @@ if (false) {
      */
     InvalidStateMatcher.prototype.invalid;
 }
-var templateObject_1$7;
+var templateObject_1$8, templateObject_2$7, templateObject_3$6;
 
 /**
  * @fileoverview added by tsickle
- * Generated from: lib/dxc-date/dxc-mask.directive.ts
+ * Generated from: lib/dxc-text-input/dxc-input-text.module.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
-var DXCMaskDirective = /** @class */ (function () {
-    function DXCMaskDirective(element) {
-        this.element = element;
-        this.maskConfig = {
-            mask: [],
-            showMask: false,
-            guide: true,
-            placeholderChar: "_"
-        };
+var DXCInputTextModule = /** @class */ (function () {
+    function DXCInputTextModule() {
     }
-    /**
-     * @return {?}
-     */
-    DXCMaskDirective.prototype.ngOnInit = /**
-     * @return {?}
-     */
-    function () {
-        this.createRegExFromFormat();
-        this.maskedInputController = maskInput(__assign({ inputElement: this.element.nativeElement }, this.maskConfig));
-    };
-    /**
-     * @return {?}
-     */
-    DXCMaskDirective.prototype.ngOnDestroy = /**
-     * @return {?}
-     */
-    function () {
-        this.maskedInputController.destroy();
-    };
-    /**
-     * @return {?}
-     */
-    DXCMaskDirective.prototype.ngOnChanges = /**
-     * @return {?}
-     */
-    function () {
-        if (this.maskedInputController && this.element.nativeElement.value) {
-            this.maskedInputController.textMaskInputElement.update(this.element.nativeElement.value);
-        }
-    };
-    /**
-     * @private
-     * @return {?}
-     */
-    DXCMaskDirective.prototype.createRegExFromFormat = /**
-     * @private
-     * @return {?}
-     */
-    function () {
-        this.maskConfig.showMask = this.dxcMask.showMask || false;
-        for (var i = 0; i < this.dxcMask.format.length; i++) {
-            if (this.dxcMask.format[i].toUpperCase() === this.dxcMask.format[i].toLowerCase()) {
-                this.maskConfig.mask.push(this.dxcMask.format[i]);
-            }
-            else {
-                this.maskConfig.mask.push(new RegExp("\\d"));
-            }
-        }
-    };
-    DXCMaskDirective.decorators = [
-        { type: Directive, args: [{
-                    selector: "[dxcMask]"
+    DXCInputTextModule.decorators = [
+        { type: NgModule, args: [{
+                    declarations: [DxcTextInputComponent],
+                    imports: [
+                        CommonModule,
+                        ReactiveFormsModule,
+                        MatInputModule,
+                        MatFormFieldModule,
+                        FormsModule,
+                        MatAutocompleteModule
+                    ],
+                    exports: [DxcTextInputComponent]
                 },] }
     ];
-    /** @nocollapse */
-    DXCMaskDirective.ctorParameters = function () { return [
-        { type: ElementRef }
-    ]; };
-    DXCMaskDirective.propDecorators = {
-        dxcMask: [{ type: Input }]
-    };
-    return DXCMaskDirective;
+    return DXCInputTextModule;
 }());
-if (false) {
-    /** @type {?} */
-    DXCMaskDirective.prototype.dxcMask;
-    /**
-     * @type {?}
-     * @private
-     */
-    DXCMaskDirective.prototype.maskConfig;
-    /** @type {?} */
-    DXCMaskDirective.prototype.maskedInputController;
-    /**
-     * @type {?}
-     * @private
-     */
-    DXCMaskDirective.prototype.element;
-}
 
 /**
  * @fileoverview added by tsickle
  * Generated from: lib/dxc-date/dxc-date.module.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
-/** @type {?} */
-var MY_FORMATS = {
-    parse: {
-        dateInput: "L"
-    },
-    display: {
-        dateInput: "L",
-        monthYearLabel: "MMM YYYY",
-        dateA11yLabel: "L",
-        monthYearA11yLabel: "MMMM YYYY"
-    }
-};
+var ɵ0 = MAT_MOMENT_DATE_FORMATS;
 var DxcDateModule = /** @class */ (function () {
     function DxcDateModule() {
     }
     DxcDateModule.decorators = [
         { type: NgModule, args: [{
-                    declarations: [DxcDateComponent, DXCMaskDirective],
+                    declarations: [
+                        DxcDateComponent
+                    ],
                     imports: [
                         CommonModule,
                         MatDatepickerModule,
-                        MatNativeDateModule,
-                        MatInputModule,
-                        MatNativeDateModule,
                         MatMomentDateModule,
-                        MatFormFieldModule,
-                        ReactiveFormsModule,
                         FormsModule,
-                        NgxMaskModule.forRoot(),
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        DXCInputTextModule,
+                        DxcBoxModule,
+                        ThemeModule,
+                        MdePopoverModule,
+                        ClickOutsideModule
                     ],
                     providers: [
                         { provide: DateAdapter, useClass: MomentDateAdapter, deps: [MAT_DATE_LOCALE] },
-                        { provide: MAT_DATE_FORMATS, useValue: MY_FORMATS },
-                        DatePipe
+                        { provide: MAT_DATE_FORMATS, useValue: ɵ0 }
                     ],
-                    exports: [DxcDateComponent]
+                    exports: [
+                        DxcDateComponent
+                    ]
                 },] }
     ];
     return DxcDateModule;
@@ -2427,6 +2754,8 @@ var DxcDateModule = /** @class */ (function () {
 var DxcDialogComponent = /** @class */ (function () {
     function DxcDialogComponent(utils) {
         this.utils = utils;
+        this.overlay = true;
+        this.isCloseVisible = true;
         this.onCloseClick = new EventEmitter();
         this.onBackgroundClick = new EventEmitter();
         this.defaultInputs = new BehaviorSubject({
@@ -2489,6 +2818,23 @@ var DxcDialogComponent = /** @class */ (function () {
         this.onBackgroundClick.emit($event);
     };
     /**
+     * @private
+     * @param {?} overlay
+     * @return {?}
+     */
+    DxcDialogComponent.prototype.overlayStyle = /**
+     * @private
+     * @param {?} overlay
+     * @return {?}
+     */
+    function (overlay) {
+        if (overlay === true) {
+            return css(templateObject_1$9 || (templateObject_1$9 = __makeTemplateObject(["\n        background-color: rgba(0, 0, 0, 0.7);\n      "], ["\n        background-color: rgba(0, 0, 0, 0.7);\n      "])));
+        }
+        else
+            return css(templateObject_2$8 || (templateObject_2$8 = __makeTemplateObject(["\n        background-color: transparent;\n      "], ["\n        background-color: transparent;\n      "])));
+    };
+    /**
      * @param {?} inputs
      * @return {?}
      */
@@ -2497,14 +2843,12 @@ var DxcDialogComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_5$3 || (templateObject_5$3 = __makeTemplateObject(["\n      .dialog {\n        position: fixed;\n        z-index: 3300;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 20px;\n              right: 20px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "], ["\n      .dialog {\n        position: fixed;\n        z-index: 3300;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ",
-            "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 20px;\n              right: 20px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "])), inputs.overlay
-            ? css(templateObject_1$8 || (templateObject_1$8 = __makeTemplateObject(["\n                background-color: rgba(0, 0, 0, 0.7);\n              "], ["\n                background-color: rgba(0, 0, 0, 0.7);\n              "]))) : css(templateObject_2$6 || (templateObject_2$6 = __makeTemplateObject(["\n                background-color: transparent;\n              "], ["\n                background-color: transparent;\n              "]))), inputs.isCloseVisible ? css(templateObject_3$6 || (templateObject_3$6 = __makeTemplateObject(["min-height: 72px;"], ["min-height: 72px;"]))) : css(templateObject_4$4 || (templateObject_4$4 = __makeTemplateObject([""], [""]))), this.utils.getPaddings(inputs.padding));
+        return css(templateObject_5$3 || (templateObject_5$3 = __makeTemplateObject(["\n      .dialog {\n        position: fixed;\n        z-index: 3300;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white, white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 20px;\n              right: 20px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "], ["\n      .dialog {\n        position: fixed;\n        z-index: 3300;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white, white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 20px;\n              right: 20px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "])), this.overlayStyle(inputs.overlay), inputs.isCloseVisible ? css(templateObject_3$7 || (templateObject_3$7 = __makeTemplateObject(["min-height: 72px;"], ["min-height: 72px;"]))) : css(templateObject_4$4 || (templateObject_4$4 = __makeTemplateObject([""], [""]))), this.utils.getPaddings(inputs.padding));
     };
     DxcDialogComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-dialog",
-                    template: "<div theme class=\"dialog\">\r\n  <div class=\"backOverlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span class=\"closeIcon\" *ngIf=\"isCloseVisible\" (click) = \"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                    template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span class=\"closeIcon\" role=\"closeIcon\" *ngIf=\"isCloseVisible\" (click) = \"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                     providers: [CssUtils]
                 }] }
     ];
@@ -2543,7 +2887,7 @@ if (false) {
      */
     DxcDialogComponent.prototype.utils;
 }
-var templateObject_1$8, templateObject_2$6, templateObject_3$6, templateObject_4$4, templateObject_5$3;
+var templateObject_1$9, templateObject_2$8, templateObject_3$7, templateObject_4$4, templateObject_5$3;
 
 /**
  * @fileoverview added by tsickle
@@ -2557,11 +2901,7 @@ var DXCDialogModule = /** @class */ (function () {
         { type: NgModule, args: [{
                     declarations: [DxcDialogComponent],
                     imports: [
-                        CommonModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        CommonModule
                     ],
                     exports: [DxcDialogComponent]
                 },] }
@@ -2586,7 +2926,7 @@ var DxcDropdownComponent = /** @class */ (function () {
         this.mode = "basic";
         this.showCaret = true;
         this.label = "";
-        this.selectOption = new EventEmitter();
+        this.onSelectOption = new EventEmitter();
         this.defaultInputs = new BehaviorSubject({
             theme: "light",
             options: null,
@@ -2599,7 +2939,6 @@ var DxcDropdownComponent = /** @class */ (function () {
             iconSrc: null,
             label: null,
             margin: null,
-            padding: null,
             size: "fitContent"
         });
         this.arrowClass = "down";
@@ -2680,31 +3019,31 @@ var DxcDropdownComponent = /** @class */ (function () {
         /** @type {?} */
         var color = "";
         if (theme === "light" && mode === "outlined") {
-            backgroundColor = "var(--white)";
-            borderColor = "var(--black)";
-            color = "var(--black)";
+            backgroundColor = "var(--white, white)";
+            borderColor = "var(--black, black)";
+            color = "var(--black, black)";
         }
         else if (theme === "light" && mode === "basic") {
-            backgroundColor = "var(--black)";
-            borderColor = "var(--white)";
-            color = "var(--white)";
+            backgroundColor = "var(--black, black)";
+            borderColor = "var(--white, white)";
+            color = "var(--white, white)";
         }
         else if (theme === "dark" && mode === "outlined") {
-            backgroundColor = "var(--black)";
-            borderColor = "var(--white)";
-            color = "var(--white)";
+            backgroundColor = "var(--black, black)";
+            borderColor = "var(--white, white)";
+            color = "var(--white, white)";
         }
         else if (theme === "dark" && mode === "basic") {
-            backgroundColor = "var(--white)";
-            borderColor = "var(--white)";
-            color = "var(--black)";
+            backgroundColor = "var(--white, white)";
+            borderColor = "var(--white, white)";
+            color = "var(--black, black)";
         }
         else {
-            backgroundColor = "var(--white)";
-            borderColor = "var(--black)";
-            color = "var(--black)";
+            backgroundColor = "var(--white, white)";
+            borderColor = "var(--black, black)";
+            color = "var(--black, black)";
         }
-        return css(templateObject_1$9 || (templateObject_1$9 = __makeTemplateObject(["\n      background-color: ", ";\n      border-color: ", ";\n      margin-top: ", ";\n      .mat-menu-item {\n        color: ", ";\n      }\n    "], ["\n      background-color: ", ";\n      border-color: ", ";\n      margin-top: ", ";\n      .mat-menu-item {\n        color: ", ";\n      }\n    "])), backgroundColor, borderColor, mode === "outlined" ? "-2px" : "2px", color);
+        return css(templateObject_1$a || (templateObject_1$a = __makeTemplateObject(["\n      margin-top: ", ";\n      .mat-menu-item {\n        color: ", ";\n        background-color: ", ";\n        border-color: ", ";\n      }\n    "], ["\n      margin-top: ", ";\n      .mat-menu-item {\n        color: ", ";\n        background-color: ", ";\n        border-color: ", ";\n      }\n    "])), mode === "outlined" ? "-2px" : "2px", color, backgroundColor, borderColor);
     };
     /**
      * @return {?}
@@ -2713,7 +3052,7 @@ var DxcDropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        return css(templateObject_2$7 || (templateObject_2$7 = __makeTemplateObject(["\n      ", "\n\n      .mat-menu-item {\n        &:hover {\n          color: black;\n          background: var(--darkWhite);\n        }\n        &:active {\n          color: white;\n          background: var(--darkGrey);\n        }\n      }\n    "], ["\n      ", "\n\n      .mat-menu-item {\n        &:hover {\n          color: black;\n          background: var(--darkWhite);\n        }\n        &:active {\n          color: white;\n          background: var(--darkGrey);\n        }\n      }\n    "])), this.getBackgroundColorBaseOnModeAndTheme("dark", this.mode));
+        return css(templateObject_2$9 || (templateObject_2$9 = __makeTemplateObject(["\n      ", "\n\n      .mat-menu-item {\n        &:hover {\n          color: black;\n          background: var(--darkWhite, #EEEEEE);\n        }\n        &:active {\n          color: white;\n          background: var(--darkGrey, #666666);\n        }\n      }\n    "], ["\n      ", "\n\n      .mat-menu-item {\n        &:hover {\n          color: black;\n          background: var(--darkWhite, #EEEEEE);\n        }\n        &:active {\n          color: white;\n          background: var(--darkGrey, #666666);\n        }\n      }\n    "])), this.getBackgroundColorBaseOnModeAndTheme("dark", this.mode));
     };
     /**
      * @return {?}
@@ -2722,7 +3061,7 @@ var DxcDropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        return css(templateObject_3$7 || (templateObject_3$7 = __makeTemplateObject(["\n      background-color: var(--black);\n      border-bottom-left-radius: 2px;\n      border-bottom-right-radius: 2px;\n      border-top-left-radius: 0px;\n      border-top-right-radius: 0px;\n      max-width: ", "px;\n      border: ", ";\n      ", "\n      .mat-menu-item {\n        &:hover {\n          background: var(--darkWhite);\n          color: var(--black);\n        }\n        &:active {\n          background: var(--lightGrey);\n        }\n      }\n      &.basic {\n        background-color: var(--black);\n        .mat-menu-content {\n          .mat-menu-item {\n            color: var(--white);\n            &:hover {\n              background: var(--darkWhite);\n              color: var(--black);\n            }\n            &:active {\n              background: var(--lightGrey);\n              color: var(--black);\n            }\n          }\n        }\n      }\n    "], ["\n      background-color: var(--black);\n      border-bottom-left-radius: 2px;\n      border-bottom-right-radius: 2px;\n      border-top-left-radius: 0px;\n      border-top-right-radius: 0px;\n      max-width: ", "px;\n      border: ", ";\n      ", "\n      .mat-menu-item {\n        &:hover {\n          background: var(--darkWhite);\n          color: var(--black);\n        }\n        &:active {\n          background: var(--lightGrey);\n        }\n      }\n      &.basic {\n        background-color: var(--black);\n        .mat-menu-content {\n          .mat-menu-item {\n            color: var(--white);\n            &:hover {\n              background: var(--darkWhite);\n              color: var(--black);\n            }\n            &:active {\n              background: var(--lightGrey);\n              color: var(--black);\n            }\n          }\n        }\n      }\n    "])), this.width, this.mode === 'outlined' ? '2px solid' : 'none', this.getBackgroundColorBaseOnModeAndTheme("light", this.mode));
+        return css(templateObject_3$8 || (templateObject_3$8 = __makeTemplateObject(["\n      border-bottom-left-radius: 2px;\n      border-bottom-right-radius: 2px;\n      border-top-left-radius: 0px;\n      border-top-right-radius: 0px;\n      max-width: ", "px;\n      border: ", ";\n      ", "\n      .mat-menu-item {\n        &:hover {\n          background: var(--darkWhite, #EEEEEE);\n          color: var(--black, black);\n        }\n        &:active {\n          background: var(--lightGrey, #D9D9D9);\n        }\n      }\n      &.basic {\n        background-color: var(--black, black);\n        .mat-menu-content {\n          .mat-menu-item {\n            color: var(--white, white);\n            &:hover {\n              background: var(--darkWhite, #EEEEEE);\n              color: var(--black, black);\n            }\n            &:active {\n              background: var(--lightGrey, #D9D9D9);\n              color: var(--black, black);\n            }\n          }\n        }\n      }\n    "], ["\n      border-bottom-left-radius: 2px;\n      border-bottom-right-radius: 2px;\n      border-top-left-radius: 0px;\n      border-top-right-radius: 0px;\n      max-width: ", "px;\n      border: ", ";\n      ", "\n      .mat-menu-item {\n        &:hover {\n          background: var(--darkWhite, #EEEEEE);\n          color: var(--black, black);\n        }\n        &:active {\n          background: var(--lightGrey, #D9D9D9);\n        }\n      }\n      &.basic {\n        background-color: var(--black, black);\n        .mat-menu-content {\n          .mat-menu-item {\n            color: var(--white, white);\n            &:hover {\n              background: var(--darkWhite, #EEEEEE);\n              color: var(--black, black);\n            }\n            &:active {\n              background: var(--lightGrey, #D9D9D9);\n              color: var(--black, black);\n            }\n          }\n        }\n      }\n    "])), this.width, this.mode === 'outlined' ? '2px solid' : 'none', this.getBackgroundColorBaseOnModeAndTheme("light", this.mode));
     };
     /**
      * @return {?}
@@ -2731,7 +3070,7 @@ var DxcDropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        return css(templateObject_4$5 || (templateObject_4$5 = __makeTemplateObject(["\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px;\n        padding-bottom: 0px;\n        width:", "px;\n\n      }\n    "], ["\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px;\n        padding-bottom: 0px;\n        width:", "px;\n\n      }\n    "])), this.getStylesForTheme(this.theme), this.width);
+        return css(templateObject_4$5 || (templateObject_4$5 = __makeTemplateObject(["\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px !important;\n        padding-bottom: 0px !important;\n        width:", "px;\n\n      }\n    "], ["\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px !important;\n        padding-bottom: 0px !important;\n        width:", "px;\n\n      }\n    "])), this.getStylesForTheme(this.theme), this.width);
     };
     /**
      * @param {?} inputs
@@ -2742,7 +3081,7 @@ var DxcDropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_5$4 || (templateObject_5$4 = __makeTemplateObject(["\n      border: ", ";\n      border-color: ", ";\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px;\n        padding-bottom: 0px;\n        width: ", ";\n        max-width: ", ";\n      }\n      max-width: none;\n      ", ";\n      min-width: ", ";\n    "], ["\n      border: ", ";\n      border-color: ", ";\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px;\n        padding-bottom: 0px;\n        width: ", ";\n        max-width: ", ";\n      }\n      max-width: none;\n      ", ";\n      min-width: ", ";\n    "])), this.mode === "outlined" ? "2px solid" : "transparent", this.theme === "dark" ? "white" : "black", this.getStylesForTheme(this.theme), this.width, this.width, this.calculateWidth(inputs), this.sizes[inputs.size]);
+        return css(templateObject_5$4 || (templateObject_5$4 = __makeTemplateObject(["\n      border: ", ";\n      border-color: ", ";\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px !important;\n        padding-bottom: 0px !important;\n        width: ", ";\n        max-width: ", ";\n      }\n      max-width: none;\n      ", ";\n      min-width: ", ";\n    "], ["\n      border: ", ";\n      border-color: ", ";\n      .mat-menu-content {\n        ", ";\n        padding-top: 0px !important;\n        padding-bottom: 0px !important;\n        width: ", ";\n        max-width: ", ";\n      }\n      max-width: none;\n      ", ";\n      min-width: ", ";\n    "])), this.mode === "outlined" ? "2px solid" : "transparent", this.theme === "dark" ? "white" : "black", this.getStylesForTheme(this.theme), this.width, this.width, this.calculateWidth(inputs), this.sizes[inputs.size]);
     };
     /**
      * @param {?} changes
@@ -2800,7 +3139,7 @@ var DxcDropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function (option) {
-        this.selectOption.emit(option.value);
+        this.onSelectOption.emit(option.value);
     };
     /**
      * @return {?}
@@ -2843,15 +3182,15 @@ var DxcDropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_8$3 || (templateObject_8$3 = __makeTemplateObject(["\n      ", "\n      display: inline-flex;\n      ", "\n      align-items: center;\n\n      .icon-before {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-right: 10px;\n        }\n      }\n      .icon-after {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-left: 10px;\n        }\n      }\n      opacity: 1;\n      .menu-buttom-label {\n        font-size: 16px;\n        text-overflow: ellipsis;\n        overflow: hidden;\n        text-align: left;\n        letter-spacing: 0.49px;\n        flex-grow: 1;\n        opacity: 1;\n        vertical-align: middle;\n        ", "\n      }\n\n      .dxc-arrow {\n        width: 0;\n        height: 0;\n        border-left: 5px solid transparent;\n        border-right: 5px solid transparent;\n        margin: 0 4px;\n      }\n      .mat-button {\n        border: 2px solid black;\n      }\n      .mat-button-wrapper {\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        width: 100%;\n        & > div:first-child {\n          overflow: hidden;\n          text-overflow: ellipsis;\n          align-items: center;\n          display: flex;\n          width: 100%;\n        }\n      }\n      .icon-after span.mat-button-wrapper > div:first-child {\n        display: flex;\n        flex-grow: unset;\n        flex-direction: row-reverse;\n        align-items: center;\n        width: 100%;\n      }\n      .mat-select-arrow-wrapper {\n        display: table-cell;\n        vertical-align: middle;\n      }\n\n      .menu-buttom-label-wrapper {\n        ", "\n        min-height: 46px;\n        padding-left: 13px;\n        padding-right: 13px;\n        border-radius: 2px;\n        display: inline-flex;\n        ", "\n        &.onlyIcon {\n          width: unset !important;\n          padding: 10px 15px;\n        }\n\n        &.menu-opened {\n          border-bottom-left-radius: 0px;\n          border-bottom-right-radius: 0px;\n        }\n\n      }\n      .option.mat-menu-item {\n        background-color: #fabada;\n      }\n    "], ["\n      ", "\n      display: inline-flex;\n      ", "\n      align-items: center;\n\n      .icon-before {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-right: 10px;\n        }\n      }\n      .icon-after {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-left: 10px;\n        }\n      }\n      opacity: 1;\n      .menu-buttom-label {\n        font-size: 16px;\n        text-overflow: ellipsis;\n        overflow: hidden;\n        text-align: left;\n        letter-spacing: 0.49px;\n        flex-grow: 1;\n        opacity: 1;\n        vertical-align: middle;\n        ", "\n      }\n\n      .dxc-arrow {\n        width: 0;\n        height: 0;\n        border-left: 5px solid transparent;\n        border-right: 5px solid transparent;\n        margin: 0 4px;\n      }\n      .mat-button {\n        border: 2px solid black;\n      }\n      .mat-button-wrapper {\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        width: 100%;\n        & > div:first-child {\n          overflow: hidden;\n          text-overflow: ellipsis;\n          align-items: center;\n          display: flex;\n          width: 100%;\n        }\n      }\n      .icon-after span.mat-button-wrapper > div:first-child {\n        display: flex;\n        flex-grow: unset;\n        flex-direction: row-reverse;\n        align-items: center;\n        width: 100%;\n      }\n      .mat-select-arrow-wrapper {\n        display: table-cell;\n        vertical-align: middle;\n      }\n\n      .menu-buttom-label-wrapper {\n        ", "\n        min-height: 46px;\n        padding-left: 13px;\n        padding-right: 13px;\n        border-radius: 2px;\n        display: inline-flex;\n        ", "\n        &.onlyIcon {\n          width: unset !important;\n          padding: 10px 15px;\n        }\n\n        &.menu-opened {\n          border-bottom-left-radius: 0px;\n          border-bottom-right-radius: 0px;\n        }\n\n      }\n      .option.mat-menu-item {\n        background-color: #fabada;\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs), this.calculateWidth(inputs), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin));
+        return css(templateObject_8$3 || (templateObject_8$3 = __makeTemplateObject(["\n      ", "\n      display: inline-flex;\n      ", "\n      align-items: center;\n\n      .icon-before {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-right: 10px;\n        }\n      }\n      .icon-after {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-left: 10px;\n        }\n      }\n      opacity: 1;\n      .menu-buttom-label {\n        font-size: 16px;\n        text-overflow: ellipsis;\n        overflow: hidden;\n        text-align: left;\n        letter-spacing: 0.49px;\n        flex-grow: 1;\n        opacity: 1;\n        vertical-align: middle;\n        ", "\n      }\n\n      .dxc-arrow {\n        width: 0;\n        height: 0;\n        border-left: 5px solid transparent;\n        border-right: 5px solid transparent;\n        margin: 0 4px;\n      }\n      .mat-button {\n        border: 2px solid black;\n      }\n      .mat-button-wrapper {\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        width: 100%;\n        & > div:first-child {\n          overflow: hidden;\n          text-overflow: ellipsis;\n          align-items: center;\n          display: flex;\n          width: 100%;\n        }\n      }\n      .icon-after span.mat-button-wrapper > div:first-child {\n        display: flex;\n        flex-grow: unset;\n        flex-direction: row-reverse;\n        align-items: center;\n        width: 100%;\n      }\n      .mat-select-arrow-wrapper {\n        display: table-cell;\n        vertical-align: middle;\n      }\n\n      .menu-buttom-label-wrapper {\n        ", "\n        min-height: 46px;\n        padding-left: 13px;\n        padding-right: 13px;\n        border-radius: 2px;\n        display: inline-flex;\n        align-items: center;\n        &.onlyIcon {\n          width: unset !important;\n          padding: 10px 15px;\n        }\n\n        &.menu-opened {\n          border-bottom-left-radius: 0px;\n          border-bottom-right-radius: 0px;\n        }\n\n      }\n      .option.mat-menu-item {\n        background-color: #fabada;\n      }\n    "], ["\n      ", "\n      display: inline-flex;\n      ", "\n      align-items: center;\n\n      .icon-before {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-right: 10px;\n        }\n      }\n      .icon-after {\n        img {\n          width: 20px;\n          height: 20px;\n          margin-left: 10px;\n        }\n      }\n      opacity: 1;\n      .menu-buttom-label {\n        font-size: 16px;\n        text-overflow: ellipsis;\n        overflow: hidden;\n        text-align: left;\n        letter-spacing: 0.49px;\n        flex-grow: 1;\n        opacity: 1;\n        vertical-align: middle;\n        ", "\n      }\n\n      .dxc-arrow {\n        width: 0;\n        height: 0;\n        border-left: 5px solid transparent;\n        border-right: 5px solid transparent;\n        margin: 0 4px;\n      }\n      .mat-button {\n        border: 2px solid black;\n      }\n      .mat-button-wrapper {\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        width: 100%;\n        & > div:first-child {\n          overflow: hidden;\n          text-overflow: ellipsis;\n          align-items: center;\n          display: flex;\n          width: 100%;\n        }\n      }\n      .icon-after span.mat-button-wrapper > div:first-child {\n        display: flex;\n        flex-grow: unset;\n        flex-direction: row-reverse;\n        align-items: center;\n        width: 100%;\n      }\n      .mat-select-arrow-wrapper {\n        display: table-cell;\n        vertical-align: middle;\n      }\n\n      .menu-buttom-label-wrapper {\n        ", "\n        min-height: 46px;\n        padding-left: 13px;\n        padding-right: 13px;\n        border-radius: 2px;\n        display: inline-flex;\n        align-items: center;\n        &.onlyIcon {\n          width: unset !important;\n          padding: 10px 15px;\n        }\n\n        &.menu-opened {\n          border-bottom-left-radius: 0px;\n          border-bottom-right-radius: 0px;\n        }\n\n      }\n      .option.mat-menu-item {\n        background-color: #fabada;\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs), this.calculateWidth(inputs), this.calculateWidth(inputs));
     };
     DxcDropdownComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-dropdown",
                     changeDetection: ChangeDetectionStrategy.OnPush,
-                    template: "<button\r\n#dropdownButton\r\n  mat-button\r\n  (menuClosed)=\"isMenuOpened()\"\r\n  (menuOpened)=\"isMenuOpened()\"\r\n  [matMenuTriggerFor]=\"menu\"\r\n  [disableRipple]=\"true\"\r\n  class=\"menu-buttom-label-wrapper menu-{{ menuOpened }}\"\r\n  [ngClass]=\"{'icon-after': iconPosition === 'after', 'icon-before': iconPosition === 'before',\r\n    'basic': mode === 'basic', 'outlined': mode === 'outlined', \r\n    'onlyIcon': label === '' && !showCaret}\"\r\n>\r\n\r\n  <div>\r\n    <img *ngIf=\"iconSrc\" src=\"{{ iconSrc }}\" />\r\n    <span class=\"menu-buttom-label\" *ngIf=\"label\">{{ label }}</span>\r\n  </div>\r\n\r\n  <div class=\"mat-select-arrow-wrapper\" *ngIf=\"showCaret\">\r\n    <div class=\"dxc-arrow arrow-{{ arrowClass }}\"></div>\r\n  </div>\r\n\r\n</button>\r\n<mat-menu\r\n  #menu=\"matMenu\"\r\n  disableRipple=\"disableRipple\"\r\n  [class] = \"menuOptions\"\r\n  class=\"\r\n    {{ onlyHasIcons ? 'dxc-dropdown-menu only-icons' : 'dxc-dropdown-menu' }} \r\n    {{ isDark ? 'dxc-dark' : '' }}\r\n    {{ mode === 'basic' ? 'basic' : 'outlined' }}\r\n  \"\r\n>\r\n  <button\r\n    *ngFor=\"let option of options; index as i\"\r\n    mat-menu-item\r\n    [ngClass]=\"optionsIconPosition === 'after' ? 'icon-after' : 'icon-before'\"\r\n    (click)=\"selectedOption(option)\"\r\n    class=\"option\"\r\n  >\r\n    <div>\r\n      <img *ngIf=\"option.iconSrc\" src=\"{{ option.iconSrc }}\" />\r\n      <span *ngIf=\"option.label\" class=\"label-span\">{{ option.label }}</span>\r\n    </div>\r\n  </button>\r\n</mat-menu>\r\n",
+                    template: "<button\r\n  #dropdownButton\r\n  mat-button\r\n  (menuClosed)=\"isMenuOpened()\"\r\n  (menuOpened)=\"isMenuOpened()\"\r\n  [matMenuTriggerFor]=\"menu\"\r\n  [disableRipple]=\"true\"\r\n  class=\"menu-buttom-label-wrapper menu-{{ menuOpened }}\"\r\n  [ngClass]=\"{'icon-after': iconPosition === 'after', 'icon-before': iconPosition === 'before',\r\n    'basic': mode === 'basic', 'outlined': mode === 'outlined', \r\n    'onlyIcon': label === '' && !showCaret}\">\r\n\r\n  <div>\r\n    <img *ngIf=\"iconSrc\" src=\"{{ iconSrc }}\" />\r\n    <span class=\"menu-buttom-label\" *ngIf=\"label\">{{ label }}</span>\r\n  </div>\r\n\r\n  <div class=\"mat-select-arrow-wrapper\" *ngIf=\"showCaret\">\r\n    <div class=\"dxc-arrow arrow-{{ arrowClass }}\"></div>\r\n  </div>\r\n\r\n</button>\r\n\r\n<mat-menu\r\n  #menu=\"matMenu\"\r\n  disableRipple=\"disableRipple\"\r\n  [class] = \"menuOptions\"\r\n  class=\"\r\n    {{ onlyHasIcons ? 'dxc-dropdown-menu only-icons' : 'dxc-dropdown-menu' }} \r\n    {{ isDark ? 'dxc-dark' : '' }}\r\n    {{ mode === 'basic' ? 'basic' : 'outlined' }}\r\n  \">\r\n\r\n  <button\r\n    *ngFor=\"let option of options; index as i\"\r\n    mat-menu-item\r\n    [ngClass]=\"optionsIconPosition === 'after' ? 'icon-after' : 'icon-before'\"\r\n    (click)=\"selectedOption(option)\"\r\n    class=\"option\">\r\n    <div>\r\n      <img *ngIf=\"option.iconSrc\" src=\"{{ option.iconSrc }}\" />\r\n      <span *ngIf=\"option.label\" class=\"label-span\">{{ option.label }}</span>\r\n    </div>\r\n  </button>\r\n</mat-menu>\r\n",
                     providers: [CssUtils],
-                    styles: ["::ng-deep .dxc-dropdown-menu{box-shadow:none;margin-top:-2px;width:230px;overflow-x:hidden;border-radius:0 0 4px 4px!important}::ng-deep .dxc-dropdown-menu::-webkit-scrollbar{width:3px}::ng-deep .dxc-dropdown-menu::-webkit-scrollbar-track{background-color:var(--lightGrey);border-radius:3px}::ng-deep .dxc-dropdown-menu::-webkit-scrollbar-thumb{background-color:var(--darkGrey);border-radius:3px}::ng-deep .dxc-dropdown-menu.basic{margin-top:2px}::ng-deep .dxc-dropdown-menu.only-icons{width:115px}::ng-deep .dxc-dropdown-menu.only-icons .mat-menu-content,::ng-deep .dxc-dropdown-menu.only-icons .mat-menu-item{min-width:111px;width:111px}::ng-deep .dxc-dropdown-menu .icon-before img{width:20px;height:20px;margin-right:10px;vertical-align:middle}::ng-deep .dxc-dropdown-menu .icon-after img{width:20px;height:20px;margin-left:10px;vertical-align:middle}::ng-deep .dxc-dropdown-menu .mat-menu-content{min-width:226px;border-radius:2px;padding:0;padding-top:0!important;padding-bottom:0!important}::ng-deep .dxc-dropdown-menu .mat-menu-item{padding-left:18px;padding-right:13px}::ng-deep .dxc-dropdown-menu .mat-menu-item.icon-after div{display:-webkit-box;display:flex;-webkit-box-flex:unset;flex-grow:unset;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content;-webkit-box-orient:horizontal;-webkit-box-direction:reverse;flex-direction:row-reverse;-webkit-box-align:center;align-items:center}::ng-deep .dxc-dropdown-menu .mat-menu-item span{text-overflow:ellipsis;vertical-align:middle;font-size:16px}::ng-deep .cdk-overlay-pane{max-height:200px}", ":host.dxc-light .menu-buttom-label-wrapper{background:var(--white) 0 0 no-repeat padding-box;border:2px solid var(--black)}:host.dxc-light .menu-buttom-label-wrapper.menu-opened{background:var(--darkWhite)}:host.dxc-light .menu-buttom-label{color:var(--black)}:host.dxc-light .arrow-down{border-top:5px solid var(--black)}:host.dxc-light .arrow-up{border-bottom:5px solid var(--black)}:host.dxc-light button.mat-button.basic{background-color:var(--black);color:var(--white);border:none}:host.dxc-light button.mat-button.basic .menu-buttom-label{color:var(--white)}:host.dxc-light button.mat-button.basic .arrow-down{border-top:5px solid var(--white)}:host.dxc-light button.mat-button.basic .arrow-up{border-bottom:5px solid var(--white)}::ng-deep .dxc-dropdown-menu .mat-menu-content{border:2px solid var(--black)}::ng-deep .dxc-dropdown-menu .mat-menu-item:hover{background:var(--darkWhite)}::ng-deep .dxc-dropdown-menu .mat-menu-item:active{background:var(--lightGrey)}::ng-deep .dxc-dropdown-menu.basic{background-color:var(--black)}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content{border:none}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content .mat-menu-item{color:var(--white)}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content .mat-menu-item:hover{background:var(--darkWhite);color:var(--black)}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content .mat-menu-item:active{background:var(--lightGrey);color:var(--black)}", ":host.dxc-dark .menu-buttom-label-wrapper{color:var(--white);background:var(--black)}:host.dxc-dark .menu-buttom-label-wrapper.menu-opened{background:var(--lightBlack)}:host.dxc-dark .menu-buttom-label{color:var(--white)}:host.dxc-dark .arrow-down{border-top:5px solid var(--white)}:host.dxc-dark .arrow-up{border-bottom:5px solid var(--white)}:host.dxc-dark button.mat-button.basic{background-color:var(--white);color:var(--black);border:none}:host.dxc-dark button.mat-button.basic .menu-buttom-label{color:var(--black)}:host.dxc-dark button.mat-button.basic .arrow-down{border-top:5px solid var(--black)}:host.dxc-dark button.mat-button.basic .arrow-up{border-bottom:5px solid var(--black)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content{background:var(--black)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content .mat-menu-item:hover{color:var(--black);background:var(--darkWhite)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content .mat-menu-item:active{color:var(--white);background:var(--darkGrey)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic{background-color:var(--white)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic .mat-menu-content{background-color:var(--white)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic .mat-menu-content .mat-menu-item{color:var(--black)}"]
+                    styles: ["::ng-deep .dxc-dropdown-menu{box-shadow:none;margin-top:-2px;width:230px;overflow-x:hidden;border-radius:0 0 4px 4px!important}::ng-deep .dxc-dropdown-menu::-webkit-scrollbar{width:3px}::ng-deep .dxc-dropdown-menu::-webkit-scrollbar-track{background-color:var(--lightGrey,#d9d9d9);border-radius:3px}::ng-deep .dxc-dropdown-menu::-webkit-scrollbar-thumb{background-color:var(--darkGrey,#666);border-radius:3px}::ng-deep .dxc-dropdown-menu.basic{margin-top:2px}::ng-deep .dxc-dropdown-menu.only-icons{width:115px}::ng-deep .dxc-dropdown-menu.only-icons .mat-menu-content,::ng-deep .dxc-dropdown-menu.only-icons .mat-menu-item{min-width:111px;width:111px}::ng-deep .dxc-dropdown-menu .icon-before img{width:20px;height:20px;margin-right:10px;vertical-align:middle}::ng-deep .dxc-dropdown-menu .icon-after img{width:20px;height:20px;margin-left:10px;vertical-align:middle}::ng-deep .dxc-dropdown-menu .mat-menu-content{min-width:226px;border-radius:2px;padding:0;padding-top:0!important;padding-bottom:0!important}::ng-deep .dxc-dropdown-menu .mat-menu-item{padding-left:18px;padding-right:13px}::ng-deep .dxc-dropdown-menu .mat-menu-item.icon-after div{display:flex;flex-grow:unset;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content;flex-direction:row-reverse;align-items:center}::ng-deep .dxc-dropdown-menu .mat-menu-item span{text-overflow:ellipsis;vertical-align:middle;font-size:16px}::ng-deep .cdk-overlay-pane{max-height:200px}", ":host.dxc-light .menu-buttom-label-wrapper{background:var(--white,#fff) 0 0 no-repeat padding-box;border:2px solid var(--black,#000)}:host.dxc-light .menu-buttom-label-wrapper.menu-opened{background:var(--darkWhite,#eee)}:host.dxc-light .menu-buttom-label{color:var(--black,#000)}:host.dxc-light .arrow-down{border-top:5px solid var(--black,#000)}:host.dxc-light .arrow-up{border-bottom:5px solid var(--black,#000)}:host.dxc-light button.mat-button.basic{background-color:var(--black,#000);color:var(--white,#fff);border:none}:host.dxc-light button.mat-button.basic .menu-buttom-label{color:var(--white,#fff)}:host.dxc-light button.mat-button.basic .arrow-down{border-top:5px solid var(--white,#fff)}:host.dxc-light button.mat-button.basic .arrow-up{border-bottom:5px solid var(--white,#fff)}::ng-deep .dxc-dropdown-menu .mat-menu-content{border:2px solid var(--black,#000)}::ng-deep .dxc-dropdown-menu .mat-menu-item:hover{background:var(--darkWhite,#eee)}::ng-deep .dxc-dropdown-menu .mat-menu-item:active{background:var(--lightGrey,#d9d9d9)}::ng-deep .dxc-dropdown-menu.basic{background-color:var(--black,#000)}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content{border:none}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content .mat-menu-item{color:var(--white,#fff)}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content .mat-menu-item:hover{background:var(--darkWhite,#eee);color:var(--black,#000)}::ng-deep .dxc-dropdown-menu.basic .mat-menu-content .mat-menu-item:active{background:var(--lightGrey,#d9d9d9);color:var(--black,#000)}", ":host.dxc-dark .menu-buttom-label-wrapper{color:var(--white,#fff);background:var(--black,#000)}:host.dxc-dark .menu-buttom-label-wrapper.menu-opened{background:var(--lightBlack,#212121)}:host.dxc-dark .menu-buttom-label{color:var(--white,#fff)}:host.dxc-dark .arrow-down{border-top:5px solid var(--white,#fff)}:host.dxc-dark .arrow-up{border-bottom:5px solid var(--white,#fff)}:host.dxc-dark button.mat-button.basic{background-color:var(--white,#fff);color:var(--black,#000);border:none}:host.dxc-dark button.mat-button.basic .menu-buttom-label{color:var(--black,#000)}:host.dxc-dark button.mat-button.basic .arrow-down{border-top:5px solid var(--black,#000)}:host.dxc-dark button.mat-button.basic .arrow-up{border-bottom:5px solid var(--black,#000)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content{background:var(--black,#000)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content .mat-menu-item:hover{color:var(--black,#000);background:var(--darkWhite,#eee)}::ng-deep .dxc-dropdown-menu.dxc-dark .mat-menu-content .mat-menu-item:active{color:var(--white,#fff);background:var(--darkGrey,#666)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic{background-color:var(--white,#fff)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic .mat-menu-content{background-color:var(--white,#fff)}::ng-deep .dxc-dropdown-menu.dxc-dark.basic .mat-menu-content .mat-menu-item{color:var(--black,#000)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -2874,7 +3213,7 @@ var DxcDropdownComponent = /** @class */ (function () {
         showCaret: [{ type: Input }],
         iconSrc: [{ type: Input }],
         label: [{ type: Input }],
-        selectOption: [{ type: Output }],
+        onSelectOption: [{ type: Output }],
         dropdownButton: [{ type: ViewChild, args: ["dropdownButton", { static: true },] }]
     };
     return DxcDropdownComponent;
@@ -2911,7 +3250,7 @@ if (false) {
     /** @type {?} */
     DxcDropdownComponent.prototype.label;
     /** @type {?} */
-    DxcDropdownComponent.prototype.selectOption;
+    DxcDropdownComponent.prototype.onSelectOption;
     /** @type {?} */
     DxcDropdownComponent.prototype.dropdownButton;
     /** @type {?} */
@@ -2937,7 +3276,7 @@ if (false) {
      */
     DxcDropdownComponent.prototype.utils;
 }
-var templateObject_1$9, templateObject_2$7, templateObject_3$7, templateObject_4$5, templateObject_5$4, templateObject_6$3, templateObject_7$3, templateObject_8$3;
+var templateObject_1$a, templateObject_2$9, templateObject_3$8, templateObject_4$5, templateObject_5$4, templateObject_6$3, templateObject_7$3, templateObject_8$3;
 
 /**
  * @fileoverview added by tsickle
@@ -2950,7 +3289,11 @@ var DXCDropdownModule = /** @class */ (function () {
     DXCDropdownModule.decorators = [
         { type: NgModule, args: [{
                     declarations: [DxcDropdownComponent],
-                    imports: [CommonModule, MatMenuModule, MatButtonModule],
+                    imports: [
+                        CommonModule,
+                        MatMenuModule,
+                        MatButtonModule
+                    ],
                     exports: [DxcDropdownComponent]
                 },] }
     ];
@@ -2973,12 +3316,12 @@ var DxcFooterComponent = /** @class */ (function () {
             margin: null,
             padding: null
         });
-        this.footerHeaderStyle = css(templateObject_1$a || (templateObject_1$a = __makeTemplateObject(["\n    display: flex;\n    justify-content: space-between;\n  "], ["\n    display: flex;\n    justify-content: space-between;\n  "])));
-        this.socialIconsStyle = css(templateObject_2$8 || (templateObject_2$8 = __makeTemplateObject(["\n    display: flex;\n    align-items: center;\n  "], ["\n    display: flex;\n    align-items: center;\n  "])));
-        this.socialIconStyle = css(templateObject_3$8 || (templateObject_3$8 = __makeTemplateObject(["\n    display: inline-flex;\n  "], ["\n    display: inline-flex;\n  "])));
+        this.footerHeaderStyle = css(templateObject_1$b || (templateObject_1$b = __makeTemplateObject(["\n    display: flex;\n    justify-content: space-between;\n  "], ["\n    display: flex;\n    justify-content: space-between;\n  "])));
+        this.socialIconsStyle = css(templateObject_2$a || (templateObject_2$a = __makeTemplateObject(["\n    display: flex;\n    align-items: center;\n  "], ["\n    display: flex;\n    align-items: center;\n  "])));
+        this.socialIconStyle = css(templateObject_3$9 || (templateObject_3$9 = __makeTemplateObject(["\n    display: inline-flex;\n  "], ["\n    display: inline-flex;\n  "])));
         this.socialIconImageStyle = css(templateObject_4$6 || (templateObject_4$6 = __makeTemplateObject(["\n    display: inline-flex;\n    height: 25px;\n    width: 25px;\n  "], ["\n    display: inline-flex;\n    height: 25px;\n    width: 25px;\n  "])));
         this.socialLinksStyle = css(templateObject_5$5 || (templateObject_5$5 = __makeTemplateObject(["\n    display: inline-flex;\n    margin-left: 15px;\n    &:first-child {\n      margin-left: 0px;\n    }\n  "], ["\n    display: inline-flex;\n    margin-left: 15px;\n    &:first-child {\n      margin-left: 0px;\n    }\n  "])));
-        this.bottomLinkStyle = css(templateObject_6$4 || (templateObject_6$4 = __makeTemplateObject(["\n    text-decoration: none;\n    color: var(--white);\n    font-size: 12px;\n  "], ["\n    text-decoration: none;\n    color: var(--white);\n    font-size: 12px;\n  "])));
+        this.bottomLinkStyle = css(templateObject_6$4 || (templateObject_6$4 = __makeTemplateObject(["\n    text-decoration: none;\n    color: var(--white, white);\n    font-size: 12px;\n  "], ["\n    text-decoration: none;\n    color: var(--white, white);\n    font-size: 12px;\n  "])));
     }
     /**
      * @param {?} event
@@ -3062,16 +3405,7 @@ var DxcFooterComponent = /** @class */ (function () {
      * @return {?}
      */
     function (input, responsive) {
-        return css(templateObject_7$4 || (templateObject_7$4 = __makeTemplateObject(["\n      padding: ", ";\n      font-family: \"Open Sans\", sans-serif;\n      background-color: var(--black);\n      ", "\n    "], ["\n      padding: ", ";\n      font-family: \"Open Sans\", sans-serif;\n      background-color: var(--black);\n      ", "\n    "])), responsive ? "20px" : "20px 60px 20px 20px", this.utils.getTopMargin(input.margin));
-    };
-    /**
-     * @return {?}
-     */
-    DxcFooterComponent.prototype.setFooterHeaderStyle = /**
-     * @return {?}
-     */
-    function () {
-        return css(templateObject_8$4 || (templateObject_8$4 = __makeTemplateObject(["\n      display: flex;\n      justify-content: space-between;\n    "], ["\n      display: flex;\n      justify-content: space-between;\n    "])));
+        return css(templateObject_7$4 || (templateObject_7$4 = __makeTemplateObject(["\n      padding: ", ";\n      font-family: \"Open Sans\", sans-serif;\n      background-color: var(--black, black);\n      ", "\n    "], ["\n      padding: ", ";\n      font-family: \"Open Sans\", sans-serif;\n      background-color: var(--black, black);\n      ", "\n    "])), responsive ? "20px" : "20px 60px 20px 20px", this.utils.getTopMargin(input.margin));
     };
     /**
      * @param {?} inputs
@@ -3082,7 +3416,7 @@ var DxcFooterComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_9$2 || (templateObject_9$2 = __makeTemplateObject(["\n      min-height: 15px;\n      color: #fff;\n      overflow: hidden;\n      ", "\n    "], ["\n      min-height: 15px;\n      color: #fff;\n      overflow: hidden;\n      ", "\n    "])), this.utils.getPaddings(inputs.padding));
+        return css(templateObject_8$4 || (templateObject_8$4 = __makeTemplateObject(["\n      min-height: 15px;\n      color: #fff;\n      overflow: hidden;\n      ", "\n    "], ["\n      min-height: 15px;\n      color: #fff;\n      overflow: hidden;\n      ", "\n    "])), this.utils.getPaddings(inputs.padding));
     };
     /**
      * @param {?} responsive
@@ -3093,12 +3427,12 @@ var DxcFooterComponent = /** @class */ (function () {
      * @return {?}
      */
     function (responsive) {
-        return css(templateObject_10$2 || (templateObject_10$2 = __makeTemplateObject(["\n      display: flex;\n      justify-content: space-between;\n      flex-direction: ", ";\n      align-items: ", ";\n\n      .copyrightStyle {\n        color: var(--white);\n        font-size: 12px;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n      }\n\n      .bottomLinksStyle {\n        padding-top: 6px;\n        border-top: 2px solid var(--yellow);\n        display: inline-flex;\n        flex-wrap: wrap;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n        margin: ", ";\n        .point {\n          margin: 0px 10px;\n          color: white;\n        }\n        a {\n          text-decoration: none;\n          color: var(--white);\n          font-size: 12px;\n        }\n      }\n    "], ["\n      display: flex;\n      justify-content: space-between;\n      flex-direction: ", ";\n      align-items: ", ";\n\n      .copyrightStyle {\n        color: var(--white);\n        font-size: 12px;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n      }\n\n      .bottomLinksStyle {\n        padding-top: 6px;\n        border-top: 2px solid var(--yellow);\n        display: inline-flex;\n        flex-wrap: wrap;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n        margin: ", ";\n        .point {\n          margin: 0px 10px;\n          color: white;\n        }\n        a {\n          text-decoration: none;\n          color: var(--white);\n          font-size: 12px;\n        }\n      }\n    "])), responsive ? "column" : "row", responsive ? "center" : "flex-end", responsive ? "100%" : "40%", responsive ? "100%" : "40%", responsive ? "center" : "right", responsive ? "100%" : "60%", responsive ? "100%" : "60%", responsive ? "center" : "", responsive ? "40px 0 40px 0" : "");
+        return css(templateObject_9$2 || (templateObject_9$2 = __makeTemplateObject(["\n      display: flex;\n      justify-content: space-between;\n      flex-direction: ", ";\n      align-items: ", ";\n\n      .copyrightStyle {\n        color: var(--white, white);\n        font-size: 12px;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n      }\n\n      .bottomLinksStyle {\n        padding-top: 6px;\n        border-top: 2px solid var(--yellow, #FFED00);\n        display: inline-flex;\n        flex-wrap: wrap;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n        margin: ", ";\n        .point {\n          margin: 0px 10px;\n          color: white;\n        }\n        a {\n          text-decoration: none;\n          color: var(--white, white);\n          font-size: 12px;\n        }\n      }\n    "], ["\n      display: flex;\n      justify-content: space-between;\n      flex-direction: ", ";\n      align-items: ", ";\n\n      .copyrightStyle {\n        color: var(--white, white);\n        font-size: 12px;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n      }\n\n      .bottomLinksStyle {\n        padding-top: 6px;\n        border-top: 2px solid var(--yellow, #FFED00);\n        display: inline-flex;\n        flex-wrap: wrap;\n        max-width: ", ";\n        width: ", ";\n        text-align: ", ";\n        margin: ", ";\n        .point {\n          margin: 0px 10px;\n          color: white;\n        }\n        a {\n          text-decoration: none;\n          color: var(--white, white);\n          font-size: 12px;\n        }\n      }\n    "])), responsive ? "column" : "row", responsive ? "center" : "flex-end", responsive ? "100%" : "40%", responsive ? "100%" : "40%", responsive ? "center" : "right", responsive ? "100%" : "60%", responsive ? "100%" : "60%", responsive ? "center" : "", responsive ? "40px 0 40px 0" : "");
     };
     DxcFooterComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-footer",
-                    template: "<div theme [class]=\"footerContainerStyle\">\r\n    <div [class]=\"footerHeaderStyle\">\r\n      <img class=\"logo\" [src]=\"getLogoDxc()\" *ngIf=\"!logoSrc\"/>\r\n      <img class=\"logo\" *ngIf=\"logoSrc\" src=\"{{ logoSrc }}\" />\r\n            <div>\r\n              <div [class]=\"socialLinksStyle\" *ngFor=\"let link of socialLinks; index as i\">\r\n                <a\r\n                  [class]=\"socialIconStyle\"\r\n                  [class.spacing]=\"i != 0\"\r\n                  ngClass\r\n                  *ngIf=\"link.logoSrc\"\r\n                  href=\"{{ link.href }}\"\r\n                >\r\n                  <img [class]=\"socialIconImageStyle\" src=\"{{ link.logoSrc }}\" />\r\n                </a>\r\n              </div>\r\n            </div>\r\n    </div>\r\n    <div>\r\n        <div [class]=\"childComponentsStyle\">\r\n            <ng-content></ng-content>\r\n        </div>\r\n        <div [class]=\"footerFooterStyle\">\r\n                <div class=\"bottomLinksStyle\">\r\n                  <span *ngFor=\"let bottomLink of bottomLinks; index as i\">\r\n                    <a *ngIf=\"bottomLink.text\" href=\"{{ bottomLink.href }}\" [class]=\"bottomLinkStyle\">\r\n                      <span>\r\n                        {{ bottomLink.text }}\r\n                      </span>\r\n                      <span *ngIf=\"i != bottomLinksLength\" class=\"point\">\u00B7</span>\r\n                    </a>\r\n                  </span>\r\n                </div>\r\n                <div class=\"copyrightStyle\">\r\n                  {{ copyright }}\r\n                </div>\r\n        </div>\r\n    </div>\r\n    \r\n</div>\r\n",
+                    template: "<div [class]=\"footerContainerStyle\">\r\n    <div [class]=\"footerHeaderStyle\">\r\n      <img class=\"logo\" [src]=\"getLogoDxc()\" *ngIf=\"!logoSrc\"/>\r\n      <img class=\"logo\" *ngIf=\"logoSrc\" src=\"{{ logoSrc }}\" />\r\n            <div>\r\n              <div [class]=\"socialLinksStyle\" *ngFor=\"let link of socialLinks; index as i\">\r\n                <a\r\n                  [class]=\"socialIconStyle\"\r\n                  [class.spacing]=\"i != 0\"\r\n                  ngClass\r\n                  *ngIf=\"link.logoSrc\"\r\n                  href=\"{{ link.href }}\"\r\n                >\r\n                  <img [class]=\"socialIconImageStyle\" src=\"{{ link.logoSrc }}\" />\r\n                </a>\r\n              </div>\r\n            </div>\r\n    </div>\r\n    <div>\r\n        <div [class]=\"childComponentsStyle\">\r\n            <ng-content></ng-content>\r\n        </div>\r\n        <div [class]=\"footerFooterStyle\">\r\n                <div class=\"bottomLinksStyle\">\r\n                  <span *ngFor=\"let bottomLink of bottomLinks; index as i\">\r\n                    <a *ngIf=\"bottomLink.text\" href=\"{{ bottomLink.href }}\" [class]=\"bottomLinkStyle\">\r\n                      <span>\r\n                        {{ bottomLink.text }}\r\n                      </span>\r\n                      <span *ngIf=\"i != bottomLinksLength\" class=\"point\">\u00B7</span>\r\n                    </a>\r\n                  </span>\r\n                </div>\r\n                <div class=\"copyrightStyle\">\r\n                  {{ copyright }}\r\n                </div>\r\n        </div>\r\n    </div>\r\n    \r\n</div>\r\n",
                     providers: [CssUtils],
                     styles: [".defaultImgLogo{content:url(../assets/dxc_logo_wht.png)}.logo{height:34px;width:auto}"]
                 }] }
@@ -3168,7 +3502,7 @@ if (false) {
      */
     DxcFooterComponent.prototype.utils;
 }
-var templateObject_1$a, templateObject_2$8, templateObject_3$8, templateObject_4$6, templateObject_5$5, templateObject_6$4, templateObject_7$4, templateObject_8$4, templateObject_9$2, templateObject_10$2;
+var templateObject_1$b, templateObject_2$a, templateObject_3$9, templateObject_4$6, templateObject_5$5, templateObject_6$4, templateObject_7$4, templateObject_8$4, templateObject_9$2;
 
 /**
  * @fileoverview added by tsickle
@@ -3181,11 +3515,7 @@ var DXCFooterModule = /** @class */ (function () {
     DXCFooterModule.decorators = [
         { type: NgModule, args: [{
                     declarations: [DxcFooterComponent],
-                    imports: [CommonModule, MatToolbarModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })],
+                    imports: [CommonModule, MatToolbarModule],
                     exports: [DxcFooterComponent]
                 },] }
     ];
@@ -3279,8 +3609,8 @@ var DxcHeaderComponent = /** @class */ (function () {
      */
     function (margin) {
         return margin && typeof margin !== "object"
-            ? css(templateObject_1$b || (templateObject_1$b = __makeTemplateObject(["\n          margin-bottom: ", ";\n        "], ["\n          margin-bottom: ", ";\n        "])), spaces[margin]) : margin && margin !== null
-            ? css(templateObject_2$9 || (templateObject_2$9 = __makeTemplateObject(["\n          margin-bottom: ", ";\n        "], ["\n          margin-bottom: ", ";\n        "])), spaces[margin["bottom"]]) : css(templateObject_3$9 || (templateObject_3$9 = __makeTemplateObject(["\n          margin-bottom: 0px;\n        "], ["\n          margin-bottom: 0px;\n        "])));
+            ? css(templateObject_1$c || (templateObject_1$c = __makeTemplateObject(["\n          margin-bottom: ", ";\n        "], ["\n          margin-bottom: ", ";\n        "])), spaces[margin]) : margin && margin !== null
+            ? css(templateObject_2$b || (templateObject_2$b = __makeTemplateObject(["\n          margin-bottom: ", ";\n        "], ["\n          margin-bottom: ", ";\n        "])), spaces[margin["bottom"]]) : css(templateObject_3$a || (templateObject_3$a = __makeTemplateObject(["\n          margin-bottom: 0px;\n        "], ["\n          margin-bottom: 0px;\n        "])));
     };
     /**
      * @param {?} changes
@@ -3338,10 +3668,10 @@ var DxcHeaderComponent = /** @class */ (function () {
      */
     function (theme) {
         if (theme === "light") {
-            return css(templateObject_5$6 || (templateObject_5$6 = __makeTemplateObject(["\n        .mat-toolbar-row {\n          background: var(--black);\n          color: var(--white);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--white);\n            color: var(--black);\n          }\n          border-bottom: 2px solid var(--black);\n        }\n      "], ["\n        .mat-toolbar-row {\n          background: var(--black);\n          color: var(--white);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--white);\n            color: var(--black);\n          }\n          border-bottom: 2px solid var(--black);\n        }\n      "])));
+            return css(templateObject_5$6 || (templateObject_5$6 = __makeTemplateObject(["\n        .mat-toolbar-row {\n          background: var(--black, black);\n          color: var(--white, white);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--white, white);\n            color: var(--black, black);\n          }\n          border-bottom: 2px solid var(--black, black);\n        }\n      "], ["\n        .mat-toolbar-row {\n          background: var(--black, black);\n          color: var(--white, white);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--white, white);\n            color: var(--black, black);\n          }\n          border-bottom: 2px solid var(--black, black);\n        }\n      "])));
         }
         else {
-            return css(templateObject_6$5 || (templateObject_6$5 = __makeTemplateObject(["\n        .mat-toolbar-row {\n          background: var(--white);\n          color: var(--black);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--black);\n            color: var(--white);\n          }\n          border-bottom: 2px solid var(--white);\n        }\n      "], ["\n        .mat-toolbar-row {\n          background: var(--white);\n          color: var(--black);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--black);\n            color: var(--white);\n          }\n          border-bottom: 2px solid var(--white);\n        }\n      "])));
+            return css(templateObject_6$5 || (templateObject_6$5 = __makeTemplateObject(["\n        .mat-toolbar-row {\n          background: var(--white, white);\n          color: var(--black, black);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--black, black);\n            color: var(--white, white);\n          }\n          border-bottom: 2px solid var(--white, white);\n        }\n      "], ["\n        .mat-toolbar-row {\n          background: var(--white, white);\n          color: var(--black, black);\n        }\n        .underlined {\n          .mat-toolbar-row {\n            background: var(--black, black);\n            color: var(--white, white);\n          }\n          border-bottom: 2px solid var(--white, white);\n        }\n      "])));
         }
     };
     /**
@@ -3373,11 +3703,11 @@ var DxcHeaderComponent = /** @class */ (function () {
             ";\n        transition: opacity 0.2s 0.2s ease-in-out;\n        z-index: 900;\n      }\n    "])), this.getBottomMargin(inputs.margin), this.getThemeLogo(inputs.theme), this.utils.getPaddings(inputs.padding), this.utils.getPaddings(inputs.padding), (inputs.theme === "light" &&
             inputs.underline) ||
             (inputs.theme === "dark" && !inputs.underline)
-            ? "var(--lightGrey)"
-            : "var(--darkGrey)", (inputs.theme === "light" && inputs.underline) ||
+            ? "var(--lightGrey, #D9D9D9)"
+            : "var(--darkGrey, #666666)", (inputs.theme === "light" && inputs.underline) ||
             (inputs.theme === "dark" && !inputs.underline)
-            ? "var(--black)"
-            : "var(--white)", inputs.isMenuVisible ? "visible" : "hidden", inputs.isMenuVisible ? "1" : "0", inputs.innerWidth <= responsiveSizes.mobileLarge
+            ? "var(--black, black)"
+            : "var(--white, white)", inputs.isMenuVisible ? "visible" : "hidden", inputs.isMenuVisible ? "1" : "0", inputs.innerWidth <= responsiveSizes.mobileLarge
             ? "none"
             : "");
     };
@@ -3390,7 +3720,7 @@ var DxcHeaderComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_8$5 || (templateObject_8$5 = __makeTemplateObject(["\n      display: flex;\n      flex-direction: column;\n      align-items: flex-start;\n      justify-content: space-evenly;\n      background-color: var(--lightGrey);\n      position: fixed;\n      top: 0;\n      right: 0;\n      z-index: 1000;\n\n      color: var(--black);\n      width: ", ";\n      height: 100vh;\n      padding: 20px;\n\n      ", "\n      transition-property: transform, opacity;\n      transition-duration: 0.6s;\n      transition-timing-function: ease-in-out;\n\n      justify-content: flex-start;\n\n      .responsiveMenu-Header {\n        display: flex;\n        flex-direction: row;\n        width: 100%;\n        .closeIcon {\n          display: flex;\n          justify-content: flex-end;\n          width: 100%;\n          &:hover {\n            cursor: pointer;\n          }\n        }\n      }\n\n      .menuContent {\n        display: flex;\n        flex-direction: column;\n      }\n    "], ["\n      display: flex;\n      flex-direction: column;\n      align-items: flex-start;\n      justify-content: space-evenly;\n      background-color: var(--lightGrey);\n      position: fixed;\n      top: 0;\n      right: 0;\n      z-index: 1000;\n\n      color: var(--black);\n      width: ",
+        return css(templateObject_8$5 || (templateObject_8$5 = __makeTemplateObject(["\n      display: flex;\n      flex-direction: column;\n      align-items: flex-start;\n      justify-content: space-evenly;\n      background-color: var(--lightGrey, #D9D9D9);\n      position: fixed;\n      top: 0;\n      right: 0;\n      z-index: 1000;\n\n      color: var(--black, black);\n      width: ", ";\n      height: 100vh;\n      padding: 20px;\n\n      ", "\n      transition-property: transform, opacity;\n      transition-duration: 0.6s;\n      transition-timing-function: ease-in-out;\n\n      justify-content: flex-start;\n\n      .responsiveMenu-Header {\n        display: flex;\n        flex-direction: row;\n        width: 100%;\n        .closeIcon {\n          display: flex;\n          justify-content: flex-end;\n          width: 100%;\n          &:hover {\n            cursor: pointer;\n          }\n        }\n      }\n\n      .menuContent {\n        display: flex;\n        flex-direction: column;\n      }\n    "], ["\n      display: flex;\n      flex-direction: column;\n      align-items: flex-start;\n      justify-content: space-evenly;\n      background-color: var(--lightGrey, #D9D9D9);\n      position: fixed;\n      top: 0;\n      right: 0;\n      z-index: 1000;\n\n      color: var(--black, black);\n      width: ",
             ";\n      height: 100vh;\n      padding: 20px;\n\n      ", "\n      transition-property: transform, opacity;\n      transition-duration: 0.6s;\n      transition-timing-function: ease-in-out;\n\n      justify-content: flex-start;\n\n      .responsiveMenu-Header {\n        display: flex;\n        flex-direction: row;\n        width: 100%;\n        .closeIcon {\n          display: flex;\n          justify-content: flex-end;\n          width: 100%;\n          &:hover {\n            cursor: pointer;\n          }\n        }\n      }\n\n      .menuContent {\n        display: flex;\n        flex-direction: column;\n      }\n    "])), inputs.innerWidth <= responsiveSizes.laptop &&
             inputs.innerWidth > responsiveSizes.mobileLarge
             ? "calc(60vw - 40px)"
@@ -3399,7 +3729,7 @@ var DxcHeaderComponent = /** @class */ (function () {
     DxcHeaderComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-header",
-                    template: "<mat-toolbar [ngClass]=\"underline ? 'underlined' : ''\" theme>\r\n  <mat-toolbar-row>\r\n    <a class=\"headerAnchor\" (click)=\"onClickHandler($event)\">\r\n      <img [src]=\"getLogoDxc()\" *ngIf=\"!logoSrc\"/>\r\n      <img *ngIf=\"logoSrc\" src=\"{{ logoSrc }}\" />\r\n    </a>\r\n    <div class=\"hamburger\">\r\n      <span (click)=\"showMenu()\" *ngIf=\"isResponsive\" class=\"hamburgerItem\">\r\n        <div class=\"hamburgerIcon\">\r\n          <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\r\n            <path\r\n              d=\"M3,8H21a1,1,0,0,0,0-2H3A1,1,0,0,0,3,8Zm18,8H3a1,1,0,0,0,0,2H21a1,1,0,0,0,0-2Zm0-5H3a1,1,0,0,0,0,2H21a1,1,0,0,0,0-2Z\"\r\n              fill=\"white\"\r\n            />\r\n          </svg>\r\n        </div>\r\n        <span class=\"hamburgerTitle\">Menu</span>\r\n      </span>\r\n    </div>\r\n\r\n    <div *ngIf=\"!isResponsive\" class=\"content\">\r\n            <ng-content select=\"[id=unresponsive]\"></ng-content>\r\n    </div>\r\n  </mat-toolbar-row>\r\n</mat-toolbar>\r\n<div theme [class]=\"responsiveMenu\">\r\n  <div class=\"responsiveMenu-Header\">\r\n    <a class=\"headerAnchor\" (click)=\"onClickHandler($event)\">\r\n      <img [src]=\"getLogoDxc()\" *ngIf=\"!logoSrc\" />\r\n      <img *ngIf=\"logoSrc\" src=\"{{ logoSrc }}\" />\r\n    </a>\r\n    <div class=\"closeIcon\" (click)=\"showMenu()\">\r\n      <svg\r\n        xmlns=\"http://www.w3.org/2000/svg\"\r\n        width=\"24\"\r\n        height=\"24\"\r\n        viewBox=\"0 0 24 24\"\r\n      >\r\n        <path\r\n          d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n        />\r\n        <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n      </svg>\r\n    </div>\r\n  </div>\r\n  <div class=\"menuContent\">\r\n    <ng-content select=\"[id=responsive]\"></ng-content>\r\n    <!-- <ng-container *ngTemplateOutlet=\"contentTpl\"></ng-container> -->\r\n  </div>\r\n</div>\r\n<div (click)=\"showMenu()\" *ngIf=\"isMenuVisible\" class=\"overlay\"></div>\r\n<!-- <ng-template #contentTpl><ng-content></ng-content></ng-template> -->\r\n",
+                    template: "<mat-toolbar [ngClass]=\"underline ? 'underlined' : ''\">\r\n  <mat-toolbar-row>\r\n    <a class=\"headerAnchor\" (click)=\"onClickHandler($event)\">\r\n      <img [src]=\"getLogoDxc()\" *ngIf=\"!logoSrc\"/>\r\n      <img *ngIf=\"logoSrc\" src=\"{{ logoSrc }}\" />\r\n    </a>\r\n    <div class=\"hamburger\">\r\n      <span (click)=\"showMenu()\" *ngIf=\"isResponsive\" class=\"hamburgerItem\">\r\n        <div class=\"hamburgerIcon\">\r\n          <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\">\r\n            <path\r\n              d=\"M3,8H21a1,1,0,0,0,0-2H3A1,1,0,0,0,3,8Zm18,8H3a1,1,0,0,0,0,2H21a1,1,0,0,0,0-2Zm0-5H3a1,1,0,0,0,0,2H21a1,1,0,0,0,0-2Z\"\r\n              fill=\"white\"\r\n            />\r\n          </svg>\r\n        </div>\r\n        <span class=\"hamburgerTitle\">Menu</span>\r\n      </span>\r\n    </div>\r\n\r\n    <div *ngIf=\"!isResponsive\" class=\"content\">\r\n            <ng-content select=\"[id=unresponsive]\"></ng-content>\r\n    </div>\r\n  </mat-toolbar-row>\r\n</mat-toolbar>\r\n<div [class]=\"responsiveMenu\">\r\n  <div class=\"responsiveMenu-Header\">\r\n    <a class=\"headerAnchor\" (click)=\"onClickHandler($event)\">\r\n      <img [src]=\"getLogoDxc()\" *ngIf=\"!logoSrc\" />\r\n      <img *ngIf=\"logoSrc\" src=\"{{ logoSrc }}\" />\r\n    </a>\r\n    <div class=\"closeIcon\" (click)=\"showMenu()\">\r\n      <svg\r\n        xmlns=\"http://www.w3.org/2000/svg\"\r\n        width=\"24\"\r\n        height=\"24\"\r\n        viewBox=\"0 0 24 24\"\r\n      >\r\n        <path\r\n          d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n        />\r\n        <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n      </svg>\r\n    </div>\r\n  </div>\r\n  <div class=\"menuContent\">\r\n    <ng-content select=\"[id=responsive]\"></ng-content>\r\n  </div>\r\n</div>\r\n<div (click)=\"showMenu()\" *ngIf=\"isMenuVisible\" class=\"overlay\"></div>\r\n",
                     providers: [CssUtils],
                     styles: [""]
                 }] }
@@ -3451,7 +3781,7 @@ if (false) {
      */
     DxcHeaderComponent.prototype.utils;
 }
-var templateObject_1$b, templateObject_2$9, templateObject_3$9, templateObject_4$7, templateObject_5$6, templateObject_6$5, templateObject_7$5, templateObject_8$5;
+var templateObject_1$c, templateObject_2$b, templateObject_3$a, templateObject_4$7, templateObject_5$6, templateObject_6$5, templateObject_7$5, templateObject_8$5;
 
 /**
  * @fileoverview added by tsickle
@@ -3466,11 +3796,7 @@ var DXCHeaderModule = /** @class */ (function () {
                     declarations: [DxcHeaderComponent],
                     imports: [
                         CommonModule,
-                        MatToolbarModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatToolbarModule
                     ],
                     exports: [DxcHeaderComponent]
                 },] }
@@ -3528,12 +3854,12 @@ var DxcTableComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_1$c || (templateObject_1$c = __makeTemplateObject(["\n      div {\n        ", "\n      }  \n\n      table {\n        border-collapse: collapse;\n        width: 100%;\n      \n        & tr {\n          border-bottom: 1px solid var(--lightGrey);\n        }\n\n        & td {\n          color: var(--darkGrey);\n          min-height: 48px;\n        }\n\n        & th {\n          padding: 16px 20px 16px 40px;\n          min-height: 60px;\n        }\n\n        & td {\n          padding: 14px 20px 12px 40px;\n        }\n\n        & th {\n          text-align: left;\n          text-transform: uppercase;\n          font-size: 14px;\n          font-weight: 100;\n          background-color: var(--black);\n          color: var(--white);\n        }\n\n        & th:first-child {\n          border-radius: 4px 0px 0px 0px;\n        }\n\n        & th:nth-child(3) {\n          border-radius: 0px 4px 0px 0px;\n        }\n\n      }\n    "], ["\n      div {\n        ", "\n      }  \n\n      table {\n        border-collapse: collapse;\n        width: 100%;\n      \n        & tr {\n          border-bottom: 1px solid var(--lightGrey);\n        }\n\n        & td {\n          color: var(--darkGrey);\n          min-height: 48px;\n        }\n\n        & th {\n          padding: 16px 20px 16px 40px;\n          min-height: 60px;\n        }\n\n        & td {\n          padding: 14px 20px 12px 40px;\n        }\n\n        & th {\n          text-align: left;\n          text-transform: uppercase;\n          font-size: 14px;\n          font-weight: 100;\n          background-color: var(--black);\n          color: var(--white);\n        }\n\n        & th:first-child {\n          border-radius: 4px 0px 0px 0px;\n        }\n\n        & th:nth-child(3) {\n          border-radius: 0px 4px 0px 0px;\n        }\n\n      }\n    "])), this.utils.getMargins(inputs.margin));
+        return css(templateObject_1$d || (templateObject_1$d = __makeTemplateObject(["\n      div#divTable{\n        ", "\n      }  \n\n      table {\n        border-collapse: collapse;\n        width: 100%;\n      \n        & tr {\n          border-bottom: 1px solid var(--lightGrey, #D9D9D9);\n        }\n\n        & td {\n          color: var(--darkGrey, #666666);\n          min-height: 48px;\n        }\n\n        & th {\n          padding: 16px 20px 16px 40px;\n          min-height: 60px;\n        }\n\n        & td {\n          padding: 14px 20px 12px 40px;\n        }\n\n        & th {\n          text-align: left;\n          text-transform: uppercase;\n          font-size: 14px;\n          font-weight: 100;\n          background-color: var(--black, black);\n          color: var(--white, white);\n        }\n\n        & th:first-child {\n          border-radius: 4px 0px 0px 0px;\n        }\n\n        & th:nth-child(3) {\n          border-radius: 0px 4px 0px 0px;\n        }\n\n      }\n    "], ["\n      div#divTable{\n        ", "\n      }  \n\n      table {\n        border-collapse: collapse;\n        width: 100%;\n      \n        & tr {\n          border-bottom: 1px solid var(--lightGrey, #D9D9D9);\n        }\n\n        & td {\n          color: var(--darkGrey, #666666);\n          min-height: 48px;\n        }\n\n        & th {\n          padding: 16px 20px 16px 40px;\n          min-height: 60px;\n        }\n\n        & td {\n          padding: 14px 20px 12px 40px;\n        }\n\n        & th {\n          text-align: left;\n          text-transform: uppercase;\n          font-size: 14px;\n          font-weight: 100;\n          background-color: var(--black, black);\n          color: var(--white, white);\n        }\n\n        & th:first-child {\n          border-radius: 4px 0px 0px 0px;\n        }\n\n        & th:nth-child(3) {\n          border-radius: 0px 4px 0px 0px;\n        }\n\n      }\n    "])), this.utils.getMargins(inputs.margin));
     };
     DxcTableComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-table",
-                    template: "<div>\r\n    <table theme>\r\n        <ng-content></ng-content>\r\n    </table>\r\n</div>",
+                    template: "<div id=\"divTable\">\r\n    <table>\r\n        <ng-content></ng-content>\r\n    </table>\r\n</div>",
                     providers: [CssUtils]
                 }] }
     ];
@@ -3560,7 +3886,7 @@ if (false) {
      */
     DxcTableComponent.prototype.utils;
 }
-var templateObject_1$c;
+var templateObject_1$d;
 
 /**
  * @fileoverview added by tsickle
@@ -3576,11 +3902,7 @@ var DxcTableModule = /** @class */ (function () {
                     imports: [
                         CommonModule,
                         MatButtonModule,
-                        MatIconModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatIconModule
                     ],
                     exports: [DxcTableComponent]
                 },] }
@@ -3599,6 +3921,7 @@ var DxcTagComponent = /** @class */ (function () {
         this.isHovered = false;
         this.onClick = new EventEmitter();
         this.isClickDefined = false;
+        this.styledLink = css(templateObject_1$e || (templateObject_1$e = __makeTemplateObject(["\n    text-decoration: none;\n  "], ["\n    text-decoration: none;\n  "])));
         this.defaultInputs = new BehaviorSubject({
             size: "fitContent",
             iconSrc: null,
@@ -3615,7 +3938,7 @@ var DxcTagComponent = /** @class */ (function () {
             fillParent: "100%",
             fitContent: "unset"
         };
-        this.tagLabel = css(templateObject_1$d || (templateObject_1$d = __makeTemplateObject(["\n    padding: 0px 30px;\n    font-size: 14px;\n    text-transform: uppercase;\n    letter-spacing: 1px;\n    color: black;\n    flex-grow: 1;\n    text-align: center;\n    text-overflow: ellipsis;\n    overflow: hidden;\n    white-space: nowrap;\n  "], ["\n    padding: 0px 30px;\n    font-size: 14px;\n    text-transform: uppercase;\n    letter-spacing: 1px;\n    color: black;\n    flex-grow: 1;\n    text-align: center;\n    text-overflow: ellipsis;\n    overflow: hidden;\n    white-space: nowrap;\n  "])));
+        this.tagLabel = css(templateObject_2$c || (templateObject_2$c = __makeTemplateObject(["\n    padding: 0px 30px;\n    font-size: 14px;\n    text-transform: uppercase;\n    letter-spacing: 1px;\n    color: black;\n    flex-grow: 1;\n    text-align: center;\n    text-overflow: ellipsis;\n    overflow: hidden;\n    white-space: nowrap;\n  "], ["\n    padding: 0px 30px;\n    font-size: 14px;\n    text-transform: uppercase;\n    letter-spacing: 1px;\n    color: black;\n    flex-grow: 1;\n    text-align: center;\n    text-overflow: ellipsis;\n    overflow: hidden;\n    white-space: nowrap;\n  "])));
     }
     /**
      * @return {?}
@@ -3629,7 +3952,6 @@ var DxcTagComponent = /** @class */ (function () {
         this.tagContent = "" + this.setTagContentDynamicStyle(this.defaultInputs.getValue());
         this.iconContainer = "" + this.setIconContainerDynamicStyle(this.defaultInputs.getValue());
         this.shadowDepth = this.getShadowDepth();
-        this.styledLink = this.getStyledLink();
     };
     /**
      * @param {?} changes
@@ -3697,15 +4019,6 @@ var DxcTagComponent = /** @class */ (function () {
         return (this.isHovered && (this.isClickDefined || (this.linkHref !== null && this.linkHref !== undefined))) ? '2' : '1';
     };
     /**
-     * @return {?}
-     */
-    DxcTagComponent.prototype.getStyledLink = /**
-     * @return {?}
-     */
-    function () {
-        return css(templateObject_2$a || (templateObject_2$a = __makeTemplateObject(["text-decoration: none"], ["text-decoration: none"])));
-    };
-    /**
      * @param {?} input
      * @return {?}
      */
@@ -3714,7 +4027,7 @@ var DxcTagComponent = /** @class */ (function () {
      * @return {?}
      */
     function (input) {
-        return css(templateObject_5$7 || (templateObject_5$7 = __makeTemplateObject(["\n      display: inline-flex;\n      ", ";\n      ", ";\n    "], ["\n      display: inline-flex;\n      ", ";\n      ", ";\n    "])), this.isClickDefined || (this.linkHref !== null && this.linkHref !== undefined) ? css(templateObject_3$a || (templateObject_3$a = __makeTemplateObject(["cursor: pointer"], ["cursor: pointer"]))) : css(templateObject_4$8 || (templateObject_4$8 = __makeTemplateObject(["cursor: unset"], ["cursor: unset"]))), this.utils.getMargins(input.margin));
+        return css(templateObject_5$7 || (templateObject_5$7 = __makeTemplateObject(["\n      display: inline-flex;\n      ", ";\n      ", ";\n    "], ["\n      display: inline-flex;\n      ", ";\n      ", ";\n    "])), this.isClickDefined || (this.linkHref !== null && this.linkHref !== undefined) ? css(templateObject_3$b || (templateObject_3$b = __makeTemplateObject(["cursor: pointer"], ["cursor: pointer"]))) : css(templateObject_4$8 || (templateObject_4$8 = __makeTemplateObject(["cursor: unset"], ["cursor: unset"]))), this.utils.getMargins(input.margin));
     };
     /**
      * @param {?} input
@@ -3736,7 +4049,7 @@ var DxcTagComponent = /** @class */ (function () {
      * @return {?}
      */
     function (input) {
-        return css(templateObject_11$1 || (templateObject_11$1 = __makeTemplateObject(["\n        display: inline-flex;\n        width: 48px;\n        justify-content: center;\n        ", "\n    "], ["\n        display: inline-flex;\n        width: 48px;\n        justify-content: center;\n        ", "\n    "])), input.iconBgColor ? css(templateObject_9$3 || (templateObject_9$3 = __makeTemplateObject(["background:  ", ""], ["background:  ", ""])), input.iconBgColor) : css(templateObject_10$3 || (templateObject_10$3 = __makeTemplateObject(["background:black"], ["background:black"]))));
+        return css(templateObject_11$1 || (templateObject_11$1 = __makeTemplateObject(["\n        display: inline-flex;\n        width: 48px;\n        justify-content: center;\n        ", "\n    "], ["\n        display: inline-flex;\n        width: 48px;\n        justify-content: center;\n        ", "\n    "])), input.iconBgColor ? css(templateObject_9$3 || (templateObject_9$3 = __makeTemplateObject(["background:  ", ""], ["background:  ", ""])), input.iconBgColor) : css(templateObject_10$2 || (templateObject_10$2 = __makeTemplateObject(["background:black"], ["background:black"]))));
     };
     DxcTagComponent.decorators = [
         { type: Component, args: [{
@@ -3805,7 +4118,7 @@ if (false) {
      */
     DxcTagComponent.prototype.utils;
 }
-var templateObject_1$d, templateObject_2$a, templateObject_3$a, templateObject_4$8, templateObject_5$7, templateObject_6$6, templateObject_7$6, templateObject_8$6, templateObject_9$3, templateObject_10$3, templateObject_11$1;
+var templateObject_1$e, templateObject_2$c, templateObject_3$b, templateObject_4$8, templateObject_5$7, templateObject_6$6, templateObject_7$6, templateObject_8$6, templateObject_9$3, templateObject_10$2, templateObject_11$1;
 
 /**
  * @fileoverview added by tsickle
@@ -3821,11 +4134,7 @@ var DxcTagModule = /** @class */ (function () {
                     imports: [
                         CommonModule,
                         MatIconModule,
-                        DxcBoxModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        DxcBoxModule
                     ],
                     exports: [DxcTagComponent],
                     entryComponents: [DxcBoxComponent]
@@ -3933,16 +4242,16 @@ var DxcProgressbarComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_3$b || (templateObject_3$b = __makeTemplateObject(["\n      ", "\n      .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n    "], ["\n      ", "\n      .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ",
+        return css(templateObject_3$c || (templateObject_3$c = __makeTemplateObject(["\n      ", "\n      .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n    "], ["\n      ", "\n      .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ",
             "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n    "])), this.utils.getMargins(inputs.margin), inputs.overlay
-            ? css(templateObject_1$e || (templateObject_1$e = __makeTemplateObject(["\n                background-color: rgba(0, 0, 0, 0.7);\n              "], ["\n                background-color: rgba(0, 0, 0, 0.7);\n              "]))) : css(templateObject_2$b || (templateObject_2$b = __makeTemplateObject(["\n                background-color: transparent;\n              "], ["\n                background-color: transparent;\n              "]))));
+            ? css(templateObject_1$f || (templateObject_1$f = __makeTemplateObject(["\n                background-color: rgba(0, 0, 0, 0.7);\n              "], ["\n                background-color: rgba(0, 0, 0, 0.7);\n              "]))) : css(templateObject_2$d || (templateObject_2$d = __makeTemplateObject(["\n                background-color: transparent;\n              "], ["\n                background-color: transparent;\n              "]))));
     };
     DxcProgressbarComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-progressbar",
-                    template: "<div class=\"progressContainer\" theme [ngClass]=\"[overlay ? 'overlayed' : '']\">\r\n  <div class=\"backOverlay\" *ngIf=\"overlay\"></div>\r\n  <div class=\"labelContainer\" [ngClass]=\"[overlay ? '' : 'notOverlayed']\">\r\n    <span class=\"label\" *ngIf=\"label\">{{ label }}</span>\r\n    <span class=\"value\" *ngIf=\"(value || value === 0) && showValue\"\r\n      >{{ value }}%</span\r\n    >\r\n  </div>\r\n  <mat-progress-bar value=\"{{ value }}\" mode=\"{{ mode }}\"></mat-progress-bar>\r\n</div>\r\n",
+                    template: "<div class=\"progressContainer\" [ngClass]=\"[overlay ? 'overlayed' : '']\">\r\n  <div class=\"backOverlay\" *ngIf=\"overlay\"></div>\r\n  <div class=\"labelContainer\" [ngClass]=\"[overlay ? '' : 'notOverlayed']\">\r\n    <span class=\"label\" *ngIf=\"label\">{{ label }}</span>\r\n    <span class=\"value\" *ngIf=\"(value || value === 0) && showValue\"\r\n      >{{ value }}%</span\r\n    >\r\n  </div>\r\n  <mat-progress-bar value=\"{{ value }}\" mode=\"{{ mode }}\"></mat-progress-bar>\r\n</div>\r\n",
                     providers: [CssUtils],
-                    styles: [":host{display:block;max-width:80%;min-width:685px;margin:15px;height:auto}:host .progressContainer{width:100%}:host.absolute{position:absolute;max-width:100%;width:100%;margin:0;height:100%}:host.absolute ::ng-deep mat-progress-bar{width:80%}:host.absolute .labelContainer{width:80%}:host .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1);background-color:#000000b3}:host .overlayed{height:100%;-webkit-box-pack:center;justify-content:center;-webkit-box-align:center;align-items:center;top:0;left:0;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;position:fixed;z-index:3120;display:-webkit-box;display:flex}:host ::ng-deep mat-progress-bar{border-radius:50px;height:9px;max-width:100%;min-width:685px;z-index:1;width:auto}:host ::ng-deep mat-progress-bar .mat-progress-bar-fill::after{background-color:var(--yellow)}:host ::ng-deep mat-progress-bar .mat-progress-bar-background{fill:transparent}:host .labelContainer{z-index:1;font-size:12px;font-family:\"Open Sans\",sans-serif;max-width:100%;min-width:685px;margin-bottom:8px;display:-webkit-box;display:flex}:host .labelContainer .label{display:block;text-align:left;width:95%;text-transform:uppercase;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}:host .labelContainer .value{display:-webkit-inline-box;display:inline-flex;-webkit-box-pack:end;justify-content:flex-end;width:5%}", ":host.light{color:var(--white)}:host.light .notOverlayed{color:var(--black)}:host.light mat-progress-bar ::ng-deep .mat-progress-bar-buffer{background-color:#0000004d}", ":host.dark{color:var(--white)}:host.dark .notOverlayed{color:var(--white)}:host.dark mat-progress-bar ::ng-deep .mat-progress-bar-buffer{background-color:#ffffff4d}"]
+                    styles: [":host{display:block;max-width:80%;min-width:685px;margin:15px;height:auto}:host .progressContainer{width:100%}:host.absolute{position:absolute;max-width:100%;width:100%;margin:0;height:100%}:host.absolute ::ng-deep mat-progress-bar{width:80%}:host.absolute .labelContainer{width:80%}:host .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;transition:opacity 225ms cubic-bezier(.4,0,.2,1);background-color:#000000b3}:host .overlayed{height:100%;justify-content:center;align-items:center;top:0;left:0;flex-direction:column;position:fixed;z-index:3120;display:flex}:host ::ng-deep mat-progress-bar{border-radius:50px;height:9px;max-width:100%;min-width:685px;z-index:1;width:auto}:host ::ng-deep mat-progress-bar .mat-progress-bar-fill::after{background-color:var(--yellow,#ffed00)}:host ::ng-deep mat-progress-bar .mat-progress-bar-background{fill:transparent}:host .labelContainer{z-index:1;font-size:12px;font-family:\"Open Sans\",sans-serif;max-width:100%;min-width:685px;margin-bottom:8px;display:flex}:host .labelContainer .label{display:block;text-align:left;width:95%;text-transform:uppercase;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}:host .labelContainer .value{display:inline-flex;justify-content:flex-end;width:5%}", ":host.light{color:var(--white,#fff)}:host.light .notOverlayed{color:var(--black,#000)}:host.light mat-progress-bar ::ng-deep .mat-progress-bar-buffer{background-color:#0000004d}", ":host.dark{color:var(--white,#fff)}:host.dark .notOverlayed{color:var(--white,#fff)}:host.dark mat-progress-bar ::ng-deep .mat-progress-bar-buffer{background-color:#ffffff4d}"]
                 }] }
     ];
     /** @nocollapse */
@@ -3994,7 +4303,7 @@ if (false) {
      */
     DxcProgressbarComponent.prototype.utils;
 }
-var templateObject_1$e, templateObject_2$b, templateObject_3$b;
+var templateObject_1$f, templateObject_2$d, templateObject_3$c;
 
 /**
  * @fileoverview added by tsickle
@@ -4007,11 +4316,7 @@ var DxcProgressbarModule = /** @class */ (function () {
     DxcProgressbarModule.decorators = [
         { type: NgModule, args: [{
                     declarations: [DxcProgressbarComponent],
-                    imports: [CommonModule, MatProgressBarModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })],
+                    imports: [CommonModule, MatProgressBarModule],
                     exports: [DxcProgressbarComponent]
                 },] }
     ];
@@ -4038,7 +4343,8 @@ var DxcRadioComponent = /** @class */ (function () {
             required: false,
             labelPosition: "after",
             margin: null,
-            size: "medium"
+            size: "fitContent",
+            value: null
         });
         this.sizes = {
             small: "120px",
@@ -4047,7 +4353,7 @@ var DxcRadioComponent = /** @class */ (function () {
             fillParent: "100%",
             fitContent: "unset"
         };
-        this.checkedChange = new EventEmitter();
+        this.onChange = new EventEmitter();
     }
     /**
      * @param {?} changes
@@ -4066,6 +4372,7 @@ var DxcRadioComponent = /** @class */ (function () {
             this.isLight = true;
             this.isDark = false;
         }
+        this.renderedChecked = this.checked;
         this.labelPosition === "before" ? "before" : "after";
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
@@ -4092,7 +4399,7 @@ var DxcRadioComponent = /** @class */ (function () {
         if (inputs.size === "fillParent") {
             return this.utils.calculateWidth(this.sizes, inputs);
         }
-        return css(templateObject_1$f || (templateObject_1$f = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
+        return css(templateObject_1$g || (templateObject_1$g = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
     };
     /**
      * @return {?}
@@ -4101,18 +4408,26 @@ var DxcRadioComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
+        this.renderedChecked = this.checked;
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
     };
     /**
-     * @param {?} event
+     * @param {?} $event
      * @return {?}
      */
-    DxcRadioComponent.prototype.onChange = /**
-     * @param {?} event
+    DxcRadioComponent.prototype.onValueChange = /**
+     * @param {?} $event
      * @return {?}
      */
-    function (event) {
-        this.checkedChange.emit(event.source.checked);
+    function ($event) {
+        this.onChange.emit($event.source.checked);
+        if (this.checked === undefined || this.checked === null) {
+            this.renderedChecked = $event.source.checked;
+        }
+        else {
+            $event.source.checked = this.renderedChecked;
+            $event.source._inputElement.nativeElement.checked = this.renderedChecked;
+        }
     };
     /**
      * @param {?} labelPosition
@@ -4124,7 +4439,7 @@ var DxcRadioComponent = /** @class */ (function () {
      */
     function (labelPosition) {
         if (labelPosition === "before") {
-            return css(templateObject_2$c || (templateObject_2$c = __makeTemplateObject(["\n        text-align: end;\n      "], ["\n        text-align: end;\n      "])));
+            return css(templateObject_2$e || (templateObject_2$e = __makeTemplateObject(["\n        text-align: end;\n      "], ["\n        text-align: end;\n      "])));
         }
     };
     /**
@@ -4138,15 +4453,24 @@ var DxcRadioComponent = /** @class */ (function () {
     function (inputs) {
         return css(templateObject_6$7 || (templateObject_6$7 = __makeTemplateObject(["\n      display: inline-flex;\n\n      ", "\n      ", "\n      mat-radio-button {\n        width: 100%;\n        .mat-radio-label {\n          white-space: normal;\n          .mat-radio-label-content {\n            padding: 0px !important;\n            width: calc(100% - 50px);\n            ", "\n          }\n          .mat-radio-required {\n            margin-right: 1px;\n          }\n          display: inline-flex;\n          align-items: center;\n\n          .mat-radio-container {\n            ", "\n\n            .mat-radio-frame {\n              border-radius: 4px;\n            }\n          }\n        }\n\n        &.mat-radio-disabled {\n          .mat-radio-label {\n            cursor: not-allowed;\n          }\n        }\n      }\n    "], ["\n      display: inline-flex;\n\n      ", "\n      ", "\n      mat-radio-button {\n        width: 100%;\n        .mat-radio-label {\n          white-space: normal;\n          .mat-radio-label-content {\n            padding: 0px !important;\n            width: calc(100% - 50px);\n            ", "\n          }\n          .mat-radio-required {\n            margin-right: 1px;\n          }\n          display: inline-flex;\n          align-items: center;\n\n          .mat-radio-container {\n            ",
             "\n\n            .mat-radio-frame {\n              border-radius: 4px;\n            }\n          }\n        }\n\n        &.mat-radio-disabled {\n          .mat-radio-label {\n            cursor: not-allowed;\n          }\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs), this.setTextAlign(inputs.labelPosition), inputs.labelPosition === "after"
-            ? css(templateObject_3$c || (templateObject_3$c = __makeTemplateObject(["\n                margin-right: 15px;\n                margin-left: 15px;\n                margin-top: 10px;\n                margin-bottom: 10px;\n              "], ["\n                margin-right: 15px;\n                margin-left: 15px;\n                margin-top: 10px;\n                margin-bottom: 10px;\n              "]))) : inputs.labelPosition === "before"
+            ? css(templateObject_3$d || (templateObject_3$d = __makeTemplateObject(["\n                margin-right: 15px;\n                margin-left: 15px;\n                margin-top: 10px;\n                margin-bottom: 10px;\n              "], ["\n                margin-right: 15px;\n                margin-left: 15px;\n                margin-top: 10px;\n                margin-bottom: 10px;\n              "]))) : inputs.labelPosition === "before"
             ? css(templateObject_4$9 || (templateObject_4$9 = __makeTemplateObject(["\n                margin-left: 15px;\n                margin-right: 15px;\n                margin-top: 10px;\n                margin-bottom: 10px;\n              "], ["\n                margin-left: 15px;\n                margin-right: 15px;\n                margin-top: 10px;\n                margin-bottom: 10px;\n              "]))) : css(templateObject_5$8 || (templateObject_5$8 = __makeTemplateObject([""], [""]))));
+    };
+    /**
+     * @return {?}
+     */
+    DxcRadioComponent.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this.utils = null;
     };
     DxcRadioComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-radio",
-                    template: "<mat-radio-button\r\n  theme\r\n  [labelPosition]=\"labelPosition ? labelPosition :  'after'\"\r\n  [disabled]=\"disabled\"\r\n  [name]=\"name\"\r\n  [required]=\"required\"\r\n  (change)=\"onChange($event)\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [checked]=\"checked\"\r\n>\r\n<span *ngIf=\"label\" [ngClass] = \"labelPosition === 'before' ? 'label-before' : 'label-after'\">\r\n  <span *ngIf=\"required\" class=\"mat-radio-required\" >*</span>\r\n  <span>{{label}}</span>\r\n</span>\r\n</mat-radio-button>\r\n",
+                    template: "<mat-radio-button\r\n  [labelPosition]=\"labelPosition ? labelPosition :  'after'\"\r\n  [disabled]=\"disabled\"\r\n  [name]=\"name\"\r\n  [required]=\"required\"\r\n  (change)=\"onValueChange($event)\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [checked]=\"renderedChecked\"\r\n  [value]=\"value\"\r\n>\r\n<span *ngIf=\"label\" [ngClass] = \"labelPosition === 'before' ? 'label-before' : 'label-after'\">\r\n  <span *ngIf=\"required\" class=\"mat-radio-required\" >*</span>\r\n  <span>{{label}}</span>\r\n</span>\r\n</mat-radio-button>\r\n",
                     providers: [CssUtils],
-                    styles: [":host.light{display:-webkit-inline-box;display:inline-flex}:host.light ::ng-deep label.mat-radio-label .mat-radio-required{color:var(--darkRed)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout{display:-webkit-inline-box;display:inline-flex;-webkit-box-align:center;align-items:center}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container{margin:10px 15px;width:24px;height:24px}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container .mat-radio-button-frame{border-radius:4px}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container .mat-radio-button-background svg path{stroke:var(--black)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container .mat-radio-button-background .mat-radio-button-mixedmark{background-color:var(--black)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-inner-circle{background-color:var(--black)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-outer-circle{border-color:var(--black)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-ripple .mat-ripple-element:not(.mat-radio-persistent-ripple){opacity:.1;background-color:var(--darkGrey)}", ":host.dark ::ng-deep label.mat-radio-label .mat-radio-required{color:var(--lightRed)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-mixedmark{background-color:var(--black)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-label-content{color:var(--white)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-outer-circle{border-color:var(--white)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-inner-circle{border-color:var(--yellow);background-color:var(--yellow)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-ripple .mat-ripple-element:not(.mat-radio-persistent-ripple){opacity:.25;background-color:var(--darkGrey)}:host.dark mat-radio-button.mat-radio-disabled ::ng-deep .mat-radio-label-content{color:var(--darkGrey)}:host.dark mat-radio-button.mat-radio-disabled ::ng-deep .mat-radio-outer-circle{border-color:var(--darkGrey)}:host.dark mat-radio-button.mat-radio-disabled ::ng-deep .mat-radio-inner-circle{background-color:var(--darkGrey)}"]
+                    styles: [":host.light{display:inline-flex}:host.light ::ng-deep label.mat-radio-label .mat-radio-required{color:var(--darkRed,#d0011b)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout{display:inline-flex;align-items:center}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container{margin:10px 15px;width:24px;height:24px}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container .mat-radio-button-frame{border-radius:4px}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container .mat-radio-button-background svg path{stroke:var(--black,#000)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep label.mat-radio-button-layout .mat-radio-button-inner-container .mat-radio-button-background .mat-radio-button-mixedmark{background-color:var(--black,#000)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-inner-circle{background-color:var(--black,#000)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-outer-circle{border-color:var(--black,#000)}:host.light mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-ripple .mat-ripple-element:not(.mat-radio-persistent-ripple){opacity:.1;background-color:var(--darkGrey,#666)}", ":host.dark ::ng-deep label.mat-radio-label .mat-radio-required{color:var(--lightRed,#ff6161)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-mixedmark{background-color:var(--black,#000)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-label-content{color:var(--white,#fff)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-outer-circle{border-color:var(--white,#fff)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-inner-circle{border-color:var(--yellow,#ffed00);background-color:var(--yellow,#ffed00)}:host.dark mat-radio-button:not(.mat-radio-disabled) ::ng-deep .mat-radio-ripple .mat-ripple-element:not(.mat-radio-persistent-ripple){opacity:.25;background-color:var(--darkGrey,#666)}:host.dark mat-radio-button.mat-radio-disabled ::ng-deep .mat-radio-label-content{color:var(--darkGrey,#666)}:host.dark mat-radio-button.mat-radio-disabled ::ng-deep .mat-radio-outer-circle{border-color:var(--darkGrey,#666)}:host.dark mat-radio-button.mat-radio-disabled ::ng-deep .mat-radio-inner-circle{background-color:var(--darkGrey,#666)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -4162,9 +4486,10 @@ var DxcRadioComponent = /** @class */ (function () {
         name: [{ type: Input }],
         required: [{ type: Input }],
         labelPosition: [{ type: Input }],
-        checkedChange: [{ type: Output }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
+        value: [{ type: Input }],
+        onChange: [{ type: Output }],
         className: [{ type: HostBinding, args: ["class",] }],
         isLight: [{ type: HostBinding, args: ["class.light",] }],
         isDark: [{ type: HostBinding, args: ["class.dark",] }]
@@ -4189,17 +4514,21 @@ if (false) {
     /** @type {?} */
     DxcRadioComponent.prototype.labelPosition;
     /** @type {?} */
-    DxcRadioComponent.prototype.checkedChange;
-    /** @type {?} */
     DxcRadioComponent.prototype.margin;
     /** @type {?} */
     DxcRadioComponent.prototype.size;
+    /** @type {?} */
+    DxcRadioComponent.prototype.value;
+    /** @type {?} */
+    DxcRadioComponent.prototype.onChange;
     /** @type {?} */
     DxcRadioComponent.prototype.className;
     /** @type {?} */
     DxcRadioComponent.prototype.isLight;
     /** @type {?} */
     DxcRadioComponent.prototype.isDark;
+    /** @type {?} */
+    DxcRadioComponent.prototype.renderedChecked;
     /** @type {?} */
     DxcRadioComponent.prototype.defaultInputs;
     /** @type {?} */
@@ -4210,7 +4539,7 @@ if (false) {
      */
     DxcRadioComponent.prototype.utils;
 }
-var templateObject_1$f, templateObject_2$c, templateObject_3$c, templateObject_4$9, templateObject_5$8, templateObject_6$7;
+var templateObject_1$g, templateObject_2$e, templateObject_3$d, templateObject_4$9, templateObject_5$8, templateObject_6$7;
 
 /**
  * @fileoverview added by tsickle
@@ -4224,13 +4553,9 @@ var DxcRadioModule = /** @class */ (function () {
         { type: NgModule, args: [{
                     declarations: [DxcRadioComponent],
                     imports: [
-                        BrowserModule,
+                        CommonModule,
                         FormsModule,
                         MatRadioModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
                     ],
                     exports: [DxcRadioComponent]
                 },] }
@@ -4254,12 +4579,11 @@ var DxcSelectComponent = /** @class */ (function () {
         this.disabled = false;
         this.required = false;
         this.iconPosition = "before";
-        this.size = "medium";
-        this.valueChange = new EventEmitter();
+        this.size = "fillParent";
+        this.onChange = new EventEmitter();
         this.iconsToShow = []; //Auxiliar property used to get iconSRC for several values
         //Auxiliar property used to get iconSRC for several values
         this.labeltoShow = []; //The value is not the correct valur to display. Use label instead
-        //The value is not the correct valur to display. Use label instead
         this.defaultInputs = new BehaviorSubject({
             theme: "light",
             multiple: false,
@@ -4284,9 +4608,10 @@ var DxcSelectComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
+        this.renderedValue = this.value || '';
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
-        if (this.value) {
-            this.getIconAndLabelByValue(this.value);
+        if (this.renderedValue) {
+            this.getIconAndLabelByValue(this.renderedValue);
         }
     };
     /**
@@ -4307,7 +4632,10 @@ var DxcSelectComponent = /** @class */ (function () {
             this.isDark = false;
         }
         this.hasOptionsOnlyIcons();
-        this.getIconAndLabelByValue(this.value);
+        this.renderedValue = this.value;
+        if (this._dxcSelect)
+            this._dxcSelect.writeValue(this.renderedValue);
+        this.getIconAndLabelByValue(this.renderedValue);
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
          * @param {?} result
@@ -4330,9 +4658,18 @@ var DxcSelectComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
+        // if (this.value === undefined || this.value === null) {
+        //   this.renderedValue = $event.value;
+        //   this.getIconAndLabelByValue(this.renderedValue);
+        // } else {
+        //   this.renderedValue = $event.value;
+        //   $event.source._selectionModel.clear();
+        //   $event.source.writeValue(this.renderedValue);
+        //   $event.value = this.renderedValue;
+        // }
+        this.renderedValue = $event.value;
         this.value = $event.value;
-        this.getIconAndLabelByValue(this.value);
-        this.valueChange.emit(this.value);
+        this.onChange.emit($event.value);
     };
     /**
      * @return {?}
@@ -4383,14 +4720,14 @@ var DxcSelectComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_1$g || (templateObject_1$g = __makeTemplateObject(["\n      ", "\n      ", "\n    "], ["\n      ", "\n      ", "\n    "])), this.utils.getMargins(inputs.margin), this.utils.calculateWidth(this.sizes, inputs));
+        return css(templateObject_1$h || (templateObject_1$h = __makeTemplateObject(["\n      ", "\n      ", "\n    "], ["\n      ", "\n      ", "\n    "])), this.utils.getMargins(inputs.margin), this.utils.calculateWidth(this.sizes, inputs));
     };
     DxcSelectComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-select",
-                    template: "<mat-form-field theme>\r\n  <mat-label>{{ label }}</mat-label>\r\n  <mat-select\r\n    theme\r\n    disableOptionCentering\r\n    [panelClass]=\"\r\n      onlyHasIcons && !multiple\r\n        ? 'dxc-panel-select-class panel-icons'\r\n        : !onlyHasIcons && multiple\r\n        ? 'dxc-panel-select-class multiple'\r\n        : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'\r\n    \"\r\n    (selectionChange)=\"valueChanged($event)\"\r\n    [disableRipple]=\"disableRipple\"\r\n    [required]=\"required\"\r\n    [disabled]=\"disabled\"\r\n    [multiple]=\"multiple\"\r\n    [value]=\"value\"\r\n  >\r\n    <mat-select-trigger theme>\r\n      <ng-container *ngIf=\"value && onlyHasIcons\">\r\n        <div *ngFor=\"let icon of iconsToShow\">\r\n          <img src=\"{{ icon }}\" />\r\n        </div>\r\n      </ng-container>\r\n\r\n      <div\r\n        *ngIf=\"value && !onlyHasIcons\"\r\n        [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\"\r\n      >\r\n        <img *ngIf=\"iconsToShow[0] && !this.multiple && iconsToShow.length === 1\" src=\"{{ iconsToShow[0] }}\" />\r\n        <span>{{ labeltoShow }}</span>\r\n    </div>\r\n    </mat-select-trigger>\r\n\r\n    <mat-option\r\n      theme\r\n      *ngFor=\"let option of options; index as i\"\r\n      value=\"{{ option.value }}\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\"\r\n    >\r\n      <img *ngIf=\"option.iconSrc\" src=\"{{ option.iconSrc }}\" />\r\n      <span *ngIf=\"option.label\">{{ option.label }}</span>\r\n    </mat-option>\r\n  </mat-select>\r\n  <input type=\"hidden\" name=\"name\" value=\"{{value}}\" />\r\n</mat-form-field>\r\n",
+                    template: "<mat-form-field>\r\n  <mat-label>{{ label }}</mat-label>\r\n  <mat-select\r\n    (selectionChange)=\"valueChanged($event)\"\r\n    [disableRipple]=\"disableRipple\"\r\n    [required]=\"required\"\r\n    [disabled]=\"disabled\"\r\n    [multiple]=\"multiple\"\r\n    [value]=\"renderedValue\"\r\n  >\r\n    <mat-option theme\r\n      *ngFor=\"let option of options; index as i\"\r\n      [value]=\"option.value\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\"\r\n    >\r\n      <img *ngIf=\"option.iconSrc\" src=\"{{ option.iconSrc }}\" />\r\n      <span *ngIf=\"option.label\">{{ option.label }}</span>\r\n    </mat-option>\r\n  </mat-select>\r\n  <input type=\"hidden\" name=\"name\" value=\"{{renderedValue}}\" />\r\n</mat-form-field>\r\n",
                     providers: [CssUtils],
-                    styles: ["::ng-deep .dxc-panel-select-class{position:absolute;top:27px}::ng-deep .dxc-panel-select-class ::ng-deep{min-width:100%!important}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option{width:100%;height:42px;padding:10px 20px;margin-right:0}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option .mat-option-text{display:-webkit-box;display:flex;-webkit-box-flex:unset;flex-grow:unset;-webkit-box-align:center;align-items:center;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.mat-selected{background:var(--lightGrey)}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option:hover:not(.mat-option-disabled){background:var(--darkWhite)}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.mat-option-multiple{padding-left:11px 15px}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.mat-option-multiple .mat-pseudo-checkbox{width:20px;height:20px;margin-right:15px}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.icon-after .mat-option-text{-webkit-box-orient:horizontal;-webkit-box-direction:reverse;flex-direction:row-reverse}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.icon-after img{margin-left:11px}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.icon-before img{margin-right:10px}::ng-deep .dxc-panel-select-class mat-pseudo-checkbox.mat-pseudo-checkbox-checked{background:var(--yellow)}::ng-deep .dxc-panel-select-class mat-pseudo-checkbox.mat-pseudo-checkbox-checked::after{color:var(--black);top:2.4px;left:1px;width:12px;height:6px}::ng-deep .dxc-panel-select-class img{width:20px;height:20px}::ng-deep .dxc-panel-select-class.panel-icons{max-width:115px!important}:host{display:block}:host .mat-option.mat-active{background:var(--lightGrey)}:host mat-select-trigger{display:-webkit-box;display:flex}:host mat-select-trigger div{display:-webkit-box;display:flex}:host mat-select-trigger div.icon-after{-webkit-box-pack:end;justify-content:flex-end;-webkit-box-orient:horizontal;-webkit-box-direction:reverse;flex-direction:row-reverse}:host mat-select-trigger div.icon-after img{margin-left:11px}:host mat-select-trigger div.icon-before img{margin-right:11px}:host .mat-form-field{width:100%}:host .mat-form-field-disabled{cursor:not-allowed;opacity:.69}:host .mat-form-field-disabled::ng-deep .mat-form-field-underline{background-color:var(--lightGrey)}:host .mat-form-field-disabled::ng-deep .mat-select-disabled .mat-select-trigger{cursor:not-allowed}:host .mat-form-field-disabled::ng-deep .mat-form-field-label,:host .mat-form-field-disabled::ng-deep .mat-select-arrow{color:var(--lightGrey)}:host div{display:inline}:host div:not(:last-child)::after{content:\",\";margin:0 2px}:host div img{width:20px;height:20px;padding:0 2px}:host ::ng-deep .mat-form-field-infix{padding-bottom:6px;height:20px}:host ::ng-deep .mat-form-field-label-wrapper{display:-webkit-box;display:flex}:host ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label{-webkit-box-orient:horizontal;-webkit-box-direction:reverse;flex-direction:row-reverse;-webkit-box-pack:end;justify-content:flex-end;display:-webkit-box!important;display:flex!important}:host ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed)}::ng-deep .cdk-overlay-pane{-webkit-transform:translateX(0)!important;transform:translateX(0)!important}", ":host.dxc-light ::ng-deep .mat-form-field-label:not(.mat-form-field-empty){color:var(--black)}:host.dxc-light ::ng-deep .mat-form-field-label.mat-form-field-empty{color:var(--darkGrey)}:host.dxc-light ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-underline{background-color:var(--black)}", ":host.dxc-dark ::ng-deep .mat-form-field-label:not(.mat-form-field-empty){color:var(--white)!important}:host.dxc-dark ::ng-deep .mat-form-field-label.mat-form-field-empty{color:var(--lightGrey)!important}:host.dxc-dark .mat-form-field ::ng-deep .mat-select-arrow,:host.dxc-dark .mat-form-field ::ng-deep .mat-select-value{color:var(--white)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-ripple{background-color:var(--white)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-underline{background-color:var(--white)}:host.dxc-dark .mat-form-field-disabled::ng-deep .mat-form-field-underline{background-color:var(--darkGrey)}:host.dxc-dark .mat-form-field-disabled::ng-deep .mat-form-field-label,:host.dxc-dark .mat-form-field-disabled::ng-deep .mat-select-arrow{color:var(--darkGrey)}"]
+                    styles: ["::ng-deep .dxc-panel-select-class{position:absolute;top:27px}::ng-deep .dxc-panel-select-class ::ng-deep{min-width:100%!important}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option{width:100%;height:42px;padding:10px 20px;margin-right:0}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option .mat-option-text{display:flex;flex-grow:unset;align-items:center;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.mat-selected{background:var(--lightGrey,#d9d9d9)}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option:hover:not(.mat-option-disabled){background:var(--darkWhite,#eee)}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.mat-option-multiple{padding-left:11px 15px}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.mat-option-multiple .mat-pseudo-checkbox{width:20px;height:20px;margin-right:15px}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.icon-after .mat-option-text{flex-direction:row-reverse}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.icon-after img{margin-left:11px}::ng-deep .dxc-panel-select-class.mat-select-panel mat-option.icon-before img{margin-right:10px}::ng-deep .dxc-panel-select-class mat-pseudo-checkbox.mat-pseudo-checkbox-checked{background:var(--yellow,#ffed00)}::ng-deep .dxc-panel-select-class mat-pseudo-checkbox.mat-pseudo-checkbox-checked::after{color:var(--black,#000);top:2.4px;left:1px;width:12px;height:6px}::ng-deep .dxc-panel-select-class img{width:20px;height:20px}::ng-deep .dxc-panel-select-class.panel-icons{max-width:115px!important}:host{display:block}:host .mat-option.mat-active{background:var(--lightGrey,#d9d9d9)}:host mat-select-trigger{display:flex}:host mat-select-trigger div{display:flex}:host mat-select-trigger div.icon-after{justify-content:flex-end;flex-direction:row-reverse}:host mat-select-trigger div.icon-after img{margin-left:11px}:host mat-select-trigger div.icon-before img{margin-right:11px}:host .mat-form-field{width:100%}:host .mat-form-field-disabled{cursor:not-allowed;opacity:.69}:host .mat-form-field-disabled::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}:host .mat-form-field-disabled::ng-deep .mat-select-disabled .mat-select-trigger{cursor:not-allowed}:host .mat-form-field-disabled::ng-deep .mat-form-field-label,:host .mat-form-field-disabled::ng-deep .mat-select-arrow{color:var(--lightGrey,#d9d9d9)}:host div{display:inline}:host div:not(:last-child)::after{content:\",\";margin:0 2px}:host div img{width:20px;height:20px;padding:0 2px}:host ::ng-deep .mat-form-field-infix{padding-bottom:6px;height:20px}:host ::ng-deep .mat-form-field-label-wrapper{display:flex}:host ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label{flex-direction:row-reverse;justify-content:flex-end;display:flex!important}:host ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed,#d0011b)}::ng-deep .cdk-overlay-pane{transform:translateX(0)!important}", ":host.dxc-light ::ng-deep .mat-form-field-label:not(.mat-form-field-empty){color:var(--black,#000)}:host.dxc-light ::ng-deep .mat-form-field-label.mat-form-field-empty{color:var(--darkGrey,#666)}:host.dxc-light ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-underline{background-color:var(--black,#000)}", ":host.dxc-dark ::ng-deep .mat-form-field-label:not(.mat-form-field-empty){color:var(--white,#fff)!important}:host.dxc-dark ::ng-deep .mat-form-field-label.mat-form-field-empty{color:var(--lightGrey,#d9d9d9)!important}:host.dxc-dark .mat-form-field ::ng-deep .mat-select-arrow,:host.dxc-dark .mat-form-field ::ng-deep .mat-select-value{color:var(--white,#fff)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-ripple{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field-disabled::ng-deep .mat-form-field-underline{background-color:var(--darkGrey,#666)}:host.dxc-dark .mat-form-field-disabled::ng-deep .mat-form-field-label,:host.dxc-dark .mat-form-field-disabled::ng-deep .mat-select-arrow{color:var(--darkGrey,#666)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -4414,7 +4751,8 @@ var DxcSelectComponent = /** @class */ (function () {
         label: [{ type: Input }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
-        valueChange: [{ type: Output }]
+        onChange: [{ type: Output }],
+        _dxcSelect: [{ type: ViewChild, args: ['dxcSelect', { static: false },] }]
     };
     return DxcSelectComponent;
 }());
@@ -4452,11 +4790,15 @@ if (false) {
     /** @type {?} */
     DxcSelectComponent.prototype.size;
     /** @type {?} */
-    DxcSelectComponent.prototype.valueChange;
+    DxcSelectComponent.prototype.onChange;
+    /** @type {?} */
+    DxcSelectComponent.prototype.renderedValue;
     /** @type {?} */
     DxcSelectComponent.prototype.iconsToShow;
     /** @type {?} */
     DxcSelectComponent.prototype.labeltoShow;
+    /** @type {?} */
+    DxcSelectComponent.prototype._dxcSelect;
     /** @type {?} */
     DxcSelectComponent.prototype.defaultInputs;
     /** @type {?} */
@@ -4467,7 +4809,7 @@ if (false) {
      */
     DxcSelectComponent.prototype.utils;
 }
-var templateObject_1$g;
+var templateObject_1$h;
 
 /**
  * @fileoverview added by tsickle
@@ -4484,11 +4826,8 @@ var DXCSelectModule = /** @class */ (function () {
                         CommonModule,
                         MatSelectModule,
                         MatFormFieldModule,
-                        FormsModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        ThemeModule,
+                        FormsModule
                     ],
                     exports: [DxcSelectComponent]
                 },] }
@@ -4511,13 +4850,12 @@ var DxcSliderComponent = /** @class */ (function () {
         this.minValue = 0;
         this.maxValue = 100;
         this.step = 1;
-        this.showLimitsValues = false;
-        this.showInput = false;
-        this.value = 0;
+        this._showLimitsValues = false;
+        this._showInput = false;
         this.theme = "light";
-        this.dragEnd = new EventEmitter();
-        this.valueChange = new EventEmitter();
-        this.inputBlur = new EventEmitter();
+        this.onDragEnd = new EventEmitter();
+        this.onChange = new EventEmitter();
+        this.inputMargin = { left: 'medium', top: 'xxsmall' };
         this.defaultInputs = new BehaviorSubject({
             minValue: 0,
             maxValue: 100,
@@ -4539,6 +4877,36 @@ var DxcSliderComponent = /** @class */ (function () {
             fitContent: "unset"
         };
     }
+    Object.defineProperty(DxcSliderComponent.prototype, "showLimitsValues", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._showLimitsValues; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._showLimitsValues = coerceBooleanProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcSliderComponent.prototype, "showInput", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._showInput; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._showInput = coerceBooleanProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
     /**
      * @return {?}
      */
@@ -4546,7 +4914,8 @@ var DxcSliderComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        this.renderedValue = this.value;
+        this.updateStyles(this.defaultInputs.getValue());
         if (this.theme === "dark") {
             this.isLight = false;
             this.isDark = true;
@@ -4575,6 +4944,7 @@ var DxcSliderComponent = /** @class */ (function () {
             this.isDark = false;
         }
         this.isDisabled = this.disabled;
+        this.renderedValue = this.value;
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
          * @param {?} result
@@ -4586,7 +4956,22 @@ var DxcSliderComponent = /** @class */ (function () {
             return result;
         }), {});
         this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
-        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        this.updateStyles(this.defaultInputs.getValue());
+    };
+    /**
+     * @private
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcSliderComponent.prototype.updateStyles = /**
+     * @private
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        this.className = "" + this.getDynamicStyle(inputs);
+        this.minValueClass = "" + this.getMinLabelContainerClass();
+        this.maxValueClass = "" + this.getMaxLabelContainerClass(inputs);
     };
     /**
      * Executed while  slider value moves or when user press a key in input
@@ -4604,22 +4989,45 @@ var DxcSliderComponent = /** @class */ (function () {
      */
     function ($event) {
         /** @type {?} */
-        var newValue;
-        if ($event.target) {
-            newValue = $event.target.value;
+        var newValue = ($event.target ? $event.target.value : $event.value) * 1;
+        newValue = (newValue < this.minValue ? this.minValue : newValue);
+        newValue = (newValue > this.maxValue ? this.maxValue : newValue);
+        this.onChange.emit(newValue);
+        if (this.value === undefined || this.value === null) {
+            this.renderedValue = newValue;
         }
         else {
-            newValue = $event.value;
+            $event.value = this.renderedValue;
+            $event.source._value = this.renderedValue;
+            $event.source._percent = this.renderedValue / 100;
         }
-        if (newValue > this.maxValue) {
-            newValue = this.maxValue;
+    };
+    /**
+     * controlled dxc-input behaviour
+     *
+     * @param $event
+     */
+    /**
+     * controlled dxc-input behaviour
+     *
+     * @param {?} $event
+     * @return {?}
+     */
+    DxcSliderComponent.prototype.inputValueChanged = /**
+     * controlled dxc-input behaviour
+     *
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        /** @type {?} */
+        var newValue = $event * 1;
+        newValue = (newValue < this.minValue ? this.minValue : newValue);
+        newValue = (newValue > this.maxValue ? this.maxValue : newValue);
+        this.onChange.emit(newValue);
+        if (this.value === undefined || this.value === null) {
+            this.renderedValue = newValue;
         }
-        if (newValue < this.minValue) {
-            newValue = this.minValue;
-        }
-        this.value = newValue;
-        this.input.nativeElement.value = newValue;
-        this.valueChange.emit(newValue);
     };
     /**
      *  Eexecuted once the user has ended dragging
@@ -4636,23 +5044,7 @@ var DxcSliderComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.dragEnd.emit(this.value || this.input.nativeElement.value);
-    };
-    /**
-     *Executed when input lost the focus
-     */
-    /**
-     * Executed when input lost the focus
-     * @param {?} $event
-     * @return {?}
-     */
-    DxcSliderComponent.prototype.onBlur = /**
-     * Executed when input lost the focus
-     * @param {?} $event
-     * @return {?}
-     */
-    function ($event) {
-        this.inputBlur.emit($event.target.value);
+        this.onDragEnd.emit(this.renderedValue);
     };
     /**
      * @param {?} inputs
@@ -4666,7 +5058,7 @@ var DxcSliderComponent = /** @class */ (function () {
         if (inputs.size === "fillParent") {
             return this.utils.calculateWidth(this.sizes, inputs);
         }
-        return css(templateObject_1$h || (templateObject_1$h = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
+        return css(templateObject_1$i || (templateObject_1$i = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
     };
     /**
      * @param {?} inputs
@@ -4677,14 +5069,34 @@ var DxcSliderComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_2$d || (templateObject_2$d = __makeTemplateObject(["\n      display: flex;\n      align-items: center;\n      ", "\n      ", "\n      &.disabled {\n        cursor: not-allowed;\n        input {\n          cursor: not-allowed;\n        }\n      }\n      .disabled-span {\n        opacity: 0.54;\n      }\n      mat-slider {\n        flex-grow: 1;\n\n        .mat-slider-ticks-container {\n          height: 4px;\n          top: -1px;\n        }\n        .mat-slider-track-wrapper,\n        .mat-slider-track-background,\n        .mat-slider-wrapper {\n          height: 1px;\n          background-color: var(--lightGrey);\n        }\n        .mat-slider-track-background {\n          opacity: 0.54;\n        }\n\n        &:not(.mat-slider-disabled) {\n          &.mat-slider-sliding {\n            .mat-slider-thumb {\n              cursor: grabbing;\n              transform: scale(1);\n            }\n          }\n          &.cdk-focused:not(.mat-slider-sliding) {\n            .mat-slider-thumb {\n              transform: scale(0.7);\n            }\n            .mat-slider-focus-ring {\n              transform: scale(1.4);\n            }\n          }\n          &.mat-slider-has-ticks {\n            .mat-slider-ticks {\n              opacity: 1 !important;\n            }\n          }\n        }\n\n        &.mat-slider-disabled {\n          .mat-slider-thumb {\n            transform: scale(0.7) !important;\n          }\n        }\n      }\n      mat-form-field {\n        width: 42px;\n        margin-left: 15px;\n        &.mat-form-field-disabled {\n          opacity: 0.54;\n        }\n\n        .mat-form-field-infix {\n          padding: 0px;\n          border-top-width: 0px;\n        }\n      }\n\n      span,\n      input {\n        font-size: 16px;\n      }\n    "], ["\n      display: flex;\n      align-items: center;\n      ", "\n      ", "\n      &.disabled {\n        cursor: not-allowed;\n        input {\n          cursor: not-allowed;\n        }\n      }\n      .disabled-span {\n        opacity: 0.54;\n      }\n      mat-slider {\n        flex-grow: 1;\n\n        .mat-slider-ticks-container {\n          height: 4px;\n          top: -1px;\n        }\n        .mat-slider-track-wrapper,\n        .mat-slider-track-background,\n        .mat-slider-wrapper {\n          height: 1px;\n          background-color: var(--lightGrey);\n        }\n        .mat-slider-track-background {\n          opacity: 0.54;\n        }\n\n        &:not(.mat-slider-disabled) {\n          &.mat-slider-sliding {\n            .mat-slider-thumb {\n              cursor: grabbing;\n              transform: scale(1);\n            }\n          }\n          &.cdk-focused:not(.mat-slider-sliding) {\n            .mat-slider-thumb {\n              transform: scale(0.7);\n            }\n            .mat-slider-focus-ring {\n              transform: scale(1.4);\n            }\n          }\n          &.mat-slider-has-ticks {\n            .mat-slider-ticks {\n              opacity: 1 !important;\n            }\n          }\n        }\n\n        &.mat-slider-disabled {\n          .mat-slider-thumb {\n            transform: scale(0.7) !important;\n          }\n        }\n      }\n      mat-form-field {\n        width: 42px;\n        margin-left: 15px;\n        &.mat-form-field-disabled {\n          opacity: 0.54;\n        }\n\n        .mat-form-field-infix {\n          padding: 0px;\n          border-top-width: 0px;\n        }\n      }\n\n      span,\n      input {\n        font-size: 16px;\n      }\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin));
+        return css(templateObject_2$f || (templateObject_2$f = __makeTemplateObject(["\n      display: flex;\n      align-items: center;\n      ", "\n      ", "\n      &.disabled {\n        cursor: not-allowed;\n        input {\n          cursor: not-allowed;\n        }\n      }\n      .disabled-span {\n        opacity: 0.54;\n      }\n      mat-slider {\n        flex-grow: 1;\n\n        .mat-slider-ticks-container {\n          height: 4px;\n          top: -1px;\n        }\n        .mat-slider-track-wrapper,\n        .mat-slider-track-background,\n        .mat-slider-wrapper {\n          height: 1px;\n          background-color: var(--lightGrey, #D9D9D9);\n        }\n        .mat-slider-track-background {\n          opacity: 0.54;\n        }\n\n        &:not(.mat-slider-disabled) {\n          &.mat-slider-sliding {\n            .mat-slider-thumb {\n              cursor: grabbing;\n              transform: scale(1);\n            }\n          }\n          &.cdk-focused:not(.mat-slider-sliding) {\n            .mat-slider-thumb {\n              transform: scale(0.7);\n            }\n            .mat-slider-focus-ring {\n              transform: scale(1.4);\n            }\n          }\n          &.mat-slider-has-ticks {\n            .mat-slider-ticks {\n              opacity: 1 !important;\n            }\n          }\n        }\n\n        &.mat-slider-disabled {\n          .mat-slider-thumb {\n            transform: scale(0.7) !important;\n          }\n        }\n      }\n\n    "], ["\n      display: flex;\n      align-items: center;\n      ", "\n      ", "\n      &.disabled {\n        cursor: not-allowed;\n        input {\n          cursor: not-allowed;\n        }\n      }\n      .disabled-span {\n        opacity: 0.54;\n      }\n      mat-slider {\n        flex-grow: 1;\n\n        .mat-slider-ticks-container {\n          height: 4px;\n          top: -1px;\n        }\n        .mat-slider-track-wrapper,\n        .mat-slider-track-background,\n        .mat-slider-wrapper {\n          height: 1px;\n          background-color: var(--lightGrey, #D9D9D9);\n        }\n        .mat-slider-track-background {\n          opacity: 0.54;\n        }\n\n        &:not(.mat-slider-disabled) {\n          &.mat-slider-sliding {\n            .mat-slider-thumb {\n              cursor: grabbing;\n              transform: scale(1);\n            }\n          }\n          &.cdk-focused:not(.mat-slider-sliding) {\n            .mat-slider-thumb {\n              transform: scale(0.7);\n            }\n            .mat-slider-focus-ring {\n              transform: scale(1.4);\n            }\n          }\n          &.mat-slider-has-ticks {\n            .mat-slider-ticks {\n              opacity: 1 !important;\n            }\n          }\n        }\n\n        &.mat-slider-disabled {\n          .mat-slider-thumb {\n            transform: scale(0.7) !important;\n          }\n        }\n      }\n\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin));
+    };
+    /**
+     * @return {?}
+     */
+    DxcSliderComponent.prototype.getMinLabelContainerClass = /**
+     * @return {?}
+     */
+    function () {
+        return css(templateObject_3$e || (templateObject_3$e = __makeTemplateObject(["    \n      font-size: 16px;\n      margin-right: 15px;\n    "], ["    \n      font-size: 16px;\n      margin-right: 15px;\n    "])));
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcSliderComponent.prototype.getMaxLabelContainerClass = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_4$a || (templateObject_4$a = __makeTemplateObject(["    \n      font-size: 16px;\n      margin-left: ", ";\n    "], ["    \n      font-size: 16px;\n      margin-left: ", ";\n    "])), inputs.step === 1 ? "15px" : "20px");
     };
     DxcSliderComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-slider",
-                    template: "<span theme [ngClass]= \"disabled ? 'disabled-span' : ''\" *ngIf=\"showLimitsValues\"> {{ minValue }}</span>\r\n<mat-slider\r\n  theme\r\n  [min]=\"minValue\"\r\n  [max]=\"maxValue\"\r\n  [step]=\"step\"\r\n  [value] =\"value\"\r\n  [tickInterval] = \"tickInterval\"\r\n  [disabled]=\"disabled\"\r\n  (input)=\"valueChanged($event)\"\r\n  (mouseup)=\"mouseUp($event)\"\r\n></mat-slider>\r\n<span theme [ngClass]= \"disabled ? 'disabled-span' : ''\" *ngIf=\"showLimitsValues\"> {{ maxValue }}</span>\r\n<mat-form-field [appearance]=\"'standard'\" [style.display]=\"showInput ? 'block' : 'none'\" [class.required] = \"required\">\r\n  <input\r\n    matInput\r\n    #input\r\n    [type] = \"'number'\"\r\n    [max] = \"maxValue\"\r\n    [min] = \"minValue\"\r\n    (input) = \"valueChanged($event)\"\r\n    (blur) = \"onBlur($event)\"\r\n    [name]=\"name\"\r\n    [value] =\"value\"\r\n    [disabled]=\"disabled\"\r\n    [required]=\"required\" \r\n  />\r\n</mat-form-field>\r\n",
+                    template: "<span [ngClass]= \"disabled ? 'disabled-span' : ''\" *ngIf=\"showLimitsValues\" [class]=\"minValueClass\"> {{ minValue }}</span>\r\n<mat-slider\r\n  [min]=\"minValue\"\r\n  [max]=\"maxValue\"\r\n  [step]=\"step\"\r\n  [value]=\"renderedValue\"\r\n  [tickInterval]=\"tickInterval\"\r\n  [disabled]=\"disabled\"\r\n  (input)=\"valueChanged($event)\"\r\n  (mouseup)=\"mouseUp($event)\"\r\n></mat-slider>\r\n<span [ngClass]= \"disabled ? 'disabled-span' : ''\" *ngIf=\"showLimitsValues\" [class]=\"maxValueClass\"> {{ maxValue }}</span>\r\n<dxc-input-text *ngIf=\"showInput\"\r\n  [value]=\"renderedValue\"\r\n  [name]=\"name\"\r\n  [theme]=\"theme\"\r\n  [disabled]=\"disabled\"\r\n  (onChange)=\"inputValueChanged($event)\"\r\n  [size]=\"'small'\"\r\n  [margin]=\"inputMargin\"\r\n></dxc-input-text>\r\n\r\n\r\n",
                     providers: [CssUtils],
-                    styles: [":host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-fill{background-color:var(--black)}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-thumb{background-color:var(--black)}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-background{opacity:.54;background-color:var(--lightGrey)}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-ticks{background-image:repeating-linear-gradient(to right,#000,#000 4px 4px,transparent 2px,#e2141400);height:4px}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-wrapper{opacity:1;background-color:var(--lightGrey)}:host.dxc-light mat-slider:not(.mat-slider-disabled).mat-slider-sliding ::ng-deep .mat-slider-thumb{box-shadow:0 3px 3px 0 rgba(0,0,0,.16)}:host.dxc-light mat-slider:not(.mat-slider-disabled).cdk-focused:not(.mat-slider-sliding) ::ng-deep .mat-slider-focus-ring{opacity:.1;background-color:var(--darkGrey)}:host.dxc-light mat-slider.mat-slider-disabled ::ng-deep .mat-slider-thumb{-webkit-transform:scale(.7)!important;transform:scale(.7)!important;border-color:var(--lightGrey)!important;background-color:var(--lightGrey)}", ":host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-ticks{background-image:repeating-linear-gradient(to right,#fff,rgba(255,255,255,.7) 4px,transparent 0,transparent);height:4px}:host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-thumb,:host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-fill{border:none;background-color:var(--white)}:host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-background{background-color:var(--lightGrey);opacity:.54}:host.dxc-dark mat-slider.mat-slider-disabled ::ng-deep .mat-slider-thumb,:host.dxc-dark mat-slider.mat-slider-disabled ::ng-deep .mat-slider-wrapper{background-color:var(--darkGrey);border:none}:host.dxc-dark mat-slider.cdk-focused:not(.mat-slider-sliding):not(.mat-slider-disabled) ::ng-deep .mat-slider-thumb{-webkit-transform:scale(.7);transform:scale(.7)}:host.dxc-dark mat-slider.cdk-focused:not(.mat-slider-sliding):not(.mat-slider-disabled) ::ng-deep .mat-slider-focus-ring{-webkit-transform:scale(1.4);transform:scale(1.4);opacity:.3;background-color:var(--white)}:host.dxc-dark mat-slider.mat-slider-sliding ::ng-deep .mat-slider-thumb{background-color:var(--yellow);box-shadow:0 3px 3px 0 rgba(255,255,255,.2)}:host.dxc-dark input,:host.dxc-dark span{color:var(--white)}:host.dxc-dark mat-form-field ::ng-deep .mat-form-field-ripple,:host.dxc-dark mat-form-field ::ng-deep .mat-form-field-underline{background-color:var(--white)}"]
+                    styles: [":host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-fill{background-color:var(--black,#000)}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-thumb{background-color:var(--black,#000)}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-background{opacity:.54;background-color:var(--lightGrey,#d9d9d9)}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-ticks{background-image:repeating-linear-gradient(to right,#000,#000 4px 4px,transparent 2px,#e2141400);height:4px}:host.dxc-light mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-wrapper{opacity:1;background-color:var(--lightGrey,#d9d9d9)}:host.dxc-light mat-slider:not(.mat-slider-disabled).mat-slider-sliding ::ng-deep .mat-slider-thumb{box-shadow:0 3px 3px 0 rgba(0,0,0,.16)}:host.dxc-light mat-slider:not(.mat-slider-disabled).cdk-focused:not(.mat-slider-sliding) ::ng-deep .mat-slider-focus-ring{opacity:.1;background-color:var(--darkGrey,#666)}:host.dxc-light mat-slider.mat-slider-disabled ::ng-deep .mat-slider-thumb{transform:scale(.7)!important;border-color:var(--lightGrey,#d9d9d9)!important;background-color:var(--lightGrey,#d9d9d9)}", ":host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-ticks{background-image:repeating-linear-gradient(to right,#fff,rgba(255,255,255,.7) 4px,transparent 0,transparent);height:4px}:host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-thumb,:host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-fill{border:none;background-color:var(--white,#fff)}:host.dxc-dark mat-slider:not(.mat-slider-disabled) ::ng-deep .mat-slider-track-background{background-color:var(--lightGrey,#d9d9d9);opacity:.54}:host.dxc-dark mat-slider.mat-slider-disabled ::ng-deep .mat-slider-thumb,:host.dxc-dark mat-slider.mat-slider-disabled ::ng-deep .mat-slider-wrapper{background-color:var(--darkGrey,#666);border:none}:host.dxc-dark mat-slider.cdk-focused:not(.mat-slider-sliding):not(.mat-slider-disabled) ::ng-deep .mat-slider-thumb{transform:scale(.7)}:host.dxc-dark mat-slider.cdk-focused:not(.mat-slider-sliding):not(.mat-slider-disabled) ::ng-deep .mat-slider-focus-ring{transform:scale(1.4);opacity:.3;background-color:var(--white,#fff)}:host.dxc-dark mat-slider.mat-slider-sliding ::ng-deep .mat-slider-thumb{background-color:var(--yellow,#ffed00);box-shadow:0 3px 3px 0 rgba(255,255,255,.2)}:host.dxc-dark input,:host.dxc-dark span{color:var(--white,#fff)}:host.dxc-dark mat-form-field ::ng-deep .mat-form-field-ripple,:host.dxc-dark mat-form-field ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -4701,17 +5113,15 @@ var DxcSliderComponent = /** @class */ (function () {
         step: [{ type: Input }],
         showLimitsValues: [{ type: Input }],
         showInput: [{ type: Input }],
-        value: [{ type: Input }],
         theme: [{ type: Input }],
+        value: [{ type: Input }],
         name: [{ type: Input }],
         disabled: [{ type: Input }],
         required: [{ type: Input }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
-        dragEnd: [{ type: Output }],
-        valueChange: [{ type: Output }],
-        inputBlur: [{ type: Output }],
-        input: [{ type: ViewChild, args: ["input", { static: true },] }]
+        onDragEnd: [{ type: Output }],
+        onChange: [{ type: Output }]
     };
     return DxcSliderComponent;
 }());
@@ -4730,14 +5140,20 @@ if (false) {
     DxcSliderComponent.prototype.maxValue;
     /** @type {?} */
     DxcSliderComponent.prototype.step;
-    /** @type {?} */
-    DxcSliderComponent.prototype.showLimitsValues;
-    /** @type {?} */
-    DxcSliderComponent.prototype.showInput;
-    /** @type {?} */
-    DxcSliderComponent.prototype.value;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSliderComponent.prototype._showLimitsValues;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSliderComponent.prototype._showInput;
     /** @type {?} */
     DxcSliderComponent.prototype.theme;
+    /** @type {?} */
+    DxcSliderComponent.prototype.value;
     /** @type {?} */
     DxcSliderComponent.prototype.name;
     /** @type {?} */
@@ -4749,15 +5165,19 @@ if (false) {
     /** @type {?} */
     DxcSliderComponent.prototype.size;
     /** @type {?} */
-    DxcSliderComponent.prototype.dragEnd;
+    DxcSliderComponent.prototype.onDragEnd;
     /** @type {?} */
-    DxcSliderComponent.prototype.valueChange;
-    /** @type {?} */
-    DxcSliderComponent.prototype.inputBlur;
-    /** @type {?} */
-    DxcSliderComponent.prototype.input;
+    DxcSliderComponent.prototype.onChange;
     /** @type {?} */
     DxcSliderComponent.prototype.tickInterval;
+    /** @type {?} */
+    DxcSliderComponent.prototype.renderedValue;
+    /** @type {?} */
+    DxcSliderComponent.prototype.minValueClass;
+    /** @type {?} */
+    DxcSliderComponent.prototype.maxValueClass;
+    /** @type {?} */
+    DxcSliderComponent.prototype.inputMargin;
     /** @type {?} */
     DxcSliderComponent.prototype.defaultInputs;
     /** @type {?} */
@@ -4768,7 +5188,7 @@ if (false) {
      */
     DxcSliderComponent.prototype.utils;
 }
-var templateObject_1$h, templateObject_2$d;
+var templateObject_1$i, templateObject_2$f, templateObject_3$e, templateObject_4$a;
 
 /**
  * @fileoverview added by tsickle
@@ -4784,13 +5204,8 @@ var DxcSliderModule = /** @class */ (function () {
                     imports: [
                         CommonModule,
                         MatSliderModule,
-                        MatInputModule,
-                        MatFormFieldModule,
                         FormsModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        DXCInputTextModule
                     ],
                     exports: [DxcSliderComponent]
                 },] }
@@ -4909,14 +5324,14 @@ var DxcSpinnerComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_1$i || (templateObject_1$i = __makeTemplateObject(["\n      ", "\n    "], ["\n      ", "\n    "])), this.utils.getMargins(inputs.margin));
+        return css(templateObject_1$j || (templateObject_1$j = __makeTemplateObject(["\n      ", "\n    "], ["\n      ", "\n    "])), this.utils.getMargins(inputs.margin));
     };
     DxcSpinnerComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-spinner",
-                    template: "<div theme class=\"spinnerContainer\" [ngClass] = \"{'overlayed': mode === 'overlay', 'smaller': mode === 'small', 'larger': mode === 'large'}\">\r\n  <div\r\n    class=\"backOverlay\"\r\n    *ngIf=\"mode === 'overlay'\"\r\n  ></div>\r\n  <mat-progress-spinner class=\"backCircle\" value=\"100\"></mat-progress-spinner>\r\n  <mat-progress-spinner value=\"{{ value }}\" mode=\"{{ type }}\" class=\"spinner\">\r\n  </mat-progress-spinner>\r\n  <div *ngIf=\"mode!=='small'\" [ngClass]=\"{'notOverlayed': mode !== 'overlay'}\" class=\"labelsContainer\">\r\n    <p class=\"label\">{{label}}</p>\r\n    <p class=\"value\" *ngIf=\"(value || value === 0) && showValue\">{{ value }}%</p>\r\n  </div>\r\n</div>\r\n",
+                    template: "<div class=\"spinnerContainer\" [ngClass] = \"{'overlayed': mode === 'overlay', 'smaller': mode === 'small', 'larger': mode === 'large'}\">\r\n  <div\r\n    class=\"backOverlay\"\r\n    *ngIf=\"mode === 'overlay'\"\r\n  ></div>\r\n  <mat-progress-spinner class=\"backCircle\" value=\"100\"></mat-progress-spinner>\r\n  <mat-progress-spinner value=\"{{ value }}\" mode=\"{{ type }}\" class=\"spinner\">\r\n  </mat-progress-spinner>\r\n  <div *ngIf=\"mode!=='small'\" [ngClass]=\"{'notOverlayed': mode !== 'overlay'}\" class=\"labelsContainer\">\r\n    <p class=\"label\">{{label}}</p>\r\n    <p class=\"value\" *ngIf=\"(value || value === 0) && showValue\">{{ value }}%</p>\r\n  </div>\r\n</div>\r\n",
                     providers: [CssUtils],
-                    styles: [":host{display:inline-block}:host.large{height:140px;width:140px}:host.small{height:30px;width:30px}:host.overlay{height:100vh;width:100vw;display:-webkit-box;display:flex;position:fixed;top:0;left:0;-webkit-box-pack:center;justify-content:center;-webkit-box-align:center;align-items:center;z-index:312}:host .spinnerContainer{height:inherit;width:inherit;position:relative;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center}:host .spinnerContainer .backOverlay{width:100vw;height:100vh;opacity:1;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1);position:fixed;top:0;left:0}:host .spinnerContainer.overlayed{width:140px;height:140px}:host .spinnerContainer.notOverlayed{height:auto;width:auto;position:fixed;top:0;left:0;z-index:1}:host .spinnerContainer .mat-progress-spinner ::ng-deep,:host .spinnerContainer .mat-spinner ::ng-deep{width:inherit!important;height:inherit!important}:host .spinnerContainer .mat-progress-spinner ::ng-deep svg,:host .spinnerContainer .mat-spinner ::ng-deep svg{width:inherit!important;height:inherit!important}:host .spinnerContainer .mat-progress-spinner ::ng-deep circle,:host .spinnerContainer .mat-spinner ::ng-deep circle{stroke-width:6px!important}:host .spinnerContainer.smaller .mat-progress-spinner ::ng-deep circle,:host .spinnerContainer.smaller .mat-spinner ::ng-deep circle{stroke-width:16px!important}:host .spinnerContainer .labelsContainer{position:absolute;margin:0 auto;display:block;width:110px;font-size:12px}:host .spinnerContainer .labelsContainer p{margin:0}:host .spinnerContainer .labelsContainer p.label,:host .spinnerContainer .labelsContainer p.value{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-transform:uppercase}:host .mat-progress-spinner ::ng-deep,:host .mat-spinner ::ng-deep{position:absolute}", ":host.light .spinnerContainer .backOverlay{background-color:#000000b3}:host.light .spinnerContainer .labelsContainer{color:var(--white)}:host.light .spinnerContainer .labelsContainer.notOverlayed{color:var(--black)}:host.light .mat-progress-spinner.backCircle ::ng-deep circle{stroke:var(--white)}:host.light .mat-progress-spinner.spinner ::ng-deep circle,:host.light .mat-spinner.spinner ::ng-deep circle{stroke:var(--yellow)}", ":host.dark .spinnerContainer .backOverlay{background-color:#000000B3}:host.dark .spinnerContainer .labelsContainer{color:var(--white)}:host.dark .spinnerContainer .labelsContainer.overlayed{color:var(--white)}:host.dark .mat-progress-spinner.backCircle ::ng-deep circle{stroke:var(--white)}:host.dark .mat-progress-spinner.spinner ::ng-deep circle,:host.dark .mat-spinner.spinner ::ng-deep circle{stroke:var(--yellow)}"]
+                    styles: [":host{display:inline-block}:host.large{height:140px;width:140px}:host.small{height:30px;width:30px}:host.overlay{height:100vh;width:100vw;display:flex;position:fixed;top:0;left:0;justify-content:center;align-items:center;z-index:312}:host .spinnerContainer{height:inherit;width:inherit;position:relative;display:flex;align-items:center;justify-content:center}:host .spinnerContainer .backOverlay{width:100vw;height:100vh;opacity:1;transition:opacity 225ms cubic-bezier(.4,0,.2,1);position:fixed;top:0;left:0}:host .spinnerContainer.overlayed{width:140px;height:140px}:host .spinnerContainer.notOverlayed{height:auto;width:auto;position:fixed;top:0;left:0;z-index:1}:host .spinnerContainer .mat-progress-spinner ::ng-deep,:host .spinnerContainer .mat-spinner ::ng-deep{width:inherit!important;height:inherit!important}:host .spinnerContainer .mat-progress-spinner ::ng-deep svg,:host .spinnerContainer .mat-spinner ::ng-deep svg{width:inherit!important;height:inherit!important}:host .spinnerContainer .mat-progress-spinner ::ng-deep circle,:host .spinnerContainer .mat-spinner ::ng-deep circle{stroke-width:6px!important}:host .spinnerContainer.smaller .mat-progress-spinner ::ng-deep circle,:host .spinnerContainer.smaller .mat-spinner ::ng-deep circle{stroke-width:16px!important}:host .spinnerContainer .labelsContainer{position:absolute;margin:0 auto;display:block;width:110px;font-size:12px}:host .spinnerContainer .labelsContainer p{margin:0}:host .spinnerContainer .labelsContainer p.label,:host .spinnerContainer .labelsContainer p.value{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-transform:uppercase}:host .mat-progress-spinner ::ng-deep,:host .mat-spinner ::ng-deep{position:absolute}", ":host.light .spinnerContainer .backOverlay{background-color:#000000b3}:host.light .spinnerContainer .labelsContainer{color:var(--white,#fff)}:host.light .spinnerContainer .labelsContainer.notOverlayed{color:var(--black,#000)}:host.light .mat-progress-spinner.backCircle ::ng-deep circle{stroke:var(--white,#fff)}:host.light .mat-progress-spinner.spinner ::ng-deep circle,:host.light .mat-spinner.spinner ::ng-deep circle{stroke:var(--yellow,#ffed00)}", ":host.dark .spinnerContainer .backOverlay{background-color:#000000B3}:host.dark .spinnerContainer .labelsContainer{color:var(--white,#fff)}:host.dark .spinnerContainer .labelsContainer.overlayed{color:var(--white,#fff)}:host.dark .mat-progress-spinner.backCircle ::ng-deep circle{stroke:var(--white,#fff)}:host.dark .mat-progress-spinner.spinner ::ng-deep circle,:host.dark .mat-spinner.spinner ::ng-deep circle{stroke:var(--yellow,#ffed00)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -4977,7 +5392,7 @@ if (false) {
      */
     DxcSpinnerComponent.prototype.utils;
 }
-var templateObject_1$i;
+var templateObject_1$j;
 
 /**
  * @fileoverview added by tsickle
@@ -4993,11 +5408,7 @@ var DxcSpinnerModule = /** @class */ (function () {
                     imports: [
                         CommonModule,
                         MatProgressSpinnerModule,
-                        MatIconModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatIconModule
                     ],
                     exports: [DxcSpinnerComponent]
                 },] }
@@ -5011,9 +5422,8 @@ var DxcSpinnerModule = /** @class */ (function () {
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 var DxcSwitchComponent = /** @class */ (function () {
-    function DxcSwitchComponent(utils, themeService) {
+    function DxcSwitchComponent(utils) {
         this.utils = utils;
-        this.themeService = themeService;
         this.isLight = true;
         this.isDark = false;
         this.defaultInputs = new BehaviorSubject({
@@ -5037,7 +5447,7 @@ var DxcSwitchComponent = /** @class */ (function () {
             fillParent: "100%",
             fitContent: "unset"
         };
-        this.checkedChange = new EventEmitter();
+        this.onChange = new EventEmitter();
     }
     /**
      * @param {?} changes
@@ -5056,6 +5466,7 @@ var DxcSwitchComponent = /** @class */ (function () {
             this.isLight = true;
             this.isDark = false;
         }
+        this.renderedChecked = this.checked;
         this.labelPosition === "after" ? "after" : "before";
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
@@ -5077,18 +5488,27 @@ var DxcSwitchComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
+        this.renderedChecked = this.checked;
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
     };
     /**
-     * @param {?} event
+     * @param {?} $event
      * @return {?}
      */
-    DxcSwitchComponent.prototype.onChange = /**
-     * @param {?} event
+    DxcSwitchComponent.prototype.onChangeHandler = /**
+     * @param {?} $event
      * @return {?}
      */
-    function (event) {
-        this.checkedChange.emit(event.checked);
+    function ($event) {
+        this.onChange.emit($event.checked);
+        if (this.checked === undefined || this.checked === null) {
+            this.renderedChecked = $event.checked;
+        }
+        else {
+            $event.checked = this.renderedChecked;
+            $event.source._checked = this.renderedChecked;
+            $event.source._inputElement.nativeElement.checked = this.renderedChecked;
+        }
     };
     /**
      * @param {?} margin
@@ -5102,9 +5522,9 @@ var DxcSwitchComponent = /** @class */ (function () {
      */
     function (margin, size) {
         if (size === "fillParent") {
-            return css(templateObject_1$j || (templateObject_1$j = __makeTemplateObject(["\n        width: ", ";\n      "], ["\n        width: ", ";\n      "])), this.sizes[size]);
+            return css(templateObject_1$k || (templateObject_1$k = __makeTemplateObject(["\n        width: ", ";\n      "], ["\n        width: ", ";\n      "])), this.sizes[size]);
         }
-        return css(templateObject_2$e || (templateObject_2$e = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[size]);
+        return css(templateObject_2$g || (templateObject_2$g = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[size]);
     };
     /**
      * @param {?} labelPosition
@@ -5116,19 +5536,8 @@ var DxcSwitchComponent = /** @class */ (function () {
      */
     function (labelPosition) {
         if (labelPosition === "before") {
-            return css(templateObject_3$d || (templateObject_3$d = __makeTemplateObject(["\n        text-align: end;\n      "], ["\n        text-align: end;\n      "])));
+            return css(templateObject_3$f || (templateObject_3$f = __makeTemplateObject(["\n        text-align: end;\n      "], ["\n        text-align: end;\n      "])));
         }
-    };
-    /**
-     * @return {?}
-     */
-    DxcSwitchComponent.prototype.setBarColor = /**
-     * @return {?}
-     */
-    function () {
-        /** @type {?} */
-        var color = this.themeService.getActiveTheme().properties["--darkGrey"] + "66";
-        return css(templateObject_4$a || (templateObject_4$a = __makeTemplateObject(["\n      background-color: ", ";\n    "], ["\n      background-color: ", ";\n    "])), color);
     };
     /**
      * @param {?} inputs
@@ -5139,20 +5548,19 @@ var DxcSwitchComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_5$9 || (templateObject_5$9 = __makeTemplateObject(["\n      ", "\n      ", "\n      display: inline-flex;\n      mat-slide-toggle {\n        margin-top: 5px;\n        margin-bottom: 5px;\n        display: inline-flex;\n        height: auto;\n\n        div.mat-slide-toggle-thumb {\n          height: 24px;\n          width: 24px;\n          position: absolute;\n          top: -3px;\n          right: -2px;\n        }\n        div.mat-slide-toggle-bar {\n          height: 12px;\n          margin: 15px;\n          ", "\n        }\n        span.mat-slide-toggle-content {\n          white-space: normal;\n          ", "\n        }\n      }\n\n      .mat-slide-toggle.mat-disabled {\n        .mat-slide-toggle-label {\n          cursor: not-allowed;\n        }\n        .mat-slide-toggle-thumb {\n          cursor: not-allowed;\n        }\n      }\n    "], ["\n      ", "\n      ", "\n      display: inline-flex;\n      mat-slide-toggle {\n        margin-top: 5px;\n        margin-bottom: 5px;\n        display: inline-flex;\n        height: auto;\n\n        div.mat-slide-toggle-thumb {\n          height: 24px;\n          width: 24px;\n          position: absolute;\n          top: -3px;\n          right: -2px;\n        }\n        div.mat-slide-toggle-bar {\n          height: 12px;\n          margin: 15px;\n          ", "\n        }\n        span.mat-slide-toggle-content {\n          white-space: normal;\n          ", "\n        }\n      }\n\n      .mat-slide-toggle.mat-disabled {\n        .mat-slide-toggle-label {\n          cursor: not-allowed;\n        }\n        .mat-slide-toggle-thumb {\n          cursor: not-allowed;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.utils.calculateWidth(this.sizes, inputs), this.setBarColor(), this.setTextAlign(inputs.labelPosition));
+        return css(templateObject_4$b || (templateObject_4$b = __makeTemplateObject(["\n      ", "\n      ", "\n      display: inline-flex;\n      mat-slide-toggle {\n        margin-top: 5px;\n        margin-bottom: 5px;\n        display: inline-flex;\n        height: auto;\n\n        div.mat-slide-toggle-thumb {\n          height: 24px;\n          width: 24px;\n          position: absolute;\n          top: -3px;\n          right: -2px;\n        }\n        div.mat-slide-toggle-bar {\n          height: 12px;\n          margin: 15px;\n          background-color: #66666666;\n        }\n        span.mat-slide-toggle-content {\n          white-space: normal;\n          ", "\n        }\n      }\n\n      .mat-slide-toggle.mat-disabled {\n        .mat-slide-toggle-label {\n          cursor: not-allowed;\n        }\n        .mat-slide-toggle-thumb {\n          cursor: not-allowed;\n        }\n      }\n    "], ["\n      ", "\n      ", "\n      display: inline-flex;\n      mat-slide-toggle {\n        margin-top: 5px;\n        margin-bottom: 5px;\n        display: inline-flex;\n        height: auto;\n\n        div.mat-slide-toggle-thumb {\n          height: 24px;\n          width: 24px;\n          position: absolute;\n          top: -3px;\n          right: -2px;\n        }\n        div.mat-slide-toggle-bar {\n          height: 12px;\n          margin: 15px;\n          background-color: #66666666;\n        }\n        span.mat-slide-toggle-content {\n          white-space: normal;\n          ", "\n        }\n      }\n\n      .mat-slide-toggle.mat-disabled {\n        .mat-slide-toggle-label {\n          cursor: not-allowed;\n        }\n        .mat-slide-toggle-thumb {\n          cursor: not-allowed;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.utils.calculateWidth(this.sizes, inputs), this.setTextAlign(inputs.labelPosition));
     };
     DxcSwitchComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-switch",
-                    template: "<mat-slide-toggle\r\n  theme\r\n  [checked]=\"checked\"\r\n  [labelPosition]=\"labelPosition ? labelPosition : 'before'\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [disabled]=\"disabled\"\r\n  [required]=\"required\"\r\n  [name]=\"name\"\r\n  [id]=\"id\"\r\n  (change)=\"onChange($event)\"\r\n>\r\n  <span\r\n    *ngIf=\"label\"\r\n    [ngClass]=\"labelPosition === 'after' ? 'label-after' : 'label-before'\"\r\n  >\r\n    <span *ngIf=\"required\" class=\"mat-slide-toggle-required\">*</span>\r\n    <span>{{ label }}</span>\r\n  </span>\r\n</mat-slide-toggle>\r\n",
+                    template: "<mat-slide-toggle\r\n  [checked]=\"renderedChecked\"\r\n  [labelPosition]=\"labelPosition ? labelPosition : 'before'\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [disabled]=\"disabled\"\r\n  [required]=\"required\"\r\n  [name]=\"name\"\r\n  [id]=\"id\"\r\n  (change)=\"onChangeHandler($event)\"\r\n>\r\n  <span\r\n    *ngIf=\"label\"\r\n    [ngClass]=\"labelPosition === 'after' ? 'label-after' : 'label-before'\"\r\n  >\r\n    <span *ngIf=\"required\" class=\"mat-slide-toggle-required\">*</span>\r\n    <span>{{ label }}</span>\r\n  </span>\r\n</mat-slide-toggle>\r\n",
                     providers: [CssUtils],
-                    styles: [":host.light mat-slide-toggle ::ng-deep .mat-slide-toggle-thumb{background-color:var(--white)}:host.light mat-slide-toggle ::ng-deep span.mat-slide-toggle-required{color:var(--darkRed)}:host.light mat-slide-toggle ::ng-deep .mat-ripple-element.mat-slide-toggle-persistent-ripple{background-color:var(--darkGrey)}:host.light mat-slide-toggle ::ng-deep .mat-ripple-element:not(.mat-slide-toggle-persistent-ripple){background-color:var(--darkGrey);opacity:.25}:host.light mat-slide-toggle ::ng-deep .mat-slide-toggle-ripple{top:calc(50% - 21px)}:host.light mat-slide-toggle.mat-checked ::ng-deep .mat-slide-toggle-thumb{background-color:var(--black)}:host.light mat-slide-toggle.mat-checked ::ng-deep .mat-slide-toggle-bar{background-color:var(--darkGrey)}:host.light mat-slide-toggle.mat-checked.mat-disabled ::ng-deep .mat-slide-toggle-thumb{background-color:var(--darkGrey)}:host.light mat-slide-toggle.mat-disabled ::ng-deep .mat-slide-toggle-bar{background-color:var(--lightGrey)}", ":host.dark mat-slide-toggle ::ng-deep .mat-slide-toggle-thumb{background-color:var(--white);opacity:1}:host.dark mat-slide-toggle ::ng-deep span.mat-slide-toggle-required{color:var(--lightRed)}:host.dark mat-slide-toggle ::ng-deep span:not(.mat-slide-toggle-content):not(.mat-slide-toggle-required){color:var(--white);opacity:1}:host.dark mat-slide-toggle ::ng-deep .mat-ripple-element.mat-slide-toggle-persistent-ripple{background-color:var(--yellow)}:host.dark mat-slide-toggle ::ng-deep .mat-ripple-element:not(.mat-slide-toggle-persistent-ripple){background-color:var(--yellow);opacity:.25}:host.dark mat-slide-toggle ::ng-deep .mat-slide-toggle-ripple{top:calc(50% - 21px)}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-slide-toggle-thumb{background-color:var(--yellow)}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-slide-toggle-bar{background-color:var(--darkGrey);opacity:1}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-ripple-element:not(.mat-slide-toggle-persistent-ripple){background-color:var(--white);opacity:.25}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-ripple-element.mat-slide-toggle-persistent-ripple{background-color:var(--white)}:host.dark .mat-slide-toggle.mat-disabled:not(.mat-slide-toggle-content) ::ng-deep{opacity:.7}:host.dark .mat-slide-toggle.mat-disabled:not(.mat-slide-toggle-content) ::ng-deep .mat-slide-toggle-bar{background-color:var(--darkGrey);opacity:1}"]
+                    styles: [":host.light mat-slide-toggle ::ng-deep .mat-slide-toggle-thumb{background-color:var(--white,#fff)}:host.light mat-slide-toggle ::ng-deep span.mat-slide-toggle-required{color:var(--darkRed,#d0011b)}:host.light mat-slide-toggle ::ng-deep .mat-ripple-element.mat-slide-toggle-persistent-ripple{background-color:var(--darkGrey,#666)}:host.light mat-slide-toggle ::ng-deep .mat-ripple-element:not(.mat-slide-toggle-persistent-ripple){background-color:var(--darkGrey,#666);opacity:.25}:host.light mat-slide-toggle ::ng-deep .mat-slide-toggle-ripple{top:calc(50% - 21px)}:host.light mat-slide-toggle.mat-checked ::ng-deep .mat-slide-toggle-thumb{background-color:var(--black,#000)}:host.light mat-slide-toggle.mat-checked ::ng-deep .mat-slide-toggle-bar{background-color:var(--darkGrey,#666)}:host.light mat-slide-toggle.mat-checked.mat-disabled ::ng-deep .mat-slide-toggle-thumb{background-color:var(--darkGrey,#666)}:host.light mat-slide-toggle.mat-disabled ::ng-deep .mat-slide-toggle-bar{background-color:var(--lightGrey,#d9d9d9)}", ":host.dark mat-slide-toggle ::ng-deep .mat-slide-toggle-thumb{background-color:var(--white,#fff);opacity:1}:host.dark mat-slide-toggle ::ng-deep span.mat-slide-toggle-required{color:var(--lightRed,#ff6161)}:host.dark mat-slide-toggle ::ng-deep span:not(.mat-slide-toggle-content):not(.mat-slide-toggle-required){color:var(--white,#fff);opacity:1}:host.dark mat-slide-toggle ::ng-deep .mat-ripple-element.mat-slide-toggle-persistent-ripple{background-color:var(--yellow,#ffed00)}:host.dark mat-slide-toggle ::ng-deep .mat-ripple-element:not(.mat-slide-toggle-persistent-ripple){background-color:var(--yellow,#ffed00);opacity:.25}:host.dark mat-slide-toggle ::ng-deep .mat-slide-toggle-ripple{top:calc(50% - 21px)}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-slide-toggle-thumb{background-color:var(--yellow,#ffed00)}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-slide-toggle-bar{background-color:var(--darkGrey,#666);opacity:1}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-ripple-element:not(.mat-slide-toggle-persistent-ripple){background-color:var(--white,#fff);opacity:.25}:host.dark mat-slide-toggle.mat-checked:not(.mat-disabled) ::ng-deep .mat-ripple-element.mat-slide-toggle-persistent-ripple{background-color:var(--white,#fff)}:host.dark .mat-slide-toggle.mat-disabled:not(.mat-slide-toggle-content) ::ng-deep{opacity:.7}:host.dark .mat-slide-toggle.mat-disabled:not(.mat-slide-toggle-content) ::ng-deep .mat-slide-toggle-bar{background-color:var(--darkGrey,#666);opacity:1}"]
                 }] }
     ];
     /** @nocollapse */
     DxcSwitchComponent.ctorParameters = function () { return [
-        { type: CssUtils },
-        { type: ThemeService, decorators: [{ type: Inject, args: ['ThemeService',] }] }
+        { type: CssUtils }
     ]; };
     DxcSwitchComponent.propDecorators = {
         className: [{ type: HostBinding, args: ["class",] }],
@@ -5170,7 +5578,7 @@ var DxcSwitchComponent = /** @class */ (function () {
         labelPosition: [{ type: Input }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
-        checkedChange: [{ type: Output }]
+        onChange: [{ type: Output }]
     };
     return DxcSwitchComponent;
 }());
@@ -5206,7 +5614,9 @@ if (false) {
     /** @type {?} */
     DxcSwitchComponent.prototype.size;
     /** @type {?} */
-    DxcSwitchComponent.prototype.checkedChange;
+    DxcSwitchComponent.prototype.onChange;
+    /** @type {?} */
+    DxcSwitchComponent.prototype.renderedChecked;
     /** @type {?} */
     DxcSwitchComponent.prototype.defaultInputs;
     /** @type {?} */
@@ -5216,13 +5626,8 @@ if (false) {
      * @private
      */
     DxcSwitchComponent.prototype.utils;
-    /**
-     * @type {?}
-     * @private
-     */
-    DxcSwitchComponent.prototype.themeService;
 }
-var templateObject_1$j, templateObject_2$e, templateObject_3$d, templateObject_4$a, templateObject_5$9;
+var templateObject_1$k, templateObject_2$g, templateObject_3$f, templateObject_4$b;
 
 /**
  * @fileoverview added by tsickle
@@ -5238,11 +5643,7 @@ var DxcSwitchModule = /** @class */ (function () {
                     imports: [
                         CommonModule,
                         MatSlideToggleModule,
-                        FormsModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        FormsModule
                     ],
                     exports: [DxcSwitchComponent]
                 },] }
@@ -5373,8 +5774,6 @@ var DxcTabsComponent = /** @class */ (function () {
         this.mode = "filled";
         this.theme = "light";
         this.disableRipple = false;
-        this.selectedIndex = 0;
-        this.activeTabIndexChange = new EventEmitter();
         this.defaultInputs = new BehaviorSubject({
             mode: "filled",
             theme: "light",
@@ -5382,6 +5781,21 @@ var DxcTabsComponent = /** @class */ (function () {
             margin: null
         });
     }
+    Object.defineProperty(DxcTabsComponent.prototype, "activeTabIndex", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._activeTabIndex; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._activeTabIndex = coerceNumberProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
     /**
      * @param {?} changes
      * @return {?}
@@ -5399,6 +5813,7 @@ var DxcTabsComponent = /** @class */ (function () {
             this.isLight = true;
             this.isDark = false;
         }
+        this.renderedActiveTabIndex = this.activeTabIndex;
         if (this.tabs && this.tabs.length > 0) {
             this.generateTabs();
         }
@@ -5422,6 +5837,7 @@ var DxcTabsComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
+        this.renderedActiveTabIndex = this.activeTabIndex;
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
         if (this.theme === "dark") {
             this.isLight = false;
@@ -5436,12 +5852,23 @@ var DxcTabsComponent = /** @class */ (function () {
      * @param {?} $event
      * @return {?}
      */
-    DxcTabsComponent.prototype.activeTabIndexChanged = /**
+    DxcTabsComponent.prototype.onSelectedTabChangeHandler = /**
      * @param {?} $event
      * @return {?}
      */
     function ($event) {
-        this.activeTabIndexChange.emit($event);
+        this.setActiveTab();
+    };
+    /**
+     * @return {?}
+     */
+    DxcTabsComponent.prototype.setActiveTab = /**
+     * @return {?}
+     */
+    function () {
+        if (this.activeTabIndex) {
+            this.tabGroup.selectedIndex = this.renderedActiveTabIndex;
+        }
     };
     /**
      * @return {?}
@@ -5488,6 +5915,7 @@ var DxcTabsComponent = /** @class */ (function () {
         var list = new QueryList();
         list.reset([matTabsFromQueryList]);
         this.tabGroup._tabs = list;
+        this.setActiveTab();
         this.tabGroup.ngAfterContentInit();
     };
     /**
@@ -5499,14 +5927,14 @@ var DxcTabsComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_1$k || (templateObject_1$k = __makeTemplateObject(["\n      .mat-tab-group {\n        ", "\n      }\n      .mat-tab-list .mat-tab-label {\n        height: auto !important;\n        max-width: 180px;\n        padding-right: 20px;\n        padding-left: 20px;\n        opacity: 1;\n        min-width: 180px;\n\n        .mat-tab-label-content {\n          font-size: 16px;\n          display: inline-grid;\n          text-align: -webkit-center;\n          text-transform: uppercase;\n          letter-spacing: 1.43px;\n          z-index: 1;\n          img {\n            width: 22px;\n            height: 22px;\n          }\n        }\n        .icon-text {\n          min-height: 78px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-text {\n          min-height: 48px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-icon {\n          .dxc-tab-label {\n            margin-top: 4px;\n            display: grid;\n          }\n        }\n\n        &.mat-tab-disabled {\n          opacity: 0.5 !important;\n          cursor: not-allowed;\n        }\n      }\n      .filled-tabs {\n        .mat-tab-label {\n          .dxc-tab-label span:not(.show-dot) {\n            letter-spacing: 1.43px;\n            opacity: 1;\n            white-space: normal;\n          }\n          &:hover {\n            opacity: 0.8;\n          }\n        }\n      }\n      &.label-icons {\n        .mat-tab-list .mat-tab-label {\n          height: 76px;\n        }\n      }\n      .underlined-tabs {\n        .mat-tab-label:not(.mat-tab-label-active) {\n          opacity: 0.5;\n        }\n      }\n    "], ["\n      .mat-tab-group {\n        ", "\n      }\n      .mat-tab-list .mat-tab-label {\n        height: auto !important;\n        max-width: 180px;\n        padding-right: 20px;\n        padding-left: 20px;\n        opacity: 1;\n        min-width: 180px;\n\n        .mat-tab-label-content {\n          font-size: 16px;\n          display: inline-grid;\n          text-align: -webkit-center;\n          text-transform: uppercase;\n          letter-spacing: 1.43px;\n          z-index: 1;\n          img {\n            width: 22px;\n            height: 22px;\n          }\n        }\n        .icon-text {\n          min-height: 78px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-text {\n          min-height: 48px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-icon {\n          .dxc-tab-label {\n            margin-top: 4px;\n            display: grid;\n          }\n        }\n\n        &.mat-tab-disabled {\n          opacity: 0.5 !important;\n          cursor: not-allowed;\n        }\n      }\n      .filled-tabs {\n        .mat-tab-label {\n          .dxc-tab-label span:not(.show-dot) {\n            letter-spacing: 1.43px;\n            opacity: 1;\n            white-space: normal;\n          }\n          &:hover {\n            opacity: 0.8;\n          }\n        }\n      }\n      &.label-icons {\n        .mat-tab-list .mat-tab-label {\n          height: 76px;\n        }\n      }\n      .underlined-tabs {\n        .mat-tab-label:not(.mat-tab-label-active) {\n          opacity: 0.5;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin));
+        return css(templateObject_1$l || (templateObject_1$l = __makeTemplateObject(["\n      .mat-tab-group {\n        ", "\n      }\n      .mat-tab-list .mat-tab-label {\n        height: auto !important;\n        max-width: 180px;\n        padding-right: 20px;\n        padding-left: 20px;\n        opacity: 1;\n        min-width: 180px;\n\n        .mat-tab-label-content {\n          font-size: 16px;\n          display: inline-grid;\n          text-align: -webkit-center;\n          text-transform: uppercase;\n          letter-spacing: 1.43px;\n          z-index: 1;\n          img {\n            width: 22px;\n            height: 22px;\n          }\n        }\n        .icon-text {\n          min-height: 78px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-text {\n          min-height: 48px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-icon {\n          .dxc-tab-label {\n            margin-top: 4px;\n            display: grid;\n          }\n        }\n\n        &.mat-tab-disabled {\n          opacity: 0.5 !important;\n          cursor: not-allowed;\n        }\n      }\n      .filled-tabs {\n        .mat-tab-label {\n          .dxc-tab-label span:not(.show-dot) {\n            letter-spacing: 1.43px;\n            opacity: 1;\n            white-space: normal;\n          }\n          &:hover {\n            opacity: 0.8;\n          }\n        }\n      }\n      &.label-icons {\n        .mat-tab-list .mat-tab-label {\n          height: 76px;\n        }\n      }\n      .underlined-tabs {\n        .mat-tab-label:not(.mat-tab-label-active) {\n          opacity: 0.5;\n        }\n      }\n    "], ["\n      .mat-tab-group {\n        ", "\n      }\n      .mat-tab-list .mat-tab-label {\n        height: auto !important;\n        max-width: 180px;\n        padding-right: 20px;\n        padding-left: 20px;\n        opacity: 1;\n        min-width: 180px;\n\n        .mat-tab-label-content {\n          font-size: 16px;\n          display: inline-grid;\n          text-align: -webkit-center;\n          text-transform: uppercase;\n          letter-spacing: 1.43px;\n          z-index: 1;\n          img {\n            width: 22px;\n            height: 22px;\n          }\n        }\n        .icon-text {\n          min-height: 78px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-text {\n          min-height: 48px;\n          display: flex;\n          flex-direction: column;\n          align-items: center;\n          justify-content: center;\n        }\n        .only-icon {\n          .dxc-tab-label {\n            margin-top: 4px;\n            display: grid;\n          }\n        }\n\n        &.mat-tab-disabled {\n          opacity: 0.5 !important;\n          cursor: not-allowed;\n        }\n      }\n      .filled-tabs {\n        .mat-tab-label {\n          .dxc-tab-label span:not(.show-dot) {\n            letter-spacing: 1.43px;\n            opacity: 1;\n            white-space: normal;\n          }\n          &:hover {\n            opacity: 0.8;\n          }\n        }\n      }\n      &.label-icons {\n        .mat-tab-list .mat-tab-label {\n          height: 76px;\n        }\n      }\n      .underlined-tabs {\n        .mat-tab-label:not(.mat-tab-label-active) {\n          opacity: 0.5;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin));
     };
     DxcTabsComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-tabs",
-                    template: "<mat-tab-group\r\n  theme\r\n  #tabGroup\r\n  [ngClass]=\"mode === 'filled' ? 'filled-tabs' : 'underlined-tabs'\"\r\n  (selectedIndexChange)=\"activeTabIndexChanged($event)\"\r\n  [disableRipple] =\"disableRipple\"\r\n  [(selectedIndex)] = \"selectedIndex\">\r\n  <ng-content #outlet></ng-content>\r\n</mat-tab-group>\r\n",
+                    template: "<mat-tab-group\r\n  #tabGroup\r\n  [ngClass]=\"mode === 'filled' ? 'filled-tabs' : 'underlined-tabs'\"\r\n  [disableRipple]=\"disableRipple\"\r\n  [selectedIndex]=\"renderedActiveTabIndex\"\r\n  (selectedTabChange)=\"onSelectedTabChangeHandler($event)\"\r\n  >\r\n  <ng-content #outlet></ng-content>\r\n</mat-tab-group>\r\n",
                     providers: [CssUtils],
-                    styles: [":host ::ng-deep .mat-tab-list .mat-tab-label{height:auto!important;max-width:180px;padding-right:20px;padding-left:20px;opacity:1;min-width:180px}:host ::ng-deep .mat-tab-list .mat-tab-label .mat-tab-label-content{font-size:16px;display:-ms-inline-grid;display:inline-grid;text-align:-webkit-center;text-transform:uppercase;letter-spacing:1.43px;z-index:1}:host ::ng-deep .mat-tab-list .mat-tab-label .mat-tab-label-content img{width:22px;height:22px}:host ::ng-deep .mat-tab-list .mat-tab-label .icon-text{min-height:78px;display:-webkit-box;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center}:host ::ng-deep .mat-tab-list .mat-tab-label .only-text{min-height:48px;display:-webkit-box;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;min-width:180px}:host ::ng-deep .mat-tab-list .mat-tab-label .only-icon .dxc-tab-label{margin-top:4px;display:-ms-grid;display:grid}:host ::ng-deep .mat-tab-list .mat-tab-label.mat-tab-disabled{opacity:.5!important;cursor:not-allowed}:host .filled-tabs ::ng-deep .mat-tab-label .dxc-tab-label span:not(.show-dot){letter-spacing:1.43px;opacity:1;white-space:normal}:host .filled-tabs ::ng-deep .mat-tab-label:hover{opacity:.8}:host .underlined-tabs .mat-tab-label:not(.mat-tab-label-active){opacity:.5}", ":host.light .filled-tabs ::ng-deep .mat-tab-label-container div.mat-ripple-element{background-color:var(--black);opacity:1}:host.light .filled-tabs ::ng-deep div.mat-tab-label-active .mat-ripple-element{background-color:var(--white);opacity:.3}:host.light .filled-tabs ::ng-deep .mat-tab-label{opacity:1;background:var(--lightGrey) 0 0 no-repeat padding-box}:host.light .filled-tabs ::ng-deep .mat-tab-label .dxc-tab-label span{color:var(--darkGrey);opacity:1}:host.light .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){background:var(--darkGrey) 0 0 no-repeat padding-box}:host.light .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active) .dxc-tab-label span{color:var(--lightGrey)}:host.light .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active{background-color:var(--black)}:host.light .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active .dxc-tab-label span{color:var(--white);opacity:1}:host.light .filled-tabs ::ng-deep .mat-ink-bar{background-color:var(--yellow)}:host.light .underlined-tabs ::ng-deep{background-color:var(--white)}:host.light .underlined-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){color:var(--darkGrey)!important;opacity:1}", ":host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label-container div.mat-ripple-element{background-color:var(--white);opacity:.3}:host.dark ::ng-deep .filled-tabs ::ng-deep div.mat-tab-label-active .mat-ripple-element{background-color:var(--darkGrey);opacity:.3}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label{opacity:1;background:var(--darkGrey) 0 0 no-repeat padding-box}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label .dxc-tab-label span{color:var(--white);opacity:.8}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){background:var(--darkGrey) 0 0 no-repeat padding-box}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active) .dxc-tab-label span{color:var(--white);opacity:.8}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active{background-color:var(--white)}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active .dxc-tab-label span{color:var(--black);opacity:1}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-ink-bar{background-color:var(--yellow)}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-header{border-bottom:1px solid var(--white)}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-label:not(.mat-tab-disabled) .dxc-tab-label span{color:var(--white);opacity:1}:host.dark ::ng-deep .underlined-tabs ::ng-deep div.mat-ripple-element{background-color:var(--white);opacity:.3}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-label:not(.mat-tab-disabled):not(.mat-tab-label-active) .dxc-tab-label span{color:var(--white);opacity:.75}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){color:var(--darkGrey)!important;opacity:1}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-ink-bar{background-color:var(--white)}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-disabled{color:var(--darkGrey) B3}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-disabled.mat-tab-label-active{color:var(--darkGrey) FF}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-disabled.mat-tab-label-active+.mat-ink-bar{background-color:var(--darkGrey)}"]
+                    styles: [":host ::ng-deep .mat-tab-list .mat-tab-label{height:auto!important;max-width:180px;padding-right:20px;padding-left:20px;opacity:1;min-width:180px}:host ::ng-deep .mat-tab-list .mat-tab-label .mat-tab-label-content{font-size:16px;display:-ms-inline-grid;display:inline-grid;text-align:-webkit-center;text-transform:uppercase;letter-spacing:1.43px;z-index:1}:host ::ng-deep .mat-tab-list .mat-tab-label .mat-tab-label-content img{width:22px;height:22px}:host ::ng-deep .mat-tab-list .mat-tab-label .icon-text{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center}:host ::ng-deep .mat-tab-list .mat-tab-label .only-text{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:180px}:host ::ng-deep .mat-tab-list .mat-tab-label .only-icon .dxc-tab-label{margin-top:4px;display:-ms-grid;display:grid}:host ::ng-deep .mat-tab-list .mat-tab-label.mat-tab-disabled{opacity:.5!important;cursor:not-allowed}:host .filled-tabs ::ng-deep .mat-tab-label .dxc-tab-label span:not(.show-dot){letter-spacing:1.43px;opacity:1;white-space:normal}:host .filled-tabs ::ng-deep .mat-tab-label:hover{opacity:.8}:host .underlined-tabs .mat-tab-label:not(.mat-tab-label-active){opacity:.5}", ":host.light .filled-tabs ::ng-deep .mat-tab-label-container div.mat-ripple-element{background-color:var(--black,#000);opacity:1}:host.light .filled-tabs ::ng-deep div.mat-tab-label-active .mat-ripple-element{background-color:var(--white,#fff);opacity:.3}:host.light .filled-tabs ::ng-deep .mat-tab-label{opacity:1;background:var(--lightGrey,#d9d9d9) 0 0 no-repeat padding-box}:host.light .filled-tabs ::ng-deep .mat-tab-label .dxc-tab-label span{color:var(--darkGrey,#666);opacity:1}:host.light .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){background:var(--darkGrey,#666) 0 0 no-repeat padding-box}:host.light .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active) .dxc-tab-label span{color:var(--lightGrey,#d9d9d9)}:host.light .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active{background-color:var(--black,#000)}:host.light .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active .dxc-tab-label span{color:var(--white,#fff);opacity:1}:host.light .filled-tabs ::ng-deep .mat-ink-bar{background-color:var(--yellow,#ffed00)}:host.light .underlined-tabs ::ng-deep{background-color:var(--white,#fff)}:host.light .underlined-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){color:var(--darkGrey,#666)!important;opacity:1}", ":host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label-container div.mat-ripple-element{background-color:var(--white,#fff);opacity:.3}:host.dark ::ng-deep .filled-tabs ::ng-deep div.mat-tab-label-active .mat-ripple-element{background-color:var(--darkGrey,#666);opacity:.3}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label{opacity:1;background:var(--darkGrey,#666) 0 0 no-repeat padding-box}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label .dxc-tab-label span{color:var(--white,#fff);opacity:.8}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){background:var(--darkGrey,#666) 0 0 no-repeat padding-box}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active) .dxc-tab-label span{color:var(--white,#fff);opacity:.8}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active{background-color:var(--white,#fff)}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-tab-label.mat-tab-label-active .dxc-tab-label span{color:var(--black,#000);opacity:1}:host.dark ::ng-deep .filled-tabs ::ng-deep .mat-ink-bar{background-color:var(--yellow,#ffed00)}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-header{border-bottom:1px solid var(--white,#fff)}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-label:not(.mat-tab-disabled) .dxc-tab-label span{color:var(--white,#fff);opacity:1}:host.dark ::ng-deep .underlined-tabs ::ng-deep div.mat-ripple-element{background-color:var(--white,#fff);opacity:.3}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-label:not(.mat-tab-disabled):not(.mat-tab-label-active) .dxc-tab-label span{color:var(--white,#fff);opacity:.75}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-label:hover:not(.mat-tab-disabled):not(.mat-tab-label-active){color:var(--darkGrey,#666)!important;opacity:1}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-ink-bar{background-color:var(--white,#fff)}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-disabled{color:var(--darkGrey,#666) B3}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-disabled.mat-tab-label-active{color:var(--darkGrey,#666) FF}:host.dark ::ng-deep .underlined-tabs ::ng-deep .mat-tab-disabled.mat-tab-label-active+.mat-ink-bar{background-color:var(--darkGrey,#666)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -5522,8 +5950,7 @@ var DxcTabsComponent = /** @class */ (function () {
         theme: [{ type: Input }],
         disableRipple: [{ type: Input }],
         margin: [{ type: Input }],
-        selectedIndex: [{ type: Input, args: ["activeTabIndex",] }],
-        activeTabIndexChange: [{ type: Output }],
+        activeTabIndex: [{ type: Input }],
         tabGroup: [{ type: ViewChild, args: [MatTabGroup, { static: true },] }],
         tabs: [{ type: ContentChildren, args: [DxcTabComponent,] }]
     };
@@ -5546,10 +5973,13 @@ if (false) {
     DxcTabsComponent.prototype.disableRipple;
     /** @type {?} */
     DxcTabsComponent.prototype.margin;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcTabsComponent.prototype._activeTabIndex;
     /** @type {?} */
-    DxcTabsComponent.prototype.selectedIndex;
-    /** @type {?} */
-    DxcTabsComponent.prototype.activeTabIndexChange;
+    DxcTabsComponent.prototype.renderedActiveTabIndex;
     /** @type {?} */
     DxcTabsComponent.prototype.tabGroup;
     /**
@@ -5565,7 +5995,7 @@ if (false) {
      */
     DxcTabsComponent.prototype.utils;
 }
-var templateObject_1$k;
+var templateObject_1$l;
 
 /**
  * @fileoverview added by tsickle
@@ -5583,350 +6013,13 @@ var DxcTabsModule = /** @class */ (function () {
                         MatInputModule,
                         MatTabsModule,
                         MatFormFieldModule,
-                        FormsModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        FormsModule
                     ],
                     exports: [DxcTabsComponent, DxcTabComponent],
                     entryComponents: [MatTab, MatTabGroup]
                 },] }
     ];
     return DxcTabsModule;
-}());
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/dxc-text-input/dxc-input-text.component.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-var DxcTextInputComponent = /** @class */ (function () {
-    function DxcTextInputComponent(utils) {
-        this.utils = utils;
-        this.isLight = true;
-        this.isDark = false;
-        this.isDisabled = false;
-        this.theme = "light";
-        this.disabled = false;
-        this.required = false;
-        this.multiline = false;
-        this.invalid = false;
-        this.onClickSuffix = new EventEmitter();
-        this.onClickPrefix = new EventEmitter();
-        this.onChange = new EventEmitter();
-        this.onBlur = new EventEmitter();
-        this.sizes = {
-            small: "42px",
-            medium: "240px",
-            large: "480px",
-            fillParent: "100%"
-        };
-        this.defaultInputs = new BehaviorSubject({
-            prefix: null,
-            suffix: null,
-            prefixIconSrc: null,
-            suffixIconSrc: null,
-            theme: "light",
-            disabled: false,
-            required: false,
-            multiline: false,
-            invalid: false,
-            label: null,
-            assistiveText: null,
-            name: null,
-            value: null,
-            margin: null,
-            size: "medium"
-        });
-        this.formControl = new FormControl();
-        this.matcher = new InvalidStateMatcher$1();
-    }
-    /**
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.ngOnInit = /**
-     * @return {?}
-     */
-    function () {
-        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
-    };
-    /**
-     * @param {?} changes
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.ngOnChanges = /**
-     * @param {?} changes
-     * @return {?}
-     */
-    function (changes) {
-        if (this.theme === "dark") {
-            this.isLight = false;
-            this.isDark = true;
-        }
-        else {
-            this.isLight = true;
-            this.isDark = false;
-        }
-        this.isDisabled = this.disabled;
-        // this.disabled ? this.formControl.disable() : this.formControl.enable();
-        this.value = this.value || "";
-        this.matcher.setInvalid(this.invalid);
-        /** @type {?} */
-        var inputs = Object.keys(changes).reduce((/**
-         * @param {?} result
-         * @param {?} item
-         * @return {?}
-         */
-        function (result, item) {
-            result[item] = changes[item].currentValue;
-            return result;
-        }), {});
-        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
-        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
-    };
-    /**
-     * @param {?} $event
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.onChanged = /**
-     * @param {?} $event
-     * @return {?}
-     */
-    function ($event) {
-        this.value = $event.target.value;
-        this.onChange.emit(this.value);
-    };
-    /**
-     *Executed when input lost the focus
-     */
-    /**
-     * Executed when input lost the focus
-     * @param {?} $event
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.onBlurHandle = /**
-     * Executed when input lost the focus
-     * @param {?} $event
-     * @return {?}
-     */
-    function ($event) {
-        this.onBlur.emit($event.target.value);
-    };
-    /**
-     * @param {?} $event
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.onClickSuffixHandler = /**
-     * @param {?} $event
-     * @return {?}
-     */
-    function ($event) {
-        this.onClickSuffix.emit();
-    };
-    /**
-     * @param {?} $event
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.onClickPrefixHandler = /**
-     * @param {?} $event
-     * @return {?}
-     */
-    function ($event) {
-        this.onClickPrefix.emit();
-    };
-    /**
-     * @param {?} inputs
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.calculateWidth = /**
-     * @param {?} inputs
-     * @return {?}
-     */
-    function (inputs) {
-        if (inputs.size === "fillParent") {
-            return this.utils.calculateWidth(this.sizes, inputs);
-        }
-        return css(templateObject_1$l || (templateObject_1$l = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
-    };
-    /**
-     * @param {?} inputs
-     * @return {?}
-     */
-    DxcTextInputComponent.prototype.getDynamicStyle = /**
-     * @param {?} inputs
-     * @return {?}
-     */
-    function (inputs) {
-        return css(templateObject_2$f || (templateObject_2$f = __makeTemplateObject(["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      textarea {\n        min-height: 76px;\n        max-height: 100px;\n        ", "\n        max-width: 726px;\n        &::-webkit-scrollbar {\n          width: 3px;\n        }\n        &::-webkit-scrollbar-track {\n          background-color: var(--lightGrey);\n          border-radius: 3px;\n        }\n        &::-webkit-scrollbar-thumb {\n          background-color: var(--darkGrey);\n          border-radius: 3px;\n        }\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "], ["\n      min-height: 34px;\n      max-height: 74px;\n      ", "\n      ", "\n      display: inline-flex;\n\n      .prefixElement {\n        margin-right: 12px;\n      }\n      .suffixElement {\n        margin-left: 8px;\n        margin-right: 8px;\n      }\n\n      textarea {\n        min-height: 76px;\n        max-height: 100px;\n        ", "\n        max-width: 726px;\n        &::-webkit-scrollbar {\n          width: 3px;\n        }\n        &::-webkit-scrollbar-track {\n          background-color: var(--lightGrey);\n          border-radius: 3px;\n        }\n        &::-webkit-scrollbar-thumb {\n          background-color: var(--darkGrey);\n          border-radius: 3px;\n        }\n      }\n\n      &.disabled {\n        cursor: not-allowed;\n      }\n      .mat-form-field {\n        line-height: unset;\n        width: 100%;\n        max-height: 74px;\n        input {\n          min-height: 22px;\n          text-overflow: ellipsis;\n        }\n        img {\n          width: 20px;\n          height: 20px;\n        }\n        &.disabled {\n          pointer-events: none;\n        }\n      }\n\n      .mat-form-field {\n        &.mat-form-field-should-float {\n          .mat-form-field-infix {\n            padding-bottom: 7px;\n          }\n          mat-label {\n            font-size: 15px;\n          }\n        }\n\n        .mat-form-field-label-wrapper {\n          display: flex;\n          .mat-form-field-label {\n            flex-direction: row-reverse;\n            justify-content: flex-end;\n            display: flex;\n          }\n        }\n        .mat-form-field-subscript-wrapper {\n          margin-top: 6px;\n        }\n\n        .mat-form-field-infix {\n          padding-top: 6px;\n        }\n      }\n\n      .mat-form-field-flex {\n        align-items: center;\n        .mat-form-field-infix {\n          border-top: unset;\n        }\n      }\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin), this.utils.calculateMinWidth(this.sizes, inputs.margin));
-    };
-    DxcTextInputComponent.decorators = [
-        { type: Component, args: [{
-                    selector: "dxc-input-text",
-                    template: "<mat-form-field theme [class.disabled]=\"disabled\">\r\n  <span\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefix && !prefixIconSrc\"\r\n  >\r\n    {{ prefix }}</span\r\n  >\r\n  <img\r\n    matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\"\r\n    class=\"prefixElement\"\r\n    *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\"\r\n  />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n  <input\r\n    *ngIf=\"!multiline\"\r\n    matInput\r\n    [value]=\"value\"\r\n    [required]=\"required\"\r\n    [name]=\"name\"\r\n    [type]=\"'text'\"\r\n    [formControl]=\"formControl\"\r\n    [errorStateMatcher]=\"matcher\"\r\n    (blur)=\"onBlurHandle($event)\"\r\n    (input)=\"onChanged($event)\"\r\n  />\r\n  <textarea\r\n    *ngIf=\"multiline\"\r\n    matInput\r\n    [value]=\"value\"\r\n    [required]=\"required\"\r\n    [name]=\"name\"\r\n    [type]=\"'text'\"\r\n    [formControl]=\"formControl\"\r\n    [errorStateMatcher]=\"matcher\"\r\n    (blur)=\"onBlurHandle($event)\"\r\n    (input)=\"onChanged($event)\"\r\n  ></textarea>\r\n  <span\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffix && !suffixIconSrc\"\r\n    >{{ suffix }}</span\r\n  >\r\n  <img\r\n    matSuffix\r\n    (click)=\"onClickSuffixHandler($event)\"\r\n    class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\"\r\n    src=\"{{ suffixIconSrc }}\"\r\n  />\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n",
-                    changeDetection: ChangeDetectionStrategy.OnPush,
-                    providers: [CssUtils],
-                    styles: [":host.dxc-light .mat-form-field.disabled{opacity:.3;pointer-events:none}:host.dxc-light ::ng-deep .mat-form-field-underline{background-color:var(--black)}:host.dxc-light ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty){color:var(--black)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-hint{color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-underline{background-color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--darkGrey)}:host.dxc-light ::ng-deep .mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--darkRed)}:host.dxc-light ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed)}", ":host.dxc-dark .mat-hint,:host.dxc-dark mat-form-field,:host.dxc-dark mat-label{color:var(--lightGrey)}:host.dxc-dark input{caret-color:var(--white)}:host.dxc-dark ::ng-deep .mat-form-field-underline{background-color:var(--white)}:host.dxc-dark ::ng-deep .mat-focused .mat-form-field-empty mat-label{color:var(--white)}:host.dxc-dark ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--white)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-hint{color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-ripple,:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-underline{background-color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--white)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--lightRed)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightRed)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-prefix span,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-suffix span{color:var(--yellow)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-ripple{background-color:var(--white)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-underline{background-color:var(--white)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled{pointer-events:none}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-hint,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep input{color:var(--darkGrey)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-ripple,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-underline{background-color:var(--darkGrey)}:host.dxc-dark ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--lightRed)}"]
-                }] }
-    ];
-    /** @nocollapse */
-    DxcTextInputComponent.ctorParameters = function () { return [
-        { type: CssUtils }
-    ]; };
-    DxcTextInputComponent.propDecorators = {
-        className: [{ type: HostBinding, args: ["class",] }],
-        isLight: [{ type: HostBinding, args: ["class.dxc-light",] }],
-        isDark: [{ type: HostBinding, args: ["class.dxc-dark",] }],
-        isDisabled: [{ type: HostBinding, args: ["class.disabled",] }],
-        prefix: [{ type: Input }],
-        suffix: [{ type: Input }],
-        prefixIconSrc: [{ type: Input }],
-        suffixIconSrc: [{ type: Input }],
-        theme: [{ type: Input }],
-        disabled: [{ type: Input }],
-        required: [{ type: Input }],
-        multiline: [{ type: Input }],
-        invalid: [{ type: Input }],
-        label: [{ type: Input }],
-        assistiveText: [{ type: Input }],
-        name: [{ type: Input }],
-        value: [{ type: Input }],
-        margin: [{ type: Input }],
-        size: [{ type: Input }],
-        onClickSuffix: [{ type: Output }],
-        onClickPrefix: [{ type: Output }],
-        onChange: [{ type: Output }],
-        onBlur: [{ type: Output }]
-    };
-    return DxcTextInputComponent;
-}());
-if (false) {
-    /** @type {?} */
-    DxcTextInputComponent.prototype.className;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.isLight;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.isDark;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.isDisabled;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.prefix;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.suffix;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.prefixIconSrc;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.suffixIconSrc;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.theme;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.disabled;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.required;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.multiline;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.invalid;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.label;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.assistiveText;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.name;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.value;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.margin;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.size;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.onClickSuffix;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.onClickPrefix;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.onChange;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.onBlur;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.sizes;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.defaultInputs;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.formControl;
-    /** @type {?} */
-    DxcTextInputComponent.prototype.matcher;
-    /**
-     * @type {?}
-     * @private
-     */
-    DxcTextInputComponent.prototype.utils;
-}
-/**
- * Error when invalid control is dirty, touched, or submitted.
- */
-var /**
- * Error when invalid control is dirty, touched, or submitted.
- */
-InvalidStateMatcher$1 = /** @class */ (function () {
-    function InvalidStateMatcher() {
-    }
-    /**
-     * @return {?}
-     */
-    InvalidStateMatcher.prototype.isErrorState = /**
-     * @return {?}
-     */
-    function () {
-        return this.invalid;
-    };
-    /**
-     * @param {?} invalid
-     * @return {?}
-     */
-    InvalidStateMatcher.prototype.setInvalid = /**
-     * @param {?} invalid
-     * @return {?}
-     */
-    function (invalid) {
-        this.invalid = invalid;
-    };
-    return InvalidStateMatcher;
-}());
-if (false) {
-    /**
-     * @type {?}
-     * @private
-     */
-    InvalidStateMatcher$1.prototype.invalid;
-}
-var templateObject_1$l, templateObject_2$f;
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/dxc-text-input/dxc-input-text.module.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-var DXCInputTextModule = /** @class */ (function () {
-    function DXCInputTextModule() {
-    }
-    DXCInputTextModule.decorators = [
-        { type: NgModule, args: [{
-                    declarations: [DxcTextInputComponent],
-                    imports: [
-                        CommonModule,
-                        ReactiveFormsModule,
-                        MatInputModule,
-                        MatFormFieldModule,
-                        FormsModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
-                    ],
-                    exports: [DxcTextInputComponent]
-                },] }
-    ];
-    return DXCInputTextModule;
 }());
 
 /**
@@ -5967,7 +6060,10 @@ var DxcToggleComponent = /** @class */ (function () {
     DxcToggleComponent.prototype.ngOnInit = /**
      * @return {?}
      */
-    function () { };
+    function () {
+        this.renderedSelected = this.selected;
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
     /**
      * @param {?} changes
      * @return {?}
@@ -5986,6 +6082,7 @@ var DxcToggleComponent = /** @class */ (function () {
             this.isDark = false;
         }
         this.iconPosition === "after" ? "after" : "before";
+        this.renderedSelected = this.selected;
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
          * @param {?} result
@@ -6008,7 +6105,13 @@ var DxcToggleComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.onClick.emit($event);
+        this.onClick.emit($event.source._checked);
+        if (this.selected === undefined || this.selected === null) {
+            this.renderedSelected = $event.source._checked;
+        }
+        else {
+            $event.source._checked = this.renderedSelected;
+        }
     };
     /**
      * @param {?} size
@@ -6022,7 +6125,7 @@ var DxcToggleComponent = /** @class */ (function () {
         if (size === "small") {
             return css(templateObject_1$m || (templateObject_1$m = __makeTemplateObject(["\n        padding: 11px;\n      "], ["\n        padding: 11px;\n      "])));
         }
-        return css(templateObject_2$g || (templateObject_2$g = __makeTemplateObject(["\n      padding: 12px 30px;\n    "], ["\n      padding: 12px 30px;\n    "])));
+        return css(templateObject_2$h || (templateObject_2$h = __makeTemplateObject(["\n      padding: 12px 30px;\n    "], ["\n      padding: 12px 30px;\n    "])));
     };
     /**
      * @param {?} inputs
@@ -6036,7 +6139,7 @@ var DxcToggleComponent = /** @class */ (function () {
         if (inputs.size === "fillParent") {
             return this.utils.calculateWidth(this.sizes, inputs);
         }
-        return css(templateObject_3$e || (templateObject_3$e = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
+        return css(templateObject_3$g || (templateObject_3$g = __makeTemplateObject(["\n      width: ", ";\n    "], ["\n      width: ", ";\n    "])), this.sizes[inputs.size]);
     };
     /**
      * @param {?} inputs
@@ -6047,7 +6150,7 @@ var DxcToggleComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_4$b || (templateObject_4$b = __makeTemplateObject(["\n      mat-button-toggle {\n        ", "\n        ", "\n        white-space: normal;\n        .mat-button-toggle-button {\n          display: flex;\n          justify-content: center;\n        }\n        &.mat-button-toggle-disabled {\n          opacity: 0.5;\n          .mat-button-toggle-button {\n            cursor: not-allowed;\n          }\n        }\n        &.basic {\n          border: none;\n          height: 43px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n        &.outlined {\n          border: 2px solid;\n          height: 39px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n\n        .mat-button-toggle-label-content {\n          line-height: 1;\n          padding: 0px;\n        }\n\n        span.content {\n          display: flex;\n          align-items: center;\n          font-size: 14px;\n          font-family: \"Open Sans\", sans-serif;\n          text-transform: uppercase;\n          flex-direction: ", ";\n          &.icon-before {\n            img.spaced {\n              margin-right: 15px;\n            }\n          }\n          &.icon-after {\n            img.spaced {\n              margin-left: 15px;\n            }\n          }\n          img {\n            width: 20px;\n            height: 20px;\n          }\n        }\n      }\n    "], ["\n      mat-button-toggle {\n        ", "\n        ", "\n        white-space: normal;\n        .mat-button-toggle-button {\n          display: flex;\n          justify-content: center;\n        }\n        &.mat-button-toggle-disabled {\n          opacity: 0.5;\n          .mat-button-toggle-button {\n            cursor: not-allowed;\n          }\n        }\n        &.basic {\n          border: none;\n          height: 43px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n        &.outlined {\n          border: 2px solid;\n          height: 39px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n\n        .mat-button-toggle-label-content {\n          line-height: 1;\n          padding: 0px;\n        }\n\n        span.content {\n          display: flex;\n          align-items: center;\n          font-size: 14px;\n          font-family: \"Open Sans\", sans-serif;\n          text-transform: uppercase;\n          flex-direction: ",
+        return css(templateObject_4$c || (templateObject_4$c = __makeTemplateObject(["\n      mat-button-toggle {\n        ", "\n        ", "\n        white-space: normal;\n        .mat-button-toggle-button {\n          display: flex;\n          justify-content: center;\n        }\n        &.mat-button-toggle-disabled {\n          opacity: 0.5;\n          .mat-button-toggle-button {\n            cursor: not-allowed;\n          }\n        }\n        &.basic {\n          border: none;\n          height: 43px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n        &.outlined {\n          border: 2px solid;\n          height: 39px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n\n        .mat-button-toggle-label-content {\n          line-height: 1;\n          padding: 0px;\n        }\n\n        span.content {\n          display: flex;\n          align-items: center;\n          font-size: 14px;\n          font-family: \"Open Sans\", sans-serif;\n          text-transform: uppercase;\n          flex-direction: ", ";\n          &.icon-before {\n            img.spaced {\n              margin-right: 15px;\n            }\n          }\n          &.icon-after {\n            img.spaced {\n              margin-left: 15px;\n            }\n          }\n          img {\n            width: 20px;\n            height: 20px;\n          }\n        }\n      }\n    "], ["\n      mat-button-toggle {\n        ", "\n        ", "\n        white-space: normal;\n        .mat-button-toggle-button {\n          display: flex;\n          justify-content: center;\n        }\n        &.mat-button-toggle-disabled {\n          opacity: 0.5;\n          .mat-button-toggle-button {\n            cursor: not-allowed;\n          }\n        }\n        &.basic {\n          border: none;\n          height: 43px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n        &.outlined {\n          border: 2px solid;\n          height: 39px;\n          .mat-button-toggle-button {\n            ", "\n          }\n        }\n\n        .mat-button-toggle-label-content {\n          line-height: 1;\n          padding: 0px;\n        }\n\n        span.content {\n          display: flex;\n          align-items: center;\n          font-size: 14px;\n          font-family: \"Open Sans\", sans-serif;\n          text-transform: uppercase;\n          flex-direction: ",
             ";\n          &.icon-before {\n            img.spaced {\n              margin-right: 15px;\n            }\n          }\n          &.icon-after {\n            img.spaced {\n              margin-left: 15px;\n            }\n          }\n          img {\n            width: 20px;\n            height: 20px;\n          }\n        }\n      }\n    "])), this.calculateWidth(inputs), this.utils.getMargins(inputs.margin), this.setPadding(inputs.size), this.setPadding(inputs.size), inputs.iconPosition === "after"
             ? "row-reverse"
             : "row");
@@ -6055,9 +6158,9 @@ var DxcToggleComponent = /** @class */ (function () {
     DxcToggleComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-toggle",
-                    template: "<mat-button-toggle\r\n  [ngClass]=\"[mode === 'outlined' ? 'outlined' : 'basic']\"\r\n  checked=\"{{selected}}\"\r\n  (change)=\"onClickHandler($event)\"\r\n  disabled=\"{{disabled}}\"\r\n  disableRipple=\"{{disableRipple}}\"\r\n  theme\r\n>\r\n  <span\r\n    class=\"content\"\r\n    [ngClass]=\"[iconPosition === 'after' ? 'icon-after' : 'icon-before', label ? 'labelContainer' : 'iconContainer']\"\r\n  >\r\n    <img\r\n      [ngClass]=\"[label ? 'spaced' : '']\"\r\n      *ngIf=\"iconSrc\"\r\n      src=\"{{ iconSrc }}\"\r\n    />\r\n    <span *ngIf=\"label\" class=\"label\">{{ label }}</span>\r\n  </span>\r\n</mat-button-toggle>\r\n",
+                    template: "<mat-button-toggle\r\n  [ngClass]=\"[mode === 'outlined' ? 'outlined' : 'basic']\"\r\n  [checked]=\"renderedSelected\"\r\n  (change)=\"onClickHandler($event)\"\r\n  [disabled]=\"disabled\"\r\n  [disableRipple]=\"disableRipple\"\r\n>\r\n  <span\r\n    class=\"content\"\r\n    [ngClass]=\"[iconPosition === 'after' ? 'icon-after' : 'icon-before', label ? 'labelContainer' : 'iconContainer']\"\r\n  >\r\n    <img\r\n      [ngClass]=\"[label ? 'spaced' : '']\"\r\n      *ngIf=\"iconSrc\"\r\n      src=\"{{ iconSrc }}\"\r\n    />\r\n    <span *ngIf=\"label\" class=\"label\">{{ label }}</span>\r\n  </span>\r\n</mat-button-toggle>\r\n",
                     providers: [CssUtils],
-                    styles: [":host.dxc-light mat-button-toggle ::ng-deep .mat-ripple-element{background-color:var(--white);opacity:.3}:host.dxc-light mat-button-toggle.basic:not(.mat-button-toggle-checked){background-color:var(--darkWhite)}:host.dxc-light mat-button-toggle.basic:not(.mat-button-toggle-checked) ::ng-deep .mat-ripple-element{background-color:var(--yellow);opacity:.3}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.basic{background-color:var(--yellow)}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.basic:hover:not(.mat-button-toggle-disabled){background-color:var(--black);color:var(--yellow)}:host.dxc-light mat-button-toggle.outlined{background-color:transparent}:host.dxc-light mat-button-toggle.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--darkWhite)}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.outlined{background-color:var(--darkWhite)}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--lightGrey)}", ":host.dxc-dark mat-button-toggle ::ng-deep .mat-ripple-element{background-color:var(--white);opacity:.3}:host.dxc-dark mat-button-toggle.basic:not(.mat-button-toggle-checked){background-color:var(--darkWhite)}:host.dxc-dark mat-button-toggle.basic:not(.mat-button-toggle-checked) ::ng-deep .mat-ripple-element{background-color:var(--yellow);opacity:.3}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.basic{background-color:var(--yellow)}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.basic:hover:not(.mat-button-toggle-disabled){background-color:var(--lightBlack);color:var(--yellow)}:host.dxc-dark mat-button-toggle.outlined{background-color:transparent;color:var(--white);border-color:var(--white)}:host.dxc-dark mat-button-toggle.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--darkGrey)}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.outlined{background-color:transparent;border-color:var(--yellow)}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--darkGrey)}"]
+                    styles: [":host.dxc-light mat-button-toggle ::ng-deep .mat-ripple-element{background-color:var(--white,#fff);opacity:.3}:host.dxc-light mat-button-toggle.basic:not(.mat-button-toggle-checked){background-color:var(--darkWhite,#eee)}:host.dxc-light mat-button-toggle.basic:not(.mat-button-toggle-checked) ::ng-deep .mat-ripple-element{background-color:var(--yellow,#ffed00);opacity:.3}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.basic{background-color:var(--yellow,#ffed00)}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.basic:hover:not(.mat-button-toggle-disabled){background-color:var(--black,#000);color:var(--yellow,#ffed00)}:host.dxc-light mat-button-toggle.outlined{background-color:transparent}:host.dxc-light mat-button-toggle.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--darkWhite,#eee)}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.outlined{background-color:var(--darkWhite,#eee)}:host.dxc-light mat-button-toggle.mat-button-toggle-checked.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--lightGrey,#d9d9d9)}", ":host.dxc-dark mat-button-toggle ::ng-deep .mat-ripple-element{background-color:var(--white,#fff);opacity:.3}:host.dxc-dark mat-button-toggle.basic:not(.mat-button-toggle-checked){background-color:var(--darkWhite,#eee)}:host.dxc-dark mat-button-toggle.basic:not(.mat-button-toggle-checked) ::ng-deep .mat-ripple-element{background-color:var(--yellow,#ffed00);opacity:.3}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.basic{background-color:var(--yellow,#ffed00)}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.basic:hover:not(.mat-button-toggle-disabled){background-color:var(--lightBlack,lightBlack);color:var(--yellow,#ffed00)}:host.dxc-dark mat-button-toggle.outlined{background-color:transparent;color:var(--white,#fff);border-color:var(--white,#fff)}:host.dxc-dark mat-button-toggle.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--darkGrey,#666)}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.outlined{background-color:transparent;border-color:var(--yellow,#ffed00)}:host.dxc-dark mat-button-toggle.mat-button-toggle-checked.outlined:hover:not(.mat-button-toggle-disabled){background-color:var(--darkGrey,#666)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -6112,6 +6215,8 @@ if (false) {
     /** @type {?} */
     DxcToggleComponent.prototype.onClick;
     /** @type {?} */
+    DxcToggleComponent.prototype.renderedSelected;
+    /** @type {?} */
     DxcToggleComponent.prototype.defaultInputs;
     /** @type {?} */
     DxcToggleComponent.prototype.sizes;
@@ -6121,7 +6226,7 @@ if (false) {
      */
     DxcToggleComponent.prototype.utils;
 }
-var templateObject_1$m, templateObject_2$g, templateObject_3$e, templateObject_4$b;
+var templateObject_1$m, templateObject_2$h, templateObject_3$g, templateObject_4$c;
 
 /**
  * @fileoverview added by tsickle
@@ -6136,11 +6241,7 @@ var DXCToggleModule = /** @class */ (function () {
                     declarations: [DxcToggleComponent],
                     imports: [
                         CommonModule,
-                        MatButtonToggleModule,
-                        ThemeModule.forRoot({
-                            themes: [defaultTheme],
-                            active: "default"
-                        })
+                        MatButtonToggleModule
                     ],
                     exports: [DxcToggleComponent]
                 },] }
@@ -6401,8 +6502,8 @@ var DxcUploadComponent = /** @class */ (function () {
     DxcUploadComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-upload",
-                    template: "<dxc-transactions *ngIf=\"uploadedVisibility()\" [successfulCount]=\"getSuccessfullyUploadedFiles()\" [filesSummary]=\"uploadedFiles\"></dxc-transactions>\r\n<dxc-drag-and-drop *ngIf=\"toUploadVisibility()\" [summaryVisible]=\"uploadedVisibility()\" (onAddFile)=\"addFiles($event)\"></dxc-drag-and-drop>\r\n<dxc-files-to-upload *ngIf=\"!toUploadVisibility()\" [summaryVisible]=\"uploadedVisibility()\" [filesToUpload]=\"getFilesToUpload()\" (onAddFile)=\"addFiles($event)\" (upload)=\"handleUpload()\"></dxc-files-to-upload>",
-                    styles: [":host{box-shadow:0 3px 6px #00000029;width:100%;border-radius:4px;height:400px;display:-webkit-box;display:flex}"]
+                    template: "<dxc-transactions\r\n  *ngIf=\"uploadedVisibility()\"\r\n  [successfulCount]=\"getSuccessfullyUploadedFiles()\"\r\n  [filesSummary]=\"uploadedFiles\"\r\n></dxc-transactions>\r\n<dxc-drag-and-drop\r\n  *ngIf=\"toUploadVisibility()\"\r\n  [summaryVisible]=\"uploadedVisibility()\"\r\n  (onAddFile)=\"addFiles($event)\"\r\n></dxc-drag-and-drop>\r\n<dxc-files-to-upload\r\n  data-testid=\"filesToUpload\"\r\n  *ngIf=\"!toUploadVisibility()\"\r\n  [summaryVisible]=\"uploadedVisibility()\"\r\n  [filesToUpload]=\"getFilesToUpload()\"\r\n  (onAddFile)=\"addFiles($event)\"\r\n  (upload)=\"handleUpload()\"\r\n></dxc-files-to-upload>\r\n",
+                    styles: [":host{box-shadow:0 3px 6px #00000029;width:100%;border-radius:4px;height:400px;display:flex}"]
                 }] }
     ];
     DxcUploadComponent.propDecorators = {
@@ -6503,8 +6604,8 @@ var DxcDragAndDropComponent = /** @class */ (function () {
     DxcDragAndDropComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-drag-and-drop",
-                    template: "<div\r\n  id=\"dropZone\"\r\n  [ngClass]=\"[hoveringWithFile === true ? 'hovering' : 'notHovering', summaryVisible === true ? 'summaryVisible': '']\"\r\n  (drop)=\"drop($event)\"\r\n  (dragleave)=\"dragLeave($event)\"\r\n  (dragover)=\"dragOver($event)\"\r\n>\r\n  <div *ngIf=\"!hoveringWithFile\" class=\"dropZone\">\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"43.5px\"\r\n      height=\"43.5px\"\r\n      viewBox=\"0 0 24 24\"\r\n    >\r\n      <path\r\n        d=\"M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z\"\r\n      />\r\n      <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n    </svg>\r\n    <h6>There are no files to upload</h6>\r\n    <span class=\"dropLabel\">\r\n      Drag and drop your files here or choose one from your computer\r\n    </span>\r\n    <dxc-button\r\n      (onClick)=\"fileInput.click()\"\r\n      mode=\"raised\"\r\n      label=\"Choose File\"\r\n    ></dxc-button>\r\n    <input\r\n      #fileInput\r\n      type=\"file\"\r\n      multiple=\"true\"\r\n      (change)=\"onFileInput($event)\"\r\n      style=\"display:none;\"\r\n    />\r\n  </div>\r\n  <div *ngIf=\"hoveringWithFile\" class=\"droppingZone dropZone\">\r\n    <span class=\"dropLabel\">Drop your file here</span>\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"74.5px\"\r\n      height=\"74.5px\"\r\n      viewBox=\"0 0 24 24\"\r\n      fill=\"#666666\"\r\n    >\r\n      <path fill=\"none\" d=\"M0 0h24v24H0z\" />\r\n      <path\r\n        d=\"M11 5v5.59H7.5l4.5 4.5 4.5-4.5H13V5h-2zm-5 9c0 3.31 2.69 6 6 6s6-2.69 6-6h-2c0 2.21-1.79 4-4 4s-4-1.79-4-4H6z\"\r\n      />\r\n    </svg>\r\n  </div>\r\n</div>\r\n",
-                    styles: [":host{width:100%}:host.reduced{max-width:65%}:host .dropZone{display:-webkit-box;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;min-height:400px;border-radius:4px}:host .summaryVisible{--border-color:var(--darkGrey);--border-weight:1px;--dash-size:8px;--gap-size:8px;background:-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) top left no-repeat,-webkit-gradient(linear,left top,right top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) top center repeat-x,-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) top right no-repeat,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) top left no-repeat,-webkit-gradient(linear,left bottom,left top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) center left repeat-y,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) bottom left no-repeat,-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) bottom left no-repeat,-webkit-gradient(linear,left top,right top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) bottom center repeat-x,-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) bottom right no-repeat,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) top right no-repeat,-webkit-gradient(linear,left bottom,left top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) center right repeat-y,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) bottom right no-repeat;background:linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) top center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center left repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) bottom center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center right repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat;background-size:var(--dash-size) var(--border-weight),calc(var(--dash-size) + var(--gap-size)) var(--border-weight),var(--dash-size) var(--border-weight),var(--border-weight) var(--dash-size),var(--border-weight) calc(var(--dash-size) + var(--gap-size)),var(--border-weight) var(--dash-size);background-color:#0000000f}:host .droppingZone{--border-color:var(--darkGrey);--border-weight:1px;--dash-size:8px;--gap-size:8px;background:-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) top left no-repeat,-webkit-gradient(linear,left top,right top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) top center repeat-x,-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) top right no-repeat,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) top left no-repeat,-webkit-gradient(linear,left bottom,left top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) center left repeat-y,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) bottom left no-repeat,-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) bottom left no-repeat,-webkit-gradient(linear,left top,right top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) bottom center repeat-x,-webkit-gradient(linear,left top,right top,color-stop(100%,var(--border-color)),to(transparent)) bottom right no-repeat,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) top right no-repeat,-webkit-gradient(linear,left bottom,left top,from(transparent),color-stop(var(--border-color)),color-stop(var(--border-color)),to(transparent)) center right repeat-y,-webkit-gradient(linear,left bottom,left top,color-stop(100%,var(--border-color)),to(transparent)) bottom right no-repeat;background:linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) top center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center left repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) bottom center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center right repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat;background-size:var(--dash-size) var(--border-weight),calc(var(--dash-size) + var(--gap-size)) var(--border-weight),var(--dash-size) var(--border-weight),var(--border-weight) var(--dash-size),var(--border-weight) calc(var(--dash-size) + var(--gap-size)),var(--border-weight) var(--dash-size);background-color:#0000000f}:host h6{margin:20px 0 10px;font-size:20px}:host .dropLabel{font-style:italic;color:var(--darkGrey);margin-bottom:20px}"]
+                    template: "<div\r\n  id=\"dropZone\"\r\n  [ngClass]=\"[hoveringWithFile === true ? 'hovering' : 'notHovering', summaryVisible === true ? 'summaryVisible': '']\"\r\n  (drop)=\"drop($event)\"\r\n  (dragleave)=\"dragLeave($event)\"\r\n  (dragover)=\"dragOver($event)\"\r\n>\r\n  <div *ngIf=\"!hoveringWithFile\" class=\"dropZone\">\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"43.5px\"\r\n      height=\"43.5px\"\r\n      viewBox=\"0 0 24 24\"\r\n    >\r\n      <path\r\n        d=\"M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z\"\r\n      />\r\n      <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n    </svg>\r\n    <h6>There are no files to upload</h6>\r\n    <span class=\"dropLabel\">\r\n      Drag and drop your files here or choose one from your computer\r\n    </span>\r\n    <dxc-button\r\n      (onClick)=\"fileInput.click()\"\r\n      mode=\"raised\"\r\n      label=\"Choose File\"\r\n    ></dxc-button>\r\n    <input\r\n      #fileInput\r\n      data-testid=\"fileInput\"\r\n      type=\"file\"\r\n      multiple=\"true\"\r\n      (change)=\"onFileInput($event)\"\r\n      style=\"display:none;\"\r\n    />\r\n  </div>\r\n  <div *ngIf=\"hoveringWithFile\" class=\"droppingZone dropZone\">\r\n    <span class=\"dropLabel\">Drop your file here</span>\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"74.5px\"\r\n      height=\"74.5px\"\r\n      viewBox=\"0 0 24 24\"\r\n      fill=\"#666666\"\r\n    >\r\n      <path fill=\"none\" d=\"M0 0h24v24H0z\" />\r\n      <path\r\n        d=\"M11 5v5.59H7.5l4.5 4.5 4.5-4.5H13V5h-2zm-5 9c0 3.31 2.69 6 6 6s6-2.69 6-6h-2c0 2.21-1.79 4-4 4s-4-1.79-4-4H6z\"\r\n      />\r\n    </svg>\r\n  </div>\r\n</div>\r\n",
+                    styles: [":host{width:100%}:host.reduced{max-width:65%}:host .dropZone{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;border-radius:4px}:host .summaryVisible{--border-color:var(--darkGrey, #666666);--border-weight:1px;--dash-size:8px;--gap-size:8px;background:linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) top center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center left repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) bottom center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center right repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat;background-size:var(--dash-size) var(--border-weight),calc(var(--dash-size) + var(--gap-size)) var(--border-weight),var(--dash-size) var(--border-weight),var(--border-weight) var(--dash-size),var(--border-weight) calc(var(--dash-size) + var(--gap-size)),var(--border-weight) var(--dash-size);background-color:#0000000f}:host .droppingZone{--border-color:var(--darkGrey, #666666);--border-weight:1px;--dash-size:8px;--gap-size:8px;background:linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) top center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top left no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center left repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom left no-repeat,linear-gradient(90deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) bottom center repeat-x,linear-gradient(90deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) top right no-repeat,linear-gradient(0deg,transparent calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2),var(--border-color) calc(var(--gap-size)/ 2 + var(--dash-size)),transparent calc(var(--gap-size)/ 2 + var(--dash-size))) center right repeat-y,linear-gradient(0deg,var(--border-color) 100%,transparent 100%) bottom right no-repeat;background-size:var(--dash-size) var(--border-weight),calc(var(--dash-size) + var(--gap-size)) var(--border-weight),var(--dash-size) var(--border-weight),var(--border-weight) var(--dash-size),var(--border-weight) calc(var(--dash-size) + var(--gap-size)),var(--border-weight) var(--dash-size);background-color:#0000000f}:host h6{margin:20px 0 10px;font-size:20px}:host .dropLabel{font-style:italic;color:var(--darkGrey,#666);margin-bottom:20px}"]
                 }] }
     ];
     DxcDragAndDropComponent.propDecorators = {
@@ -6678,7 +6779,7 @@ var DxcFilesPreviewComponent = /** @class */ (function () {
         { type: Component, args: [{
                     selector: "dxc-files-preview",
                     template: "<div class=\"previewContainer\" (dragenter)=\"dragEnter($event)\">\r\n  <div *ngFor=\"let file of filesList\">\r\n    <dxc-file-preview\r\n      [file]=\"file\"\r\n    ></dxc-file-preview>\r\n  </div>\r\n</div>\r\n",
-                    styles: [":host{display:block;width:inherit;height:calc(400px - 73px)}:host ::-webkit-scrollbar{width:3px}:host ::-webkit-scrollbar-track{background-color:var(--lightGrey);border-radius:3px}:host ::-webkit-scrollbar-thumb{background-color:var(--darkGrey);border-radius:3px}:host .previewContainer{overflow-y:auto;display:block;padding:20px;height:287px}"]
+                    styles: [":host{display:block;width:inherit;height:calc(400px - 73px)}:host ::-webkit-scrollbar{width:3px}:host ::-webkit-scrollbar-track{background-color:var(--lightGrey,#d9d9d9);border-radius:3px}:host ::-webkit-scrollbar-thumb{background-color:var(--darkGrey,#666);border-radius:3px}:host .previewContainer{overflow-y:auto;display:block;padding:20px;height:287px}"]
                 }] }
     ];
     DxcFilesPreviewComponent.propDecorators = {
@@ -6733,7 +6834,7 @@ var DxcFilePreviewComponent = /** @class */ (function () {
         { type: Component, args: [{
                     selector: "dxc-file-preview",
                     template: "<div class=\"info\">\r\n  <div class=\"previewImage\" *ngIf=\"!file.image\">\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"52\"\r\n      height=\"52\"\r\n      viewBox=\"0 0 24 24\"\r\n      *ngIf=\"fileFormat == 'default'\"\r\n    >\r\n      <path fill=\"none\" d=\"M0 0h24v24H0V0z\" />\r\n      <path\r\n        d=\"M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z\"\r\n      />\r\n    </svg>\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"52\"\r\n      height=\"52\"\r\n      viewBox=\"0 0 24 24\"\r\n      *ngIf=\"fileFormat == 'image'\"\r\n    >\r\n      <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n      <path\r\n        d=\"M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z\"\r\n      />\r\n    </svg>\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"52\"\r\n      height=\"52\"\r\n      viewBox=\"0 0 24 24\"\r\n      *ngIf=\"fileFormat == 'video'\"\r\n    >\r\n      <path\r\n        d=\"M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z\"\r\n      />\r\n      <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n    </svg>\r\n    <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"52\"\r\n      height=\"52\"\r\n      viewBox=\"0 0 24 24\"\r\n      *ngIf=\"fileFormat == 'audio'\"\r\n    >\r\n      <path fill=\"none\" d=\"M0 0h24v24H0V0z\" />\r\n      <path\r\n        d=\"M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM8 15c0-1.66 1.34-3 3-3 .35 0 .69.07 1 .18V6h5v2h-3v7.03c-.02 1.64-1.35 2.97-3 2.97-1.66 0-3-1.34-3-3z\"\r\n      />\r\n    </svg>\r\n  </div>\r\n  <img class=\"previewImage\" *ngIf=\"file.image\" [src]=\"file.image\" />\r\n  <div class=\"labels\">\r\n    <label class=\"fileName\">{{ file.name }}</label>\r\n    <label class=\"fileFormat\">{{ file.format }}</label>\r\n  </div>\r\n</div>\r\n\r\n<div class=\"removeIcon\" (click)=\"onCloseHandler()\">\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"41\"\r\n    height=\"41\"\r\n    viewBox=\"0 0 24 24\"\r\n  >\r\n    <path\r\n      d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n    />\r\n    <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n  </svg>\r\n</div>\r\n",
-                    styles: [":host{padding:25px 60px 25px 40px;display:-webkit-box;display:flex;-webkit-box-pack:justify;justify-content:space-between;border-bottom:1px solid var(--lightGrey)}:host .removeIcon{display:none}:host:hover{background-color:var(--darkWhite)}:host:hover .removeIcon{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;cursor:pointer}:host .info{display:-webkit-box;display:flex;width:90%}:host .info .previewImage{width:70px;height:52px;display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;margin-right:30px;-o-object-fit:contain;object-fit:contain}:host .info .labels{width:85%;display:-webkit-box;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column;-webkit-box-pack:justify;justify-content:space-between}:host .info .labels label{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}:host .info .fileFormat{font-size:12px;letter-spacing:1.88px;color:#00000099}"]
+                    styles: [":host{padding:25px 60px 25px 40px;display:flex;justify-content:space-between;border-bottom:1px solid var(--lightGrey,#d9d9d9)}:host .removeIcon{display:none}:host:hover{background-color:var(--darkWhite,#eee)}:host:hover .removeIcon{display:flex;align-items:center;cursor:pointer}:host .info{display:flex;width:90%}:host .info .previewImage{width:70px;height:52px;display:flex;justify-content:center;margin-right:30px;-o-object-fit:contain;object-fit:contain}:host .info .labels{width:85%;display:flex;flex-direction:column;justify-content:space-between}:host .info .labels label{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}:host .info .fileFormat{font-size:12px;letter-spacing:1.88px;color:#00000099}"]
                 }] }
     ];
     DxcFilePreviewComponent.propDecorators = {
@@ -6811,7 +6912,7 @@ var DxcUploadButtonsComponent = /** @class */ (function () {
         { type: Component, args: [{
                     selector: "dxc-upload-buttons",
                     template: "<div class=\"uploadButtons\" (dragenter)=\"dragEnter($event)\">\r\n  <div class=\"dragAndDropLabel\">\r\n      <svg\r\n      xmlns=\"http://www.w3.org/2000/svg\"\r\n      width=\"24\"\r\n      height=\"24\"\r\n      viewBox=\"0 0 24 24\"\r\n      fill=#666666\r\n    >\r\n      <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n      <path\r\n        d=\"M3 13h2v-2H3v2zm0 4h2v-2H3v2zm2 4v-2H3c0 1.1.89 2 2 2zM3 9h2V7H3v2zm12 12h2v-2h-2v2zm4-18H9c-1.11 0-2 .9-2 2v10c0 1.1.89 2 2 2h10c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 12H9V5h10v10zm-8 6h2v-2h-2v2zm-4 0h2v-2H7v2z\"\r\n      />\r\n    </svg>\r\n    <label class=\"dragAreaLabel\">Drag and drop</label>\r\n  </div>\r\n  <dxc-button\r\n    (onClick)=\"fileInput.click()\"\r\n    mode=\"flat\"\r\n    label=\"Choose File\"\r\n  ></dxc-button>\r\n  <input\r\n    #fileInput\r\n    type=\"file\"\r\n    multiple=\"true\"\r\n    (change)=\"onFileInput($event)\"\r\n    style=\"display:none;\"\r\n  />\r\n  <dxc-button\r\n    (onClick)=\"onUploadHandler()\"\r\n    mode=\"rise\"\r\n    label=\"Upload\"\r\n    [margin]=\"margins\"\r\n    iconSrc=\"../../../assets/cloud_upload-24px.svg\"\r\n  ></dxc-button>\r\n</div>\r\n",
-                    styles: [":host{display:block}:host .dragAndDropLabel{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;margin-right:50px}:host .dragAndDropLabel .dragAreaLabel{margin-left:5px;font-size:12px;font-style:italic;color:var(--darkGrey)}:host .uploadButtons{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:end;justify-content:flex-end}"]
+                    styles: [":host{display:block}:host .dragAndDropLabel{display:flex;align-items:center;margin-right:50px}:host .dragAndDropLabel .dragAreaLabel{margin-left:5px;font-size:12px;font-style:italic;color:var(--darkGrey,#666)}:host .uploadButtons{display:flex;align-items:center;justify-content:flex-end}"]
                 }] }
     ];
     DxcUploadButtonsComponent.propDecorators = {
@@ -6859,7 +6960,7 @@ var DxcTransactionsComponent = /** @class */ (function () {
         { type: Component, args: [{
                     selector: "dxc-transactions",
                     template: "<div class=\"header\">\r\n  <span class=\"uploadedLabel\">Files uploaded</span>\r\n  <span class=\"successCount\"\r\n    ><span>{{ successfulCount }}</span> documents uploaded in total</span\r\n  >\r\n</div>\r\n<div *ngFor=\"let file of filesSummary; index as i\" class=\"filesSummary\">\r\n  <dxc-transaction  matTooltip=\"{{file.errorMessage}}\" [file]=\"file\" id=\"i\"></dxc-transaction>\r\n</div>\r\n",
-                    styles: [":host{width:35%;padding:46px 0 20px 65px;overflow-y:auto}:host::-webkit-scrollbar{width:3px}:host::-webkit-scrollbar-track{background-color:var(--lightGrey);border-radius:3px}:host::-webkit-scrollbar-thumb{background-color:var(--darkGrey);border-radius:3px}:host .filesSummary{margin-top:30px}:host .header{display:-webkit-box;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;flex-direction:column}:host .header .uploadedLabel{letter-spacing:.26px;color:#000000DE;margin-bottom:4px}:host .header .successCount{font-size:12px;color:var(--darkGrey)}:host .header .successCount span{font-weight:700}"]
+                    styles: [":host{width:35%;padding:46px 0 20px 65px;overflow-y:auto}:host::-webkit-scrollbar{width:3px}:host::-webkit-scrollbar-track{background-color:var(--lightGrey,#d9d9d9);border-radius:3px}:host::-webkit-scrollbar-thumb{background-color:var(--darkGrey,#666);border-radius:3px}:host .filesSummary{margin-top:30px}:host .header{display:flex;flex-direction:column}:host .header .uploadedLabel{letter-spacing:.26px;color:#000000DE;margin-bottom:4px}:host .header .successCount{font-size:12px;color:var(--darkGrey,#666)}:host .header .successCount span{font-weight:700}"]
                 }] }
     ];
     DxcTransactionsComponent.propDecorators = {
@@ -6912,7 +7013,7 @@ var DxcTransactionComponent = /** @class */ (function () {
         { type: Component, args: [{
                     selector: "dxc-transaction",
                     template: "<div class=\"previewIcon\" [ngClass]=\"{ errorIcon: file.status == 'error' }\">\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"24\"\r\n    height=\"24\"\r\n    viewBox=\"0 0 24 24\"\r\n    *ngIf=\"fileFormat == 'default'\"\r\n  >\r\n    <path\r\n      d=\"M6 2c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z\"\r\n    />\r\n    <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n  </svg>\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"24\"\r\n    height=\"24\"\r\n    viewBox=\"0 0 24 24\"\r\n    *ngIf=\"fileFormat == 'image'\"\r\n  >\r\n    <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n    <path\r\n      d=\"M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z\"\r\n    />\r\n  </svg>\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"24\"\r\n    height=\"24\"\r\n    viewBox=\"0 0 24 24\"\r\n    *ngIf=\"fileFormat == 'video'\"\r\n  >\r\n    <path\r\n      d=\"M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z\"\r\n    />\r\n    <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n  </svg>\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"24\"\r\n    height=\"24\"\r\n    viewBox=\"0 0 24 24\"\r\n    *ngIf=\"fileFormat == 'audio'\"\r\n  >\r\n    <path fill=\"none\" d=\"M0 0h24v24H0V0z\" />\r\n    <path\r\n      d=\"M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM8 15c0-1.66 1.34-3 3-3 .35 0 .69.07 1 .18V6h5v2h-3v7.03c-.02 1.64-1.35 2.97-3 2.97-1.66 0-3-1.34-3-3z\"\r\n    />\r\n  </svg>\r\n</div>\r\n<span [ngClass]=\"{ errorLabel: file.status == 'error' }\" class=\"fileName\">{{\r\n  file.name\r\n}}</span>\r\n<dxc-spinner\r\n  class=\"fileStatus\"\r\n  *ngIf=\"file.status == 'processing'\"\r\n  [mode]=\"'small'\"\r\n></dxc-spinner>\r\n\r\n<div class=\"fileStatus\" *ngIf=\"file.status == 'error'\">\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"24\"\r\n    height=\"24\"\r\n    viewBox=\"0 0 24 24\"\r\n    fill=\"#D0011B\"\r\n  >\r\n    <path\r\n      d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n    />\r\n    <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n  </svg>\r\n</div>\r\n\r\n<div class=\"fileStatus\" *ngIf=\"file.status == 'success'\">\r\n  <svg\r\n    xmlns=\"http://www.w3.org/2000/svg\"\r\n    width=\"24\"\r\n    height=\"24\"\r\n    viewBox=\"0 0 24 24\"\r\n    fill=\"#50B50F\"\r\n  >\r\n    <path fill=\"none\" d=\"M0 0h24v24H0z\" />\r\n    <path d=\"M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z\" />\r\n  </svg>\r\n</div>\r\n",
-                    styles: [":host{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;margin-bottom:16px;height:30px;max-width:95%}:host label{font-family:\"Open Sans\",sans-serif;letter-spacing:.49px;font-size:16px}:host .fileStatus{margin-left:16px;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}:host .previewIcon{margin-right:16px;fill:#c9c9c9}:host .errorIcon svg{fill:var(--darkRed)}:host .fileName{text-overflow:ellipsis;max-width:75%;overflow:hidden;white-space:nowrap}:host .fileName:hover{cursor:pointer}:host .fileName.errorLabel{color:var(--darkRed)}"]
+                    styles: [":host{display:flex;align-items:center;margin-bottom:16px;height:30px;max-width:95%}:host label{font-family:\"Open Sans\",sans-serif;letter-spacing:.49px;font-size:16px}:host .fileStatus{margin-left:16px;display:flex;align-items:center}:host .previewIcon{margin-right:16px;fill:#c9c9c9}:host .errorIcon svg{fill:var(--darkRed,#d0011b)}:host .fileName{text-overflow:ellipsis;max-width:75%;overflow:hidden;white-space:nowrap}:host .fileName:hover{cursor:pointer}:host .fileName.errorLabel{color:var(--darkRed,#d0011b)}"]
                 }] }
     ];
     DxcTransactionComponent.propDecorators = {
@@ -6981,8 +7082,6 @@ var DxcTabbedSectionComponent = /** @class */ (function () {
         //input attributes
         this.tabsMode = "filled";
         this.tabsTheme = "light";
-        this.disableTabsRipple = false;
-        this.stickAtPx = 0;
         this.tabChange = new EventEmitter$1();
         this.selectecTab = 0;
         this.TABS_HEIGHT = 54;
@@ -6993,9 +7092,56 @@ var DxcTabbedSectionComponent = /** @class */ (function () {
             disableTabsRipple: "false",
             stickAtPx: 0,
         });
+        this.stickAtPx = 0;
+        this.disableTabsRipple = false;
     }
     ;
     ;
+    Object.defineProperty(DxcTabbedSectionComponent.prototype, "disableTabsRipple", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._disableTabsRipple; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._disableTabsRipple = coerceBooleanProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcTabbedSectionComponent.prototype, "stickAtPx", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._stickAtPx; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._stickAtPx = coerceNumberProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcTabbedSectionComponent.prototype, "sections", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._sections; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._sections = coerceArray(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
     /**
      * @return {?}
      */
@@ -7003,14 +7149,8 @@ var DxcTabbedSectionComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        var _this = this;
         this.styledDxcSectionTabbedGroup = "" + this.setStyledDxcSectionTabbedGroup(this.defaultInputs.getValue());
         this.calculateOffset(this.defaultInputs.getValue().stickAtPx);
-        this.sectionTabGroup.activeTabIndexChange.subscribe((/**
-         * @param {?} sectionId
-         * @return {?}
-         */
-        function (sectionId) { return _this.selectecTab = sectionId; }));
     };
     /**
      * @param {?} changes
@@ -7058,10 +7198,10 @@ var DxcTabbedSectionComponent = /** @class */ (function () {
      */
     function (sectionId) {
         if (sectionId !== undefined && sectionId !== null) {
-            this.sectionTabGroup.selectedIndex = +sectionId;
+            this.tabId = +sectionId;
         }
         else {
-            this.sectionTabGroup.selectedIndex = 0;
+            this.tabId = 0;
         }
     };
     /**
@@ -7084,13 +7224,13 @@ var DxcTabbedSectionComponent = /** @class */ (function () {
      * @return {?}
      */
     function (input) {
-        return css(templateObject_3$f || (templateObject_3$f = __makeTemplateObject(["\n     #dxcTabbedSection .mat-tab-group {\n        ", ";\n      }"], ["\n     #dxcTabbedSection .mat-tab-group {\n        ",
-            ";\n      }"])), input.stickAtPx ? css(templateObject_1$n || (templateObject_1$n = __makeTemplateObject(["\n          z-index: 500;\n          position: sticky;\n          top: ", "px;"], ["\n          z-index: 500;\n          position: sticky;\n          top: ", "px;"])), +input.stickAtPx) : css(templateObject_2$h || (templateObject_2$h = __makeTemplateObject(["\n          z-index: 10;\n          position: initial;\n          top: unset;\n        "], ["\n          z-index: 10;\n          position: initial;\n          top: unset;\n        "]))));
+        return css(templateObject_3$h || (templateObject_3$h = __makeTemplateObject(["\n     #dxcTabbedSection .mat-tab-group {\n        ", ";\n      }"], ["\n     #dxcTabbedSection .mat-tab-group {\n        ",
+            ";\n      }"])), input.stickAtPx ? css(templateObject_1$n || (templateObject_1$n = __makeTemplateObject(["\n          z-index: 500;\n          position: sticky;\n          top: ", "px;"], ["\n          z-index: 500;\n          position: sticky;\n          top: ", "px;"])), +input.stickAtPx) : css(templateObject_2$i || (templateObject_2$i = __makeTemplateObject(["\n          z-index: 10;\n          position: initial;\n          top: unset;\n        "], ["\n          z-index: 10;\n          position: initial;\n          top: unset;\n        "]))));
     };
     DxcTabbedSectionComponent.decorators = [
         { type: Component, args: [{
                     selector: 'dxc-tabbed-section',
-                    template: "<div [class]=\"styledDxcSectionTabbedGroup\">\r\n    <dxc-tabs \r\n        [mode]=\"tabsMode\" \r\n        [theme]=\"tabsTheme\" \r\n        [disableRipple] =\"disableTabsRipple\"\r\n        id=\"dxcTabbedSection\">\r\n        <dxc-tab \r\n            *ngFor=\"let currentSection of sections; let i = index\" \r\n            [label]=\"currentSection.label\" \r\n            (onClick)=\"scroll(currentSection.selector + i)\">\r\n        </dxc-tab>\r\n    </dxc-tabs>\r\n    <div id=\"parentTabbedContainer\" scroll-spy [spiedTags]=\"['DIV']\" \r\n        (sectionChange)=\"onSectionChange($event)\" [offset]=\"offset\">\r\n            <ng-content></ng-content>\r\n    </div>\r\n</div>",
+                    template: "<div [class]=\"styledDxcSectionTabbedGroup\">\r\n    <dxc-tabs \r\n        [mode]=\"tabsMode\" \r\n        [theme]=\"tabsTheme\" \r\n        [disableRipple] =\"disableTabsRipple\"\r\n        id=\"dxcTabbedSection\"\r\n        [activeTabIndex]=\"tabId\"\r\n        >\r\n        <dxc-tab \r\n            *ngFor=\"let currentSection of sections; let i = index\" \r\n            [label]=\"currentSection.label\" \r\n            (onClick)=\"scroll(currentSection.selector + i)\">\r\n        </dxc-tab>\r\n    </dxc-tabs>\r\n    <div id=\"parentTabbedContainer\" scroll-spy [spiedTags]=\"['DIV']\" \r\n        (sectionChange)=\"onSectionChange($event)\" [offset]=\"offset\">\r\n            <ng-content></ng-content>\r\n    </div>\r\n</div>",
                     styles: [""]
                 }] }
     ];
@@ -7111,12 +7251,21 @@ if (false) {
     DxcTabbedSectionComponent.prototype.tabsMode;
     /** @type {?} */
     DxcTabbedSectionComponent.prototype.tabsTheme;
-    /** @type {?} */
-    DxcTabbedSectionComponent.prototype.disableTabsRipple;
-    /** @type {?} */
-    DxcTabbedSectionComponent.prototype.stickAtPx;
-    /** @type {?} */
-    DxcTabbedSectionComponent.prototype.sections;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcTabbedSectionComponent.prototype._disableTabsRipple;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcTabbedSectionComponent.prototype._stickAtPx;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcTabbedSectionComponent.prototype._sections;
     /** @type {?} */
     DxcTabbedSectionComponent.prototype.sectionTabGroup;
     /** @type {?} */
@@ -7125,6 +7274,8 @@ if (false) {
     DxcTabbedSectionComponent.prototype.selectecTab;
     /** @type {?} */
     DxcTabbedSectionComponent.prototype.styledDxcSectionTabbedGroup;
+    /** @type {?} */
+    DxcTabbedSectionComponent.prototype.tabId;
     /**
      * @type {?}
      * @private
@@ -7137,7 +7288,7 @@ if (false) {
     /* Skipping unhandled member: ;*/
     /* Skipping unhandled member: ;*/
 }
-var templateObject_1$n, templateObject_2$h, templateObject_3$f;
+var templateObject_1$n, templateObject_2$i, templateObject_3$h;
 
 /**
  * @fileoverview added by tsickle
@@ -7153,7 +7304,6 @@ var DxcTabbedSectionModule = /** @class */ (function () {
                         DxcTabbedSectionComponent
                     ],
                     imports: [
-                        BrowserModule,
                         ReactiveFormsModule,
                         FormsModule,
                         CommonModule,
@@ -7200,6 +7350,66 @@ var DxcPaginatorComponent = /** @class */ (function () {
         this.itemsPerPage = 5;
         this.totalItems = 1;
     }
+    Object.defineProperty(DxcPaginatorComponent.prototype, "currentPage", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._currentPage; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._currentPage = coerceNumberProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcPaginatorComponent.prototype, "itemsPerPage", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._itemsPerPage; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._itemsPerPage = coerceNumberProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcPaginatorComponent.prototype, "totalItems", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._totalItems; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._totalItems = coerceNumberProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcPaginatorComponent.prototype, "paginationActions", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._paginationActions; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._paginationActions = coerceArray(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
     /**
      * @return {?}
      */
@@ -7241,8 +7451,7 @@ var DxcPaginatorComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.currentPage = 1;
-        this.firstFunction.emit(this.currentPage);
+        this.firstFunction.emit(1);
     };
     /**
      * @param {?} $event
@@ -7253,8 +7462,7 @@ var DxcPaginatorComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.currentPage = +this.currentPage + 1;
-        this.nextFunction.emit(this.currentPage);
+        this.nextFunction.emit(+this.currentPage + 1);
     };
     /**
      * @param {?} $event
@@ -7265,8 +7473,7 @@ var DxcPaginatorComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.currentPage = +this.currentPage - 1;
-        this.prevFunction.emit(this.currentPage);
+        this.prevFunction.emit(+this.currentPage - 1);
     };
     /**
      * @param {?} $event
@@ -7277,8 +7484,7 @@ var DxcPaginatorComponent = /** @class */ (function () {
      * @return {?}
      */
     function ($event) {
-        this.currentPage = this.totalPages;
-        this.lastFunction.emit(this.currentPage);
+        this.lastFunction.emit(this.totalPages);
     };
     /**
      * @private
@@ -7341,8 +7547,8 @@ var DxcPaginatorComponent = /** @class */ (function () {
     DxcPaginatorComponent.decorators = [
         { type: Component, args: [{
                     selector: 'dxc-paginator',
-                    template: "<div class=\"paginator-container\">\r\n    <div class=\"labels-container\">\r\n        <span class=\"total-items-container\">\r\n            {{minItemsPerPage}} to {{maxItemsPerPage}} of {{totalItems}}\r\n        </span>\r\n        <dxc-button *ngIf=\"showFirst\"\r\n                mode=\"flat\"\r\n                (onClick)=\"onFirstHandler($event)\"\r\n                size=\"small\"\r\n                [margin]=\"buttonMargin\"\r\n                [iconSrc]=\"firstImgSrc\"\r\n                [disabled]=\"currentPageInternal === 1\"\r\n        ></dxc-button>\r\n        <dxc-button *ngIf=\"showPrev\"\r\n                mode=\"flat\"\r\n                (onClick)=\"onPrevHandler($event)\"\r\n                size=\"small\"\r\n                [margin]=\"buttonMargin\"\r\n                [iconSrc]=\"prevImgSrc\"\r\n                [disabled]=\"currentPageInternal === 1\"\r\n        ></dxc-button>\r\n        <span>\r\n                 Page: {{ currentPageInternal }} of {{ totalPages }}\r\n        </span>\r\n        <dxc-button *ngIf=\"showNext\"\r\n                mode=\"flat\"\r\n                (onClick)=\"onNextHandler($event)\"\r\n                size=\"small\"\r\n                [margin]=\"buttonMargin\"\r\n                [iconSrc]=\"nextImgSrc\"\r\n                [disabled]=\"currentPageInternal === totalPages\"\r\n        ></dxc-button>\r\n        <dxc-button *ngIf=\"showLast\"\r\n                mode=\"flat\"\r\n                (onClick)=\"onLastHandler($event)\"\r\n                size=\"small\"\r\n                [margin]=\"buttonMargin\"\r\n                [iconSrc]=\"lastImgSrc\"\r\n                [disabled]=\"currentPageInternal === totalPages\"\r\n        ></dxc-button>\r\n    </div>\r\n</div>",
-                    styles: [".pagination{margin-top:20px;display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;-webkit-box-pack:center;justify-content:center;-webkit-box-align:center;align-items:center}.paginator-container{display:-webkit-box;display:flex;height:64px;background-color:#d1d9e0!important}.paginator-container button:disabled{background-color:transparent!important;opacity:.3!important}.total-items-container{margin-right:30px}.labels-container{display:-webkit-box;display:flex;width:100%;-webkit-box-pack:end;justify-content:flex-end;-webkit-box-align:center;align-items:center;margin:0 40px 0 20px;font-size:14px}"]
+                    template: "<div class=\"paginator-container\">\r\n  <div class=\"labels-container\">\r\n    <span class=\"total-items-container\">\r\n      {{minItemsPerPage}} to {{maxItemsPerPage}} of {{totalItems}}\r\n    </span>\r\n    <dxc-button type=\"button\" *ngIf=\"showFirst\" mode=\"flat\" (onClick)=\"onFirstHandler($event)\" size=\"small\"\r\n      [margin]=\"buttonMargin\" [iconSrc]=\"firstImgSrc\" [disabled]=\"currentPageInternal === 1\"></dxc-button>\r\n    <dxc-button type=\"button\" *ngIf=\"showPrev\" mode=\"flat\" (onClick)=\"onPrevHandler($event)\" size=\"small\"\r\n      [margin]=\"buttonMargin\" [iconSrc]=\"prevImgSrc\" [disabled]=\"currentPageInternal === 1\"></dxc-button>\r\n    <span>\r\n      Page: {{ currentPageInternal }} of {{ totalPages }}\r\n    </span>\r\n    <dxc-button type=\"button\" *ngIf=\"showNext\" mode=\"flat\" (onClick)=\"onNextHandler($event)\" size=\"small\"\r\n      [margin]=\"buttonMargin\" [iconSrc]=\"nextImgSrc\" [disabled]=\"currentPageInternal === totalPages\"></dxc-button>\r\n    <dxc-button type=\"button\" *ngIf=\"showLast\" mode=\"flat\" (onClick)=\"onLastHandler($event)\" size=\"small\"\r\n      [margin]=\"buttonMargin\" [iconSrc]=\"lastImgSrc\" [disabled]=\"currentPageInternal === totalPages\"></dxc-button>\r\n  </div>\r\n</div>\r\n",
+                    styles: [".pagination{margin-top:20px;display:flex;flex-direction:row;justify-content:center;align-items:center}.paginator-container{display:flex;height:64px;background-color:#eee}.paginator-container button:disabled{background-color:transparent!important;opacity:.3!important}.total-items-container{margin-right:30px}.labels-container{display:flex;width:100%;justify-content:flex-end;align-items:center;margin:0 40px 0 20px;font-size:14px}"]
                 }] }
     ];
     /** @nocollapse */
@@ -7360,14 +7566,26 @@ var DxcPaginatorComponent = /** @class */ (function () {
     return DxcPaginatorComponent;
 }());
 if (false) {
-    /** @type {?} */
-    DxcPaginatorComponent.prototype.currentPage;
-    /** @type {?} */
-    DxcPaginatorComponent.prototype.itemsPerPage;
-    /** @type {?} */
-    DxcPaginatorComponent.prototype.totalItems;
-    /** @type {?} */
-    DxcPaginatorComponent.prototype.paginationActions;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcPaginatorComponent.prototype._currentPage;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcPaginatorComponent.prototype._itemsPerPage;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcPaginatorComponent.prototype._totalItems;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcPaginatorComponent.prototype._paginationActions;
     /** @type {?} */
     DxcPaginatorComponent.prototype.firstFunction;
     /** @type {?} */
@@ -7433,6 +7651,3282 @@ var DxcPaginatorModule = /** @class */ (function () {
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/dxc-wizard/dxc-wizard.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcWizardComponent = /** @class */ (function () {
+    function DxcWizardComponent(utils) {
+        this.utils = utils;
+        this.onStepClick = new EventEmitter();
+        this.defaultInputs = new BehaviorSubject({
+            mode: "horizontal",
+            theme: "light",
+            currentStep: 0,
+            margin: null,
+            steps: null
+        });
+    }
+    /**
+     * @return {?}
+     */
+    DxcWizardComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    DxcWizardComponent.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        this.innerCurrentStep = this.currentStep || 0;
+        /** @type {?} */
+        var inputs = Object.keys(changes).reduce((/**
+         * @param {?} result
+         * @param {?} item
+         * @return {?}
+         */
+        function (result, item) {
+            result[item] = changes[item].currentValue;
+            return result;
+        }), {});
+        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @param {?} i
+     * @return {?}
+     */
+    DxcWizardComponent.prototype.handleStepClick = /**
+     * @param {?} i
+     * @return {?}
+     */
+    function (i) {
+        if (this.currentStep == null) {
+            this.innerCurrentStep = i;
+        }
+        if (this.onStepClick) {
+            this.onStepClick.emit(i);
+        }
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcWizardComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_1$o || (templateObject_1$o = __makeTemplateObject(["\n        ", "\n        display: inline-flex;\n        flex-direction: ", ";\n        justify-content: center;\n        ", ";\n    "], ["\n        ", "\n        display: inline-flex;\n        flex-direction: ", ";\n        justify-content: center;\n        ", ";\n    "])), this.utils.getMargins(inputs.margin), inputs.mode === "vertical" ? "column" : "row", inputs.mode === "vertical" ? "height: 500px" : "width: 100%");
+    };
+    DxcWizardComponent.decorators = [
+        { type: Component, args: [{
+                    selector: 'dxc-wizard',
+                    template: "<dxc-step \r\n    *ngFor=\"let step of steps; let i = index\"\r\n    [label]=\"step.label\"\r\n    [description]=\"step.description\"\r\n    [iconSrc]=\"step.iconSrc\"\r\n    [disabled]=\"step.disabled\"\r\n    [valid]=\"step.valid\"\r\n    [position]=\"i\"\r\n    [isCurrent]=\"i === innerCurrentStep\"\r\n    [isFirst]=\"i === 0\"\r\n    [isLast]=\"i === this.steps.length-1\"\r\n    [mode]=\"mode ? mode : 'horizontal'\"\r\n    [theme]=\"theme ? theme : 'light'\"\r\n    [currentStep]=\"innerCurrentStep\"\r\n    (click)=\"!step.disabled ? handleStepClick(i) : ''\">\r\n</dxc-step>",
+                    providers: [CssUtils],
+                    styles: [""]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcWizardComponent.ctorParameters = function () { return [
+        { type: CssUtils }
+    ]; };
+    DxcWizardComponent.propDecorators = {
+        mode: [{ type: Input }],
+        theme: [{ type: Input }],
+        currentStep: [{ type: Input }],
+        margin: [{ type: Input }],
+        steps: [{ type: Input }],
+        onStepClick: [{ type: Output }],
+        className: [{ type: HostBinding, args: ["class",] }]
+    };
+    return DxcWizardComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcWizardComponent.prototype.mode;
+    /** @type {?} */
+    DxcWizardComponent.prototype.theme;
+    /** @type {?} */
+    DxcWizardComponent.prototype.currentStep;
+    /** @type {?} */
+    DxcWizardComponent.prototype.margin;
+    /** @type {?} */
+    DxcWizardComponent.prototype.steps;
+    /** @type {?} */
+    DxcWizardComponent.prototype.onStepClick;
+    /** @type {?} */
+    DxcWizardComponent.prototype.innerCurrentStep;
+    /** @type {?} */
+    DxcWizardComponent.prototype.className;
+    /** @type {?} */
+    DxcWizardComponent.prototype.defaultInputs;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcWizardComponent.prototype.utils;
+}
+var templateObject_1$o;
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-wizard/dxc-step/dxc-step.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcStepComponent = /** @class */ (function () {
+    function DxcStepComponent(utils) {
+        this.utils = utils;
+        this.validIcon = "../../../assets/valid_icon.svg";
+        this.invalidIcon = "../../../assets/invalid_icon.svg";
+        this.defaultInputs = new BehaviorSubject({
+            label: null,
+            description: null,
+            iconSrc: null,
+            disabled: false,
+            valid: null,
+            mode: "horizontal",
+            theme: "light",
+            currentStep: 0
+        });
+    }
+    /**
+     * @return {?}
+     */
+    DxcStepComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    DxcStepComponent.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        /** @type {?} */
+        var inputs = Object.keys(changes).reduce((/**
+         * @param {?} result
+         * @param {?} item
+         * @return {?}
+         */
+        function (result, item) {
+            result[item] = changes[item].currentValue;
+            return result;
+        }), {});
+        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @return {?}
+     */
+    DxcStepComponent.prototype.ngDoCheck = /**
+     * @return {?}
+     */
+    function () {
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcStepComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_1$p || (templateObject_1$p = __makeTemplateObject(["\n      display: inline-flex;\n      ", "\n      flex-grow: ", ";\n      flex-direction: ", ";\n      ", "\n\n      .step {\n        border: none;\n        background: inherit;\n        display: flex;\n        justify-content: flex-start;\n        align-items: center;\n        margin: ", ";\n\n        padding: 0px;\n        ", "\n\n        &:focus {\n          outline: none;\n        }\n\n        &:hover {\n          ", "\n        }\n      }\n\n      .stepHeader {\n        position: relative;\n        display: inline-flex;\n        padding-bottom: 3px;\n      }\n\n      .iconContainer {\n        width: ", ";\n        height: ", ";\n\n        ", "\n\n        ", "\n\n        ", "\n\n        border-radius: 45px;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n      }\n\n      .icon {\n        width: 19px;\n        height: 19px;\n      }\n\n      .number {\n        font: Normal 16px/22px Open Sans;\n        letter-spacing: 0.77px;\n        color: ", ";\n        opacity: 1;\n        margin: 0;\n      }\n\n      .validityIcon {\n        width: 18px;\n        height: 18px;\n        position: absolute;\n        bottom: 0px;\n        right: 0px;\n      }\n\n      .infoContainer {\n        margin-left: 10px;\n        color: ", ";\n      }\n\n      .label {\n        text-align: left;\n        font: Normal 16px/22px Open Sans;\n        letter-spacing: 0.77px;\n        color: inherit;\n        margin: 0;\n      }\n\n      .description {\n        text-align: left;\n        font: Normal 12px/17px Open Sans;\n        letter-spacing: 0.58px;\n        color: inherit;\n        margin: 0;\n      }\n\n      .stepSeparator {\n        width: ", ";\n        height: ", ";\n        ", "\n        border: 1px solid #D9D9D9;\n        opacity: 1;\n        flex-grow: 1;\n      }\n    "], ["\n      display: inline-flex;\n      ", "\n      flex-grow: ", ";\n      flex-direction: ", ";\n      ", "\n\n      .step {\n        border: none;\n        background: inherit;\n        display: flex;\n        justify-content: flex-start;\n        align-items: center;\n        margin: ",
+            ";\n\n        padding: 0px;\n        ", "\n\n        &:focus {\n          outline: none;\n        }\n\n        &:hover {\n          ", "\n        }\n      }\n\n      .stepHeader {\n        position: relative;\n        display: inline-flex;\n        padding-bottom: 3px;\n      }\n\n      .iconContainer {\n        width: ", ";\n        height: ", ";\n\n        ",
+            "\n\n        ",
+            "\n\n        ",
+            "\n\n        border-radius: 45px;\n        display: flex;\n        justify-content: center;\n        align-items: center;\n      }\n\n      .icon {\n        width: 19px;\n        height: 19px;\n      }\n\n      .number {\n        font: Normal 16px/22px Open Sans;\n        letter-spacing: 0.77px;\n        color: ",
+            ";\n        opacity: 1;\n        margin: 0;\n      }\n\n      .validityIcon {\n        width: 18px;\n        height: 18px;\n        position: absolute;\n        bottom: 0px;\n        right: 0px;\n      }\n\n      .infoContainer {\n        margin-left: 10px;\n        color: ",
+            ";\n      }\n\n      .label {\n        text-align: left;\n        font: Normal 16px/22px Open Sans;\n        letter-spacing: 0.77px;\n        color: inherit;\n        margin: 0;\n      }\n\n      .description {\n        text-align: left;\n        font: Normal 12px/17px Open Sans;\n        letter-spacing: 0.58px;\n        color: inherit;\n        margin: 0;\n      }\n\n      .stepSeparator {\n        width: ", ";\n        height: ", ";\n        ", "\n        border: 1px solid #D9D9D9;\n        opacity: 1;\n        flex-grow: 1;\n      }\n    "])), inputs.mode === "vertical" ? "" : "align-items: center;", inputs.isLast ? "0" : "1", inputs.mode === "vertical" ? "column" : "row", inputs.mode === "vertical" ? "width: 100%;" : "", inputs.isFirst ?
+            inputs.mode === "vertical" ? "0 0 25px 0" : "0 25px 0 0"
+            : inputs.isLast ?
+                inputs.mode === "vertical" ? "25px 0 0 0" : "0 0 0 25px"
+                : inputs.mode === "vertical" ? "25px 0" : "0 25px", inputs.disabled ? "cursor: not-allowed;" : "", inputs.disabled ? "" : "cursor: pointer;", !inputs.isCurrent && !inputs.disabled ? "32px" : "36px", !inputs.isCurrent && !inputs.disabled ? "32px" : "36px", !inputs.isCurrent && !inputs.disabled ?
+            "border: 2px solid " + (inputs.theme === "light" ? "#000000" : "#FFFFFF") + ";" :
+            "", inputs.disabled ?
+            "background: #D9D9D9 0% 0% no-repeat padding-box;" : "", inputs.isCurrent ?
+            "background: #FFED00 0% 0% no-repeat padding-box;" : "", !inputs.isCurrent && !inputs.disabled ?
+            inputs.theme === "light" ? "#000000" : "#FFFFFF"
+            : inputs.isCurrent ? "#000000" : "#666666", inputs.theme === "light" ?
+            inputs.position <= inputs.currentStep ? "#000000" : "#666666" :
+            inputs.position <= inputs.currentStep ? "#FFFFFF" : "#D9D9D9", inputs.mode === "horizontal" ? "" : "0", inputs.mode === "horizontal" ? "0" : "", inputs.mode === "vertical" ? "margin: 0 18px;" : "");
+    };
+    DxcStepComponent.decorators = [
+        { type: Component, args: [{
+                    selector: 'dxc-step',
+                    template: "<button class=\"step\" [disabled]=\"disabled\">\r\n    <div class=\"stepHeader\">\r\n        <div class=\"iconContainer\">\r\n            <img class=\"icon\" *ngIf=\"iconSrc; else numberBlock\" [src]=\"iconSrc\" />\r\n            <ng-template #numberBlock>\r\n                <p class=\"number\">{{position+1}}</p>\r\n            </ng-template>\r\n        </div>\r\n        <img class=\"validityIcon\" \r\n            *ngIf=\"valid !== undefined && valid\"\r\n            [src]=\"validIcon\"/>\r\n        <img class=\"validityIcon\" \r\n            *ngIf=\"valid !== undefined && !valid\"\r\n            [src]=\"invalidIcon\"/>  \r\n    </div>\r\n    <div class=\"infoContainer\" *ngIf=\"label || description\">\r\n        <p class=\"label\" *ngIf=\"label\"> {{label}}</p>\r\n        <p class=\"description\" *ngIf=\"description\">{{description}}</p>\r\n    </div>\r\n</button>\r\n<div class=\"stepSeparator\" *ngIf=\"!isLast\"></div>"
+                }] }
+    ];
+    /** @nocollapse */
+    DxcStepComponent.ctorParameters = function () { return [
+        { type: CssUtils }
+    ]; };
+    DxcStepComponent.propDecorators = {
+        label: [{ type: Input }],
+        description: [{ type: Input }],
+        iconSrc: [{ type: Input }],
+        disabled: [{ type: Input }],
+        valid: [{ type: Input }],
+        position: [{ type: Input }],
+        isCurrent: [{ type: Input }],
+        isFirst: [{ type: Input }],
+        isLast: [{ type: Input }],
+        mode: [{ type: Input }],
+        theme: [{ type: Input }],
+        currentStep: [{ type: Input }],
+        className: [{ type: HostBinding, args: ["class",] }]
+    };
+    return DxcStepComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcStepComponent.prototype.label;
+    /** @type {?} */
+    DxcStepComponent.prototype.description;
+    /** @type {?} */
+    DxcStepComponent.prototype.iconSrc;
+    /** @type {?} */
+    DxcStepComponent.prototype.disabled;
+    /** @type {?} */
+    DxcStepComponent.prototype.valid;
+    /** @type {?} */
+    DxcStepComponent.prototype.position;
+    /** @type {?} */
+    DxcStepComponent.prototype.isCurrent;
+    /** @type {?} */
+    DxcStepComponent.prototype.isFirst;
+    /** @type {?} */
+    DxcStepComponent.prototype.isLast;
+    /** @type {?} */
+    DxcStepComponent.prototype.mode;
+    /** @type {?} */
+    DxcStepComponent.prototype.theme;
+    /** @type {?} */
+    DxcStepComponent.prototype.currentStep;
+    /** @type {?} */
+    DxcStepComponent.prototype.validIcon;
+    /** @type {?} */
+    DxcStepComponent.prototype.invalidIcon;
+    /** @type {?} */
+    DxcStepComponent.prototype.className;
+    /** @type {?} */
+    DxcStepComponent.prototype.defaultInputs;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcStepComponent.prototype.utils;
+}
+var templateObject_1$p;
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-wizard/dxc-wizard.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcWizardModule = /** @class */ (function () {
+    function DxcWizardModule() {
+    }
+    DxcWizardModule.decorators = [
+        { type: NgModule, args: [{
+                    declarations: [DxcWizardComponent, DxcStepComponent],
+                    imports: [
+                        CommonModule
+                    ],
+                    exports: [DxcWizardComponent, DxcStepComponent]
+                },] }
+    ];
+    return DxcWizardModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-link/dxc-link.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcLinkComponent = /** @class */ (function () {
+    function DxcLinkComponent(utils) {
+        this.utils = utils;
+        this.isLight = true;
+        this.isDark = false;
+        this.defaultInputs = new BehaviorSubject({
+            theme: "light",
+            underlined: true,
+            inheritColor: false,
+            disabled: false,
+            text: null,
+            iconSrc: null,
+            iconPosition: "before",
+            href: null,
+            newWindow: false,
+            margin: null,
+        });
+    }
+    /**
+     * @return {?}
+     */
+    DxcLinkComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        if (this.theme === "dark") {
+            this.isLight = false;
+            this.isDark = true;
+        }
+        else {
+            this.isLight = true;
+            this.isDark = false;
+        }
+    };
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    DxcLinkComponent.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        if (this.theme === "dark") {
+            this.isLight = false;
+            this.isDark = true;
+        }
+        else {
+            this.isLight = true;
+            this.isDark = false;
+        }
+        /** @type {?} */
+        var inputs = Object.keys(changes).reduce((/**
+         * @param {?} result
+         * @param {?} item
+         * @return {?}
+         */
+        function (result, item) {
+            result[item] = changes[item].currentValue;
+            return result;
+        }), {});
+        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcLinkComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_1$q || (templateObject_1$q = __makeTemplateObject(["\n      a {\n        ", "\n\n        display: inline-flex;\n        align-items: center;\n        max-width: 100%;\n        font-size: 16px;\n        padding-bottom: 2px;\n        text-decoration: none;\n\n        ", "\n\n        ", "\n\n        color: ", " !important;\n\n        ", "\n\n        img {\n          width: 16px;\n          height: 16px;\n        }\n        .icon-before {\n          margin-right: 6px;\n        }\n        .icon-after {\n          margin-left: 6px;\n        }\n      }\n    "], ["\n      a {\n        ", "\n\n        display: inline-flex;\n        align-items: center;\n        max-width: 100%;\n        font-size: 16px;\n        padding-bottom: 2px;\n        text-decoration: none;\n\n        ",
+            "\n\n        ", "\n\n        color: ",
+            " !important;\n\n        ", "\n\n        img {\n          width: 16px;\n          height: 16px;\n        }\n        .icon-before {\n          margin-right: 6px;\n        }\n        .icon-after {\n          margin-left: 6px;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), inputs.underlined
+            ? "padding-bottom: 1px !important;\n        border-bottom: 1px solid;"
+            : "", inputs.disabled ? "pointer-events: none;" : "", inputs.disabled
+            ? inputs.theme === "light"
+                ? "var(--disabledLightTheme, #525252)"
+                : "var(--disabledDarkTheme, #959595)"
+            : !inputs.inheritColor
+                ? inputs.theme === "light"
+                    ? "var(--lightThemeLink, #006BF6)"
+                    : "var(--darkThemeLink, #4797FF)"
+                : inputs.theme === "dark"
+                    ? "var(--white, #FFFFFF)"
+                    : "inherit", this.getStateStyles(inputs));
+    };
+    /**
+     * @private
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcLinkComponent.prototype.getStateStyles = /**
+     * @private
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_2$j || (templateObject_2$j = __makeTemplateObject(["\n      &:hover {\n        color: ", " !important;\n        text-decoration: none;\n        padding-bottom: 1px !important;\n        border-bottom: 1px solid;\n        cursor: pointer;\n      }\n\n      &:visited {\n        ", "\n      }\n    "], ["\n      &:hover {\n        color: ",
+            " !important;\n        text-decoration: none;\n        padding-bottom: 1px !important;\n        border-bottom: 1px solid;\n        cursor: pointer;\n      }\n\n      &:visited {\n        ",
+            "\n      }\n    "])), inputs.theme === "light"
+            ? "var(--lightThemeLink, #006BF6)"
+            : "var(--darkThemeLink, #4797FF)", !inputs.disabled
+            ? "color: " + (inputs.theme === "light"
+                ? "var(--lightVisitedLink, #8800F6)"
+                : "var(--darkVisitedLink, #C175FF)") + " !important;"
+            : "");
+    };
+    DxcLinkComponent.decorators = [
+        { type: Component, args: [{
+                    selector: "dxc-link",
+                    template: "<a\r\n  [href]=\"href\"\r\n  [target]=\"newWindow? '_blank' : '_self'\"\r\n>\r\n  <img \r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'before'\"\r\n    class=\"icon-before\"\r\n  />\r\n  {{text}}\r\n  <img \r\n    src=\"{{ iconSrc }}\"\r\n    *ngIf=\"iconSrc && iconPosition === 'after'\"\r\n    class=\"icon-after\"\r\n  />\r\n</a>",
+                    providers: [CssUtils]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcLinkComponent.ctorParameters = function () { return [
+        { type: CssUtils }
+    ]; };
+    DxcLinkComponent.propDecorators = {
+        theme: [{ type: Input }],
+        underlined: [{ type: Input }],
+        inheritColor: [{ type: Input }],
+        disabled: [{ type: Input }],
+        text: [{ type: Input }],
+        iconSrc: [{ type: Input }],
+        iconPosition: [{ type: Input }],
+        href: [{ type: Input }],
+        newWindow: [{ type: Input }],
+        margin: [{ type: Input }],
+        className: [{ type: HostBinding, args: ["class",] }],
+        isLight: [{ type: HostBinding, args: ["class.light",] }],
+        isDark: [{ type: HostBinding, args: ["class.dark",] }]
+    };
+    return DxcLinkComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcLinkComponent.prototype.theme;
+    /** @type {?} */
+    DxcLinkComponent.prototype.underlined;
+    /** @type {?} */
+    DxcLinkComponent.prototype.inheritColor;
+    /** @type {?} */
+    DxcLinkComponent.prototype.disabled;
+    /** @type {?} */
+    DxcLinkComponent.prototype.text;
+    /** @type {?} */
+    DxcLinkComponent.prototype.iconSrc;
+    /** @type {?} */
+    DxcLinkComponent.prototype.iconPosition;
+    /** @type {?} */
+    DxcLinkComponent.prototype.href;
+    /** @type {?} */
+    DxcLinkComponent.prototype.newWindow;
+    /** @type {?} */
+    DxcLinkComponent.prototype.margin;
+    /** @type {?} */
+    DxcLinkComponent.prototype.className;
+    /** @type {?} */
+    DxcLinkComponent.prototype.isLight;
+    /** @type {?} */
+    DxcLinkComponent.prototype.isDark;
+    /** @type {?} */
+    DxcLinkComponent.prototype.defaultInputs;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcLinkComponent.prototype.utils;
+}
+var templateObject_1$q, templateObject_2$j;
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-link/dxc-link.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcLinkModule = /** @class */ (function () {
+    function DxcLinkModule() {
+    }
+    DxcLinkModule.decorators = [
+        { type: NgModule, args: [{
+                    declarations: [DxcLinkComponent],
+                    imports: [
+                        CommonModule
+                    ],
+                    exports: [DxcLinkComponent]
+                },] }
+    ];
+    return DxcLinkModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-sidenav/dxc-sidenav.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcSidenavComponent = /** @class */ (function () {
+    function DxcSidenavComponent(utils, cdr) {
+        this.utils = utils;
+        this.cdr = cdr;
+        this.mode = "overlay";
+        this._displayArrow = true;
+        this.defaultInputs = new BehaviorSubject({
+            arrowDistance: "",
+            padding: null,
+            displayArrow: true
+        });
+    }
+    Object.defineProperty(DxcSidenavComponent.prototype, "displayArrow", {
+        get: /**
+         * @return {?}
+         */
+        function () {
+            return this._displayArrow;
+        },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._displayArrow = coerceBooleanProperty(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.onResize = /**
+     * @param {?} event
+     * @return {?}
+     */
+    function (event) {
+        if (this.isResponsive === false && this.displayArrow === false) {
+            this.isShown = true;
+        }
+        this.updateCss();
+    };
+    /**
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this.className = "" + this.getDynamicStyle(__assign({}, this.defaultInputs.getValue(), { mode: this.mode, innerWidth: this.innerWidth, isResponsive: this.isResponsive, isShown: this.isShown }));
+    };
+    /**
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.arrowClicked = /**
+     * @return {?}
+     */
+    function () {
+        this.isShown = !this.isShown;
+        this.updateCss();
+    };
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        /** @type {?} */
+        var inputs = Object.keys(changes).reduce((/**
+         * @param {?} result
+         * @param {?} item
+         * @return {?}
+         */
+        function (result, item) {
+            result[item] = changes[item].currentValue;
+            return result;
+        }), {});
+        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
+        if (this.sidenav) {
+            this.updateCss();
+        }
+    };
+    /**
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.ngAfterViewInit = /**
+     * @return {?}
+     */
+    function () {
+        this.updateCss();
+        this.cdr.detectChanges();
+    };
+    /**
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.updateCss = /**
+     * @return {?}
+     */
+    function () {
+        this.innerWidth = this.sidenav.nativeElement.clientWidth;
+        if (this.innerWidth <= responsiveSizes.tablet) {
+            this.isResponsive = true;
+        }
+        else {
+            this.isResponsive = false;
+            if (!this.displayArrow && !this.isShown) {
+                this.isShown = true;
+            }
+        }
+        this.isShown =
+            this.isShown !== undefined
+                ? this.isShown
+                : this.innerWidth <= responsiveSizes.tablet
+                    ? false
+                    : true;
+        this.className = "" + this.getDynamicStyle(__assign({}, this.defaultInputs.getValue(), { mode: this.mode, innerWidth: this.innerWidth, isResponsive: this.isResponsive, isShown: this.isShown }));
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcSidenavComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_1$r || (templateObject_1$r = __makeTemplateObject(["\n      .sidenavContainerClass {\n        display: flex;\n        position: relative;\n\n        .sidenavArrow {\n          width: 42px;\n          height: 42px;\n          background-color: #D9D9D980;\n          border-radius: 50%;\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          position: absolute;\n          left: ", ";\n          top: ", ";\n          transform: ", ";\n          transition: transform 0.4s ease-in-out;\n          cursor: pointer;\n          z-index: ", ";\n          .sidenavArrowImage {\n            height: 18px;\n            width: 18px;\n            display: flex;\n            align-items: center;\n            margin-left: ", ";\n            transform: ", ";\n            transition: margin 0.4s ease-in, transform 0.4s ease-in-out;\n          }\n        }\n\n        dxc-sidenav-menu {\n          display: flex;\n          flex-direction: column;\n          background-color: #f8f8f8;\n          width: ", ";\n          box-sizing: border-box;\n          ", "\n          z-index: ", ";\n          transform: ", ";\n          opacity: ", ";\n          visibility: ", ";\n          transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;\n        }\n\n        dxc-sidenav-content {\n          box-sizing: border-box;\n          flex-grow: 1;\n          height: 100%;\n          ", "\n          margin-left: ", ";\n          transition: margin 0.4s ease-in-out;\n          width: ", ";\n        }\n      }\n    "], ["\n      .sidenavContainerClass {\n        display: flex;\n        position: relative;\n\n        .sidenavArrow {\n          width: 42px;\n          height: 42px;\n          background-color: #D9D9D980;\n          border-radius: 50%;\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          position: absolute;\n          left: ",
+            ";\n          top: ",
+            ";\n          transform: ",
+            ";\n          transition: transform 0.4s ease-in-out;\n          cursor: pointer;\n          z-index: ",
+            ";\n          .sidenavArrowImage {\n            height: 18px;\n            width: 18px;\n            display: flex;\n            align-items: center;\n            margin-left: ", ";\n            transform: ", ";\n            transition: margin 0.4s ease-in, transform 0.4s ease-in-out;\n          }\n        }\n\n        dxc-sidenav-menu {\n          display: flex;\n          flex-direction: column;\n          background-color: #f8f8f8;\n          width: ",
+            ";\n          box-sizing: border-box;\n          ", "\n          z-index: ", ";\n          transform: ",
+            ";\n          opacity: ", ";\n          visibility: ", ";\n          transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;\n        }\n\n        dxc-sidenav-content {\n          box-sizing: border-box;\n          flex-grow: 1;\n          height: 100%;\n          ", "\n          margin-left: ",
+            ";\n          transition: margin 0.4s ease-in-out;\n          width: ",
+            ";\n        }\n      }\n    "])), inputs.innerWidth <= responsiveSizes.tablet
+            ? "calc(60% - 21px)"
+            : "279px", inputs.arrowDistance ? inputs.arrowDistance : "calc(50% - 21px)", inputs.isShown
+            ? "translateX(0)"
+            : !inputs.isShown
+                ? inputs.innerWidth <= responsiveSizes.tablet
+                    ? "translateX(-" + (inputs.innerWidth * 0.6) + "px)"
+                    : "translateX(-297px)"
+                : "", inputs.mode === "overlay" || this.isResponsive ? "401" : "auto", inputs.isShown ? "0px" : "10px", inputs.isShown ? "rotate(-180deg)" : "rotate(0deg)", inputs.innerWidth <= responsiveSizes.tablet ? "60%" : "300px", this.utils.getPaddings(inputs.padding), inputs.mode === "overlay" || inputs.isResponsive ? "400" : "auto", inputs.isShown
+            ? "translateX(0)"
+            : !inputs.isShown
+                ? "translateX(-100%)"
+                : "", inputs.isShown ? "1" : "0", inputs.isShown ? "visible" : "hidden", this.utils.getPaddings(inputs.padding), inputs.isShown && inputs.mode === "push" && !inputs.isResponsive
+            ? ""
+            : !inputs.isResponsive
+                ? "-300px"
+                : "-60%", inputs.isShown && inputs.mode === "push" && !inputs.isResponsive
+            ? "calc(100% - 300px)"
+            : "calc(100%)");
+    };
+    DxcSidenavComponent.decorators = [
+        { type: Component, args: [{
+                    selector: "dxc-sidenav",
+                    template: "<div [class]=\"className\">\r\n  <div #sidenavContainer class=\"sidenavContainerClass\">\r\n    <ng-content></ng-content>\r\n    <div *ngIf=\"displayArrow || isResponsive\" class=\"sidenavArrow\" (click)=\"arrowClicked()\">\r\n      <span class=\"sidenavArrowImage\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"15.995\"\r\n          height=\"10.01\"\r\n          viewBox=\"0 0 15.995 10.01\"\r\n        >\r\n          <path\r\n            id=\"arrow-to-right\"\r\n            d=\"M17.71,11.29l-4-4a1,1,0,0,0-1.42,1.42L14.59,11H3a1,1,0,0,0,0,2H14.59l-2.3,2.29a1,1,0,1,0,1.42,1.42l4-4a1.034,1.034,0,0,0,0-1.42Z\"\r\n            transform=\"translate(-2 -6.996)\"\r\n          />\r\n        </svg>\r\n      </span>\r\n    </div>\r\n  </div>\r\n</div>",
+                    providers: [CssUtils],
+                    styles: [":host{width:100%}"]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcSidenavComponent.ctorParameters = function () { return [
+        { type: CssUtils },
+        { type: ChangeDetectorRef }
+    ]; };
+    DxcSidenavComponent.propDecorators = {
+        arrowDistance: [{ type: Input }],
+        mode: [{ type: Input }],
+        padding: [{ type: Input }],
+        displayArrow: [{ type: Input }],
+        sidenav: [{ type: ViewChild, args: ["sidenavContainer", { static: false },] }],
+        onResize: [{ type: HostListener, args: ["window:resize", ["$event"],] }]
+    };
+    return DxcSidenavComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcSidenavComponent.prototype.className;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.arrowDistance;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.mode;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.padding;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSidenavComponent.prototype._displayArrow;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.innerWidth;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.isResponsive;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.isShown;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.defaultInputs;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.sidenav;
+    /** @type {?} */
+    DxcSidenavComponent.prototype.sidenavArrow;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSidenavComponent.prototype.utils;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSidenavComponent.prototype.cdr;
+}
+var templateObject_1$r;
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-sidenav/dxc-sidenav-menu/dxc-sidenav-menu.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcSidenavMenuComponent = /** @class */ (function () {
+    function DxcSidenavMenuComponent(cdRef) {
+        this.cdRef = cdRef;
+    }
+    /**
+     * @return {?}
+     */
+    DxcSidenavMenuComponent.prototype.ngOnChanges = /**
+     * @return {?}
+     */
+    function () {
+    };
+    /**
+     * @return {?}
+     */
+    DxcSidenavMenuComponent.prototype.ngAfterViewInit = /**
+     * @return {?}
+     */
+    function () {
+    };
+    DxcSidenavMenuComponent.decorators = [
+        { type: Component, args: [{
+                    selector: "dxc-sidenav-menu",
+                    template: "<ng-content></ng-content>"
+                }] }
+    ];
+    /** @nocollapse */
+    DxcSidenavMenuComponent.ctorParameters = function () { return [
+        { type: ChangeDetectorRef }
+    ]; };
+    return DxcSidenavMenuComponent;
+}());
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSidenavMenuComponent.prototype.cdRef;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-sidenav/dxc-sidenav-content/dxc-sidenav-content.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcSidenavContentComponent = /** @class */ (function () {
+    function DxcSidenavContentComponent(cdRef) {
+        this.cdRef = cdRef;
+    }
+    /**
+     * @return {?}
+     */
+    DxcSidenavContentComponent.prototype.ngOnChanges = /**
+     * @return {?}
+     */
+    function () {
+    };
+    /**
+     * @return {?}
+     */
+    DxcSidenavContentComponent.prototype.ngAfterViewInit = /**
+     * @return {?}
+     */
+    function () {
+    };
+    DxcSidenavContentComponent.decorators = [
+        { type: Component, args: [{
+                    selector: "dxc-sidenav-content",
+                    template: "<ng-content></ng-content>"
+                }] }
+    ];
+    /** @nocollapse */
+    DxcSidenavContentComponent.ctorParameters = function () { return [
+        { type: ChangeDetectorRef }
+    ]; };
+    return DxcSidenavContentComponent;
+}());
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcSidenavContentComponent.prototype.cdRef;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-sidenav/dxc-sidenav.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcSideNavModule = /** @class */ (function () {
+    function DxcSideNavModule() {
+    }
+    DxcSideNavModule.decorators = [
+        { type: NgModule, args: [{
+                    declarations: [
+                        DxcSidenavComponent,
+                        DxcSidenavMenuComponent,
+                        DxcSidenavContentComponent
+                    ],
+                    imports: [CommonModule],
+                    exports: [
+                        DxcSidenavComponent,
+                        DxcSidenavMenuComponent,
+                        DxcSidenavContentComponent
+                    ]
+                },] }
+    ];
+    return DxcSideNavModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-heading/dxc-heading.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcHeadingComponent = /** @class */ (function () {
+    function DxcHeadingComponent(utils) {
+        this.utils = utils;
+        this.isLight = true;
+        this.isDark = false;
+        this.defaultInputs = new BehaviorSubject({
+            theme: "light",
+            level: 1,
+            text: null,
+            weight: null,
+            margin: null,
+        });
+    }
+    /**
+     * @return {?}
+     */
+    DxcHeadingComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+        if (this.theme === "dark") {
+            this.isLight = false;
+            this.isDark = true;
+        }
+        else {
+            this.isLight = true;
+            this.isDark = false;
+        }
+        if (this.level == null) {
+            this.level = 1;
+        }
+    };
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    DxcHeadingComponent.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        if (this.theme === "dark") {
+            this.isLight = false;
+            this.isDark = true;
+        }
+        else {
+            this.isLight = true;
+            this.isDark = false;
+        }
+        if (this.level == null) {
+            this.level = 1;
+        }
+        /** @type {?} */
+        var inputs = Object.keys(changes).reduce((/**
+         * @param {?} result
+         * @param {?} item
+         * @return {?}
+         */
+        function (result, item) {
+            result[item] = changes[item].currentValue;
+            return result;
+        }), {});
+        this.defaultInputs.next(__assign({}, this.defaultInputs.getValue(), inputs));
+        this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
+    };
+    /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    DxcHeadingComponent.prototype.getDynamicStyle = /**
+     * @param {?} inputs
+     * @return {?}
+     */
+    function (inputs) {
+        return css(templateObject_1$s || (templateObject_1$s = __makeTemplateObject(["\n      .container {\n        ", "\n      }\n\n      font-family: \"Open Sans\", sans-serif;\n      color: ", ";\n\n      h1 {\n        font-size: 60px;\n        line-height: 82px;\n        font-weight: ", ";\n        letter-spacing: -0.53px;\n      }\n\n      h2,\n      h3,\n      h4,\n      h5 {\n        font-weight: ", ";\n      }\n\n      h2 {\n        font-size: 48px;\n        line-height: 65px;\n        letter-spacing: 0px;\n      }\n\n      h3 {\n        font-size: 34px;\n        line-height: 46px;\n        letter-spacing: 0.24px;\n      }\n\n      h4 {\n        font-size: 24px;\n        line-height: 33px;\n        letter-spacing: 0px;\n      }\n\n      h5 {\n        font-size: 20px;\n        line-height: 27px;\n        letter-spacing: 0.26px;\n      }\n    "], ["\n      .container {\n        ", "\n      }\n\n      font-family: \"Open Sans\", sans-serif;\n      color: ",
+            ";\n\n      h1 {\n        font-size: 60px;\n        line-height: 82px;\n        font-weight: ",
+            ";\n        letter-spacing: -0.53px;\n      }\n\n      h2,\n      h3,\n      h4,\n      h5 {\n        font-weight: ",
+            ";\n      }\n\n      h2 {\n        font-size: 48px;\n        line-height: 65px;\n        letter-spacing: 0px;\n      }\n\n      h3 {\n        font-size: 34px;\n        line-height: 46px;\n        letter-spacing: 0.24px;\n      }\n\n      h4 {\n        font-size: 24px;\n        line-height: 33px;\n        letter-spacing: 0px;\n      }\n\n      h5 {\n        font-size: 20px;\n        line-height: 27px;\n        letter-spacing: 0.26px;\n      }\n    "])), this.utils.getMargins(inputs.margin), inputs.theme === "light"
+            ? "var(--lightThemeHeading, #000000DE)"
+            : "var(--darkThemeHeading, #FFFFFF)", inputs.weight === "light" || inputs.weight == null
+            ? 200
+            : inputs.weight === "normal"
+                ? 400
+                : 600, inputs.weight === "normal" || inputs.weight == null
+            ? 400
+            : inputs.weight === "light"
+                ? 200
+                : 600);
+    };
+    DxcHeadingComponent.decorators = [
+        { type: Component, args: [{
+                    selector: "dxc-heading",
+                    template: "<div class=\"container\">\r\n  <h1 *ngIf=\"level === 1\">{{ text }}</h1>\r\n  <h2 *ngIf=\"level === 2\">{{ text }}</h2>\r\n  <h3 *ngIf=\"level === 3\">{{ text }}</h3>\r\n  <h4 *ngIf=\"level === 4\">{{ text }}</h4>\r\n  <h5 *ngIf=\"level === 5\">{{ text }}</h5>\r\n</div>\r\n",
+                    providers: [CssUtils]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcHeadingComponent.ctorParameters = function () { return [
+        { type: CssUtils }
+    ]; };
+    DxcHeadingComponent.propDecorators = {
+        theme: [{ type: Input }],
+        level: [{ type: Input }],
+        text: [{ type: Input }],
+        weight: [{ type: Input }],
+        margin: [{ type: Input }],
+        className: [{ type: HostBinding, args: ["class",] }],
+        isLight: [{ type: HostBinding, args: ["class.light",] }],
+        isDark: [{ type: HostBinding, args: ["class.dark",] }]
+    };
+    return DxcHeadingComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcHeadingComponent.prototype.theme;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.level;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.text;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.weight;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.margin;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.className;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.isLight;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.isDark;
+    /** @type {?} */
+    DxcHeadingComponent.prototype.defaultInputs;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcHeadingComponent.prototype.utils;
+}
+var templateObject_1$s;
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-heading/dxc-heading.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcHeadingModule = /** @class */ (function () {
+    function DxcHeadingModule() {
+    }
+    DxcHeadingModule.decorators = [
+        { type: NgModule, args: [{
+                    declarations: [DxcHeadingComponent],
+                    imports: [
+                        CommonModule
+                    ],
+                    exports: [DxcHeadingComponent]
+                },] }
+    ];
+    return DxcHeadingModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/tokens.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * Used to provide a table to some of the sub-components without causing a circular dependency.
+ * \@docs-private
+ * @type {?}
+ */
+var DXC_RESULTSET_TABLE = new InjectionToken('DXC_RESULTSET_TABLE');
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/row.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * The row template that can be used by the mat-table. Should not be used outside of the
+ * material library.
+ * @type {?}
+ */
+var CDK_ROW_TEMPLATE = "<ng-container cdkCellOutlet></ng-container>";
+/**
+ * Base class for the CdkHeaderRowDef and CdkRowDef that handles checking their columns inputs
+ * for changes and notifying the table.
+ * @abstract
+ */
+var  /**
+ * Base class for the CdkHeaderRowDef and CdkRowDef that handles checking their columns inputs
+ * for changes and notifying the table.
+ * @abstract
+ */
+BaseRowDef = /** @class */ (function () {
+    function BaseRowDef(template, _differs) {
+        this.template = template;
+        this._differs = _differs;
+    }
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    BaseRowDef.prototype.ngOnChanges = /**
+     * @param {?} changes
+     * @return {?}
+     */
+    function (changes) {
+        // Create a new columns differ if one does not yet exist. Initialize it based on initial value
+        // of the columns property or an empty array if none is provided.
+        if (!this._columnsDiffer) {
+            /** @type {?} */
+            var columns = (changes['columns'] && changes['columns'].currentValue) || [];
+            this._columnsDiffer = this._differs.find(columns).create();
+            this._columnsDiffer.diff(columns);
+        }
+    };
+    return BaseRowDef;
+}());
+if (false) {
+    /**
+     * The columns to be displayed on this row.
+     * @type {?}
+     */
+    BaseRowDef.prototype.columns;
+    /**
+     * Differ used to check if any changes were made to the columns.
+     * @type {?}
+     * @protected
+     */
+    BaseRowDef.prototype._columnsDiffer;
+    /**
+     * \@docs-private
+     * @type {?}
+     */
+    BaseRowDef.prototype.template;
+    /**
+     * @type {?}
+     * @protected
+     */
+    BaseRowDef.prototype._differs;
+}
+/**
+ * Data row definition for the CDK table.
+ * Captures the header row's template and other row properties such as the columns to display and
+ * a when predicate that describes when this row should be used.
+ * @template T
+ */
+var DxcRowDef = /** @class */ (function (_super) {
+    __extends(DxcRowDef, _super);
+    // TODO(andrewseguin): Add an input for providing a switch function to determine
+    //   if this template should be used.
+    function DxcRowDef(template, _differs, _table) {
+        var _this = _super.call(this, template, _differs) || this;
+        _this._table = _table;
+        return _this;
+    }
+    DxcRowDef.decorators = [
+        { type: Directive, args: [{
+                    selector: '[dxcRowDef]',
+                    inputs: ['columns: dxcRowDefColumns', 'when: dxcRowDefWhen'],
+                },] }
+    ];
+    /** @nocollapse */
+    DxcRowDef.ctorParameters = function () { return [
+        { type: TemplateRef },
+        { type: IterableDiffers },
+        { type: undefined, decorators: [{ type: Inject, args: [DXC_RESULTSET_TABLE,] }, { type: Optional }] }
+    ]; };
+    return DxcRowDef;
+}(BaseRowDef));
+if (false) {
+    /**
+     * Function that should return true if this row template should be used for the provided index
+     * and row data. If left undefined, this row will be considered the default row template to use
+     * when no other when functions return true for the data.
+     * For every row, there must be at least one when function that passes or an undefined to default.
+     * @type {?}
+     */
+    DxcRowDef.prototype.when;
+    /** @type {?} */
+    DxcRowDef.prototype._table;
+}
+/**
+ * Context provided to the row cells when `multiTemplateDataRows` is false
+ * @record
+ * @template T
+ */
+function DxcCellOutletRowContext() { }
+if (false) {
+    /**
+     * Data for the row that this cell is located within.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.$implicit;
+    /**
+     * Index of the data object in the provided data array.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.index;
+    /**
+     * Length of the number of total rows.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.count;
+    /**
+     * True if this cell is contained in the first row.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.first;
+    /**
+     * True if this cell is contained in the last row.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.last;
+    /**
+     * True if this cell is contained in a row with an even-numbered index.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.even;
+    /**
+     * True if this cell is contained in a row with an odd-numbered index.
+     * @type {?|undefined}
+     */
+    DxcCellOutletRowContext.prototype.odd;
+}
+/**
+ * Outlet for rendering cells inside of a row or header row.
+ * \@docs-private
+ */
+var DxcCellOutlet = /** @class */ (function () {
+    function DxcCellOutlet(_viewContainer) {
+        this._viewContainer = _viewContainer;
+        DxcCellOutlet.mostRecentCellOutlet = this;
+    }
+    /**
+     * @return {?}
+     */
+    DxcCellOutlet.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        // If this was the last outlet being rendered in the view, remove the reference
+        // from the static property after it has been destroyed to avoid leaking memory.
+        if (DxcCellOutlet.mostRecentCellOutlet === this) {
+            DxcCellOutlet.mostRecentCellOutlet = null;
+        }
+    };
+    /**
+     * Static property containing the latest constructed instance of this class.
+     * Used by the CDK table when each CdkHeaderRow and CdkRow component is created using
+     * createEmbeddedView. After one of these components are created, this property will provide
+     * a handle to provide that component's cells and context. After init, the CdkCellOutlet will
+     * construct the cells with the provided context.
+     */
+    DxcCellOutlet.mostRecentCellOutlet = null;
+    DxcCellOutlet.decorators = [
+        { type: Directive, args: [{ selector: '[cdkCellOutlet]' },] }
+    ];
+    /** @nocollapse */
+    DxcCellOutlet.ctorParameters = function () { return [
+        { type: ViewContainerRef }
+    ]; };
+    return DxcCellOutlet;
+}());
+if (false) {
+    /**
+     * Static property containing the latest constructed instance of this class.
+     * Used by the CDK table when each CdkHeaderRow and CdkRow component is created using
+     * createEmbeddedView. After one of these components are created, this property will provide
+     * a handle to provide that component's cells and context. After init, the CdkCellOutlet will
+     * construct the cells with the provided context.
+     * @type {?}
+     */
+    DxcCellOutlet.mostRecentCellOutlet;
+    /**
+     * The ordered list of cells to render within this outlet's view container
+     * @type {?}
+     */
+    DxcCellOutlet.prototype.cells;
+    /**
+     * The data context to be provided to each cell
+     * @type {?}
+     */
+    DxcCellOutlet.prototype.context;
+    /** @type {?} */
+    DxcCellOutlet.prototype._viewContainer;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/table-errors.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+/**
+ * Returns an error to be thrown when attempting to find an unexisting column.
+ * \@docs-private
+ * @param {?} id Id whose lookup failed.
+ * @return {?}
+ */
+function getTableUnknownColumnError(id) {
+    return Error("Could not find column with id \"" + id + "\".");
+}
+/**
+ * Returns an error to be thrown when two column definitions have the same name.
+ * \@docs-private
+ * @param {?} name
+ * @return {?}
+ */
+function getTableDuplicateColumnNameError(name) {
+    return Error("Duplicate column definition name provided: \"" + name + "\".");
+}
+/**
+ * Returns an error to be thrown when there are multiple rows that are missing a when function.
+ * \@docs-private
+ * @return {?}
+ */
+function getTableMultipleDefaultRowDefsError() {
+    return Error("There can only be one default row without a when predicate function.");
+}
+/**
+ * Returns an error to be thrown when there are no matching row defs for a particular set of data.
+ * \@docs-private
+ * @param {?} data
+ * @return {?}
+ */
+function getTableMissingMatchingRowDefError(data) {
+    return Error("Could not find a matching row definition for the" +
+        ("provided row data: " + JSON.stringify(data)));
+}
+/**
+ * Returns an error to be thrown when there is no row definitions present in the content.
+ * \@docs-private
+ * @return {?}
+ */
+function getTableMissingRowDefsError() {
+    return Error('Missing definitions for header, footer, and row; ' +
+        'cannot determine which columns should be rendered.');
+}
+/**
+ * Returns an error to be thrown when the data source does not match the compatible types.
+ * \@docs-private
+ * @return {?}
+ */
+function getTableUnknownDataSourceError() {
+    return Error("Provided data source did not match an array, Observable, or DataSource");
+}
+/**
+ * Returns an error to be thrown when the text column cannot find a parent table to inject.
+ * \@docs-private
+ * @return {?}
+ */
+function getTableTextColumnMissingParentTableError() {
+    return Error("Text column could not find a parent table for registration.");
+}
+/**
+ * Returns an error to be thrown when a table text column doesn't have a name.
+ * \@docs-private
+ * @return {?}
+ */
+function getTableTextColumnMissingNameError() {
+    return Error("Table text column must have a name.");
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/services/sort.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var SortService = /** @class */ (function () {
+    function SortService() {
+        //Map with all header's state
+        this.mapStatesHeaders = new Map();
+    }
+    /** Get sorted list from given list, header's name and type of order ("asc" or "desc"). */
+    /**
+     * Get sorted list from given list, header's name and type of order ("asc" or "desc").
+     * @param {?} collectionResource
+     * @param {?} columnName
+     * @param {?} order
+     * @return {?}
+     */
+    SortService.prototype.getSortedList = /**
+     * Get sorted list from given list, header's name and type of order ("asc" or "desc").
+     * @param {?} collectionResource
+     * @param {?} columnName
+     * @param {?} order
+     * @return {?}
+     */
+    function (collectionResource, columnName, order) {
+        return collectionResource.sort(this.compareValues(columnName, order));
+    };
+    /** Compare values for sorting with given order ("asc" or "desc") and header's name. */
+    /**
+     * Compare values for sorting with given order ("asc" or "desc") and header's name.
+     * @private
+     * @param {?} key
+     * @param {?} order
+     * @return {?}
+     */
+    SortService.prototype.compareValues = /**
+     * Compare values for sorting with given order ("asc" or "desc") and header's name.
+     * @private
+     * @param {?} key
+     * @param {?} order
+     * @return {?}
+     */
+    function (key, order) {
+        return (/**
+         * @param {?} a
+         * @param {?} b
+         * @return {?}
+         */
+        function innerSort(a, b) {
+            if (!a.hasOwnProperty(key) || !b.hasOwnProperty(key)) {
+                return 0;
+            }
+            /** @type {?} */
+            var varA = (typeof a[key] === 'string') ? a[key].toUpperCase() : a[key];
+            /** @type {?} */
+            var varB = (typeof b[key] === 'string') ? b[key].toUpperCase() : b[key];
+            /** @type {?} */
+            var comparison = 0;
+            if (varA > varB) {
+                comparison = 1;
+            }
+            else if (varA < varB) {
+                comparison = -1;
+            }
+            return ((order === 'desc') ? (comparison * -1) : comparison);
+        });
+    };
+    /** Set to default state the given header id (like "header-user"). */
+    /**
+     * Set to default state the given header id (like "header-user").
+     * @param {?} id
+     * @return {?}
+     */
+    SortService.prototype.removeOtherSortings = /**
+     * Set to default state the given header id (like "header-user").
+     * @param {?} id
+     * @return {?}
+     */
+    function (id) {
+        /** @type {?} */
+        var columnName = id.split("-")[1];
+        /** @type {?} */
+        var className = id.split("-")[2];
+        /** @type {?} */
+        var spanIcon = document.getElementById("iconSort-" + columnName + "-" + className);
+        spanIcon.innerHTML = this.getDefaultIcon(columnName);
+        this.mapStatesHeaders.set(columnName, "default");
+        document.getElementById(id).setAttribute("state", "default");
+    };
+    /** Set default icon to the header. */
+    /**
+     * Set default icon to the header.
+     * @param {?} el
+     * @return {?}
+     */
+    SortService.prototype.setDefaultIconSort = /**
+     * Set default icon to the header.
+     * @param {?} el
+     * @return {?}
+     */
+    function (el) {
+        /** @type {?} */
+        var columnName = el.elementRef.nativeElement.id;
+        el.elementRef.nativeElement.children[0].innerHTML = this.getDefaultIcon(columnName);
+    };
+    /** Set asc icon to the header. */
+    /**
+     * Set asc icon to the header.
+     * @param {?} el
+     * @return {?}
+     */
+    SortService.prototype.setAscIconSort = /**
+     * Set asc icon to the header.
+     * @param {?} el
+     * @return {?}
+     */
+    function (el) {
+        /** @type {?} */
+        var columnName = el.elementRef.nativeElement.id;
+        el.elementRef.nativeElement.children[0].innerHTML = this.getAscIcon(columnName);
+    };
+    /** Set desc icon to the header. */
+    /**
+     * Set desc icon to the header.
+     * @param {?} el
+     * @return {?}
+     */
+    SortService.prototype.setDescIconSort = /**
+     * Set desc icon to the header.
+     * @param {?} el
+     * @return {?}
+     */
+    function (el) {
+        /** @type {?} */
+        var columnName = el.elementRef.nativeElement.id;
+        el.elementRef.nativeElement.children[0].innerHTML = this.getDescIcon(columnName);
+    };
+    /** Return default icon for the given header. */
+    /**
+     * Return default icon for the given header.
+     * @param {?} columnName
+     * @return {?}
+     */
+    SortService.prototype.getDefaultIcon = /**
+     * Return default icon for the given header.
+     * @param {?} columnName
+     * @return {?}
+     */
+    function (columnName) {
+        return "<svg id=\"icon_default-" + columnName + "\" xmlns=\"http://www.w3.org/2000/svg\" height=\"14\" viewBox=\"0 0 24 24\" width=\"24\" fill=\"white\"><path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z\"/></svg>";
+    };
+    /** Return asc icon for the given header. */
+    /**
+     * Return asc icon for the given header.
+     * @param {?} columnName
+     * @return {?}
+     */
+    SortService.prototype.getAscIcon = /**
+     * Return asc icon for the given header.
+     * @param {?} columnName
+     * @return {?}
+     */
+    function (columnName) {
+        return "<svg id=\"icon_asc-" + columnName + "\" xmlns=\"http://www.w3.org/2000/svg\" height=\"14\" viewBox=\"0 0 24 24\" width=\"24\" fill=\"white\"><path d=\"M0 0h24v24H0V0z\" fill=\"none\"/><path d=\"M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z\"/></svg>";
+    };
+    /** Return desc icon for the given header. */
+    /**
+     * Return desc icon for the given header.
+     * @param {?} columnName
+     * @return {?}
+     */
+    SortService.prototype.getDescIcon = /**
+     * Return desc icon for the given header.
+     * @param {?} columnName
+     * @return {?}
+     */
+    function (columnName) {
+        return "<svg id=\"icon_desc-" + columnName + "\" xmlns=\"http://www.w3.org/2000/svg\" height=\"14\" viewBox=\"0 0 24 24\" width=\"24\" fill=\"white\"><path d=\"M0 0h24v24H0V0z\" fill=\"none\"/><path d=\"M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z\"/></svg>";
+    };
+    SortService.decorators = [
+        { type: Injectable, args: [{
+                    providedIn: 'root'
+                },] }
+    ];
+    /** @nocollapse */
+    SortService.ctorParameters = function () { return []; };
+    /** @nocollapse */ SortService.ngInjectableDef = ɵɵdefineInjectable({ factory: function SortService_Factory() { return new SortService(); }, token: SortService, providedIn: "root" });
+    return SortService;
+}());
+if (false) {
+    /** @type {?} */
+    SortService.prototype.defaultSort;
+    /** @type {?} */
+    SortService.prototype.ascSort;
+    /** @type {?} */
+    SortService.prototype.descSort;
+    /** @type {?} */
+    SortService.prototype.mapStatesHeaders;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/components/dxc-header-row/dxc-header-row.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcHeaderRowComponent = /** @class */ (function () {
+    function DxcHeaderRowComponent(sortService) {
+        this.sortService = sortService;
+    }
+    /**
+     * @return {?}
+     */
+    DxcHeaderRowComponent.prototype.ngAfterViewInit = /**
+     * @return {?}
+     */
+    function () {
+        this.setSortIcon();
+        this.setStyle();
+    };
+    /** Set style for sort header */
+    /**
+     * Set style for sort header
+     * @private
+     * @return {?}
+     */
+    DxcHeaderRowComponent.prototype.setStyle = /**
+     * Set style for sort header
+     * @private
+     * @return {?}
+     */
+    function () {
+        if (this.isSortable) {
+            /** @type {?} */
+            var divHeader = document.getElementById("header-" + this.columnName + "-" + this.parentClassName);
+            divHeader.style.cursor = "pointer";
+            divHeader.style.width = "fit-content";
+        }
+    };
+    /** Paint icon for sorting depending on header state (up for asc, down for desc and default) */
+    /**
+     * Paint icon for sorting depending on header state (up for asc, down for desc and default)
+     * @return {?}
+     */
+    DxcHeaderRowComponent.prototype.setSortIcon = /**
+     * Paint icon for sorting depending on header state (up for asc, down for desc and default)
+     * @return {?}
+     */
+    function () {
+        if (this.isSortable) {
+            /** @type {?} */
+            var divHeader = document.getElementById("header-" + this.columnName + "-" + this.parentClassName);
+            /** @type {?} */
+            var spanIcon = document.getElementById("iconSort-" + this.columnName + "-" + this.parentClassName);
+            switch (this.state) {
+                case "up":
+                    /** @type {?} */
+                    var up = this.sortService.getAscIcon(this.columnName);
+                    spanIcon.insertAdjacentHTML('beforeend', up);
+                    divHeader.setAttribute("state", this.state);
+                    break;
+                case "down":
+                    /** @type {?} */
+                    var down = this.sortService.getDescIcon(this.columnName);
+                    spanIcon.insertAdjacentHTML('beforeend', down);
+                    divHeader.setAttribute("state", this.state);
+                    break;
+                default:
+                    /** @type {?} */
+                    var defaultIcon = this.sortService.getDefaultIcon(this.columnName);
+                    spanIcon.insertAdjacentHTML('beforeend', defaultIcon);
+                    divHeader.setAttribute("state", this.state);
+                    break;
+            }
+        }
+    };
+    DxcHeaderRowComponent.decorators = [
+        { type: Component, args: [{
+                    selector: 'th',
+                    template: "<div ordering=\"{{isSortable}}\" id=\"header-{{columnName}}-{{parentClassName}}\">{{columnName}} <span id=\"iconSort-{{columnName}}-{{parentClassName}}\" *ngIf=\"isSortable\"></span></div>",
+                    changeDetection: ChangeDetectionStrategy.Default,
+                    encapsulation: ViewEncapsulation.None,
+                    providers: [SortService]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcHeaderRowComponent.ctorParameters = function () { return [
+        { type: SortService }
+    ]; };
+    return DxcHeaderRowComponent;
+}());
+if (false) {
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.columnName;
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.isSortable;
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.defaultSort;
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.ascSort;
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.descSort;
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.state;
+    /** @type {?} */
+    DxcHeaderRowComponent.prototype.parentClassName;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcHeaderRowComponent.prototype.sortService;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/components/dxc-row/dxc-row.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var DxcRowComponent = /** @class */ (function () {
+    function DxcRowComponent() {
+    }
+    /**
+     * @return {?}
+     */
+    DxcRowComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+    };
+    DxcRowComponent.decorators = [
+        { type: Component, args: [{
+                    selector: 'tr',
+                    template: "<ng-container cdkCellOutlet></ng-container>",
+                    changeDetection: ChangeDetectionStrategy.Default,
+                    encapsulation: ViewEncapsulation.None
+                }] }
+    ];
+    /** @nocollapse */
+    DxcRowComponent.ctorParameters = function () { return []; };
+    return DxcRowComponent;
+}());
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/directives/dxc-cell-def.directive.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @record
+ */
+function CellDef() { }
+if (false) {
+    /** @type {?} */
+    CellDef.prototype.template;
+}
+/**
+ * Cell definition for a CDK table.
+ * Captures the template of a column's data row cell as well as cell-specific properties.
+ */
+var DxcCellDef = /** @class */ (function () {
+    function DxcCellDef(template) {
+        this.template = template;
+    }
+    DxcCellDef.decorators = [
+        { type: Directive, args: [{ selector: '[dxcCellDef]' },] }
+    ];
+    /** @nocollapse */
+    DxcCellDef.ctorParameters = function () { return [
+        { type: TemplateRef }
+    ]; };
+    return DxcCellDef;
+}());
+if (false) {
+    /** @type {?} */
+    DxcCellDef.prototype.template;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/directives/dxc-column-def.directive.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** Base interface for a cell definition. Captures a column's cell template definition. */
+// Boilerplate for applying mixins to CdkColumnDef.
+/**
+ * \@docs-private
+ */
+var /** Base interface for a cell definition. Captures a column's cell template definition. */
+// Boilerplate for applying mixins to CdkColumnDef.
+/**
+ * \@docs-private
+ */
+DxcColumnDefBase = /** @class */ (function () {
+    function DxcColumnDefBase() {
+    }
+    return DxcColumnDefBase;
+}());
+/** @type {?} */
+var _DxcColumnDefBase = DxcColumnDefBase;
+/**
+ * Column definition for the CDK table.
+ * Defines a set of cells available for a table column.
+ */
+var DxcColumnDef = /** @class */ (function (_super) {
+    __extends(DxcColumnDef, _super);
+    function DxcColumnDef(_table) {
+        var _this = _super.call(this) || this;
+        _this._table = _table;
+        return _this;
+    }
+    Object.defineProperty(DxcColumnDef.prototype, "name", {
+        /** Unique name for this column. */
+        get: /**
+         * Unique name for this column.
+         * @return {?}
+         */
+        function () {
+            return this._name;
+        },
+        set: /**
+         * @param {?} name
+         * @return {?}
+         */
+        function (name) {
+            // If the directive is set without a name (updated programatically), then this setter will
+            // trigger with an empty string and should not overwrite the programatically set value.
+            if (name) {
+                this._name = name;
+            }
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcColumnDef.prototype, "isSortable", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._isSortable; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            if (value) {
+                this._isSortable = coerceBooleanProperty(value);
+            }
+            else
+                this._isSortable = false;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    DxcColumnDef.decorators = [
+        { type: Directive, args: [{
+                    selector: '[dxcColumnDef]'
+                },] }
+    ];
+    /** @nocollapse */
+    DxcColumnDef.ctorParameters = function () { return [
+        { type: undefined, decorators: [{ type: Inject, args: [DXC_RESULTSET_TABLE,] }, { type: Optional }] }
+    ]; };
+    DxcColumnDef.propDecorators = {
+        name: [{ type: Input, args: ['dxcColumnDef',] }],
+        isSortable: [{ type: Input, args: ['isSortable',] }],
+        cell: [{ type: ContentChild, args: [DxcCellDef, { static: true },] }]
+    };
+    return DxcColumnDef;
+}(_DxcColumnDefBase));
+if (false) {
+    /** @type {?} */
+    DxcColumnDef.prototype._name;
+    /** @type {?} */
+    DxcColumnDef.prototype._isSortable;
+    /**
+     * \@docs-private
+     * @type {?}
+     */
+    DxcColumnDef.prototype.cell;
+    /** @type {?} */
+    DxcColumnDef.prototype._table;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/services/pagination.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var PaginationService = /** @class */ (function () {
+    function PaginationService() {
+        this.start = 0;
+        this.end = 5;
+    }
+    /**
+     * @param {?} pageNumber
+     * @param {?} itemsPerPage
+     * @param {?} callback
+     * @return {?}
+     */
+    PaginationService.prototype.calculatePagination = /**
+     * @param {?} pageNumber
+     * @param {?} itemsPerPage
+     * @param {?} callback
+     * @return {?}
+     */
+    function (pageNumber, itemsPerPage, callback) {
+        if (pageNumber === 0) {
+            callback({ start: 0, end: 5 });
+        }
+        this.start = pageNumber * itemsPerPage - itemsPerPage;
+        this.end = pageNumber * itemsPerPage;
+        callback({ start: this.start, end: this.end });
+    };
+    /**
+     * @return {?}
+     */
+    PaginationService.prototype.getCurrentStart = /**
+     * @return {?}
+     */
+    function () {
+        return this.start;
+    };
+    /**
+     * @return {?}
+     */
+    PaginationService.prototype.getCurrentEnd = /**
+     * @return {?}
+     */
+    function () {
+        return this.end;
+    };
+    PaginationService.decorators = [
+        { type: Injectable, args: [{
+                    providedIn: 'root'
+                },] }
+    ];
+    /** @nocollapse */
+    PaginationService.ctorParameters = function () { return []; };
+    /** @nocollapse */ PaginationService.ngInjectableDef = ɵɵdefineInjectable({ factory: function PaginationService_Factory() { return new PaginationService(); }, token: PaginationService, providedIn: "root" });
+    return PaginationService;
+}());
+if (false) {
+    /** @type {?} */
+    PaginationService.prototype.start;
+    /** @type {?} */
+    PaginationService.prototype.end;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/table.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * Interface used to provide an outlet for rows to be inserted into.
+ * @record
+ */
+function RowOutlet() { }
+if (false) {
+    /** @type {?} */
+    RowOutlet.prototype.viewContainer;
+}
+/**
+ * Provides a handle for the table to grab the view container's ng-container to insert data rows.
+ * \@docs-private
+ */
+var HeaderOutlet = /** @class */ (function () {
+    function HeaderOutlet(viewContainer, elementRef) {
+        this.viewContainer = viewContainer;
+        this.elementRef = elementRef;
+    }
+    HeaderOutlet.decorators = [
+        { type: Directive, args: [{ selector: '[headerOutlet]' },] }
+    ];
+    /** @nocollapse */
+    HeaderOutlet.ctorParameters = function () { return [
+        { type: ViewContainerRef },
+        { type: ElementRef }
+    ]; };
+    return HeaderOutlet;
+}());
+if (false) {
+    /** @type {?} */
+    HeaderOutlet.prototype.viewContainer;
+    /** @type {?} */
+    HeaderOutlet.prototype.elementRef;
+}
+/**
+ * Provides a handle for the table to grab the view container's ng-container to insert data rows.
+ * \@docs-private
+ */
+var DataRowOutlet = /** @class */ (function () {
+    function DataRowOutlet(viewContainer, elementRef) {
+        this.viewContainer = viewContainer;
+        this.elementRef = elementRef;
+    }
+    DataRowOutlet.decorators = [
+        { type: Directive, args: [{ selector: '[rowOutlet]' },] }
+    ];
+    /** @nocollapse */
+    DataRowOutlet.ctorParameters = function () { return [
+        { type: ViewContainerRef },
+        { type: ElementRef }
+    ]; };
+    return DataRowOutlet;
+}());
+if (false) {
+    /** @type {?} */
+    DataRowOutlet.prototype.viewContainer;
+    /** @type {?} */
+    DataRowOutlet.prototype.elementRef;
+}
+/**
+ * Interface used to conveniently type the possible context interfaces for the render row.
+ * \@docs-private
+ * @record
+ * @template T
+ */
+function RowContext() { }
+/**
+ * Class used to conveniently type the embedded view ref for rows with a context.
+ * \@docs-private
+ * @abstract
+ * @template T
+ */
+var /**
+ * Class used to conveniently type the embedded view ref for rows with a context.
+ * \@docs-private
+ * @abstract
+ * @template T
+ */
+RowViewRef = /** @class */ (function (_super) {
+    __extends(RowViewRef, _super);
+    function RowViewRef() {
+        return _super !== null && _super.apply(this, arguments) || this;
+    }
+    return RowViewRef;
+}(EmbeddedViewRef));
+/**
+ * Set of properties that represents the identity of a single rendered row.
+ *
+ * When the table needs to determine the list of rows to render, it will do so by iterating through
+ * each data object and evaluating its list of row templates to display (when multiTemplateDataRows
+ * is false, there is only one template per data object). For each pair of data object and row
+ * template, a `RenderRow` is added to the list of rows to render. If the data object and row
+ * template pair has already been rendered, the previously used `RenderRow` is added; else a new
+ * `RenderRow` is * created. Once the list is complete and all data objects have been itereated
+ * through, a diff is performed to determine the changes that need to be made to the rendered rows.
+ *
+ * \@docs-private
+ * @record
+ * @template T
+ */
+function RenderRow() { }
+if (false) {
+    /** @type {?} */
+    RenderRow.prototype.data;
+    /** @type {?} */
+    RenderRow.prototype.dataIndex;
+    /** @type {?} */
+    RenderRow.prototype.rowDef;
+}
+/**
+ * @record
+ */
+function Columns() { }
+if (false) {
+    /** @type {?} */
+    Columns.prototype.columns;
+    /** @type {?} */
+    Columns.prototype.labels;
+}
+/**
+ * The table template that can be used by the mat-table. Should not be used outside of the
+ * material library.
+ * \@docs-private
+ * @type {?}
+ */
+var CDK_TABLE_TEMPLATE = "\n    <dxc-table [margin]=\"margin\">\n      <ng-container headerOutlet></ng-container>\n      <ng-container rowOutlet></ng-container>\n    </dxc-table>\n\n    <dxc-paginator *ngIf=\"totalItems !== null\"\n      [totalItems]=\"totalItems\"\n      [itemsPerPage]=\"itemsPerPage\"\n      [currentPage]=\"page\"\n      (nextFunction)=\"navigate($event, 'next')\"\n      (prevFunction)=\"navigate($event, 'prev')\"\n      (firstFunction)=\"navigate($event, 'first')\"\n      (lastFunction)=\"navigate($event, 'last')\"\n    ></dxc-paginator>\n\n\n";
+/**
+ * A data table that can render a header row, data rows, and a footer row.
+ * Uses the dataSource input to determine the data to be rendered. The data can be provided either
+ * as a data array, an Observable stream that emits the data array to render, or a DataSource with a
+ * connect function that will return an Observable stream that emits the data array to render.
+ * @template T
+ */
+var DxcResultTable = /** @class */ (function () {
+    function DxcResultTable(_differs, _changeDetectorRef, _elementRef, role, _dir, _document, resolver, paginationService, sortService) {
+        this._differs = _differs;
+        this._changeDetectorRef = _changeDetectorRef;
+        this._elementRef = _elementRef;
+        this._dir = _dir;
+        this.resolver = resolver;
+        this.paginationService = paginationService;
+        this.sortService = sortService;
+        this.itemsPerPage = 5;
+        this.collectionData = new BehaviorSubject([]);
+        this.displayedColumns = [];
+        this.totalItems = 0;
+        this.page = 1;
+        /**
+         * List of ordering directives.
+         */
+        this._allOrderingRefs = [];
+        /**
+         * Subject that emits when the component has been destroyed.
+         */
+        this._onDestroy = new Subject();
+        /**
+         * Map of all the user's defined columns (header, data, and footer cell template) identified by
+         * name. Collection populated by the column definitions gathered by `ContentChildren` as well as
+         * any custom column definitions added to `_customColumnDefs`.
+         */
+        this._columnDefsByName = new Map();
+        /**
+         * Column definitions that were defined outside of the direct content children of the table.
+         * These will be defined when, e.g., creating a wrapper around the cdkTable that has
+         * column definitions as *its* content child.
+         */
+        this._customColumnDefs = new Set();
+        /**
+         * Cache of the latest rendered `RenderRow` objects as a map for easy retrieval when constructing
+         * a new list of `RenderRow` objects for rendering rows. Since the new list is constructed with
+         * the cached `RenderRow` objects when possible, the row identity is preserved when the data
+         * and row template matches, which allows the `IterableDiffer` to check rows by reference
+         * and understand which rows are added/moved/removed.
+         *
+         * Implemented as a map of maps where the first key is the `data: T` object and the second is the
+         * `CdkRowDef<T>` object. With the two keys, the cache points to a `RenderRow<T>` object that
+         * contains an array of created pairs. The array is necessary to handle cases where the data
+         * array contains multiple duplicate data objects and each instantiated `RenderRow` must be
+         * stored.
+         */
+        this._cachedRenderRowsMap = new Map();
+        // TODO(andrewseguin): Remove max value as the end index
+        //   and instead calculate the view on init and scroll.
+        /**
+         * Stream containing the latest information on what rows are being displayed on screen.
+         * Can be used by the data source to as a heuristic of what data should be provided.
+         *
+         * \@docs-private
+         */
+        this.viewChange = new BehaviorSubject({ start: 0, end: Number.MAX_VALUE });
+        if (!role) {
+            this._elementRef.nativeElement.setAttribute('role', 'grid');
+        }
+        this._document = _document;
+        this._isNativeHtmlTable = this._elementRef.nativeElement.nodeName === 'TABLE';
+        this.setClassName();
+    }
+    Object.defineProperty(DxcResultTable.prototype, "collectionResource", {
+        get: /**
+         * @return {?}
+         */
+        function () { return this._collectionResource; },
+        set: /**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            this._collectionResource = coerceArray(value);
+        },
+        enumerable: true,
+        configurable: true
+    });
+    Object.defineProperty(DxcResultTable.prototype, "trackBy", {
+        /**
+         * Tracking function that will be used to check the differences in data changes. Used similarly
+         * to `ngFor` `trackBy` function. Optimize row operations by identifying a row based on its data
+         * relative to the function to know if a row should be added/removed/moved.
+         * Accepts a function that takes two parameters, `index` and `item`.
+         */
+        get: /**
+         * Tracking function that will be used to check the differences in data changes. Used similarly
+         * to `ngFor` `trackBy` function. Optimize row operations by identifying a row based on its data
+         * relative to the function to know if a row should be added/removed/moved.
+         * Accepts a function that takes two parameters, `index` and `item`.
+         * @return {?}
+         */
+        function () {
+            return this._trackByFn;
+        },
+        set: /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            if (isDevMode() && fn != null && typeof fn !== 'function' && (/** @type {?} */ (console)) &&
+                (/** @type {?} */ (console.warn))) {
+                console.warn("trackBy must be a function, but received " + JSON.stringify(fn) + ".");
+            }
+            this._trackByFn = fn;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * @return {?}
+     */
+    DxcResultTable.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this.collectionData.next(this.collectionResource.slice(0, this.itemsPerPage));
+        this.dataSource = new TableDataSource(this.collectionData);
+        this.totalItems = this.collectionResource.length;
+        if (this._isNativeHtmlTable) {
+            this._applyNativeTableSections();
+        }
+        // Set up the trackBy function so that it uses the `RenderRow` as its identity by default. If
+        // the user has provided a custom trackBy, return the result of that function as evaluated
+        // with the values of the `RenderRow`'s data and index.
+        this._dataDiffer = this._differs.find([]).create((/**
+         * @param {?} _i
+         * @param {?} dataRow
+         * @return {?}
+         */
+        function (_i, dataRow) {
+            return _this.trackBy ? _this.trackBy(dataRow.dataIndex, dataRow.data) : dataRow;
+        }));
+    };
+    /**
+     * @return {?}
+     */
+    DxcResultTable.prototype.ngAfterContentChecked = /**
+     * @return {?}
+     */
+    function () {
+        // Cache the row and column definitions gathered by ContentChildren and programmatic injection.
+        //this._cacheRowDefs();
+        this._cacheColumnDefs();
+        // Render updates if the list of columns have been changed for the header, row, or footer defs.
+        // If there is a data source and row definitions, connect to the data source unless a
+        // connection has already been made.
+        if (this.dataSource && !this._renderChangeSubscription) {
+            this._observeRenderChanges();
+        }
+    };
+    /**
+     * @return {?}
+     */
+    DxcResultTable.prototype.ngOnDestroy = /**
+     * @return {?}
+     */
+    function () {
+        this._headerOutlet.viewContainer.clear();
+        this._rowOutlet.viewContainer.clear();
+        this._cachedRenderRowsMap.clear();
+        this._onDestroy.next();
+        this._onDestroy.complete();
+        if (isDataSource(this.dataSource)) {
+            this.dataSource.disconnect(this);
+        }
+    };
+    /**
+     * @return {?}
+     */
+    DxcResultTable.prototype.renderHeaders = /**
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._headerOutlet.viewContainer.clear();
+        if (this._columnDefsByName !== null) {
+            this._columnDefsByName.forEach((/**
+             * @param {?} value
+             * @param {?} key
+             * @return {?}
+             */
+            function (value, key) {
+                /** @type {?} */
+                var factory = _this.resolver.resolveComponentFactory(DxcHeaderRowComponent);
+                /** @type {?} */
+                var viewRef = _this._headerOutlet.viewContainer.createComponent(factory);
+                viewRef.instance.columnName = key;
+                viewRef.instance.isSortable = value._isSortable; //Save if header is sortable in the created component
+                viewRef.instance.state = _this.getMapStateHeaders().get(key); //Get header's current state for sorting and save it in the created component
+                viewRef.instance.parentClassName = _this.className; // just in case there ar more tables in the page
+                if (!_this.displayedColumns.includes(key)) {
+                    _this.displayedColumns.push(key);
+                }
+            }));
+        }
+    };
+    /**
+     * Renders rows based on the table's latest set of data, which was either provided directly as an
+     * input or retrieved through an Observable stream (directly or from a DataSource).
+     * Checks for differences in the data since the last diff to perform only the necessary
+     * changes (add/remove/move rows).
+     *
+     * If the table's data source is a DataSource or Observable, this will be invoked automatically
+     * each time the provided Observable stream emits a new data array. Otherwise if your data is
+     * an array, this function will need to be called to render any changes.
+     */
+    /**
+     * Renders rows based on the table's latest set of data, which was either provided directly as an
+     * input or retrieved through an Observable stream (directly or from a DataSource).
+     * Checks for differences in the data since the last diff to perform only the necessary
+     * changes (add/remove/move rows).
+     *
+     * If the table's data source is a DataSource or Observable, this will be invoked automatically
+     * each time the provided Observable stream emits a new data array. Otherwise if your data is
+     * an array, this function will need to be called to render any changes.
+     * @return {?}
+     */
+    DxcResultTable.prototype.renderRows = /**
+     * Renders rows based on the table's latest set of data, which was either provided directly as an
+     * input or retrieved through an Observable stream (directly or from a DataSource).
+     * Checks for differences in the data since the last diff to perform only the necessary
+     * changes (add/remove/move rows).
+     *
+     * If the table's data source is a DataSource or Observable, this will be invoked automatically
+     * each time the provided Observable stream emits a new data array. Otherwise if your data is
+     * an array, this function will need to be called to render any changes.
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._renderRows = this._getAllRenderRows();
+        /** @type {?} */
+        var changes = this._dataDiffer.diff(this._renderRows);
+        if (!changes) {
+            return;
+        }
+        /** @type {?} */
+        var viewContainer = this._rowOutlet.viewContainer;
+        changes.forEachOperation((/**
+         * @param {?} record
+         * @param {?} prevIndex
+         * @param {?} currentIndex
+         * @return {?}
+         */
+        function (record, prevIndex, currentIndex) {
+            if (record.previousIndex == null) {
+                _this._insertRow(record.item, (/** @type {?} */ (currentIndex)));
+            }
+            else if (currentIndex == null) {
+                viewContainer.remove((/** @type {?} */ (prevIndex)));
+            }
+            else {
+                /** @type {?} */
+                var view = (/** @type {?} */ (viewContainer.get((/** @type {?} */ (prevIndex)))));
+                viewContainer.move((/** @type {?} */ (view)), currentIndex);
+            }
+        }));
+        // Update the meta context of a row's context data (index, count, first, last, ...)
+        this._updateRowIndexContext();
+        // Update rows that did not get added/removed/moved but may have had their identity changed,
+        // e.g. if trackBy matched data on some property but the actual data reference changed.
+        changes.forEachIdentityChange((/**
+         * @param {?} record
+         * @return {?}
+         */
+        function (record) {
+            /** @type {?} */
+            var rowView = (/** @type {?} */ (viewContainer.get((/** @type {?} */ (record.currentIndex)))));
+            rowView.context.$implicit = record.item.data;
+        }));
+    };
+    /**
+     * Get the list of RenderRow objects to render according to the current list of data and defined
+     * row definitions. If the previous list already contained a particular pair, it should be reused
+     * so that the differ equates their references.
+     */
+    /**
+     * Get the list of RenderRow objects to render according to the current list of data and defined
+     * row definitions. If the previous list already contained a particular pair, it should be reused
+     * so that the differ equates their references.
+     * @private
+     * @return {?}
+     */
+    DxcResultTable.prototype._getAllRenderRows = /**
+     * Get the list of RenderRow objects to render according to the current list of data and defined
+     * row definitions. If the previous list already contained a particular pair, it should be reused
+     * so that the differ equates their references.
+     * @private
+     * @return {?}
+     */
+    function () {
+        /** @type {?} */
+        var renderRows = [];
+        // Store the cache and create a new one. Any re-used RenderRow objects will be moved into the
+        // new cache while unused ones can be picked up by garbage collection.
+        /** @type {?} */
+        var prevCachedRenderRows = this._cachedRenderRowsMap;
+        this._cachedRenderRowsMap = new Map();
+        // For each data object, get the list of rows that should be rendered, represented by the
+        // respective `RenderRow` object which is the pair of `data` and `CdkRowDef`.
+        for (var i = 0; i < this._data.length; i++) {
+            /** @type {?} */
+            var data = this._data[i];
+            /** @type {?} */
+            var renderRowsForData = this._getRenderRowsForData(data, i, prevCachedRenderRows.get(data));
+            if (!this._cachedRenderRowsMap.has(data)) {
+                this._cachedRenderRowsMap.set(data, new WeakMap());
+            }
+            for (var j = 0; j < renderRowsForData.length; j++) {
+                /** @type {?} */
+                var renderRow = renderRowsForData[j];
+                /** @type {?} */
+                var cache = (/** @type {?} */ (this._cachedRenderRowsMap.get(renderRow.data)));
+                if (cache.has(renderRow.data)) {
+                    (/** @type {?} */ (cache.get(renderRow.data))).push(renderRow);
+                }
+                else {
+                    cache.set(renderRow.data, [renderRow]);
+                    renderRows.push(renderRow);
+                }
+            }
+        }
+        return renderRows;
+    };
+    /**
+     * Gets a list of `RenderRow<T>` for the provided data object and any `DxcRowDef` objects that
+     * should be rendered for this data. Reuses the cached RenderRow objects if they match the same
+     * `(T, DxcRowDef)` pair.
+     */
+    /**
+     * Gets a list of `RenderRow<T>` for the provided data object and any `DxcRowDef` objects that
+     * should be rendered for this data. Reuses the cached RenderRow objects if they match the same
+     * `(T, DxcRowDef)` pair.
+     * @private
+     * @param {?} data
+     * @param {?} dataIndex
+     * @param {?=} cache
+     * @return {?}
+     */
+    DxcResultTable.prototype._getRenderRowsForData = /**
+     * Gets a list of `RenderRow<T>` for the provided data object and any `DxcRowDef` objects that
+     * should be rendered for this data. Reuses the cached RenderRow objects if they match the same
+     * `(T, DxcRowDef)` pair.
+     * @private
+     * @param {?} data
+     * @param {?} dataIndex
+     * @param {?=} cache
+     * @return {?}
+     */
+    function (data, dataIndex, cache) {
+        return this.displayedColumns.map((/**
+         * @param {?} rowDef
+         * @return {?}
+         */
+        function (rowDef) {
+            /** @type {?} */
+            var cachedRenderRows = (cache && cache.has(rowDef)) ? (/** @type {?} */ (cache.get(rowDef))) : [];
+            if (cachedRenderRows.length) {
+                /** @type {?} */
+                var dataRow = (/** @type {?} */ (cachedRenderRows.shift()));
+                dataRow.dataIndex = dataIndex;
+                return dataRow;
+            }
+            else {
+                return { data: data, rowDef: rowDef, dataIndex: dataIndex };
+            }
+        }));
+    };
+    /** Update the map containing the content's column definitions. */
+    /**
+     * Update the map containing the content's column definitions.
+     * @private
+     * @return {?}
+     */
+    DxcResultTable.prototype._cacheColumnDefs = /**
+     * Update the map containing the content's column definitions.
+     * @private
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._columnDefsByName.clear();
+        /** @type {?} */
+        var columnDefs = mergeArrayAndSet(this._getOwnDefs(this._contentColumnDefs), this._customColumnDefs);
+        columnDefs.forEach((/**
+         * @param {?} columnDef
+         * @return {?}
+         */
+        function (columnDef) {
+            // if (this._columnDefsByName.has(columnDef.name)) {
+            //   throw getTableDuplicateColumnNameError(columnDef.name);
+            // }
+            _this._columnDefsByName.set(columnDef.name, columnDef);
+        }));
+    };
+    /** Set up a subscription for the data provided by the data source. */
+    /**
+     * Set up a subscription for the data provided by the data source.
+     * @private
+     * @return {?}
+     */
+    DxcResultTable.prototype._observeRenderChanges = /**
+     * Set up a subscription for the data provided by the data source.
+     * @private
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        // If no data source has been set, there is nothing to observe for changes.
+        if (!this.dataSource) {
+            return;
+        }
+        /** @type {?} */
+        var dataStream;
+        if (isDataSource(this.dataSource)) {
+            dataStream = this.dataSource.connect(this);
+        }
+        else if (isObservable(this.dataSource)) {
+            dataStream = this.dataSource;
+        }
+        else if (Array.isArray(this.dataSource)) {
+            dataStream = of(this.dataSource);
+        }
+        if (dataStream === undefined) {
+            throw getTableUnknownDataSourceError();
+        }
+        this._renderChangeSubscription = dataStream.pipe(takeUntil(this._onDestroy)).subscribe((/**
+         * @param {?} data
+         * @return {?}
+         */
+        function (data) {
+            _this._data = data || [];
+            _this.renderHeaders();
+            _this.renderRows();
+        }));
+    };
+    /**
+     * Create the embedded view for the data row template and place it in the correct index location
+     * within the data row view container.
+     */
+    /**
+     * Create the embedded view for the data row template and place it in the correct index location
+     * within the data row view container.
+     * @private
+     * @param {?} renderRow
+     * @param {?} renderIndex
+     * @return {?}
+     */
+    DxcResultTable.prototype._insertRow = /**
+     * Create the embedded view for the data row template and place it in the correct index location
+     * within the data row view container.
+     * @private
+     * @param {?} renderRow
+     * @param {?} renderIndex
+     * @return {?}
+     */
+    function (renderRow, renderIndex) {
+        /** @type {?} */
+        var context = { $implicit: renderRow.data };
+        this._renderRow(this._rowOutlet, renderRow, renderIndex, context);
+    };
+    /**
+     * Creates a new row template in the outlet and fills it with the set of cell templates.
+     * Optionally takes a context to provide to the row and cells, as well as an optional index
+     * of where to place the new row template in the outlet.
+     */
+    /**
+     * Creates a new row template in the outlet and fills it with the set of cell templates.
+     * Optionally takes a context to provide to the row and cells, as well as an optional index
+     * of where to place the new row template in the outlet.
+     * @private
+     * @param {?} outlet
+     * @param {?} renderRow
+     * @param {?} index
+     * @param {?=} context
+     * @return {?}
+     */
+    DxcResultTable.prototype._renderRow = /**
+     * Creates a new row template in the outlet and fills it with the set of cell templates.
+     * Optionally takes a context to provide to the row and cells, as well as an optional index
+     * of where to place the new row template in the outlet.
+     * @private
+     * @param {?} outlet
+     * @param {?} renderRow
+     * @param {?} index
+     * @param {?=} context
+     * @return {?}
+     */
+    function (outlet, renderRow, index, context) {
+        var e_1, _a;
+        if (context === void 0) { context = {}; }
+        // TODO(andrewseguin): enforce that one outlet was instantiated from createEmbeddedView
+        /** @type {?} */
+        var factory = this.resolver.resolveComponentFactory(DxcRowComponent);
+        outlet.viewContainer.createComponent(factory, index);
+        try {
+            //outlet.viewContainer.createEmbeddedView(this.cdkRow.template, context, index);
+            for (var _b = __values(this._getCellTemplates(renderRow)), _c = _b.next(); !_c.done; _c = _b.next()) {
+                var cellTemplate = _c.value;
+                if (DxcCellOutlet.mostRecentCellOutlet) {
+                    DxcCellOutlet.mostRecentCellOutlet._viewContainer.createEmbeddedView(cellTemplate, context);
+                }
+            }
+        }
+        catch (e_1_1) { e_1 = { error: e_1_1 }; }
+        finally {
+            try {
+                if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
+            }
+            finally { if (e_1) throw e_1.error; }
+        }
+        this._changeDetectorRef.markForCheck();
+    };
+    /**
+     * Updates the index-related context for each row to reflect any changes in the index of the rows,
+     * e.g. first/last/even/odd.
+     */
+    /**
+     * Updates the index-related context for each row to reflect any changes in the index of the rows,
+     * e.g. first/last/even/odd.
+     * @private
+     * @return {?}
+     */
+    DxcResultTable.prototype._updateRowIndexContext = /**
+     * Updates the index-related context for each row to reflect any changes in the index of the rows,
+     * e.g. first/last/even/odd.
+     * @private
+     * @return {?}
+     */
+    function () {
+        /** @type {?} */
+        var viewContainer = this._rowOutlet.viewContainer;
+        for (var renderIndex = 0, count = viewContainer.length; renderIndex < count; renderIndex++) {
+            /** @type {?} */
+            var viewRef = (/** @type {?} */ (viewContainer.get(renderIndex)));
+            /** @type {?} */
+            var context = (/** @type {?} */ (viewRef.context));
+            context.count = count;
+            context.first = renderIndex === 0;
+            context.last = renderIndex === count - 1;
+            context.even = renderIndex % 2 === 0;
+            context.odd = !context.even;
+            context.index = this._renderRows[renderIndex].dataIndex;
+        }
+    };
+    /** Gets the column definitions for the provided row def. */
+    /**
+     * Gets the column definitions for the provided row def.
+     * @private
+     * @param {?} rowDef
+     * @return {?}
+     */
+    DxcResultTable.prototype._getCellTemplates = /**
+     * Gets the column definitions for the provided row def.
+     * @private
+     * @param {?} rowDef
+     * @return {?}
+     */
+    function (rowDef) {
+        var _this = this;
+        if (!rowDef || !this.displayedColumns) {
+            return [];
+        }
+        return Array.from(this.displayedColumns, (/**
+         * @param {?} columnId
+         * @return {?}
+         */
+        function (columnId) {
+            /** @type {?} */
+            var column = _this._columnDefsByName.get(columnId);
+            return column.cell.template;
+        }));
+    };
+    /** Adds native table sections (e.g. tbody) and moves the row outlets into them. */
+    /**
+     * Adds native table sections (e.g. tbody) and moves the row outlets into them.
+     * @private
+     * @return {?}
+     */
+    DxcResultTable.prototype._applyNativeTableSections = /**
+     * Adds native table sections (e.g. tbody) and moves the row outlets into them.
+     * @private
+     * @return {?}
+     */
+    function () {
+        var e_2, _a;
+        /** @type {?} */
+        var documentFragment = this._document.createDocumentFragment();
+        /** @type {?} */
+        var sections = [
+            // {tag: 'thead', outlet: this._headerRowOutlet},
+            { tag: 'tbody', outlet: this._rowOutlet }
+        ];
+        try {
+            for (var sections_1 = __values(sections), sections_1_1 = sections_1.next(); !sections_1_1.done; sections_1_1 = sections_1.next()) {
+                var section = sections_1_1.value;
+                /** @type {?} */
+                var element = this._document.createElement(section.tag);
+                element.setAttribute('role', 'rowgroup');
+                element.appendChild(section.outlet.elementRef.nativeElement);
+                documentFragment.appendChild(element);
+            }
+        }
+        catch (e_2_1) { e_2 = { error: e_2_1 }; }
+        finally {
+            try {
+                if (sections_1_1 && !sections_1_1.done && (_a = sections_1.return)) _a.call(sections_1);
+            }
+            finally { if (e_2) throw e_2.error; }
+        }
+        // Use a DocumentFragment so we don't hit the DOM on each iteration.
+        this._elementRef.nativeElement.appendChild(documentFragment);
+    };
+    /** Filters definitions that belong to this table from a QueryList. */
+    /**
+     * Filters definitions that belong to this table from a QueryList.
+     * @private
+     * @template I
+     * @param {?} items
+     * @return {?}
+     */
+    DxcResultTable.prototype._getOwnDefs = /**
+     * Filters definitions that belong to this table from a QueryList.
+     * @private
+     * @template I
+     * @param {?} items
+     * @return {?}
+     */
+    function (items) {
+        var _this = this;
+        return items.filter((/**
+         * @param {?} item
+         * @return {?}
+         */
+        function (item) { return !item._table || item._table === _this; }));
+    };
+    /** Calculate pagination for the data displayed in the table after click event */
+    /**
+     * Calculate pagination for the data displayed in the table after click event
+     * @param {?} page
+     * @param {?} operation
+     * @return {?}
+     */
+    DxcResultTable.prototype.navigate = /**
+     * Calculate pagination for the data displayed in the table after click event
+     * @param {?} page
+     * @param {?} operation
+     * @return {?}
+     */
+    function (page, operation) {
+        var _this = this;
+        this.page = page;
+        this.paginationService.calculatePagination(this.page, this.itemsPerPage, (/**
+         * @param {?} parameters
+         * @return {?}
+         */
+        function (parameters) {
+            _this.collectionData.next(_this.collectionResource.slice(parameters.start, parameters.end));
+        }));
+    };
+    /** Set to default others header's states if they are different to default state ("up" or "down"). */
+    /**
+     * Set to default others header's states if they are different to default state ("up" or "down").
+     * @param {?} actualIdHeader
+     * @return {?}
+     */
+    DxcResultTable.prototype.removeOtherSorts = /**
+     * Set to default others header's states if they are different to default state ("up" or "down").
+     * @param {?} actualIdHeader
+     * @return {?}
+     */
+    function (actualIdHeader) {
+        var _this = this;
+        this._allOrderingRefs.forEach((/**
+         * @param {?} element
+         * @return {?}
+         */
+        function (element) {
+            /** @type {?} */
+            var nativeElement = element.elementRef.nativeElement;
+            if (actualIdHeader != nativeElement.id) {
+                /** @type {?} */
+                var stateElement = nativeElement.getAttribute("state");
+                if (stateElement === "up" || stateElement === "down") {
+                    _this.sortService.removeOtherSortings(nativeElement.id);
+                }
+            }
+        }));
+    };
+    /**
+     * @return {?}
+     */
+    DxcResultTable.prototype.ngAfterViewInit = /**
+     * @return {?}
+     */
+    function () {
+        this.setDefaultStateHeaders();
+    };
+    /** Set to default all headers that are sortable. */
+    /**
+     * Set to default all headers that are sortable.
+     * @return {?}
+     */
+    DxcResultTable.prototype.setDefaultStateHeaders = /**
+     * Set to default all headers that are sortable.
+     * @return {?}
+     */
+    function () {
+        var _this = this;
+        this._allOrderingRefs.forEach((/**
+         * @param {?} element
+         * @return {?}
+         */
+        function (element) {
+            /** @type {?} */
+            var id = element.elementRef.nativeElement.id;
+            /** @type {?} */
+            var columnName = id.split("-")[1];
+            _this.sortService.mapStatesHeaders.set(columnName, "default");
+        }));
+    };
+    /** Register all ordering directives references. */
+    /**
+     * Register all ordering directives references.
+     * @param {?} ref
+     * @return {?}
+     */
+    DxcResultTable.prototype.registerOrderingRef = /**
+     * Register all ordering directives references.
+     * @param {?} ref
+     * @return {?}
+     */
+    function (ref) {
+        this._allOrderingRefs.push(ref);
+    };
+    /** Sort row elements from given column depending on given state. */
+    /**
+     * Sort row elements from given column depending on given state.
+     * @param {?} columnName
+     * @param {?} state
+     * @return {?}
+     */
+    DxcResultTable.prototype.sortCells = /**
+     * Sort row elements from given column depending on given state.
+     * @param {?} columnName
+     * @param {?} state
+     * @return {?}
+     */
+    function (columnName, state) {
+        /** @type {?} */
+        var start = this.paginationService.getCurrentStart();
+        /** @type {?} */
+        var end = this.paginationService.getCurrentEnd();
+        /** @type {?} */
+        var list;
+        if (state === "up") {
+            list = this.ascSort(columnName, start, end);
+        }
+        else if (state === "down") {
+            list = this.descSort(columnName, start, end);
+        }
+        this.collectionData.next(list);
+    };
+    /** Sort row elements by ascendant */
+    /**
+     * Sort row elements by ascendant
+     * @param {?} columnName
+     * @param {?} start
+     * @param {?} end
+     * @return {?}
+     */
+    DxcResultTable.prototype.ascSort = /**
+     * Sort row elements by ascendant
+     * @param {?} columnName
+     * @param {?} start
+     * @param {?} end
+     * @return {?}
+     */
+    function (columnName, start, end) {
+        return this.sortService.getSortedList(this.collectionResource, columnName, 'asc').slice(start, end);
+    };
+    /** Sort row elements by descendant */
+    /**
+     * Sort row elements by descendant
+     * @param {?} columnName
+     * @param {?} start
+     * @param {?} end
+     * @return {?}
+     */
+    DxcResultTable.prototype.descSort = /**
+     * Sort row elements by descendant
+     * @param {?} columnName
+     * @param {?} start
+     * @param {?} end
+     * @return {?}
+     */
+    function (columnName, start, end) {
+        return this.sortService.getSortedList(this.collectionResource, columnName, 'desc').slice(start, end);
+    };
+    /** Change icon to up icon */
+    /**
+     * Change icon to up icon
+     * @param {?} el
+     * @return {?}
+     */
+    DxcResultTable.prototype.changeAscIcon = /**
+     * Change icon to up icon
+     * @param {?} el
+     * @return {?}
+     */
+    function (el) {
+        this.sortService.setAscIconSort(el);
+    };
+    /** Change icon to down icon */
+    /**
+     * Change icon to down icon
+     * @param {?} el
+     * @return {?}
+     */
+    DxcResultTable.prototype.changeDescIcon = /**
+     * Change icon to down icon
+     * @param {?} el
+     * @return {?}
+     */
+    function (el) {
+        this.sortService.setDescIconSort(el);
+    };
+    /** Change icon to default icon */
+    /**
+     * Change icon to default icon
+     * @param {?} el
+     * @return {?}
+     */
+    DxcResultTable.prototype.changeDefaultIcon = /**
+     * Change icon to default icon
+     * @param {?} el
+     * @return {?}
+     */
+    function (el) {
+        this.sortService.setDefaultIconSort(el);
+    };
+    /** Return map with header's states */
+    /**
+     * Return map with header's states
+     * @return {?}
+     */
+    DxcResultTable.prototype.getMapStateHeaders = /**
+     * Return map with header's states
+     * @return {?}
+     */
+    function () {
+        return this.sortService.mapStatesHeaders;
+    };
+    //It is needed to give a unique id to the resultset table
+    //It is needed to give a unique id to the resultset table
+    /**
+     * @return {?}
+     */
+    DxcResultTable.prototype.setClassName = 
+    //It is needed to give a unique id to the resultset table
+    /**
+     * @return {?}
+     */
+    function () {
+        this.className = Math.round(Math.random() * 100000000000);
+        /** @type {?} */
+        var element = document.getElementsByClassName(this.className)[0];
+        while (element != undefined) {
+            this.className = Math.round(Math.random() * 100000000000);
+            element = document.getElementsByClassName(this.className)[0];
+        }
+    };
+    DxcResultTable.decorators = [
+        { type: Component, args: [{
+                    selector: 'dxc-resultset-table, table[dxc-resultset-table]',
+                    exportAs: 'dxcResultsetTable',
+                    template: CDK_TABLE_TEMPLATE,
+                    encapsulation: ViewEncapsulation.None,
+                    // The "OnPush" status for the `MatTable` component is effectively a noop, so we are removing it.
+                    // The view for `MatTable` consists entirely of templates declared in other views. As they are
+                    // declared elsewhere, they are checked when their declaration points are checked.
+                    // tslint:disable-next-line:validate-decorators
+                    changeDetection: ChangeDetectionStrategy.Default,
+                    providers: [{ provide: DXC_RESULTSET_TABLE, useExisting: DxcResultTable },
+                        PaginationService, SortService]
+                }] }
+    ];
+    /** @nocollapse */
+    DxcResultTable.ctorParameters = function () { return [
+        { type: IterableDiffers },
+        { type: ChangeDetectorRef },
+        { type: ElementRef },
+        { type: String, decorators: [{ type: Attribute, args: ['role',] }] },
+        { type: Directionality, decorators: [{ type: Optional }] },
+        { type: undefined, decorators: [{ type: Inject, args: [DOCUMENT,] }] },
+        { type: ComponentFactoryResolver },
+        { type: PaginationService },
+        { type: SortService }
+    ]; };
+    DxcResultTable.propDecorators = {
+        itemsPerPage: [{ type: Input }],
+        collectionResource: [{ type: Input }],
+        margin: [{ type: Input }],
+        className: [{ type: HostBinding, args: ["class",] }],
+        trackBy: [{ type: Input }],
+        _headerOutlet: [{ type: ViewChild, args: [HeaderOutlet, { static: true },] }],
+        _rowOutlet: [{ type: ViewChild, args: [DataRowOutlet, { static: true },] }],
+        _contentColumnDefs: [{ type: ContentChildren, args: [DxcColumnDef, { descendants: true },] }]
+    };
+    return DxcResultTable;
+}());
+if (false) {
+    /** @type {?} */
+    DxcResultTable.prototype.itemsPerPage;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._collectionResource;
+    /** @type {?} */
+    DxcResultTable.prototype.margin;
+    /** @type {?} */
+    DxcResultTable.prototype.collectionData;
+    /** @type {?} */
+    DxcResultTable.prototype.displayedColumns;
+    /** @type {?} */
+    DxcResultTable.prototype.totalItems;
+    /** @type {?} */
+    DxcResultTable.prototype.fetchStatus;
+    /** @type {?} */
+    DxcResultTable.prototype.page;
+    /** @type {?} */
+    DxcResultTable.prototype.className;
+    /**
+     * List of ordering directives.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._allOrderingRefs;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._document;
+    /**
+     * Latest data provided by the data source.
+     * @type {?}
+     * @protected
+     */
+    DxcResultTable.prototype._data;
+    /**
+     * Subject that emits when the component has been destroyed.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._onDestroy;
+    /**
+     * List of the rendered rows as identified by their `RenderRow` object.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._renderRows;
+    /**
+     * Subscription that listens for the data provided by the data source.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._renderChangeSubscription;
+    /**
+     * Map of all the user's defined columns (header, data, and footer cell template) identified by
+     * name. Collection populated by the column definitions gathered by `ContentChildren` as well as
+     * any custom column definitions added to `_customColumnDefs`.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._columnDefsByName;
+    /**
+     * Differ used to find the changes in the data provided by the data source.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._dataDiffer;
+    /**
+     * Column definitions that were defined outside of the direct content children of the table.
+     * These will be defined when, e.g., creating a wrapper around the cdkTable that has
+     * column definitions as *its* content child.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._customColumnDefs;
+    /**
+     * Cache of the latest rendered `RenderRow` objects as a map for easy retrieval when constructing
+     * a new list of `RenderRow` objects for rendering rows. Since the new list is constructed with
+     * the cached `RenderRow` objects when possible, the row identity is preserved when the data
+     * and row template matches, which allows the `IterableDiffer` to check rows by reference
+     * and understand which rows are added/moved/removed.
+     *
+     * Implemented as a map of maps where the first key is the `data: T` object and the second is the
+     * `CdkRowDef<T>` object. With the two keys, the cache points to a `RenderRow<T>` object that
+     * contains an array of created pairs. The array is necessary to handle cases where the data
+     * array contains multiple duplicate data objects and each instantiated `RenderRow` must be
+     * stored.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._cachedRenderRowsMap;
+    /**
+     * Whether the table is applied to a native `<table>`.
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._isNativeHtmlTable;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype._trackByFn;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype.dataSource;
+    /**
+     * Stream containing the latest information on what rows are being displayed on screen.
+     * Can be used by the data source to as a heuristic of what data should be provided.
+     *
+     * \@docs-private
+     * @type {?}
+     */
+    DxcResultTable.prototype.viewChange;
+    /** @type {?} */
+    DxcResultTable.prototype._headerOutlet;
+    /** @type {?} */
+    DxcResultTable.prototype._rowOutlet;
+    /**
+     * The column definitions provided by the user that contain what the header, data, and footer
+     * cells should render for each column.
+     * @type {?}
+     */
+    DxcResultTable.prototype._contentColumnDefs;
+    /**
+     * @type {?}
+     * @protected
+     */
+    DxcResultTable.prototype._differs;
+    /**
+     * @type {?}
+     * @protected
+     */
+    DxcResultTable.prototype._changeDetectorRef;
+    /**
+     * @type {?}
+     * @protected
+     */
+    DxcResultTable.prototype._elementRef;
+    /**
+     * @type {?}
+     * @protected
+     */
+    DxcResultTable.prototype._dir;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype.resolver;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype.paginationService;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcResultTable.prototype.sortService;
+}
+/**
+ * Utility function that gets a merged list of the entries in an array and values of a Set.
+ * @template T
+ * @param {?} array
+ * @param {?} set
+ * @return {?}
+ */
+function mergeArrayAndSet(array, set) {
+    return array.concat(Array.from(set));
+}
+var TableDataSource = /** @class */ (function (_super) {
+    __extends(TableDataSource, _super);
+    function TableDataSource(items) {
+        var _this = _super.call(this) || this;
+        /**
+         * Stream of data that is provided to the table.
+         */
+        _this.data = new BehaviorSubject([]);
+        _this.data = items;
+        return _this;
+    }
+    /**
+     * @return {?}
+     */
+    TableDataSource.prototype.getData = /**
+     * @return {?}
+     */
+    function () {
+        return this.data;
+    };
+    /** Connect function called by the table to retrieve one stream containing the data to render. */
+    /**
+     * Connect function called by the table to retrieve one stream containing the data to render.
+     * @return {?}
+     */
+    TableDataSource.prototype.connect = /**
+     * Connect function called by the table to retrieve one stream containing the data to render.
+     * @return {?}
+     */
+    function () {
+        return this.data;
+    };
+    /**
+     * @return {?}
+     */
+    TableDataSource.prototype.disconnect = /**
+     * @return {?}
+     */
+    function () { };
+    return TableDataSource;
+}(DataSource));
+if (false) {
+    /**
+     * Stream of data that is provided to the table.
+     * @type {?}
+     */
+    TableDataSource.prototype.data;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/directives/sorting.directive.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * Provides a handle for sorting rows using table's headers.
+ * \@docs-private
+ */
+var Ordering = /** @class */ (function () {
+    function Ordering(elementRef, viewContainerRef, parent) {
+        this.elementRef = elementRef;
+        this.viewContainerRef = viewContainerRef;
+        if (parent) {
+            this.parent = parent;
+            //Register directive in the parent
+            parent.registerOrderingRef(this);
+        }
+    }
+    //Click event to change states and icons
+    //Click event to change states and icons
+    /**
+     * @return {?}
+     */
+    Ordering.prototype.click = 
+    //Click event to change states and icons
+    /**
+     * @return {?}
+     */
+    function () {
+        if (this.ordering === "true") {
+            /** @type {?} */
+            var idHeader = this.elementRef.nativeElement.id;
+            //Example: header-user
+            /** @type {?} */
+            var columnName = idHeader.split("-")[1];
+            this.state = this.parent.getMapStateHeaders().get(columnName);
+            if (this.state === "default" || this.state === "down") {
+                this.state = "up";
+                this.parent.getMapStateHeaders().set(columnName, "up");
+                this.parent.changeAscIcon(this);
+            }
+            else if (this.state === "up") {
+                this.state = "down";
+                this.parent.getMapStateHeaders().set(columnName, "down");
+                this.parent.changeDescIcon(this);
+            }
+            /** @type {?} */
+            var divHeader = document.getElementById(idHeader);
+            divHeader.setAttribute("state", this.state);
+            this.parent.removeOtherSorts(idHeader); //Remove all header's state different from default state.
+            this.parent.sortCells(columnName, this.state); //Sort all data
+            this.parent.navigate(1, 'first'); //Navegate to first page from paginator
+        }
+    };
+    Ordering.decorators = [
+        { type: Directive, args: [{ selector: '[ordering]' },] }
+    ];
+    /** @nocollapse */
+    Ordering.ctorParameters = function () { return [
+        { type: ElementRef },
+        { type: ViewContainerRef },
+        { type: DxcResultTable, decorators: [{ type: Optional }] }
+    ]; };
+    Ordering.propDecorators = {
+        ordering: [{ type: Input, args: ['ordering',] }],
+        click: [{ type: HostListener, args: ['click',] }]
+    };
+    return Ordering;
+}());
+if (false) {
+    /** @type {?} */
+    Ordering.prototype.state;
+    /** @type {?} */
+    Ordering.prototype.ordering;
+    /** @type {?} */
+    Ordering.prototype.parent;
+    /** @type {?} */
+    Ordering.prototype.elementRef;
+    /** @type {?} */
+    Ordering.prototype.viewContainerRef;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/dxc-resultable/table-module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+var DECLARATIONS = [
+    DxcResultTable,
+    DxcRowDef,
+    DxcCellDef,
+    DxcCellOutlet,
+    DxcColumnDef,
+    DxcHeaderRowComponent,
+    HeaderOutlet,
+    DataRowOutlet,
+    DxcRowComponent,
+    Ordering
+];
+/** @type {?} */
+var EXPORTED_DECLARATIONS = [
+    DxcResultTable,
+    DxcCellDef,
+    DxcColumnDef,
+    Ordering
+];
+var DxcResultsetTableModule = /** @class */ (function () {
+    function DxcResultsetTableModule() {
+    }
+    DxcResultsetTableModule.decorators = [
+        { type: NgModule, args: [{
+                    exports: [
+                        EXPORTED_DECLARATIONS
+                    ],
+                    imports: [
+                        FormsModule,
+                        CommonModule,
+                        DxcTableModule,
+                        DxcPaginatorModule
+                    ],
+                    declarations: DECLARATIONS,
+                    entryComponents: [
+                        DxcRowComponent,
+                        DxcHeaderRowComponent
+                    ]
+                },] }
+    ];
+    return DxcResultsetTableModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: public-api.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -7443,5 +10937,5 @@ var DxcPaginatorModule = /** @class */ (function () {
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 
-export { DXCAlertModule, DXCDialogModule, DXCDropdownModule, DXCFooterModule, DXCHeaderModule, DXCInputTextModule, DXCSelectModule, DXCToggleModule, DXCUploadModule, DxcAccordionComponent, DxcAccordionModule, DxcAlertComponent, DxcBoxComponent, DxcBoxModule, DxcButtonComponent, DxcButtonModule, DxcCardComponent, DxcCardModule, DxcCheckboxComponent, DxcCheckboxModule, DxcDateComponent, DxcDateModule, DxcDialogComponent, DxcDropdownComponent, DxcFooterComponent, DxcHeaderComponent, DxcPaginatorComponent, DxcPaginatorModule, DxcProgressbarComponent, DxcProgressbarModule, DxcRadioComponent, DxcRadioModule, DxcSelectComponent, DxcSliderComponent, DxcSliderModule, DxcSpinnerComponent, DxcSpinnerModule, DxcSwitchComponent, DxcSwitchModule, DxcTabbedSectionComponent, DxcTabbedSectionModule, DxcTableComponent, DxcTableModule, DxcTabsComponent, DxcTabsModule, DxcTagComponent, DxcTagModule, DxcTextInputComponent, DxcToggleComponent, DxcUploadComponent, Formats, MY_FORMATS, ScrollSpyModule, ThemeModule, ThemeService, ScrollSpyDirective as ɵa, THEMES as ɵb, ACTIVE_THEME as ɵc, ThemeDirective as ɵe, CssUtils as ɵf, ThemeModule as ɵg, defaultTheme as ɵh, DXCMaskDirective as ɵi, defaultTheme as ɵj, DxcTabComponent as ɵk, DxcDragAndDropComponent as ɵl, DxcFilePreviewComponent as ɵm, DxcFilesPreviewComponent as ɵn, DxcUploadButtonsComponent as ɵo, DxcFilesToUploadComponent as ɵp, DxcTransactionsComponent as ɵq, DxcTransactionComponent as ɵr };
+export { BaseRowDef, CDK_ROW_TEMPLATE, CDK_TABLE_TEMPLATE, DXCAlertModule, DXCDialogModule, DXCDropdownModule, DXCFooterModule, DXCHeaderModule, DXCInputTextModule, DXCSelectModule, DXCToggleModule, DXCUploadModule, DataRowOutlet, DxcAccordionComponent, DxcAccordionModule, DxcAlertComponent, DxcBoxComponent, DxcBoxModule, DxcButtonComponent, DxcButtonModule, DxcCardComponent, DxcCardModule, DxcCellDef, DxcCellOutlet, DxcCheckboxComponent, DxcCheckboxModule, DxcColumnDef, DxcDateComponent, DxcDateModule, DxcDialogComponent, DxcDropdownComponent, DxcFooterComponent, DxcHeaderComponent, DxcHeaderRowComponent, DxcHeadingComponent, DxcHeadingModule, DxcLinkComponent, DxcLinkModule, DxcPaginatorComponent, DxcPaginatorModule, DxcProgressbarComponent, DxcProgressbarModule, DxcRadioComponent, DxcRadioModule, DxcResultTable, DxcResultsetTableModule, DxcRowComponent, DxcRowDef, DxcSelectComponent, DxcSideNavModule, DxcSidenavComponent, DxcSidenavContentComponent, DxcSidenavMenuComponent, DxcSliderComponent, DxcSliderModule, DxcSpinnerComponent, DxcSpinnerModule, DxcSwitchComponent, DxcSwitchModule, DxcTabbedSectionComponent, DxcTabbedSectionModule, DxcTableComponent, DxcTableModule, DxcTabsComponent, DxcTabsModule, DxcTagComponent, DxcTagModule, DxcTextInputComponent, DxcToggleComponent, DxcUploadComponent, DxcWizardComponent, DxcWizardModule, HeaderOutlet, ScrollSpyModule, TableDataSource, ThemeModule, ThemeService, ScrollSpyDirective as ɵa, ThemeDirective as ɵb, CssUtils as ɵc, DxcTabComponent as ɵd, DxcDragAndDropComponent as ɵe, DxcFilePreviewComponent as ɵf, DxcFilesPreviewComponent as ɵg, DxcUploadButtonsComponent as ɵh, DxcFilesToUploadComponent as ɵi, DxcTransactionsComponent as ɵj, DxcTransactionComponent as ɵk, DxcStepComponent as ɵl, DXC_RESULTSET_TABLE as ɵm, PaginationService as ɵn, SortService as ɵo, Ordering as ɵp };
 //# sourceMappingURL=diaas-dxc-ngx-cdk.js.map

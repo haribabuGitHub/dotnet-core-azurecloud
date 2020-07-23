@@ -1,3 +1,7 @@
+import { IsRequired } from './../core/validators/validation';
+import { ModalFormComponent } from './../core/components/modal-form.component';
+import { MenuComponent } from './../core/components/menu/menu.component';
+import { UtilityMenuComponent } from './menu/menu.component';
 import { ShowErrorsComponent } from './error-template.component';
 import { DocumentSectionComponent } from './generalsystemparameter/document-section/document-section.component';
 import { ScriptEditorSectionComponent } from './generalsystemparameter/script-editor-section/script-editor-section.component';
@@ -28,12 +32,14 @@ import { EmployeeWorkShiftSectionComponent } from './generalsystemparameter/empl
 import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule } from '@angular/material';
+import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule, MatCardModule } from '@angular/material';
+import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 
 import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
-  ButtonModule, NumberModule
+  ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
+  ConfirmationDialogModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -62,7 +68,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
 
 
 @NgModule({
-  declarations: [UtilitiesComponent, GeneralsystemparameterComponent,
+  declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
     ListComponent, ExampleComponent, ClaimsectionComponent,
     EmailsectionComponent, EventsectionComponent,
     GeneralsectionComponent, PolicysectionComponent,
@@ -80,7 +86,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
-    MedicalManagementSectionComponent
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired
   ],
   imports: [
     CommonModule,
@@ -89,6 +95,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     MatTabsModule,
     MatIconModule,
     MatRadioModule,
+    NgxMatTimepickerModule,
     MatProgressSpinnerModule,
     UtilitiesRoutingModule,
     CheckboxModule,
@@ -103,7 +110,10 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     LabelModule,
     PasswordModule,
     ButtonModule,
-    NumberModule
+    NumberModule,
+    TimepickerModule,
+    CrudTableModule,
+    MatCardModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
 })

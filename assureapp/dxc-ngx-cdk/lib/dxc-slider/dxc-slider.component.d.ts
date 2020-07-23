@@ -1,7 +1,7 @@
-import { EventEmitter, OnChanges, ElementRef, SimpleChanges } from "@angular/core";
+import { EventEmitter, OnChanges, OnInit, SimpleChanges } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../utils";
-export declare class DxcSliderComponent implements OnChanges {
+export declare class DxcSliderComponent implements OnInit, OnChanges {
     private utils;
     className: any;
     isLight: boolean;
@@ -11,19 +11,26 @@ export declare class DxcSliderComponent implements OnChanges {
     maxValue: number;
     step: number;
     showLimitsValues: boolean;
+    private _showLimitsValues;
     showInput: boolean;
-    value: number;
+    private _showInput;
     theme: string;
+    value: number;
     name: string;
     disabled: boolean;
     required: boolean;
     margin: any;
     size: string;
-    dragEnd: EventEmitter<any>;
-    valueChange: EventEmitter<any>;
-    inputBlur: EventEmitter<any>;
-    input: ElementRef;
+    onDragEnd: EventEmitter<any>;
+    onChange: EventEmitter<any>;
     tickInterval: any;
+    renderedValue: number;
+    minValueClass: any;
+    maxValueClass: any;
+    inputMargin: {
+        left: string;
+        top: string;
+    };
     defaultInputs: BehaviorSubject<any>;
     sizes: {
         medium: string;
@@ -34,20 +41,25 @@ export declare class DxcSliderComponent implements OnChanges {
     constructor(utils: CssUtils);
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
+    private updateStyles;
     /**
      * Executed while  slider value moves or when user press a key in input
      *  @param $event
      */
     valueChanged($event: any): void;
     /**
+     * controlled dxc-input behaviour
+     *
+     * @param $event
+     */
+    inputValueChanged($event: any): void;
+    /**
      *  Eexecuted once the user has ended dragging
      * @param $event
      */
     mouseUp($event: any): void;
-    /**
-     *Executed when input lost the focus
-     */
-    onBlur($event: any): void;
     calculateWidth(inputs: any): string;
     getDynamicStyle(inputs: any): string;
+    getMinLabelContainerClass(): string;
+    getMaxLabelContainerClass(inputs: any): string;
 }

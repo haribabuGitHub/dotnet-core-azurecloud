@@ -16,10 +16,11 @@ export declare class DxcCheckboxComponent implements OnInit {
     labelPosition: string;
     margin: any;
     size: any;
-    checkedChange: EventEmitter<any>;
+    onChange: EventEmitter<any>;
     className: any;
     isLight: boolean;
     isDark: boolean;
+    renderedChecked: boolean;
     defaultInputs: BehaviorSubject<any>;
     sizes: {
         small: string;
@@ -31,7 +32,7 @@ export declare class DxcCheckboxComponent implements OnInit {
     ngOnChanges(changes: SimpleChanges): void;
     constructor(utils: CssUtils);
     ngOnInit(): void;
-    onValueChange(event: any): void;
+    onValueChange($event: any): void;
     calculateWidth(margin: any, size: any): string;
     setTextAlign(labelPosition: any): string;
     getDynamicStyle(inputs: any): string;

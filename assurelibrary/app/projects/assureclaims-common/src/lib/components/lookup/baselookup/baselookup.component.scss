@@ -74,7 +74,7 @@ mat-form-field::ng-deep .mat-form-field-infix {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  margin: -4px;
+  margin: 0px !important;
   width: 100%;
   height: 100px;
   overflow-y: scroll;
@@ -94,6 +94,14 @@ mat-form-field::ng-deep .mat-form-field-infix {
 
 #multichips .mat-chip-list-wrapper:hover::-webkit-scrollbar {
   background: lightyellow;
+}
+
+.mat-chip-list-wrapper {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: -10px !important;
 }
 
 .matremove:hover {
@@ -163,6 +171,37 @@ mat-form-field::ng-deep .mat-form-field-infix {
       border-bottom: 1px solid #575756;
 
       background-position: 100% center;
+    }
+  }
+}
+
+assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
+  padding-bottom: 1.05em !important;
+}
+
+.mat-form-field-appearance-legacy .mat-form-field-infix {
+  padding: 0;
+}
+
+
+.disabled {
+cursor: not-allowed;
+  pointer-events: none;
+  .mat-form-field-suffix {
+    opacity: 0.3;
+  }
+  .mat-form-field-underline {
+    background-color: var(--lightGrey,#d9d9d9)
+  }
+  ::ng-deep {
+    .mat-form-field-label-wrapper label mat-label,
+    .mat-hint,
+    input {
+      color: var(--darkGrey, #666666);
+    }
+    .mat-form-field-ripple,
+    .mat-form-field-underline {
+      background-color: var(--lightGrey,#d9d9d9)
     }
   }
 }

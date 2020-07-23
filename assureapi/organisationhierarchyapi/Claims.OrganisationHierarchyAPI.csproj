@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
+    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
+    <ProjectReference Include="..\Claims.Model\Claims.Model.csproj" />
+    <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\Claims.Settings\Claims.Settings.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1675,6 +1675,17 @@ namespace Claims.Db
         private static string sConnString =string.Empty;// ConfigurationManager.ConnectionStrings["ViewDataSource"].ConnectionString;
         private static object synObj = new object();
 
+        private static IConfigurationRoot configurationRoot
+        {
+            get
+            {
+                return new ConfigurationBuilder()
+                    .SetBasePath(Directory.GetCurrentDirectory())
+                    .AddJsonFile("appsettings.json", optional: true)
+                    .Build();
+            }
+        }
+
         //mbahl3 jira RMA-8486
         /// <summary>
         /// Scripting assembly overload for GetResource
@@ -1713,7 +1724,8 @@ namespace Claims.Db
                 }
                 else
                 {
-                    sConnString = ConfigurationManager.ConnectionStrings["ViewDataSource"].ConnectionString;
+                    sConnString = ConfigurationExtensions.GetConnectionString(configurationRoot, "ViewDataSource");
+                   // sConnString = ConfigurationManager.ConnectionStrings["ViewDataSource"].ConnectionString;
                 }
                 if (resourceGlobalCache.ContainsKey(sKey))
                 {

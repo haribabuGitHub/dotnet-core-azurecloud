@@ -33,13 +33,14 @@ export class CheckboxComponent implements OnInit, ControlValueAccessor {
   ngOnInit() {
   }
 
-  onChange = () => {
+  onChange = (value) => {
+    this.checked = value;
     this.onChecked(this.checked);
-    this.checkedChange.emit();
+    this.checkedChange.emit(this.checked);
   }
 
   onTouched = () => { };
-  onChecked = (value) => { };
+  onChecked = (value) => { this.checked = value; };
 
 
   writeValue(val: any): void {

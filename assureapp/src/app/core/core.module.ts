@@ -1,28 +1,36 @@
+import { AppNumberValidateDirective } from './validators/validation';
 import { ThemeService } from 'dxc-ngx-cdk';
+// import {  } from "";
 import { AppRoutingModule } from './app-routing.module';
 import { NgModule, ModuleWithProviders, SkipSelf, Optional  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule } from '@angular/material';
-import { GridModule, LookupModule, AssurespinnerModule } from 'assureclaims-common';
+import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule } from '@angular/material';
+import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule } from 'assureclaims-common';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
 import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
+import { RouteNavigationService } from './services/route-navigation.service';
+import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
 
 @NgModule({
-  declarations: [HeaderComponent, FooterComponent, SidenavComponent, MainComponent],
+  declarations: [HeaderComponent, FooterComponent, SidenavComponent, MainComponent, AppNumberValidateDirective, NavigationBarComponent],
   imports: [
     CommonModule,
+    MatDialogModule,
+    MatMenuModule,
+    MatTabsModule,
     MatSidenavModule,
     MatToolbarModule,
     MatIconModule,
     MatButtonModule,
+    MatCardModule,
     MatSlideToggleModule,
     AppRoutingModule,
     AssurespinnerModule,
-    GridModule.forRoot(), LookupModule.forRoot(),
+    GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }],
   exports: [MainComponent]
@@ -37,7 +45,7 @@ export class CoreModule {
   static forRoot(): ModuleWithProviders {
     return {
       ngModule: CoreModule,
-      providers: [ResourceRequestService]
+      providers: [ResourceRequestService, RouteNavigationService]
     };
   }
 }

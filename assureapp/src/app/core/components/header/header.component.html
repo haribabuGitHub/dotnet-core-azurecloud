@@ -25,51 +25,84 @@
     <span class="logo" style="display: block;"></span>
     <span class="logo-mobile d-block d-xs-none"></span>
   </a>
-  <div class="navbar-right">
-    <div class="header-icons d-inline-block align-middle">
-      <div class="d-none d-md-inline-block align-text-bottom mr-3">
-        <mat-slide-toggle aria-label="Dark"></mat-slide-toggle>
+  <!-- <div class="navbar-right">
+    <div class="position-relative d-inline-block" style="float: left;">
+      <nav class="nav">
+        <ul class="nav-list nav-list--cleared">
+          <li class="nav-item active">
 
-      </div>
-      <div class="position-relative d-none d-sm-inline-block">
-        <button class="header-icon btn btn-empty" type="button" id="iconMenuButton" data-toggle="dropdown"
-          aria-haspopup="true" aria-expanded="false">
-          <i class="simple-icon-grid"></i>
-        </button>
-      </div>
-      <div class="position-relative d-inline-block">
-        <button class="header-icon btn btn-empty" type="button" id="notificationButton" data-toggle="dropdown"
-          aria-haspopup="true" aria-expanded="false">
-          <i class="simple-icon-bell"></i>
-          <span class="count">3</span>
-        </button>
-      </div>
-      <button class="header-icon btn btn-empty d-none d-sm-inline-block" type="button" id="fullScreenButton">
-        <i class="simple-icon-size-fullscreen"></i>
-        <i class="simple-icon-size-actual"></i>
-      </button>
+            <a routerlinkactive="active" class="active nav-link" aria-label="Settings" title="" rel="" target="_self"
+            [routerLink]="['../home']">
+            <mat-icon class="mat-icon material-icons mat-icon-no-color">
+              admin_panel_settings
+            </mat-icon>  Settings <span class="nav-indicator"></span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
     </div>
+    <span class="name">{{useLoginName}}</span>
     <div class="user d-inline-block">
-      <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-        <span class="name">DXC Assure Claims</span>
+      <button class="btn btn-empty p-0" type="button">
         <span>
-          <img alt="Profile Picture" src="../../../../assets/images/admin.png">
+          <div *ngIf="!showDefaultImage" class="account-avatar">
+            <img [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
+          </div>
+          <div *ngIf="showDefaultImage" class="account-avatar">
+            <i class="material-icons mdi mdi-account nobordericon defaultImg" role="img" tabindex="0"></i>
+          </div>
         </span>
       </button>
-      <div class="dropdown-menu dropdown-menu-right mt-3">
-        <a class="dropdown-item" href="#">Account</a>
-        <a class="dropdown-item" href="#">Features</a>
-        <a class="dropdown-item" href="#">History</a>
-        <a class="dropdown-item" href="#">Support</a>
-        <a class="dropdown-item" href="#">Sign out</a>
-      </div>
-      <div class="position-relative d-none d-sm-inline-block show">
-        <button class="header-icon btn btn-empty" type="button" id="iconMenuButton" data-toggle="dropdown"
-          aria-haspopup="true" aria-expanded="true">
-          <i class="simple-icon-grid"></i>
-        </button>
-      </div>
     </div>
-  </div>
+    <button class="btn btn-empty p-0" type="button" (click)="logout()">
+      <span>
+        <div class="account-avatar">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color">
+            login
+          </mat-icon>
+        </div>
 
+      </span>
+    </button>
+  </div> -->
+
+  <div class="user d-inline-block" style="float: left;">
+    <nav class="nav">
+      <ul class="nav-list nav-list--cleared">
+        <li class="nav-item active">
+          <a routerlinkactive="active" class="active nav-link" aria-label="Settings"
+          style="padding: 0%; cursor: pointer;" title="" rel="" target="_self"
+            [routerLink]="['/utilities']">
+            <mat-icon class="mat-icon material-icons mat-icon-no-color" style="font-size: 38px; color: #020202c7;">
+              admin_panel_settings
+            </mat-icon>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+  <div class="user d-inline-block">
+    <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+      <span class="name">
+        {{useLoginName}}</span>
+      <span>
+        <img *ngIf="!showDefaultImage" [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
+        <i *ngIf="showDefaultImage" class="material-icons mdi mdi-account nobordericon defaultImg" role="img"
+          tabindex="0"></i>
+      </span>
+    </button>
+  </div>
+  <div class="user d-inline-block logout" style="margin-right: 2%;">
+    <button class="btn btn-empty p-0" type="button" (click)="logout()">
+      <span>
+        <div class="account-avatar">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color">
+            login
+          </mat-icon>
+        </div>
+      </span>
+    </button>
+  </div>
 </nav>

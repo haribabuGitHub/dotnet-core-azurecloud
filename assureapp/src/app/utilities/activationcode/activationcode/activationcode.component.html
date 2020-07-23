@@ -4,7 +4,7 @@
     <div class="modal-header">
       Activation Code - {{label}}
     </div>
-    <form [formGroup]="licenceActivationForm" (ngSubmit)="submit()">
+    <form [formGroup]="licenceActivationForm">
       <div class="modal-body">
         <div class="row">
           <div class="col-md-12">
@@ -17,7 +17,8 @@
         </div>
         <div class="row">
           <div class="col-md-12">
-            <label for="{{label}}" class="control-label">{{label}}</label>
+
+            <assureclaims-common-label [text]="label"></assureclaims-common-label>
             <span class="mandatory">*</span>
           </div>
         </div>
@@ -26,7 +27,8 @@
             <div>
               <assureclaims-common-textinput formControlName="activationCodeVal"
                 assistiveText="Hint: Insert licence key to use this feature." aria-disabled="true" disabled="true"
-                size="fillParent" [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
+                size="fillParent"
+                [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
               </assureclaims-common-textinput>
               <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>

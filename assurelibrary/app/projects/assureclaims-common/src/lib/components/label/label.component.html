@@ -1,1 +1,3 @@
-<label for="{{text}}" class="control-label text-decoration" matTooltip="{{text}}" attr.aria-label="{{text}}">{{text}}</label>
+<label for="{{text}}" class="control-label text-decoration" matTooltip="{{text}}" attr.aria-label="{{text}}"
+[class.underlineformat]="required && requiredFormat === requiredFormatList.UNDERLINE">{{text}}</label>
+<span class="required" *ngIf="required && requiredFormat === requiredFormatList.STAR">*</span>

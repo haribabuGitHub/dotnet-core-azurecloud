@@ -1,3 +1,4 @@
+import { ButtonModule } from './../button/button.module';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GridComponent } from './grid.component';
@@ -39,6 +40,7 @@ import { Helper  } from '../../helpers/grid/helper';
     DXCSelectModule,
     DXCDialogModule,
     PaginatorModule,
+    ButtonModule,
     AgGridModule.withComponents([]),
   ],
   exports: [GridComponent]

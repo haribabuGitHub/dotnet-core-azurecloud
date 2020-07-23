@@ -1,8 +1,10 @@
 ﻿using Claims.Common;
 using Claims.Db;
 using Claims.Model;
+using Claims.ResourceAPI.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,6 +46,95 @@ namespace Claims.ResourceAPI.Helpers
 
             return PopulateUserLanguageDictionary(ref pageId, userLanguageCode, sSQL, sqlParameters, clientId, configKeys, ConnectionStringKeys);
         }
+
+
+        internal static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys, bool defaultState = false)
+        {
+            StringBuilder query = new StringBuilder();
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            string sGridState = string.Empty;
+            string defaultGridState = string.Empty;
+            Tuple<int, int, int, string> gridState = default(Tuple<int, int, int, string>);
+            List<Tuple<int, int, int, string>> gridStates = new List<Tuple<int, int, int, string>>();
+            try
+            {
+                dictParams.Add("GRIDID", gridId);
+                dictParams.Add("USERID", userLogin.UserId);
+                dictParams.Add("GROUPID", userLogin.GroupId);
+                dictParams.Add("DSNID", userLogin.objRiskmasterDatabase.DataSourceId);
+
+                query.Append("SELECT USERID, GROUPID, LANG_ID, GRID_STATE FROM USER_GRID_STATE")
+                    .Append(" WHERE GRIDID = ~GRIDID~")
+                    .Append(" AND (USERID = ~USERID~ OR USERID = -1 OR USERID = 0)")
+                    .Append(" AND (GROUPID = ~GROUPID~ OR GROUPID = -1 OR GROUPID = 0 OR GROUPID IS NULL)")
+                    .Append(" AND (DSNID = ~DSNID~ OR DSNID = 0 )");
+
+                using (DbReader oDBReader = DbFactory.ExecuteReader(ConnectionStringKeys.ViewDataSource, query.ToString(), dictParams))
+                {
+                    while (oDBReader.Read())
+                    {
+                        gridState = new Tuple<int, int, int, string>(oDBReader.GetInt("USERID"), oDBReader.GetInt("GROUPID"), oDBReader.GetInt("LANG_ID"), oDBReader.GetString("GRID_STATE"));
+                        gridStates.Add(gridState);
+                    }
+                }
+
+                gridState = gridStates.FirstOrDefault(x => x.Item1 == 0 && x.Item2 == 0);
+                if (!object.ReferenceEquals(gridState, null))
+                {
+                    defaultGridState = gridState.Item4;
+                }
+
+                if (defaultState)
+                {
+                    return defaultGridState;
+                }
+
+                gridState = gridStates.FirstOrDefault(x => x.Item1 == userLogin.UserId && x.Item3.Equals(userLogin.objUser.NlsCode));
+                if (!object.ReferenceEquals(gridState, null))
+                {
+                    sGridState = gridState.Item4;
+                }
+
+                if (string.IsNullOrEmpty(sGridState))
+                {
+                    gridState = gridStates.FirstOrDefault(x => x.Item2 == userLogin.GroupId && x.Item3.Equals(userLogin.objUser.NlsCode));
+                    if (!object.ReferenceEquals(gridState, null))
+                    {
+                        sGridState = gridState.Item4;
+                    }
+                }
+
+                if (string.IsNullOrEmpty(sGridState))
+                {
+                    gridState = gridStates.FirstOrDefault(x => x.Item1 == -1 && x.Item2 == -1 && x.Item3.Equals(userLogin.objUser.NlsCode));
+                    if (!object.ReferenceEquals(gridState, null))
+                    {
+                        sGridState = gridState.Item4;
+                    }
+                }
+
+                if (string.IsNullOrEmpty(sGridState))
+                {
+                    sGridState = defaultGridState;
+                }
+                else
+                {
+                    if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) ||
+                       gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)))
+                    {
+                        sGridState = AddMissingColumns(sGridState, defaultGridState);
+                    }
+                }
+
+                return sGridState;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+
 
         /// <summary>
         /// Gets Resource values based on the resource key provided
@@ -178,6 +269,39 @@ namespace Claims.ResourceAPI.Helpers
         /// The append error code
         /// </summary>
         private static Func<int, string> AppendErrorCode = keyId => keyId.Equals(default(int)) ? string.Empty : string.Format("rmA-{0}", keyId);
+
+
+        /// <summary>
+        /// Add Missing Columns.
+        /// </summary>
+        /// <param name="sGridState"></param>
+        /// <param name="defaultGridState"></param>
+        /// <returns></returns>
+        private static string AddMissingColumns(string sGridState, string defaultGridState)
+        {
+            if (string.IsNullOrEmpty(defaultGridState))
+            {
+                return sGridState;
+            }
+
+            string modifiedGridState = string.Empty;
+            GridState userGridState = default(GridState);
+            GridState gridState = default(GridState);
+
+            userGridState = JsonConvert.DeserializeObject<GridState>(sGridState);
+            gridState = JsonConvert.DeserializeObject<GridState>(defaultGridState);
+
+            if (userGridState is GridState)
+            {
+                List<GridColumn> missingColumn = (gridState as GridState).columns.Where(x => !(userGridState as GridState).columns.Any(y => y.field.Equals(x.field, StringComparison.InvariantCultureIgnoreCase))).ToList();
+                missingColumn.ForEach(column => { column.hide = true; (userGridState as GridState).columns.Add(column); });
+            }
+
+          
+
+            modifiedGridState = JsonConvert.SerializeObject(userGridState);
+            return modifiedGridState;
+        }
 
     }
 }

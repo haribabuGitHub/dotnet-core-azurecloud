@@ -1,3 +1,4 @@
+import { baseCodesPath, baseResourcePath, baseGridStatePath } from './../../../core/services/service-resource.constant';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
@@ -5,17 +6,19 @@ import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, Grid
 import { HttpParams } from '@angular/common/http';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
-const gridRequest: IRequest = {
-  url: '/RiskmasterAPI/codes/list',
-  methodtype: EMethod.POST,
-  params: new HttpParams()
-    .set('gridId', 'codelookuptext1')
-    .set('start', '0')
-    .set('view', 'user'),
+const EventTypeRequest: IRequest = {
+  url: baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'),
+  methodtype: EMethod.GET,
+
 };
 
 const resourceRequest: IRequest = {
-  url: '/RiskmasterAPI/resources/pages/9122',
+  url: baseResourcePath.replace('{pageid}', '9112'),
+  methodtype: EMethod.GET
+};
+
+const gridStateRequest: IRequest = {
+  url: baseGridStatePath.replace('{gridid}', 'codelookuptextnew'),
   methodtype: EMethod.GET
 };
 
@@ -33,14 +36,19 @@ export class EventsectionComponent implements OnInit, OnChanges {
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
-  canvasDocumentModelRequest = gridRequest;
+  eventTypeRequest = EventTypeRequest;
   resourceRequest = resourceRequest;
+  gridStateRequest = gridStateRequest;
   isVisible = false;
   label = '';
   activateValue = false;
   moduleName = '';
 
-  constructor(private helper: GeneralsystemparameterService) { }
+  constructor(private helper: GeneralsystemparameterService) {
+    this.eventTypeRequest.url = this.helper.getCodesPath(this.eventTypeRequest.url);
+    this.resourceRequest.url = this.helper.getResourcePath(this.resourceRequest.url);
+    this.gridStateRequest.url = this.helper.getResourcePath(this.gridStateRequest.url);
+   }
 
   ngOnInit() {
     this.parentFormGroup.get('usePSOReportingSys').valueChanges.subscribe((val) => {

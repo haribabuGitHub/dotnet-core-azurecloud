@@ -1,29 +1,35 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
 import { HttpParams } from '@angular/common/http';
 import { baseCodesPath, baseResourcePath, baseGridStatePath } from '../../../core/services/service-resource.constant';
 
+const TreeSourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+};
 
-const gridRequest: IRequest = {
-  url: baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'),
+const CodeGridRequest: IRequest = {
+  url: '',
   methodtype: EMethod.GET,
   params: new HttpParams()
     .set('gridId', 'codelookuptext1')
     .set('start', '0')
 };
 
-const resourceRequest: IRequest = {
-  url: baseResourcePath.replace('{pageid}', '9112'),
+const ResourceRequest: IRequest = {
+  url: '',
   methodtype: EMethod.GET
 };
 
-const gridStateRequest: IRequest = {
-  url: baseGridStatePath.replace('{gridid}', 'codeloouptext1'),
+const GridStateRequest: IRequest = {
+  url: '',
   methodtype: EMethod.GET
 };
+
 
 @Component({
   selector: 'app-claimsection',
@@ -34,23 +40,75 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
+
+
+
+  allowMultipleSelection = true;
+  topNode = [{
+    name: 'Organization Hierarchy',
+    text: 'Organization Hierarchy',
+    lastname: '3102016_PT21',
+    ischild: '1',
+    child_name: 'company',
+    code: 'C',
+    id: -20000,
+    level: '1',
+    children: [],
+    icon: 'material-icons mdi mdi-file-tree icontree',
+    state: { opened: true, disabled: true }
+  }];
+
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
-  canvasDocumentModelRequest = gridRequest;
-  resourceRequest = resourceRequest;
-  gridStateRequest = gridStateRequest;
+  treeSourceRequest = TreeSourceRequest;
+  canvasDocumentModelRequest = CodeGridRequest;
+  resourceRequest = ResourceRequest;
+  gridCodeStateRequest = GridStateRequest;
+  gridOrghStateRequest = GridStateRequest;
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
   orghLevel;
+
   constructor(private helper: GeneralsystemparameterService) {
-    debugger;
-    this.canvasDocumentModelRequest.url = this.helper.getCodesPath(this.canvasDocumentModelRequest.url);
-    this.resourceRequest.url = this.helper.getResourcePath(this.resourceRequest.url);
+    let url = '';
+
+    url = this.helper.getCodesPath(this.helper.CodeGridRequestURL);
+    this.canvasDocumentModelRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL);
+    this.resourceRequest.url = url;
+
+    url = '';
+    url = this.helper.getCodesPath(
+      this.helper.CodeGridRequestURL.replace('{gridid}', 'codelookuptextnew'));
+    this.gridCodeStateRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(
+      this.helper.BaseGridStateURL.replace('{gridid}', 'treegrid'));
+    this.gridOrghStateRequest.url = url;
+
+    url = '';
+    url = this.helper.getEntityPath(
+      this.helper.TreeRequestURL);
+    this.treeSourceRequest.url = url;
+
+
+    let params = new HttpParams();
+    params = params.append('format', 'tree');
+    params = params.append('defaultlevel', 'DT');
+    params = params.append('allowedlevel', 'DT');
+    params = params.append('isfromlookup', 'true');
+    params = params.append('effdatefilter', '0');
+    this.treeSourceRequest.params = new HttpParams();
+    this.treeSourceRequest.params = params;
   }
 
   ngOnInit() {
   }
+
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {

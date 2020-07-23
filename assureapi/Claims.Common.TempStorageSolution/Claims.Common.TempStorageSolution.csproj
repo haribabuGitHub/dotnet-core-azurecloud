@@ -8,8 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!--<PackageReference Include="Oracle.DataAccess.x86" Version="2.112.1" />-->
-    <PackageReference Include="Oracle.ManagedDataAccess" Version="19.6.0" />
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="2.19.80" />
   </ItemGroup>
 
   <ItemGroup>

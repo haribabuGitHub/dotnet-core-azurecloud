@@ -44,12 +44,12 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   @Input() public iconPosition: string = "before";
   @Input() public label: string;
   @Input() public margin: any;
-  @Input() public size: string = "medium";
+  @Input() public size: string = "fillParent";
 
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
 
   renderedValue: string | string[];
-  onSelect = (val) => { };
+  onSelect = (val) => { this.value = val; };
   onTouched = () => { };
 
 
@@ -78,76 +78,21 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   constructor() { }
 
   public ngOnInit(): void {
-
     this.renderedValue = this.value || '';
-
-
-    if (this.renderedValue) {
-      this.getIconAndLabelByValue(this.renderedValue);
-    }
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (this.theme === "dark") {
-      this.isLight = false;
-      this.isDark = true;
-    } else {
-      this.isLight = true;
-      this.isDark = false;
-    }
-    this.hasOptionsOnlyIcons();
-
-    this.renderedValue = this.value || '';
-    if (this._dxcSelect) this._dxcSelect.writeValue(this.renderedValue);
-    this.getIconAndLabelByValue(this.renderedValue);
-
-    const inputs = Object.keys(changes).reduce((result, item) => {
-      result[item] = changes[item].currentValue;
-      return result;
-    }, {});
-    this.defaultInputs.next({ ...this.defaultInputs.getValue(), ...inputs });
   }
 
   public valueChanged($event: any): void {
-    this.onChange.emit($event.value);
-    if (this.value === undefined || this.value === null) {
-      this.renderedValue = $event.value;
-      this.getIconAndLabelByValue(this.renderedValue);
-      this.onSelect($event.value);
-    } else {
-      $event.source._selectionModel.clear();
-      $event.source.writeValue(this.renderedValue);
-      this.renderedValue = $event.value;
-      this.onSelect($event.value);
-    }
-  }
-
-  public hasOptionsOnlyIcons() {
-    if (this.options) {
-      this.onlyHasIcons = this.options.every(
-        option => option.iconSrc && !option.label
-      );
-    }
-  }
-
-  public getIconAndLabelByValue(value: any) {
-    this.iconsToShow = [];
-    this.labeltoShow = [];
-    const multipleValue = isArray(value) ? value : [value];
-    multipleValue.map(value => {
-      if (this.options[value - 1]) {
-        this.iconsToShow.push(this.options[value - 1].iconSrc);
-        this.labeltoShow.push(this.options[value - 1].label);
-      }
-    });
+    this.value = $event;
+    this.onChange.emit($event);
+    this.onSelect($event);
   }
 
   writeValue(val: any): void {
     this.value = val;
-    this.renderedValue = this.value || '';
-    if (this.renderedValue) {
-      this.getIconAndLabelByValue(this.renderedValue);
-    }
+    this.renderedValue = this.value;
   }
 
   registerOnChange(fn: any): void {

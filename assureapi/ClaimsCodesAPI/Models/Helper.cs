@@ -1,29 +1,37 @@
-﻿using Claims.Common;
-using Claims.Model;
-using ClaimsCodesAPI.Helpers;
-using LookUpAPI.Models;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Primitives;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿// <copyright file="Helper.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
 
 namespace ClaimsCodesAPI.Models
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using Claims.Common;
+    using Claims.Model;
+    using ClaimsCodesAPI.Helpers;
+    using LookUpAPI.Models;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+
+    /// <summary>
+    /// Helper.
+    /// </summary>
     internal class Helper
     {
-        private int clientId = default(int);
-        private readonly ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
+        private readonly ConnectionStrings connectionStrings;
+        private int clientId = default(int);
 
         /// <summary>
-        /// 
+        /// Initializes a new instance of the <see cref="Helper"/> class.
+        /// Helper.
         /// </summary>
-        /// <param name="clientId"></param>
-        /// <param name="configuration"></param>
-        /// <param name="connectionStrings"></param>
+        /// <param name="clientId">clientId.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
         public Helper(int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.clientId = clientId;
@@ -32,46 +40,29 @@ namespace ClaimsCodesAPI.Models
         }
 
         /// <summary>
-        /// 
+        /// Create Response.
         /// </summary>
-        /// <param name="objLookupCodeList"></param>
-        /// <param name="objdynamic"></param>
-        /// <param name="allCodes"></param>
-        /// <param name="clientId"></param>
-        /// <param name="start"></param>
-        /// <param name="pageSize"></param>
-        /// <param name="requestParams"></param>
-        /// <param name="generator"></param>
-        /// <param name="httpcontextaccessor"></param>
-        /// <param name="routeName"></param>
-        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic,  string allCodes, int clientId, int start,
-            int pageSize, Dictionary<string, string> requestParams, LinkGenerator generator, IHttpContextAccessor httpcontextaccessor, string routeName)
+        /// <param name="objLookupCodeList">objLookupCodeList.</param>
+        /// <param name="objdynamic">objdynamic.</param>
+        /// <param name="allCodes">allCodes.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <param name="start">start.</param>
+        /// <param name="pageSize">pageSize.</param>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
+        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList.Links  = new List<PageNavigationLinks>();
+            objLookupCodeList.Links = new List<PageNavigationLinks>();
             objLookupCodeList.Count = objdynamic.Codes.Count;
             objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
-                var linkBuilder = new PageLinkBuilder(generator, routeName, requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total);
-
-                PageNavigationLinks navigationLinks = new PageNavigationLinks();
-                navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
-                navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
-                navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
-                navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-                navigationLinks.Self = new Self() { Href = linkBuilder.Self };
-                objLookupCodeList.Links.Add(navigationLinks);
+                objLookupCodeList.Links.Add(GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total));
             }
             else
             {
-                PageNavigationLinks navigationLinks = new PageNavigationLinks();
-                navigationLinks.First = new First() { Href = string.Empty };
-                navigationLinks.Last = new Last() { Href = string.Empty };
-                navigationLinks.Next = new Next() { Href = string.Empty };
-                navigationLinks.Prev = new Prev() { Href = string.Empty };
-                navigationLinks.Self = new Self() { Href = string.Empty };
-                objLookupCodeList.Links.Add(navigationLinks);
+                objLookupCodeList.Links.Add(NoNavigationPage());
             }
 
             objLookupCodeList.Embedded = new CodesList();
@@ -85,11 +76,11 @@ namespace ClaimsCodesAPI.Models
         }
 
         /// <summary>
-        /// 
+        /// No Record.
         /// </summary>
-        /// <param name="objLookupCodeList"></param>
-        /// <param name="start"></param>
-        /// <param name="pageSize"></param>
+        /// <param name="objLookupCodeList">objLookupCodeList.</param>
+        /// <param name="start">start.</param>
+        /// <param name="pageSize">pageSize.</param>
         internal static void NoRecord(LookupCodeList objLookupCodeList, int start, int pageSize)
         {
             objLookupCodeList.Total = 0;
@@ -97,22 +88,89 @@ namespace ClaimsCodesAPI.Models
             objLookupCodeList.Embedded = new CodesList();
             CodesList allCode = new CodesList();
             objLookupCodeList.Embedded = allCode;
-
         }
 
         /// <summary>
-        /// 
+        /// Get Header Value.
         /// </summary>
-        /// <param name="request"></param>
-        /// <param name="sHeaderName"></param>
-        /// <param name="headerValue"></param>
-        /// <returns></returns>
+        /// <param name="request">request.</param>
+        /// <param name="sHeaderName">sHeaderName.</param>
+        /// <param name="headerValue">headerValue.</param>
+        /// <returns>bool.</returns>
         internal static bool GetHeaderValue(HttpRequest request, string sHeaderName, out string headerValue)
         {
             var keyfound = request.Headers.TryGetValue(sHeaderName, out StringValues headerValues);
-            if (keyfound) headerValue = headerValues.FirstOrDefault(); else headerValue = string.Empty;
+            if (keyfound)
+            {
+                headerValue = headerValues.FirstOrDefault();
+            }
+            else
+            {
+                headerValue = string.Empty;
+            }
+
             return keyfound;
         }
 
+        /// <summary>
+        /// Get Navigation Links.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="start">start.</param>
+        /// <param name="pageSize">pageSize.</param>
+        /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
+        /// <param name="total">total.</param>
+        /// <returns>PageNavigationLinks.</returns>
+        internal static PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total);
+
+            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// No Navigation Page.
+        /// </summary>
+        /// <returns>PageNavigationLinks.</returns>
+        internal static PageNavigationLinks NoNavigationPage()
+        {
+            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            navigationLinks.First = new First() { Href = string.Empty };
+            navigationLinks.Last = new Last() { Href = string.Empty };
+            navigationLinks.Next = new Next() { Href = string.Empty };
+            navigationLinks.Prev = new Prev() { Href = string.Empty };
+            navigationLinks.Self = new Self() { Href = string.Empty };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// Format Group Response.
+        /// </summary>
+        /// <param name="groups">groups</param>
+        /// <returns>GroupsList.</returns>
+        internal static GroupsList FormatGroupResponse(List<Group> groups)
+        {
+            GroupsList groupsList = new GroupsList();
+            groupsList.Groups = groups;
+            return groupsList;
+        }
+
+        /// <summary>
+        /// Format Users Response.
+        /// </summary>
+        /// <param name="users">users.</param>
+        /// <returns>ListUsers</returns>
+        internal static ListUsers FormatUsersResponse(List<UserList> users)
+        {
+            ListUsers listUsers = new ListUsers();
+            listUsers.Users = users;
+            return listUsers;
+        }
     }
 }
