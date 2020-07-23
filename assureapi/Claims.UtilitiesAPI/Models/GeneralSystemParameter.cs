@@ -1576,6 +1576,20 @@ namespace Claims.UtilitiesAPI.Models
         public string ODGRTWEnableActivationCode { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [ODGRiskScoreEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ODGRiskScoreEnable]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRiskScoreEnable']")]
+        public bool ODGRiskScoreEnable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Activation code to enable ODG RiskScore Enable.
+        /// </summary>
+        public string ODGRiskScoreEnableActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the ODGRTWAPIURL.
         /// </summary>
         /// <value>
@@ -1626,18 +1640,13 @@ namespace Claims.UtilitiesAPI.Models
         public string ODGRCAUTHTOKEN { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [ODGMTGuidelinesEnable].
+        /// Gets or sets the ODGInterfaceName.
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [ODGMTGuidelinesEnable]; otherwise, <c>false</c>.
+        /// The ODGInterfaceName.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGMTGuidelinesEnable']")]
-        public bool ODGMTGuidelinesEnable { get; set; }
-
-        /// <summary>
-        /// Activation code to enable ODGMT Guidelines setting
-        /// </summary>
-        public string ODGMTGuidelinesEnableActivationCode { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGInterfaceName']")]
+        public string ODGInterfaceName { get; set; }
 
         /// <summary>
         /// Gets or sets the ODGRMTURL.

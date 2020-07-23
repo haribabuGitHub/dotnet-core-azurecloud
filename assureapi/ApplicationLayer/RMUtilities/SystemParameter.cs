@@ -327,7 +327,8 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ODGRTWEnable", "ODG_RTW_ENABLE");
             arrSystemFields.Add("ODGRTWAPIURL", "ODG_RTWAPI_URL");
             arrSystemFields.Add("ODGRTWAuthToken", "ODG_RTWAuth_Token");
-            arrSystemFields.Add("ODGMTGuidelinesEnable", "ODG_MT_GL_Enable");
+            arrSystemFields.Add("ODGRiskScoreEnable", "ODG_RISKSCORE_Enable");
+            arrSystemFields.Add("ODGInterfaceName", "ODG_INTERFACE_NAME");
             arrSystemFields.Add("ODGMTUserName", "ODG_MTUser_Name");
             arrSystemFields.Add("ODGMTPwd", "ODG_MTPwd");
             arrSystemFields.Add("ODGRMTURL", "ODGR_MTURL");
