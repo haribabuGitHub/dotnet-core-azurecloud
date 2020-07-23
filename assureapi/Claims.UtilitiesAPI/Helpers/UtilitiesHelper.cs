@@ -387,6 +387,30 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
+            if (objGeneralSystemParameter.UseDataCollectionTemplates && !string.IsNullOrEmpty(objGeneralSystemParameter.UseDataCollectionTemplatesActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEDATACOLLECTIONTEMPLATES";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDataCollectionTemplatesActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UsePaperVisionInterface && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePaperVisionInterfaceActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEPAPERVISIONINTERFACE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UsePaperVisionInterfaceActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UseMediaViewInterface && !string.IsNullOrEmpty(objGeneralSystemParameter.UseMediaViewInterfaceActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEMEDIAVIEWINTERFACE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseMediaViewInterfaceActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
             if (objGeneralSystemParameter.UsePSOReportingSys && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePSOReportingSysActivationCode))
             {
                 objActivationCodeParams = new ActivationCodeParams();
