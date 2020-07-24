@@ -274,6 +274,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 objGeneralSystemParameter.TMUserIdList.Add(userGroup.Type + "_" + userGroup.Id);
             }
 
+            objGeneralSystemParameter.StratawareUserID = 0;
+            if (!object.ReferenceEquals(objGeneralSystemParameter.StratawareUserName, null))
+            {
+                objGeneralSystemParameter.StratawareUserID = objGeneralSystemParameter.StratawareUserName.Id;
+            }
+
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
             ActivationCodeParams objActivationCodeParams;
             if (objGeneralSystemParameter.UseGCLOB && !string.IsNullOrEmpty(objGeneralSystemParameter.UseGCLobActivationCode))
@@ -1059,11 +1065,11 @@ namespace Claims.UtilitiesAPI.Helpers
 
         private void SetUserInfo(GeneralSystemParameter objGeneralSystemParameter, int stratawareUserId, int dsnId, string secConStr, LocalCache objCache)
         {
-            Codes userCode = new Codes();
+            Users userCode = new Users();
             if (stratawareUserId > 0)
             {
                 userCode.Id = Convert.ToInt32(stratawareUserId);
-                userCode.Desc = objCache.GetSystemLoginName(stratawareUserId, dsnId, secConStr);
+                userCode.LoginName = objCache.GetSystemLoginName(stratawareUserId, dsnId, secConStr);
             }
 
             objGeneralSystemParameter.StratawareUserName = userCode;

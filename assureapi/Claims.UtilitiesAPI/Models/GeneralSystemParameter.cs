@@ -748,7 +748,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Strataware User Name.
         /// </value>
-        public Codes StratawareUserName { get; set; }
+        public Users StratawareUserName { get; set; }
 
 		/// <summary>
         /// Gets or sets the Strataware User ID.
