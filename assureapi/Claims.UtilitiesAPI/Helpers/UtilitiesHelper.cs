@@ -387,6 +387,30 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
+            if (objGeneralSystemParameter.UseDataCollectionTemplates && !string.IsNullOrEmpty(objGeneralSystemParameter.UseDataCollectionTemplatesActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEDATACOLLECTIONTEMPLATES";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDataCollectionTemplatesActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UsePaperVisionInterface && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePaperVisionInterfaceActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEPAPERVISIONINTERFACE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UsePaperVisionInterfaceActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.UseMediaViewInterface && !string.IsNullOrEmpty(objGeneralSystemParameter.UseMediaViewInterfaceActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEMEDIAVIEWINTERFACE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseMediaViewInterfaceActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
             if (objGeneralSystemParameter.UsePSOReportingSys && !string.IsNullOrEmpty(objGeneralSystemParameter.UsePSOReportingSysActivationCode))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -443,19 +467,19 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.ODGMTGuidelinesEnable && !string.IsNullOrEmpty(objGeneralSystemParameter.ODGMTGuidelinesEnableActivationCode))
-            {
-                objActivationCodeParams = new ActivationCodeParams();
-                objActivationCodeParams.ModuleName = "ODGMTGUIDELINESENABLE";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGMTGuidelinesEnableActivationCode;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-
             if (objGeneralSystemParameter.ODGRTWEnable && !string.IsNullOrEmpty(objGeneralSystemParameter.ODGRTWEnableActivationCode))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGRTWENABLE";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGRTWEnableActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
+            if (objGeneralSystemParameter.ODGRiskScoreEnable && !string.IsNullOrEmpty(objGeneralSystemParameter.ODGRiskScoreEnableActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "ODGRISKSCOREENABLE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.ODGRiskScoreEnableActivationCode;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
@@ -580,6 +604,15 @@ namespace Claims.UtilitiesAPI.Helpers
                 case "USEINCIDENTCOLLECTION":
                     methodName = "SystemParameterAdaptor.UseIncidentCollection";
                     break;
+                case "USEDATACOLLECTIONTEMPLATES":
+                    methodName = "SystemParameterAdaptor.UseDataCollectionTemplates";
+                    break;
+                case "USEPAPERVISIONINTERFACE":
+                    methodName = "SystemParameterAdaptor.UsePaperVisionInterface";
+                    break;
+                case "USEMEDIAVIEWINTERFACE":
+                    methodName = "SystemParameterAdaptor.UseMediaViewInterface";
+                    break;
                 case "USEPSOREPORTINGSYS":
                     methodName = "SystemParameterAdaptor.UsePSOReportingSys";
                     break;
@@ -601,7 +634,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 case "USEDOCUMENTSEARCH":
                     methodName = "SystemParameterAdaptor.UseDocumentSearch";
                     break;
-                case "ODGMTGUIDELINESENABLE":
+                case "ODGRISKSCOREENABLE":
                     methodName = "SystemParameterAdaptor.UseODGMT";
                     break;
                 case "ODGRTWENABLE":

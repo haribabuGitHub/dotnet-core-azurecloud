@@ -202,10 +202,11 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("OrgTimeZoneLevel", "ORG_TIMEZONE_LEVEL");
             arrSystemFields.Add("TaskManagerDiary", "TASK_MGR_DIARY");
             arrSystemFields.Add("TaskManagerEmail", "TASK_MGR_EMAIL");
-            arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES"); 
+            arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES");
             arrSystemFields.Add("AutoNumPin", "AUTO_NUM_PIN");
             arrSystemFields.Add("UseEntityApproval", "USE_ENTITY_APPROVAL");
             arrSystemFields.Add("UsePolicyLOBFilter", "USE_POLICY_LOB");
+            arrSystemFields.Add("UseDefaultTemplates", "USE_DC_TEMPLATES");
             arrSystemFields.Add("UseBRS", "USE_BRS");
             arrSystemFields.Add("UseGCLOB", "USE_GC_LOB");
             arrSystemFields.Add("UseDILOB", "USE_DI_LOB");
@@ -216,6 +217,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseLCLOB", "USE_LC_LOB");
             arrSystemFields.Add("UseTempAccess", "USE_TEMP_ACCESS_LINK");
             arrSystemFields.Add("MulBodyInjIllMapping", "USE_MUL_BODY_INJ_ILL");
+            arrSystemFields.Add("UsePaperVisionInterface", "USE_PAPERVISION");
             arrSystemFields.Add("ResultQuickLkpUp", "QCKLKPUP_USER_LIMIT");
             arrSystemFields.Add("TypeaheadLengthOthers", "TYPEAHEAD_OTHERS");
             arrSystemFields.Add("TypeaheadLengthEnitity", "TYPEAHEAD_ENTITY");
@@ -242,6 +244,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("FASUserId", "FAS_USER_ID");
             arrSystemFields.Add("FASPassword", "FAS_PASSWORD");
             arrSystemFields.Add("FASFolder", "FAS_FOLDER");
+            arrSystemFields.Add("UseMediaViewInterface", "USE_MEDIA_VIEW");
             arrSystemFields.Add("EnableClaimActivityLog", "CLAIM_ACT_LOG");
             arrSystemFields.Add("UsePolicyInterface", "USE_POLICY_INTERFACE");
             arrSystemFields.Add("StatusActive", "STATUS_ACTIVE");
@@ -324,7 +327,8 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ODGRTWEnable", "ODG_RTW_ENABLE");
             arrSystemFields.Add("ODGRTWAPIURL", "ODG_RTWAPI_URL");
             arrSystemFields.Add("ODGRTWAuthToken", "ODG_RTWAuth_Token");
-            arrSystemFields.Add("ODGMTGuidelinesEnable", "ODG_MT_GL_Enable");
+            arrSystemFields.Add("ODGRiskScoreEnable", "ODG_RISKSCORE_Enable");
+            arrSystemFields.Add("ODGInterfaceName", "ODG_INTERFACE_NAME");
             arrSystemFields.Add("ODGMTUserName", "ODG_MTUser_Name");
             arrSystemFields.Add("ODGMTPwd", "ODG_MTPwd");
             arrSystemFields.Add("ODGRMTURL", "ODGR_MTURL");
@@ -551,6 +555,23 @@ namespace Claims.Application.RMUtilities
                         }
                     }
 
+                    objElm = null;
+                    string datacollectiontemplates = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DC_TEMPLATES'");
+                    string decryptedtemplatestring = RMCryptography.DecryptString(datacollectiontemplates);
+                    string templatevalue = decryptedtemplatestring.Split(':')[0];
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
+                    if (objElm != null)
+                    {
+
+                        if (!string.IsNullOrEmpty(templatevalue))
+                        {
+                            objElm.InnerText = templatevalue;
+                        }
+                        else
+                        {
+                            objElm.InnerText = "0";
+                        }
+                    }
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'"));
@@ -1421,6 +1442,28 @@ namespace Claims.Application.RMUtilities
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
                         }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
+                        int templatelength = 8;
+                        string templaterandomNumber = RMUTIL.GenerateRandomKey(templatelength);
+                        string templateencryptedRandomNumber = string.Empty;
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                            {
+                                templateencryptedRandomNumber = RMCryptography.EncryptString("-1:" + templaterandomNumber);
+                                objCon.ExecuteNonQuery(sSQL + templateencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DC_TEMPLATES'");
+                            }
+                            else
+                            {
+                                templateencryptedRandomNumber = RMCryptography.EncryptString("0:" + templaterandomNumber);
+                                objCon.ExecuteNonQuery(sSQL + templateencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DC_TEMPLATES'");
+                                objCon.ExecuteNonQuery(sSQL + RMCryptography.EncryptString("0") + "' WHERE PARM_NAME = 'LICENSE_DC_TEMPLATES'");
+                            }
+
+                        }
+
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseToken']");
                         if (objElm != null)
@@ -2801,6 +2844,88 @@ namespace Claims.Application.RMUtilities
         }
 
         /// <summary>
+        /// Checks for the Use data collection templates password.
+        /// </summary>
+        /// <param name="p_objXmlDoc">Xml Document with data to save.</param>
+        /// <param name="clientDsn">DSN Id.</param>
+        /// <returns>XmlDocument with success status.</returns>
+        public XmlDocument UseDataCollectionTemplates(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode = null;
+            string sql = string.Empty;
+            string licenseModuleNumber = string.Empty;
+            string licensename = string.Empty;
+            string licenseDate = DateTime.Now.ToString("yyyyMMdd");
+            bool inValidPasswd = false;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+
+                if (sPwdKey == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(this.umFilepath))
+                {
+                    this.IsUseMaster = true;
+                    licenseDate = DateTime.Now.ToString("yyyyMMdd");
+                    licenseModuleNumber = "-1";
+                }
+                else if (!(sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
+                {
+                    try
+                    {
+                        licensename = RMCryptography.DecryptString(sPwdKey);
+                        licenseModuleNumber = licensename.Split(':').Last();
+                        licenseDate = licensename.Split(':')[1];
+                    }
+                    catch
+                    {
+                        inValidPasswd = true;
+                    }
+                }
+
+                DateTime updateDate = DateTime.MinValue;
+                DateTime.TryParseExact(licenseDate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
+
+                if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
+                    return p_objXmlDoc;
+                }
+
+                if ((sPwdKey == this.GetlicenseSetting(clientDsn, "SYSTemplates", Conversion.ConvertStrToInteger(licenseModuleNumber), licenseDate) || this.IsUseMaster) && !inValidPasswd)
+                {
+                    string encryptedlicenseModulenumber = RMCryptography.EncryptString(licenseModuleNumber);
+                    sql = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '" + encryptedlicenseModulenumber + "' WHERE PARM_NAME = 'LICENSE_DC_TEMPLATES'";
+                    DbFactory.ExecuteNonQuery(this.ConnectString, sql);
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    // wrong licence key
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseIncidentCollection.Error", this.m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>
         /// Checks for the Use Incident Collection password
         /// </summary>
         /// <param name="p_objXmlDoc">Xml Document with data to save</param>
@@ -2873,6 +2998,106 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.UseIncidentCollection.Error", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>
+        /// Checks for the Use PaperVision Interface password.
+        /// </summary>
+        /// <param name="p_objXmlDoc">Xml Document with data to save.</param>
+        /// <param name="clientDsn">DSN Id.</param>
+        /// <returns>XmlDocument with success status.</returns>
+        public XmlDocument UsePaperVisionInterface(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = objNode.InnerText;
+                    sPwd = RMCryptography.EncryptString(sPwd);
+                    sPwdKey = objNode.InnerText;
+                }
+
+                if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(this.umFilepath))
+                {
+                    this.IsUseMaster = true;
+                }
+
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSPDS", this.ConnectString, this.m_iClientId, configKeys, connectionStrings) || this.IsUseMaster)
+                {
+                    // correct pwd
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    // wrong password
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UsePaperVisionInterface.Error", this.m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>
+        /// Checks for the Use MediaView Interface password.
+        /// </summary>
+        /// <param name="p_objXmlDoc">Xml Document with data to save.</param>
+        /// <param name="clientDsn">DSN Id.</param>
+        /// <returns>XmlDocument with success status.</returns>
+        public XmlDocument UseMediaViewInterface(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = objNode.InnerText;
+                    sPwd = RMCryptography.EncryptString(sPwd);
+                    sPwdKey = objNode.InnerText;
+                }
+
+                if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(this.umFilepath))
+                {
+                    this.IsUseMaster = true;
+                }
+
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSMVI", this.ConnectString, this.m_iClientId, configKeys, connectionStrings) || this.IsUseMaster)
+                {
+                    // correct pwd
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    // wrong password
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseMediaViewInterface.Error", this.m_iClientId), p_objEx);
             }
             finally
             {
