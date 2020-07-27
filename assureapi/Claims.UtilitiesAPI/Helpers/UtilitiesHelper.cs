@@ -1069,7 +1069,7 @@ namespace Claims.UtilitiesAPI.Helpers
             if (stratawareUserId > 0)
             {
                 userCode.Id = Convert.ToInt32(stratawareUserId);
-                userCode.LoginName = objCache.GetSystemLoginName(stratawareUserId, dsnId, secConStr);
+                userCode.LoginName = objCache.GetSystemUserFullName(stratawareUserId, secConStr);
             }
 
             objGeneralSystemParameter.StratawareUserName = userCode;
