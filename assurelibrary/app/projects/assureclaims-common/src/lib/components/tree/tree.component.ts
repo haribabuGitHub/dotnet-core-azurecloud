@@ -19,11 +19,15 @@ declare var $: any;
 export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
   resultValue: TreeNode | Array<TreeNode>;
 
+  errorText = '';
 
   @Input('treerequest') treeRequest: IRequest;
   @Input('topnode') topNode = new Array<TreeNode>();
   @Input('allowmultipleselection') allowMultipleSelection = false;
   @Input() reload = false;
+  @Input() treeData: any;
+  @Output() treeDataChange: EventEmitter<any> = new EventEmitter<any>();
+  @Input() resource: { [key: string]: string };
   @Output() action = new EventEmitter<EAction>();
 
   @Output()
@@ -54,10 +58,10 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.reload !== undefined && changes.reload.firstChange ||
-      (changes.reload.currentValue !== changes.reload.previousValue)) {
+    if (changes.reload !== undefined && (changes.reload.firstChange ||
+      (changes.reload.currentValue !== changes.reload.previousValue))) {
       if (this.reload) {
-        this.populateTree();
+        this.populateTree(null, null, { reload: true });
         this.reload = false;
       }
     }
@@ -68,7 +72,11 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
     this.helper.getTreeList(this.treeRequest).subscribe((response) => {
       let topNode = this.topNode;
       topNode[0].children = response.client;
+      this.errorText = response.errorText;
+      this.treeData = response;
+      this.treeDataChange.emit(response);
       this.treeDOM(topNode, config);
+      this.action.emit(EAction.ONREADY);
     });
   }
 
@@ -86,17 +94,15 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
             $('#treecontainer').jstree(true)._data.core.state.core.open = [];
           } else {
             this.rghChildNode.parentFuncId = obj.original.id;
-            ///himaa this.this.orghChildNode.chkFilter = orghierarchyVM.sChkFilter.chk ? 1 : 0;
-            ///this.this.orghChildNode.codeid = obj.original.code;
             let requestI: IRequest = {
               url: obj.original._links.children.href,
               methodtype: EMethod.GET
-            }
+            };
             self.helper.childNodeList(requestI).subscribe((childNode) => {
               cb.call(this, childNode);
             });
           }
-        }
+        };
         $('#treecontainer').jstree().refresh();
       }
     } else {
@@ -113,10 +119,6 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
           if (obj.id === '#') {
             cb.call(this, data);
           } else {
-            //this.orghChildNode.parentFuncId = obj.original.id;
-            ////jhomaaa this.orghChildNode.chkFilter = orghierarchyVM.sChkFilter.chk ? 1 : 0;
-            /// this.orghChildNode.codeid = obj.original.code;
-
             let requestI: IRequest = {
               url: obj.original._links.children.href,
               methodtype: EMethod.GET
@@ -159,6 +161,7 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
 
       if (nodeModel['id']) {
         this.result = nodeModel as TreeNode;
+        this.action.emit(EAction.SELECT);
       }
     });
 
@@ -278,5 +281,6 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
 
 
   }
+
 
 }

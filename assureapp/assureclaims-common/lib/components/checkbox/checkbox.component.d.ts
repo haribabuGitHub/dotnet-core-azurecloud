@@ -14,9 +14,10 @@ export declare class CheckboxComponent implements OnInit, ControlValueAccessor {
     margin: any;
     size: any;
     checkedChange: EventEmitter<any>;
+    OnChange: EventEmitter<boolean>;
     constructor();
     ngOnInit(): void;
-    onChange: (value: any) => void;
+    onCheckedclk: (value: any) => void;
     onTouched: () => void;
     onChecked: (value: any) => void;
     writeValue(val: any): void;

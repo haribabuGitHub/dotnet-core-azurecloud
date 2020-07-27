@@ -48,13 +48,14 @@
 
 .sidenavwidth {
   width: 100% !important;
-  height: 45vh;
+  height: 50vh;
 }
 
 ::ng-deep.dialogContainer {
   overflow: unset;
   max-width: 100%;
-  min-width: 1200px !important;
+  min-width: 0px !important;
+  width: 100%;
   min-height: 72px;
   box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;
   padding: 0px;

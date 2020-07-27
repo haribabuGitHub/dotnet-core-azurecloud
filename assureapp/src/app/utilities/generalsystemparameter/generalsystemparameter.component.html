@@ -1,27 +1,40 @@
 <modal-form>
-  <form [formGroup]="generalsettingForm" (ngSubmit)="submit()">
+  <form aria-describedby="header1" [formGroup]="generalsettingForm" (ngSubmit)="submit()">
     <div style="padding: 1.2em;">
       <div class="row">
-        <div class="col-md-4">
+
+        <div class="col-md-3">
           <div>
             <assureclaims-common-button iconname="save" (onclick)="submit()"></assureclaims-common-button>
           </div>
         </div>
-        <div class="col-md-8">
-          <h5>General System Parameter Setup</h5>
+        <div id="header1" tabindex="" class="col-md-9" role="heading" [attr.aria-label]="resources?.lblGenSysHeading">
+          <span>
+            <h5>{{resources?.lblGenSysHeading}}</h5>
+          </span>
         </div>
       </div>
       <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)">
         <mat-tab name="claims">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;">settings_system_daydream</mat-icon> System Settings
+            <mat-icon style="margin-right: 10px;">
+              settings_system_daydream</mat-icon> System Settings
+            <a target="_self" (click)="changedisplay()">
+              <mat-icon style="margin-right: 10px; "
+               class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                ` </mat-icon>
+
+            </a>
           </ng-template>
           <div style="display: flex;">
-            <div class="card col-md-3" style="padding: .25em;">
-              <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList" [currentselection]="systemSectionList[0]"
-                (selectEvent)="selectedSection($event)"></app-list>
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
+            [class.device-section]="hideSection"
+              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+              [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+              <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList"
+                [currentselection]="systemSectionList[0]" (selectEvent)="selectedSection($event)"></app-list>
             </div>
-            <div class="col-md-9">
+            <div class="col-md-9 col-sm-12 col-xs-12">
               <ng-container *ngIf="selectedSectionName === 'claimsetting'">
                 <app-claimsection [resources]="resources" [onLoad]="isFormDataLoaded"
                   [parentFormGroup]="generalsettingForm"></app-claimsection>
@@ -36,11 +49,12 @@
               <ng-container *ngIf="selectedSectionName === 'generalsetting'">
                 <app-generalsection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-generalsection>
               </ng-container>
-              <ng-container *ngIf="selectedSectionName === 'polciysetting'">
+              <ng-container *ngIf="selectedSectionName === 'policysection'">
                 <app-policysection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-policysection>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'securitysetting'">
-                <app-securitysection [resources]="resources" [parentFormGroup]="generalsettingForm"></app-securitysection>
+                <app-securitysection [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-securitysection>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'maintenancesetting'">
                 <app-maintenancesection [onLoad]="isFormDataLoaded" [resources]="resources"
@@ -63,11 +77,20 @@
         <mat-tab>
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">person_outline</mat-icon> Employee Settings
+            <a target="_self" (click)="changedisplay()">
+              <mat-icon
+              style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">
+              keyboard_arrow_down
+                ` </mat-icon>
+            </a>
           </ng-template>
           <div style="display: flex">
-
-            <div class="card col-md-3" style="padding: .25em;">
-              <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
+            [class.device-section]="hideSection"
+              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+              [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+              <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
             </div>
             <div class="col-md-9">
               <ng-container *ngIf="selectedSectionName === 'empgeneralsetting'">
@@ -85,13 +108,21 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab >
+        <mat-tab>
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;"> event_note</mat-icon> Diaries / Text Fields
+            <a target="_self" (click)="changedisplay()">
+              <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                ` </mat-icon>
+            </a>
           </ng-template>
           <div style="display:flex">
-            <div class="card col-md-3" style="padding: .25em;">
-              <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
+            [class.device-section]="hideSection"
+              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+              [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+              <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
             </div>
             <div class="col-md-9">
               <ng-container *ngIf="selectedSectionName === 'diarySetting'">
@@ -114,14 +145,21 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab>
+        <mat-tab style="height: 100vh">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">policy</mat-icon> Assure Claims Module
+            <a target="_self" (click)="changedisplay()">
+              <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                ` </mat-icon>
+            </a>
           </ng-template>
           <div style="display:flex">
-
-            <div class="card col-md-3" style="padding: .25em;">
-              <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList" (selectEvent)="selectedSection($event)"></app-list>
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
+            [class.device-section]="hideSection"
+              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+              [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+              <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
             </div>
             <div class="col-md-9">
               <ng-container *ngIf="selectedSectionName === 'brsmodule'">
@@ -131,44 +169,14 @@
                 <app-clue-reporting-section [resources]="resources" [parentFormGroup]="generalsettingForm">
                 </app-clue-reporting-section>
               </ng-container>
+              <ng-container *ngIf="selectedSectionName === 'entitycleanuputility'">
+                <app-clue-reporting-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-clue-reporting-section>
+              </ng-container>
               <ng-container *ngIf="selectedSectionName === 'timeexpensemodule'">
-                <div class="row">
-                  <div class="col-md-4">
-                    <assureclaims-common-label [text]="'Use Time and Expense'"></assureclaims-common-label>
-                    <div>
-                      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                        formControlName="useTnE">
-                      </assureclaims-common-checkbox>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-4">
-                    <label class="control-label" for="Bank Account">Bank Account</label>
-                    <div>
-                      <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
-                        formControlName="bankAccount" [options]="bankOptions">
-                      </assureclaims-common-dropdown>
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="control-label" for="Rate Org Level">Rate Org Level</label>
-                    <div>
-                      <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
-                        formControlName="rateOrgLvl" [options]="rateOrgLevel">
-                      </assureclaims-common-dropdown>
-                    </div>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="control-label" for="Show All Transaction Types for Invoice Detail">Show All Transaction
-                      Types for Invoice Detail</label>
-                    <div>
-                      <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()"
-                        formControlName="useAllTransTypes">
-                      </assureclaims-common-dropdown>
-                    </div>
-                  </div>
-                </div>
+
+                <app-time-and-expense-module [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-time-and-expense-module>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
                 <div class="row">
@@ -185,6 +193,13 @@
               <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">
                 <app-lob-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-lob-section>
               </ng-container>
+              <ng-container *ngIf="selectedSectionName === 'tempaccessmodule'">
+                <app-temp-access [resources]="resources" [parentFormGroup]="generalsettingForm"></app-temp-access>
+              </ng-container>
+              <ng-container *ngIf="selectedSectionName === 'evaluationmode'">
+                <app-evaluation-duration [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-evaluation-duration>
+              </ng-container>
               <ng-container *ngIf="selectedSectionName === 'datacollectionsetting'">
                 <app-data-colection-section [onLoad]="isFormDataLoaded" [resources]="resources"
                   [parentFormGroup]="generalsettingForm">
@@ -199,10 +214,12 @@
                 </app-email-module-section>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'billingmodule'">
-                <app-billing-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-billing-section>
+                <app-billing-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-billing-section>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'claimdeletion'">
-                <app-claim-deletion-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-claim-deletion-section>
+                <app-claim-deletion-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-claim-deletion-section>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'vssmodule'">
                 <app-vss-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-vss-section>
@@ -230,14 +247,21 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab >
+        <mat-tab>
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">policy</mat-icon> Third Party Module
+            <a target="_self" (click)="changedisplay()">
+              <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                ` </mat-icon>
+            </a>
           </ng-template>
           <div style="display:flex">
-            <div class="card col-md-3" style="padding: .25em;">
-              <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList" [currentselection]="thirdPartySectionList.get(0)"
-                (selectEvent)="selectedSection($event)"></app-list>
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
+            [class.device-section]="hideSection"
+              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+              [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+              <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"
+                [currentselection]="thirdPartySectionList.get(0)" (selectEvent)="selectedSection($event)"></app-list>
             </div>
             <div class="col-md-9">
               <ng-container *ngIf="selectedSectionName === 'imagerightmodule'">

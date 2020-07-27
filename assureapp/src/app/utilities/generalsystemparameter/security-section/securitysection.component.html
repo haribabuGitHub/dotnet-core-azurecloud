@@ -2,28 +2,37 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="Broker Firm in BES" class="control-label">Broker Firm in BES</label>
+      <assureclaims-common-label [text]="resources.lblBrokerFirm"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="useBrokerBES">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useBrokerBES">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblUseSingleSignOn"></assureclaims-common-label>
+      <assureclaims-common-label [text]="resources.lblUseSingleSignOn"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" formControlName="useSSO">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Jurisdictions Implementing SSN Privacy (Comma separated State Codes)"
-        class="control-label">Jurisdictions Implementing SSN Privacy (Comma separated State Codes)</label>
+      <assureclaims-common-label [text]="resources.lblJurisImplSSN"></assureclaims-common-label>
+
       <div>
         <assureclaims-common-textinput formControlName="privacySettingsText">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblInclCollInCvgs"> </assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="policyDropDown">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
 </div>
-<app-activationcode *ngIf="isVisible" label="Use Single Sign On" [value]="ssoValue" name="useSSO"
+<app-activationcode *ngIf="isVisible" [label]="resources.lblUseSingleSignOn" [value]="ssoValue" name="useSSO"
   (onClose)="closeClick($event)"></app-activationcode>

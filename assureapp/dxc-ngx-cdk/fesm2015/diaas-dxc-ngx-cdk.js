@@ -2512,8 +2512,10 @@ class DxcTextInputComponent {
      */
     onChanged($event) {
         this.clicked = false;
-        this.selectionStart = $event.target.selectionStart;
-        this.selectionEnd = $event.target.selectionEnd;
+        if (this.type !== 'number') {
+            this.selectionStart = $event.target.selectionStart;
+            this.selectionEnd = $event.target.selectionEnd;
+        }
         this.onChange.emit($event.target.value);
         this.autocompleteFunction($event.target.value);
         if (this.value === undefined || this.value === null) {
@@ -2608,7 +2610,7 @@ class DxcTextInputComponent {
      * @return {?}
      */
     setCursorSelection(input) {
-        if (!this.clicked && input) {
+        if (!this.clicked && input && this.type !== 'number') {
             input.nativeElement.selectionStart = this.selectionStart;
             input.nativeElement.selectionEnd = this.selectionEnd;
         }

@@ -2,7 +2,7 @@ import { AppNumberValidateDirective } from './validators/validation';
 import { ThemeService } from 'dxc-ngx-cdk';
 // import {  } from "";
 import { AppRoutingModule } from './app-routing.module';
-import { NgModule, ModuleWithProviders, SkipSelf, Optional  } from '@angular/core';
+import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule } from '@angular/material';
@@ -14,9 +14,12 @@ import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
 import { RouteNavigationService } from './services/route-navigation.service';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
-
+import { SizeDetectorComponent } from './components/size-detector/size-detector.component';
+import { ResizeService } from './services/size-detector.service';
 @NgModule({
-  declarations: [HeaderComponent, FooterComponent, SidenavComponent, MainComponent, AppNumberValidateDirective, NavigationBarComponent],
+  declarations: [HeaderComponent, FooterComponent,
+    SidenavComponent, MainComponent, AppNumberValidateDirective,
+    NavigationBarComponent, SizeDetectorComponent],
   imports: [
     CommonModule,
     MatDialogModule,
@@ -32,7 +35,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     AssurespinnerModule,
     GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule
   ],
-  providers: [{ provide: 'ThemeService', useClass: ThemeService }],
+  providers: [{ provide: 'ThemeService', useClass: ThemeService }, ResizeService],
   exports: [MainComponent]
 })
 export class CoreModule {
@@ -45,7 +48,7 @@ export class CoreModule {
   static forRoot(): ModuleWithProviders {
     return {
       ngModule: CoreModule,
-      providers: [ResourceRequestService, RouteNavigationService]
+      providers: [ResourceRequestService, RouteNavigationService, ResizeService]
     };
   }
 }

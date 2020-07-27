@@ -2,6 +2,7 @@ import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 @Component({
   selector: 'app-notes-section',
@@ -14,6 +15,10 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
 
   noteSortOptions: List<any>;
+  isVisible = false;
+  label = '';
+  activateValue = false;
+  moduleName = '';
 
   constructor(private helper: GeneralsystemparameterService) { }
 
@@ -26,6 +31,19 @@ export class NotesSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('enhNotesPDFReportEditingPassword').disable();
       }
     });
+
+    this.parentFormGroup.get('useProgressNotesUsingOutlook').valueChanges.subscribe((val) => {
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useRuleEngine';
+        this.label = this.resources.lblUseRuleEngine;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -33,6 +51,21 @@ export class NotesSectionComponent implements OnInit, OnChanges {
       this.noteSortOptions = this.helper.notesOptions;
 
     }
+  }
+
+  closeClick = (val: { [key: string]: string }) => {
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    if (val.isValidCode) {
+      this.parentFormGroup.get(this.moduleName).setValue(true);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+    } else {
+      this.parentFormGroup.get(this.moduleName).setValue(false);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+    }
+    this.moduleName = '';
+    this.label = '';
+    this.activateValue = false;
+    this.isVisible = false;
   }
 
 }

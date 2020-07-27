@@ -1,24 +1,28 @@
+import { MessageService } from './../../../services/toaster/message.service';
+import { OrghlookupService } from './orghlookup.service';
 import { HttpParams } from '@angular/common/http';
 import { ICodes } from './../../../models/lookup/lookup.model';
 import { ControlValueAccessor } from '@angular/forms';
 import { BaseComponent } from './../../basecomponent';
-import { IRequest, EAction } from './../../../models/startup/configuration.model';
+import { IRequest, EAction, OrghEntity } from './../../../models/startup/configuration.model';
 import { TreeNode } from './../../tree/tree.interface';
-import { EventEmitter } from '@angular/core';
+import { OnInit, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { ELookupType, Mode, GridMode, Code } from '../../../models/lookup/lookup';
 import { MatSidenav } from '@angular/material';
 declare enum View {
     GRID = 0,
     TREE = 1
 }
-export declare class OrghlookupComponent extends BaseComponent implements ControlValueAccessor {
+export declare class OrghlookupComponent extends BaseComponent implements ControlValueAccessor, OnInit, OnChanges {
+    private helper;
+    private messageService;
     treeRequest: IRequest;
     topNode: TreeNode[];
     label: string;
-    allowMultipleSelection: boolean;
     sidenav: MatSidenav;
     id: string;
     lookupType: ELookupType;
+    allowMultipleSelection: boolean;
     mode: Mode;
     gridMode: GridMode;
     key: string;
@@ -31,8 +35,16 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     treeresultChange: EventEmitter<TreeNode | Array<TreeNode>>;
     treeresult: TreeNode;
     result: any;
+    searchSpecificBranchDisabled: boolean;
+    defaultOrghLevelDisabled: boolean;
+    selectednodes: Array<Code> | Code;
+    currentSelectedNode: TreeNode;
+    currentLevel: string;
     reloadTree: boolean;
-    isPanelOpen: boolean;
+    isPanelOpen1: boolean;
+    resource: {
+        [key: string]: string;
+    };
     ViewType: typeof View;
     currentView: View;
     resultValue: any;
@@ -40,11 +52,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     selectedIndex: number;
     gridRequest: IRequest;
     params: HttpParams;
-    orghLevel: {
-        shortCode: string;
-        label: string;
-        value: number;
-    }[];
+    orghLevel: OrghEntity[];
     gridId: string;
     defaultOrghLevel: number;
     isfromlookup: boolean;
@@ -58,8 +66,11 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     allowedlevel: number;
     registerOnChangeFn: (value: any) => void;
     registerOnTouchFn: () => void;
-    constructor();
+    treeData: any;
+    errorText: string;
+    constructor(helper: OrghlookupService, messageService: MessageService);
     ngOnInit(): void;
+    ngOnChanges(changes: SimpleChanges): void;
     reset: () => void;
     lookupEvent: (value: any) => void;
     openedChange: (event: any) => void;
@@ -69,9 +80,11 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     displayFn: (code: ICodes) => string;
     search: () => void;
     actionChange: (event: EAction) => void;
+    resetSearch: () => void;
     searchClickFn: (event: any) => void;
     treeView: () => void;
     gridView: () => void;
     gridEventResponse: (ev: any) => void;
+    showSelected: (node: any, selected: any) => void;
 }
 export {};

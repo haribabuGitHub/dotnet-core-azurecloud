@@ -1,0 +1,36 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblTnEModule"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useTnE">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblBankAccount"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" formControlName="bankAccount"
+          [options]="bankOptions">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblRateOrgLvl"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" formControlName="rateOrgLvl"
+          [options]="rateOrgLevel">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblShwAllTransTypes"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" formControlName="useAllTransTypes">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+  </div>
+</div>
