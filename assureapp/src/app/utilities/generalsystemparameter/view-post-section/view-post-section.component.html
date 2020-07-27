@@ -11,14 +11,19 @@
   </div>
   <div class="row">
     <div class="col-md-6">
-      <label for="Viewpost Bulk API URL" class="control-label">Viewpost Bulk API URL</label>
+      <assureclaims-common-label [text]="'Viewpost Bulk API URL'"
+        [required]="this.parentFormGroup.get('rmxVPEnable').value">
+      </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput labelPosition="after"  formControlName="vpapiurl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-6">
-      <label for="Viewpost Authentication Token" class="control-label">Viewpost Authentication Token</label>
+      <assureclaims-common-label [text]="'Viewpost Authentication Token'"
+      [required]="this.parentFormGroup.get('rmxVPEnable').value">
+    </assureclaims-common-label>
+      
       <div>
         <assureclaims-common-textinput labelPosition="after"  formControlName="vpAuthToken">
         </assureclaims-common-textinput>
@@ -39,7 +44,7 @@
     <div class="col-md-12">
       <label for="Available TPA(s)" class="control-label">
         Available TPA(s)</label>
-      <div>
+      <div *ngIf="this.parentFormGroup.get('useTPA').value">
         <assureclaims-common-crud-table [columns]="['tpaSystemName','tpaName']"
           [editableColumns]="['tpaSystemName', 'tpaName']" [dateColumns]="[]" isAddRequired="true"
           [sourceRequest]="tpaReq" [createRequest]="tpaCreateReq" [deleteRequest]="tpadeleteRequest"
@@ -60,8 +65,11 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Claims Desktop URL" class="control-label">
-        Claims Desktop URL</label>
+    
+        <assureclaims-common-label [text]="'Claims Desktop URL'"
+        [required]="this.parentFormGroup.get('useCDTIntegration').value">
+      </assureclaims-common-label>
+
       <div>
         <assureclaims-common-textinput formControlName="cdtIntegrationURL"></assureclaims-common-textinput>
       </div>

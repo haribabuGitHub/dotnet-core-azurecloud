@@ -26,8 +26,8 @@
           <div class="col-md-11">
             <div>
               <assureclaims-common-textinput formControlName="activationCodeVal"
-                assistiveText="Hint: Insert licence key to use this feature." aria-disabled="true" disabled="true"
-                size="fillParent" [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
+                assistiveText="Hint: Insert licence key to use this feature." 
+				 size="fillParent" [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
               </assureclaims-common-textinput>
               <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>

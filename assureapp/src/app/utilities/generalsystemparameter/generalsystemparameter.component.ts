@@ -64,6 +64,13 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
+    if (this.generalsettingForm.invalid) {
+      
+      this.messageService.Error("Not all required fields comtain a value.");
+      return false;
+
+   
+          }
     this.helper.save(setting).subscribe((response) => {
 
       if (response !== undefined &&

@@ -11,15 +11,21 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Scope Url" class="control-label">Scope Url
-      </label>
+     
+      <assureclaims-common-label [text]="'Scope Url'"
+      [required]="this.parentFormGroup.get('useScope').value">
+    </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput labelPosition="after"  formControlName="scopeUrl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Event Type" class="control-label">Event Type</label>
+     
+      <assureclaims-common-label [text]="'Event Type'"
+      [required]="this.parentFormGroup.get('useScope').value">
+    </assureclaims-common-label>
+      
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
@@ -28,7 +34,10 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Event Status" class="control-label">Event Status</label>
+      <assureclaims-common-label [text]="'Event Status'"
+      [required]="this.parentFormGroup.get('useScope').value">
+    </assureclaims-common-label>
+      
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
@@ -39,8 +48,11 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Department" class="control-label">Department
-      </label>
+     
+      <assureclaims-common-label [text]="'Department'"
+      [required]="this.parentFormGroup.get('useScope').value">
+    </assureclaims-common-label>
+      
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
@@ -61,7 +73,10 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Claim Lob" class="control-label">Claim Lob</label>
+      <assureclaims-common-label [text]="'Claim Lob'"
+      [required]="this.parentFormGroup.get('createClaim').value">
+    </assureclaims-common-label>
+      
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
@@ -70,7 +85,9 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Policy Lob" class="control-label">Policy Lob</label>
+      <assureclaims-common-label [text]="'Policy Lob'"
+      [required]="this.parentFormGroup.get('createClaim').value">
+    </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
@@ -79,8 +96,10 @@
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Claim Type" class="control-label">Claim Type
-      </label>
+     
+      <assureclaims-common-label [text]="'Claim Type'"
+      [required]="this.parentFormGroup.get('createClaim').value">
+    </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
@@ -91,8 +110,10 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Claim Status" class="control-label">Claim Status
-      </label>
+     
+      <assureclaims-common-label [text]="'Claim Status'"
+      [required]="this.parentFormGroup.get('createClaim').value">
+    </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
