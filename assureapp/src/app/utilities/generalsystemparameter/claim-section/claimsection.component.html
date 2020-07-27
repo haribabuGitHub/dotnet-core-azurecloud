@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAutoSelPolicy"
-      [required]="(parentFormGroup.controls.autoSelectPolicy) | isRequired"></assureclaims-common-label>
+        [required]="(parentFormGroup.controls.autoSelectPolicy) | isRequired"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="autoSelectPolicy">
         </assureclaims-common-checkbox>
@@ -46,8 +46,8 @@
       <assureclaims-common-label [text]="resources?.lblDept4AutoPopulate"></assureclaims-common-label>
       <div>
         <assureclaims-common-orghlookup [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest"
-          [lookuptype]="lookupType.SINGLE" [allowmultipleselection]="allowMultipleSelection" [topnode]="topNode"
-          formControlName="autoFillDpteid">
+          [lookuptype]="lookupType.SINGLE" [topnode]="topNode" formControlName="autoFillDpteid"
+          [resourcerequest]="orghResource">
         </assureclaims-common-orghlookup>
 
       </div>
@@ -103,16 +103,6 @@
   <div class="row">
 
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblCanvasDoctype"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" [gridstaterequest]="gridCodeStateRequest"
-          formControlName="canvasDocumentType">
-        </assureclaims-common-code-lookup>
-      </div>
-    </div>
-    <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAutoPopClmDteRep"></assureclaims-common-label>
       <div>
         <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="autoPopulateClaimDateRptOption"
@@ -120,7 +110,7 @@
         </assureclaims-common-dropdown>
       </div>
     </div>
-    <div class="col-md-4" style="">
+    <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAutoAssgnAdj"></assureclaims-common-label>
       <div>
         <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="assignAdjusterOption"
@@ -128,7 +118,22 @@
         </assureclaims-common-dropdown>
       </div>
 
-
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblUseClmtProcessg"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="claimantProcFlag">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblFNOLReserve"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="fnolReserve">
+        </assureclaims-common-checkbox>
+      </div>
     </div>
   </div>
 </div>

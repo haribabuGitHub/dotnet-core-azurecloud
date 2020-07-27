@@ -1,69 +1,77 @@
-<div class="panel panel-info" panel-class="panel-info" is-open="isAccordianOpen" style="padding: 1.5%">
+<div class="panel panel-info" panel-class="panel-info" is-open="isAccordianOpen">
   <div>
-    <div class="row panel-heading active" tabindex="0" style="">
-      <label style="color: #fff">Org Hierarchy Options
+    <div class="row panel-heading active" tabindex="0">
+      <label>{{resource?.lblorganizationhierarchy}}
       </label>
     </div>
     <div class="row">
       <div class="col-md-12 ng-binding" style="font-size:12px;float:left;font-weight:700;
         color:#1f74ad;background-color:#f0f8ff;">
-        {{resource.lblfilterOrgHierarchy}}</div>
+        {{resource?.lblfilterOrgHierarchy}}</div>
     </div>
     <div class="row">
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblDefaultExpansion"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblDefaultExpansion"></assureclaims-common-label>
         <div>
-          <assureclaims-common-dropdown labelPosition="after" [value]="defaultOrghLevel" [options]="orghLevel" (onChange)="defaultOrghLevelChangeFn($event)">
+          <assureclaims-common-dropdown labelPosition="after" [value]="defaultOrghLevel" [options]="orghLevel"
+            (onChange)="controlEvent('defaultorghlevel', $event)" [disabled]="defaultOrghLevelDisabled">
           </assureclaims-common-dropdown>
         </div>
       </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 ng-binding" style="font-size:12px;float:left;font-weight:700;
+        color:#1f74ad;background-color:#f0f8ff;">
+        {{resource?.lblSearchOrgHierarchy}}</div>
+    </div>
+    <div class="row">
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblSearchSelectedBranch"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblSearchSelectedBranch"></assureclaims-common-label>
         <div>
-          <assureclaims-common-checkbox labelPosition="after" [(checked)]="searchSpecificBranch">
+          <assureclaims-common-checkbox labelPosition="after" [(checked)]="searchSpecificBranch"
+            (OnChange)="controlEvent('searchSpecificBranch', $event)" [disabled]="searchSpecificBranchDisabled">
           </assureclaims-common-checkbox>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblFilterEffectiveDate"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblFilterEffectiveDate"></assureclaims-common-label>
         <div>
           <assureclaims-common-checkbox labelPosition="after" [(checked)]="sChkFilter">
           </assureclaims-common-checkbox>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblSearchSpecific"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblSearchSpecific"></assureclaims-common-label>
         <div>
           <assureclaims-common-dropdown labelPosition="after" [value]="orghLevelSearch"
-          (onChange)="orghLevelSearchFn($event)"
-            [options]="orghLevel">
+            (onChange)="orghLevelSearchFn($event)" [options]="orghLevel">
           </assureclaims-common-dropdown>
         </div>
       </div>
     </div>
     <div class="row">
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="'String to Search'"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblSearchString"></assureclaims-common-label>
         <div>
           <assureclaims-common-textinput size="fillParent" [(value)]="textSearch"></assureclaims-common-textinput>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblSearchOrgHierarchy"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblCity"></assureclaims-common-label>
         <div>
           <assureclaims-common-textinput size="fillParent" [(value)]="orghCity"></assureclaims-common-textinput>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblStatebtn"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblStatebtn"></assureclaims-common-label>
         <div>
           <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.MODAl"
-            [lookuptype]="lookupType.SINGLE" [(result)]="state" [sourcerequest]="gridStateRequest"
-            [resourcerequest]="apiResource"></assureclaims-common-code-lookup>
+            [lookuptype]="lookupType.SINGLE" [(result)]="state" [gridstaterequest]="gridStateRequest"
+            [sourcerequest]="stateCodeRequest" [resourcerequest]="resourceRequest"></assureclaims-common-code-lookup>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <assureclaims-common-label [text]="resource.lblZipCode"></assureclaims-common-label>
+        <assureclaims-common-label [text]="resource?.lblZipCode"></assureclaims-common-label>
         <div>
           <assureclaims-common-textinput [(value)]="orghZipCode"></assureclaims-common-textinput>
         </div>

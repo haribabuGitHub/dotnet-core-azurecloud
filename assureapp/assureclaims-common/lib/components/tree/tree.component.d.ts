@@ -6,10 +6,16 @@ import { TreeNode } from './tree.interface';
 export declare class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
     private helper;
     resultValue: TreeNode | Array<TreeNode>;
+    errorText: string;
     treeRequest: IRequest;
     topNode: TreeNode[];
     allowMultipleSelection: boolean;
     reload: boolean;
+    treeData: any;
+    treeDataChange: EventEmitter<any>;
+    resource: {
+        [key: string]: string;
+    };
     action: EventEmitter<EAction>;
     resultChange: EventEmitter<TreeNode | Array<TreeNode>>;
     result: TreeNode | TreeNode[];

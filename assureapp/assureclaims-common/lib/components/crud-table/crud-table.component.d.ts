@@ -25,6 +25,8 @@ export declare class AssureCrudTableComponent implements OnInit {
     createRequest: IRequest;
     allowserverSideRequest: boolean;
     isAddRequired: boolean;
+    isEditRequired: boolean;
+    isDeleteRequired: boolean;
     uniqueIdentifier: string;
     resource: {
         [key: string]: string;

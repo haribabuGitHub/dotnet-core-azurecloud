@@ -64,6 +64,12 @@ import { TaskManagerSectionComponent } from './generalsystemparameter/task-manag
 import { ClaimDeletionSectionComponent } from './generalsystemparameter/claim-deletion-section/claim-deletion-section.component';
 import { TokenAccessSectionComponent } from './generalsystemparameter/token-access-section/token-access-section.component';
 import { MedicalManagementSectionComponent } from './generalsystemparameter/medical-management-section/medical-management-section.component';
+import { TempAccessComponent } from './generalsystemparameter/temp-access/temp-access.component';
+import { EvaluationDurationComponent } from './generalsystemparameter/evaluation-duration/evaluation-duration.component';
+import { EntityCleanupUtilityComponent } from './generalsystemparameter/entity-cleanup-utility/entity-cleanup-utility.component';
+import { FraudAnalyticsSuiteComponent } from './generalsystemparameter/fraud-analytics-suite/fraud-analytics-suite.component';
+import { TimeAndExpenseModuleComponent } from './generalsystemparameter/time-and-expense-module/time-and-expense-module.component';
+import { DocumentGeneralSectionComponent } from './generalsystemparameter/document-general-section/document-general-section.component';
 
 
 
@@ -86,7 +92,7 @@ import { MedicalManagementSectionComponent } from './generalsystemparameter/medi
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
-    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent
   ],
   imports: [
     CommonModule,

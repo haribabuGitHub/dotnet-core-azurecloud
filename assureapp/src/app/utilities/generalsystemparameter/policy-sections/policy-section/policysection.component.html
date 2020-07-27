@@ -2,11 +2,9 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="Filter Policy based on LOB" class="control-label">Filter Policy based on LOB
-      </label>
+      <assureclaims-common-label [text]="resources.lblFltrPolicyOnLOB"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="usePolicyLOBFilter">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="usePolicyLOBFilter">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -15,33 +13,51 @@
         Department (Claim Level) for Policy Verification
       </label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="useInsuredClaimDept">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useInsuredClaimDept">
         </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblShowJurisinPolicyTrackg"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="showJurisPolicyTracking"
+          formControlName="showJurisdiction">
+        </assureclaims-common-dropdown>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Show Jurisdiction in Policy Tracking" class="control-label">Show Jurisdiction in Policy
-        Tracking
-      </label>
+      <assureclaims-common-label [text]="resources.lblMultiInsurers"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="showJurisdiction">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="multipleInsurer">
         </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblMultiReInsurers"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="multipleReInsurer">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblMaxDiscntTiers4StateNLOB"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput type="number" labelPosition="after" (onChange)="onChange()"
+          formControlName="maxDiscTier">
+        </assureclaims-common-textinput>
       </div>
     </div>
   </div>
   <div class="row">
-    <div class="col-md-12">
-      <mat-radio-group aria-label="Select an option">
-        <assureclaims-common-radio label="Event State" labelPosition="after"
-          formControlName="state" value="1">
-        </assureclaims-common-radio>
-        <assureclaims-common-radio label="Search External Policies Based on Event Date" labelPosition="after"
-           formControlName="state" value="2">
-        </assureclaims-common-radio>
-      </mat-radio-group>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblMaxDiscntAssocitd4StateNLOB"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput type="number" labelPosition="after" (onChange)="onChange()"
+          formControlName="maxDiscounts">
+        </assureclaims-common-textinput>
+      </div>
     </div>
   </div>
 </div>

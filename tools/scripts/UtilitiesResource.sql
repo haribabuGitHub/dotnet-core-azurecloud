@@ -28,6 +28,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseMCMInf,0,Use MCM Interface:,,,csc,SystemSettings,useMCMInf)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblMultiReInsurers,0,Multiple Re-Insurers for Policy:,,,csc,SystemSettings,multiReInsurers)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseDataColl,0,Use Data Collection:,,,csc,SystemSettings,useDataColl)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseDataCollTemplate,0,Use Data Collection Templates,,,csc,SystemSettings,useDataCollTemplate)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblExtendEvalMode,0,Extend Evaluation Mode:,,,csc,SystemSettings,extendEvalMode)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUsePaperVisionDocSys,0,Use PaperVision Document System:,,,csc,SystemSettings,usePaperVisionDocSys)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseMediaViewInf,0,Use Media View Interface:,,,csc,SystemSettings,useMediaViewInf)]

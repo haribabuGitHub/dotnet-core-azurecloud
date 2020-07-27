@@ -1,3 +1,4 @@
+import { LabelModule } from './../label/label.module';
 import { TextinputModule } from './../textinput/textinput.module';
 import { ShowErrorsComponent } from './../error-template.component';
 import { ButtonModule } from './../button/button.module';
@@ -21,7 +22,8 @@ import {
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,
-    TextinputModule
+    TextinputModule,
+    LabelModule
   ],
 
   exports: [AssureCrudTableComponent]

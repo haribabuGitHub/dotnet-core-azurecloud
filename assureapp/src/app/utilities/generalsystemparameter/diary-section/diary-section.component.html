@@ -3,22 +3,21 @@
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAttDiariesGblVisible"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="attchDiaryVis">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="attchDiaryVis">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblDltDiary4ClsdClm"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="deleteAllClaimDiaries">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="deleteAllClaimDiaries">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAllowGblPeek"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="allowDiaryPeek">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="allowDiaryPeek">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -27,48 +26,44 @@
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblLvlOrgHrchyDiary"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown  formControlName="diaryOrgLvl" [options]="orghLevel">
+        <assureclaims-common-dropdown formControlName="diaryOrgLvl" [options]="orghLevel">
         </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAutoLaunchDiary"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="autoLaunchDiary">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="autoLaunchDiary">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAllowTaskDesc"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="allowTaskDescriptionFilter">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="allowTaskDescriptionFilter">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
-
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblDfltAssignDiary"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="defAssignedTo">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="defAssignedTo">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblFrzDiaryCompDate"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="freezeDiaryCompletionDate">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="freezeDiaryCompletionDate">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAdjAssgnAutoDiary"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="adjAssignmentAutoDiary">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="adjAssignmentAutoDiary">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -77,24 +72,21 @@
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblCurrDate4CompltDiary"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="currentDateForDiaries">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="currentDateForDiaries">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblNotifyTskAssgner"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="notifyAssignerOfCompletion">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="notifyAssignerOfCompletion">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAdjAssgnAutoDryClm"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="adjAssignAutoDiaryClm">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="adjAssignAutoDiaryClm">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -102,10 +94,32 @@
   </div>
   <div class="row">
     <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblExeSummInOfflineMode"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="execSummaryinOfflineMode">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblExeSummTrnsSplitThrshld"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" formControlName="execSummarySplitThreshold">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblExeSummNotesThrshld"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" formControlName="execSummaryNotesThreshold">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblRstrctReqDiaries"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="restrictRequiredDiary">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="restrictRequiredDiary">
         </assureclaims-common-checkbox>
       </div>
     </div>

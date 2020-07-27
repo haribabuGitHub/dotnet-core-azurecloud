@@ -41,8 +41,6 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
 
-
-
   allowMultipleSelection = true;
   topNode = [{
     name: 'Organization Hierarchy',
@@ -64,6 +62,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   treeSourceRequest = TreeSourceRequest;
   canvasDocumentModelRequest = CodeGridRequest;
   resourceRequest = ResourceRequest;
+  orghResource: IRequest;
   gridCodeStateRequest = GridStateRequest;
   gridOrghStateRequest = GridStateRequest;
   autoPopulateClaimDateRptOption: List<any>;
@@ -87,8 +86,11 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
 
     url = '';
     url = this.helper.getResourcePath(
-      this.helper.BaseGridStateURL.replace('{gridid}', 'treegrid'));
+      this.helper.BaseGridStateURL.replace('{gridid}', 'orghierarchyGridNew'));
     this.gridOrghStateRequest.url = url;
+
+    this.orghResource = this.resourceRequest;
+    this.orghResource.url = this.orghResource.url.replace('{pageid}', '1018');
 
     url = '';
     url = this.helper.getEntityPath(
@@ -99,7 +101,6 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
     let params = new HttpParams();
     params = params.append('format', 'tree');
     params = params.append('defaultlevel', 'DT');
-    params = params.append('allowedlevel', 'DT');
     params = params.append('isfromlookup', 'true');
     params = params.append('effdatefilter', '0');
     this.treeSourceRequest.params = new HttpParams();
@@ -117,6 +118,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       this.orghLevel = this.helper.orghLevelOptions;
     }
   }
+
   get fileSizeCtrl() {
     return this.parentFormGroup.get('fileSizeLimitForOutlook');
   }

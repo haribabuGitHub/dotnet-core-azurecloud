@@ -2,6 +2,10 @@ import { ConfigurationsetupService } from './../../../../services/startup/config
 import { IRequest } from './../../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode, Code } from './../../../../models/lookup/lookup';
 import { OnInit, EventEmitter } from '@angular/core';
+export declare enum SEARCHEVENT {
+    DEFAULTLEVEl = 0,
+    SPECIFICBRANCH = 1
+}
 export declare class OrghlookupSearchComponent implements OnInit {
     private config;
     textSearchValue: string;
@@ -12,6 +16,21 @@ export declare class OrghlookupSearchComponent implements OnInit {
     stateValue: Code;
     orghZipCodeValue: string;
     defaultOrghLevelValue: number;
+    lookupType: typeof ELookupType;
+    lookupModeType: typeof Mode;
+    GridModeValues: typeof GridMode;
+    clonedNextDisabled: boolean;
+    clonedThroughDisabled: boolean;
+    disableCloneThrough: boolean;
+    gridStateRequest: IRequest;
+    stateCodeRequest: IRequest;
+    resourceRequest: IRequest;
+    apiResource: any;
+    resource: {
+        [key: string]: string;
+    };
+    searchSpecificBranchDisabled: boolean;
+    defaultOrghLevelDisabled: boolean;
     searchClick: EventEmitter<any>;
     orghLevel: any;
     searchSpecificBranchChange: EventEmitter<boolean>;
@@ -30,53 +49,10 @@ export declare class OrghlookupSearchComponent implements OnInit {
     orghZipCode: string;
     defaultOrghLevelChange: EventEmitter<string | number>;
     defaultOrghLevel: number;
-    apiResource: any;
-    lookupType: typeof ELookupType;
-    lookupModeType: typeof Mode;
-    GridModeValues: typeof GridMode;
-    clonedNextDisabled: boolean;
-    clonedThroughDisabled: boolean;
-    disableCloneThrough: boolean;
-    gridStateRequest: IRequest;
-    resource: {
-        branchselection: string;
-        clonelevelselection: string;
-        clonesuccess: string;
-        incorrectchildadd: string;
-        incorrectnodeselect: string;
-        lblCity: string;
-        lblCloneNxtLevel: string;
-        lblCloneThroughLevel: string;
-        lblDefaultExpansion: string;
-        lblFilterEffectiveDate: string;
-        lblfilterOrgHierarchy: string;
-        lblLoadlevel: string;
-        lblorganizationhierarchy: string;
-        lblOrgHierarchyCloning: string;
-        lblSearchOrgHierarchy: string;
-        lblSearchSelectedBranch: string;
-        lblSearchSpecific: string;
-        lblSearchString: string;
-        lblState: string;
-        lblStatebtn: string;
-        lblZipCode: string;
-        nonodeselect: string;
-        selectnodeedit: string;
-        ttadvancesearch: string;
-        ttclone: string;
-        ttcomplete: string;
-        ttedit: string;
-        ttgridview: string;
-        ttnew: string;
-        ttprint: string;
-        ttreset: string;
-        ttsearch: string;
-        tttreeview: string;
-    };
     constructor(config: ConfigurationsetupService);
     ngOnInit(): void;
     clonetoNext: () => void;
-    defaultOrghLevelChangeFn: (value: any) => void;
+    controlEvent: (controlName: string, value: any) => void;
     orghLevelSearchFn: (value: any) => void;
     cloneThroughLevel: () => void;
 }

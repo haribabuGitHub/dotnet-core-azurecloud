@@ -31,9 +31,9 @@ export class InterceptorService implements HttpInterceptor {
       Authorization: 'bearer ' + ((localStorage.getItem('rma.csc.com.session') == null) ?
         '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
       clientId: '' + localStorage.getItem('rma.csc.com.clientId') == null ?
-        localStorage.getItem('rma.csc.com.clientId') : '0'
-      // userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-      // dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, ''),
+        localStorage.getItem('rma.csc.com.clientId') : '0',
+      userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
+      dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, '')
     };
     const headersConfig = new HttpHeaders(headerJson);
 
@@ -62,7 +62,7 @@ export class InterceptorService implements HttpInterceptor {
           if (error.url.indexOf('config.json') < 0) {
             // tslint:disable-next-line: no-shadowed-variable
             ///const header: string = error.status + ': ' + error.statusText;
-            const message: string = error.error.title;
+            const message: string = error.error.title === undefined ? error.error : error.error.title;
             this._loaderService.hide();
             this._logService.Error(message, '');
           }

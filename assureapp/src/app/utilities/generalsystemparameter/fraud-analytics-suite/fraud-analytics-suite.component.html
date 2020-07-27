@@ -1,0 +1,30 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblUseFAS"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" formControlName="enableFAS">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblFASSystem"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="fasSystemList"
+          formControlName="rbAutoAssignAdj">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblFASXmlFileLoc"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="assignAdjusterOption"
+          formControlName="rbAutoAssignAdj">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+  </div>
+
+</div>

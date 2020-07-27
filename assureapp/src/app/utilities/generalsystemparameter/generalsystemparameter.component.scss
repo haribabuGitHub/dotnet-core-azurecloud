@@ -1,4 +1,19 @@
+.device-section {
+  position: absolute !important;
+  z-index: 3 !important;
+}
 
+::ng-deep.mat-tab-body {
+  height: 100vh !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  flex-basis: 100%;
+}
 
 // .mat-raised-button {
 //   box-sizing: border-box;

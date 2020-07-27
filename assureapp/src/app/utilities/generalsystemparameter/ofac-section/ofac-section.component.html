@@ -2,24 +2,21 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="OFAC Check for Payees and Entities" class="control-label">OFAC Check for Payees and
-        Entities</label>
+      <assureclaims-common-label [text]="resources.lblOFACChk4PayeeNEntity"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="doOfacCheck">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="doOfacCheck">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Patriot Protector Web Service URL" class="control-label">
-        Patriot Protector Web Service URL</label>
+      <assureclaims-common-label [text]="resources.lblPatriotProtectorURL"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="p2Url">
+        <assureclaims-common-textinput labelPosition="after" formControlName="p2Url">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Patriot Protector Web Service Login" class="control-label">Patriot Protector Web Service
-        Login</label>
+      <assureclaims-common-label [text]="resources.lblPatriotProtectorLogin"></assureclaims-common-label>
       control is missing
     </div>
   </div>

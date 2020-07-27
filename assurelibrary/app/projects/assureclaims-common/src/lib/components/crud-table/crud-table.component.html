@@ -16,10 +16,10 @@
       <p *ngIf="(column && column.toLowerCase() !=='actions')">{{element[column]}}</p>
       <div class="example-button-row expand-row-class">
         <div class="example-flex-container display-flex-d" *ngIf="last">
-          <div class="example-button-container button-margin">
+          <div class="example-button-container button-margin" *ngIf="isEditRequired">
             <assureclaims-common-button iconname="create" (onclick)="expandRow(element)"></assureclaims-common-button>
           </div>
-          <div class="example-button-container">
+          <div class="example-button-container"  *ngIf="isDeleteRequired">
             <assureclaims-common-button iconname="delete" (onclick)="deleteRow(element)"></assureclaims-common-button>
           </div>
         </div>
@@ -51,7 +51,8 @@
           <div class="row col-md-12">
             <ng-container *ngFor="let editField of editableFields">
               <div class="col-md-4">
-                <assureclaims-common-textinput formControlName="{{editField}}" aria-disabled="true" disabled="true"
+                <assureclaims-common-label [text]="resource[editField]"></assureclaims-common-label>
+                <assureclaims-common-textinput formControlName="{{editField}}" aria-disabled="true"
                   size="fillParent"
                   [className]="crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'">
                 </assureclaims-common-textinput>

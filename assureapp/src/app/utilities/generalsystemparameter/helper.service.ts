@@ -27,9 +27,13 @@ export class GeneralsystemparameterService {
   private taskEmailNotificationOptionList = List<any>();
   private policySearchOptionsList = List<any>();
   private assignAdjusterOptionList = List<any>();
+  private fasFileLocationOptionList = List<any>();
+  private fasSystemOptionList = List<any>();
+  private jurisInPolicyTrackingList = List<any>();
   private licenceOptionsList = List<any>();
   private orghLevelOptionsList = List<any>();
-
+  private finHistoryEvalList = List<any>();
+  private bankAccountOptionList = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
     private fb: FormBuilder) { }
@@ -274,9 +278,6 @@ export class GeneralsystemparameterService {
       enableCustomHierarchy: [false], //doubt
       claimLinkLevel: [''], //doubt
 
-
-
-
       cpUserID: [''], //doubt
       cpPass: [''], //doubt
       useDCIReportingFields: [false], //doubt
@@ -284,29 +285,34 @@ export class GeneralsystemparameterService {
       policyDropDown: [false], //policyDropDown
       claimantProcFlag: [false], // doubt
       oracleCaseIns: [false], //doubt
-      claimLetterFlag: [false], //doubt
-      useEntityApproval: [false], //doubt
-      maxDiscTier: [0],//doubt
-      maxDiscounts: [0], // DOUBT
-      useTempAccess: [0],//doubt
+      claimLetterFlag: [false],
+      useEntityApproval: [false],
+      maxDiscTier: [0],
+      maxDiscounts: [0],
+      useTempAccess: [0],
       useTempAccessActivationCode: [''], //doubt
       privacySettingsText: [false], //doubt
       enableSingleuser: [false], //doubt
       stratawareUserName: [''], //doubt
       stratawareUserID: [0], //doubt
       useEntityRole: [false], //dout
-      stratawareConsumerUrl: [''], //doubt
+      stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''], //doubt
-      fnolReserve: [false], //doubt
+      execSummaryinOfflineMode: [false],
+      fasLocationFileList: [],
+      execSummaryNotesThreshold: [0],
+      execSummarySplitThreshold: [0],
+      fnolReserve: [false],
       autoFillDpteid: [{ shortCode: '', desc: '', id: 0 }],
       useToken: [false], // doubt
       useTokenActivationCode: [''], // doubt
+      tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt
       useMedicalManagementActivationCode: [''],
-      finHis: [''], //doubt
+      finHis: [0],
       p2Login: [''],//doubt
       p2Pass: [''], //doubt
-      enableFAS: [false],//doubt
+      enableFAS: [false],
       fileLocationSelection: [''], //doubt
       sharedLocation: [''],// doubt
       fasServer: [''],// doubt
@@ -318,7 +324,6 @@ export class GeneralsystemparameterService {
       extendEvaluationModeActivationCode: [],//doubt
       tempAccessCount: [0],//doubt
       tempAccessEval: [],//doubt
-      tokenApiHitCount: [0],//doubt
       modeTokenApiHit: [],//doubt
       useProgressNotesUsingOutlook: [false],//doubt
       useProgressNotesUsingOutlookActivationCode: [''],//doubt
@@ -400,6 +405,38 @@ export class GeneralsystemparameterService {
     this.assignAdjusterOptionList = val;
   }
 
+  get fasSystemOption() {
+    return this.fasSystemOptionList;
+  }
+
+  set fasSystemOption(val) {
+    this.fasSystemOptionList = val;
+  }
+
+  get fasFileLocationOption() {
+    return this.fasFileLocationOptionList;
+  }
+
+  set fasFileLocationOption(val) {
+    this.fasFileLocationOptionList = val;
+  }
+
+  get bankAccountOption() {
+    return this.bankAccountOptionList;
+  }
+
+  set bankAccountOption(val) {
+    this.bankAccountOptionList = val;
+  }
+
+
+  get jurisInPolicyTrackingOption() {
+    return this.jurisInPolicyTrackingList;
+  }
+
+  set jurisInPolicyTrackingOption(val) {
+    this.jurisInPolicyTrackingList = val;
+  }
   get TreeRequestURL() {
     const TreeRequestURL = 'organisationhierarchy';
     return TreeRequestURL;
@@ -411,7 +448,7 @@ export class GeneralsystemparameterService {
   }
 
   get ResourceRequestURL() {
-    const ResourceRequestURL = baseResourcePath.replace('{pageid}', '9112');
+    const ResourceRequestURL = baseResourcePath;
     return ResourceRequestURL;
   }
 
@@ -424,7 +461,7 @@ export class GeneralsystemparameterService {
     return this.autoPoulateOptions;
   }
   set AutoPopulateClaimDateRptOption(val: List<any>) {
-    this.autoPoulateOptions = val
+    this.autoPoulateOptions = val;
   }
 
   getsystemSectionList() {
@@ -435,7 +472,9 @@ export class GeneralsystemparameterService {
       { name: 'generalsetting', title: 'General' },
       { name: 'maintenancesetting', title: 'Maintenance' },
       { name: 'securitysetting', title: 'Security' },
+      { name: 'policysection', title: 'Policy' },
       { name: 'pagelimit', title: 'Page Limit' },
+
       { name: 'taskmanagersetting', title: 'Task Manager Settings' }
     ]);
     return systemSectionList;
@@ -456,11 +495,16 @@ export class GeneralsystemparameterService {
       { name: 'datacollectionsetting', title: 'Data Collection' },
       { name: 'documentsettingmodule', title: 'Document' },
       { name: 'emailsettingmodule', title: 'E-mail' },
+      { name: 'evaluationmode', title: 'Evaluation Mode Duration' },
+      { name: 'cluereportingmodule', title: 'Clue Reporting' },
+      { name: 'brsmodule', title: 'BRS Module' },
+      { name: 'entitycleanuputility', title: 'Entity Cleanup Utility' },
       { name: 'lobsettingmodule', title: 'Line Of Business' },
       { name: 'ofacmodule', title: 'OFAC' },
       { name: 'polciyinterfcemodule', title: 'Policy Interface' },
       { name: 'ruleenginemodule', title: 'Rule Engine' },
       { name: 'scripteditormodule', title: 'Script Editor' },
+      { name: 'tempaccessmodule', title: 'Temp Access' },
       { name: 'vssmodule', title: 'VSS' }
     ]);
     return assureClaimModuleSectionList;
@@ -519,6 +563,12 @@ export class GeneralsystemparameterService {
   }
   set taskEmailNotificationOption(val) {
     this.taskEmailNotificationOptionList = val;
+  }
+  get finHistoryEvalListOption() {
+    return this.finHistoryEvalList;
+  }
+  set finHistoryEvalListOption(val) {
+    this.finHistoryEvalList = val;
   }
 
   setFormBuilder(value) {

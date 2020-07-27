@@ -1,9 +1,12 @@
+import { SCREEN_SIZE } from './../../core/components/size-detector.enum';
+import { ResizeService } from './../../core/services/size-detector.service';
 import { MessageService } from 'assureclaims-common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
 import { EventEmitter } from 'protractor';
+import { delay } from 'rxjs/operators';
 
 enum Tab {
   system,
@@ -21,6 +24,7 @@ enum Tab {
 })
 export class GeneralsystemparameterComponent implements OnInit {
   resources: any;
+  isDivVisible = false;
   isFormDataLoaded = false;
   systemSectionList: List<any>;
   employeeSectionList: List<any>;
@@ -28,14 +32,13 @@ export class GeneralsystemparameterComponent implements OnInit {
   assureClaimModuleSectionList: List<any>;
   thirdPartySectionList: List<any>;
   xybionBankOptions: List<any>;
-  bankOptions: List<any>;
-  rateOrgLevel: List<any>;
   tabList = Tab;
   currentSelectionTab = '';
   currentSelectionSection;
   selectedSectionName = '';
   visible = false;
-
+  size: SCREEN_SIZE;
+  hideSection = false;
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
 
 
@@ -43,8 +46,22 @@ export class GeneralsystemparameterComponent implements OnInit {
 
 
   constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService,
-    private messageService: MessageService) { }
+    private messageService: MessageService, private resizeSvc: ResizeService) {
+    this.resizeSvc.onResize$
+      .pipe(delay(0))
+      .subscribe(x => {
+        this.size = x;
+        if (x > 2) {
+          this.hideSection = false;
+        } else {
+          this.hideSection = true;
+        }
+      });
+  }
 
+  changedisplay = () => {
+    this.hideSection = !this.hideSection;
+  }
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
     this.helper.save(setting).subscribe((response) => {
@@ -78,13 +95,19 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.orghLevelOptions = response.orgLevelList;
     this.helper.licenceOptions = response.incidentCollectionList;
     this.helper.assignAdjusterOption = response.autoAssignAdjusterList;
+    this.helper.fasSystemOption = response.fasSystemList;
+    this.helper.bankAccountOption = response.bankAccountList;
+    this.helper.fasFileLocationOption = response.fasFileLocationOptionList;
+    this.helper.jurisInPolicyTrackingOption = response.jurisInPolicyTrackingList;
     this.helper.policySearchOptions = response.searchExternalPolicyList;
     this.helper.taskEmailNotificationOption = response.taskManagerEmailList;
     this.helper.notesOptions = response.ehnNotesSortOrderList;
+    this.helper.finHistoryEvalListOption = response.finHistoryEvalList;
   }
 
   selectedSection = (item) => {
     this.selectedSectionName = item.name;
+    if (this.size < 2) { this.hideSection = true; }
   }
 
   onChange = () => {
