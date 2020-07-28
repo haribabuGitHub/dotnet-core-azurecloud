@@ -58,11 +58,11 @@ export class OdgSectionComponent implements OnInit {
 
    
 
-    this.parentFormGroup.get('odgmtGuidelinesEnable').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('odgRiskScoreEnable').valueChanges.subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
-        this.moduleName = 'odgmtGuidelinesEnable';
+        this.moduleName = 'odgRiskScoreEnable';
         this.label = this.resources.lblODGMTGuidelinesEnable;
       } else {
         this.isVisible = false;
