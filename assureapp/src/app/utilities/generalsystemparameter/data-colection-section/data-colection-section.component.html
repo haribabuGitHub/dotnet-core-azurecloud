@@ -1,17 +1,20 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblUseDataColl"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useIncidentCollection" [text]="resources?.lblUseDataColl">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="licenceOptions"
-          formControlName="useIncidentCollection"></assureclaims-common-dropdown>
+        <assureclaims-common-dropdown id="useIncidentCollection" arialabelledby="lbl_useDataCollectionTemplates"
+          sizes="fitContent" margin="small" [options]="licenceOptions" formControlName="useIncidentCollection">
+        </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useIncidentCollection" [text]="resources?.lblUseDataCollTemplate"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useDataCollectionTemplates" [text]="resources?.lblUseDataCollTemplate">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="useIncidentCollection" arialabelledby="lbl_useIncidentCollection" labelPosition="after" (onChange)="onChange()"
-          formControlName="useIncidentCollection">
+        <assureclaims-common-checkbox id="useDataCollectionTemplates" arialabelledby="lbl_useDataCollectionTemplates"
+          labelPosition="after" (onChange)="onChange()" formControlName="useDataCollectionTemplates">
         </assureclaims-common-checkbox>
       </div>
     </div>
