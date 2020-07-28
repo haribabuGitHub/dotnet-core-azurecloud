@@ -30,10 +30,4 @@
     <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="Claims.ResourceAPI">
-      <HintPath>..\Claims.ResourceAPI\bin\Debug\netcoreapp3.1\Claims.ResourceAPI.dll</HintPath>
-    </Reference>
-  </ItemGroup>
 </Project>

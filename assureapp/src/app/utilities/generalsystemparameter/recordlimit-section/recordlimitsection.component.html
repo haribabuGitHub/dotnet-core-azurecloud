@@ -2,103 +2,118 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblCodeList"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_codeList" [text]="resources.lblCodeList"></assureclaims-common-label>
 
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="codeList">
+        <assureclaims-common-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
+          formControlName="codeList">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label [text]="resources.lblEnhancedNotes"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_resultEnhNot" [text]="resources.lblEnhancedNotes"></assureclaims-common-label>
 
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="resultEnhNot">
+        <assureclaims-common-textinput id="resultEnhNot" arialabelledby="lbl_resultEnhNot" type="number"
+          formControlName="resultEnhNot">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblSrchRsltnLkups"></assureclaims-common-label>
-
+      <assureclaims-common-label id="lbl_resultLkpUp" [text]="resources.lblSrchRsltnLkups"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="resultLkpUp">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblQuickLkUps"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-textinput type="number"  formControlName="resultQuickLkpUp">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-
-      <assureclaims-common-label [text]="resources.lblPayeeChkReview"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-textinput type="number"  formControlName="resultPayeeCheckReview">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblDocAttachList"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-textinput type="number"  formControlName="docList">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-  </div>
-  <div class="row">
-
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblPaymentHistLmt"></assureclaims-common-label>
-
-      <div>
-        <assureclaims-common-textinput type="number" formControlName="paymentHistory">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblDiaryList"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-textinput type="number" type="number" formControlName="diaryList">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-
-      <assureclaims-common-label [text]="resources.lblRcntConvAttachLmt"></assureclaims-common-label>
-
-      <div>
-        <assureclaims-common-textinput type="number"  formControlName="recentAttachmentsConversation">
+        <assureclaims-common-textinput id="resultLkpUp" arialabelledby="lbl_resultLkpUp" type="number"
+          formControlName="resultLkpUp">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-
-      <assureclaims-common-label [text]="resources.lblRecentEvtsLmt"></assureclaims-common-label>
-
+      <assureclaims-common-label id="lbl_resultQuickLkpUp" [text]="resources.lblQuickLkUps"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="recentEvents">
+        <assureclaims-common-textinput id="resultQuickLkpUp" arialabelledby="lbl_resultQuickLkpUp" type="number"
+          formControlName="resultQuickLkpUp">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblAdjTransfer"></assureclaims-common-label>
+
+      <assureclaims-common-label id="lbl_resultPayeeCheckReview" [text]="resources.lblPayeeChkReview">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="adjusterTransfer">
+        <assureclaims-common-textinput id="resultPayeeCheckReview" arialabelledby="lbl_resultPayeeCheckReview"
+          type="number" formControlName="resultPayeeCheckReview">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblRcntConvEnchNoteLmt"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_docList" [text]="resources.lblDocAttachList"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="recentNotesConversation">
+        <assureclaims-common-textinput id="docList" arialabelledby="lbl_docList" type="number"
+          formControlName="docList">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_paymentHistory" [text]="resources.lblPaymentHistLmt">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-textinput id="paymentHistory" arialabelledby="lbl_paymentHistory" type="number"
+          formControlName="paymentHistory">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_diaryList" [text]="resources.lblDiaryList"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="diaryList" arialabelledby="lbl_diaryList" type="number" type="number"
+          formControlName="diaryList">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_recentAttachmentsConversation" [text]="resources.lblRcntConvAttachLmt">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="recentAttachmentsConversation"
+          arialabelledby="lbl_recentAttachmentsConversation" type="number"
+          formControlName="recentAttachmentsConversation">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+
+      <assureclaims-common-label id="lbl_recentEvents" [text]="resources.lblRecentEvtsLmt"></assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-textinput id="recentEvents" arialabelledby="lbl_recentEvents" type="number"
+          formControlName="recentEvents">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_adjusterTransfer" [text]="resources.lblAdjTransfer">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="adjusterTransfer" arialabelledby="lbl_adjusterTransfer" type="number"
+          formControlName="adjusterTransfer">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_recentNotesConversation" [text]="resources.lblRcntConvEnchNoteLmt">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="recentNotesConversation" arialabelledby="lbl_recentNotesConversation"
+          type="number" formControlName="recentNotesConversation">
         </assureclaims-common-textinput>
       </div>
     </div>

@@ -58,7 +58,7 @@ export class GeneralsystemparameterService {
       autoFROIACORDFlag: [false],
       // useAutoAdj: [false],
       rbAutoAssignAdj: [0],
-      smtpSvr: [''],
+      smtpSvr: ['fsff'],
       evPrefix: [''],
       fileSizeLimitForOutlook: [0],
       evCaptionLevel: [0],

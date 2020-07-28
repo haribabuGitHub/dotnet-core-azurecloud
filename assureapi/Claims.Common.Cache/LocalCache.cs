@@ -2237,13 +2237,59 @@ namespace Claims.Common
         }
         #endregion WebLink
 
+        #region Get System User Full Name
+        /// <summary>
+        ///Get System User Full Name.
+        /// </summary>
+        /// <param name="userId">User Id.</param>
+        /// <param name="secConnStr">Connection String for Security DB.</param>
+        /// <returns>User Full Name</returns>
+        public string GetSystemUserFullName(int userId, string secConnStr)
+        {
+            string userName = string.Empty;
+            StringBuilder sbUserName;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            try
+            {
+                sbUserName = new StringBuilder();
+                sbUserName.Append("GSUFN_");
+                sbUserName.Append(userId);
+                string sKey = sbUserName.ToString();
+                if (m_Cache.ContainsKey(sKey))
+                    return m_Cache.RetriveValue<string>(sKey);
+
+                dictParams.Add("userId", userId);
+                using (DbReader objReader = DbFactory.ExecuteReader(secConnStr, "select last_name, first_name from user_table where user_id = ~userId~", dictParams))
+                {
+                    if (objReader.Read())
+                    {
+                        sbUserName = new StringBuilder();
+                        sbUserName.Append(objReader.GetString("last_name"));
+                        sbUserName.Append(", ");
+                        sbUserName.Append(objReader.GetString("first_name"));
+                        userName = sbUserName.ToString();
+                    }
+                }
+
+                m_Cache.Add(sKey, userName);
+            }
+            catch (Exception p_objException)
+            {
+                throw new Exception(Globalization.GetString("LocalCache.GetSystemLoginName.DataError", m_iClientId), p_objException);
+            }
+            return userName;
+        }
+        #endregion
+
         #region Get System User Login Name
         /// <summary>
-        ///GetTableName returns the SYSTEM_TABLE_NAME
-        ///for a particular TABLE_ID in the GLOSSARY table.
+        ///Get System User Login Name.
         /// </summary>
-        /// <param name="p_iTableID">TABLE_ID for which the SYSTEM_TABLE_NAME is required</param>
-        /// <returns>System table name</returns>
+        /// <param name="userId">User Id.</param>
+        /// <param name="dsnId">DSN id for the current DB.</param>
+        /// <param name="secConnStr">Connection String for Security DB.</param>
+        /// <param name="p_iClientId">Client Id.</param>
+        /// <returns>User Login Name.</returns>
         public string GetSystemLoginName(int userId, int dsnId, string secConnStr, int p_iClientId=0)
         {
             string sTableName = string.Empty;

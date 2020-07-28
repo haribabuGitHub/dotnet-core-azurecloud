@@ -14,15 +14,16 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ]
 })
 export class CheckboxComponent implements OnInit, ControlValueAccessor {
+  @Input() id: string;
   @Input() value: string;
   @Input() theme: string;
   @Input() checked: boolean;
+  @Input() arialabelledby: string;
   @Input() disableRipple: boolean;
   @Input() disabled: boolean | string;
   @Input() required: boolean | string;
   @Input() label: string;
   @Input() name: string;
-  @Input() id: string;
   @Input() labelPosition: string;
   @Input() margin: any;
   @Input() size: any;
