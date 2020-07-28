@@ -38,7 +38,7 @@ export class Digital360SectionComponent implements OnInit {
 
     if(this.parentFormGroup.get('useDigital360').value)
     {
-      this.isDisabledControl = false;
+      
       this.parentFormGroup.get('digital360Url').enable();
       this.parentFormGroup.get('digital360UserId').enable();
       this.parentFormGroup.get('digital360Password').enable();
@@ -56,7 +56,7 @@ export class Digital360SectionComponent implements OnInit {
     }
     else{
 
-      this.isDisabledControl = true;
+      
       this.parentFormGroup.get('digital360Url').disable();
       this.parentFormGroup.get('digital360UserId').disable();
       this.parentFormGroup.get('digital360Password').disable();
@@ -75,7 +75,7 @@ export class Digital360SectionComponent implements OnInit {
 
     this.parentFormGroup.get('useDigital360').valueChanges.subscribe((val) => {
       if (val) {
-        this.isDisabledControl = false;
+        
       this.parentFormGroup.get('digital360Url').enable();
       this.parentFormGroup.get('digital360UserId').enable();
       this.parentFormGroup.get('digital360Password').enable();
@@ -91,7 +91,7 @@ export class Digital360SectionComponent implements OnInit {
       this.parentFormGroup.get('claimStatusCode360').enable();
         
       } else {
-       this.isDisabledControl = true;
+      
        this.parentFormGroup.get('digital360Url').disable();
        this.parentFormGroup.get('digital360UserId').disable();
        this.parentFormGroup.get('digital360Password').disable();
