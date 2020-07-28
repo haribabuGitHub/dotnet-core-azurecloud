@@ -495,6 +495,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Gets the org hierarchy TreeView.
+        /// </summary>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="p_sOrgCat">The p s org cat.</param>
+        /// <param name="p_sChkFilter">The p s CHK filter.</param>
+        /// <param name="bLookup">if set to <c>true</c> [b lookup].</param>
+        /// <param name="m_OrgHierarchySettings">The m org hierarchy settings.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="p_bLoadLevel">if set to <c>true</c> [p b load level].</param>
+        /// <param name="p_tableName">Name of the p table.</param>
+        /// <param name="p_bExpand">if set to <c>true</c> [p b expand].</param>
+        /// <param name="p_lLevel">The p l level.</param>
+        /// <param name="nodeId">The node identifier.</param>
+        /// <param name="p_lRowId">The p l row identifier.</param>
+        /// <param name="sSelectedLevel">The s selected level.</param>
+        /// <param name="nodeCategory">The node category.</param>
+        /// <param name="p_sParent">The p s parent.</param>
+        /// <param name="p_eventDate">The p event date.</param>
+        /// <param name="p_claimDate">The p claim date.</param>
+        /// <param name="p_policyDate">The p policy date.</param>
+        /// <param name="lSelectedId">The l selected identifier.</param>
+        /// <returns></returns>
         internal OrganizationHierarchy GetOrgHierarchyTreeView(IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
         {
             OrganizationHierarchy objOrg = null;
@@ -572,6 +596,27 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return objOrg;
         }
 
+        /// <summary>
+        /// Gets the org hierarchy search data.
+        /// </summary>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="m_OrgHierarchySettings">The m org hierarchy settings.</param>
+        /// <param name="sysSettings">The system settings.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="isOracleDatabase">if set to <c>true</c> [is oracle database].</param>
+        /// <param name="nodeCategory">The node category.</param>
+        /// <param name="p_searchCriteria">The p search criteria.</param>
+        /// <param name="cityName">Name of the city.</param>
+        /// <param name="stateId">The state identifier.</param>
+        /// <param name="zipCode">The zip code.</param>
+        /// <param name="p_sChkFilter">The p s CHK filter.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="entityId">The entity identifier.</param>
+        /// <param name="nodeId">The node identifier.</param>
+        /// <param name="treeNode">The tree node.</param>
+        /// <param name="p_tableName">Name of the p table.</param>
+        /// <param name="p_lRowId">The p l row identifier.</param>
+        /// <returns></returns>
         internal async Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, UserLogin userLogin, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, bool isLookup = false, long entityId = 0, long nodeId = 0, string treeNode = "", string p_tableName = "", long p_lRowId = 0)
         {
             OrganizationHierarchy objOrg = null;
@@ -1111,6 +1156,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return objXMLOut;
         }
 
+        /// <summary>
+        /// Gets the org hierarchy custom TreeView.
+        /// </summary>
+        /// <param name="url">The URL.</param>
+        /// <param name="entityid">The entityid.</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="p_sChkFilter">The p s CHK filter.</param>
+        /// <param name="bLookup">if set to <c>true</c> [b lookup].</param>
+        /// <param name="maximumNumberItem">The maximum number item.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="p_bLoadLevel">if set to <c>true</c> [p b load level].</param>
+        /// <param name="p_tableName">Name of the p table.</param>
+        /// <param name="p_bExpand">if set to <c>true</c> [p b expand].</param>
+        /// <param name="p_lLevel">The p l level.</param>
+        /// <param name="nodeId">The node identifier.</param>
+        /// <param name="p_lRowId">The p l row identifier.</param>
+        /// <param name="sSelectedLevel">The s selected level.</param>
+        /// <param name="nodeCategory">The node category.</param>
+        /// <param name="p_sParent">The p s parent.</param>
+        /// <param name="p_eventDate">The p event date.</param>
+        /// <param name="p_claimDate">The p claim date.</param>
+        /// <param name="p_policyDate">The p policy date.</param>
+        /// <param name="lSelectedId">The l selected identifier.</param>
+        /// <returns></returns>
         internal CustomOrganizationHierarchy GetOrgHierarchyCustomTreeView(IUrlHelper url, int entityid, string allowedLevel, string p_sChkFilter, bool bLookup, long maximumNumberItem, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
         {
             CustomOrganizationHierarchy objOrg = null;
@@ -1392,6 +1461,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Gets the query strings.
+        /// </summary>
+        /// <param name="request">The request.</param>
+        /// <param name="includeHtmlFragment">if set to <c>true</c> [include HTML fragment].</param>
+        /// <returns></returns>
         internal Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
@@ -1399,6 +1474,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Formats the response.
+        /// </summary>
+        /// <param name="userlogin">The userlogin.</param>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="orgHierarchyList">The org hierarchy list.</param>
+        /// <param name="start">The start.</param>
+        /// <returns></returns>
         internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start)
         {
             ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
@@ -1406,10 +1490,16 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Embedded = orgHierarchy;
             objOrganisationHierarchyData.Total = orgHierarchyList.Total;
             objOrganisationHierarchyData.Count = 10;
+            objOrganisationHierarchyData.Start = start;
+            objOrganisationHierarchyData.CurrentPageNumber = start + 1;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             if (orgHierarchyList.List.Count > 0)
             {
-                objOrganisationHierarchyData.Links.Add(this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total));
+                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total);
+            }
+            else
+            {
+                objOrganisationHierarchyData.Links = this.NoNavigationPage();
             }
 
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
@@ -1417,15 +1507,47 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return objOrganisationHierarchyData;
         }
 
+        /// <summary>
+        /// Noes the record.
+        /// </summary>
+        /// <param name="userlogin">The userlogin.</param>
+        /// <param name="objOrganisationHierarchyData">The object organisation hierarchy data.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
         internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, int start, int pageSize)
         {
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
             objOrganisationHierarchyData.Total = 0;
+            objOrganisationHierarchyData.Links = this.NoNavigationPage();
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
             objOrganisationHierarchyData.Count = pageSize;
         }
 
+        /// <summary>
+        /// Noes the navigation page.
+        /// </summary>
+        /// <returns></returns>
+        private NavigationLinks NoNavigationPage()
+        {
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = string.Empty };
+            navigationLinks.Last = new Last() { Href = string.Empty };
+            navigationLinks.Next = new Next() { Href = string.Empty };
+            navigationLinks.Prev = new Prev() { Href = string.Empty };
+            navigationLinks.Self = new Self() { Href = string.Empty };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// Gets the navigation links.
+        /// </summary>
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="total">The total.</param>
+        /// <returns></returns>
         private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total);
@@ -1438,6 +1560,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return navigationLinks;
         }
 
+        /// <summary>
+        /// Formats the response.
+        /// </summary>
+        /// <param name="orgHierarchyList">The org hierarchy list.</param>
+        /// <returns></returns>
         private ListOrganisationHierarchy FormatResponse(OrgHierarchyList orgHierarchyList)
         {
             ListOrganisationHierarchy listOrgHierarchy = new ListOrganisationHierarchy();

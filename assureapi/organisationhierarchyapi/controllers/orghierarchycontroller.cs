@@ -6,6 +6,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.Common;
     using Claims.Db;
@@ -19,6 +20,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json.Schema;
 
     /// <summary>
     /// OrgHierarchy Controller.
@@ -255,6 +257,84 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             this.httpContextAccessor = httpContextAccessor;
         }
 
+        [HttpOptions]
+        [Route("", Name = "OrgOptions")]
+        public IActionResult OrganizationHierarchyOptions()
+        {
+            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
+            OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper();
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
+            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
+            string start = string.Empty;
+            start = requestParams.TryGetValue("start", out start) ? start : "0";
+            List<Link> links = new List<Link>();
+            Link link = new Link();
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+
+            if (requestParams.Count > 0)
+            {
+                string queryStringData = pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start));
+                if (queryStringData.IndexOf("format=list") > 0)
+                {
+                    link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
+                }
+                else
+                {
+                    link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData + "&format=list";
+                }
+            }
+            else
+            {
+                link.Href = this.Url.Link("OrganisationHierarchy", null) + "?format=list&start=" + start;
+            }
+
+            link.Title = "Load Organisation Hierarchy data";
+            link.Schema = jsonSchemaGenerator.Generate(typeof(OrgHierarchy));
+            links.Add(link);
+            return new OkObjectResult(new { links = links, title = "OrganizationHierarchy" });
+        }
+
+        [HttpOptions]
+        [Route("options", Name = "OrgHierarchyOptions")]
+        public IActionResult OrgHierarchyOptions()
+        {
+            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
+            OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper();
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
+            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
+            string start = string.Empty;
+            start = requestParams.TryGetValue("start", out start) ? start : "0";
+            List<Link> links = new List<Link>();
+            Link link = new Link();
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+
+            if (requestParams.Count > 0)
+            {
+                string queryStringData = pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start));
+                if (queryStringData.IndexOf("format=list") > 0)
+                {
+                    link.Href = this.Url.Link("OrganisationHierarchy", null) + pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start));
+                }
+                else
+                {
+                    link.Href = this.Url.Link("OrganisationHierarchy", null) + pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start)) + "&format=list";
+                }
+            }
+            else
+            {
+                link.Href = this.Url.Link("OrganisationHierarchy", null) + "?format=list&start=" + start;
+            }
+
+            link.Title = "Load Organisation Hierarchy data";
+            link.Schema = jsonSchemaGenerator.Generate(typeof(OrgHierarchy));
+            links.Add(link);
+            return new OkObjectResult(new { links = links, title = "OrganizationHierarchy" });
+        }
+        
         /// <summary>
         /// Loads the organisation hierarchy data.
         /// </summary>
@@ -303,7 +383,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             Dictionary<string, string> filterData = new Dictionary<string, string>();
                             string sortColumn = string.Empty;
                             string sortOrder = string.Empty;
-                            
+
                             objOrgHierarchyHelper.SetFilterData(this.Request, this.UserLogin, this.configKeys, this.connectionStringKeys, filterData, this.GridState, ref sortColumn, ref sortOrder);
 
                             if (selectedEntityId > 0)

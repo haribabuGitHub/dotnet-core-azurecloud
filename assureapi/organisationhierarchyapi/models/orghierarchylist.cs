@@ -18,6 +18,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </summary>
         public OrgHierarchyList()
         {
+            this.Errortext = string.Empty;
             this.List = new List<OrganisationHierarchyListView>();
         }
 
@@ -81,7 +82,8 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </summary>
         public OrganisationHierarchyResponse()
         {
-            this.Links = new List<NavigationLinks>();
+            this.Errortext = string.Empty;
+            this.Links = new NavigationLinks();
         }
 
         /// <summary>
@@ -122,7 +124,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonPropertyName("_links")]
-        public List<NavigationLinks> Links { get; set; }
+        public NavigationLinks Links { get; set; }
 
         /// <summary>
         /// Gets or sets the org level list.
@@ -133,6 +135,51 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public List<OrganisationLevelData> OrgLevelList { get; set; }
     }
 
+    /// <summary>
+    /// OrgHierarchy model class.
+    /// </summary>
+    public class OrgHierarchy
+    {
+        /// <summary>
+        /// Gets or sets the defaultlevel.
+        /// </summary>
+        /// <value>
+        /// The defaultlevel.
+        /// </value>
+        public string defaultlevel { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stateid.
+        /// </summary>
+        /// <value>
+        /// The stateid.
+        /// </value>
+        public string stateid { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city.
+        /// </summary>
+        /// <value>
+        /// The city.
+        /// </value>
+        public string city { get; set; }
+
+        /// <summary>
+        /// Gets or sets the searchlookup.
+        /// </summary>
+        /// <value>
+        /// The searchlookup.
+        /// </value>
+        public string searchlookup { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zip.
+        /// </summary>
+        /// <value>
+        /// The zip.
+        /// </value>
+        public string zip { get; set; }
+    }
     /// <summary>
     /// Sort class.
     /// </summary>
