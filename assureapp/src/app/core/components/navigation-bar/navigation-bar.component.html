@@ -11,7 +11,7 @@
             <li class="breadcrumb-item" *ngFor="let screen of currentRoute; let last = last;">
               <ng-container *ngIf="screen.title !==''">
                 <a href="javascript:void(0);" target="_self" *ngIf="!last" routerlinkactive="active"
-                  aria-label="Settings" class="active" [routerLink]="[screen.url]">
+                  [attr.aria-label]="screen.title" class="active" [routerLink]="[screen.url]">
                   {{screen.title}}
                 </a>
                 <a *ngIf="last">{{screen.title}}</a>

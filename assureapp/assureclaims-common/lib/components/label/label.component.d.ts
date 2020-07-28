@@ -5,6 +5,7 @@ export declare class LabelComponent implements OnInit, OnChanges {
     private changeDetecorRef;
     private configService;
     text: string;
+    id: string;
     required: boolean;
     requiredFormat: RequiredFormat;
     requiredFormatList: typeof RequiredFormat;

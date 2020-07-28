@@ -16,6 +16,7 @@ export declare class DxcCheckboxComponent implements OnInit {
     labelPosition: string;
     margin: any;
     size: any;
+    arialabelledby: string;
     onChange: EventEmitter<any>;
     className: any;
     isLight: boolean;

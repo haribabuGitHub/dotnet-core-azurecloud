@@ -1,14 +1,14 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-<div class="row">
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources.lblUseOutlk4Mails"></assureclaims-common-label>
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="useOutlook">
-      </assureclaims-common-checkbox>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_useOutlook" [text]="resources.lblUseOutlk4Mails"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox id="useOutlook" arialabelledby="lbl_useOutlook" labelPosition="after"
+          formControlName="useOutlook">
+        </assureclaims-common-checkbox>
+      </div>
     </div>
-  </div>
-  <!-- <div class="col-md-4">
+    <!-- <div class="col-md-4">
     <label for="Use Progress Note Using Outlook" class="control-label">Use Progress Note Using
       Outlook</label>
     <div>
@@ -17,5 +17,5 @@
       </assureclaims-common-checkbox>
     </div>
   </div> -->
-</div>
+  </div>
 </div>

@@ -1,15 +1,16 @@
 import { OnInit, EventEmitter } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 export declare class CheckboxComponent implements OnInit, ControlValueAccessor {
+    id: string;
     value: string;
     theme: string;
     checked: boolean;
+    arialabelledby: string;
     disableRipple: boolean;
     disabled: boolean | string;
     required: boolean | string;
     label: string;
     name: string;
-    id: string;
     labelPosition: string;
     margin: any;
     size: any;

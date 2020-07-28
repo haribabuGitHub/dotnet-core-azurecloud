@@ -40,6 +40,8 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Input() public margin: any;
   @Input() public size: string;
   @Input() public type = 'text';
+  @Input() id: string;
+  @Input() arialabelledby: string;
 
   @Output() public onClickSuffix: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onClickPrefix: EventEmitter<any> = new EventEmitter<any>();
