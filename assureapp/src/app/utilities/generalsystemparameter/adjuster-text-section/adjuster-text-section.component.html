@@ -1,12 +1,13 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-<div class="row">
-  <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblRvkEdtAdjtxtDte"></assureclaims-common-label>
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="allowEditDateAdjuster">
-      </assureclaims-common-checkbox>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label id="allowEditDateAdjuster" [text]="resources?.lblRvkEdtAdjtxtDte">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox id="allowEditDateAdjuster" arialabelledby="lbl_allowEditDateAdjuster"
+          labelPosition="after" formControlName="allowEditDateAdjuster">
+        </assureclaims-common-checkbox>
+      </div>
     </div>
   </div>
-</div>
 </div>

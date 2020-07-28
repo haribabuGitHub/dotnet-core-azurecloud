@@ -415,9 +415,9 @@ var InterceptorService = /** @class */ (function () {
             Authorization: 'bearer ' + ((localStorage.getItem('rma.csc.com.session') == null) ?
                 '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
             clientId: '' + localStorage.getItem('rma.csc.com.clientId') == null ?
-                localStorage.getItem('rma.csc.com.clientId') : '0',
-            userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-            dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, '')
+                localStorage.getItem('rma.csc.com.clientId') : '0'
+            // userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
+            // dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, '')
         };
         /** @type {?} */
         var headersConfig = new HttpHeaders(headerJson);
@@ -3746,7 +3746,7 @@ var CheckboxComponent = /** @class */ (function () {
     CheckboxComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-checkbox',
-                    template: "<dxc-checkbox [checked]=\"checked\" [label]=\"label\" (onChange)=\"onCheckedclk($event)\"\r\n[labelPosition]=\"labelPosition\" [disabled]=\"disabled\"></dxc-checkbox>\r\n",
+                    template: "<dxc-checkbox [arialabelledby]=\"arialabelledby\" [id]=\"id\" [checked]=\"checked\" [label]=\"label\" (onChange)=\"onCheckedclk($event)\"\r\n[labelPosition]=\"labelPosition\" [disabled]=\"disabled\"></dxc-checkbox>\r\n",
                     providers: [
                         {
                             provide: NG_VALUE_ACCESSOR,
@@ -3763,15 +3763,16 @@ var CheckboxComponent = /** @class */ (function () {
     /** @nocollapse */
     CheckboxComponent.ctorParameters = function () { return []; };
     CheckboxComponent.propDecorators = {
+        id: [{ type: Input }],
         value: [{ type: Input }],
         theme: [{ type: Input }],
         checked: [{ type: Input }],
+        arialabelledby: [{ type: Input }],
         disableRipple: [{ type: Input }],
         disabled: [{ type: Input }],
         required: [{ type: Input }],
         label: [{ type: Input }],
         name: [{ type: Input }],
-        id: [{ type: Input }],
         labelPosition: [{ type: Input }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
@@ -3782,11 +3783,15 @@ var CheckboxComponent = /** @class */ (function () {
 }());
 if (false) {
     /** @type {?} */
+    CheckboxComponent.prototype.id;
+    /** @type {?} */
     CheckboxComponent.prototype.value;
     /** @type {?} */
     CheckboxComponent.prototype.theme;
     /** @type {?} */
     CheckboxComponent.prototype.checked;
+    /** @type {?} */
+    CheckboxComponent.prototype.arialabelledby;
     /** @type {?} */
     CheckboxComponent.prototype.disableRipple;
     /** @type {?} */
@@ -3797,8 +3802,6 @@ if (false) {
     CheckboxComponent.prototype.label;
     /** @type {?} */
     CheckboxComponent.prototype.name;
-    /** @type {?} */
-    CheckboxComponent.prototype.id;
     /** @type {?} */
     CheckboxComponent.prototype.labelPosition;
     /** @type {?} */
@@ -3987,7 +3990,7 @@ var TextinputComponent = /** @class */ (function () {
     TextinputComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-textinput',
-                    template: "<dxc-input-text label=\"\" [assistiveText]=\"assistiveText\" [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\"\r\n  [prefix]=\"prefix\" [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\" [size]=\"'fillParent'\" [type]=\"type\"\r\n  (onChange)=\"onChanges($event)\" (onBlur)=\"onBlurs($event)\" (onClickSuffix)=\"onClickSuffixs()\"\r\n  (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\" [required]=\"required\" [disabled]=\"disabled\"></dxc-input-text>\r\n\r\n\r\n<!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
+                    template: "<dxc-input-text id=\"cl_{{id}}\" [arialabelledby]=\"arialabelledby\" label=\"\" [assistiveText]=\"assistiveText\" [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\"\r\n  [prefix]=\"prefix\" [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\" [size]=\"'fillParent'\" [type]=\"type\"\r\n  (onChange)=\"onChanges($event)\" (onBlur)=\"onBlurs($event)\" (onClickSuffix)=\"onClickSuffixs()\"\r\n  (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\" [required]=\"required\" [disabled]=\"disabled\"></dxc-input-text>\r\n\r\n\r\n<!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
                     providers: [
                         {
                             provide: NG_VALUE_ACCESSOR,
@@ -4020,6 +4023,8 @@ var TextinputComponent = /** @class */ (function () {
         margin: [{ type: Input }],
         size: [{ type: Input }],
         type: [{ type: Input }],
+        id: [{ type: Input }],
+        arialabelledby: [{ type: Input }],
         onClickSuffix: [{ type: Output }],
         onClickPrefix: [{ type: Output }],
         onChange: [{ type: Output }],
@@ -4061,6 +4066,10 @@ if (false) {
     TextinputComponent.prototype.size;
     /** @type {?} */
     TextinputComponent.prototype.type;
+    /** @type {?} */
+    TextinputComponent.prototype.id;
+    /** @type {?} */
+    TextinputComponent.prototype.arialabelledby;
     /** @type {?} */
     TextinputComponent.prototype.onClickSuffix;
     /** @type {?} */
@@ -5609,7 +5618,7 @@ var LabelComponent = /** @class */ (function () {
     LabelComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-label',
-                    template: "<label for=\"{{text}}\" class=\"control-label text-decoration\" matTooltip=\"{{text}}\" attr.aria-label=\"{{text}}\"\r\n[class.underlineformat]=\"required && requiredFormat === requiredFormatList.UNDERLINE\">{{text}}</label>\r\n<span class=\"required\" *ngIf=\"required && requiredFormat === requiredFormatList.STAR\">*</span>\r\n",
+                    template: "<label id=\"cl_{{id}}\" for=\"{{text}}\" class=\"control-label text-decoration\" matTooltip=\"{{text}}\" attr.aria-label=\"{{text}}\"\r\n[class.underlineformat]=\"required && requiredFormat === requiredFormatList.UNDERLINE\">{{text}}</label>\r\n<span class=\"required\"  *ngIf=\"required && requiredFormat === requiredFormatList.STAR\">*</span>\r\n",
                     changeDetection: ChangeDetectionStrategy.OnPush,
                     styles: [".text-decoration{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.underlineformat{text-decoration:underline;font-weight:800}.required{vertical-align:top;color:red;font-size:100%;font-weight:700}"]
                 }] }
@@ -5621,6 +5630,7 @@ var LabelComponent = /** @class */ (function () {
     ]; };
     LabelComponent.propDecorators = {
         text: [{ type: Input }],
+        id: [{ type: Input }],
         required: [{ type: Input }]
     };
     return LabelComponent;
@@ -5628,6 +5638,8 @@ var LabelComponent = /** @class */ (function () {
 if (false) {
     /** @type {?} */
     LabelComponent.prototype.text;
+    /** @type {?} */
+    LabelComponent.prototype.id;
     /** @type {?} */
     LabelComponent.prototype.required;
     /** @type {?} */

@@ -2,33 +2,30 @@
   <form aria-describedby="header1" [formGroup]="generalsettingForm" (ngSubmit)="submit()">
     <div style="padding: 1.2em;">
       <div class="row">
-
-        <div class="col-md-3">
-          <div>
-            <assureclaims-common-button iconname="save" (onclick)="submit()"></assureclaims-common-button>
-          </div>
-        </div>
-        <div id="header1" tabindex="" class="col-md-9" role="heading" [attr.aria-label]="resources?.lblGenSysHeading">
+        <div id="header1" tabindex="" class="col-md-11" role="heading" [attr.aria-label]="resources?.lblGenSysHeading">
           <span>
             <h5>{{resources?.lblGenSysHeading}}</h5>
           </span>
         </div>
+        <div class="col-md-1">
+          <div>
+            <assureclaims-common-button tabindex="0" iconname="save" (onclick)="submit()"></assureclaims-common-button>
+          </div>
+        </div>
       </div>
       <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)">
-        <mat-tab name="claims">
+        <mat-tab name="claims" [attr.aria-label]="resources?.lblTabSysSettings">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
-              settings_system_daydream</mat-icon> System Settings
+              settings_system_daydream</mat-icon> {{resources?.lblTabSysSettings}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon style="margin-right: 10px; "
-               class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+              <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
                 ` </mat-icon>
 
             </a>
           </ng-template>
           <div style="display: flex;">
-            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
-            [class.device-section]="hideSection"
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList"
@@ -74,19 +71,17 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab>
+        <mat-tab [attr.aria-label]="resources?.lblTabEmpSettings">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;">person_outline</mat-icon> Employee Settings
+            <mat-icon style="margin-right: 10px;">person_outline</mat-icon> {{resources?.lblTabEmpSettings}}
             <a target="_self" (click)="changedisplay()">
-              <mat-icon
-              style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">
-              keyboard_arrow_down
-                ` </mat-icon>
+              <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">
+                keyboard_arrow_down
+              </mat-icon>
             </a>
           </ng-template>
           <div style="display: flex">
-            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
-            [class.device-section]="hideSection"
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList"
@@ -108,17 +103,16 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab>
+        <mat-tab [attr.aria-label]="resources?.lblTabDiaryTxtFields">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;"> event_note</mat-icon> Diaries / Text Fields
+            <mat-icon style="margin-right: 10px;"> event_note</mat-icon> {{resources?.lblTabDiaryTxtFields}}
             <a target="_self" (click)="changedisplay()">
               <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
                 ` </mat-icon>
             </a>
           </ng-template>
           <div style="display:flex">
-            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
-            [class.device-section]="hideSection"
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList"
@@ -145,17 +139,16 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab style="height: 100vh">
+        <mat-tab style="height: 100vh" [attr.aria-label]="resources?.lblTabAssureModule">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;">policy</mat-icon> Assure Claims Module
+            <mat-icon style="margin-right: 10px;">policy</mat-icon>{{resources?.lblTabAssureModule}}
             <a target="_self" (click)="changedisplay()">
               <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
                 ` </mat-icon>
             </a>
           </ng-template>
           <div style="display:flex">
-            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
-            [class.device-section]="hideSection"
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
@@ -247,17 +240,16 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab>
+        <mat-tab [attr.aria-label]="resources?.lblTabThirdParty">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;">policy</mat-icon> Third Party Module
+            <mat-icon style="margin-right: 10px;">policy</mat-icon> {{resources?.lblTabThirdParty}}
             <a target="_self" (click)="changedisplay()">
               <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
                 ` </mat-icon>
             </a>
           </ng-template>
           <div style="display:flex">
-            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;"
-            [class.device-section]="hideSection"
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="!hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"

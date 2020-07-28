@@ -28,6 +28,7 @@ export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterVi
     autocompleteOptions: any;
     margin: any;
     size: string;
+    arialabelledby: string;
     onClickSuffix: EventEmitter<any>;
     onClickPrefix: EventEmitter<any>;
     onChange: EventEmitter<string>;

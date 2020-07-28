@@ -393,7 +393,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         objPaymentNotification = new PaymentNotification();
                         objPaymentNotification.PaymentRowId = objRdr.GetInt16("RECORD_ID");
                         objPaymentNotification.UserId = objRdr.GetInt16("USER_ID");
-                        objPaymentNotification.UserName = objCache.GetSystemLoginName(objRdr.GetInt16("USER_ID"), objUserLogin.DatabaseId, connectionStringKeys.RMXSecurity);
+                        objPaymentNotification.UserName = objCache.GetSystemUserFullName(objRdr.GetInt16("USER_ID"), connectionStringKeys.RMXSecurity);
                         objPaymentNotification.LobCode = objRdr.GetInt16("LINE_OF_BUS_CODE");
                         objPaymentNotification.LineOfBusiness = objCache.GetShortCode(objRdr.GetInt16("LINE_OF_BUS_CODE")) + " - " + objCache.GetCodeDesc(objRdr.GetInt16("LINE_OF_BUS_CODE"));
                         notifyType = objRdr.GetInt16("NOTIFY_TYPE");
@@ -427,22 +427,22 @@ namespace Claims.UtilitiesAPI.Helpers
                 switch (item.Key)
                 {
                     case "notifyPeriod_option1":
-                        dictNotifyPeriod.Add((int)ConstantId.Zero, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Zero, item.Value);
                         break;
                     case "notifyPeriod_option2":
-                        dictNotifyPeriod.Add((int)ConstantId.One, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.One, item.Value);
                         break;
                     case "notifyPeriod_option3":
-                        dictNotifyPeriod.Add((int)ConstantId.Two, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Two, item.Value);
                         break;
                     case "notifyPeriod_option4":
-                        dictNotifyPeriod.Add((int)ConstantId.Three, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Three, item.Value);
                         break;
                     case "notifyPeriod_option5":
-                        dictNotifyPeriod.Add((int)ConstantId.Four, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Four, item.Value);
                         break;
                     case "notifyPeriod_option6":
-                        dictNotifyPeriod.Add((int)ConstantId.Five, item.Key);
+                        dictNotifyPeriod.Add((int)ConstantId.Five, item.Value);
                         break;
                     default:
                         break;
@@ -455,13 +455,13 @@ namespace Claims.UtilitiesAPI.Helpers
                 switch (item.Key)
                 {
                     case "dateCriteria_option1":
-                        dictDateCriteria.Add((int)ConstantId.Ten, item.Key);
+                        dictDateCriteria.Add((int)ConstantId.Ten, item.Value);
                         break;
                     case "dateCriteria_option2":
-                        dictDateCriteria.Add((int)ConstantId.Twenty, item.Key);
+                        dictDateCriteria.Add((int)ConstantId.Twenty, item.Value);
                         break;
                     case "dateCriteria_option3":
-                        dictDateCriteria.Add((int)ConstantId.Thirty, item.Key);
+                        dictDateCriteria.Add((int)ConstantId.Thirty, item.Value);
                         break;
                     default:
                         break;
