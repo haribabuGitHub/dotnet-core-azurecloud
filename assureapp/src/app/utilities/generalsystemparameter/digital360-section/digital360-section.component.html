@@ -1,10 +1,12 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 <div class="row">
   <div class="col-md-4">
-    <label for="Use Digital 360 Integration" class="control-label">Use Digital 360 Integration
-    </label>
+ 
+    <assureclaims-common-label id="lbl_useDigital360" [text]="'Use Digital 360 Integration'">
+  </assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
+      <assureclaims-common-checkbox id="useDigital360" labelPosition="after" 
+      arialabelledby="lbl_useDigital360" (onChange)="onChange()"
         formControlName="useDigital360">
       </assureclaims-common-checkbox>
     </div>
@@ -13,33 +15,35 @@
 <div class="row">
   <div class="col-md-4">
    
-    <assureclaims-common-label [text]="'Digital 360 Url'"
+    <assureclaims-common-label [text]="'Digital 360 Url'" id="lbl_digital360Url"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-textinput labelPosition="after"
+      <assureclaims-common-textinput id="digital360Url" arialabelledby="lbl_digital360Url" labelPosition="after"
         formControlName="digital360Url">
       </assureclaims-common-textinput>
     </div>
   </div>
   <div class="col-md-4">
-    <assureclaims-common-label [text]="'Digital 360 User Id'"
+    <assureclaims-common-label id="lbl_digital360UserId" [text]="'Digital 360 User Id'"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
-      <assureclaims-common-textinput labelPosition="after"
+      <assureclaims-common-textinput id="digital360UserId"
+      arialabelledby="lbl_digital360UserId" labelPosition="after"
         formControlName="digital360UserId">
       </assureclaims-common-textinput>
     </div>
   </div>
   <div class="col-md-4">
-     <assureclaims-common-label [text]="'Digital 360 Password'"
+     <assureclaims-common-label id="lbl_digital360Password" [text]="'Digital 360 Password'"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
-      <assureclaims-common-password labelPosition="after"
+      <assureclaims-common-password id="digital360Password" 
+      arialabelledby="lbl_digital360Password" labelPosition="after"
         formControlName="digital360Password">
       </assureclaims-common-password>
      
@@ -50,36 +54,38 @@
 </div>
 <div class="row">
   <div class="col-md-4">
-    <assureclaims-common-label [text]="'Organization Id'"
+    <assureclaims-common-label id="lbl_digital360OrganizationId" [text]="'Organization Id'"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
-      <assureclaims-common-textinput labelPosition="after"
+      <assureclaims-common-textinput id="digital360OrganizationId" 
+       labelPosition="after" arialabelledby="lbl_digital360OrganizationId"
         formControlName="digital360OrganizationId">
       </assureclaims-common-textinput>
     </div>
   </div>
   <div class="col-md-4">
    
-    <assureclaims-common-label [text]="'Template Id'"
+    <assureclaims-common-label [text]="'Template Id'" id="lbl_digital360TemplateId"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-textinput labelPosition="after"
-        formControlName="digital360TemplateId">
+      <assureclaims-common-textinput labelPosition="after" id="digital360TemplateId"
+      arialabelledby="lbl_digital360TemplateId" formControlName="digital360TemplateId">
       </assureclaims-common-textinput>
     </div>
   </div>
   <div class="col-md-4">
    
-    <assureclaims-common-label [text]="'Event Type'"
+    <assureclaims-common-label [text]="'Event Type'" id="lbl_eventTypeCode360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest"
+        id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest"
         [resourcerequest]="resourceRequest" formControlName="eventTypeCode360">
       </assureclaims-common-code-lookup>
     </div>
@@ -87,37 +93,37 @@
 </div>
 <div class="row">
   <div class="col-md-4">
-    <assureclaims-common-label [text]="'Event Status'"
+    <assureclaims-common-label [text]="'Event Status'" id="lbl_eventStatusCode360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="eventStatusCode360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_eventStatusCode360"
         [resourcerequest]="resourceRequest" formControlName="eventStatusCode360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
   <div class="col-md-4">
     
-    <assureclaims-common-label [text]="'Department'"
+    <assureclaims-common-label [text]="'Department'" id="lbl_departmentCode360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="departmentCode360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_departmentCode360"
         [resourcerequest]="resourceRequest" formControlName="departmentCode360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
   <div class="col-md-4">
     
-    <assureclaims-common-label [text]="'Policy Lob for General Claim'"
+    <assureclaims-common-label [text]="'Policy Lob for General Claim'" id="lbl_policyLobCodeGC360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="policyLobCodeGC360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_policyLobCodeGC360"
         [resourcerequest]="resourceRequest" formControlName="policyLobCodeGC360">
       </assureclaims-common-code-lookup>
     </div>
@@ -125,38 +131,38 @@
 </div>
 <div class="row">
   <div class="col-md-4">
-    <assureclaims-common-label [text]="'Claim Type for General Claim'"
+    <assureclaims-common-label [text]="'Claim Type for General Claim'" id="lbl_claimTypeCodeGC360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="claimTypeCodeGC360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_claimTypeCodeGC360"
         [resourcerequest]="resourceRequest" formControlName="claimTypeCodeGC360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
   <div class="col-md-4">
     
-    <assureclaims-common-label [text]="'Policy Lob for Vehicle Accident'"
+    <assureclaims-common-label [text]="'Policy Lob for Vehicle Accident'" id="lbl_policyLobCodeVA360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="policyLobCodeVA360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_policyLobCodeVA360"
         [resourcerequest]="resourceRequest" formControlName="policyLobCodeVA360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
   <div class="col-md-4">
    
-    <assureclaims-common-label [text]="'Claim Type for Vehicle Accident'"
+    <assureclaims-common-label [text]="'Claim Type for Vehicle Accident'" id="lbl_claimTypeCodeVA360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="claimTypeCodeVA360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_claimTypeCodeVA360"
         [resourcerequest]="resourceRequest" formControlName="claimTypeCodeVA360">
       </assureclaims-common-code-lookup>
     </div>
@@ -165,12 +171,12 @@
 <div class="row">
   <div class="col-md-4">
    
-    <assureclaims-common-label [text]="'Claim Status'"
+    <assureclaims-common-label [text]="'Claim Status'" id="lbl_claimStatusCode360"
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE"
+      <assureclaims-common-code-lookup id="claimStatusCode360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_claimStatusCode360"
         [resourcerequest]="resourceRequest" formControlName="claimStatusCode360">
       </assureclaims-common-code-lookup>
     </div>
