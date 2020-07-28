@@ -393,9 +393,9 @@ class InterceptorService {
             Authorization: 'bearer ' + ((localStorage.getItem('rma.csc.com.session') == null) ?
                 '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
             clientId: '' + localStorage.getItem('rma.csc.com.clientId') == null ?
-                localStorage.getItem('rma.csc.com.clientId') : '0',
-            userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-            dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, '')
+                localStorage.getItem('rma.csc.com.clientId') : '0'
+            // userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
+            // dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, '')
         };
         /** @type {?} */
         const headersConfig = new HttpHeaders(headerJson);
