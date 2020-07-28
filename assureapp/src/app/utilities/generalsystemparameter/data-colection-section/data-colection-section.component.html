@@ -8,9 +8,9 @@
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblUseDataCollTemplate"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useIncidentCollection" [text]="resources?.lblUseDataCollTemplate"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
+        <assureclaims-common-checkbox id="useIncidentCollection" arialabelledby="lbl_useIncidentCollection" labelPosition="after" (onChange)="onChange()"
           formControlName="useIncidentCollection">
         </assureclaims-common-checkbox>
       </div>

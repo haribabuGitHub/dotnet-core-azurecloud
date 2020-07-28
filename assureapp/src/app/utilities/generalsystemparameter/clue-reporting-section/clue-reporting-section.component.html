@@ -1,9 +1,9 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 <div class="row">
   <div class="col-md-4">
-    <assureclaims-common-label [text]="resources.lblUseCLUEReporting"></assureclaims-common-label>
+    <assureclaims-common-label id="lbl_useCLUEReportingFields" [text]="resources.lblUseCLUEReporting"></assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
+      <assureclaims-common-checkbox id="useCLUEReportingFields" arialabelledby="lbl_useCLUEReportingFields" labelPosition="after"
         formControlName="useCLUEReportingFields">
       </assureclaims-common-checkbox>
     </div>

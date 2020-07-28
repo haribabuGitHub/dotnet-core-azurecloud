@@ -10,6 +10,7 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectionStra
 })
 export class LabelComponent implements OnInit, OnChanges {
   @Input() text = '';
+  @Input() id: string;
   @Input() required = false;
 
   requiredFormat = RequiredFormat.STAR;

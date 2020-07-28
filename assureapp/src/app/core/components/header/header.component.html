@@ -61,7 +61,7 @@
     <nav class="nav">
       <ul class="nav-list nav-list--cleared">
         <li class="nav-item active">
-          <a routerlinkactive="active" class="active nav-link" aria-label="Settings"
+          <a routerlinkactive="active" class="active nav-link" aria-label="Utility Menu"
           style="padding: 0%; cursor: pointer;" title="" rel="" target="_self"
             [routerLink]="['/utilities']">
             <mat-icon class="mat-icon material-icons mat-icon-no-color" style="font-size: 38px; color: #020202c7;">
@@ -74,7 +74,7 @@
 
   </div>
   <div class="user d-inline-block">
-    <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" [attr.aria-label]="useLoginName">
       <span class="name">
         {{useLoginName}}</span>
       <span>
@@ -85,7 +85,7 @@
     </button>
   </div>
   <div class="user d-inline-block logout" style="margin-right: 2%;">
-    <button class="btn btn-empty p-0" type="button" (click)="logout()">
+    <button class="btn btn-empty p-0" type="button" (click)="logout()" aria-label="logout">
       <span>
         <div class="account-avatar">
           <mat-icon class="mat-icon material-icons mat-icon-no-color">

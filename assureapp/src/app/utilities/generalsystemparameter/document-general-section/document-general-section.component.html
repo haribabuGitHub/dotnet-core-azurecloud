@@ -1,35 +1,42 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblUsePaperVisionDocSys"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_usePaperVisionInterface" [text]="resources?.lblUsePaperVisionDocSys">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="usePaperVisionInterface">
+        <assureclaims-common-checkbox id="usePaperVisionInterface" arialabelledby="lbl_usePaperVisionInterface"
+          labelPosition="after" formControlName="usePaperVisionInterface">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblUseMediaViewInf"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useMediaViewInterface" [text]="resources?.lblUseMediaViewInf">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="useMediaViewInterface">
+        <assureclaims-common-checkbox id="useMediaViewInterface" arialabelledby="lbl_useMediaViewInterface"
+          labelPosition="after" formControlName="useMediaViewInterface">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblCanvasDoctype"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_canvasDocumentType" [text]="resources?.lblCanvasDoctype">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" [gridstaterequest]="gridCodeStateRequest"
-          formControlName="canvasDocumentType">
+        <assureclaims-common-code-lookup id="canvasDocumentType" arialabelledby="lbl_canvasDocumentType"
+          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="canvasDocumentModelRequest" [resourcerequest]="resourceRequest"
+          [gridstaterequest]="gridCodeStateRequest" formControlName="canvasDocumentType">
         </assureclaims-common-code-lookup>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblAckClmLetter"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_claimLetterFlag" [text]="resources?.lblAckClmLetter">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="claimLetterFlag">
+        <assureclaims-common-checkbox id="claimLetterFlag" arialabelledby="lbl_claimLetterFlag" labelPosition="after"
+          formControlName="claimLetterFlag">
         </assureclaims-common-checkbox>
       </div>
     </div>

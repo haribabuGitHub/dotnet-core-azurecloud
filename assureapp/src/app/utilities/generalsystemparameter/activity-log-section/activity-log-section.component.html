@@ -1,9 +1,9 @@
 <div class="form-group" [formGroup]="parentFormGroup"><div class="row">
   <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblEnblActLog"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_enableClaimActivityLog" [text]="resources.lblEnblActLog"></assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="enableClaimActivityLog">
+      <assureclaims-common-checkbox id="enableClaimActivityLog" arialabelledby="lbl_enableClaimActivityLog" labelPosition="after"
+        formControlName="enableClaimActivityLog" aria-label="test1">
       </assureclaims-common-checkbox>
     </div>
   </div>
