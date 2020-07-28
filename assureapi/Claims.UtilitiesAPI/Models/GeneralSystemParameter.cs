@@ -1,10 +1,16 @@
-﻿
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using Claims.Models;
+﻿// <copyright file="GeneralSystemParameter.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Claims.UtilitiesAPI.Models
 {
+    using System.Collections.Generic;
+    using Claims.Models;
+    using Newtonsoft.Json;
+
+    /// <summary>
+    /// GeneralSystemParameter Model Class.
+    /// </summary>
     public class GeneralSystemParameter : ViewModel
     {
         /// <summary>
@@ -62,7 +68,7 @@ namespace Claims.UtilitiesAPI.Models
         public int EvCaptionLevel { get; set; }
 
         /// <summary>
-        /// Gets or sets the ev include year flag.
+        /// Gets or sets a value indicating whether include event year.
         /// </summary>
         /// <value>
         /// The ev include year flag.
@@ -71,7 +77,7 @@ namespace Claims.UtilitiesAPI.Models
         public bool EvIncludeYearFlag { get; set; }
 
         /// <summary>
-        /// Gets or sets the automatic select policy.
+        /// Gets or sets a value indicating whether automatic select policy.
         /// </summary>
         /// <value>
         /// The automatic select policy.
@@ -80,7 +86,7 @@ namespace Claims.UtilitiesAPI.Models
         public bool AutoSelectPolicy { get; set; }
 
         /// <summary>
-        /// Gets or sets the automatic number veh.
+        /// Gets or sets a value indicating whether automatic number veh.
         /// </summary>
         /// <value>
         /// The automatic number veh.
@@ -98,7 +104,7 @@ namespace Claims.UtilitiesAPI.Models
         public bool DefaultDept { get; set; }
 
         /// <summary>
-        /// Gets or sets the default time.
+        /// Gets or sets a value indicating whether default time.
         /// </summary>
         /// <value>
         /// The default time.
@@ -107,7 +113,7 @@ namespace Claims.UtilitiesAPI.Models
         public bool DefaultTime { get; set; }
 
         /// <summary>
-        /// Gets or sets the billing flag.
+        /// Gets or sets a value indicating whether billing flag.
         /// </summary>
         /// <value>
         /// The billing flag.
@@ -116,12 +122,12 @@ namespace Claims.UtilitiesAPI.Models
         public bool BillingFlag { get; set; }
 
         /// <summary>
-        /// Activation code to enable Policy Billing setting
+        /// Gets or sets Activation code to enable Policy Billing setting.
         /// </summary>
         public string BillingFlagActivationCode { get; set; }
 
         /// <summary>
-        /// Gets or sets the enable VSS.
+        /// Gets or sets a value indicating whether enable VSS.
         /// </summary>
         /// <value>
         /// The enable VSS.
@@ -162,16 +168,16 @@ namespace Claims.UtilitiesAPI.Models
         public bool MultipleReInsurer { get; set; }
 
         /// <summary>
-        /// Gets or sets the Use Incident Collection.
+        /// Gets or sets the Use Data Collection.
         /// </summary>
         /// <value>
-        /// The Use Incident Collection.
+        /// The Use Data Collection.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseIncidentCollection']")]
         public int UseIncidentCollection { get; set; }
 
         /// <summary>
-        /// Activation code to enable Incident Collection setting
+        /// Gets or sets Activation code to enable Data Collection setting.
         /// </summary>
         public string UseIncidentCollectionActivationCode { get; set; }
 
@@ -194,9 +200,51 @@ namespace Claims.UtilitiesAPI.Models
         public int ExtendEvaluationMode { get; set; }
 
         /// <summary>
-        /// Activation code to enable Extend Evaluation Mode
+        /// Gets or sets Activation code to enable Extend Evaluation Mode.
         /// </summary>
         public string ExtendEvaluationModeActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Use Data Collection Templates.
+        /// </summary>
+        /// <value>
+        /// The Use Data Collection Templates.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDefaultTemplates']")]
+        public bool UseDataCollectionTemplates { get; set; }
+
+        /// <summary>
+        /// Gets or sets Activation code to enable Data Collection Templates.
+        /// </summary>
+        public string UseDataCollectionTemplatesActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Use PaperVision Interface.
+        /// </summary>
+        /// <value>
+        /// The UsePaperVisionInterface.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UsePaperVisionInterface']")]
+        public bool UsePaperVisionInterface { get; set; }
+
+        /// <summary>
+        /// Gets or sets Activation code to enable PaperVisionInterface.
+        /// </summary>
+        public string UsePaperVisionInterfaceActivationCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether UseMediaViewInterface.
+        /// </summary>
+        /// <value>
+        /// The Use MediaViewInterface.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseMediaViewInterface']")]
+        public bool UseMediaViewInterface { get; set; }
+
+        /// <summary>
+        /// Gets or sets Activation code to enable MediaViewInterface.
+        /// </summary>
+        public string UseMediaViewInterfaceActivationCode { get; set; }
 
         /// <summary>
         /// Gets or sets the Temporard AccessCount.
@@ -1528,6 +1576,20 @@ namespace Claims.UtilitiesAPI.Models
         public string ODGRTWEnableActivationCode { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [ODGRiskScoreEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [ODGRiskScoreEnable]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGRiskScoreEnable']")]
+        public bool ODGRiskScoreEnable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Activation code to enable ODG RiskScore Enable.
+        /// </summary>
+        public string ODGRiskScoreEnableActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the ODGRTWAPIURL.
         /// </summary>
         /// <value>
@@ -1578,18 +1640,13 @@ namespace Claims.UtilitiesAPI.Models
         public string ODGRCAUTHTOKEN { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [ODGMTGuidelinesEnable].
+        /// Gets or sets the ODGInterfaceName.
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [ODGMTGuidelinesEnable]; otherwise, <c>false</c>.
+        /// The ODGInterfaceName.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGMTGuidelinesEnable']")]
-        public bool ODGMTGuidelinesEnable { get; set; }
-
-        /// <summary>
-        /// Activation code to enable ODGMT Guidelines setting
-        /// </summary>
-        public string ODGMTGuidelinesEnableActivationCode { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ODGInterfaceName']")]
+        public string ODGInterfaceName { get; set; }
 
         /// <summary>
         /// Gets or sets the ODGRMTURL.
@@ -2462,7 +2519,6 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The TMUserIdStr.
         /// </value>
-        /// 
         [JsonIgnore]
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TMUserIdList']/UserGroup", RowNodeName = "TMUserGroup")]
         public List<string> TMUserIdList { get; set; }

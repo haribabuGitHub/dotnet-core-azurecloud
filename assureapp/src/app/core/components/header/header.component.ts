@@ -1,9 +1,11 @@
+import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ConfirmationDialogService, MessageService } from 'assureclaims-common';
 import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
+import { CoreEvent } from '../../enums/core-event.enum';
 
 declare let $: any;
 
@@ -23,7 +25,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   constructor(private helper: HeaderService, private router: Router,
     private confirmationDialogService: ConfirmationDialogService,
     private _localStorageService: LocalStorageService,
-    private messageService: MessageService) {
+    private messageService: MessageService,
+    private sharedServiceEvent: SharedService) {
 
   }
 
@@ -53,6 +56,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     });
 
 
+  }
+
+  openClose = () => {
+    this.sharedServiceEvent.sendEvent(CoreEvent.SIDENAVEVENT);
   }
 
   ngOnDestroy() {

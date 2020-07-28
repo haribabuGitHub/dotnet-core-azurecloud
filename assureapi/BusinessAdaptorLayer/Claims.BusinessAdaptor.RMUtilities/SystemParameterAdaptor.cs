@@ -25,12 +25,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
 		#region Public Methods
 
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.Get() method.		
+		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.Get() method.		
 		/// </summary>
 		/// <param name="p_objXmlIn">Input XML document
 		/// </param>
 		/// <param name="p_objXmlOut">XML containing the results
-		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -86,12 +86,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
         //rgupta221 JIRA RMA-35024
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.Save() method.		
+		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.Save() method.		
 		/// </summary>
 		/// <param name="p_objXmlIn">Input XML document
 		/// </param>
 		/// <param name="p_objXmlOut">XML containing the results
-		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -119,12 +119,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
 
 
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseCaseMgt() method.		
+		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseCaseMgt() method.		
 		/// </summary>
 		/// <param name="p_objXmlIn">Input XML document
 		/// </param>
 		/// <param name="p_objXmlOut">XML containing the results
-		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool UseCaseMgt(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -149,12 +149,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
 		}
 
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseScriptEditor() method.		
+		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseScriptEditor() method.		
 		/// </summary>
 		/// <param name="p_objXmlIn">Input XML document
 		/// </param>
 		/// <param name="p_objXmlOut">XML containing the results
-		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool UseScriptEditor(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -180,12 +180,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
 
 
         /// <summary>
-        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseClaimDelTool() method.		
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseClaimDelTool() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         public bool UseClaimDelTool(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -210,12 +210,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
 
         /// <summary>
-        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseCarrierClaims() method.		
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseCarrierClaims() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         public bool UseCarrierClaims(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -243,12 +243,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
         /// Author: Sumit Kumar
         /// Date : 02/07/2010
         /// Description: Method to activate BRS
-        ///	This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseBRS() method.		
+        ///	This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseBRS() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///	The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///	The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         public bool UseBRS(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -276,12 +276,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
         /// Author: Sumit Kumar
         /// Date : 02/07/2010
         /// Description: Method to activate Lines of Business (GC,DI,PC,VA and WC)
-        ///	This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseLOB() method.		
+        ///	This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseLOB() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///	The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///	The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         public bool UseLOB(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -312,12 +312,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
 
 		/// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseEnhPol() method.		
+		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseEnhPol() method.		
 		/// </summary>
 		/// <param name="p_objXmlIn">Input XML document
 		/// </param>
 		/// <param name="p_objXmlOut">XML containing the results
-		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool UseEnhPol(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -342,12 +342,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
 		}
 
         /// <summary>
-        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UsePolicyBilling() method.		
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UsePolicyBilling() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         public bool UsePolicyBilling(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -372,12 +372,42 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
 
         /// <summary>
-		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseIncidentCollection() method.		
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseDataCollectionTemplates() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseDataCollectionTemplates(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys;			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseDataCollectionTemplates(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseIncidentCollection.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseIncidentCollection() method.		
 		/// </summary>
 		/// <param name="p_objXmlIn">Input XML document
 		/// </param>
 		/// <param name="p_objXmlOut">XML containing the results
-		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+		///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool UseIncidentCollection(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -403,16 +433,16 @@ namespace Claims.BusinessAdaptor.RMUtilities
 
         ///Raman Bhatia:R8: Use Media View Setting : July 05 2011
         /// <summary>
-        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseMediaViewInterface() method.		
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UsePSOReportingSys() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-		
-		 public bool UsePSOReportingSys(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+
+        public bool UsePSOReportingSys(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             SystemParameter objSys = null; 			
             try
@@ -432,14 +462,74 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 return false;
             }
         }
-		        
+
         /// <summary>
-        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseSSO() method.		
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UsePaperVisionInterface() method.		
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UsePaperVisionInterface(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys;			
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UsePaperVisionInterface(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UsePaperVisionInterface.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseMediaViewInterface() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+        public bool UseMediaViewInterface(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseMediaViewInterface(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseMediaViewInterface.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseSSO() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
         public bool UseSSO(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -550,12 +640,12 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
 
         /// <summary>
-        ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseODGMTAndRTW() method.		      
+        ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGMTAndRTW() method.		      
         /// </summary>
         /// <param name="p_objXmlIn">Input XML document
         /// </param>
         /// <param name="p_objXmlOut">XML containing the results
-        ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SystemParameter.xml
+        ///		The structure of the output XML document would be as in  in Claims.Application.RMUtilities.SystemParameter.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		      
         /// <returns>True/False for success or failure of the function</returns>
         public bool UseODGMT(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
@@ -579,7 +669,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
             }
         }
         /// <summary>
-        /// ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseODGRTW() method.	
+        /// ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGRTW() method.	
         /// </summary>
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
@@ -650,7 +740,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
         
         /// <summary>
-        /// This method is a wrapper to Riskmaster.Application.RMUtilities.SystemParameter.UseODGRC() method.	
+        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGRC() method.	
 
         /// </summary>
         /// <param name="p_objXmlIn"></param>

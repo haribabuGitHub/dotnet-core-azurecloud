@@ -2,24 +2,21 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="Autonumber Vehicle ID(VIN)" class="control-label">Autonumber Vehicle ID(VIN)</label>
+      <assureclaims-common-label [text]="resources.lblAutoNumVeh"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="autoNumberVeh">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="autoNumberVeh">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Include Physician Med. and Employee in Physician Search" class="control-label">
-        Include Physician Med. and Employee in Physician Search</label>
+      <assureclaims-common-label [text]="resources.lblInclPhyMednEmp"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="physicianSearchFlag">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="physicianSearchFlag">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Org. Level for Time Zone validation" class="control-label">Org. Level for Time Zone
-        validation</label>
+      <assureclaims-common-label [text]="resources.lblOrgLvl4TimeZone"></assureclaims-common-label>
       <div>
         <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
           formControlName="orgTimeZoneLevel"></assureclaims-common-dropdown>
@@ -28,44 +25,39 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Autonumber Property ID (PIN)" class="control-label">Autonumber Property ID (PIN)</label>
+      <assureclaims-common-label [text]="resources.lblAutoNumPropId"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="autoNumPin">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="autoNumPin">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Enable Multiple Addresses for Entities" class="control-label">Enable Multiple Addresses
-        for Entities</label>
+      <assureclaims-common-label [text]="resources.lblEnblMultAdd4Entity"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="useMultipleAddresses">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useMultipleAddresses">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Enable Add/Modify Addresses" class="control-label">Enable Add/Modify Addresses</label>
+      <assureclaims-common-label [text]="resources.lblEnblAddModfyAdd"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="addModifyAddress">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="addModifyAddress">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Use Multiple Body Parts and Injury/Illness Mapping" class="control-label">Use Multiple
-        Body Parts and Injury/Illness Mapping</label>
+      <assureclaims-common-label [text]="resources.lblUseMultiBodyParts"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="mulBodyInjIllMapping">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="mulBodyInjIllMapping">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Filter Entity by Effective Date" class="control-label">Filter Entity by Effective
-        Date</label>
+      <assureclaims-common-label [text]="resources.lblFltrEntityByEffDate"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="statusActive">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="statusActive">
         </assureclaims-common-checkbox>
       </div>
     </div>

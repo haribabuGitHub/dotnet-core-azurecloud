@@ -36,6 +36,8 @@ export class AssureCrudTableComponent implements OnInit {
   @Input() createRequest: IRequest;
   @Input() allowserverSideRequest = false;
   @Input() isAddRequired = false;
+  @Input() isEditRequired = false;
+  @Input() isDeleteRequired = false;
   @Input() uniqueIdentifier = '';
   @Input() resource: { [key: string]: string };
   //Child to Parent

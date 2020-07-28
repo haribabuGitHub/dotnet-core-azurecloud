@@ -15,9 +15,11 @@ export class TokenAccessSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  tokenAPICount = '';
 
   constructor() { }
   ngOnInit() {
+    // this.tokenAPICount = this.parentFormGroup.get('tokenApiHitCount').get
     this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
       if (val) {
         this.isVisible = true;

@@ -26,5 +26,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       this.licenceOptions = this.helper.licenceOptions;
     }
   }
+  onChange = () => {
 
+  }
 }

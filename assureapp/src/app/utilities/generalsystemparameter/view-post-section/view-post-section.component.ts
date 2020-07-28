@@ -4,17 +4,17 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 
 const TPAReq: IRequest = {
-  url: '/GeneralSystemParameter/tpacodemappings',
+  url: 'GeneralSystemParameter/tpacodemappings',
   methodtype: EMethod.GET
 };
 
 const TPACreateReq: IRequest = {
-  url: '/GeneralSystemParameter/tpacodemappings',
+  url: 'GeneralSystemParameter/tpacodemappings',
   methodtype: EMethod.PUT
 };
 
 const TPADeleteRequest: IRequest = {
-  url: '/GeneralSystemParameter/tpacodemapping/{tpaId}',
+  url: 'GeneralSystemParameter/tpacodemapping/{tpaId}',
   methodtype: EMethod.DELETE
 };
 

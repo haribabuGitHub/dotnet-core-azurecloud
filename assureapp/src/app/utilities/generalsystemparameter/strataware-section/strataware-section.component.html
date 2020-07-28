@@ -2,20 +2,43 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="Use StrataWare" class="control-label">Use StrataWare</label>
+      <assureclaims-common-label [text]="resources.lblUseStrataWare"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="strataWare">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="strataWare">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Use single user for StrataWare sign on" class="control-label">Use single user for
-        StrataWare sign on</label>
+      <assureclaims-common-label [text]="resources.lblUseSnglUse4StrataWare"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="useSingleUserStrataWare">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useSingleUserStrataWare">
         </assureclaims-common-checkbox>
       </div>
     </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblUser"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-user-lookup [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]"
+          (resultChange)="setValue($event)" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.MULTI" [usergridrequest]="userGridRequest"
+          [usergridstaterequest]="userGridStateRequest" [resourcerequest]="{}" formControlName="tmEmailUsersList">
+        </assureclaims-common-user-lookup>
+      </div>
+    </div>
   </div>
-</div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblCnsumrSrvcURL"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" formControlName="stratawareConsumerUrl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblSrvcProviderURL"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" formControlName="stratwareServiceUrl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>

@@ -1,25 +1,21 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <label for="Search on Short Code & Code Description" class="control-label">Search on Short Code & Code
-        Description</label>
+      <assureclaims-common-label [text]="resources.lblSrchShtCodeNDesc"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="searchCodeDescription">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="searchCodeDescription">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Lookup Typeahead Min Length (Entity)" class="control-label">Lookup Typeahead Min Length
-        (Entity) </label>
+      <assureclaims-common-label [text]="resources.lblLkupTypAhdEntity"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput formControlName="typeaheadLengthEnitity">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Lookup Typeahead Min Length (Others)" class="control-label">Lookup Typeahead Min Length
-        (Others)</label>
+      <assureclaims-common-label [text]="resources.lblLkupTypAhdOthers"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput formControlName="typeaheadLengthOthers">
         </assureclaims-common-textinput>
@@ -28,18 +24,18 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Multiple Insurers for Policy" class="control-label">Multiple Insurers for Policy</label>
+      <assureclaims-common-label [text]="resources.lblUseEntPayApproval"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="multipleInsurer">
+        <assureclaims-common-checkbox labelPosition="after" formControlName="useEntityApproval">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Multiple Re-Insurers for Policy" class="control-label">Multiple Re-Insurers for Policy
-      </label>
+      <assureclaims-common-label [text]="resources.lblFinancialHistEvalDate"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="multipleReInsurer">
-        </assureclaims-common-checkbox>
+        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="finHistoryEvalListOption"
+          formControlName="finHis">
+        </assureclaims-common-dropdown>
       </div>
     </div>
   </div>

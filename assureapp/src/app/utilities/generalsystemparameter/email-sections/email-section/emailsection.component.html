@@ -1,20 +1,17 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <label for="SMTP Mail Server" class="control-label">SMTP Mail Server</label>
+      <assureclaims-common-label [text]="resources.lblSMTPMailSrvr"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number" formControlName="smtpSvr" aria-disabled="true" disabled="true">
+        <assureclaims-common-textinput type="text" formControlName="smtpSvr" aria-disabled="true" disabled="true">
         </assureclaims-common-textinput>
       </div>
     </div>
 
     <div class="col-md-4">
-      <label for="Size Limit(in MB) for Files that can be emailed
-    using Outlook" class="control-label">Size Limit(in MB) for Files that can be emailed
-        using Outlook</label>
+      <assureclaims-common-label [text]="resources.lblSizeLmt4OtlkMailFile"></assureclaims-common-label>
       <div>
-        <assureclaims-common-number formControlName="fileSizeLimitForOutlook"
-        >
+        <assureclaims-common-number formControlName="fileSizeLimitForOutlook">
         </assureclaims-common-number>
       </div>
     </div>

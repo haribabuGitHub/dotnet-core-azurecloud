@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, forwardRef, OnChanges } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
@@ -27,16 +27,17 @@ export class CheckboxComponent implements OnInit, ControlValueAccessor {
   @Input() margin: any;
   @Input() size: any;
   @Output() checkedChange: EventEmitter<any> = new EventEmitter<any>();
-
+  @Output() OnChange: EventEmitter<boolean> = new EventEmitter<boolean>();
   constructor() { }
 
   ngOnInit() {
   }
 
-  onChange = (value) => {
+  onCheckedclk = (value) => {
     this.checked = value;
     this.onChecked(this.checked);
     this.checkedChange.emit(this.checked);
+    this.OnChange.emit(this.checked);
   }
 
   onTouched = () => { };

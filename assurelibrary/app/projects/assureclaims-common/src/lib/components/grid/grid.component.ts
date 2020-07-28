@@ -96,7 +96,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
       this.gridOptions.columnDefs = JSON.parse(response).columns;
       this.columnVisibiltyOptions =
         this.processColumnVisibiltyState(this.gridOptions.columnDefs);
-      this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
     });
 
     this.gridService.getResource(this.respourceAPI).subscribe((resource: IResource) => {
@@ -148,6 +147,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     this.gridApi = params.api;
     this.gridColumnApi = params.columnApi;
     this.gridService.getData(this.gridRequest).subscribe((response) => {
+      this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.gridOptions.rowData = response._embedded[this.node];
       //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);

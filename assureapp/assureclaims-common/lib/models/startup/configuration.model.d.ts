@@ -96,4 +96,9 @@ export declare enum EMethod {
     PUT = 3,
     DELETE = 4
 }
+export interface OrghEntity {
+    shortCode: string;
+    label: string;
+    value: number;
+}
 export {};
