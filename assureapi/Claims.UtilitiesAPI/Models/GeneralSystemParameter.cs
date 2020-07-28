@@ -748,7 +748,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Strataware User Name.
         /// </value>
-        public Codes StratawareUserName { get; set; }
+        public Users StratawareUserName { get; set; }
 
 		/// <summary>
         /// Gets or sets the Strataware User ID.
@@ -1729,7 +1729,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The Digital360Password.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Password']")]
-        public bool Digital360Password { get; set; }
+        public string Digital360Password { get; set; }
 
         /// <summary>
         /// Gets or sets the Digital360OrganizationId.
