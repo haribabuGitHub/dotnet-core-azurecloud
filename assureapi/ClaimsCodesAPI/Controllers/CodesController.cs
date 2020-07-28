@@ -6,10 +6,12 @@ namespace ClaimsCodesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.Application.CodeList.CodesManager;
     using Claims.Common;
     using Claims.Model;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
@@ -19,6 +21,7 @@ namespace ClaimsCodesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json.Schema;
 
     /// <summary>
     /// The Codes Controller.
@@ -129,9 +132,9 @@ namespace ClaimsCodesAPI.Controllers
             {
                 UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
-                CodeTypeRequest p_objRequest = new CodeTypeRequest();
+                CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
 
-                p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequest>(requestParams);
+                p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
 
                 p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
                 this.sysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
@@ -143,6 +146,7 @@ namespace ClaimsCodesAPI.Controllers
                 {
                     p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : string.Empty);
                 }
+
                 int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
                 int start = (FilterHelper.GetQueryString(this.Request, "start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "start")) : 0) + 1;
 
@@ -197,6 +201,58 @@ namespace ClaimsCodesAPI.Controllers
                 objCodeList = null;
                 codeListType = null;
             }
+        }
+
+        /// <summary>
+        /// CodesOptions.
+        /// </summary>
+        /// <returns>AnonymousType.</returns>
+        [Route("", Name = "ClaimsCodesOptions")]
+        [HttpOptions]
+        public IActionResult CodesOptions()
+        {
+            string lookupSearchFilter = string.Empty;
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            CodeTypeRequest p_objRequest = new CodeTypeRequest();
+            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+            p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequest>(requestParams);
+            p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
+            this.sysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, objUserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+            int res = 0;
+            if (!int.TryParse(p_objRequest.Filter, out res))
+            {
+                p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : string.Empty);
+            }
+
+            Link link = new Link();
+            List<Link> links = new List<Link>();
+            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
+            var schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
+            link.Schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
+            object routeValues = null;
+            routeValues = new { codetablename = p_objRequest.TableName };
+
+            int start = FilterHelper.GetQueryString(this.Request, "start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "start")) : 0;
+            PageLinkBuilder paging = new PageLinkBuilder();
+            string qs = string.Empty;
+            if (requestParams.Count >= 1)
+            {
+                qs = paging.PagingFromQueryString(requestParams, start);
+                link.Href = this.Url.Link("ClaimsCodes", routeValues) + qs;
+            }
+            else
+            {
+                link.Href = this.Url.Link("ClaimsCodes", routeValues) + "?start=" + start;
+            }
+
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+            links.Add(link);
+
+            var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "ClaimsCodes" };
+            return this.Ok(myAnonymousType);
         }
     }
 }

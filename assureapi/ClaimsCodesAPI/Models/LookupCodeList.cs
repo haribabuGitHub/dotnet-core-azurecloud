@@ -29,7 +29,7 @@ namespace ClaimsCodesAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonPropertyName("_links")]
-        public List<PageNavigationLinks> Links { get; set; }
+        public PageNavigationLinks Links { get; set; }
 
         /// <summary>
         /// Gets or sets Embedded.

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Claims.Model
+﻿namespace Claims.Model
 {
     public class CodeTypeRequest
     {
@@ -21,94 +17,6 @@ namespace Claims.Model
         /// <c>true</c> if [b is mobility adjuster]; otherwise, <c>false</c>.
         /// </value>
         public bool bIsMobilityAdjuster { get; set; }
-
-        /// <summary>
-        /// Gets or sets the claimant eid.
-        /// </summary>
-        /// <value>
-        /// The claimant eid.
-        /// </value>
-        public string ClaimantEid { get; set; }
-
-        /// <summary>
-        /// Gets or sets the claimant eid.
-        /// </summary>
-        /// <value>
-        /// The claim type.
-        /// </value>
-        public string ClaimType { get; set; }
-
-        /// <summary>
-        /// Gets or sets the coverage key.
-        /// </summary>
-        /// <value>
-        /// The coverage key.
-        /// </value>
-        public string CoverageKey { get; set; }
-
-        /// <summary>
-        /// Gets or sets the covg seq number.
-        /// </summary>
-        /// <value>
-        /// The covg seq number.
-        /// </value>
-        public string CovgSeqNum { get; set; }
-
-        /// <summary>
-        /// Gets or sets the cov type code identifier.
-        /// </summary>
-        /// <value>
-        /// The cov type code identifier.
-        /// </value>
-        public string CovTypeCodeId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the dept identifier.
-        /// </summary>
-        /// <value>
-        /// The dept e identifier.
-        /// </value>
-        public string DeptEId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the event date.
-        /// </summary>
-        /// <value>
-        /// The event date.
-        /// </value>
-        public string EventDate { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Claim date.
-        /// </summary>
-        /// <value>
-        /// The event date.
-        /// </value>
-        public string ClaimDate { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Policy date.
-        /// </summary>
-        /// <value>
-        /// The event date.
-        /// </value>
-        public string PolicyDate { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Split Date.
-        /// </summary>
-        /// <value>
-        /// The event date.
-        /// </value>
-        public string SplitDate { get; set; }
-
-        /// <summary>
-        /// Gets or sets the event identifier.
-        /// </summary>
-        /// <value>
-        /// The event identifier.
-        /// </value>
-        public string EventId { get; set; }
 
         /// <summary>
         /// Gets or sets the name of the field.
@@ -133,15 +41,7 @@ namespace Claims.Model
         /// The name of the form.
         /// </value>
         public string FormName { get; set; }
-
-        /// <summary>
-        /// Gets or sets the insured eid.
-        /// </summary>
-        /// <value>
-        /// The insured eid.
-        /// </value>
-        public string InsuredEid { get; set; }
-
+        
         /// <summary>
         /// Gets or sets the is ff PMT.
         /// </summary>
@@ -159,22 +59,6 @@ namespace Claims.Model
         public string Jurisdiction { get; set; }
 
         /// <summary>
-        /// Gets or sets the lob.
-        /// </summary>
-        /// <value>
-        /// The lob.
-        /// </value>
-        public string LOB { get; set; }
-
-        /// <summary>
-        /// Gets or sets the loss type code identifier.
-        /// </summary>
-        /// <value>
-        /// The loss type code identifier.
-        /// </value>
-        public string LossTypeCodeId { get; set; }
-
-        /// <summary>
         /// Gets or sets the page number.
         /// </summary>
         /// <value>
@@ -189,30 +73,6 @@ namespace Claims.Model
         /// The parent code identifier.
         /// </value>
         public string ParentCodeID { get; set; }
-
-        /// <summary>
-        /// Gets or sets the policy identifier.
-        /// </summary>
-        /// <value>
-        /// The policy identifier.
-        /// </value>
-        public string PolicyId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the policy lob.
-        /// </summary>
-        /// <value>
-        /// The policy lob.
-        /// </value>
-        public string PolicyLOB { get; set; }
-
-        /// <summary>
-        /// Gets or sets the pol unit row identifier.
-        /// </summary>
-        /// <value>
-        /// The pol unit row identifier.
-        /// </value>
-        public string PolUnitRowId { get; set; }
 
         /// <summary>
         /// Gets or sets the rc row identifier.
@@ -290,13 +150,7 @@ namespace Claims.Model
         /// 
         /// </summary>
         public string DependentId { get; set; }
-        /// <summary>
-        /// Gets or sets the Country ID.
-        /// </summary>
-        /// <value>
-        /// The s Country ID.
-        /// </value>
-        public string CountryID { get; set; } //CountryID new parameter added for JIRA - 49859
+        
 
         /// <summary>
         /// Gets or sets the name of the table.
@@ -322,13 +176,7 @@ namespace Claims.Model
         /// </value>
         public string TransId { get; set; }
 
-        /// <summary>
-        /// Gets or sets the trans seq number.
-        /// </summary>
-        /// <value>
-        /// The trans seq number.
-        /// </value>
-        public string TransSeqNum { get; set; }
+        
 
         /// <summary>
         /// Gets or sets the trigger date.
@@ -388,5 +236,160 @@ namespace Claims.Model
 
         public string Index { get; set; }
 
+    }
+
+    public class CodeTypeRequestParam : CodeTypeRequest
+    {
+        /// <summary>
+        /// Gets or sets the lob.
+        /// </summary>
+        /// <value>
+        /// The lob.
+        /// </value>
+        public string LOB { get; set; }
+
+        /// <summary>
+        /// Gets or sets the claimant eid.
+        /// </summary>
+        /// <value>
+        /// The claimant eid.
+        /// </value>
+        public string ClaimantEid { get; set; }
+
+        /// <summary>
+        /// Gets or sets the dept identifier.
+        /// </summary>
+        /// <value>
+        /// The dept e identifier.
+        /// </value>
+        public string DeptEId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the event date.
+        /// </summary>
+        /// <value>
+        /// The event date.
+        /// </value>
+        public string EventDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Claim date.
+        /// </summary>
+        /// <value>
+        /// The event date.
+        /// </value>
+        public string ClaimDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Policy date.
+        /// </summary>
+        /// <value>
+        /// The event date.
+        /// </value>
+        public string PolicyDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Split Date.
+        /// </summary>
+        /// <value>
+        /// The event date.
+        /// </value>
+        public string SplitDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the policy identifier.
+        /// </summary>
+        /// <value>
+        /// The policy identifier.
+        /// </value>
+        public string PolicyId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the policy lob.
+        /// </summary>
+        /// <value>
+        /// The policy lob.
+        /// </value>
+        public string PolicyLOB { get; set; }
+
+        /// <summary>
+        /// Gets or sets the insured eid.
+        /// </summary>
+        /// <value>
+        /// The insured eid.
+        /// </value>
+        public string InsuredEid { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Country ID.
+        /// </summary>
+        /// <value>
+        /// The s Country ID.
+        /// </value>
+        public string CountryID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the claimant eid.
+        /// </summary>
+        /// <value>
+        /// The claim type.
+        /// </value>
+        public string ClaimType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the coverage key.
+        /// </summary>
+        /// <value>
+        /// The coverage key.
+        /// </value>
+        public string CoverageKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the covg seq number.
+        /// </summary>
+        /// <value>
+        /// The covg seq number.
+        /// </value>
+        public string CovgSeqNum { get; set; }
+
+        /// <summary>
+        /// Gets or sets the cov type code identifier.
+        /// </summary>
+        /// <value>
+        /// The cov type code identifier.
+        /// </value>
+        public string CovTypeCodeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the pol unit row identifier.
+        /// </summary>
+        /// <value>
+        /// The pol unit row identifier.
+        /// </value>
+        public string PolUnitRowId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the trans seq number.
+        /// </summary>
+        /// <value>
+        /// The trans seq number.
+        /// </value>
+        public string TransSeqNum { get; set; }
+
+        /// <summary>
+        /// Gets or sets the loss type code identifier.
+        /// </summary>
+        /// <value>
+        /// The loss type code identifier.
+        /// </value>
+        public string LossTypeCodeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the event identifier.
+        /// </summary>
+        /// <value>
+        /// The event identifier.
+        /// </value>
+        public string EventId { get; set; }
     }
 }

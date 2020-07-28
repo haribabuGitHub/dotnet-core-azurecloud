@@ -334,7 +334,7 @@ namespace Claims.Application.CodeList
         /// <param name="m_iClientId"></param>
         /// <param name="configuration"></param>
         /// <param name="connectionStrings"></param>
-        internal static void EvaluateTriggerDates(StringBuilder sSQL, CodeTypeRequest p_objRequest, string sToday,
+        internal static void EvaluateTriggerDates(StringBuilder sSQL, CodeTypeRequestParam p_objRequest, string sToday,
                                                   string p_sSessionClaimId)
         {
             int sessionClaimId = 0;

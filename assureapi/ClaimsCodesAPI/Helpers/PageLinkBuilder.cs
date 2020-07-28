@@ -44,6 +44,14 @@ namespace ClaimsCodesAPI.Helpers
         /// Initializes a new instance of the <see cref="PageLinkBuilder"/> class.
         /// PageLinkBuilder.
         /// </summary>
+        public PageLinkBuilder()
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PageLinkBuilder"/> class.
+        /// PageLinkBuilder.
+        /// </summary>
         /// <param name="_linkGenerator">_linkGenerator.</param>
         /// <param name="routeName">routeName.</param>
         /// <param name="requestParams">requestParams.</param>
@@ -91,7 +99,7 @@ namespace ClaimsCodesAPI.Helpers
         /// <param name="requestParams">requestParams.</param>
         /// <param name="pageNo">pageNo.</param>
         /// <returns>string.</returns>
-        private string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
+        internal string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)

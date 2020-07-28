@@ -53,16 +53,16 @@ namespace ClaimsCodesAPI.Models
         internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList.Links = new List<PageNavigationLinks>();
+            objLookupCodeList.Links = new PageNavigationLinks();
             objLookupCodeList.Count = objdynamic.Codes.Count;
             objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
-                objLookupCodeList.Links.Add(GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total));
+                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total);
             }
             else
             {
-                objLookupCodeList.Links.Add(NoNavigationPage());
+                objLookupCodeList.Links = NoNavigationPage();
             }
 
             objLookupCodeList.Embedded = new CodesList();
@@ -72,6 +72,10 @@ namespace ClaimsCodesAPI.Models
             if (Conversion.ConvertObjToBool(allCodes, clientId))
             {
                 objLookupCodeList.CurrentPageNumber = 1;
+            }
+            else
+            {
+                objLookupCodeList.CurrentPageNumber = start;
             }
         }
 
@@ -165,7 +169,7 @@ namespace ClaimsCodesAPI.Models
         /// Format Users Response.
         /// </summary>
         /// <param name="users">users.</param>
-        /// <returns>ListUsers</returns>
+        /// <returns>ListUsers.</returns>
         internal static ListUsers FormatUsersResponse(List<UserList> users)
         {
             ListUsers listUsers = new ListUsers();
