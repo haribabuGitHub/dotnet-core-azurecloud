@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Helpers
+namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -39,6 +39,14 @@ namespace ClaimsCodesAPI.Helpers
         /// Gets or sets PreviousPage.
         /// </summary>
         public string PreviousPage { get; set; }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PageLinkBuilder"/> class.
+        /// PageLinkBuilder.
+        /// </summary>
+        public PageLinkBuilder()
+        {
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PageLinkBuilder"/> class.
@@ -91,7 +99,7 @@ namespace ClaimsCodesAPI.Helpers
         /// <param name="requestParams">requestParams.</param>
         /// <param name="pageNo">pageNo.</param>
         /// <returns>string.</returns>
-        private string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
+        internal string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)

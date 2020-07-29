@@ -3,12 +3,11 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI
+namespace Claims.CodesAPI
 {
-    using System.IO;
     using Claims.Application.CodeList.CodesManager;
+    using Claims.CodesAPI.UserGroupList;
     using Claims.Model;
-    using ClaimsCodesAPI.UserGroupList;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -28,7 +27,6 @@ namespace ClaimsCodesAPI
         /// <param name="configuration">configuration.</param>
         public Startup(IConfiguration configuration)
         {
-             
             this.Configuration = configuration;
         }
 
@@ -51,9 +49,13 @@ namespace ClaimsCodesAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+            services.AddTransient<ICodesListManager, CodesListManager>();
+            services.AddTransient<IUsersGroups, UsersGroups>();
+            services.ConfigureServices(this.Configuration);
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            services.SetupJWTServices(this.Configuration);
             services.AddCors(options =>
             {
-                // this defines a CORS policy called "default"
                 options.AddDefaultPolicy(policy =>
                 {
                     policy.AllowAnyOrigin();
@@ -61,18 +63,6 @@ namespace ClaimsCodesAPI
                     policy.AllowAnyHeader();
                 });
             });
-            if (this.Configuration.GetValue<bool>("CloudDeployed"))
-            {
-                services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
-            }
-            else
-            {
-                services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
-            }
-            services.AddTransient<ICodesListManager, CodesListManager>();
-            services.AddTransient<IUsersGroups, UsersGroups>();
-            services.ConfigureServices(this.Configuration);
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -92,7 +82,7 @@ namespace ClaimsCodesAPI
             app.UseCors();
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>

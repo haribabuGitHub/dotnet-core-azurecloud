@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Helpers
+namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -167,7 +167,7 @@ namespace ClaimsCodesAPI.Helpers
         internal static string GetQueryString(HttpRequest request, string key)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-               var queryStrings = request.Query;
+            var queryStrings = request.Query;
             if (queryStrings == null)
             {
                 return string.Empty;

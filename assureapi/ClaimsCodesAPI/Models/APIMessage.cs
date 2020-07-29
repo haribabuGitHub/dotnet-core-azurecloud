@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Models
+namespace Claims.CodesAPI.Models
 {
     using System.Text.Json.Serialization;
 

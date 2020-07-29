@@ -3,12 +3,11 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Models
+namespace Claims.CodesAPI.Models
 {
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
     using Claims.Model;
-    using LookUpAPI.Models;
 
     /// <summary>
     /// LookupCodeList class.
@@ -29,7 +28,7 @@ namespace ClaimsCodesAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonPropertyName("_links")]
-        public List<PageNavigationLinks> Links { get; set; }
+        public PageNavigationLinks Links { get; set; }
 
         /// <summary>
         /// Gets or sets Embedded.
