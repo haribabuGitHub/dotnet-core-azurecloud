@@ -1,13 +1,12 @@
-﻿// <copyright file="SystemUsers.cs" company="DXC">
+﻿// <copyright file="UserGroupResponse.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Models
+namespace Claims.CodesAPI.Models
 {
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
-    using LookUpAPI.Models;
 
     /// <summary>
     /// System Users.

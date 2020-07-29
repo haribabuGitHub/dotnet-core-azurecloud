@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Helpers
+namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;

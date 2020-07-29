@@ -2,30 +2,32 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace ClaimsCodesAPI.Controllers
+namespace Claims.CodesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.Application.CodeList.CodesManager;
+    using Claims.CodesAPI.Helpers;
+    using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Model;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Security.Encryption;
     using Claims.Settings;
-    using ClaimsCodesAPI.Helpers;
-    using ClaimsCodesAPI.Models;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json.Schema;
 
     /// <summary>
     /// The Codes Controller.
     /// </summary>
+    [Authorize]
     [Route("codestable/{codetablename}/codes")]
     [ApiController]
     public class CodesController : ControllerBase
@@ -35,65 +37,100 @@ namespace ClaimsCodesAPI.Controllers
         private IConfiguration configKeys;
 
         /// <summary>
-        /// Connection String List
+        /// Connection String Keys.
         /// </summary>
-        private ConnectionStrings connectionStringKeys;
+        private ConnectionStrings ConnectionStringKeys;
         private int? clientId;
-        private string userName;
-        private string userDsn;
         private SysSettings sysSettings = null;
+        private UserLogin userLogin = null;
+        
+        /// <summary>
+        /// User Name.
+        /// </summary>
+        private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
 
         private string SecurityConnectionString
         {
-            get => this.connectionStringKeys.RMXSecurity;
+            get => this.ConnectionStringKeys.RMXSecurity;
         }
 
         private string ViewConnectionString
         {
-            get => this.connectionStringKeys.ViewDataSource;
+            get => this.ConnectionStringKeys.ViewDataSource;
         }
 
         private string SessionConnectionString
         {
             get
             {
-                return this.connectionStringKeys.SessionDataSource;
+                return this.ConnectionStringKeys.SessionDataSource;
             }
         }
 
-        private int ClientId
+        protected virtual int ClientId
         {
             get
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers["clientId"].ToString() != "0" ? Convert.ToInt32(RMCryptography.DecryptString(this.Request.Headers["clientId"])) : default(int);
+                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
                 }
                 return this.clientId.Value;
             }
         }
 
-        private string UserName
+        protected virtual string UserName
         {
             get
             {
                 if (string.IsNullOrEmpty(userName))
                 {
-                    this.userName = this.Request.Headers["username"].ToString();
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
                 }
+
                 return this.userName;
             }
         }
 
-        private string UserDsn
+        /// <summary>
+        /// Get ClientId
+        /// </summary>
+        protected virtual string DSNName
         {
             get
             {
-                if (string.IsNullOrEmpty(userDsn))
+                if (string.IsNullOrEmpty(dsnName))
                 {
-                    this.userDsn = this.Request.Headers["dsnname"].ToString();
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
                 }
-                return this.userDsn;
+
+                return this.dsnName;
+            }
+        }
+
+        /// <summary>
+        /// Gets the user login.
+        /// </summary>
+        /// <value>
+        /// The user login.
+        /// </value>
+        public UserLogin UserLogin
+        {
+            get
+            {
+                if (object.ReferenceEquals(this.userLogin, null))
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+                }
+
+                return this.userLogin;
             }
         }
 
@@ -109,7 +146,7 @@ namespace ClaimsCodesAPI.Controllers
         {
             this.codesListManager = codesListManager;
             this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
         }
 
@@ -130,16 +167,15 @@ namespace ClaimsCodesAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
                 CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
 
                 p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
 
                 p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
-                this.sysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+                this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
 
-                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, objUserLogin, this.sysSettings.OracleCaseIns, (!string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase)));
+                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
 
                 int res = 0;
                 if (!int.TryParse(p_objRequest.Filter, out res))
@@ -152,12 +188,12 @@ namespace ClaimsCodesAPI.Controllers
 
                 objLookupCodeList = new LookupCodeList();
 
-                objCodeList = new CodesListManager(this.ClientId, objUserLogin, this.configKeys, this.connectionStringKeys)
+                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys)
                 {
-                    userid = objUserLogin.UserId,
-                    OrgSec = objUserLogin.objRiskmasterDatabase.OrgSecFlag,
+                    userid = this.UserLogin.UserId,
+                    OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,
                     bIsMobileAdjuster = (p_objRequest.bIsMobileAdjuster == true) ? true : false,
-                    DBID = objUserLogin.objRiskmasterDatabase.DataSourceId.ToString(),
+                    DBID = this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(),
                 };
                 string tempTableName = !string.IsNullOrEmpty(p_objRequest.TableName) ? p_objRequest.TableName.Replace("'", "''") : string.Empty;
                 allCodes = FilterHelper.GetQueryString(this.Request, "allcodes");
@@ -175,7 +211,7 @@ namespace ClaimsCodesAPI.Controllers
 
                 this.codesListManager = objCodeList;
 
-                codeListType = this.codesListManager.GetCodes(p_objRequest, tempTableName, objUserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, objUserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
+                codeListType = this.codesListManager.GetCodes(p_objRequest, tempTableName, this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, this.UserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
 
                 if (codeListType != null)
                 {
@@ -215,11 +251,10 @@ namespace ClaimsCodesAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             CodeTypeRequest p_objRequest = new CodeTypeRequest();
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
             p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequest>(requestParams);
             p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
-            this.sysSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, objUserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
             int res = 0;
             if (!int.TryParse(p_objRequest.Filter, out res))
             {

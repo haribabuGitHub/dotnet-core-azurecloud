@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI
+namespace Claims.CodesAPI
 {
     using Claims.Model;
     using Microsoft.AspNetCore.Http;

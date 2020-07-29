@@ -3,15 +3,14 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Models
+namespace Claims.CodesAPI.Models
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Claims.CodesAPI.Helpers;
     using Claims.Common;
     using Claims.Model;
-    using ClaimsCodesAPI.Helpers;
-    using LookUpAPI.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;

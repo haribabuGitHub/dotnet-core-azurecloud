@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace LookUpAPI.Models
+namespace Claims.CodesAPI.Models
 {
     /// <summary>
     /// Page Navigation Links.
