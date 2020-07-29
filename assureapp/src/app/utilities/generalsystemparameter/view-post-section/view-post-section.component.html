@@ -2,43 +2,59 @@
 
   <div class="row">
     <div class="col-md-4">
-      <label for="Enable Viewpost Interface" class="control-label">Enable Viewpost Interface</label>
+      <assureclaims-common-label [text]="'Enable Viewpost Interface'"
+      id="lbl_rmxVPEnable">
+    </assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="rmxVPEnable">
+        <assureclaims-common-checkbox id="rmxVPEnable" labelPosition="after" 
+        arialabelledby="lbl_rmxVPEnable" formControlName="rmxVPEnable">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-6">
-      <label for="Viewpost Bulk API URL" class="control-label">Viewpost Bulk API URL</label>
+      <assureclaims-common-label id="lbl_vpapiurl" [text]="'Viewpost Bulk API URL'"
+        [required]="this.parentFormGroup.get('rmxVPEnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="vpapiurl">
+        <assureclaims-common-textinput id="vpapiurl" labelPosition="after" 
+        arialabelledby="lbl_vpapiurl" formControlName="vpapiurl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-6">
-      <label for="Viewpost Authentication Token" class="control-label">Viewpost Authentication Token</label>
+      <assureclaims-common-label id="lbl_vpAuthToken" [text]="'Viewpost Authentication Token'"
+      [required]="this.parentFormGroup.get('rmxVPEnable').value">
+    </assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="vpAuthToken">
+        <assureclaims-common-textinput id="vpAuthToken" labelPosition="after" 
+        arialabelledby="lbl_vpAuthToken" formControlName="vpAuthToken">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Use TPA Import" class="control-label">Use TPA Import</label>
+      <assureclaims-common-label id="lbl_vpAuthToken" [text]="'Use TPA Import'"
+      id="lbl_useTPA">
+    </assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="useTPA">
+        <assureclaims-common-checkbox id="useTPA" labelPosition="after" 
+        arialabelledby="lbl_useTPA" formControlName="useTPA">
         </assureclaims-common-checkbox>
       </div>
     </div>
 
   </div>
   <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-12" *ngIf="this.parentFormGroup.get('useTPA').value">
       <label for="Available TPA(s)" class="control-label">
         Available TPA(s)</label>
+      
       <div>
         <assureclaims-common-crud-table [columns]="['tpaSystemName','tpaName']"
           [editableColumns]="['tpaSystemName', 'tpaName']" [dateColumns]="[]" isAddRequired="true"
@@ -52,26 +68,35 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Use Claims Desktop" class="control-label">
-        Use Claims Desktop</label>
+      
+        <assureclaims-common-label [text]="'Use Claims Desktop'"
+        id="lbl_useCDTIntegration">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="useCDTIntegration">
+        <assureclaims-common-checkbox id="useCDTIntegration" labelPosition="after" 
+        aria-label="lbl_useCDTIntegration" formControlName="useCDTIntegration">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Claims Desktop URL" class="control-label">
-        Claims Desktop URL</label>
+    
+        <assureclaims-common-label [text]="'Claims Desktop URL'" id="lbl_cdtIntegrationURL"
+        [required]="this.parentFormGroup.get('useCDTIntegration').value">
+      </assureclaims-common-label>
+
       <div>
-        <assureclaims-common-textinput formControlName="cdtIntegrationURL"></assureclaims-common-textinput>
+        <assureclaims-common-textinput id="cdtIntegrationURL" formControlName="cdtIntegrationURL"
+        arialabelledby="lbl_cdtIntegrationURL"></assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Use NMVTIS Reported Fields" class="control-label">
-        Use NMVTIS Reported Fields</label>
+    
+        <assureclaims-common-label [text]="'Use NMVTIS Reported Fields'" id="lbl_useNMVTISReqFields"
+        >
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="useNMVTISReqFields">
+        <assureclaims-common-checkbox id="useNMVTISReqFields" labelPosition="after"
+        arialabelledby="lbl_useNMVTISReqFields" formControlName="useNMVTISReqFields">
         </assureclaims-common-checkbox>
       </div>
     </div>
