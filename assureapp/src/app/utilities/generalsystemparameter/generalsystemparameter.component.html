@@ -1,6 +1,8 @@
 <modal-form>
   <form aria-describedby="header1" [formGroup]="generalsettingForm" (ngSubmit)="submit()">
-    <div style="padding: 1.2em;">
+    <div style="padding: 1.2em;" class="content_wrapper"
+    [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig"
+      [scrollToFirstMarked]="true">
       <div class="row">
         <div id="header1" tabindex="" class="col-md-11" role="heading" [attr.aria-label]="resources?.lblGenSysHeading">
           <span>
@@ -9,7 +11,10 @@
         </div>
         <div class="col-md-1">
           <div>
-            <assureclaims-common-button tabindex="0" iconname="save" (onclick)="submit()"></assureclaims-common-button>
+            <!-- <assureclaims-common-button tabindex="0" iconname="save" (onclick)="submit()"></assureclaims-common-button> -->
+            <button mat-raised-button class="icon-dxc icon-primary"><span class="icon-dxc-wrapper">
+              <mat-icon class="mat-icon material-icons">save</mat-icon>
+            </span></button>
           </div>
         </div>
       </div>
@@ -250,8 +255,9 @@
           </ng-template>
           <div style="display:flex">
             <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="hideSection"
-              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+
               <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"
                 [currentselection]="thirdPartySectionList.get(0)" (selectEvent)="selectedSection($event)"></app-list>
             </div>

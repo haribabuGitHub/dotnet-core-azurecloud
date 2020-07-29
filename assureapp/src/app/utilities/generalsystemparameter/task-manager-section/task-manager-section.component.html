@@ -23,7 +23,7 @@
       <div>
         <assureclaims-common-user-lookup
           [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
-          (resultChange)="setValue($event)" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+           [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest"
           [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="tmEmailUsersList">

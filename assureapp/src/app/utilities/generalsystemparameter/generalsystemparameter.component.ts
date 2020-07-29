@@ -1,3 +1,4 @@
+import { GlobalSearchService } from './../../core/services/global-search.service';
 import { SCREEN_SIZE } from './../../core/components/size-detector.enum';
 import { ResizeService } from './../../core/services/size-detector.service';
 import { MessageService } from 'assureclaims-common';
@@ -39,6 +40,9 @@ export class GeneralsystemparameterComponent implements OnInit {
   visible = false;
   size: SCREEN_SIZE;
   hideSection = false;
+  searchTerm = '';
+  searchConfig = { separateWordSearch: false };
+
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
 
 
@@ -46,7 +50,8 @@ export class GeneralsystemparameterComponent implements OnInit {
 
 
   constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService,
-    private messageService: MessageService, private resizeSvc: ResizeService) {
+    private messageService: MessageService,
+    private resizeSvc: ResizeService, private globalSearchService: GlobalSearchService) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -64,18 +69,21 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
-    if (this.generalsettingForm.invalid) {
-      
-      this.messageService.Error("Not all required fields comtain a value.");
-      return false;
+    // if (this.generalsettingForm.invalid) {
+    //   Object.keys(this.generalsettingForm.controls).forEach((key)=>{
+    //     if(this.generalsettingForm.controls[key].status !== 'VALID'){
+    //       console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
+    //     }
+    //   })
 
-   
-          }
+    //   this.messageService.Error("Not all required fields comtain a value.");
+    //   return false;
+    // }
     this.helper.save(setting).subscribe((response) => {
 
-      if (response !== undefined &&
-        response.errors !== undefined &&
-        response.errors.length === 0) {
+      if (response !== undefined && response !== null &&
+        response.errors !== undefined && (response.errors === null ||
+          response.errors.length === 0)) {
         this.generalsettingForm.markAsPristine();
         this.generalsettingForm.markAsUntouched();
         this.messageService.Success('Saved Successfully.');
@@ -84,6 +92,12 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.globalSearchService.searchTerm.subscribe((newValue: string) => {
+      this.searchTerm = newValue;
+      // Object.keys(this.resources).filter((x) => {
+
+      // });
+    });
     this.bindControlOptions();
     this.generalsettingForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {
@@ -114,7 +128,12 @@ export class GeneralsystemparameterComponent implements OnInit {
 
   selectedSection = (item) => {
     this.selectedSectionName = item.name;
+    this.searchTerm = '';
     if (this.size < 2) { this.hideSection = true; }
+    const value = this.globalSearchService.searchValue;
+    setTimeout(() => {
+      this.searchTerm = value;
+    }, 0);
   }
 
   onChange = () => {

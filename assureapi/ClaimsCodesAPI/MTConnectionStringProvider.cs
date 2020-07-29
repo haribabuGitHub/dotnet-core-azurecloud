@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI
+namespace Claims.CodesAPI
 {
     using System.Collections.Generic;
     using Claims.Db;

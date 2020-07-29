@@ -32,8 +32,6 @@ export class InterceptorService implements HttpInterceptor {
         '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
       clientId: '' + localStorage.getItem('rma.csc.com.clientId') == null ?
         localStorage.getItem('rma.csc.com.clientId') : '0'
-      // userName: localStorage.getItem('rma.csc.com.userName').replace(/\"/g, ''),
-      // dsnName: localStorage.getItem('rma.csc.com.currentDSN').replace(/\"/g, '')
     };
     const headersConfig = new HttpHeaders(headerJson);
 
@@ -45,7 +43,7 @@ export class InterceptorService implements HttpInterceptor {
       tap(ev => {
         if (ev.type !== 0 && !request.url.endsWith('.json')) {
           this._loaderService.hide();
-          if (ev.type === 4 && ev['body'] !== undefined && ev['body'].errors !== undefined) {
+          if (ev.type === 4 && ev['body'] !== undefined && ev['body'].errors !== undefined && ev['body'].errors !== null) {
             ev['body'].errors.forEach(err => {
               if (err.type === 2) {
                 this._logService.Error(err.message, '');

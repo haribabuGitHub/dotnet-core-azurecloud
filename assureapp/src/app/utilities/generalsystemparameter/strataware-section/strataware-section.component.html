@@ -4,7 +4,7 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_strataWare" [text]="resources.lblUseStrataWare"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="strataWare" labelPosition="after" 
+        <assureclaims-common-checkbox id="strataWare" labelPosition="after"
         arialabelledby="lbl_strataWare" formControlName="strataWare">
         </assureclaims-common-checkbox>
       </div>
@@ -16,7 +16,7 @@
         arialabelledby="lbl_enableSingleuser" formControlName="enableSingleuser">
         </assureclaims-common-checkbox>
 
-        
+
       </div>
     </div>
     <div class="col-md-4">
@@ -24,11 +24,11 @@
       <div>
         <assureclaims-common-user-lookup id="StratawareUserName" [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]"
         arialabelledby="lbl_StratawareUserName" (resultChange)="setValue($event)" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+
           [lookuptype]="lookupType.MULTI" [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest"
           [usergridstaterequest]="userGridStateRequest" [resourcerequest]="resourceRequest" formControlName="stratawareUserName">
         </assureclaims-common-user-lookup>
 
-        
       </div>
     </div>
   </div>

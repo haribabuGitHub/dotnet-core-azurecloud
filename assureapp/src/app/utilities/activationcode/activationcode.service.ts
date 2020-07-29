@@ -12,7 +12,7 @@ export class ActivationcodeService {
   activateModuleLicence(activateCode): Observable<any> {
     const reqBody = activateCode;
     const request: IRequest = {
-      url: '/GeneralSystemParameter/authorization',
+      url: 'GeneralSystemParameter/authorization',
       methodtype: EMethod.POST,
       body: reqBody
     }

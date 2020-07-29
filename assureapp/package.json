@@ -36,6 +36,8 @@
     "jstree": "^3.3.10",
     "moment": "^2.24.0",
     "ng-click-outside": "^6.0.0",
+    "mark.js": "^8.11.1",
+    "ngx-markjs": "^0.1.2",
     "ngx-mask": "^8.2.0",
     "ngx-material-timepicker": "^5.5.3",
     "ngx-toastr": "^11.3.3",

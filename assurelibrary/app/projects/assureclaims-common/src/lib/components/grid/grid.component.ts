@@ -96,6 +96,9 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
       this.gridOptions.columnDefs = JSON.parse(response).columns;
       this.columnVisibiltyOptions =
         this.processColumnVisibiltyState(this.gridOptions.columnDefs);
+      if (this.gridOptions.rowData.length > 0) {
+        this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
+      }
     });
 
     this.gridService.getResource(this.respourceAPI).subscribe((resource: IResource) => {
@@ -188,7 +191,9 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     this.gridColumnModalOpen = false;
   }
 
-
+  onFirstDataRendered(params) {
+    params.api.sizeColumnsToFit();
+  }
   onSelectionChanged(event) {
     const row = event.api.getSelectedNodes();
     this.commonServiceEvent.gridSelectedRow(row);
@@ -288,16 +293,16 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     }
     switch (action) {
       case this.pagingAction.First:
-        recordFetchLink.url = this.links[0].first.href;
+        recordFetchLink.url = this.links.first.href;
         break;
       case this.pagingAction.Next:
-        recordFetchLink.url = this.links[0].next.href;
+        recordFetchLink.url = this.links.next.href;
         break;
       case this.pagingAction.Prev:
-        recordFetchLink.url = this.links[0].prev.href;
+        recordFetchLink.url = this.links.prev.href;
         break;
       case this.pagingAction.Last:
-        recordFetchLink.url = this.links[0].last.href;
+        recordFetchLink.url = this.links.last.href;
         break;
       default:
         break;

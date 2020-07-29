@@ -82,6 +82,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     onGridReady(params: any): void;
     columnSelection(column: any): void;
     saveState: () => void;
+    onFirstDataRendered(params: any): void;
     onSelectionChanged(event: any): void;
     restorestate: () => void;
     pinSelection(column: any, key: any): void;

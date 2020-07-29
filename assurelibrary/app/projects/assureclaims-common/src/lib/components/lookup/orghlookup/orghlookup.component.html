@@ -17,7 +17,7 @@
     <div class="mb-2">
       <assureclaims-common-button style="padding-right: .5rem;" iconname="search" (onclick)="search()">
       </assureclaims-common-button>
-      <assureclaims-common-button *ngIf="sidenav.opened" iconname="restore" (onclick)="reset()">
+      <assureclaims-common-button *ngIf="sidenav?.opened" iconname="restore" (onclick)="reset()">
       </assureclaims-common-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left bdrRight">

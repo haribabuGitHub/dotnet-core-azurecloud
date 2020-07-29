@@ -139,6 +139,14 @@
       </div>
 
     </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_fnolReserve" [text]="resources?.lblFNOLReserve"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox id="fnolReserve" arialabelledby="lbl_fnolReserve" labelPosition="after"
+          (onChange)="onChange()" formControlName="fnolReserve">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
   </div>
   <div class="row">
     <div class="col-md-4">
@@ -148,21 +156,6 @@
         <assureclaims-common-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after"
           formControlName="claimantProcFlag">
         </assureclaims-common-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <assureclaims-common-label id="lbl_fnolReserve" [text]="resources?.lblFNOLReserve"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-checkbox id="fnolReserve" arialabelledby="lbl_fnolReserve" labelPosition="after"
-          (onChange)="onChange()" formControlName="fnolReserve">
-        </assureclaims-common-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblSMTPMailSrvr"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-textinput type="text" formControlName="smtpSvr">
-        </assureclaims-common-textinput>
       </div>
     </div>
 

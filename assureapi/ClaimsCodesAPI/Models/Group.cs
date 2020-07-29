@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Models
+namespace Claims.CodesAPI.Models
 {
     public class Group
     {

@@ -11,7 +11,8 @@ export interface IConfig {
 }
 export declare enum RequiredFormat {
     UNDERLINE = 0,
-    STAR = 1
+    STAR = 1,
+    BORDER = 2
 }
 export interface IFormat {
     addressConfig: IAddressAutocomplete;

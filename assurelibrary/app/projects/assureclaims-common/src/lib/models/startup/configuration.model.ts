@@ -13,7 +13,8 @@ export interface IConfig {
 
 export enum RequiredFormat {
   UNDERLINE,
-  STAR
+  STAR,
+  BORDER
 }
 
 export interface IFormat {

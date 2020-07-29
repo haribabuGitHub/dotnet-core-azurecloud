@@ -35,7 +35,7 @@ export class SizeDetectorComponent implements AfterViewInit {
   constructor(private elementRef: ElementRef, private resizeSvc: ResizeService) { }
 
   @HostListener("window:resize", [])
-  private onResize() {
+ onResize() {
     this.detectScreenSize();
   }
 

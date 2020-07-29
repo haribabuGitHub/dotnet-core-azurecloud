@@ -7,18 +7,18 @@ import { HttpParams } from '@angular/common/http';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 const EventTypeRequest: IRequest = {
-  url: baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'),
+  url: '',
   methodtype: EMethod.GET,
 
 };
 
 const resourceRequest: IRequest = {
-  url: baseResourcePath.replace('{pageid}', '9112'),
+  url: '',
   methodtype: EMethod.GET
 };
 
 const gridStateRequest: IRequest = {
-  url: baseGridStatePath.replace('{gridid}', 'codelookuptextnew'),
+  url: '',
   methodtype: EMethod.GET
 };
 
@@ -45,10 +45,20 @@ export class EventsectionComponent implements OnInit, OnChanges {
   moduleName = '';
 
   constructor(private helper: GeneralsystemparameterService) {
-    this.eventTypeRequest.url = this.helper.getCodesPath(this.eventTypeRequest.url);
-    this.resourceRequest.url = this.helper.getResourcePath(this.resourceRequest.url);
-    this.gridStateRequest.url = this.helper.getResourcePath(this.gridStateRequest.url);
-   }
+    let url = '';
+
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
+    this.eventTypeRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
+    this.resourceRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(
+      this.helper.BaseGridStateURL.replace('{gridid}', 'codelookuptextnew'));
+    this.gridStateRequest.url = url;
+  }
 
   ngOnInit() {
     this.parentFormGroup.get('usePSOReportingSys').valueChanges.subscribe((val) => {
