@@ -2,11 +2,11 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUseToken"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useToken" [text]="resources.lblUseToken"></assureclaims-common-label>
       Remaining {{parentFormGroup.get('tokenApiHitCount').value.split(':')[0]}} of
       {{parentFormGroup.get('tokenApiHitCount').value.split(':')[1]}}
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="useToken">
+        <assureclaims-common-checkbox id="useToken" arialabelledby="lbl_useToken"  labelPosition="after" formControlName="useToken">
         </assureclaims-common-checkbox>
       </div>
     </div>

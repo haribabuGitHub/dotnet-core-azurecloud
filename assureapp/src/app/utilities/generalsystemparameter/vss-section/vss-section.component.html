@@ -3,9 +3,9 @@
   <div class="row">
 
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblEnblVss"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_enableVSS" [text]="resources.lblEnblVss"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="enableVSS">
+        <assureclaims-common-checkbox labelPosition="after" id="enableVSS" arialabelledby="lbl_enableVSS" formControlName="enableVSS">
         </assureclaims-common-checkbox>
       </div>
     </div>

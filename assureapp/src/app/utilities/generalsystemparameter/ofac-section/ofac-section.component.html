@@ -2,16 +2,16 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblOFACChk4PayeeNEntity"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_doOfacCheck" [text]="resources.lblOFACChk4PayeeNEntity"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="doOfacCheck">
+        <assureclaims-common-checkbox labelPosition="after" id="doOfacCheck" arialabelledby="lbl_doOfacCheck"  formControlName="doOfacCheck">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblPatriotProtectorURL"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_p2Url" [text]="resources.lblPatriotProtectorURL"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after" formControlName="p2Url">
+        <assureclaims-common-textinput labelPosition="after" id="p2Url" arialabelledby="lbl_p2Url" formControlName="p2Url">
         </assureclaims-common-textinput>
       </div>
     </div>

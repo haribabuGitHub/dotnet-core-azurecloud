@@ -20,7 +20,7 @@ export class LobSectionComponent implements OnInit {
       if (val !== undefined && val) {
         this.isVisible = true;
         this.activateValue = true;
-        this.moduleName = 'useCaseMgt';
+        this.moduleName = 'useCaseMgmt';
         this.label = 'Use Case Management';
       } else {
         this.isVisible = false;
