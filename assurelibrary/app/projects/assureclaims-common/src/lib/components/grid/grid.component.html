@@ -92,7 +92,8 @@
             (filterChanged)="onFilterChanged($event)" (sortChanged)="onSortChanged($event)"
             (filterModified)="onFilterModified($event);" [frameworkComponents]="frameworkComponents"
             [components]="components" (selectionChanged)="onSelectionChanged($event)" [rowSelection]="rowSelection"
-            [defaultColDef]="defaultColDef" [floatingFilter]="false"></ag-grid-angular>
+            [defaultColDef]="defaultColDef"  (firstDataRendered)="onFirstDataRendered($event)"
+            [floatingFilter]="false"></ag-grid-angular>
         </div>
       </div>
     </div>

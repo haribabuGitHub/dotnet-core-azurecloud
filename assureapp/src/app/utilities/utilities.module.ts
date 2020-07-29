@@ -70,8 +70,7 @@ import { EntityCleanupUtilityComponent } from './generalsystemparameter/entity-c
 import { FraudAnalyticsSuiteComponent } from './generalsystemparameter/fraud-analytics-suite/fraud-analytics-suite.component';
 import { TimeAndExpenseModuleComponent } from './generalsystemparameter/time-and-expense-module/time-and-expense-module.component';
 import { DocumentGeneralSectionComponent } from './generalsystemparameter/document-general-section/document-general-section.component';
-
-
+import {NgxMarkjsModule} from 'ngx-markjs';
 
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
@@ -97,6 +96,7 @@ import { DocumentGeneralSectionComponent } from './generalsystemparameter/docume
   imports: [
     CommonModule,
     HttpClientModule,
+    NgxMarkjsModule,
     MatButtonModule,
     MatTabsModule,
     MatIconModule,
