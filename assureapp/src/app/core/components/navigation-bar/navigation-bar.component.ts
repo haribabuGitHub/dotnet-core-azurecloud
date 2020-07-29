@@ -1,6 +1,7 @@
+import { GlobalSearchService } from './../../services/global-search.service';
 import { ConfirmationDialogService } from 'assureclaims-common';
 import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
-import { Component, OnInit, SkipSelf } from '@angular/core';
+import { Component, OnInit, SkipSelf, Input } from '@angular/core';
 import { Location } from '@angular/common';
 
 import { IRoute, IworkScreen, RouteNavigationService } from '../../services/route-navigation.service';
@@ -20,10 +21,13 @@ export class NavigationBarComponent implements OnInit {
   workScreens = Array<IworkScreen>();
   currentWorkScreenIndex = -1;
 
+  @Input() name: string;
+
   constructor(private router: Router, private route: ActivatedRoute,
     private location: Location,
     private routeNavigationService: RouteNavigationService,
-    private confirmationDialogService: ConfirmationDialogService) {
+    private confirmationDialogService: ConfirmationDialogService,
+    private globalSearchService: GlobalSearchService) {
   }
 
   ngOnInit() {
@@ -89,6 +93,12 @@ export class NavigationBarComponent implements OnInit {
 
     this.router.routeReuseStrategy.shouldReuseRoute = () => { return false; }
   }
+
+  public onInput(event: any) {
+    // window.find('fdsgdgfd');
+    this.globalSearchService.searchTerm.next(event.target.value);
+  }
+
   refresh = () => {
     let isFormDirty = false;
     this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });

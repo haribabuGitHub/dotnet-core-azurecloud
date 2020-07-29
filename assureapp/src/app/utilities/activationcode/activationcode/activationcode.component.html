@@ -17,17 +17,15 @@
         </div>
         <div class="row">
           <div class="col-md-12">
-
-            <assureclaims-common-label [text]="label"></assureclaims-common-label>
-            <span class="mandatory">*</span>
+            <assureclaims-common-label [text]="label" required="true"></assureclaims-common-label>
           </div>
         </div>
         <div class="row">
           <div class="col-md-11">
             <div>
-              <assureclaims-common-textinput formControlName="activationCodeVal"
-                assistiveText="Hint: Insert licence key to use this feature." 
-				 size="fillParent" [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
+              <assureclaims-common-textinput type="password" formControlName="activationCodeVal"
+                assistiveText="Hint: Insert licence key to use this feature." size="fillParent"
+                [className]="activationCodeCtrl.errors?.required ? 'classinavlid' : 'classvalid'">
               </assureclaims-common-textinput>
               <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>

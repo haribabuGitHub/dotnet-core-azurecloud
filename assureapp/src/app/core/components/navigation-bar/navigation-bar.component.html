@@ -23,12 +23,17 @@
         <div class="float-md-right">
           <li class="breadcrumb-menu" style="list-style: none;">
             <div class="mb-2 d-inline-block float-md-left" role="group">
-              <a href="javascript:void(0)" tabindex="0" target="_self" aria-label="refresh" class="mr-2 view-icon active" (click)="refresh()">
+              <span id="search-1">
+                <input type="search" placeholder="Search" (input)="onInput($event)">
+              </span>
+              <a href="javascript:void(0)" tabindex="0" target="_self" aria-label="refresh"
+                class="mr-2 view-icon active" (click)="refresh()">
                 <mat-icon role="button" class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
                   refresh
                 </mat-icon>
               </a>
-              <a target="_self" href="javascript:void(0)" tabindex="0" aria-label="close" (click)="close()" class="mr-2 view-icon active">
+              <a target="_self" href="javascript:void(0)" tabindex="0" aria-label="close" (click)="close()"
+                class="mr-2 view-icon active">
                 <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
                   close
                 </mat-icon>

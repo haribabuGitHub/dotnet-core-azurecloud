@@ -1,3 +1,4 @@
+import { SearchPipe } from './pipes/search.pipe';
 import { AppNumberValidateDirective } from './validators/validation';
 import { ThemeService } from 'dxc-ngx-cdk';
 // import {  } from "";
@@ -19,7 +20,7 @@ import { ResizeService } from './services/size-detector.service';
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective,
-    NavigationBarComponent, SizeDetectorComponent],
+    NavigationBarComponent, SizeDetectorComponent, SearchPipe],
   imports: [
     CommonModule,
     MatDialogModule,
