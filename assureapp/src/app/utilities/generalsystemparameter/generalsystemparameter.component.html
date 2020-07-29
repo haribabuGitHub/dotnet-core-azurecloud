@@ -249,7 +249,7 @@
             </a>
           </ng-template>
           <div style="display:flex">
-            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="!hideSection"
+            <div class="card col-md-3 col-sm-12 col-xs-12" style="padding: .25em;" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"
