@@ -294,7 +294,7 @@ export class GeneralsystemparameterService {
       useTempAccessActivationCode: [''], //doubt
       privacySettingsText: [''], //doubt
       enableSingleuser: [false], //doubt
-      stratawareUserName: [{ shortCode: '', desc: '', id: 0 }], //doubt
+      stratawareUserName: [[{}]], //doubt
       stratawareUserID: [0], //doubt
       useEntityRole: [false], //dout
       stratawareConsumerUrl: [''],

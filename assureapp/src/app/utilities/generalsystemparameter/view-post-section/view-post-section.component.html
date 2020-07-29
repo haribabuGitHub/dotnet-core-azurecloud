@@ -2,7 +2,8 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Enable Viewpost Interface'"
+      
+      <assureclaims-common-label [text]="resources.lblEnblViewpostInf"
       id="lbl_rmxVPEnable">
     </assureclaims-common-label>
       
@@ -15,7 +16,7 @@
   </div>
   <div class="row">
     <div class="col-md-6">
-      <assureclaims-common-label id="lbl_vpapiurl" [text]="'Viewpost Bulk API URL'"
+      <assureclaims-common-label id="lbl_vpapiurl" [text]="resources.lblVPAPIURL"
         [required]="this.parentFormGroup.get('rmxVPEnable').value">
       </assureclaims-common-label>
       <div>
@@ -25,7 +26,7 @@
       </div>
     </div>
     <div class="col-md-6">
-      <assureclaims-common-label id="lbl_vpAuthToken" [text]="'Viewpost Authentication Token'"
+      <assureclaims-common-label id="lbl_vpAuthToken" [text]="resources.lblVPAuthToken"
       [required]="this.parentFormGroup.get('rmxVPEnable').value">
     </assureclaims-common-label>
       
@@ -38,7 +39,7 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_vpAuthToken" [text]="'Use TPA Import'"
+      <assureclaims-common-label id="lbl_vpAuthToken" [text]="resources.lblUseTPAImport"
       id="lbl_useTPA">
     </assureclaims-common-label>
       
@@ -52,8 +53,9 @@
   </div>
   <div class="row">
     <div class="col-md-12" *ngIf="this.parentFormGroup.get('useTPA').value">
-      <label for="Available TPA(s)" class="control-label">
-        Available TPA(s)</label>
+     
+        <assureclaims-common-label  [text]="resources.lblAvailableTPA">
+      </assureclaims-common-label>
       
       <div>
         <assureclaims-common-crud-table [columns]="['tpaSystemName','tpaName']"
@@ -69,7 +71,7 @@
   <div class="row">
     <div class="col-md-4">
       
-        <assureclaims-common-label [text]="'Use Claims Desktop'"
+        <assureclaims-common-label [text]="resources.lblUseCDTIntegration" id="lbl_useCDTIntegration"
         id="lbl_useCDTIntegration">
       </assureclaims-common-label>
       <div>
@@ -80,7 +82,7 @@
     </div>
     <div class="col-md-4">
     
-        <assureclaims-common-label [text]="'Claims Desktop URL'" id="lbl_cdtIntegrationURL"
+        <assureclaims-common-label [text]="resources.lblCDTIntegrationURL" id="lbl_cdtIntegrationURL"
         [required]="this.parentFormGroup.get('useCDTIntegration').value">
       </assureclaims-common-label>
 
@@ -91,7 +93,7 @@
     </div>
     <div class="col-md-4">
     
-        <assureclaims-common-label [text]="'Use NMVTIS Reported Fields'" id="lbl_useNMVTISReqFields"
+        <assureclaims-common-label [text]="resources.lblUseNMVTISRepFlds" id="lbl_useNMVTISReqFields"
         >
       </assureclaims-common-label>
       <div>

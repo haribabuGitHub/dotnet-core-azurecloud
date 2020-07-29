@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col-md-4">
      
-      <assureclaims-common-label id="lbl_useScope" [text]="'Use Scope'">
+      <assureclaims-common-label id="lbl_useScope" [text]="resources.lblUseScope">
 	  </assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox id="useScope" labelPosition="after" 
@@ -14,7 +14,7 @@
   <div class="row">
     <div class="col-md-4">
      
-      <assureclaims-common-label id="lbl_scopeUrl" [text]="'Scope Url'"
+      <assureclaims-common-label id="lbl_scopeUrl" [text]="resources.lblScopeUrl"
       [required]="this.parentFormGroup.get('useScope').value">
     </assureclaims-common-label>
       <div>
@@ -25,7 +25,7 @@
     </div>
     <div class="col-md-4">
      
-      <assureclaims-common-label id="lbl_eventTypeCode" [text]="'Event Type'"
+      <assureclaims-common-label id="lbl_eventTypeCode" [text]="resources.lblEventType"
       [required]="this.parentFormGroup.get('useScope').value">
     </assureclaims-common-label>
       
@@ -37,7 +37,7 @@
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Event Status'" id="lbl_eventStatusCode"
+      <assureclaims-common-label [text]="resources.lblEventStatus" id="lbl_eventStatusCode"
       [required]="this.parentFormGroup.get('useScope').value">
     </assureclaims-common-label>
       
@@ -52,7 +52,7 @@
   <div class="row">
     <div class="col-md-4">
      
-      <assureclaims-common-label [text]="'Department'" id="lbl_departmentCode"
+      <assureclaims-common-label [text]="resources.lblDepartment" id="lbl_departmentCode"
       [required]="this.parentFormGroup.get('useScope').value">
     </assureclaims-common-label>
       
@@ -68,7 +68,7 @@
     <div class="col-md-4">
      
 
-      <assureclaims-common-label [text]="'Create Claim'"
+      <assureclaims-common-label [text]="resources.lblCreateClaim"
       id="lbl_createClaim">
     </assureclaims-common-label>
       <div>
@@ -80,7 +80,7 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Claim Lob'" id="lbl_claimLob"
+      <assureclaims-common-label [text]="resources.lblClaimLob" id="lbl_claimLob"
       [required]="this.parentFormGroup.get('createClaim').value">
     </assureclaims-common-label>
       
@@ -92,7 +92,7 @@
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Policy Lob'" id="lbl_policyLobCode"
+      <assureclaims-common-label [text]="resources.lblPolicyLobCode" id="lbl_policyLobCode"
       [required]="this.parentFormGroup.get('createClaim').value">
     </assureclaims-common-label>
       <div>
@@ -104,7 +104,7 @@
     </div>
     <div class="col-md-4">
      
-      <assureclaims-common-label [text]="'Claim Type'" id="lbl_claimTypeCode"
+      <assureclaims-common-label [text]="resources.lblClaimTypeCode" id="lbl_claimTypeCode"
       [required]="this.parentFormGroup.get('createClaim').value">
     </assureclaims-common-label>
       <div>
@@ -118,7 +118,7 @@
   <div class="row">
     <div class="col-md-4">
      
-      <assureclaims-common-label [text]="'Claim Status'" id="lbl_claimStatusCode"
+      <assureclaims-common-label [text]="resources.lblClaimStatus" id="lbl_claimStatusCode"
       [required]="this.parentFormGroup.get('createClaim').value">
     </assureclaims-common-label>
       <div>
