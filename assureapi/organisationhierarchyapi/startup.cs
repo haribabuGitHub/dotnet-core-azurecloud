@@ -3,6 +3,7 @@
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {
+    using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -42,6 +43,7 @@ namespace Claims.OrganisationHierarchyAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.ConfigureServices(this.Configuration);
+            services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.SetupJWTServices(this.Configuration);
             services.AddControllers();

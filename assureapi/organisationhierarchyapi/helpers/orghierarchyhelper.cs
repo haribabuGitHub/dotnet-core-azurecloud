@@ -14,20 +14,32 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Claims.Common;
     using Claims.Db;
     using Claims.Model;
+    using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using Claims.OrganisationHierarchyAPI.Models;
-    using Ganss.XSS;
 
     /// <summary>
     /// OrgHierarchy Helper class.
     /// </summary>
     public class OrgHierarchyHelper
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OrgHierarchyHelper"/> class.
+        /// </summary>
+        /// <param name="userLogin"></param>
+        public OrgHierarchyHelper(UserLogin userLogin)
+        {
+            this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
+            this.userId = userLogin.objUser.UserId;
+            this.clientId = userLogin.ClientId;
+            this.isBesEnabled = userLogin.objRiskmasterDatabase.OrgSecFlag;
+        }
+
         /// <summary>
         /// The SQL parameters.
         /// </summary>
@@ -347,769 +359,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Fetches the results of Org Hierarchy Grid View search.
-        /// </summary>
-        /// <param name="configJson">the config json.</param>
-        /// <param name="connectionStringKeys">the connectionStringKeys.</param>
-        /// <param name="objCache">the objCache.</param>
-        /// <param name="userlogin">the userlogin.</param>
-        /// <param name="systemSettings">the systemSettings.</param>
-        /// <param name="isOracleDatabase">the IsOracleDatabase.</param>
-        /// <param name="entityId">the entity id.</param>
-        /// <param name="p_sLookUp">the p_sLookUp.</param>
-        /// <param name="cityName">the cityName.</param>
-        /// <param name="stateId">the stateId.</param>
-        /// <param name="zipCode">the zipCode.</param>
-        /// <param name="recordId">the recordId.</param>
-        /// <param name="start">the start.</param>
-        /// <param name="sortOrder">the sort order.</param>
-        /// <param name="objFilterData">the objFilterData.</param>
-        /// <returns>the object of OrgHierarchyList.</returns>
-        internal async Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, UserLogin userlogin, SysSettings systemSettings, bool isOracleDatabase, string nodeCat, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData)
-        {
-            bool isBesEnabled = userlogin.objRiskmasterDatabase.OrgSecFlag;
-            string connectionString = userlogin.objRiskmasterDatabase.ConnectionString;
-            bool isCaseSensitive = false;
-            string operatorExpresion = "=";
-            string searchCriteria = p_sLookUp;
-            bool isAdmin = false;
-            OrgHierarchyList objReturn = new OrgHierarchyList();
-            objReturn.List = new List<OrganisationHierarchyListView>();
-            long startIndex;
-            long endIndex;
-            StringBuilder sbsql = new StringBuilder();
-            string tmp = string.Empty;
-            string tmpResult = string.Empty;
-            string filler = string.Empty;
-            try
-            {
-                if (searchCriteria.IndexOf("*", 0) > -1)
-                {
-                    operatorExpresion = "LIKE";
-                    searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
-                }
-
-                int entityId = this.GetCodeTableId(nodeCat);
-                searchCriteria = searchCriteria.Replace("'", "''");
-                cityName = cityName.Replace("'", "''");
-                zipCode = zipCode.Replace("'", "''");
-                string currentDate = DateTime.Now.ToString("MM/dd/yyyy");
-                startIndex = (start * 10) + 1;
-                endIndex = (start + 1) * 10;
-
-                if (isOracleDatabase)
-                {
-                    isCaseSensitive = systemSettings.OracleCaseIns != default(int) ? true : false;
-                }
-
-                if (isBesEnabled)
-                {
-                    isAdmin = this.GetGroupSecurity(connectionString, userlogin.UserId) == "<ALL>";
-                }
-
-                sbsql.AppendFormat(this.GetGridViewSQL(entityId, recordId, operatorExpresion, searchCriteria, isCaseSensitive, isBesEnabled, isAdmin, cityName, stateId, zipCode, userlogin.UserId));
-
-                sbsql.AppendFormat(this.GetFilterCriteria(connectionString, userlogin.ClientId, isOracleDatabase, systemSettings, objFilterData));
-
-                string finalquery = this.GetPagingSQL(sbsql.ToString(), this.GetOrgSortingOrder(sortOrder, systemSettings), startIndex, endIndex, isOracleDatabase);
-                StringBuilder countQuery = new StringBuilder();
-                countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
-                string count = sbsql.ToString();
-                if (count.IndexOf("FROM") >= 0)
-                {
-                    count = count.Substring(count.IndexOf("FROM"));
-                }
-
-                countQuery.Append(count);
-                objReturn.Total = Convert.ToInt64(DbFactory.ExecuteScalar(connectionString, countQuery.ToString()));
-                using (System.Data.Common.DbDataReader reader = await DbFactory.ExecuteReaderAsync(connectionString, finalquery))
-                {
-                    if (reader == null || !reader.HasRows)
-                    {
-                        objReturn.Errortext = Globalization.GetString("OrgHierarchyNoRecords", userlogin.ClientId, userlogin.objUser.NlsCode.ToString());
-                        return objReturn;
-                    }
-                    else
-                    {
-                        while (await reader.ReadAsync())
-                        {
-                            OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
-                            objChild.Entityid = Convert.ToString(reader["ENTITY_ID"]);
-                            objChild.Level = objCache.GetUserTableName(Convert.ToInt64(reader["ENTITY_TABLE_ID"]));
-                            objChild.Abbreviation = reader.GetString("ABBREVIATION");
-                            objChild.Name = reader.GetString("ABBREVIATION") + " - " + reader.GetString("LAST_NAME");
-                            objChild.Address1 = Convert.ToString(reader["ADDR1"]);
-                            objChild.Address2 = Convert.ToString(reader["ADDR2"]);
-                            objChild.City = Convert.ToString(reader["CITY"]);
-                            objCache.GetStateInfo(reader.GetInt32("STATE_ID"), ref tmp, ref tmpResult);
-
-                            if (tmp != string.Empty && tmpResult != string.Empty)
-                            {
-                                filler = " - ";
-                            }
-
-                            objChild.State = tmp + filler + tmpResult;
-                            objChild.Zip = Convert.ToString(reader["ZIP_CODE"]);
-                            objChild.Country = objCache.GetCodeDesc(reader.GetInt32("COUNTRY_CODE"), userlogin.objUser.NlsCode);
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])))
-                            {
-                                objChild.EffectiveDate = Conversion.ToDate(reader.GetString("EFFECTIVE_DATE").Substring(0, 8), userlogin.objUser.NlsCode.ToString(), userlogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
-                            {
-                                objChild.ExpirationDate = Conversion.ToDate(reader.GetString("EXPIRATION_DATE").Substring(0, 8), userlogin.objUser.NlsCode.ToString(), userlogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])) && !string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
-                            {
-                                objChild.IsActive = Convert.ToString((Convert.ToDateTime(objChild.EffectiveDate) <= Convert.ToDateTime(currentDate)) && (Convert.ToDateTime(objChild.ExpirationDate) >= Convert.ToDateTime(currentDate)) ? "Yes" : "No");
-                            }
-                            else
-                            {
-                                objChild.IsActive = "Yes";
-                            }
-
-                            objChild.AddedByUser = Convert.ToString(reader["ADDED_BY_USER"]);
-                            objChild.UpdatedByUser = Convert.ToString(reader["UPDATED_BY_USER"]);
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_ADDED"])))
-                            {
-                                objChild.AddDate = Conversion.ToDate(reader.GetString("DTTM_RCD_ADDED").Substring(0, 8), userlogin.objUser.NlsCode.ToString(), userlogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_LAST_UPD"])))
-                            {
-                                objChild.UpdateDate = Conversion.ToDate(reader.GetString("DTTM_RCD_LAST_UPD").Substring(0, 8), userlogin.objUser.NlsCode.ToString(), userlogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            objReturn.List.Add(objChild);
-                        }
-                    }
-                }
-
-                return objReturn;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
-
-        /// <summary>
-        /// Gets the org hierarchy TreeView.
-        /// </summary>
-        /// <param name="urlHelper">The URL helper.</param>
-        /// <param name="allowedLevel">The allowed level.</param>
-        /// <param name="p_sOrgCat">The p s org cat.</param>
-        /// <param name="p_sChkFilter">The p s CHK filter.</param>
-        /// <param name="bLookup">if set to <c>true</c> [b lookup].</param>
-        /// <param name="m_OrgHierarchySettings">The m org hierarchy settings.</param>
-        /// <param name="userLogin">The user login.</param>
-        /// <param name="p_bLoadLevel">if set to <c>true</c> [p b load level].</param>
-        /// <param name="p_tableName">Name of the p table.</param>
-        /// <param name="p_bExpand">if set to <c>true</c> [p b expand].</param>
-        /// <param name="p_lLevel">The p l level.</param>
-        /// <param name="nodeId">The node identifier.</param>
-        /// <param name="p_lRowId">The p l row identifier.</param>
-        /// <param name="sSelectedLevel">The s selected level.</param>
-        /// <param name="nodeCategory">The node category.</param>
-        /// <param name="p_sParent">The p s parent.</param>
-        /// <param name="p_eventDate">The p event date.</param>
-        /// <param name="p_claimDate">The p claim date.</param>
-        /// <param name="p_policyDate">The p policy date.</param>
-        /// <param name="lSelectedId">The l selected identifier.</param>
-        /// <returns></returns>
-        internal OrganizationHierarchy GetOrgHierarchyTreeView(IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
-        {
-            OrganizationHierarchy objOrg = null;
-            XmlNode objNod = null;
-            string p_sErrorMessage = string.Empty;
-            long rootLoadToLevel = default(long);
-            try
-            {
-                this.lLevel = p_lLevel;
-                this.eventDate = p_eventDate;
-                this.claimDate = p_claimDate;
-                this.policyDate = p_policyDate;
-                this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
-                this.userId = userLogin.objUser.UserId;
-                this.clientId = userLogin.ClientId;
-                this.isBesEnabled = userLogin.objRiskmasterDatabase.OrgSecFlag;
-
-                if (lSelectedId > 0 && sSelectedLevel != null)
-                {
-                    rootLoadToLevel = this.GetRoot(this.connectionString, sSelectedLevel, lSelectedId);
-                }
-
-                this.sqlParameters.Add("m_eventDate", this.eventDate);
-                this.sqlParameters.Add("m_systemDate", this.systemDate);
-                this.sqlParameters.Add("m_claimDate", this.claimDate);
-                this.sqlParameters.Add("m_policyDate", this.policyDate);
-                this.sqlParameters.Add("nodeId", nodeId);
-                this.sFilter = p_sChkFilter;
-                this.table = p_tableName;
-                this.rowId = p_lRowId;
-                this.sqlParameters.Add("p_lRowId", p_lRowId);
-
-                if (p_lRowId == 0)
-                {
-                    this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                }
-                else
-                {
-                    this.SetEffectiveDate(p_tableName, p_lRowId);
-                }
-
-                if (!string.IsNullOrEmpty(nodeCategory) && p_bExpand)
-                {
-                    using (DataSet objDataSet = this.GetTreeNode(this.connectionString, this.sFilter, p_tableName, this.sqlParameters, this.clientId, this.systemDate, this.claimDate, this.eventDate, this.policyDate))
-                    {
-                        objOrg = this.MakeJSON(objDataSet, nodeCategory, p_sErrorMessage, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
-                    }
-                }
-
-                // if user wants to see Org Tree for the first time
-                else if (string.IsNullOrEmpty(nodeCategory) && p_bExpand)
-                {
-                    if (this.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel) == 1)
-                    {
-                        objOrg = this.OpenToThisLevel(m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
-                        return objOrg;
-                    }
-                    else
-                    {
-                        objOrg = this.OpenToThisLevel(m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
-                        return objOrg;
-                    }
-                }
-
-                if (objNod != null)
-                {
-                    objNod.InnerText = this.sFilter;
-                }
-            }
-            catch
-            {
-                throw;
-            }
-
-            return objOrg;
-        }
-
-        /// <summary>
-        /// Gets the org hierarchy search data.
-        /// </summary>
-        /// <param name="urlHelper">The URL helper.</param>
-        /// <param name="m_OrgHierarchySettings">The m org hierarchy settings.</param>
-        /// <param name="sysSettings">The system settings.</param>
-        /// <param name="userLogin">The user login.</param>
-        /// <param name="isOracleDatabase">if set to <c>true</c> [is oracle database].</param>
-        /// <param name="nodeCategory">The node category.</param>
-        /// <param name="p_searchCriteria">The p search criteria.</param>
-        /// <param name="cityName">Name of the city.</param>
-        /// <param name="stateId">The state identifier.</param>
-        /// <param name="zipCode">The zip code.</param>
-        /// <param name="p_sChkFilter">The p s CHK filter.</param>
-        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
-        /// <param name="entityId">The entity identifier.</param>
-        /// <param name="nodeId">The node identifier.</param>
-        /// <param name="treeNode">The tree node.</param>
-        /// <param name="p_tableName">Name of the p table.</param>
-        /// <param name="p_lRowId">The p l row identifier.</param>
-        /// <returns></returns>
-        internal async Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, UserLogin userLogin, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, bool isLookup = false, long entityId = 0, long nodeId = 0, string treeNode = "", string p_tableName = "", long p_lRowId = 0)
-        {
-            OrganizationHierarchy objOrg = null;
-            bool isCaseSensitive = false;
-            string searchCriteria, sSql = string.Empty;
-            string operatorExpresion = string.Empty;
-            bool isAdmin = false;
-            try
-            {
-                //string nodeCategory = this.GetCodeBySearchLevel(level);
-                this.isBesEnabled = userLogin.objRiskmasterDatabase.OrgSecFlag;
-                this.clientId = userLogin.ClientId;
-                this.languageCode = userLogin.objUser.NlsCode.ToString();
-                this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
-
-                searchCriteria = p_searchCriteria.Replace("'", "''");
-                cityName.Replace("'", "''");
-                zipCode.Replace("'", "''");
-
-                operatorExpresion = "=";
-                if (searchCriteria.IndexOf("*", 0) > -1)
-                {
-                    operatorExpresion = "LIKE";
-                    searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
-                }
-
-                this.lLevel = this.GetLevel(nodeCategory);
-                this.userId = userLogin.UserId;
-                this.table = p_tableName;
-                this.rowId = p_lRowId;
-
-                bool effDateFilter = p_sChkFilter == "1" ? true : false;
-
-                if (p_tableName != string.Empty & p_tableName != null & p_tableName != "nothing")
-                {
-                    this.SetEffectiveDate(p_tableName, p_lRowId);
-                }
-
-                if (string.IsNullOrEmpty(nodeCategory) && entityId > 0)
-                {
-                    nodeCategory = this.GetCodeNameByCodeId(Convert.ToString(this.GetEntityTableId(this.connectionString, entityId.ToString())));
-                }
-
-                if (this.isBesEnabled)
-                {
-                    isAdmin = this.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
-                }
-
-                if (!string.IsNullOrEmpty(nodeCategory))
-                {
-                    // look for case sensitiveness in case of Oracle database
-                    if (isOracleDatabase)
-                    {
-                        isCaseSensitive = sysSettings.OracleCaseIns != default(int) ? true : false;
-                    }
-
-                    switch (nodeCategory.ToUpper())
-                    {
-                        case CLIENT:
-                            sSql = this.GetOrgClientLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case COMPANY:
-                            sSql = this.GetOrgCompanyLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case OPERATION:
-                            sSql = this.GetOrgOpeartionLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case REGION:
-                            sSql = this.GetOrgRegionLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case DIVISION:
-                            sSql = this.GetOrgDivisionLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case LOCATION:
-                            sSql = this.GetOrgLocationLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case FACILITY:
-                            sSql = this.GetOrgFacilityLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-
-                        case DEPARTMENT:
-                            sSql = this.GetOrgDepartmentLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
-                            break;
-                    }
-
-                    objOrg = await this.GetJSONbyName(m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, urlHelper);
-                }
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
-            return objOrg;
-        }
-
-        /// <summary>
-        /// Get OrgHierarchy Children.
-        /// </summary>
-        /// <param name="url">the url helper.</param>
-        /// <param name="userLogin">the user login.</param>
-        /// <param name="isFromLookup">the is from lookup.</param>
-        /// <param name="chkFilter">the chkFilter.</param>
-        /// <param name="iParentID">the parent id.</param>
-        /// <param name="allowedLevel">the allowed level.</param>
-        /// <param name="rowId">the row identifier.</param>
-        /// <param name="tablename">the table name.</param>
-        /// <param name="claimDate">the claim date.</param>
-        /// <param name="eventDate">the event date.</param>
-        /// <param name="policyDate">the policy date.</param>
-        /// <returns>The object of OrgHierarchyElement.</returns>
-        internal async Task<List<OrgHierarchyElement>> GetOrgHierarchyChildren(IUrlHelper url, UserLogin userLogin, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "")
-        {
-            string sChildCodeID = string.Empty;
-            string sTempConcinnateString = string.Empty;
-            bool isAdmin = false;
-            int nodeCatTableId = 1012;
-            int userID = userLogin.UserId;
-            DataTable childTable = null;
-            List<int> orgList = new List<int> { 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012 };
-            List<OrgHierarchyElement> rows = new List<OrgHierarchyElement>();
-            try
-            {
-                this.sFilter = chkFilter;
-                this.table = tablename;
-                this.rowId = rowId;
-                this.claimDate = claimDate;
-                this.eventDate = eventDate;
-                this.policyDate = policyDate;
-                this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
-                this.isBesEnabled = userLogin.objRiskmasterDatabase.OrgSecFlag;
-                this.userId = userLogin.UserId;
-                this.SetEffectiveDate(this.table, this.rowId);
-
-                if (this.isBesEnabled)
-                {
-                    this.sqlParameters.Add("p_sUserId", this.userId);
-                    isAdmin = this.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
-                }
-
-                if (DbFactory.IsOracleDatabase(this.connectionString))
-                {
-                    sTempConcinnateString = "|| '-' ||";
-                }
-                else
-                {
-                    sTempConcinnateString = "+ '-' +";
-                }
-
-                // if user has clicked on one of the org tree node
-                if (iParentID != 0)
-                {
-                    switch (this.GetCodeNameByCodeId(Convert.ToString(this.GetEntityTableIdenfier(iParentID))))
-                    {
-                        case CLIENT:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = COMPANY;
-                            break;
-                        case COMPANY:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = OPERATION;
-                            break;
-                        case OPERATION:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = REGION;
-                            break;
-                        case REGION:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = DIVISION;
-                            break;
-                        case DIVISION:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = LOCATION;
-                            break;
-                        case LOCATION:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = FACILITY;
-                            break;
-                        case FACILITY:
-                            this.sqlParameters.Add("p_iParentId", iParentID);
-                            childTable = this.GetChildNodesByParent(this.connectionString, this.sFilter, this.table, this.isBesEnabled, isAdmin, userID, sTempConcinnateString, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.sqlParameters);
-                            sChildCodeID = DEPARTMENT;
-                            break;
-                    }
-                }
-                else
-                {
-                    sChildCodeID = CLIENT;
-                }
-
-                if (childTable != null && childTable.Rows.Count > 0)
-                {
-                    nodeCatTableId = this.GetCodeTableId(sChildCodeID);
-                    rows = childTable.AsEnumerable().Select(row => new OrgHierarchyElement
-                    {
-                        Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
-                        LastName = Conversion.ConvertObjToStr(row["LastName"]),
-                        Text = Conversion.ConvertObjToStr(row["DISPLAY"]),
-                        ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
-                        EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
-                        SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
-                        Code = sChildCodeID,
-                        Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId))),
-                        State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
-                        Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
-                    }).ToList();
-                }
-
-                return rows;
-            }
-            catch
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Get advance search org hierarchy data.
-        /// </summary>
-        /// <param name="localCache">the local cache.</param>
-        /// <param name="userLogin">the userlogin.</param>
-        /// <param name="systemSettings">the system settings.</param>
-        /// <param name="isOracleDatabase">The is oracle database.</param>
-        /// <param name="entityId">entity id.</param>
-        /// <param name="p_sLookUp">search text.</param>
-        /// <param name="cityName">city.</param>
-        /// <param name="stateId">state.</param>
-        /// <param name="zipCode">zip code.</param>
-        /// <param name="start">the start.</param>
-        /// <param name="objFilterData">filter data.</param>
-        /// <param name="sortColumn">sort column.</param>
-        /// <param name="sortOrder">sort order.</param>
-        /// <returns>the object of OrgHierarchyList.</returns>
-        internal async Task<OrgHierarchyList> GetOrgHierarchyListByLevel(LocalCache localCache, UserLogin userLogin, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder)
-        {
-            string sSQL = string.Empty;
-            bool isCaseSensitive = false;
-            string operatorExpresion = "=";
-            string searchCriteria = p_sLookUp;
-            string sSqlAdmin = string.Empty;
-            bool isAdmin = false;
-            OrgHierarchyList objReturn = new OrgHierarchyList();
-            objReturn.List = new List<OrganisationHierarchyListView>();
-            long startIndex;
-            long endIndex;
-            StringBuilder sbsql = new StringBuilder();
-            string sTempCode = string.Empty;
-            string sEntitySql = string.Empty;
-            string nodeCategory = string.Empty;
-            string finalquery = string.Empty;
-            StringBuilder countQuery = new StringBuilder();
-            int iCountFrom = 0;
-            string count = string.Empty;
-            string orderByClause = string.Empty;
-            try
-            {
-                this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
-                this.clientId = userLogin.ClientId;
-                this.userId = userLogin.UserId;
-                this.languageCode = userLogin.objUser.NlsCode.ToString();
-                if (searchCriteria.IndexOf("*", 0) > -1)
-                {
-                    operatorExpresion = "LIKE";
-                    searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
-                }
-
-                searchCriteria = searchCriteria.Replace("'", "''");
-                cityName = cityName.Replace("'", "''");
-                zipCode = zipCode.Replace("'", "''");
-
-                startIndex = (start * 10) + 1;
-                endIndex = (start + 1) * 10;
-
-                if (isOracleDatabase)
-                {
-                    isCaseSensitive = systemSettings.OracleCaseIns != default(int) ? true : false;
-                }
-
-                // start: case when user comes from advance search screen.
-                if (entityId > 0)
-                {
-                    sTempCode = Convert.ToString(this.GetEntityTableId(this.connectionString, entityId.ToString()));
-                    nodeCategory = this.GetCodeNameByCodeId(sTempCode);
-                }
-
-                // end
-                orderByClause = "ORDER BY CID";
-                if (this.isBesEnabled)
-                {
-                    isAdmin = this.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
-                }
-
-                if (!string.IsNullOrEmpty(nodeCategory))
-                {
-                    // look for case sensitiveness in case of Oracle database
-                    if (isOracleDatabase)
-                    {
-                        isCaseSensitive = systemSettings.OracleCaseIns != default(int) ? true : false;
-                    }
-
-                    switch (nodeCategory.ToUpper())
-                    {
-                        case CLIENT:
-                            sSQL = this.GetGridViewClientSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-
-                        case COMPANY:
-                            sSQL = this.GetGridViewCompanySQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-
-                        case OPERATION:
-
-                            sSQL = this.GetGridViewOperationSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-
-                        case REGION:
-                            sSQL = this.GetGridViewRegionSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            if (!string.IsNullOrEmpty(sortColumn))
-                            {
-                                if (string.Compare(sortOrder, "asc", true) == 0)
-                                {
-                                    objReturn.List = objReturn.List.OrderBy(o => sortColumn).ToList();
-                                }
-                                else
-                                {
-                                    objReturn.List = objReturn.List.OrderByDescending(o => sortColumn).ToList();
-                                }
-                            }
-
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-
-                            break;
-
-                        case DIVISION:
-                            sSQL = this.GetGridViewDivisionSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("Select Count(1) As TotalCount ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-
-                        case LOCATION:
-                            sSQL = this.GetGridViewLocationSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("Select Count(1) As TotalCount ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-
-                        case FACILITY:
-                            sSQL = this.GetGridViewFacilitySQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("Select Count(1) As TotalCount ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-
-                        case DEPARTMENT:
-                            sSQL = this.GetGridViewDepartmentSQL(entityId, operatorExpresion, nodeCategory, searchCriteria, cityName, stateId, zipCode, isCaseSensitive, this.isBesEnabled, isAdmin, this.userId);
-                            sbsql.AppendFormat(sSQL);
-                            sbsql.AppendFormat(this.GetFilterCriteria(this.connectionString, this.clientId, isOracleDatabase, systemSettings, objFilterData));
-                            finalquery = this.GetPagingSQL(sbsql.ToString(), orderByClause, startIndex, endIndex, isOracleDatabase);
-                            countQuery = new StringBuilder();
-                            countQuery.AppendFormat("Select Count(1) As TotalCount ");
-                            count = sbsql.ToString();
-                            iCountFrom = count.IndexOf("FROM");
-
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-                            break;
-                    }
-                }
-
-                return objReturn;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
-
-        /// <summary>
         /// Method to create clone of selected node.
         /// </summary>
         /// <param name="userLogin">the user login.</param>
@@ -1154,265 +403,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return objXMLOut;
-        }
-
-        /// <summary>
-        /// Gets the org hierarchy custom TreeView.
-        /// </summary>
-        /// <param name="url">The URL.</param>
-        /// <param name="entityid">The entityid.</param>
-        /// <param name="allowedLevel">The allowed level.</param>
-        /// <param name="p_sChkFilter">The p s CHK filter.</param>
-        /// <param name="bLookup">if set to <c>true</c> [b lookup].</param>
-        /// <param name="maximumNumberItem">The maximum number item.</param>
-        /// <param name="userLogin">The user login.</param>
-        /// <param name="p_bLoadLevel">if set to <c>true</c> [p b load level].</param>
-        /// <param name="p_tableName">Name of the p table.</param>
-        /// <param name="p_bExpand">if set to <c>true</c> [p b expand].</param>
-        /// <param name="p_lLevel">The p l level.</param>
-        /// <param name="nodeId">The node identifier.</param>
-        /// <param name="p_lRowId">The p l row identifier.</param>
-        /// <param name="sSelectedLevel">The s selected level.</param>
-        /// <param name="nodeCategory">The node category.</param>
-        /// <param name="p_sParent">The p s parent.</param>
-        /// <param name="p_eventDate">The p event date.</param>
-        /// <param name="p_claimDate">The p claim date.</param>
-        /// <param name="p_policyDate">The p policy date.</param>
-        /// <param name="lSelectedId">The l selected identifier.</param>
-        /// <returns></returns>
-        internal CustomOrganizationHierarchy GetOrgHierarchyCustomTreeView(IUrlHelper url, int entityid, string allowedLevel, string p_sChkFilter, bool bLookup, long maximumNumberItem, UserLogin userLogin, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
-        {
-            CustomOrganizationHierarchy objOrg = null;
-            string sOrgHierarchy = string.Empty;
-            int levelAllowed = -1;
-            long rootLoadToLevel = default(long);
-            try
-            {
-                this.lLevel = p_lLevel;
-                this.eventDate = p_eventDate;
-                this.claimDate = p_claimDate;
-                this.policyDate = p_policyDate;
-                this.connectionString = userLogin.objRiskmasterDatabase.ConnectionString;
-                this.userId = userLogin.objUser.UserId;
-                this.clientId = userLogin.ClientId;
-                this.isBesEnabled = userLogin.objRiskmasterDatabase.OrgSecFlag;
-
-                if (lSelectedId > 0 && sSelectedLevel != null)
-                {
-                    rootLoadToLevel = this.GetRoot(this.connectionString, sSelectedLevel, lSelectedId);
-                }
-
-                this.sqlParameters.Add("m_eventDate", this.eventDate);
-                this.sqlParameters.Add("m_systemDate", this.systemDate);
-                this.sqlParameters.Add("m_claimDate", this.claimDate);
-                this.sqlParameters.Add("m_policyDate", this.policyDate);
-                this.sqlParameters.Add("nodeId", nodeId);
-                this.sFilter = p_sChkFilter;
-                this.table = p_tableName;
-                this.rowId = p_lRowId;
-                this.sqlParameters.Add("p_lRowId", p_lRowId);
-                this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                objOrg = this.OpenToThisLevelCustom(url, entityid, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, maximumNumberItem, rootLoadToLevel);
-                return objOrg;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
-
-        /// <summary>
-        /// Update Custom OrgHierarchy Selected Node.
-        /// </summary>
-        /// <param name="entityId">the entity id.</param>
-        /// <param name="userLogin">the user login.</param>
-        /// <returns>true/false.</returns>
-        internal bool UpdateCustomOrgHierarchySelectedNode(int entityId, UserLogin userLogin)
-        {
-            bool success = default(bool);
-            string sXml = string.Empty;
-            XmlElement objElem = null;
-            XmlDocument objPrefXml = null;
-            XmlElement objNewElem = null;
-            try
-            {
-                objPrefXml = new XmlDocument();
-                if (entityId > 0)
-                {
-                    sXml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId);
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        try
-                        {
-                            objPrefXml.LoadXml(sXml);
-                        }
-                        catch
-                        {
-                            sXml = string.Empty;
-                        }
-                    }
-
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
-                        if (objElem != null)
-                        {
-                            string eid = objElem.GetAttribute("eid");
-                            if (string.IsNullOrEmpty(eid))
-                            {
-                                objElem.SetAttribute("eid", entityId.ToString());
-                            }
-                            else
-                            {
-                                eid = string.Format("{0},{1}", eid, entityId);
-                                objElem.SetAttribute("eid", eid.TrimEnd(','));
-                            }
-                        }
-                        else
-                        {
-                            objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
-                            objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("CustomOrgView"), true);
-                            objNewElem.SetAttribute("eid", entityId.ToString());
-                            objElem.AppendChild(objNewElem);
-                        }
-
-                        sXml = objPrefXml.InnerXml;
-                        this.UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, sXml);
-                        success = true;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
-            return success;
-        }
-
-        /// <summary>
-        /// Load Custom OrganizationHierarchy List.
-        /// </summary>
-        /// <param name="userLogin">the userlogin.</param>
-        /// <returns>object of CustomOrganizationHierarchyList class.</returns>
-        internal CustomOrganizationHierarchyList LoadCustomOrganizationHierarchyList(UserLogin userLogin)
-        {
-            CustomOrganizationHierarchyList objCustomOrganizationHierarchyList = null;
-            string sSql = string.Empty;
-            string entity_id = string.Empty;
-            string sXml = string.Empty;
-            XmlElement objElem = null;
-            XmlDocument objPrefXml = null;
-            try
-            {
-                objPrefXml = new XmlDocument();
-                sXml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId);
-                if (!string.IsNullOrEmpty(sXml))
-                {
-                    try
-                    {
-                        objPrefXml.LoadXml(sXml);
-                    }
-                    catch
-                    {
-                        return objCustomOrganizationHierarchyList;
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(sXml))
-                {
-                    objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
-                    if (objElem != null)
-                    {
-                        entity_id = objElem.GetAttribute("eid");
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(entity_id))
-                {
-                    objCustomOrganizationHierarchyList = new CustomOrganizationHierarchyList();
-                    sSql = string.Format("SELECT ENTITY_ID, LAST_NAME, ABBREVIATION , SYSTEM_TABLE_NAME FROM ENTITY JOIN GLOSSARY ON ENTITY.ENTITY_TABLE_ID = GLOSSARY.TABLE_ID WHERE ENTITY_ID <> 0 AND ENTITY.DELETED_FLAG<>-1 AND ENTITY_ID IN ({0})", entity_id.TrimEnd(','));
-
-                    using (DbReader reader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSql))
-                    {
-                        if (reader != null)
-                        {
-                            while (reader.Read())
-                            {
-                                objCustomOrganizationHierarchyList.List.Add(
-                                    new CustomOrgHierarchy
-                                    {
-                                        Id = reader.GetInt32("ENTITY_ID"),
-                                        Level = reader.GetString("SYSTEM_TABLE_NAME"),
-                                        Text = string.Format("{0} {1}", reader.GetString("ABBREVIATION"), reader.GetString("LAST_NAME")),
-                                    });
-                            }
-                        }
-                    }
-                }
-
-                return objCustomOrganizationHierarchyList;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
-
-        /// <summary>
-        /// Delete Custom OrgHierarchy Selected Node.
-        /// </summary>
-        /// <param name="entityId">the entity id.</param>
-        /// <param name="userLogin">the userlogin.</param>
-        /// <returns>true/false.</returns>
-        internal bool DeleteCustomOrgHierarchySelectedNode(int entityId, UserLogin userLogin)
-        {
-            bool success = default(bool);
-            string sXml = string.Empty;
-            XmlElement objElem = null;
-            XmlDocument objPrefXml = null;
-            try
-            {
-                objPrefXml = new XmlDocument();
-                if (entityId > 0)
-                {
-                    sXml = this.GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId);
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        try
-                        {
-                            objPrefXml.LoadXml(sXml);
-                        }
-                        catch
-                        {
-                            sXml = string.Empty;
-                        }
-                    }
-
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
-                        if (objElem != null)
-                        {
-                            string eid = objElem.GetAttribute("eid");
-                            if (!string.IsNullOrEmpty(eid))
-                            {
-                                objElem.SetAttribute("eid", string.Join(",", eid.Split(',').Where(i => i != entityId.ToString())));
-                            }
-                        }
-
-                        sXml = objPrefXml.InnerXml;
-                        this.UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, sXml);
-                        success = true;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
-            return success;
         }
 
         /// <summary>
@@ -1525,47 +515,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Noes the navigation page.
-        /// </summary>
-        /// <returns></returns>
-        private NavigationLinks NoNavigationPage()
-        {
-            NavigationLinks navigationLinks = new NavigationLinks();
-            navigationLinks.First = new First() { Href = string.Empty };
-            navigationLinks.Last = new Last() { Href = string.Empty };
-            navigationLinks.Next = new Next() { Href = string.Empty };
-            navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = string.Empty };
-            return navigationLinks;
-        }
-
-        /// <summary>
-        /// Gets the navigation links.
-        /// </summary>
-        /// <param name="requestParams">The request parameters.</param>
-        /// <param name="start">The start.</param>
-        /// <param name="pageSize">Size of the page.</param>
-        /// <param name="urlHelper">The URL helper.</param>
-        /// <param name="total">The total.</param>
-        /// <returns></returns>
-        private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
-        {
-            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total);
-            NavigationLinks navigationLinks = new NavigationLinks();
-            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
-            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
-            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
-            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
-            return navigationLinks;
-        }
-
-        /// <summary>
         /// Formats the response.
         /// </summary>
         /// <param name="orgHierarchyList">The org hierarchy list.</param>
         /// <returns></returns>
-        private ListOrganisationHierarchy FormatResponse(OrgHierarchyList orgHierarchyList)
+        internal ListOrganisationHierarchy FormatResponse(OrgHierarchyList orgHierarchyList)
         {
             ListOrganisationHierarchy listOrgHierarchy = new ListOrganisationHierarchy();
             listOrgHierarchy.OrgHierarchy = orgHierarchyList.List;
@@ -1585,7 +539,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>The dataset.</returns>
-        private DataSet GetTreeNode(string connString, string sFilter, string tableName, Dictionary<string, object> sqlParameters, int iClientId, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal DataSet GetTreeNode(string connString, string sFilter, string tableName, Dictionary<string, object> sqlParameters, int iClientId, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             StringBuilder objBuildSQL = null;
             DataSet ds = null;
@@ -1613,7 +567,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="connstring">Conn String.</param>
         /// <param name="userID">User Id Parameter.</param>
         /// <returns>returns string xml user preference.</returns>
-        private string GetUserPrefXml(string connstring, long userID)
+        internal string GetUserPrefXml(string connstring, long userID)
         {
             try
             {
@@ -1631,7 +585,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="connstring">Connection String.</param>
         /// <param name="userID">User ID.</param>
-        private void DeleteUserPrefXML(string connstring, long userID)
+        internal void DeleteUserPrefXML(string connstring, long userID)
         {
             try
             {
@@ -1649,7 +603,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="connstring">Conn string.</param>
         /// <param name="userID">User id.</param>
-        private void UpdateUserPrefXML(string connstring, long userID, string xml)
+        internal void UpdateUserPrefXML(string connstring, long userID, string xml)
         {
             try
             {
@@ -1683,7 +637,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="connstring">Conn string.</param>
         /// <param name="xml">Xml.</param>
         /// <param name="userID">User ID.</param>
-        private void InsertUserPrefXML(string connstring, string xml, long userID)
+        internal void InsertUserPrefXML(string connstring, string xml, long userID)
         {
             try
             {
@@ -1727,7 +681,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="iClientId">Client Id.</param>
         /// <param name="sqlParameters">Sql parameters.</param>
         /// <returns>datatset.</returns>
-        private DataSet GetTreeLevelWiseData(string connString, string nodCat, bool isBesEnabled, long userId, string tableName, string filter, string systemDate, string claimDate, string eventDate, string policyDate, int iClientId, Dictionary<string, object> sqlParameters)
+        internal DataSet GetTreeLevelWiseData(string connString, string nodCat, bool isBesEnabled, long userId, string tableName, string filter, string systemDate, string claimDate, string eventDate, string policyDate, int iClientId, Dictionary<string, object> sqlParameters)
         {
             try
             {
@@ -1774,21 +728,22 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Method to return the tree level wise data.
+        /// Gets the tree level wise data custom.
         /// </summary>
-        /// <param name="connString">Connection string.</param>
-        /// <param name="isBesEnabled">Is Bes Enabled Flag.</param>
-        /// <param name="userId">User Id.</param>
-        /// <param name="tableName">Table Name.</param>
-        /// <param name="filter">Filter.</param>
-        /// <param name="systemDate">System Date.</param>
-        /// <param name="claimDate">Claim Date.</param>
-        /// <param name="eventDate">Event Date.</param>
-        /// <param name="policyDate">Policy date.</param>
-        /// <param name="iClientId">Client Id.</param>
-        /// <param name="sqlParameters">Sql parameters.</param>
-        /// <returns>the datatset.</returns>
-        private DataSet GetTreeLevelWiseDataCustom(int entityTableid, string connString, bool isBesEnabled, long userId, string tableName, string filter, string systemDate, string claimDate, string eventDate, string policyDate, int iClientId, Dictionary<string, object> sqlParameters)
+        /// <param name="entityTableid">The entity tableid.</param>
+        /// <param name="connString">The connection string.</param>
+        /// <param name="isBesEnabled">if set to <c>true</c> [is bes enabled].</param>
+        /// <param name="userId">The user identifier.</param>
+        /// <param name="tableName">Name of the table.</param>
+        /// <param name="filter">The filter.</param>
+        /// <param name="systemDate">The system date.</param>
+        /// <param name="claimDate">The claim date.</param>
+        /// <param name="eventDate">The event date.</param>
+        /// <param name="policyDate">The policy date.</param>
+        /// <param name="iClientId">The i client identifier.</param>
+        /// <param name="sqlParameters">The SQL parameters.</param>
+        /// <returns></returns>
+        internal DataSet GetTreeLevelWiseDataCustom(int entityTableid, string connString, bool isBesEnabled, long userId, string tableName, string filter, string systemDate, string claimDate, string eventDate, string policyDate, int iClientId, Dictionary<string, object> sqlParameters)
         {
             try
             {
@@ -1827,7 +782,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="connStirng">Connection String.</param>
         /// <param name="userId">UserId.</param>
         /// <returns>the string value.</returns>
-        private string GetGroupSecurity(string connStirng, long userId)
+        internal string GetGroupSecurity(string connStirng, long userId)
         {
             try
             {
@@ -1856,7 +811,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>data table.</returns>
-        private DataTable GetChildNodesByParent(string connString, string sFilter, string tableName, bool isBesEnabled, bool isAdmin, long userId, string tempConcinnateString, string systemDate, string claimDate, string eventDate, string policyDate, Dictionary<string, object> sqlParameters)
+        internal DataTable GetChildNodesByParent(string connString, string sFilter, string tableName, bool isBesEnabled, bool isAdmin, long userId, string tempConcinnateString, string systemDate, string claimDate, string eventDate, string policyDate, Dictionary<string, object> sqlParameters)
         {
             try
             {
@@ -1907,7 +862,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for client.</returns>
-        private string GetOrgClientLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgClientLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1980,7 +935,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for company.</returns>
-        private string GetOrgCompanyLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgCompanyLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2056,7 +1011,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for opeartion.</returns>
-        private string GetOrgOpeartionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgOpeartionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2133,7 +1088,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for region.</returns>
-        private string GetOrgRegionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgRegionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2215,7 +1170,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for division.</returns>
-        private string GetOrgDivisionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgDivisionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2295,7 +1250,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for location.</returns>
-        private string GetOrgLocationLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgLocationLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2375,7 +1330,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for facility.</returns>
-        private string GetOrgFacilityLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgFacilityLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2455,7 +1410,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for department.</returns>
-        private string GetOrgDepartmentLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgDepartmentLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -2528,7 +1483,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="zipCode">Zip.</param>
         /// <param name="userIdentifier">User id.</param>
         /// <returns>Returns grid view sql.</returns>
-        private string GetGridViewSQL(int entityId, long recordId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, string cityName, long stateId, string zipCode, long userIdentifier)
+        internal string GetGridViewSQL(int entityId, long recordId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, string cityName, long stateId, string zipCode, long userIdentifier)
         {
             try
             {
@@ -2780,7 +1735,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for client level for grid view.</returns>
-        private string GetGridViewClientSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewClientSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -2833,7 +1788,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for company level for grid view.</returns>
-        private string GetGridViewCompanySQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewCompanySQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -2889,7 +1844,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for operation level for grid view.</returns>
-        private string GetGridViewOperationSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewOperationSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -2946,7 +1901,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for region level for grid view.</returns>
-        private string GetGridViewRegionSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewRegionSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -3008,7 +1963,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for divison level for grid view.</returns>
-        private string GetGridViewDivisionSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewDivisionSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -3068,7 +2023,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for location level for grid view.</returns>
-        private string GetGridViewLocationSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewLocationSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -3128,7 +2083,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for facility level for grid view.</returns>
-        private string GetGridViewFacilitySQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewFacilitySQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -3187,7 +2142,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isAdmin">Admin flag.</param>
         /// <param name="userIdentifier">Userid.</param>
         /// <returns>sql for department level for grid view.</returns>
-        private string GetGridViewDepartmentSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
+        internal string GetGridViewDepartmentSQL(long entityId, string operatorExpresion, string nodeCategory, string searchCriteria, string cityName, long stateId, string zipCode, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, long userIdentifier)
         {
             try
             {
@@ -3240,7 +2195,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="p_sSelectedLevel">Selected level.</param>
         /// <param name="lSelectedId">selected id(entity id).</param>
         /// <returns>long value.</returns>
-        private long GetRoot(string sConnString, string p_sSelectedLevel, long lSelectedId)
+        internal long GetRoot(string sConnString, string p_sSelectedLevel, long lSelectedId)
         {
             string sSQL = string.Empty;
             long sRoot = default(long);
@@ -3302,7 +2257,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="filterData">filter data.</param>
         /// <returns>the string value.</returns>
-        private string GetFilterCriteria(string m_sConnectionString, int clientId, bool isOracleDatabase, SysSettings systemSettings, Dictionary<string, string> filterData)
+        internal string GetFilterCriteria(string m_sConnectionString, int clientId, bool isOracleDatabase, SysSettings systemSettings, Dictionary<string, string> filterData)
         {
             string sSql = string.Empty;
             string sIds = string.Empty;
@@ -3531,7 +2486,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="startIndex">start index.</param>
         /// <param name="endIndex">end index.</param>
         /// <returns>the string value.</returns>
-        private string GetPagingSQL(string selectClause, string orderByClause, long startIndex, long endIndex, bool isOracleDatabase)
+        internal string GetPagingSQL(string selectClause, string orderByClause, long startIndex, long endIndex, bool isOracleDatabase)
         {
             StringBuilder returnValue = new StringBuilder();
             if (isOracleDatabase)
@@ -3553,207 +2508,131 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Fetches the level of the Org Hierarchy according to ID.
+        /// Get Grid Json for all level.
         /// </summary>
-        /// <param name="nodeCategory">Level.</param>
-        /// <returns>Level depending upon the given parameter.</returns>
-        private int GetListLevel(long nodeCategory)
+        /// <param name="s_sql">sql string.</param>
+        /// <param name="p_sNodcat">Node Category.</param>
+        /// <param name="entityId">entity id.</param>
+        /// <param name="objCache">the objCache.</param>
+        /// <returns>the object of OrgHierarchyList.</returns>
+        internal async Task<OrgHierarchyList> GetGridJSONbyName(string s_sql, string p_sNodcat, long entityId, LocalCache objCache)
         {
-            switch (nodeCategory)
-            {
-                case 1005:
-                    return 1;
-                case 1006:
-                    return 2;
-                case 1007:
-                    return 3;
-                case 1008:
-                    return 4;
-                case 1009:
-                    return 5;
-                case 1010:
-                    return 6;
-                case 1011:
-                    return 7;
-                case 1012:
-                    return 8;
-                default:
-                    return 1;
-            }
-        }
-
-        /// <summary>
-        /// Adds filter clause to the main search query.
-        /// </summary>
-        /// <param name="cityName">City Filter.</param>
-        /// <param name="stateId">State Filter.</param>
-        /// <param name="zipCode">Zip Filter.</param>
-        /// <param name="p_sLevel">Level.</param>
-        /// <param name="p_isCaseSensitive">Case Ins.</param>
-        /// <returns>Filter clause.</returns>
-        private string AddAdditionalFilter(string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
-        {
-            string sSQL = string.Empty;
-            string operatorExpresion = "=";
+            OrgHierarchyList objReturn = new OrgHierarchyList();
             try
             {
-                if (cityName.Trim() != string.Empty)
+                using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
                 {
-                    if (cityName.IndexOf("*", 0) > -1)
+                    if (oDbReader == null || !oDbReader.HasRows)
                     {
-                        operatorExpresion = "LIKE ";
-                        cityName = cityName.Replace("*", "%").Replace("%%", "%");
+                        // to show the error message, no data found
+                        p_sNodcat = string.Empty; // to get records by saved selected node in user pref xml
+                        this.sNodCat = p_sNodcat;
+                        int iResult = this.GetOrgPreferenceXml(p_sNodcat, false);
+                        objReturn.Errortext = Globalization.GetString("OrgHierarchyNoSearch", this.clientId, this.languageCode);
+                        return objReturn;
                     }
                     else
                     {
-                        operatorExpresion = "=";
-                    }
+                        while (await oDbReader.ReadAsync())
+                        {
+                            switch (p_sNodcat)
+                            {
+                                case CLIENT:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                    }
 
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = " AND *.CITY " + operatorExpresion + "'" + cityName + "'";
-                    }
-                    else
-                    {
-                        sSQL = " AND UPPER(*.CITY) " + operatorExpresion + "'" + cityName.ToUpper() + "'";
+                                    break;
+                                case COMPANY:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                                case OPERATION:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                                case REGION:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                                case DIVISION:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                                case LOCATION:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddLocationData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                                case FACILITY:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddLocationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddFacilityData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                                case DEPARTMENT:
+                                case ALL:
+                                    {
+                                        objReturn.List = new List<OrganisationHierarchyListView>();
+                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddLocationData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddFacilityData(oDbReader, objCache));
+                                        objReturn.List.Add(this.AddDepartmentData(oDbReader, objCache));
+                                    }
+
+                                    break;
+                            }
+                        }
                     }
                 }
 
-                if (zipCode.Trim() != string.Empty)
-                {
-                    if (zipCode.IndexOf("*", 0) > -1)
-                    {
-                        operatorExpresion = "LIKE ";
-                        zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
-                    }
-                    else
-                    {
-                        operatorExpresion = "=";
-                    }
-
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "'" + zipCode + "'";
-                    }
-                    else
-                    {
-                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "'" + zipCode.ToUpper() + "'";
-                    }
-                }
-
-                if (stateId > 0)
-                {
-                    sSQL = sSQL + " AND *.STATE_ID =" + stateId;
-                }
-
-                switch (p_sLevel)
-                {
-                    case "GRID_VIEW":
-                        sSQL = sSQL.Replace("*.", string.Empty);
-                        break;
-                    case CLIENT:
-                        sSQL = sSQL.Replace("*", "H");
-                        break;
-                    case COMPANY:
-                        sSQL = sSQL.Replace("*", "G");
-                        break;
-                    case OPERATION:
-                        sSQL = sSQL.Replace("*", "F");
-                        break;
-                    case REGION:
-                        sSQL = sSQL.Replace("*", "E");
-                        break;
-                    case DIVISION:
-                        sSQL = sSQL.Replace("*", "D");
-                        break;
-                    case LOCATION:
-                        sSQL = sSQL.Replace("*", "C");
-                        break;
-                    case FACILITY:
-                        sSQL = sSQL.Replace("*", "B");
-                        break;
-                    case DEPARTMENT:
-                        sSQL = sSQL.Replace("*", "B1");
-                        break;
-                }
+                return objReturn;
             }
-            catch (Exception p_objEx)
+            catch (Exception ex)
             {
-                throw p_objEx;
+                throw ex;
             }
-
-            return sSQL;
-        }
-
-        /// <summary>
-        /// Gets the SQL for level.
-        /// </summary>
-        /// <param name="p_sSql">The SQL.</param>
-        /// <param name="treeNode">The tree node.</param>
-        /// <param name="nodeId">The node.</param>
-        /// <returns>the string value.</returns>
-        private string GetSqlForLevel(string p_sSql, string treeNode, long nodeId)
-        {
-            return this.GetSqlForLevel(p_sSql, treeNode, nodeId, string.Empty);
-        }
-
-        /// <summary>
-        /// Gets the SQL for level overloaded method.
-        /// </summary>
-        /// <param name="p_sSql">The SQL.</param>
-        /// <param name="treeNode">The tree node.</param>
-        /// <param name="nodeId">The node.</param>
-        /// <param name="p_sAliasName">Name of the alias.</param>
-        /// <returns>the string value.</returns>
-        private string GetSqlForLevel(string p_sSql, string treeNode, long nodeId, string p_sAliasName)
-        {
-            string tableName = string.Empty;
-
-            try
-            {
-                if (p_sAliasName == string.Empty)
-                {
-                    tableName = "A";
-                }
-                else
-                {
-                    tableName = p_sAliasName;
-                }
-
-                switch (treeNode)
-                {
-                    case CLIENT:
-                        p_sSql = p_sSql + " AND H.ENTITY_ID=" + nodeId;
-                        break;
-                    case COMPANY:
-                        p_sSql = p_sSql + " AND G.ENTITY_ID=" + nodeId;
-                        break;
-                    case OPERATION:
-                        p_sSql = p_sSql + " AND F.ENTITY_ID=" + nodeId;
-                        break;
-                    case REGION:
-                        p_sSql = p_sSql + " AND E.ENTITY_ID=" + nodeId;
-                        break;
-                    case DIVISION:
-                        p_sSql = p_sSql + " AND D.ENTITY_ID=" + nodeId;
-                        break;
-                    case LOCATION:
-                        p_sSql = p_sSql + " AND C.ENTITY_ID=" + nodeId;
-                        break;
-                    case FACILITY:
-                        p_sSql = p_sSql + " AND B.ENTITY_ID=" + nodeId;
-                        break;
-                    case DEPARTMENT:
-                        p_sSql = p_sSql + " AND B1.ENTITY_ID=" + nodeId;
-                        break;
-                }
-            }
-            catch (Exception p_objException)
-            {
-                throw p_objException;
-            }
-
-            return p_sSql;
         }
 
         /// <summary>
@@ -3761,7 +2640,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="nodeCategory">Level.</param>
         /// <returns>Level depending upon the given parameter.</returns>
-        private int GetLevel(string nodeCategory)
+        internal int GetLevel(string nodeCategory)
         {
             switch (nodeCategory.ToUpper())
             {
@@ -3787,177 +2666,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        ///  used to get appended SQL query.
-        /// </summary>
-        /// <param name="p_sCode">the p_sCode.</param>
-        /// <param name="p_sTname">the p_sTname.</param>
-        /// <param name="systemDate">the systemDate.</param>
-        /// <param name="claimDate">the claimDate.</param>
-        /// <param name="eventDate">the eventDate.</param>
-        /// <param name="policyDate">the policyDate.</param>
-        /// <returns>the string value.</returns>
-        private string GetTriggerSQL(string p_sCode, string p_sTname, string systemDate, string claimDate, string eventDate, string policyDate)
-        {
-            string sSQL = string.Empty;
-            try
-            {
-                if (!string.IsNullOrEmpty(p_sCode))
-                {
-                    p_sCode = p_sCode + ".";
-                }
-
-                switch (p_sTname.ToUpper())
-                {
-                    case "":
-                    case "NOTHING":
-                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "') "
-                            + " OR " + p_sCode + "TRIGGER_DATE_FIELD NOT IN ('SYSTEM_DATE'))";
-                        break;
-                    case CLAIM:
-                    case "CLAIMGC":
-                    case "CLAIMWC":
-                    case "CLAIMVA":
-                    case "CLAIMDI":
-                    case "CLAIMHC":
-                    case "CLAIMLC":
-                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE<='" + claimDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + claimDate + "') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE<='" + claimDate + "' AND " + p_sCode + "EFF_END_DATE>='" + claimDate + "') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "'))";
-                        break;
-                    case EVENT:
-
-                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "'))";
-                        break;
-                    case POLICYENH:
-                    case POLICY:
-
-                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE<='" + policyDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + policyDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE<='" + policyDate + "' AND " + p_sCode + "EFF_END_DATE>='" + policyDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "')"
-                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "'))";
-                        break;
-                }
-            }
-            catch
-            {
-                throw;
-            }
-
-            return sSQL;
-        }
-
-        /// <summary>
-        /// Appends the date trigger SQL.
-        /// </summary>
-        /// <param name="p_sSql">SQL to be modified.</param>
-        /// <param name="p_sNodcat">Node category.</param>
-        /// <returns>Updated SQL string.</returns>
-        private string AppendDateTriggerSql(string p_sSql, string p_sNodcat, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
-        {
-            string sSql = string.Empty;
-            try
-            {
-                switch (p_sNodcat)
-                {
-                    case CLIENT:
-                        sSql = sSql + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case COMPANY:
-                        sSql = this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case OPERATION:
-                        sSql = this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case REGION:
-                        sSql = this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case DIVISION:
-                        sSql = this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case LOCATION:
-                        sSql = this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case FACILITY:
-                        sSql = this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                         + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                    case DEPARTMENT:
-                    case ALL:
-                        sSql = this.GetTriggerSQL("B1", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
-                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
-                        break;
-                }
-
-                p_sSql = p_sSql + sSql;
-            }
-            catch (Exception p_objException)
-            {
-                throw p_objException;
-            }
-
-            return p_sSql;
-        }
-
-        /// <summary>
         /// Method to fetch organisation sorting order.
         /// </summary>
         /// <param name="sortId">sort id.</param>
         /// <param name="systemSettings">the SystemSettings.</param>
         /// <returns>the string value.</returns>
-        private string GetOrgSortingOrder(int sortId, SysSettings systemSettings)
+        internal string GetOrgSortingOrder(int sortId, SysSettings systemSettings)
         {
             string returnValue = string.Empty;
 
@@ -4147,7 +2861,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="p_tableName">the p_tableName.</param>
         /// <param name="p_lRowId">the p_lRowId.</param>
-        private void SetEffectiveDate(string p_tableName, long p_lRowId)
+        internal void SetEffectiveDate(string p_tableName, long p_lRowId)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
@@ -4263,7 +2977,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="sConnString">Connection String.</param>
         /// <param name="entityId">entity Identifier.</param>
         /// <returns>entity table id.</returns>
-        private int GetEntityTableId(string sConnString, string entityId)
+        internal int GetEntityTableId(string sConnString, string entityId)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
@@ -4283,7 +2997,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="entity_id">the entity_id.</param>
         /// <returns>0 or 1.</returns>
-        private int GetEntityTableIdenfier(int entity_id)
+        internal int GetEntityTableIdenfier(int entity_id)
         {
             string sSql = string.Empty;
             int tableID = default(int);
@@ -4313,7 +3027,18 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private OrganizationHierarchy MakeJSON(DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
+        /// <summary>
+        /// Makes the json.
+        /// </summary>
+        /// <param name="p_objDtSet">The p object dt set.</param>
+        /// <param name="p_nodeCategory">The p node category.</param>
+        /// <param name="p_sErrorMessage">The p s error message.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="rootLoadToLevel">The root load to level.</param>
+        /// <returns></returns>
+        internal OrganizationHierarchy MakeJSON(DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             OrganizationHierarchy orghStructure = new OrganizationHierarchy();
@@ -4357,7 +3082,19 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private CustomOrganizationHierarchy MakeJSONCustom(IUrlHelper url, long entityid, int entityTableId, DataSet p_objDtSet, string p_sErrorMessage, bool isLookup, string allowedLevel, long rootLoadToLevel = -1)
+        /// <summary>
+        /// Makes the json custom.
+        /// </summary>
+        /// <param name="url">The URL.</param>
+        /// <param name="entityid">The entityid.</param>
+        /// <param name="entityTableId">The entity table identifier.</param>
+        /// <param name="p_objDtSet">The p object dt set.</param>
+        /// <param name="p_sErrorMessage">The p s error message.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="rootLoadToLevel">The root load to level.</param>
+        /// <returns></returns>
+        internal CustomOrganizationHierarchy MakeJSONCustom(IUrlHelper url, long entityid, int entityTableId, DataSet p_objDtSet, string p_sErrorMessage, bool isLookup, string allowedLevel, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             CustomOrganizationHierarchy orghStructure = new CustomOrganizationHierarchy();
@@ -4398,7 +3135,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private int GetCodeTableId(string nodeCat)
+        /// <summary>
+        /// Gets the code table identifier.
+        /// </summary>
+        /// <param name="nodeCat">The node cat.</param>
+        /// <returns></returns>
+        internal int GetCodeTableId(string nodeCat)
         {
             int returnValue = 1012;
             switch (nodeCat)
@@ -4432,81 +3174,20 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
-        private string GetCode(int tableId)
-        {
-            string code = string.Empty;
-            switch (tableId)
-            {
-                case 1005:
-                    code = "C";
-                    break;
-                case 1006:
-                    code = "CO";
-                    break;
-                case 1007:
-                    code = "O";
-                    break;
-                case 1008:
-                    code = "R";
-                    break;
-                case 1009:
-                    code = "D";
-                    break;
-                case 1010:
-                    code = "L";
-                    break;
-                case 1011:
-                    code = "F";
-                    break;
-                case 1012:
-                    code = "DT";
-                    break;
-                default:
-                    code = "DT";
-                    break;
-            }
-
-            return code;
-        }
-
-        private string GetLevel(int tableId)
-        {
-            string level = string.Empty;
-            switch (tableId)
-            {
-                case 1005:
-                    level = "1";
-                    break;
-                case 1006:
-                    level = "2";
-                    break;
-                case 1007:
-                    level = "3";
-                    break;
-                case 1008:
-                    level = "4";
-                    break;
-                case 1009:
-                    level = "5";
-                    break;
-                case 1010:
-                    level = "6";
-                    break;
-                case 1011:
-                    level = "7";
-                    break;
-                case 1012:
-                    level = "8";
-                    break;
-                default:
-                    level = "8";
-                    break;
-            }
-
-            return level;
-        }
-
-        private OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
+        /// <summary>
+        /// Opens to this level.
+        /// </summary>
+        /// <param name="iMax_Number_Item">The i maximum number item.</param>
+        /// <param name="nodeCategory">The node category.</param>
+        /// <param name="p_lLevel">The p l level.</param>
+        /// <param name="p_tableName">Name of the p table.</param>
+        /// <param name="p_lRowId">The p l row identifier.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="rootLoadToLevel">The root load to level.</param>
+        /// <returns></returns>
+        internal OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
         {
             OrganizationHierarchy objOrg = null;
             DataSet objDataSet = null;
@@ -4602,7 +3283,20 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return lstOrganisationLevelData;
         }
 
-        private CustomOrganizationHierarchy OpenToThisLevelCustom(IUrlHelper url, int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, long maximumNumberItem, long rootLoadToLevel = -1)
+        /// <summary>
+        /// Opens to this level custom.
+        /// </summary>
+        /// <param name="url">The URL.</param>
+        /// <param name="entityid">The entityid.</param>
+        /// <param name="p_lLevel">The p l level.</param>
+        /// <param name="p_tableName">Name of the p table.</param>
+        /// <param name="p_lRowId">The p l row identifier.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="allowedLevel">The allowed level.</param>
+        /// <param name="maximumNumberItem">The maximum number item.</param>
+        /// <param name="rootLoadToLevel">The root load to level.</param>
+        /// <returns></returns>
+        internal CustomOrganizationHierarchy OpenToThisLevelCustom(IUrlHelper url, int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, long maximumNumberItem, long rootLoadToLevel = -1)
         {
             CustomOrganizationHierarchy objOrg = null;
             bool bFirstTime = true;
@@ -4639,11 +3333,146 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// used to get Get OrgPreference Xml.
+        /// Gets the org preference XML.
         /// </summary>
-        /// <param name="nodeCategory">Node Cat.</param>
-        /// <returns>0 or 1.</returns>
-        private int GetOrgPreferenceXml(string nodeCategory, bool bLoadLevel)
+        /// <param name="nodeCategory">The node category.</param>
+        /// <param name="bLoadLevel">if set to <c>true</c> [b load level].</param>
+        /// <param name="nodeCat">The node cat.</param>
+        /// <returns></returns>
+        internal int GetOrgPreferenceXml(string nodeCategory, bool bLoadLevel, out string nodeCat)
+        {
+            int iPrefXml = 0;
+            string sSql = string.Empty;
+            string sXml = string.Empty;
+            XmlElement objElem = null;
+            XmlDocument objPrefXml = null;
+            XmlElement objNewElem = null;
+            try
+            {
+                objPrefXml = new XmlDocument();
+                if (this.isError == false)
+                {
+                    nodeCat = this.sNodCat = nodeCategory;
+                }
+
+                sXml = this.GetUserPrefXml(this.connectionString, this.userId);
+                if (!string.IsNullOrEmpty(sXml))
+                {
+                    try
+                    {
+                        objPrefXml.LoadXml(sXml);
+                    }
+                    catch
+                    {
+                        this.DeleteUserPrefXML(this.connectionString, this.userId);
+
+                        sXml = string.Empty;
+                    }
+                }
+
+                if (string.IsNullOrEmpty(this.sNodCat))
+                {
+                    // coming from database
+                    if (!string.IsNullOrEmpty(sXml))
+                    {
+                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                        if (objElem != null)
+                        {
+                            nodeCat = this.sNodCat = objElem.GetAttribute("vid");
+                            if (string.IsNullOrWhiteSpace(this.sFilter) || string.Compare(this.sFilter, "0", true) == 0)
+                            {
+                                this.sFilter = objElem.GetAttribute("filter");
+                            }
+
+                            iPrefXml = 1;
+                        }
+
+                        if (!string.IsNullOrEmpty(this.sFilter))
+                        {
+                            objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                            if (objElem != null)
+                            {
+                                objElem.SetAttribute("filter", this.sFilter);
+                            }
+                            else
+                            {
+                                objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
+                                objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("OrgViewNet"), true);
+                                objNewElem.SetAttribute("vid", this.sNodCat);
+                                objNewElem.SetAttribute("filter", this.sFilter);
+                                objElem.AppendChild(objNewElem);
+                            }
+
+                            sXml = objPrefXml.InnerXml;
+                            if (!bLoadLevel)
+                            {
+                                this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
+                            }
+                        }
+
+                        if (string.IsNullOrEmpty(this.sNodCat))
+                        {
+                            nodeCat = this.sNodCat = "C";
+                        }
+                    }
+                }
+                else
+                {
+                    nodeCat = this.sNodCat;
+                    iPrefXml = 1;
+                    if (sXml != string.Empty)
+                    {
+                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                        if (objElem != null)
+                        {
+                            if (this.sFilter == string.Empty)
+                            {
+                                this.sFilter = objElem.GetAttribute("filter");
+                            }
+
+                            objElem.SetAttribute("vid", this.sNodCat);
+                            objElem.SetAttribute("filter", this.sFilter);
+                        }
+                        else
+                        {
+                            objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
+                            objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("OrgViewNet"), true);
+                            objNewElem.SetAttribute("vid", this.sNodCat);
+                            objNewElem.SetAttribute("filter", this.sFilter);
+                            objElem.AppendChild(objNewElem);
+                        }
+
+                        sXml = objPrefXml.InnerXml;
+                        if (!bLoadLevel)
+                        {
+                            this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
+                        }
+                    }
+                    else
+                    {
+                        if (!bLoadLevel)
+                        {
+                            this.InsertUserPrefXML(this.connectionString, sXml, this.userId);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+            nodeCat = this.sNodCat;
+            return iPrefXml;
+        }
+
+        /// <summary>
+        /// Gets the org preference XML.
+        /// </summary>
+        /// <param name="nodeCategory">The node category.</param>
+        /// <param name="bLoadLevel">if set to <c>true</c> [b load level].</param>
+        /// <returns></returns>
+        internal int GetOrgPreferenceXml(string nodeCategory, bool bLoadLevel)
         {
             int iPrefXml = 0;
             string sSql = string.Empty;
@@ -4773,20 +3602,23 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </summary>
         /// <param name="p_sNodeName">Node Name.</param>
         /// <returns>XML element to be added in the DOM.</returns>
-        private XmlElement GetNewElement(string p_sNodeName)
+        internal XmlElement GetNewElement(string p_sNodeName)
         {
             this.objXDoc = new XmlDocument();
             return this.objXDoc.CreateElement(p_sNodeName);
         }
 
         /// <summary>
-        /// Gets the Org Hierarchy JSON.
+        /// Gets the name of the jso nby.
         /// </summary>
-        /// <param name="s_sql">The SQL.</param>
-        /// <param name="p_sNodcat">The nodcat.</param>
+        /// <param name="iMax_Number_Item">The i maximum number item.</param>
+        /// <param name="s_sql">The s SQL.</param>
+        /// <param name="p_sNodcat">The p s nodcat.</param>
         /// <param name="entityId">The entity identifier.</param>
-        /// <returns>list of Organisation Hierarchy.</returns>
-        private async Task<OrganizationHierarchy> GetJSONbyName(long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper)
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <returns></returns>
+        internal async Task<OrganizationHierarchy> GetJSONbyName(long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper)
         {
             int iNodeCount = 0;
             long lDepartment = 0;
@@ -5016,6 +3848,150 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
+        /// Gets the code by search level.
+        /// </summary>
+        /// <param name="level">The level.</param>
+        /// <returns></returns>
+        internal string GetCodeBySearchLevel(long level)
+        {
+            switch (level)
+            {
+                case 0:
+                    return "C";
+                case 1:
+                    return "CO";
+                case 2:
+                    return "O";
+                case 3:
+                    return "R";
+                case 4:
+                    return "D";
+                case 5:
+                    return "L";
+                case 6:
+                    return "F";
+                case 7:
+                    return "DT";
+                default:
+                    return "DT";
+            }
+        }
+
+        /// <summary>
+        /// Fetches the code Name of the Org Hierarchy by Code ID.
+        /// </summary>
+        /// <param name="p_sCatId">Level.</param>
+        /// <returns>Code name depending upon the given parameter.</returns>
+        internal string GetCodeNameByCodeId(string p_sCatId)
+        {
+            switch (p_sCatId)
+            {
+                case "1005":
+                    return "C";
+                case "1006":
+                    return "CO";
+                case "1007":
+                    return "O";
+                case "1008":
+                    return "R";
+                case "1009":
+                    return "D";
+                case "1010":
+                    return "L";
+                case "1011":
+                    return "F";
+                case "1012":
+                    return "DT";
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Gets the code.
+        /// </summary>
+        /// <param name="tableId">The table identifier.</param>
+        /// <returns></returns>
+        private string GetCode(int tableId)
+        {
+            string code = string.Empty;
+            switch (tableId)
+            {
+                case 1005:
+                    code = "C";
+                    break;
+                case 1006:
+                    code = "CO";
+                    break;
+                case 1007:
+                    code = "O";
+                    break;
+                case 1008:
+                    code = "R";
+                    break;
+                case 1009:
+                    code = "D";
+                    break;
+                case 1010:
+                    code = "L";
+                    break;
+                case 1011:
+                    code = "F";
+                    break;
+                case 1012:
+                    code = "DT";
+                    break;
+                default:
+                    code = "DT";
+                    break;
+            }
+
+            return code;
+        }
+
+        /// <summary>
+        /// Gets the level.
+        /// </summary>
+        /// <param name="tableId">The table identifier.</param>
+        /// <returns></returns>
+        private string GetLevel(int tableId)
+        {
+            string level = string.Empty;
+            switch (tableId)
+            {
+                case 1005:
+                    level = "1";
+                    break;
+                case 1006:
+                    level = "2";
+                    break;
+                case 1007:
+                    level = "3";
+                    break;
+                case 1008:
+                    level = "4";
+                    break;
+                case 1009:
+                    level = "5";
+                    break;
+                case 1010:
+                    level = "6";
+                    break;
+                case 1011:
+                    level = "7";
+                    break;
+                case 1012:
+                    level = "8";
+                    break;
+                default:
+                    level = "8";
+                    break;
+            }
+
+            return level;
+        }
+
+        /// <summary>
         /// Gets the facility json.
         /// </summary>
         /// <param name="iNodeCount">The node count.</param>
@@ -5230,31 +4206,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private string GetCodeBySearchLevel(long level)
-        {
-            switch (level)
-            {
-                case 0:
-                    return "C";
-                case 1:
-                    return "CO";
-                case 2:
-                    return "O";
-                case 3:
-                    return "R";
-                case 4:
-                    return "D";
-                case 5:
-                    return "L";
-                case 6:
-                    return "F";
-                case 7:
-                    return "DT";
-                default:
-                    return "DT";
-            }
-        }
-
         /// <summary>
         /// Gets the client json.
         /// </summary>
@@ -5285,36 +4236,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return objClient;
-        }
-
-        /// <summary>
-        /// Fetches the code Name of the Org Hierarchy by Code ID.
-        /// </summary>
-        /// <param name="p_sCatId">Level.</param>
-        /// <returns>Code name depending upon the given parameter.</returns>
-        private string GetCodeNameByCodeId(string p_sCatId)
-        {
-            switch (p_sCatId)
-            {
-                case "1005":
-                    return "C";
-                case "1006":
-                    return "CO";
-                case "1007":
-                    return "O";
-                case "1008":
-                    return "R";
-                case "1009":
-                    return "D";
-                case "1010":
-                    return "L";
-                case "1011":
-                    return "F";
-                case "1012":
-                    return "DT";
-                default:
-                    return string.Empty;
-            }
         }
 
         /// <summary>
@@ -5588,131 +4509,408 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Get Grid Json for all level.
+        /// Fetches the level of the Org Hierarchy according to ID.
         /// </summary>
-        /// <param name="s_sql">sql string.</param>
-        /// <param name="p_sNodcat">Node Category.</param>
-        /// <param name="entityId">entity id.</param>
-        /// <param name="objCache">the objCache.</param>
-        /// <returns>the object of OrgHierarchyList.</returns>
-        private async Task<OrgHierarchyList> GetGridJSONbyName(string s_sql, string p_sNodcat, long entityId, LocalCache objCache)
+        /// <param name="nodeCategory">Level.</param>
+        /// <returns>Level depending upon the given parameter.</returns>
+        private int GetListLevel(long nodeCategory)
         {
-            OrgHierarchyList objReturn = new OrgHierarchyList();
+            switch (nodeCategory)
+            {
+                case 1005:
+                    return 1;
+                case 1006:
+                    return 2;
+                case 1007:
+                    return 3;
+                case 1008:
+                    return 4;
+                case 1009:
+                    return 5;
+                case 1010:
+                    return 6;
+                case 1011:
+                    return 7;
+                case 1012:
+                    return 8;
+                default:
+                    return 1;
+            }
+        }
+
+        /// <summary>
+        /// Adds filter clause to the main search query.
+        /// </summary>
+        /// <param name="cityName">City Filter.</param>
+        /// <param name="stateId">State Filter.</param>
+        /// <param name="zipCode">Zip Filter.</param>
+        /// <param name="p_sLevel">Level.</param>
+        /// <param name="p_isCaseSensitive">Case Ins.</param>
+        /// <returns>Filter clause.</returns>
+        private string AddAdditionalFilter(string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
+        {
+            string sSQL = string.Empty;
+            string operatorExpresion = "=";
             try
             {
-                using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
+                if (cityName.Trim() != string.Empty)
                 {
-                    if (oDbReader == null || !oDbReader.HasRows)
+                    if (cityName.IndexOf("*", 0) > -1)
                     {
-                        // to show the error message, no data found
-                        p_sNodcat = string.Empty; // to get records by saved selected node in user pref xml
-                        this.sNodCat = p_sNodcat;
-                        int iResult = this.GetOrgPreferenceXml(p_sNodcat, false);
-                        objReturn.Errortext = Globalization.GetString("OrgHierarchyNoSearch", this.clientId, this.languageCode);
-                        return objReturn;
+                        operatorExpresion = "LIKE ";
+                        cityName = cityName.Replace("*", "%").Replace("%%", "%");
                     }
                     else
                     {
-                        while (await oDbReader.ReadAsync())
-                        {
-                            switch (p_sNodcat)
-                            {
-                                case CLIENT:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                    }
+                        operatorExpresion = "=";
+                    }
 
-                                    break;
-                                case COMPANY:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                                case OPERATION:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                                case REGION:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                                case DIVISION:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                                case LOCATION:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddLocationData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                                case FACILITY:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddLocationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddFacilityData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                                case DEPARTMENT:
-                                case ALL:
-                                    {
-                                        objReturn.List = new List<OrganisationHierarchyListView>();
-                                        objReturn.List.Add(this.AddClientData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddCompanyData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddOperationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddRegionData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddDivisonData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddLocationData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddFacilityData(oDbReader, objCache));
-                                        objReturn.List.Add(this.AddDepartmentData(oDbReader, objCache));
-                                    }
-
-                                    break;
-                            }
-                        }
+                    if (p_isCaseSensitive == false)
+                    {
+                        sSQL = " AND *.CITY " + operatorExpresion + "'" + cityName + "'";
+                    }
+                    else
+                    {
+                        sSQL = " AND UPPER(*.CITY) " + operatorExpresion + "'" + cityName.ToUpper() + "'";
                     }
                 }
 
-                return objReturn;
+                if (zipCode.Trim() != string.Empty)
+                {
+                    if (zipCode.IndexOf("*", 0) > -1)
+                    {
+                        operatorExpresion = "LIKE ";
+                        zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
+                    }
+                    else
+                    {
+                        operatorExpresion = "=";
+                    }
+
+                    if (p_isCaseSensitive == false)
+                    {
+                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "'" + zipCode + "'";
+                    }
+                    else
+                    {
+                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "'" + zipCode.ToUpper() + "'";
+                    }
+                }
+
+                if (stateId > 0)
+                {
+                    sSQL = sSQL + " AND *.STATE_ID =" + stateId;
+                }
+
+                switch (p_sLevel)
+                {
+                    case "GRID_VIEW":
+                        sSQL = sSQL.Replace("*.", string.Empty);
+                        break;
+                    case CLIENT:
+                        sSQL = sSQL.Replace("*", "H");
+                        break;
+                    case COMPANY:
+                        sSQL = sSQL.Replace("*", "G");
+                        break;
+                    case OPERATION:
+                        sSQL = sSQL.Replace("*", "F");
+                        break;
+                    case REGION:
+                        sSQL = sSQL.Replace("*", "E");
+                        break;
+                    case DIVISION:
+                        sSQL = sSQL.Replace("*", "D");
+                        break;
+                    case LOCATION:
+                        sSQL = sSQL.Replace("*", "C");
+                        break;
+                    case FACILITY:
+                        sSQL = sSQL.Replace("*", "B");
+                        break;
+                    case DEPARTMENT:
+                        sSQL = sSQL.Replace("*", "B1");
+                        break;
+                }
             }
-            catch (Exception ex)
+            catch (Exception p_objEx)
             {
-                throw ex;
+                throw p_objEx;
             }
+
+            return sSQL;
+        }
+
+        /// <summary>
+        /// Gets the SQL for level.
+        /// </summary>
+        /// <param name="p_sSql">The SQL.</param>
+        /// <param name="treeNode">The tree node.</param>
+        /// <param name="nodeId">The node.</param>
+        /// <returns>the string value.</returns>
+        private string GetSqlForLevel(string p_sSql, string treeNode, long nodeId)
+        {
+            return this.GetSqlForLevel(p_sSql, treeNode, nodeId, string.Empty);
+        }
+
+        /// <summary>
+        /// Gets the SQL for level overloaded method.
+        /// </summary>
+        /// <param name="p_sSql">The SQL.</param>
+        /// <param name="treeNode">The tree node.</param>
+        /// <param name="nodeId">The node.</param>
+        /// <param name="p_sAliasName">Name of the alias.</param>
+        /// <returns>the string value.</returns>
+        private string GetSqlForLevel(string p_sSql, string treeNode, long nodeId, string p_sAliasName)
+        {
+            string tableName = string.Empty;
+
+            try
+            {
+                if (p_sAliasName == string.Empty)
+                {
+                    tableName = "A";
+                }
+                else
+                {
+                    tableName = p_sAliasName;
+                }
+
+                switch (treeNode)
+                {
+                    case CLIENT:
+                        p_sSql = p_sSql + " AND H.ENTITY_ID=" + nodeId;
+                        break;
+                    case COMPANY:
+                        p_sSql = p_sSql + " AND G.ENTITY_ID=" + nodeId;
+                        break;
+                    case OPERATION:
+                        p_sSql = p_sSql + " AND F.ENTITY_ID=" + nodeId;
+                        break;
+                    case REGION:
+                        p_sSql = p_sSql + " AND E.ENTITY_ID=" + nodeId;
+                        break;
+                    case DIVISION:
+                        p_sSql = p_sSql + " AND D.ENTITY_ID=" + nodeId;
+                        break;
+                    case LOCATION:
+                        p_sSql = p_sSql + " AND C.ENTITY_ID=" + nodeId;
+                        break;
+                    case FACILITY:
+                        p_sSql = p_sSql + " AND B.ENTITY_ID=" + nodeId;
+                        break;
+                    case DEPARTMENT:
+                        p_sSql = p_sSql + " AND B1.ENTITY_ID=" + nodeId;
+                        break;
+                }
+            }
+            catch (Exception p_objException)
+            {
+                throw p_objException;
+            }
+
+            return p_sSql;
+        }
+
+        /// <summary>
+        ///  used to get appended SQL query.
+        /// </summary>
+        /// <param name="p_sCode">the p_sCode.</param>
+        /// <param name="p_sTname">the p_sTname.</param>
+        /// <param name="systemDate">the systemDate.</param>
+        /// <param name="claimDate">the claimDate.</param>
+        /// <param name="eventDate">the eventDate.</param>
+        /// <param name="policyDate">the policyDate.</param>
+        /// <returns>the string value.</returns>
+        private string GetTriggerSQL(string p_sCode, string p_sTname, string systemDate, string claimDate, string eventDate, string policyDate)
+        {
+            string sSQL = string.Empty;
+            try
+            {
+                if (!string.IsNullOrEmpty(p_sCode))
+                {
+                    p_sCode = p_sCode + ".";
+                }
+
+                switch (p_sTname.ToUpper())
+                {
+                    case "":
+                    case "NOTHING":
+                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "') "
+                            + " OR " + p_sCode + "TRIGGER_DATE_FIELD NOT IN ('SYSTEM_DATE'))";
+                        break;
+                    case CLAIM:
+                    case "CLAIMGC":
+                    case "CLAIMWC":
+                    case "CLAIMVA":
+                    case "CLAIMDI":
+                    case "CLAIMHC":
+                    case "CLAIMLC":
+                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE<='" + claimDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + claimDate + "') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND " + p_sCode + "EFF_START_DATE<='" + claimDate + "' AND " + p_sCode + "EFF_END_DATE>='" + claimDate + "') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "'))";
+                        break;
+                    case EVENT:
+
+                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND " + p_sCode + "EFF_START_DATE<='" + eventDate + "' AND " + p_sCode + "EFF_END_DATE>='" + eventDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "'))";
+                        break;
+                    case POLICYENH:
+                    case POLICY:
+
+                        sSQL = " AND ((" + p_sCode + "TRIGGER_DATE_FIELD IS NULL OR " + p_sCode + "TRIGGER_DATE_FIELD = 'NULL') "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE<='" + policyDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL) "
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + policyDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD LIKE '%POLICY.EFFECTIVE_DATE%' AND " + p_sCode + "EFF_START_DATE<='" + policyDate + "' AND " + p_sCode + "EFF_END_DATE>='" + policyDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE IS NULL)"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE IS NULL AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "')"
+                            + " OR (" + p_sCode + "TRIGGER_DATE_FIELD='SYSTEM_DATE' AND " + p_sCode + "EFF_START_DATE<='" + systemDate + "' AND " + p_sCode + "EFF_END_DATE>='" + systemDate + "'))";
+                        break;
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return sSQL;
+        }
+
+        /// <summary>
+        /// Appends the date trigger SQL.
+        /// </summary>
+        /// <param name="p_sSql">SQL to be modified.</param>
+        /// <param name="p_sNodcat">Node category.</param>
+        /// <returns>Updated SQL string.</returns>
+        private string AppendDateTriggerSql(string p_sSql, string p_sNodcat, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        {
+            string sSql = string.Empty;
+            try
+            {
+                switch (p_sNodcat)
+                {
+                    case CLIENT:
+                        sSql = sSql + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case COMPANY:
+                        sSql = this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case OPERATION:
+                        sSql = this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case REGION:
+                        sSql = this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case DIVISION:
+                        sSql = this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case LOCATION:
+                        sSql = this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case FACILITY:
+                        sSql = this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                         + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                    case DEPARTMENT:
+                    case ALL:
+                        sSql = this.GetTriggerSQL("B1", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("B", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("C", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("D", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("E", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("F", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("G", tableName, systemDate, claimDate, eventDate, policyDate)
+                            + this.GetTriggerSQL("H", tableName, systemDate, claimDate, eventDate, policyDate);
+                        break;
+                }
+
+                p_sSql = p_sSql + sSql;
+            }
+            catch (Exception p_objException)
+            {
+                throw p_objException;
+            }
+
+            return p_sSql;
+        }
+
+        /// <summary>
+        /// Noes the navigation page.
+        /// </summary>
+        /// <returns></returns>
+        private NavigationLinks NoNavigationPage()
+        {
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = string.Empty };
+            navigationLinks.Last = new Last() { Href = string.Empty };
+            navigationLinks.Next = new Next() { Href = string.Empty };
+            navigationLinks.Prev = new Prev() { Href = string.Empty };
+            navigationLinks.Self = new Self() { Href = string.Empty };
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// Gets the navigation links.
+        /// </summary>
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="total">The total.</param>
+        /// <returns></returns>
+        private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total);
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            return navigationLinks;
         }
     }
 }
