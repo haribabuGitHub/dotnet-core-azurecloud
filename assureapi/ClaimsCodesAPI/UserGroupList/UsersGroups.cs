@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.UserGroupList
+namespace Claims.CodesAPI.UserGroupList
 {
     using System;
     using System.Collections;
@@ -12,11 +12,11 @@ namespace ClaimsCodesAPI.UserGroupList
     using System.Text;
     using System.Threading.Tasks;
     using Claims.Application.CodeList.Helpers;
+    using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Db;
     using Claims.Model;
     using Claims.Security;
-    using ClaimsCodesAPI.Models;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -160,6 +160,7 @@ namespace ClaimsCodesAPI.UserGroupList
                     sbSql.Append(" WHERE DSNID= ~p_lDSNId~");
                     sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
                 }
+
                 if (parentForm == "email-doc" || parentForm == "emaildocs")
                 {
                     if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))

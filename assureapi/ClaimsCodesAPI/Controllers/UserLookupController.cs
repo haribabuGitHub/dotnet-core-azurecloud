@@ -3,25 +3,27 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Controllers
+namespace Claims.CodesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Claims.CodesAPI.Helpers;
+    using Claims.CodesAPI.Models;
+    using Claims.CodesAPI.UserGroupList;
     using Claims.Model;
     using Claims.Security;
-    using Claims.Security.Encryption;
-    using ClaimsCodesAPI.Helpers;
-    using ClaimsCodesAPI.Models;
-    using ClaimsCodesAPI.UserGroupList;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
 
     /// <summary>
     /// The UserLookupController.
     /// </summary>
+    [Authorize]
     [ApiController]
     public class UserLookupController : ControllerBase
     {
@@ -29,49 +31,61 @@ namespace ClaimsCodesAPI.Controllers
         private readonly IHttpContextAccessor httpContextAccessor;
         private IUsersGroups userGroups;
         private IConfiguration configKeys;
-        private ConnectionStrings connectionStringKeys;
+        /// <summary>
+        /// Connection String Keys.
+        /// </summary>
+        private ConnectionStrings ConnectionStringKeys;
         private int? clientId;
-        private string userName;
-        private string userDsn;
+        private UserLogin userLogin = null;
+
+        /// <summary>
+        /// User Name.
+        /// </summary>
+        private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
 
         private string SecurityConnectionString
         {
-            get => this.connectionStringKeys.RMXSecurity;
+            get => this.ConnectionStringKeys.RMXSecurity;
         }
 
         private string ViewConnectionString
         {
-            get => this.connectionStringKeys.ViewDataSource;
+            get => this.ConnectionStringKeys.ViewDataSource;
         }
 
         private string SessionConnectionString
         {
             get
             {
-                return this.connectionStringKeys.SessionDataSource;
+                return this.ConnectionStringKeys.SessionDataSource;
             }
         }
 
-        private int ClientId
+        protected virtual int ClientId
         {
             get
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers["clientId"].ToString() != "0" ? Convert.ToInt32(RMCryptography.DecryptString(this.Request.Headers["clientId"])) : default(int);
+                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
                 }
-
                 return this.clientId.Value;
             }
         }
 
-        private string UserName
+        protected virtual string UserName
         {
             get
             {
-                if (string.IsNullOrEmpty(this.userName))
+                if (string.IsNullOrEmpty(userName))
                 {
-                    this.userName = this.Request.Headers["username"].ToString();
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
                 }
 
                 return this.userName;
@@ -79,18 +93,38 @@ namespace ClaimsCodesAPI.Controllers
         }
 
         /// <summary>
-        /// Gets User DSN.
+        /// Get ClientId
         /// </summary>
-        private string UserDsn
+        protected virtual string DSNName
         {
             get
             {
-                if (string.IsNullOrEmpty(this.userDsn))
+                if (string.IsNullOrEmpty(dsnName))
                 {
-                    this.userDsn = this.Request.Headers["dsnname"].ToString();
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
                 }
 
-                return this.userDsn;
+                return this.dsnName;
+            }
+        }
+
+        /// <summary>
+        /// Gets the user login.
+        /// </summary>
+        /// <value>
+        /// The user login.
+        /// </value>
+        public UserLogin UserLogin
+        {
+            get
+            {
+                if (object.ReferenceEquals(this.userLogin, null))
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+                }
+
+                return this.userLogin;
             }
         }
 
@@ -107,7 +141,7 @@ namespace ClaimsCodesAPI.Controllers
         {
             this.userGroups = userGroups;
             this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.linkGenerator = generator;
             this.httpContextAccessor = httpContextAccessor;
         }
@@ -125,15 +159,14 @@ namespace ClaimsCodesAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
                 p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
                 callerNode = p_objRequest.Caller;
                 if (callerNode == null)
                 {
-                    UsersGroups userHelper = new UsersGroups(this.ClientId, objUserLogin, this.configKeys, this.connectionStringKeys);
+                    UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
                     this.userGroups = userHelper;
-                    var objReturn = await this.userGroups.GetUserList(p_objRequest, requestParams, objUserLogin);
+                    var objReturn = await this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
 
                     SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                     {
@@ -169,15 +202,14 @@ namespace ClaimsCodesAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
                 p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
                 callerNode = p_objRequest.Caller;
                 if (callerNode == null)
                 {
-                    UsersGroups userHelper = new UsersGroups(this.ClientId, objUserLogin, this.configKeys, this.connectionStringKeys);
+                    UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
                     this.userGroups = userHelper;
-                    var objReturn = await this.userGroups.GetGroupList(p_objRequest, requestParams, objUserLogin);
+                    var objReturn = await this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
 
                     SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                     {

@@ -18,11 +18,51 @@ export class OdgSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    this.parentFormGroup.get('odgmtGuidelinesEnable').valueChanges.subscribe((val) => {
+
+    
+
+    if(this.parentFormGroup.get('odgrtwEnable').value)
+    {
+      this.parentFormGroup.get('odgrtwapiurl').enable();
+     this.parentFormGroup.get('odgrtwAuthToken').enable();
+     this.parentFormGroup.get('odgrmturl').enable();
+     this.parentFormGroup.get('odgmtUserName').enable();
+     this.parentFormGroup.get('odgmtPwd').enable();
+
+     this.parentFormGroup.get('odgrcapiurl').enable();
+     this.parentFormGroup.get('odgrcauthtoken').enable();
+
+    }
+    else{
+      this.parentFormGroup.get('odgrtwapiurl').disable();
+      this.parentFormGroup.get('odgrtwAuthToken').disable();
+      this.parentFormGroup.get('odgrmturl').disable();
+      this.parentFormGroup.get('odgmtUserName').disable();
+      this.parentFormGroup.get('odgmtPwd').disable();
+
+      this.parentFormGroup.get('odgrcapiurl').disable();
+      this.parentFormGroup.get('odgrcauthtoken').disable();
+    }
+
+    if(this.parentFormGroup.get('odgrcenable').value)
+    {
+      this.parentFormGroup.get('odgrcapiurl').enable();
+      this.parentFormGroup.get('odgrcauthtoken').enable();
+
+    }
+    else{
+
+      this.parentFormGroup.get('odgrcapiurl').disable();
+      this.parentFormGroup.get('odgrcauthtoken').disable();
+    }
+
+   
+
+    this.parentFormGroup.get('odgRiskScoreEnable').valueChanges.subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
-        this.moduleName = 'odgmtGuidelinesEnable';
+        this.moduleName = 'odgRiskScoreEnable';
         this.label = this.resources.lblODGMTGuidelinesEnable;
       } else {
         this.isVisible = false;
@@ -36,10 +76,26 @@ export class OdgSectionComponent implements OnInit {
         this.activateValue = true;
         this.moduleName = 'odgrtwEnable';
         this.label = this.resources.lblODGRTWEnable;
+        this.parentFormGroup.get('odgrtwapiurl').enable();
+     this.parentFormGroup.get('odgrtwAuthToken').enable();
+     this.parentFormGroup.get('odgrmturl').enable();
+     this.parentFormGroup.get('odgmtUserName').enable();
+     this.parentFormGroup.get('odgmtPwd').enable();
+
+     this.parentFormGroup.get('odgrcapiurl').enable();
+     this.parentFormGroup.get('odgrcauthtoken').enable();
       } else {
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
+        this.parentFormGroup.get('odgrtwapiurl').disable();
+        this.parentFormGroup.get('odgrtwAuthToken').disable();
+        this.parentFormGroup.get('odgrmturl').disable();
+        this.parentFormGroup.get('odgmtUserName').disable();
+        this.parentFormGroup.get('odgmtPwd').disable();
+  
+        this.parentFormGroup.get('odgrcapiurl').disable();
+        this.parentFormGroup.get('odgrcauthtoken').disable();
       }
     });
     this.parentFormGroup.get('odgrcenable').valueChanges.subscribe((val) => {
@@ -48,10 +104,16 @@ export class OdgSectionComponent implements OnInit {
         this.activateValue = true;
         this.moduleName = 'odgrcenable';
         this.label = this.resources.lblODGRTWEnable;
+        this.parentFormGroup.get('odgrcapiurl').enable();
+        this.parentFormGroup.get('odgrcauthtoken').enable();
+  
       } else {
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
+        this.parentFormGroup.get('odgrcapiurl').disable();
+        this.parentFormGroup.get('odgrcauthtoken').disable();
+  
       }
     });
   }

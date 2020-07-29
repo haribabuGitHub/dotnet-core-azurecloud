@@ -74,6 +74,56 @@ export class ViewPostSectionComponent implements OnInit {
   ngOnInit() {
     this.tableData = CUSTOMER_DATA;
     this.dataLoaded = true;
+
+
+    if(this.parentFormGroup.get('rmxVPEnable').value)
+    {
+      this.parentFormGroup.get('vpapiurl').enable();
+      this.parentFormGroup.get('vpAuthToken').enable();
+
+    }
+    else{
+      this.parentFormGroup.get('vpapiurl').disable();
+      this.parentFormGroup.get('vpAuthToken').disable();
+
+    }
+
+    if(this.parentFormGroup.get('useCDTIntegration').value)
+    {
+      this.parentFormGroup.get('cdtIntegrationURL').enable();
+      
+    }
+    else{
+      this.parentFormGroup.get('cdtIntegrationURL').disable();
+      
+
+    }
+
+    this.parentFormGroup.get('useCDTIntegration').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('cdtIntegrationURL').enable();
+      }
+      else{
+        this.parentFormGroup.get('cdtIntegrationURL').disable();
+
+      }
+
+    });
+
+    this.parentFormGroup.get('rmxVPEnable').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('vpapiurl').enable();
+        this.parentFormGroup.get('vpAuthToken').enable();
+      }
+      else{
+        this.parentFormGroup.get('vpapiurl').disable();
+        this.parentFormGroup.get('vpAuthToken').disable();
+
+      }
+
+    });
+
+
   }
 
 

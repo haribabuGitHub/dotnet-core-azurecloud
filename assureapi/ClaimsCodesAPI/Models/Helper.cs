@@ -3,15 +3,14 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.Models
+namespace Claims.CodesAPI.Models
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Claims.CodesAPI.Helpers;
     using Claims.Common;
     using Claims.Model;
-    using ClaimsCodesAPI.Helpers;
-    using LookUpAPI.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
@@ -53,16 +52,16 @@ namespace ClaimsCodesAPI.Models
         internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList.Links = new List<PageNavigationLinks>();
+            objLookupCodeList.Links = new PageNavigationLinks();
             objLookupCodeList.Count = objdynamic.Codes.Count;
-            objLookupCodeList.Start = start;
+            objLookupCodeList.Start = start - 1;
             if (objdynamic.Codes.Count > 0)
             {
-                objLookupCodeList.Links.Add(GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total));
+                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total);
             }
             else
             {
-                objLookupCodeList.Links.Add(NoNavigationPage());
+                objLookupCodeList.Links = NoNavigationPage();
             }
 
             objLookupCodeList.Embedded = new CodesList();
@@ -72,6 +71,10 @@ namespace ClaimsCodesAPI.Models
             if (Conversion.ConvertObjToBool(allCodes, clientId))
             {
                 objLookupCodeList.CurrentPageNumber = 1;
+            }
+            else
+            {
+                objLookupCodeList.CurrentPageNumber = start - 1;
             }
         }
 
@@ -165,7 +168,7 @@ namespace ClaimsCodesAPI.Models
         /// Format Users Response.
         /// </summary>
         /// <param name="users">users.</param>
-        /// <returns>ListUsers</returns>
+        /// <returns>ListUsers.</returns>
         internal static ListUsers FormatUsersResponse(List<UserList> users)
         {
             ListUsers listUsers = new ListUsers();

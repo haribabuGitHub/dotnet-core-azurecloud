@@ -34,6 +34,44 @@ export class StratawareSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+
+    if(this.parentFormGroup.get('strataWare').value)
+    {
+      
+      this.parentFormGroup.get('enableSingleuser').enable();
+    }
+
+    else 
+    {
+      this.parentFormGroup.get('enableSingleuser').disable();
+      this.parentFormGroup.get('stratawareUserName').disable();
+      
+
+
+    }
+
+    this.parentFormGroup.get('enableSingleuser').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('stratawareUserName').enable();
+      }
+      else{
+        this.parentFormGroup.get('stratawareUserName').disable();
+      }
+    });
+
+    this.parentFormGroup.get('strataWare').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('enableSingleuser').enable();
+
+      }
+      else{
+        this.parentFormGroup.get('enableSingleuser').disable();
+        this.parentFormGroup.get('stratawareUserName').disable();
+
+
+      }
+    });
+
   }
 
 }

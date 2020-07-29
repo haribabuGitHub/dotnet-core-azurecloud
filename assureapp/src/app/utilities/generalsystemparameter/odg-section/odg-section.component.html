@@ -2,85 +2,138 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblODGRTWEnable"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_odgrtwEnable" [text]="resources?.lblODGRTWEnable"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="odgrtwEnable">
+        <assureclaims-common-checkbox id="odgrtwEnable" labelPosition="after" 
+        arialabelledby="lbl_odgrtwEnable" formControlName="odgrtwEnable">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="ODG Return To Work (RTW) API URL" class="control-label">ODG Return To Work (RTW) API
-        URL</label>
+     
+
+        <assureclaims-common-label [text]="'ODG Return To Work (RTW) API URL'" 
+        id="lbl_odgrtwapiurl"
+    [required]="this.parentFormGroup.get('odgrtwEnable').value">
+  </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgrtwapiurl">
+        <assureclaims-common-textinput id="odgrtwapiurl" labelPosition="after" 
+        arialabelledby="lbl_odgrtwapiurl" formControlName="odgrtwapiurl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="ODG Return To Work (RTW) Token" class="control-label">ODG Return To Work (RTW)
-        Token</label>
+    
+        <assureclaims-common-label id="lbl_odgrtwAuthToken" [text]="'ODG Return To Work (RTW) Token'"
+        [required]="this.parentFormGroup.get('odgrtwEnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgrtwAuthToken">
+        <assureclaims-common-textinput id="odgrtwAuthToken" labelPosition="after"  
+        arialabelledby="lbl_odgrtwAuthToken" formControlName="odgrtwAuthToken">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblODGRCENABLE"></assureclaims-common-label>
+      <assureclaims-common-label [text]="'Enable ODG Risk Assessment Score'"
+       id="lbl_odgRiskScoreEnable" >
+      </assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgrcenable">
+        <assureclaims-common-checkbox id="odgRiskScoreEnable" labelPosition="after" 
+        arialabelledby="lbl_odgRiskScoreEnable" formControlName="odgRiskScoreEnable">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>  
+  </div>
+ 
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="'ODG MT API URL'" id="lbl_odgrmturl"
+        [required]="this.parentFormGroup.get('odgrtwEnable').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="odgrmturl" labelPosition="after" 
+        arialabelledby="lbl_odgrmturl" formControlName="odgrmturl">
         </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+     
+      <assureclaims-common-label id="lbl_odgmtUserName" [text]="'ODG MT User Name'"
+      [required]="this.parentFormGroup.get('odgrtwEnable').value">
+    </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="odgmtUserName" labelPosition="after" 
+        arialabelledby="lbl_odgmtUserName" formControlName="odgmtUserName">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="'ODG MT Password'" id="lbl_odgmtPwd"
+        [required]="this.parentFormGroup.get('odgrtwEnable').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-password id="odgmtPwd" labelPosition="after" 
+        arialabelledby="lbl_odgmtPwd" formControlName="odgmtPwd">
+        </assureclaims-common-password>
       </div>
     </div>
   </div>
+
   <div class="row">
     <div class="col-md-4">
-      <label for="Reserves Analytics API URL" class="control-label">Reserves Analytics API URL</label>
+      <assureclaims-common-label  id="lbl_odgrcenable" [text]="'Enable Reserves Analytics:'"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgrcapiurl">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <label for="Reserves Analytics Token" class="control-label">Reserves Analytics Token</label>
-      <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgrcauthtoken">
-        </assureclaims-common-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblODGMTGuidelinesEnable"></assureclaims-common-label>
-      <div>
-        <assureclaims-common-checkbox labelPosition="after"
-          formControlName="odgmtGuidelinesEnable">
+        <assureclaims-common-checkbox id="odgrcenable" labelPosition="after"
+        arialabelledby="lbl_odgrcenable" formControlName="odgrcenable">
         </assureclaims-common-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
     <div class="col-md-4">
-      <label for="ODG MT API URL" class="control-label">ODG MT API URL</label>
+      <assureclaims-common-label id="lbl_odgrcapiurl" [text]="'Reserves Analytics API URL'"
+      [required]="this.parentFormGroup.get('odgrcenable').value">
+    </assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgrmturl">
+        <assureclaims-common-textinput id="odgrcapiurl" labelPosition="after" 
+        arialabelledby="lbl_odgrcapiurl" formControlName="odgrcapiurl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="ODG MT User Name" class="control-label">ODG MT User Name</label>
+     
+      <assureclaims-common-label id="lbl_odgrcauthtoken" [text]="'Reserves Analytics Token'"
+      [required]="this.parentFormGroup.get('odgrcenable').value">
+    </assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-textinput labelPosition="after"  formControlName="odgmtUserName">
+        <assureclaims-common-textinput id="odgrcauthtoken" labelPosition="after" 
+        arialabelledby="lbl_odgrcauthtoken" formControlName="odgrcauthtoken">
         </assureclaims-common-textinput>
       </div>
     </div>
-    <div class="col-md-4">
-      <label for="ODG MT Password" class="control-label">ODG MT Password</label>
-      <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="odgmtPwd">
-        </assureclaims-common-checkbox>
-      </div>
-    </div>
+   
   </div>
+ <div class="row">
+  <div class="col-md-4">
+
+    <assureclaims-common-label id="lbl_odgrcauthtoken" [text]="'ODG Third Party Identifier'"
+    >
+  </assureclaims-common-label>
+  
+    <div>
+    
+    <assureclaims-common-textinput id="odgrcauthtoken" labelPosition="after" 
+    arialabelledby="lbl_odgrcauthtoken" formControlName="odgrcauthtoken">
+    </assureclaims-common-textinput>
+  </div>
+  </div>
+  
+
+</div>
+
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
   (onClose)="closeClick($event)"></app-activationcode>

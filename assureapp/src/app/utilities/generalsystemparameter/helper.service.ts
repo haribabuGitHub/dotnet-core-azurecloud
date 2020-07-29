@@ -65,13 +65,13 @@ export class GeneralsystemparameterService {
       evIncludeYearFlag: [false],
       usePSOReportingSys: [false],
       usePSOReportingSysActivationCode: [''],
-      psoEventTypes: [{ shortCode: '', desc: '', id: 0 }],
+      psoEventTypes: [[{ shortCode: '', desc: '', id: 0 }]],
       searchCodeDescription: [false],
       typeaheadLengthEnitity: [0],
       typeaheadLengthOthers: [0],
       autoNumberVeh: [false],
       physicianSearchFlag: [false],
-      orgTimeZoneLevel: [false],
+      orgTimeZoneLevel: [0],
       autoNumPin: [false],
       useMultipleAddresses: [false],
       addModifyAddress: [{ value: false, disabled: true }],
@@ -94,18 +94,18 @@ export class GeneralsystemparameterService {
       excludeHolidays: [false],
       allowEditWCEmp: [false],
       ignoreSSNChecking: [false],
-      shift1Name: [10],
-      shift1Start: [0],
-      shift1End: [0],
-      shift2Name: [0],
-      shift2Start: [0],
-      shift2End: [0],
-      shift3Name: [0],
-      shift3Start: [0],
-      shift3End: [0],
+      shift1Name: [''],
+      shift1Start: [''],
+      shift1End: [''],
+      shift2Name: [''],
+      shift2Start: [''],
+      shift2End: [''],
+      shift3Name: [''],
+      shift3Start: [''],
+      shift3End: [''],
       taskManagerDiary: [false],
       // taskManagerEmail: [false],
-      taskManagerEmailFlag: [],
+      taskManagerEmailFlag: [false],
       taskMgrJobFiles: [false],
       tmEmailNotification: [0], //doubt
       // lstEmailUsers: [''],
@@ -125,40 +125,40 @@ export class GeneralsystemparameterService {
       defAssignedTo: [false],
       freezeDiaryCompletionDate: [false],
       adjAssignmentAutoDiary: [false],
-      currentDateForDiaries: [1005],
-      claimantLength: [0], //doubt
-      denDiaries: [0], //doubt
+      currentDateForDiaries: [false],
+      claimantLength: ['0'], //doubt
+      denDiaries: [false], //doubt
       adjAssignAutoDiaryClm: [false],
       notifyAssignerOfCompletion: [false],
       restrictRequiredDiary: [false],
       dateStampText: [false],
       freezeFreeText: [false],
-      allowEditDateStamp: [1005],
+      allowEditDateStamp: [false],
       freezEventDesc: [false],
       dateEventDesc: [false],
       freezLocDesc: [false],
       useLegacyComments: [false],
       freezeSuppFreeText: [false],
-      freezePayOrderFreeText: [1005],
+      freezePayOrderFreeText: [false],
       dateStampHTMLText: [false],
       memoHeight: [0],
       allowEditDateAdjuster: [false],
       hdAction: [''],//doubt
       freezeExistingNotes: [false],
-      enhanceNotesPrintOrder1: [false],
+      enhanceNotesPrintOrder1: [0],
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
-      enhNoteTime: [0],
-      odgrtwapiurl: [''],
-      odgrtwAuthToken: [''],
+      enhNoteTime: ['12.00'],
+      odgrtwapiurl: ['', Validators.required],
+      odgrtwAuthToken: ['', Validators.required],
       odgrcenable: [false],
       odgrcenableActivationCode: [''],
-      txtDaysnHours: [0],
+      //txtDaysnHours: [0],
       enhNoteEditRight: [false],
       enhNotePolicyInClaim: [false],
-      allowNotesAtClaimant: [2],
-      allowEditingOfEnhNotesPdfReport: [0],
-      enhNotesPDFReportEditingPassword: [{ value: false, disabled: true }],
+      allowNotesAtClaimant: [false],
+      allowEditingOfEnhNotesPdfReport: [false],
+      enhNotesPDFReportEditingPassword: [{ value: '', disabled: true }],
       useGCLOB: [false],
       useGCLobActivationCode: [''],
       useDILOB: [false],
@@ -189,26 +189,26 @@ export class GeneralsystemparameterService {
       useRuleEngine: [false],
       useRuleEngineActivationCode: [''],
       xybionMBREnable: [false],
-      xybionMBREnableActivationCode: [false],
-      xybionMBRBankAccXyb: [false],
-      xybionMBRURL: [''],
-      xybionMBRUserName: [''],
-      xybionMBRPassword: [''],
-      xybionMBRDownloadStatus: [''],
-      xybionMBRUploadStatus: [''],
-      // useXybionDocumentInterface: [false],
-      // xybionDocumentBaseUrl: [''],
-      // XybionDocumentUserName: [''],
-      // xybionDocumentPassword: [''],
-      // xybionDocumentQuery: [''],
-      // xybionDocumentRootFolder: [''],
+      xybionMBREnableActivationCode: [''],
+      xybionMBRBankAccXyb: [10, Validators.required],
+      xybionMBRURL: ['', Validators.required],
+      xybionMBRUserName: ['', Validators.required],
+      xybionMBRPassword: ['', Validators.required],
+      xybionMBRDownloadStatus: ['', Validators.required],
+      xybionMBRUploadStatus: ['', Validators.required],
+     // useXybionDocumentInterface: [false],
+      xybionDocumentBaseUrl: ['', Validators.required],
+      //XybionDocumentUserName: [''],
+      xybionDocumentPassword: ['', Validators.required],
+     xybionDocumentQuery: ['', Validators.required],
+      xybionDocumentRootFolder: ['', Validators.required],
       // XybionThirdPartIdentifier: [''],
       usePolicyInterface: [false],
       useStagingPolicySystem: [false],
       allowPolicySearch: [false],
       noReqFieldsForPolicySearch: [false],
-      policySearchCount: [false],
-      policyCvgType: [false],
+      policySearchCount: [0],
+      policyCvgType: [0],
       useCodeMapping: [false],
       // useMultiCurrency: [false], //doubt
       rmxlssEnable: [false], //doubt
@@ -219,8 +219,8 @@ export class GeneralsystemparameterService {
       allowAutoLogin: [false],
       enableTPAAccess: [false],
       rmxVPEnable: [false],
-      vpapiurl: [''],
-      vpAuthToken: [''],
+      vpapiurl: ['', Validators.required],
+      vpAuthToken: ['', Validators.required],
       strataWare: [false],
       // useSingleUserStrataWare: [false],
       doOfacCheck: [false],
@@ -228,45 +228,45 @@ export class GeneralsystemparameterService {
       selectedClaimLink: [''],
       // psoEventId: [0],
       enhancedNotesThreshold: [0],
-      useTPA: [''],
+      useTPA: [false],
       useNMVTISReqFields: [false],
       useCDTIntegration: [false],
-      cdtIntegrationURL: [''],
+      cdtIntegrationURL: ['', Validators.required],
       useQualityMgt: [false],
       // useProgressNoteOutlook: [false],
       odgrtwEnable: [false],
       odgrtwEnableActivationCode: [''],
-      odgrcapiurl: [''],
-      odgrcauthtoken: [''],
-      odgmtGuidelinesEnable: [false],
-      odgmtGuidelinesEnableActivationCode: [''],
-      odgrmturl: [''],
-      odgmtUserName: [''],
-      odgmtPwd: [''],
+      odgrcapiurl: ['', Validators.required],
+      odgrcauthtoken: ['', Validators.required],
+      odgRiskScoreEnable: [false],
+      odgRiskScoreEnableActivationCode: [''],
+      odgrmturl: ['', Validators.required],
+      odgmtUserName: ['', Validators.required],
+      odgmtPwd: ['', Validators.required],
       useDigital360: [false],
-      digital360Url: [''],
-      digital360UserId: [''],
-      digital360Password: [''],
-      digital360OrganizationId: [''],
-      digital360TemplateId: [''],
-      eventTypeCode360: [{ shortCode: '', desc: '', id: 0 }],
-      eventStatusCode360: [{ shortCode: '', desc: '', id: 0 }],
-      departmentCode360: [{ shortCode: '', desc: '', id: 0 }],
-      policyLobCodeGC360: [{ shortCode: '', desc: '', id: 0 }],
-      claimTypeCodeGC360: [{ shortCode: '', desc: '', id: 0 }],
-      policyLobCodeVA360: [{ shortCode: '', desc: '', id: 0 }],
-      claimTypeCodeVA360: [{ shortCode: '', desc: '', id: 0 }],
-      claimStatusCode360: [{ shortCode: '', desc: '', id: 0 }],
+      digital360Url: ['', Validators.required],
+      digital360UserId: ['', Validators.required],
+      digital360Password: ['', Validators.required],
+      digital360OrganizationId: ['', Validators.required],
+      digital360TemplateId: ['', Validators.required],
+      eventTypeCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      eventStatusCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      departmentCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      policyLobCodeGC360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      claimTypeCodeGC360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      policyLobCodeVA360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      claimTypeCodeVA360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      claimStatusCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
       useScope: [false],
-      scopeUrl: [''],
-      eventTypeCode: [{ shortCode: '', desc: '', id: 0 }],
-      eventStatusCode: [{ shortCode: '', desc: '', id: 0 }],
-      departmentCode: [{ shortCode: '', desc: '', id: 0 }],
+      scopeUrl: ['', Validators.required],
+      eventTypeCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      eventStatusCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      departmentCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
       createClaim: [false],
-      claimLob: [{ shortCode: '', desc: '', id: 0 }],
-      policyLobCode: [{ shortCode: '', desc: '', id: 0 }],
-      claimTypeCode: [{ shortCode: '', desc: '', id: 0 }],
-      claimStatusCode: [false],
+      claimLob: [0, Validators.required],
+      policyLobCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      claimTypeCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      claimStatusCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
       useBrokerBES: [false],
       // baseCurrencyType: [{ id: 0, shortCode: '', desc: '' }],//doubt
       cpUrl: [''], //doubt
@@ -276,7 +276,7 @@ export class GeneralsystemparameterService {
       // xybionMBRTransTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
       // xybionMBRReserveSubTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
       enableCustomHierarchy: [false], //doubt
-      claimLinkLevel: [''], //doubt
+      claimLinkLevel: [0], //doubt
 
       cpUserID: [''], //doubt
       cpPass: [''], //doubt
@@ -291,20 +291,20 @@ export class GeneralsystemparameterService {
       maxDiscounts: [0],
       useTempAccess: [0],
       useTempAccessActivationCode: [''], //doubt
-      privacySettingsText: [false], //doubt
+      privacySettingsText: [''], //doubt
       enableSingleuser: [false], //doubt
-      stratawareUserName: [''], //doubt
+      stratawareUserName: [{ shortCode: '', desc: '', id: 0 }], //doubt
       stratawareUserID: [0], //doubt
       useEntityRole: [false], //dout
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''], //doubt
-      execSummaryinOfflineMode: [false],
-      fasLocationFileList: [],
-      execSummaryNotesThreshold: [0],
-      execSummarySplitThreshold: [0],
+      //execSummaryinOfflineMode: [false],
+      //fasLocationFileList: [],
+      //execSummaryNotesThreshold: [0],
+      //execSummarySplitThreshold: [0],
       fnolReserve: [false],
       autoFillDpteid: [{ shortCode: '', desc: '', id: 0 }],
-      useToken: [false], // doubt
+      useToken: [0], // doubt
       useTokenActivationCode: [''], // doubt
       tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt
@@ -316,31 +316,28 @@ export class GeneralsystemparameterService {
       fileLocationSelection: [''], //doubt
       sharedLocation: [''],// doubt
       fasServer: [''],// doubt
-      fasUserId: [0], //doubt
-      fasPassword: [0], //doubt
+      fasUserId: [''], //doubt
+      fasPassword: [''], //doubt
       fasFolder: [''],//do
       incidentEvalDate: [],//doubt
       extendEvaluationMode: [],//doubt
       extendEvaluationModeActivationCode: [],//doubt
-      tempAccessCount: [0],//doubt
+      tempAccessCount: [''],//doubt
       tempAccessEval: [],//doubt
       modeTokenApiHit: [],//doubt
       useProgressNotesUsingOutlook: [false],//doubt
       useProgressNotesUsingOutlookActivationCode: [''],//doubt
       useEntityCleanUp: [false],//doubt
       useEntityCleanUpActivationCode: [''],//doubt
-      fasSystem: [false],//doubt
+      fasSystem: [0],//doubt
       fasSystemActivationCode: [''], //doubt:[''],
       fasSystemList: [],//doubt
-      xybionTPIName: [''], //doubt
+      xybionTPIName: ['', Validators.required], //doubt
       useXybionDocumentSystem: [false],  //doubt
       useXybionDocumentSystemActivationCode: [''],  //doubt
-      xybionDocumentUserName: [''],
-      xybionDocumentPassword: [''],
-      xybionDocumentQuery: [''],
-      xybionDocumentBaseUrl: [''],
-      xybionDocumentRootFolder: [''],
-      xybionThirdPartIdentifier: [''],
+      xybionDocumentUserName: ['', Validators.required],
+      
+      xybionThirdPartIdentifier: ['', Validators.required],
       noteTypeForMail: [''],
       useInsuredClaimDept: [false],
       useSSO: [false],
@@ -351,7 +348,7 @@ export class GeneralsystemparameterService {
       multipleReInsurer: [{ value: false, disabled: true }],
       usePolicyLOBFilter: [false],
       showJurisdiction: [false],
-      state: [false],
+      state: [0],
       useTnE: [false],
       bankAccount: [0],
       rateOrgLvl: [0],
@@ -597,7 +594,7 @@ export class GeneralsystemparameterService {
       methodtype: EMethod.POST,
       body: setting
     };
-    return this._reqResource.multiLingualResource(_request);
+    return this._reqResource.utilityResource(_request);
   }
 
   getUtilityPath(href: string): string {

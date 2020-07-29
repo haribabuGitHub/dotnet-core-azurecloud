@@ -3,12 +3,12 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace ClaimsCodesAPI.UserGroupList
+namespace Claims.CodesAPI.UserGroupList
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Claims.CodesAPI.Models;
     using Claims.Security;
-    using ClaimsCodesAPI.Models;
 
     /// <summary>
     /// IUsersGroups.

@@ -171,12 +171,12 @@ namespace Claims.Application.CodeList.CodesManager
         /// <param name="p_lPageNumber">Current Page Number</param>
         /// <param name="p_sInsuredEid">Insured ID</param>
         /// <returns>XML Document containing the codes list</returns>
-        public CodeListType GetCodes(CodeTypeRequest p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber,
+        public CodeListType GetCodes(CodeTypeRequestParam p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber,
                                      int iLangCode, bool bShowCodesInMultiplePages = true, string sysTableName = null)
 
         {
             if (!string.IsNullOrEmpty(p_objRequest.ClaimId) && Conversion.ConvertStrToInteger(p_objRequest.ClaimId) > 0)
-                p_objRequest = helper.GetDetailsByID<CodeTypeRequest>(p_objRequest, p_objRequest.ClaimId);
+                p_objRequest = helper.GetDetailsByID<CodeTypeRequestParam>(p_objRequest, p_objRequest.ClaimId);
 
             long p_lDeptEId = Conversion.ConvertStrToLong(p_objRequest.DeptEId);
             long p_lRecordCount = Conversion.ConvertStrToLong(p_objRequest.RecordCount);

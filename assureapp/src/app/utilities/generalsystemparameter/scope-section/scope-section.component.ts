@@ -33,6 +33,79 @@ export class ScopeSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-  }
 
+   
+
+    if(this.parentFormGroup.get('useScope').value)
+    {
+      
+     // this.parentFormGroup.get('enableSingleuser').enable();
+     this.parentFormGroup.get('scopeUrl').enable();
+     this.parentFormGroup.get('eventTypeCode').enable();
+     this.parentFormGroup.get('eventStatusCode').enable();
+     this.parentFormGroup.get('departmentCode').enable();
+     this.parentFormGroup.get('createClaim').enable();
+
+
+    }
+
+    else 
+    {
+      this.parentFormGroup.get('scopeUrl').disable();
+      this.parentFormGroup.get('eventTypeCode').disable();
+      this.parentFormGroup.get('eventStatusCode').disable();
+      this.parentFormGroup.get('departmentCode').disable();
+      this.parentFormGroup.get('createClaim').disable();
+      this.parentFormGroup.get('claimLob').disable();
+      this.parentFormGroup.get('policyLobCode').disable();
+      this.parentFormGroup.get('claimTypeCode').disable();
+      this.parentFormGroup.get('claimStatusCode').disable();
+      
+
+
+    }
+
+    this.parentFormGroup.get('useScope').valueChanges.subscribe((val) => {
+      if (val) {
+        //this.parentFormGroup.get('stratawareUserName').enable();
+        this.parentFormGroup.get('scopeUrl').enable();
+     this.parentFormGroup.get('eventTypeCode').enable();
+     this.parentFormGroup.get('eventStatusCode').enable();
+     this.parentFormGroup.get('departmentCode').enable();
+     this.parentFormGroup.get('createClaim').enable();
+      }
+      else{
+        this.parentFormGroup.get('scopeUrl').disable();
+      this.parentFormGroup.get('eventTypeCode').disable();
+      this.parentFormGroup.get('eventStatusCode').disable();
+      this.parentFormGroup.get('departmentCode').disable();
+      this.parentFormGroup.get('createClaim').setValue(false);
+      this.parentFormGroup.get('createClaim').disable();
+      this.parentFormGroup.get('claimLob').disable();
+      this.parentFormGroup.get('policyLobCode').disable();
+      this.parentFormGroup.get('claimTypeCode').disable();
+      this.parentFormGroup.get('claimStatusCode').disable();
+        //this.parentFormGroup.get('stratawareUserName').disable();
+      }
+    });
+
+    this.parentFormGroup.get('createClaim').valueChanges.subscribe((val) => {
+      if (val) {
+        //this.parentFormGroup.get('enableSingleuser').enable();
+        this.parentFormGroup.get('claimLob').enable();
+        this.parentFormGroup.get('policyLobCode').enable();
+        this.parentFormGroup.get('claimTypeCode').enable();
+        this.parentFormGroup.get('claimStatusCode').enable();
+      }
+      else{
+        this.parentFormGroup.get('claimLob').disable();
+      this.parentFormGroup.get('policyLobCode').disable();
+      this.parentFormGroup.get('claimTypeCode').disable();
+      this.parentFormGroup.get('claimStatusCode').disable();
+
+
+      }
+    });
+  }
+ 
 }
