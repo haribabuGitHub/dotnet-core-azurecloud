@@ -181,6 +181,9 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblXybionMBRPassword,0,Xybion MBR Password:,,,csc,SystemSettings,XybionMBRPassword)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblXybionMBRDownloadStatus,0,Xybion Download Status:,,,csc,SystemSettings,XybionMBRDownloadStatus)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblXybionMBRUploadStatus,0,Xybion Upload Status:,,,csc,SystemSettings,XybionMBRUploadStatus)]
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblXybionTPIName,0,Xybion MBR TPI Name:,,,csc,SystemSettings,XybionTPIName)]
+
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseXybionDocInf,0,Use Xybion Document System:,,,csc,SystemSettings,XybionDocInf)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblXybionDocBaseUrl,0,Xybion Document Base Url:,,,csc,SystemSettings,XybionDocBaseUrl)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblXybionDocUserName,0,Xybion Document User Id:,,,csc,SystemSettings,XybionDocUserName)]
@@ -195,6 +198,9 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblODGRCENABLE,0,Enable Reserves Analytics:,,,csc,SystemSettings,ODGRCENABLE)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblMapMedRsrv,0,Please Map 'Medical Reserves' From Line Of Business Parameter Setup.,,,csc,SystemSettings,MapMedRsrv)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblODGRCAPIURL,0,Reserves Analytics API URL:,,,csc,SystemSettings,ODGRCAPIURL)]
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblODGInterfaceName,0,ODG Third Party Identifier:,,,csc,SystemSettings,ODGInterfaceName)]
+
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblODGRCAUTHTOKEN,0,Reserves Analytics Token,,,csc,SystemSettings,ODGRCAUTHTOKEN)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblODGMTGuidelinesEnable,0,Enable ODG MT Guidelines:,,,csc,SystemSettings,ODGMTGuidelinesEnable)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblODGRMTURL,0,ODG MT API URL:,,,csc,SystemSettings,ODGRMTURL)]

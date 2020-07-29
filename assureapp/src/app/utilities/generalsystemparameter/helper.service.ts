@@ -153,7 +153,8 @@ export class GeneralsystemparameterService {
       odgrtwAuthToken: ['', Validators.required],
       odgrcenable: [false],
       odgrcenableActivationCode: [''],
-      //txtDaysnHours: [0],
+      odgInterfaceName:[''],
+      txtDaysnHours: [0],
       enhNoteEditRight: [false],
       enhNotePolicyInClaim: [false],
       allowNotesAtClaimant: [false],
@@ -301,11 +302,15 @@ export class GeneralsystemparameterService {
       useTempAccessActivationCode: [''], //doubt
       privacySettingsText: [''], //doubt
       enableSingleuser: [false], //doubt
-      stratawareUserName: [{ shortCode: '', desc: '', id: 0 }], //doubt
+      stratawareUserName: [[{}]], //doubt
       stratawareUserID: [0], //doubt
       useEntityRole: [false], //dout
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''], //doubt
+      useDataCollectionTemplates:[false],
+      useDataCollectionTemplatesActivationCode: [''],
+      usePaperVisionInterface: [false],
+      usePaperVisionInterfaceActivationCode: [''],
       //execSummaryinOfflineMode: [false],
       //fasLocationFileList: [],
       //execSummaryNotesThreshold: [0],
@@ -317,6 +322,8 @@ export class GeneralsystemparameterService {
       tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt
       useMedicalManagementActivationCode: [''],
+      useMediaViewInterface: [false],
+      useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
       p2Login: [''],//doubt
       p2Pass: [''], //doubt

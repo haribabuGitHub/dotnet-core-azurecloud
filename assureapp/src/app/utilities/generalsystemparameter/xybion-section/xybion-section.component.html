@@ -2,7 +2,7 @@
 
   <div class="row">
     <div class="col-md-12">
-      <assureclaims-common-label id="lbl_xybionMBREnable" [text]="resources?.lblXybionMBREnable"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_xybionMBREnable" [text]="resources.lblXybionMBREnable"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox  id="xybionMBREnable" labelPosition="after" 
         arialabelledby="lbl_xybionMBREnable" formControlName="xybionMBREnable">
@@ -12,7 +12,7 @@
   </div>
   <div class="row">
     <div class="col-md-6">
-     <assureclaims-common-label [text]="'Xybion MBR Bank Account'" id="lbl_xybionMBRBankAccXyb"
+     <assureclaims-common-label [text]="resources.lblXybionMBRBankAcc" id="lbl_xybionMBRBankAccXyb"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -25,7 +25,7 @@
   <div class="row">
     <div class="col-md-4">
      
-      <assureclaims-common-label [text]="'Xybion Reserve Type'" id="lbl_claimStatusCode"
+      <assureclaims-common-label [text]="resources.lblXybionResrvTypeCode" id="lbl_claimStatusCode"
       >
     </assureclaims-common-label>
       <div>
@@ -38,7 +38,7 @@
     </div>
 
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Xybion Reserve Sub Type'" id="lbl_claimStatusCode"
+      <assureclaims-common-label [text]="resources.lblXybionResrvSubTypeCode" id="lbl_claimStatusCode"
       >
       </assureclaims-common-label>
       <div>
@@ -50,7 +50,7 @@
 
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Xybion Transaction Type'" id="lbl_claimStatusCode"
+      <assureclaims-common-label [text]="resources.lblXybionTransTypeCode" id="lbl_claimStatusCode"
       >
       </assureclaims-common-label>
       <div>
@@ -64,7 +64,7 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Xybion MBR URL'" id="lbl_xybionMBRURL"
+      <assureclaims-common-label [text]="resources.lblXybionMBRURL" id="lbl_xybionMBRURL"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -74,7 +74,7 @@
     </div>
     <div class="col-md-4">
      
-      <assureclaims-common-label [text]="'Xybion MBR User Name'" id="lbl_xybionMBRUserName"
+      <assureclaims-common-label [text]="resources.lblXybionMBRUserName" id="lbl_xybionMBRUserName"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -84,7 +84,7 @@
     </div>
     <div class="col-md-4">
       
-      <assureclaims-common-label [text]="'Xybion MBR Password'" id="lbl_xybionMBRPassword"
+      <assureclaims-common-label [text]="resources.lblXybionMBRPassword" id="lbl_xybionMBRPassword"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -98,7 +98,7 @@
   <div class="row">
     <div class="col-md-4">
      
-      <assureclaims-common-label [text]="'Xybion Download Status'" id="lbl_xybionMBRDownloadStatus"
+      <assureclaims-common-label [text]="resources.lblXybionMBRDownloadStatus" id="lbl_xybionMBRDownloadStatus"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -108,7 +108,7 @@
       </div>
     </div>
     <div class="col-md-4">
-     <assureclaims-common-label [text]="'Xybion Upload Status'" id="lbl_xybionMBRUploadStatus"
+     <assureclaims-common-label [text]="resources.lblXybionMBRUploadStatus" id="lbl_xybionMBRUploadStatus"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -118,7 +118,7 @@
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="'Xybion MBR TPI Name'" id="lbl_xybionTPIName"
+      <assureclaims-common-label [text]="resources.lblXybionTPIName" id="lbl_xybionTPIName"
       [required]="this.parentFormGroup.get('xybionMBREnable').value">
     </assureclaims-common-label>
       <div>
@@ -131,7 +131,7 @@
   <div class="row">
     <div class="col-md-12">
      
-      <assureclaims-common-label [text]="'Use Xybion Document System'" 
+      <assureclaims-common-label [text]="resources.lblUseXybionDocInf" 
       id="lbl_useXybionDocumentSystem">
     </assureclaims-common-label>
       <div>
@@ -143,7 +143,7 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-     <assureclaims-common-label id="lbl_xybionDocumentBaseUrl" [text]="'Xybion Document Base Url'"
+     <assureclaims-common-label id="lbl_xybionDocumentBaseUrl" [text]="resources.lblXybionDocBaseUrl"
       [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
     </assureclaims-common-label>
       
@@ -154,7 +154,7 @@
       </div>
     </div>
     <div class="col-md-4">
-     <assureclaims-common-label id="lbl_xybionDocumentUserName" [text]="'Xybion Document User Id'"
+     <assureclaims-common-label id="lbl_xybionDocumentUserName" [text]="resources.lblXybionDocUserName"
       [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
     </assureclaims-common-label>
      
@@ -165,7 +165,7 @@
       </div>
     </div>
     <div class="col-md-4">
-     <assureclaims-common-label id="lbl_xybionDocumentPassword" [text]="'Xybion Document Password'"
+     <assureclaims-common-label id="lbl_xybionDocumentPassword" [text]="resources.lblXybionDocPwd"
       [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
     </assureclaims-common-label>
      
@@ -178,7 +178,7 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_xybionDocumentQuery" [text]="'Xybion Document Query Id'"
+      <assureclaims-common-label id="lbl_xybionDocumentQuery" [text]="resources.lblXybionDocQueryId"
       [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
     </assureclaims-common-label>
       <div>
@@ -189,7 +189,7 @@
     </div>
     <div class="col-md-4">
      
-        <assureclaims-common-label id="lbl_xybionDocumentRootFolder" [text]="'Xybion Document Root Folder Id'"
+        <assureclaims-common-label id="lbl_xybionDocumentRootFolder" [text]="resources.lblXybionDocRootFolder"
       [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
     </assureclaims-common-label>
       <div>
@@ -200,7 +200,7 @@
     </div>
     <div class="col-md-4">
     
-        <assureclaims-common-label id="lbl_xybionThirdPartIdentifier" [text]="'Xybion Document Third Party Identifier'"
+        <assureclaims-common-label id="lbl_xybionThirdPartIdentifier" [text]="resources.lblXybionThirdPartIdentifier"
       [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
     </assureclaims-common-label>
       <div>
