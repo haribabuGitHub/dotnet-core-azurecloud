@@ -154,7 +154,7 @@ export class GeneralsystemparameterService {
       odgrcenable: [false],
       odgrcenableActivationCode: [''],
       odgInterfaceName:[''],
-      txtDaysnHours: [false],
+      txtDaysnHours: [0],
       enhNoteEditRight: [false],
       enhNotePolicyInClaim: [false],
       allowNotesAtClaimant: [false],
