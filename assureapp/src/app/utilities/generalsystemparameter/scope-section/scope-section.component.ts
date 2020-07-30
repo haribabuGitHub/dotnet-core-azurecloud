@@ -1,7 +1,8 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType } from 'assureclaims-common';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
+import { GeneralsystemparameterService } from '../helper.service';
 const gridRequest: IRequest = {
   url: '/RiskmasterAPI/codes/list',
   methodtype: EMethod.POST,
@@ -30,7 +31,8 @@ export class ScopeSectionComponent implements OnInit {
   lookupType = ELookupType;
   canvasDocumentModelRequest = gridRequest;
   resourceRequest = resourceRequest;
-  constructor() { }
+  claimLobListOption: any;
+  constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
 
@@ -106,6 +108,19 @@ export class ScopeSectionComponent implements OnInit {
 
       }
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.claimLobListOption = this.helper.claimLobListOption;
+      
+    }
+    else
+    {
+      this.claimLobListOption = this.helper.claimLobListOption;
+      
+
+    }
   }
  
 }
