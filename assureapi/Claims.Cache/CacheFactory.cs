@@ -1,13 +1,13 @@
-﻿using Claims.Common;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using Claims.Common;
 using Microsoft.Extensions.Configuration;
 using StackExchange.Redis.Extensions.Binary;
 using StackExchange.Redis.Extensions.Core;
 using StackExchange.Redis.Extensions.Core.Configuration;
 using StackExchange.Redis.Extensions.Jil;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
 
 namespace Claims.Cache
 {
@@ -60,11 +60,16 @@ namespace Claims.Cache
         /// <returns>An object of LocalCacheTable with Serialization specified</returns>
         public static ICache CreateCacheFactory(IConfiguration configuration, ISerializer serializer = null)
         {
-            if (serializer == null)
-                serializer = new JilSerializer();
 
-            ICache objCache = new LocalCacheTable(serializer, Initialize(configuration));
+            //if (serializer == null)
+            //    serializer = new JilSerializer();
+
+            //ICache objCache = new RedisCache(serializer, Initialize(configuration));
+            //return objCache;
+
+            ICache objCache = new LocalCacheTable();
             return objCache;
+
         }
     }
 
@@ -112,7 +117,7 @@ namespace Claims.Cache
             try
             {
                 ISerializer objSerializer = GetSerialization<T>();
-                using ICache objCache = CacheFactory.CreateCacheFactory(localConfig, objSerializer);
+                ICache objCache = CacheFactory.CreateCacheFactory(localConfig, objSerializer);
                 return objCache.Get<T>(Key, p_iClientId);
             }
             catch (StackExchange.Redis.RedisConnectionException ex)
@@ -140,7 +145,7 @@ namespace Claims.Cache
             try
             {
                 ISerializer objSerializer = GetSerialization<T>();
-                using ICache objCache = CacheFactory.CreateCacheFactory(localConfig, objSerializer);
+                ICache objCache = CacheFactory.CreateCacheFactory(localConfig, objSerializer);
                 return objCache.Add(Key, p_iClientId, Value);
             }
             catch (StackExchange.Redis.RedisConnectionException ex)
@@ -188,7 +193,7 @@ namespace Claims.Cache
         {
             try
             {     
-                using ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
+                ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
                 return objCache.Remove(Key, p_iClientId);
             }
             catch (StackExchange.Redis.RedisConnectionException ex)
@@ -226,7 +231,7 @@ namespace Claims.Cache
         {          
             try
             {
-                using ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
+                ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
                 return objCache.ContainsKey(Key, p_iClientId);
             }
             catch(StackExchange.Redis.RedisConnectionException ex)
@@ -250,7 +255,7 @@ namespace Claims.Cache
         {
             try
             {
-                using ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
+                ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
                 return objCache.RemoveKeys();
             }
             catch (StackExchange.Redis.RedisConnectionException ex)

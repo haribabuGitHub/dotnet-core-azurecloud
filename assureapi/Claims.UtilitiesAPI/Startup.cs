@@ -6,6 +6,7 @@ namespace Claims.UtilitiesAPI
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Serilog;
 
     public class Startup
     {
@@ -46,6 +47,7 @@ namespace Claims.UtilitiesAPI
 
             app.UseCors();
             app.UseHttpsRedirection();
+            app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

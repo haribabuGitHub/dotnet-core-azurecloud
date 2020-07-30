@@ -14,6 +14,7 @@ namespace Claims.CodesAPI
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Serilog;
 
     /// <summary>
     /// Startup.
@@ -80,6 +81,7 @@ namespace Claims.CodesAPI
             }
 
             app.UseCors();
+            app.UseSerilogRequestLogging();
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthentication();
