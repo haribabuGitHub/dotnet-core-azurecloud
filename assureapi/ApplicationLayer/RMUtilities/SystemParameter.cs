@@ -113,7 +113,7 @@ namespace Claims.Application.RMUtilities
 
 
 		private Hashtable arrSystemFields;
-        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "bin/umFile.txt";
+        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "/umFile.txt";
         bool IsUseMaster = false;
         private string strUserName = string.Empty; 
         private int intUserId = 0; 
@@ -3557,6 +3557,7 @@ namespace Claims.Application.RMUtilities
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
+
                 if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
                 {
                     IsUseMaster = true;
@@ -3580,19 +3581,14 @@ namespace Claims.Application.RMUtilities
                     string evaluationDay = RMCryptography.EncryptString(evalDays);
                     parms.Add("evaluationDays", evaluationDay);
                     DbFactory.ExecuteNonQuery(ConnectString, sQL, parms);
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1 :" + evalDays;
-                    p_objXmlDoc.SelectSingleNode("//control[@name='FormMode']").InnerText = "close";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                 }
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='LabelMsg']")).SetAttribute("type", "labelonly");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label']")).SetAttribute("type", "hidden");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Password']")).SetAttribute("type", "hidden");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label']")).Attributes.RemoveNamedItem("title");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Password']")).Attributes.RemoveNamedItem("title");
                 }
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
