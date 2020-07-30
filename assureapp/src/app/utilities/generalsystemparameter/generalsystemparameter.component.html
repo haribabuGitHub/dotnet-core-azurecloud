@@ -176,18 +176,6 @@
                 <app-time-and-expense-module [resources]="resources" [parentFormGroup]="generalsettingForm">
                 </app-time-and-expense-module>
               </ng-container>
-              <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
-                <div class="row">
-                  <div class="col-md-4">
-                    <label class="control-label" for="Use CLUE Reporting">Use CLUE Reporting</label>
-                    <div>
-                      <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()"
-                        formControlName="useCLUEReportingFields">
-                      </assureclaims-common-checkbox>
-                    </div>
-                  </div>
-                </div>
-              </ng-container>
               <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">
                 <app-lob-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-lob-section>
               </ng-container>

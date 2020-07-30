@@ -2,9 +2,9 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUseScriptEditor"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useScriptEditor" [text]="resources.lblUseScriptEditor"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="useScriptEditor">
+        <assureclaims-common-checkbox labelPosition="after" id="useScriptEditor" arialabelledby="lbl_useScriptEditor"  formControlName="useScriptEditor">
         </assureclaims-common-checkbox>
       </div>
     </div>
