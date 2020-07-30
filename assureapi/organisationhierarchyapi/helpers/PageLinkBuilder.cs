@@ -14,6 +14,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     /// </summary>
     public class PageLinkBuilder
     {
+        public PageLinkBuilder()
+        {
+
+        }
+
         /// <summary>
         /// Gets or sets the self.
         /// </summary>
@@ -103,11 +108,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
-        private string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
+        internal string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
             {
+                
                 if (obj.Key != "start")
                 {
                     sb.Append(obj.Key + "=" + obj.Value + "&");

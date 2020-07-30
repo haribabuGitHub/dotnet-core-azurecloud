@@ -18,6 +18,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </summary>
         public OrganizationHierarchy()
         {
+            this.ErrorText = string.Empty;
             this.OrgLevelList = new List<OrganisationLevelData>();
         }
 
