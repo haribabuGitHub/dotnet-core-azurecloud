@@ -184,7 +184,6 @@ export class GeneralsystemparameterService {
       usePaperVisionInterfaceActivationCode: [''],
       useMediaViewInterface: [0],
       useMediaViewInterfaceActivationCode: [''],
-      txtDaysnHours: [],
       useDocumentSearch: [false],
       useDocumentSearchActivationCode: [''],
       useOutlook: [false],
@@ -242,7 +241,7 @@ export class GeneralsystemparameterService {
       cdtIntegrationURL: ['', Validators.required],
       useQualityMgt: [false],
       // useProgressNoteOutlook: [false],
-      odgInterfaceName:[''],
+     // odgInterfaceName:[''],
       odgrtwEnable: [false],
       odgrtwEnableActivationCode: [''],
       odgrcapiurl: ['', Validators.required],
@@ -307,10 +306,7 @@ export class GeneralsystemparameterService {
       useEntityRole: [false], //dout
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''], //doubt
-      useDataCollectionTemplates:[false],
-      useDataCollectionTemplatesActivationCode: [''],
-      usePaperVisionInterface: [false],
-      usePaperVisionInterfaceActivationCode: [''],
+     
       //execSummaryinOfflineMode: [false],
       //fasLocationFileList: [],
       //execSummaryNotesThreshold: [0],
@@ -322,8 +318,8 @@ export class GeneralsystemparameterService {
       tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt
       useMedicalManagementActivationCode: [''],
-      useMediaViewInterface: [false],
-      useMediaViewInterfaceActivationCode: [''],
+     // useMediaViewInterface: [false],
+     // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
       p2Login: [''],//doubt
       p2Pass: [''], //doubt
