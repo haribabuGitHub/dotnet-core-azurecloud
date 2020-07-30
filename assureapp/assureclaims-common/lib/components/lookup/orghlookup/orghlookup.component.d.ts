@@ -71,6 +71,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     constructor(helper: OrghlookupService, messageService: MessageService);
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
+    initializeParams(): void;
     reset: () => void;
     lookupEvent: (value: any) => void;
     openedChange: (event: any) => void;

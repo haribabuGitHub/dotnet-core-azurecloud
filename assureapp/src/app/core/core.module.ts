@@ -7,7 +7,9 @@ import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule } from '@angular/material';
-import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule } from 'assureclaims-common';
+import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule,
+  SizeDetectorModule,
+  ResizeService } from 'assureclaims-common';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
@@ -15,12 +17,11 @@ import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
 import { RouteNavigationService } from './services/route-navigation.service';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
-import { SizeDetectorComponent } from './components/size-detector/size-detector.component';
-import { ResizeService } from './services/size-detector.service';
+
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective,
-    NavigationBarComponent, SizeDetectorComponent, SearchPipe],
+    NavigationBarComponent, SearchPipe],
   imports: [
     CommonModule,
     MatDialogModule,
@@ -34,7 +35,7 @@ import { ResizeService } from './services/size-detector.service';
     MatSlideToggleModule,
     AppRoutingModule,
     AssurespinnerModule,
-    GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule
+    GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule, SizeDetectorModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }, ResizeService],
   exports: [MainComponent]

@@ -1,3 +1,4 @@
+import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
 import { EventEmitter, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
 import * as Immutable from 'immutable';
@@ -14,6 +15,7 @@ import { BaseComponent } from '../basecomponent';
 export declare class GridComponent extends BaseComponent implements AfterViewInit {
     private gridService;
     private commonServiceEvent;
+    private resizeService;
     private changeDetecorRef;
     field: ElementRef;
     gridApi: any;
@@ -55,6 +57,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     defaultColDef: any;
     displayPanel: boolean;
     links: any;
+    hideGridSection: boolean;
     pagingAction: typeof PagingAction;
     gridId: string;
     gridRequest: IRequest;
@@ -73,8 +76,9 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     node: string;
     gridEvent: EventEmitter<IEventResponse>;
     inputValue: string;
-    constructor(gridService: GridService, commonServiceEvent: Helper, changeDetecorRef: ChangeDetectorRef);
+    constructor(gridService: GridService, commonServiceEvent: Helper, resizeService: ResizeService, changeDetecorRef: ChangeDetectorRef);
     ngOnInit(): void;
+    onScroll(): void;
     ngAfterViewInit(): void;
     ngOnChanges(): void;
     searchChange: (action: any) => void;

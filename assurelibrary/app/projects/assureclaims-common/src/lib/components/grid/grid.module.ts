@@ -11,19 +11,21 @@ import {
 } from 'dxc-ngx-cdk';
 import {
   MatMenuModule, MatListModule, MatSelectModule, MatChipsModule,
-  MatAutocompleteModule, MatInputModule, MatIconModule, MatTooltipModule
+  MatAutocompleteModule, MatInputModule, MatIconModule, MatTooltipModule, MatCardModule
 } from '@angular/material';
 import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SearchComponent } from '../search/search.component';
 import { PaginatorModule } from '../paginator/paginator.module';
 import { Helper  } from '../../helpers/grid/helper';
+import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 
 @NgModule({
   declarations: [GridComponent, CellrenderComponent, SearchComponent],
   imports: [
     CommonModule,
     CommonModule,
+    InfiniteScrollModule,
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
@@ -35,6 +37,7 @@ import { Helper  } from '../../helpers/grid/helper';
     MatListModule,
     MatMenuModule,
     MatTooltipModule,
+    MatCardModule,
     DxcCheckboxModule, DXCInputTextModule, DxcButtonModule,
     DxcBoxModule,
     DXCSelectModule,

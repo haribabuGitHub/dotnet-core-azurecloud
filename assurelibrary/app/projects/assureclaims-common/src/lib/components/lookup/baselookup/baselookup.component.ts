@@ -180,7 +180,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
         break;
       default:
         this.hideTemplateBox = false;
-        this.result = typeof (T);
+        this.result = {};
         this.lookupDisplayFn(this.result);
         break;
     }
