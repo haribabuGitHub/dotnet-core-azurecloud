@@ -1,1 +1,14 @@
-<p>entity-cleanup-utility works!</p>
+<div class="form-group" [formGroup]="parentFormGroup">
+<div class="row">
+  <div class="col-md-4">
+    <assureclaims-common-label id="lbl_useEntityCleanUp" [text]="resources?.lblUseEntityCleanupTool"></assureclaims-common-label>
+    <div>
+      <assureclaims-common-checkbox id="useEntityCleanUp" arialabelledby="lbl_useEntityCleanUp" labelPosition="after"
+        formControlName="useEntityCleanUp">
+      </assureclaims-common-checkbox>
+    </div>
+  </div>
+</div>
+</div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>
