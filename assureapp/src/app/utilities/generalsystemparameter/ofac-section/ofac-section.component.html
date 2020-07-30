@@ -16,8 +16,22 @@
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblPatriotProtectorLogin"></assureclaims-common-label>
-      control is missing
+      <assureclaims-common-label id="p2Login" [text]="resources.lblPatriotProtectorLoginId"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput labelPosition="after" id="p2Login" arialabelledby="lbl_p2Login" formControlName="p2Login">
+        </assureclaims-common-textinput>
+      </div>
     </div>
+  </div>
+  <div class="row">
+   <div class="col-md-4">
+    <assureclaims-common-label id="p2Pass" [text]="resources.lblPatriotProtectorLoginPass"></assureclaims-common-label>
+    <div>
+      <assureclaims-common-textinput type="password" id="p2Pass"
+      arialabelledby="lbl_p2Pass" labelPosition="after"
+        formControlName="p2Pass">
+      </assureclaims-common-textinput>
+    </div>
+   </div>
   </div>
 </div>
