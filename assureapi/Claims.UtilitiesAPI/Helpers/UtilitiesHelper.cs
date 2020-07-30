@@ -145,6 +145,7 @@ namespace Claims.UtilitiesAPI.Helpers
             this.SetCodeInfo(generalSystemParameter.EventStatusCode, objCache);
             this.SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
             this.SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
+            this.SetCodeInfo(generalSystemParameter.NoteTypeForMail, objCache);
 
             generalSystemParameter.TMEmailUsersList = this.SetUserGroupList(generalSystemParameter.TMUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
             generalSystemParameter.PSOEventTypes = this.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
@@ -529,6 +530,14 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
+            if (objGeneralSystemParameter.UseTnE && !string.IsNullOrEmpty(objGeneralSystemParameter.UseTnEActivationCode))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USETNE";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseTnEActivationCode;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
             if (objGeneralSystemParameter.UseXybionDocumentSystem && !string.IsNullOrEmpty(objGeneralSystemParameter.UseXybionDocumentSystemActivationCode))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -666,6 +675,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "FASSYSTEM":
                     methodName = "SystemParameterAdaptor.UseIBMFASSystem";
+                    break;
+                case "USETNE":
+                    methodName = "SysParmTnEAdaptor.SavePermission";
                     break;
                 default:
                     break;
@@ -1061,6 +1073,59 @@ namespace Claims.UtilitiesAPI.Helpers
             }
 
             objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
+            lstItem = new List<IDictionary<string, object>>();
+            resoureItem.Clear();
+
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "fasSystemList", pageId);
+            foreach (var item in resoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "fasSystemList:option0":
+                        objItem.value = 0;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "fasSystemList:option1":
+                        objItem.value = 1;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.FASSystemList = lstItem;
+            lstItem = new List<IDictionary<string, object>>();
+            resoureItem.Clear();
+
+            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "fasLocationList", pageId);
+            foreach (var item in resoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "fasLocationList:option0":
+                        objItem.value = 0;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "fasLocationList:option1":
+                        objItem.value = 1;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    case "fasLocationList:option2":
+                        objItem.value = 2;
+                        objItem.label = item.Value;
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.FASFileLocationList = lstItem;
         }
 
         private void SetUserInfo(GeneralSystemParameter objGeneralSystemParameter, int stratawareUserId, int dsnId, string secConStr, LocalCache objCache)

@@ -297,22 +297,13 @@ namespace Claims.UtilitiesAPI.Models
         public bool UseBrokerBES { get; set; }
 
         /// <summary>
-        /// Gets or sets the type of the use PRGRM.
+        /// Gets or sets a value indicating whether [use Include Collection in Coverages].
         /// </summary>
         /// <value>
-        /// The type of the use PRGRM.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UsePrgrmType']")]
-        public bool UsePrgrmType { get; set; }
-
-        /// <summary>
-        /// Gets or sets the policy drop down.
-        /// </summary>
-        /// <value>
-        /// The policy drop down.
+        /// use Include Collection in Coverages.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='PolicyDropDown']")]
-        public bool PolicyDropDown { get; set; }
+        public bool IncludeCollectioninCoverage { get; set; }
 
         /// <summary>
         /// Gets or sets the claimant proc flag.
@@ -715,14 +706,14 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddClaimantPI']")]
         public bool AddClaimantPI { get; set; }
 
-		/// <summary>
-        /// Gets or sets a value indicating whether [StatusActive].
+        /// <summary>
+        /// Gets or sets a value indicating whether [use Filter Entity By Effective Date].
         /// </summary>
         /// <value>
-        ///   <c>true</c> if [StatusActive]; otherwise, <c>false</c>.
+        ///   <c>true</c> if [Filter Entity By Effective Date]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StatusActive']")]
-        public bool StatusActive { get; set; }
+        public bool FilterEntityByDate { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [use StrataWare].
@@ -993,6 +984,15 @@ namespace Claims.UtilitiesAPI.Models
         public string UseEntityCleanUpActivationCode { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [use Change Payee Name in FUNDS Table].
+        /// </summary>
+        /// <value>
+        /// <c>true</c> if [use Change Payee Name in FUNDS Table]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ChangePayeeName']")]
+        public int ChangePayeeName { get; set; }
+
+        /// <summary>
         /// Gets or sets the FinHis.
         /// </summary>
         /// <value>
@@ -1091,7 +1091,7 @@ namespace Claims.UtilitiesAPI.Models
         public List<IDictionary<string, object>> FASSystemList { get; set; }
 
         /// <summary>
-        /// Activation code to enable EntityCleanUp Tool
+        /// Activation code to enable EntityCleanUp Tool.
         /// </summary>
         public string FASSystemActivationCode { get; set; }
 
@@ -1102,9 +1102,17 @@ namespace Claims.UtilitiesAPI.Models
         /// The FileLocationSelection.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FileLocationSelection']")]
-        public string FileLocationSelection { get; set; }
+        public int FileLocationSelection { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the FASSystem List.
+        /// </summary>
+        /// <value>
+        /// The FASSystem List.
+        /// </value>
+        public List<IDictionary<string, object>> FASFileLocationList { get; set; }
+
+        /// <summary>
         /// Gets or sets the SharedLocation.
         /// </summary>
         /// <value>
@@ -1158,7 +1166,12 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseTnE']")]
         public bool UseTnE { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Activation code to enable Time and Expense.
+        /// </summary>
+        public string UseTnEActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the RateOrgLvl.
         /// </summary>
         /// <value>
@@ -1355,12 +1368,6 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseNMVTISReqFields']")]
         public bool UseNMVTISReqFields { get; set; }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='txtDaysnHours']")]
-        public bool txtDaysnHours { get; set; }
 
         /// <summary>
         /// Gets or sets the UseDCIReportingFields.
@@ -1930,13 +1937,13 @@ namespace Claims.UtilitiesAPI.Models
         public int ClaimLinkLevel { get; set; }
 
         /// <summary>
-        /// Gets or sets the MasterBankAcc.
+        /// Gets or sets the WC EmployeeNumber Prefix.
         /// </summary>
         /// <value>
-        /// The MasterBankAcc.
+        /// The WC EmployeeNumber Prefix.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='MasterBankAcc']")]
-        public string MasterBankAcc { get; set; }
+        public string WCEmployeeNumPrefix { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [AutoNum BankEmp].
@@ -2362,15 +2369,6 @@ namespace Claims.UtilitiesAPI.Models
         public bool AllowEditDateAdjuster { get; set; }
 
         /// <summary>
-        /// Gets or sets the hdAction.
-        /// </summary>
-        /// <value>
-        /// The hdAction.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='hdAction']")]
-        public string hdAction { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether [FreezeExistingNotes].
         /// </summary>
         /// <value>
@@ -2413,7 +2411,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The EnhNoteTime.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='EnhNoteTime']")]
-        public string EnhNoteTime { get; set; }
+        public float EnhNoteTime { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [EnhNoteEditRight].
@@ -2467,7 +2465,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The NoteType For Mail attachment.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='NoteType']")]
-        public string NoteTypeForMail { get; set; }
+        public Codes NoteTypeForMail { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [TaskManagerDiary].
@@ -2569,13 +2567,13 @@ namespace Claims.UtilitiesAPI.Models
         public int PolicySearchCount { get; set; }
 
         /// <summary>
-        /// Gets or sets the PolicyCvgType.
+        /// Gets or sets the Search External Policies.
         /// </summary>
         /// <value>
-        /// The PolicyCvgType.
+        /// The Search External Policies.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/PolicyCvgType")]
-        public int PolicyCvgType { get; set; }
+        public int SearchExternalPolicy { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UseCodeMapping].
@@ -2647,7 +2645,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The LanguageFormatList.
         /// </value>
         public List<RegionalFormat> LanguageFormatList { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the IncidentCollectionList.
         /// </summary>

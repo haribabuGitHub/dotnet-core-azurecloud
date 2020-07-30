@@ -20,11 +20,11 @@ namespace Claims.Application.RMUtilities
 		/// <summary>
 		/// Connection String
 		/// </summary>
-		private string m_sConnStr="";
+		private string m_sConnStr= string.Empty;
         /// <summary>
         /// User Login Name
         /// </summary>
-        private string m_sUserName = "";
+        private string m_sUserName = string.Empty;
 
         private int m_iClientId = 0;
 
@@ -72,14 +72,14 @@ namespace Claims.Application.RMUtilities
         public XmlDocument SavePermission(XmlDocument p_objXmlDoc, string clientDsn)
         {
             int iID = 0;
-            string sPwd = "", sPwdKey = "";
-            string sSQL = "";
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            string sSQL = string.Empty;
             XmlNode objNode = null;
             DbReader objRdr = null;
             DataRow[] rows = null;
             DataTable objTbl = null;
             DbConnection objCon = null;
-            LocalCache objCache = null;
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
@@ -90,73 +90,79 @@ namespace Claims.Application.RMUtilities
                     sPwdKey = objNode.InnerText;
                 }
 
-                objCon = DbFactory.GetDbConnection(m_sConnStr);
-                objCon.Open();
-
-                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Success']");
-
-                if (File.Exists(umFilepath))
+                using (objCon = DbFactory.GetDbConnection(m_sConnStr))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
-                }
+                    objCon.Open();
 
-                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSTE", m_sConnStr, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
-                {
-                    objRdr = objCon.ExecuteReader("SELECT * FROM FUNDS_SUPP WHERE TRANS_ID=-1");
-                    objTbl = objRdr.GetSchemaTable();
-                    objRdr.Dispose();
-                    rows = objTbl.Select("ColumnName='INT_CLAIM_TEXT'");
-                    if (rows.GetLength(0) == 0)
+                    objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Success']");
+
+                    if (File.Exists(umFilepath))
                     {
-                        switch (objCon.DatabaseType)
+                        if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                            IsUseMaster = true;
+                    }
+
+                    if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSTE", m_sConnStr, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                    {
+                        using (objRdr = objCon.ExecuteReader("SELECT * FROM FUNDS_SUPP WHERE TRANS_ID=-1"))
                         {
-                            case eDatabaseType.DBMS_IS_SQLSRVR:
-                            case eDatabaseType.DBMS_IS_SYBASE:
-                                sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21) NULL";
-                                break;
-                            case eDatabaseType.DBMS_IS_ORACLE:
-                                sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR2(21) NULL";
-                                break;
-                            case eDatabaseType.DBMS_IS_INFORMIX:
-                            case eDatabaseType.DBMS_IS_DB2:
-                                sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21)";
-                                break;
-                            case eDatabaseType.DBMS_IS_ACCESS:
-                                sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT TEXT(21)";
-                                break;
+                            objTbl = objRdr.GetSchemaTable();
                         }
 
-                        objCon.ExecuteNonQuery(sSQL);
-                    }
+                        rows = objTbl.Select("ColumnName='INT_CLAIM_TEXT'");
+                        if (rows.GetLength(0) == 0)
+                        {
+                            switch (objCon.DatabaseType)
+                            {
+                                case eDatabaseType.DBMS_IS_SQLSRVR:
+                                case eDatabaseType.DBMS_IS_SYBASE:
+                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21) NULL";
+                                    break;
+                                case eDatabaseType.DBMS_IS_ORACLE:
+                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR2(21) NULL";
+                                    break;
+                                case eDatabaseType.DBMS_IS_INFORMIX:
+                                case eDatabaseType.DBMS_IS_DB2:
+                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21)";
+                                    break;
+                                case eDatabaseType.DBMS_IS_ACCESS:
+                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT TEXT(21)";
+                                    break;
+                            }
 
-                    objRdr = objCon.ExecuteReader("SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME='INT_CLAIM_TEXT'");
-                    if (!objRdr.Read())
-                    {
-                        iID = Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
-                        objRdr.Dispose();
-                        objCon.ExecuteNonQuery("INSERT INTO SUPP_DICTIONARY ( " +
-                            "FIELD_ID,SEQ_NUM,SUPP_TABLE_NAME,USER_PROMPT,SYS_FIELD_NAME,FIELD_TYPE," +
-                            "FIELD_SIZE,REQUIRED_FLAG,DELETE_FLAG,LOOKUP_FLAG,IS_PATTERNED,CODE_FILE_ID," +
-                            "GRP_ASSOC_FLAG,HELP_CONTEXT_ID,NETVISIBLE_FLAG,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES (" +
-                            iID + "," + iID + ",'FUNDS_SUPP','Internal Claim','INT_CLAIM_TEXT',10,21,0,0,0,0,0,0,0,0,'" +
-                            m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
-                    }
-                    iID = UTILITY.AddCode(m_sConnStr, "NONPOST", 1033, "Non-Postable", "RESERVE_TYPE", 0, m_iClientId, configKeys, connectionStrings);
-                    if (iID != 0)
-                    {
-                        objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                        if (objCache.GetCodeId("NONPOST", "TRANS_TYPES") > 0)
-                            iID = UTILITY.AddCode(m_sConnStr, "NONPOST", 1033, "Non-Postable", "TRANS_TYPES", iID, m_iClientId, configKeys, connectionStrings);
-                    }
-                    objNode.InnerText = "-1";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='FormMode']").InnerText = "close";
-                }
-                else
-                {
-                    objNode.InnerText = "0";
-                }
+                            objCon.ExecuteNonQuery(sSQL);
+                        }
 
+                        using (objRdr = objCon.ExecuteReader("SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME='INT_CLAIM_TEXT'"))
+                        {
+                            if (!objRdr.Read())
+                            {
+                                iID = Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
+                                objCon.ExecuteNonQuery("INSERT INTO SUPP_DICTIONARY ( " +
+                                    "FIELD_ID,SEQ_NUM,SUPP_TABLE_NAME,USER_PROMPT,SYS_FIELD_NAME,FIELD_TYPE," +
+                                    "FIELD_SIZE,REQUIRED_FLAG,DELETE_FLAG,LOOKUP_FLAG,IS_PATTERNED,CODE_FILE_ID," +
+                                    "GRP_ASSOC_FLAG,HELP_CONTEXT_ID,NETVISIBLE_FLAG,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES (" +
+                                    iID + "," + iID + ",'FUNDS_SUPP','Internal Claim','INT_CLAIM_TEXT',10,21,0,0,0,0,0,0,0,0,'" +
+                                    m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
+                            }
+                        }
+                        iID = UTILITY.AddCode(m_sConnStr, "NONPOST", 1033, "Non-Postable", "RESERVE_TYPE", 0, m_iClientId, configKeys, connectionStrings);
+                        if (iID != 0)
+                        {
+                            using (LocalCache objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings))
+                            {
+                                if (objCache.GetCodeId("NONPOST", "TRANS_TYPES") > 0)
+                                    iID = UTILITY.AddCode(m_sConnStr, "NONPOST", 1033, "Non-Postable", "TRANS_TYPES", iID, m_iClientId, configKeys, connectionStrings);
+                            }
+                        }
+
+                        objNode.InnerText = "-1";
+                    }
+                    else
+                    {
+                        objNode.InnerText = "0";
+                    }
+                }
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -166,18 +172,6 @@ namespace Claims.Application.RMUtilities
             finally
             {
                 objNode = null;
-                if (objCon != null)
-                {
-                    objCon.Dispose();
-                }
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
-                if (objRdr != null)
-                {
-                    objRdr.Dispose();
-                }
                 rows = null;
                 if (objTbl != null)
                     objTbl.Dispose();
