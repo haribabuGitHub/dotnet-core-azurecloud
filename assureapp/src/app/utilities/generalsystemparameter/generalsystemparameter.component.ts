@@ -1,7 +1,5 @@
 import { GlobalSearchService } from './../../core/services/global-search.service';
-import { SCREEN_SIZE } from './../../core/components/size-detector.enum';
-import { ResizeService } from './../../core/services/size-detector.service';
-import { MessageService } from 'assureclaims-common';
+import { MessageService, ResizeService } from 'assureclaims-common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
@@ -39,7 +37,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   currentSelectionSection;
   selectedSectionName = '';
   visible = false;
-  size: SCREEN_SIZE;
+  size;
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };

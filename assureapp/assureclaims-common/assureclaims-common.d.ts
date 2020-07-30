@@ -25,6 +25,7 @@ export { PaginatorComponent as ɵh } from './lib/components/paginator/paginator.
 export { PasswordComponent as ɵl } from './lib/components/password/password.component';
 export { RadioComponent as ɵo } from './lib/components/radio/radio.component';
 export { SearchComponent as ɵg } from './lib/components/search/search.component';
+export { SizeDetectorComponent as ɵbh } from './lib/components/size-detector/size-detector.component';
 export { TextinputComponent as ɵk } from './lib/components/textinput/textinput.component';
 export { TimepickerComponent as ɵbb } from './lib/components/timepicker/timepicker.component';
 export { TreeComponent as ɵw } from './lib/components/tree/tree.component';

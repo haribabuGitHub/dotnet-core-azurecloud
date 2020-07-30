@@ -1,7 +1,7 @@
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
+import { ResizeService, SCREEN_SIZE } from 'assureclaims-common';
 import { MatSidenav } from '@angular/material';
-import { ResizeService } from './../../services/size-detector.service';
 import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { delay } from 'rxjs/operators';

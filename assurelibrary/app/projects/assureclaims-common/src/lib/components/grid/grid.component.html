@@ -1,4 +1,4 @@
-<div class="row mb-4">
+<div *ngIf="!hideGridSection" class="row mb-4">
   <div class="col-12 mb-4">
     <div class="card">
       <div class="card-body">
@@ -92,13 +92,27 @@
             (filterChanged)="onFilterChanged($event)" (sortChanged)="onSortChanged($event)"
             (filterModified)="onFilterModified($event);" [frameworkComponents]="frameworkComponents"
             [components]="components" (selectionChanged)="onSelectionChanged($event)" [rowSelection]="rowSelection"
-            [defaultColDef]="defaultColDef"  (firstDataRendered)="onFirstDataRendered($event)"
-            [floatingFilter]="false"></ag-grid-angular>
+            [defaultColDef]="defaultColDef" (firstDataRendered)="onFirstDataRendered($event)" [floatingFilter]="false">
+          </ag-grid-angular>
         </div>
       </div>
     </div>
   </div>
 </div>
+<div class="search-results" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="50"
+  (scrolled)="onScroll()">
+  <mat-card *ngFor="let row of gridOptions.rowData;">
+    <mat-card-content>
+      <h2 class="example-h2" *ngFor="let col of this.gridOptions.columnDefs">{{col?.headerName}}:
+        {{row[col?.headerName]}}</h2>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+
+
+
+
 <dxc-dialog *ngIf="gridColumnModalVisibilityOpen" isCloseVisible="true"
   (onCloseClick)="gridColumnModalVisibilityClose()">
   <h3 matSubheader>{{resource?.columndisplaylabel}}</h3>

@@ -1,3 +1,4 @@
+import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
 import {
   Component, OnInit, Input, Output, EventEmitter,
@@ -24,6 +25,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 import * as XLSX from 'xlsx';
 import { BaseComponent } from '../basecomponent';
+import { delay } from 'rxjs/operators';
 
 @Component({
   selector: 'assureclaims-common-grid',
@@ -61,6 +63,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   defaultColDef;
   displayPanel = true;
   links: any;
+  hideGridSection = false;
   pagingAction = PagingAction;
   // tslint:disable-next-line: no-input-rename
   @Input('gridid') gridId: string;
@@ -86,11 +89,21 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   constructor(
     private gridService: GridService,
     private commonServiceEvent: Helper,
+    private resizeService: ResizeService,
     private changeDetecorRef: ChangeDetectorRef) {
     super();
   }
 
   ngOnInit() {
+    this.resizeService.onResize$
+      .pipe(delay(0))
+      .subscribe(x => {
+        if (x > 2) {
+          this.hideGridSection = false;
+        } else {
+          this.hideGridSection = true;
+        }
+      });
     this.gridOptions = this.commonServiceEvent.loadGridOptions(this);
     this.gridService.getState(this.gridStateRequest).subscribe((response) => {
       this.gridOptions.columnDefs = JSON.parse(response).columns;
@@ -122,6 +135,10 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
             break;
         }
       });
+  }
+
+  onScroll() {
+    console.log('scrolled!!');
   }
 
   ngAfterViewInit() {

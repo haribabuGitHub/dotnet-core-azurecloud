@@ -134,7 +134,6 @@ export class OrghlookupComponent extends BaseComponent
   }
 
   set result(val) {
-    console.log('call user lookup');
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
     // this.registerOnChangeFn(this.resultValue);
@@ -161,7 +160,7 @@ export class OrghlookupComponent extends BaseComponent
   isfromlookup = true;
   searchSpecificBranch = false;
   effdatefilter = false;
-  orghLevelSearch = 1;
+  orghLevelSearch = 1005;
   textSearch = '';
   orghCity = '';
   state: ICodes;
@@ -177,6 +176,14 @@ export class OrghlookupComponent extends BaseComponent
   }
 
   ngOnInit() {
+    this.initializeParams();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+
+  }
+
+  initializeParams() {
     const defaultlevelCode = this.treeRequest.params.get('defaultlevel') !== null ?
       this.treeRequest.params.get('defaultlevel') : '';
 
@@ -208,20 +215,23 @@ export class OrghlookupComponent extends BaseComponent
 
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-
-  }
-
   reset = () => {
 
   }
 
   lookupEvent = (value) => {
     if (value === EAction.PANELOPEN) {
+      this.treeView();
+      this.resetSearch();
       this.helper.multiLingualResource(this.resourceRequest).subscribe((response) => {
         this.resource = response;
       });
       this.isPanelOpen1 = true;
+    } else if (value === EAction.REMOVE) {
+      if (this.lookupType === ELookupType.SINGLE) {
+        this.result = { shortCode: '', id: 0, desc: '' } as Code;
+        this.registerOnChangeFn(this.result);
+      }
     }
   }
 
@@ -389,7 +399,7 @@ export class OrghlookupComponent extends BaseComponent
     // tslint:disable-next-line: prefer-for-of
     for (let i = 0; i < this.orghLevel.length; i++) {
       if (this.allowedlevel === this.orghLevel[i].value) {
-        params = params.set('defaultlevel', this.orghLevel[i].shortCode);
+        params = params.set('allowedlevel', this.orghLevel[i].shortCode);
         break;
       }
     }
@@ -406,13 +416,53 @@ export class OrghlookupComponent extends BaseComponent
     this.searchSpecificBranchDisabled = true;
     let params = new HttpParams();
     params = params.set('format', 'list');
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      if (this.defaultOrghLevel === this.orghLevel[i].value) {
+        params = params.set('defaultlevel', this.orghLevel[i].shortCode);
+        break;
+      }
+    }
+
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      if (this.allowedlevel === this.orghLevel[i].value) {
+        params = params.set('allowedlevel', this.orghLevel[i].shortCode);
+        break;
+      }
+    }
+
+    params = params.append('isfromlookup', this.isfromlookup.toString());
+    // params = params.append('effdatefilter', this.effdatefilter.toString());
     this.treeRequest.params = params;
   }
 
   gridEventResponse = (ev) => {
     switch (ev.eventtype) {
       case EventType.CLICK:
-        // this.setResult(ev.data);
+
+        if (this.defaultOrghLevel === this.allowedlevel) {
+          switch (this.lookupType) {
+            case ELookupType.SINGLE:
+              const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
+              if (ev.data !== undefined && ev.data.entityid >= 0) {
+                targetValue.id = ev.data.entityid as number;
+                targetValue.desc = ev.data.name;
+                targetValue.shortCode = '';
+              }
+              this.result = targetValue;
+              this.currentSelectedNode = null;
+              this.showSelected(targetValue, true);
+              if (this.result && this.result.id > 0) {
+                this.registerOnChangeFn(this.result);
+              }
+              break;
+            default:
+              break;
+          }
+
+          if (this.isfromlookup) { this.isPanelOpen1 = false; }
+        } // this.setResult(ev.data);
         break;
       default:
         break;
