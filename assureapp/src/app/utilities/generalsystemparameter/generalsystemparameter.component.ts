@@ -33,6 +33,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   assureClaimModuleSectionList: List<any>;
   thirdPartySectionList: List<any>;
   xybionBankOptions: List<any>;
+  
   tabList = Tab;
   currentSelectionTab = '';
   currentSelectionSection;
@@ -116,6 +117,7 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.orghLevelOptions = response.orgLevelList;
     this.helper.licenceOptions = response.incidentCollectionList;
     this.helper.assignAdjusterOption = response.autoAssignAdjusterList;
+    this.helper.claimLobListOption = response.claimLobList;
     this.helper.fasSystemOption = response.fasSystemList;
     this.helper.bankAccountOption = response.bankAccountList;
     this.helper.fasFileLocationOption = response.fasFileLocationOptionList;

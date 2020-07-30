@@ -27,6 +27,7 @@ export class GeneralsystemparameterService {
   private taskEmailNotificationOptionList = List<any>();
   private policySearchOptionsList = List<any>();
   private assignAdjusterOptionList = List<any>();
+  private claimLobListOptionList = List<any>();
   private fasFileLocationOptionList = List<any>();
   private fasSystemOptionList = List<any>();
   private jurisInPolicyTrackingList = List<any>();
@@ -412,6 +413,15 @@ export class GeneralsystemparameterService {
   set assignAdjusterOption(val) {
     this.assignAdjusterOptionList = val;
   }
+
+get claimLobListOption(){
+
+  return this.claimLobListOptionList;
+}
+
+set claimLobListOption(val) {
+  this.claimLobListOptionList = val;
+}
 
   get fasSystemOption() {
     return this.fasSystemOptionList;

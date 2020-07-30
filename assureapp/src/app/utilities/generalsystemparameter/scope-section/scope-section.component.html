@@ -85,10 +85,10 @@
     </assureclaims-common-label>
       
       <div>
-        <assureclaims-common-code-lookup id="claimLob" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_claimLob" [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="claimLob">
-        </assureclaims-common-code-lookup>
+      
+        <assureclaims-common-dropdown id="claimLob" arialabelledby="lbl_claimLob" sizes="fitContent"
+          margin="small" [options]="claimLobListOption" formControlName="claimLob">
+        </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
