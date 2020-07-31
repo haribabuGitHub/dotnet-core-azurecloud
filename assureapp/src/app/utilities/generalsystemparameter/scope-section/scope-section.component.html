@@ -31,8 +31,9 @@
       
       <div>
         <assureclaims-common-code-lookup id="eventTypeCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_eventTypeCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
+        arialabelledby="lbl_eventTypeCode" 
+        [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeCodeRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
@@ -43,8 +44,10 @@
       
       <div>
         <assureclaims-common-code-lookup id="eventStatusCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-          [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_eventStatusCode" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="eventStatusCode">
+          arialabelledby="lbl_eventStatusCode" 
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventStatusCodeRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest"
+          formControlName="eventStatusCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
@@ -57,10 +60,10 @@
     </assureclaims-common-label>
       
       <div>
-        <assureclaims-common-code-lookup id="departmentCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_departmentCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="departmentCode">
-        </assureclaims-common-code-lookup>
+       <assureclaims-common-orghlookup id="departmentCode" arialabelledby="lbl_departmentCode"
+        [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE"
+        [topnode]="topNode" formControlName="departmentCode" [resourcerequest]="orghResource">
+      </assureclaims-common-orghlookup>
       </div>
     </div>
   </div>
@@ -97,8 +100,9 @@
     </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup id="policyLobCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_policyLobCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="policyLobCode">
+        arialabelledby="lbl_policyLobCode" 
+        [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobCodeRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest" formControlName="policyLobCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
@@ -109,8 +113,9 @@
     </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup id="claimTypeCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_claimTypeCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
+        arialabelledby="lbl_claimTypeCode" 
+        [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeCodeRequest" [gridstaterequest]="gridStateRequest"
+        [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
@@ -123,8 +128,9 @@
     </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup id="claimStatusCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_claimStatusCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="canvasDocumentModelRequest"
-          [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        arialabelledby="lbl_claimStatusCode" 
+        [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusCodeRequest" [gridstaterequest]="gridStateRequest"
+        [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>

@@ -23,23 +23,13 @@ export class StratawareSectionComponent implements OnInit {
       .set('start', '0')
   };
   
-  groupGridRequest: IRequest = {
-    url: baseGroupsPath,
-    methodtype: EMethod.GET,
-    params: new HttpParams()
-      .set('loginName', 'dxc')
-      .set('start', '0')
-  };
   
   userGridStateRequest: IRequest = {
     url: baseGridStatePath.replace('{gridid}', 'userlookupmultitext'),
     methodtype: EMethod.GET,
   };
   
-  groupGridStateRequest: IRequest = {
-    url: baseGridStatePath.replace('{gridid}', 'grouplookupmultitext'),
-    methodtype: EMethod.GET,
-  };
+  
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -49,7 +39,6 @@ export class StratawareSectionComponent implements OnInit {
   resourceRequest = {
     
   };
-
 
   constructor() { }
 
