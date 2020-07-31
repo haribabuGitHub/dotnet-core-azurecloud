@@ -24,6 +24,8 @@ enum Tab {
 export class GeneralsystemparameterComponent implements OnInit {
   resources: any;
   isDivVisible = false;
+
+  isformValid = true;
   isFormDataLoaded = false;
   systemSectionList: List<any>;
   employeeSectionList: List<any>;
@@ -68,16 +70,25 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
-    // if (this.generalsettingForm.invalid) {
-    //   Object.keys(this.generalsettingForm.controls).forEach((key)=>{
-    //     if(this.generalsettingForm.controls[key].status !== 'VALID'){
-    //       console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
-    //     }
-    //   })
+    
+      if (this.generalsettingForm.invalid) {
+      Object.keys(this.generalsettingForm.controls).forEach((key)=>{
+      if(this.generalsettingForm.controls[key].status !== 'VALID'){
+       this.isformValid = false;
+     //console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
+         }
+      })
+    
+      if(!this.isformValid){
+this.messageService.Error("Not all required fields comtain a value.");
+   return false;
 
-    //   this.messageService.Error("Not all required fields comtain a value.");
-    //   return false;
-    // }
+      }
+
+
+    }
+
+    
     this.helper.save(setting).subscribe((response) => {
 
       if (response !== undefined && response !== null &&
