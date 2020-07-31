@@ -73,10 +73,15 @@ export class GeneralsystemparameterComponent implements OnInit {
     
       if (this.generalsettingForm.invalid) {
       Object.keys(this.generalsettingForm.controls).forEach((key)=>{
-      if(this.generalsettingForm.controls[key].status !== 'VALID'){
-       this.isformValid = false;
-     //console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
-         }
+      if(this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors !=null){
+      if(this.generalsettingForm.controls[key].errors.required)
+      {
+
+        this.isformValid = false;
+        console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
+           
+      }
+      }
       })
     
       if(!this.isformValid){
