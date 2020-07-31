@@ -1,40 +1,14 @@
-﻿using StackExchange.Redis;
-using StackExchange.Redis.Extensions.Core;
-using StackExchange.Redis.Extensions.Core.Configuration;
-using StackExchange.Redis.KeyspaceIsolation;
-using System;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
+using System.Text;
 
 namespace Claims.Cache
 {
-    /// <summary>
-    /// Implement the Distributed Cache through Redis.
-    /// </summary>
-    internal class LocalCacheTable : ICache
+    internal class LocalCacheTable : ICache, IDisposable
     {
-        private IConnectionMultiplexer connectionMultiplexer;
-        private IDatabase Database { get; }
-
-        private ISerializer Serializer { get; }
-
+        private static Hashtable m_ConnectionCache = new Hashtable();
         private bool isDisposed = false;
-
-        /// <summary>
-        /// LocalCacheTable constructor
-        /// </summary>
-        /// <param name="serializer">Serialization type</param>
-        /// <param name="configuration">Redis Configuration</param>
-        internal LocalCacheTable(ISerializer serializer, RedisConfiguration configuration)
-        {
-            connectionMultiplexer = ConnectionMultiplexer.Connect(configuration.ConfigurationOptions);
-            Database = connectionMultiplexer.GetDatabase(configuration.Database);
-            Serializer = serializer;
-            if (!string.IsNullOrWhiteSpace(configuration.KeyPrefix))
-            {
-                Database = Database.WithKeyPrefix(configuration.KeyPrefix);
-            }
-        }
 
         /// <summary>
         /// Implement the method of IDisposable interface to suppress the finalize
@@ -54,49 +28,55 @@ namespace Claims.Cache
             {
                 if (disposing)
                 {
-                    connectionMultiplexer.Close();
+                    if (m_ConnectionCache != null)
+                    {
+                        m_ConnectionCache = null;
+                    }
                 }
             }
             isDisposed = true;
         }
 
         /// <summary>
-        /// Checks if the Cache is created and if the Key Exists in the Cache
+        /// Checks if the Cache is created and if the Key ClientId combination is present in Cache, then removes it
         /// </summary>
-        /// <param name="Key">Key of the Item to be checked</param>
+        /// <param name="Key">Key of the Item to be deleted</param>
         /// <param name="p_iClientId">Appropriate Client id for Cloud.</param>
-        /// <returns>If the Key exists in the cache. If the cache is not yet created or Key is not present in Cache, then also it returns false</returns>
-        public bool ContainsKey(string Key, int p_iClientId)
-        {
-            return Database.KeyExists(String.Format("{0}_{1}", Key, p_iClientId));
-        }
-
-        /// <summary>
-        /// Retrievs the value corresponding to the key in the expected datatype
-        /// </summary>
-        /// <typeparam name="T">Expected Data Type</typeparam>
-        /// <param name="Key">Key of the Item to be updated</param>
-        /// <param name="p_iClientId">Appropriate Client id for Cloud.</param>
-        /// <returns>The Value corresponding to the key present in cache in expected datatype</returns>
-        /// <remarks>Convert.ChangeType function will convert only for type which implements IConvertible</remarks>
-        public T Get<T>(string Key, int p_iClientId)
+        /// <returns>If the delete is successful or not. If the cache is not yet created or Key is not present in Cache, then also it returns true</returns>
+        public bool Remove(string Key, int p_iClientId)
         {
             try
             {
-                var valueBytes = Database.StringGet(String.Format("{0}_{1}", Key, p_iClientId));
-                if (!valueBytes.HasValue)
-                {
-                    return default(T);
-                }
-
-                return Serializer.Deserialize<T>(valueBytes);
+                if (m_ConnectionCache != null && this.ContainsKey(Key, p_iClientId))
+                    m_ConnectionCache.Remove($"{Key}_{p_iClientId}");
+                return true;
             }
-            catch (InvalidCastException)
+            catch
             {
-                return default(T);
+                return false;
+            };
+        }
+        /// <summary>
+        /// RemoveKeys
+        /// </summary>
+        /// <param name="Key"></param>
+        /// <param name="p_iClientId"></param>
+        /// <returns></returns>
+        public bool RemoveKeys(string Key, int p_iClientId)
+        {
+            try
+            {
+                if (m_ConnectionCache != null)
+                {
+                    m_ConnectionCache.Clear();
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
             }
         }
-
         /// <summary>
         /// If the Cache is not yet created, it creates the cache and inserts the item to the cache
         /// </summary>
@@ -109,13 +89,15 @@ namespace Claims.Cache
         {
             try
             {
-                var entryBytes = Serializer.Serialize(Value);
-                return Database.StringSet(String.Format("{0}_{1}", Key, p_iClientId), entryBytes);
+                if (m_ConnectionCache == null)
+                    m_ConnectionCache = new Hashtable();
+                m_ConnectionCache.Add($"{Key}_{p_iClientId}", Value);
+                return true;
             }
             catch
             {
                 return false;
-            }
+            };
         }
 
         /// <summary>
@@ -130,64 +112,60 @@ namespace Claims.Cache
         {
             try
             {
-                var entryBytes = Serializer.Serialize(Value);
-                return Database.StringSet(String.Format("{0}_{1}", Key, p_iClientId), entryBytes);
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// Checks if the Cache is created and if the Key ClientId combination is present in Cache, then removes it
-        /// </summary>
-        /// <param name="Key">Key of the Item to be deleted</param>
-        /// <param name="p_iClientId">Appropriate Client id for Cloud.</param>
-        /// <returns>If the delete is successful or not. If the cache is not yet created or Key is not present in Cache, then also it returns true</returns>
-        public bool Remove(string Key, int p_iClientId)
-        {
-            try
-            {
-                return Database.KeyDelete(String.Format("{0}_{1}", Key, p_iClientId));
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        /// <summary>
-        /// Remove all Keys
-        /// </summary>
-        /// <param name="Key"></param>
-        /// <param name="p_iClientId"></param>
-        /// <returns></returns>
-        public bool RemoveSelectedKeys(List<string> keys, int p_iClientId)
-        {
-            try
-            {
-                int[] indexes = Enumerable.Range(0, keys.Count).ToArray();
-                Array.ForEach(indexes, i => keys[i] = String.Format("{0}_{1}", keys[i], p_iClientId));
-
-                var redisKeys = keys.Select(x => (RedisKey)x).ToArray();
-                Database.KeyDelete(redisKeys);
+                m_ConnectionCache[String.Format("{0}_{1}", Key, p_iClientId)] = Value;
                 return true;
             }
             catch
             {
                 return false;
+            };
+        }
+
+        /// <summary>
+        /// Retrievs the value corresponding to the key in the expected datatype
+        /// </summary>
+        /// <typeparam name="T">Expected Data Type</typeparam>
+        /// <param name="Key">Key of the Item to be updated</param>
+        /// <param name="p_iClientId">Appropriate Client id for Cloud.</param>
+        /// <returns>The Value corresponding to the key present in cache in expected datatype</returns>
+        public T Get<T>(string Key, int p_iClientId)
+        {
+            if (m_ConnectionCache[$"{Key}_{p_iClientId}"] is T)
+            {
+                return (T)m_ConnectionCache[$"{Key}_{p_iClientId}"];
             }
+            else
+            {
+                try
+                {
+                    return (T)Convert.ChangeType(m_ConnectionCache[$"{Key}_{p_iClientId}"], typeof(T));
+                }
+                catch (InvalidCastException)
+                {
+                    return default(T);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Checks if the Cache is created and if the Key Exists in the Cache
+        /// </summary>
+        /// <param name="Key">Key of the Item to be checked</param>
+        /// <param name="p_iClientId">Appropriate Client id for Cloud.</param>
+        /// <returns>If the Key exists in the cache. If the cache is not yet created or Key is not present in Cache, then also it returns false</returns>
+        public bool ContainsKey(string Key, int p_iClientId)
+        {
+            return m_ConnectionCache != null ? m_ConnectionCache.ContainsKey($"{Key}_{p_iClientId}") : false;
         }
 
         public bool RemoveKeys()
         {
             try
             {
-                var endpoints = connectionMultiplexer.GetEndPoints();
-                var server = connectionMultiplexer.GetServer(endpoints.First());
-
-                server.FlushDatabase();
+                if (m_ConnectionCache != null)
+                {
+                    m_ConnectionCache.Clear();
+                }
                 return true;
             }
             catch

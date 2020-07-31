@@ -1,9 +1,4 @@
-﻿// <copyright file="ServiceConfigurator.cs" company="DXC">
-// Copyright (c) PlaceholderCompany. All rights reserved.
-// </copyright>
-//-----------------------------------------------------------------------
-
-namespace Claims.CodesAPI
+﻿namespace Claims.CommonAPI
 {
     using System;
     using System.Collections.Generic;
@@ -14,6 +9,7 @@ namespace Claims.CodesAPI
     using Claims.JwtAuthenticator;
     using Claims.Model;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.IdentityModel.Tokens;
@@ -21,18 +17,15 @@ namespace Claims.CodesAPI
     using Org.BouncyCastle.OpenSsl;
     using Org.BouncyCastle.Security;
 
-    /// <summary>
-    /// Service Configurator.
-    /// </summary>
     public static class ServiceConfigurator
     {
-        /// <summary>
-        /// ConfigureServices.
-        /// </summary>
-        /// <param name="services">services.</param>
-        /// <param name="configuration">configuration.</param>
         public static void ConfigureServices(this IServiceCollection services, IConfiguration configuration)
         {
+            services.Configure<IISServerOptions>(options =>
+            {
+                options.AutomaticAuthentication = false;
+            });
+
             if (configuration.GetValue<bool>("CloudDeployed"))
             {
                 services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
@@ -43,11 +36,6 @@ namespace Claims.CodesAPI
             }
         }
 
-        /// <summary>
-        /// SetupJWTServices.
-        /// </summary>
-        /// <param name="services">services.</param>
-        /// <param name="configuration">configuration.</param>
         internal static void SetupJWTServices(this IServiceCollection services, IConfiguration configuration)
         {
             IConnectionStringProvider connectionStringProvider = services.BuildServiceProvider().GetService<IConnectionStringProvider>();
@@ -103,10 +91,6 @@ namespace Claims.CodesAPI
             });
         }
 
-        /// <summary>
-        /// ReadPublicKey.
-        /// </summary>
-        /// <returns>RSACryptoServiceProvider.</returns>
         private static RSACryptoServiceProvider ReadPublicKey()
         {
             RSAParameters rsaParams;
@@ -127,13 +111,6 @@ namespace Claims.CodesAPI
             return rSACryptoServiceProvider;
         }
 
-        /// <summary>
-        /// GetUserDetails.
-        /// </summary>
-        /// <param name="sessionId">sessionId.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="userName">userName.</param>
-        /// <param name="dsnName">dsnName.</param>
         private static void GetUserDetails(string sessionId, ConnectionStrings connectionStrings, out string userName, out string dsnName)
         {
             int dsnId = default;

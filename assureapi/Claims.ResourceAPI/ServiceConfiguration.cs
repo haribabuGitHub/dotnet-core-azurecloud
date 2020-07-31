@@ -9,6 +9,7 @@
     using Claims.JwtAuthenticator;
     using Claims.Model;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.IdentityModel.Tokens;
@@ -20,6 +21,11 @@
     {
         public static void ConfigureServices(this IServiceCollection services, IConfiguration configuration)
         {
+            services.Configure<IISServerOptions>(options =>
+            {
+                options.AutomaticAuthentication = false;
+            });
+
             if (configuration.GetValue<bool>("CloudDeployed"))
             {
                 services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
