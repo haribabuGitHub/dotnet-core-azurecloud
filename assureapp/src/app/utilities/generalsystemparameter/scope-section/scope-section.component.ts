@@ -91,6 +91,23 @@ export class ScopeSectionComponent implements OnInit {
       }
     });
 
+
+    if(this.parentFormGroup.get('createClaim').value)
+    {
+      this.parentFormGroup.get('claimLob').enable();
+        this.parentFormGroup.get('policyLobCode').enable();
+        this.parentFormGroup.get('claimTypeCode').enable();
+        this.parentFormGroup.get('claimStatusCode').enable();
+    }
+
+    else 
+    {
+
+      this.parentFormGroup.get('claimLob').disable();
+      this.parentFormGroup.get('policyLobCode').disable();
+      this.parentFormGroup.get('claimTypeCode').disable();
+      this.parentFormGroup.get('claimStatusCode').disable();
+    }
     this.parentFormGroup.get('createClaim').valueChanges.subscribe((val) => {
       if (val) {
         //this.parentFormGroup.get('enableSingleuser').enable();
