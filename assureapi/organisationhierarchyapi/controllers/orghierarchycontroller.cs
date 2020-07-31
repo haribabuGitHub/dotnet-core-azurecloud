@@ -329,6 +329,8 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 string searchLookUp = this.Request.Query.TryGetValue("searchlookup", out StringValues sLookup) ? Convert.ToString(sLookup) : string.Empty;
                 string zip = this.Request.Query.TryGetValue("zip", out StringValues zipCode) ? Convert.ToString(zipCode) : string.Empty;
                 int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+                string treeNode = this.Request.Query.TryGetValue("treenode", out StringValues treenode) ? Convert.ToString(treenode) : string.Empty;
+                long nodeId = this.Request.Query.TryGetValue("nodeid", out StringValues nodeid) ? Convert.ToInt64(nodeid) : 0;
                 OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(this.UserLogin);
                 OrganizationHierarchy objOrganizationHierarchy = new OrganizationHierarchy();
                 Dictionary<string, string> requestParams = new Dictionary<string, string>();
@@ -340,7 +342,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                         {
                             if (selectedEntityId > 0 || stateId > 0 || !string.IsNullOrEmpty(city) || !string.IsNullOrEmpty(searchLookUp) || !string.IsNullOrEmpty(zip))
                             {
-                                objOrganizationHierarchy = await this.organisationHierarchy.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.IsOracleDatabase, allowedLevel, searchLookUp, city, stateId, zip, effdatefilter, isfromlookup, selectedEntityId);
+                                objOrganizationHierarchy = await this.organisationHierarchy.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.IsOracleDatabase, allowedLevel, searchLookUp, city, stateId, zip, effdatefilter, nodeId, treeNode, isfromlookup, selectedEntityId);
                             }
                             else
                             {
@@ -377,7 +379,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             }
                             else
                             {
-                                objOrgHierarchyHelper.NoRecord(this.UserLogin, objOrganisationHierarchyData, start, 10);
+                                objOrgHierarchyHelper.NoRecord(this.UserLogin, objOrganisationHierarchyData, orgHierarchyList, start, 10);
                             }
 
                             return new OkObjectResult(objOrganisationHierarchyData);
