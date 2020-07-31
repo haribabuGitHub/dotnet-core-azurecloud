@@ -30,9 +30,7 @@
     <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
-    <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\ClaimsCodesAPI\Claims.CodesAPI.csproj" />
-    <ProjectReference Include="..\OrganisationHierarchyAPI\Claims.OrganisationHierarchyAPI.csproj" />
+    <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
   </ItemGroup>
 </Project>
