@@ -248,11 +248,18 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
       }
     }
     if (this.setSelectionResult) {
-      let updatedElement: Array<any> = this.setSelectionResult(val);
-      updatedElement.forEach(element => {
-        this.resultValue.push(element);
-        this.lookupDisplayFn(element);
-      });
+      let updatedElement: Array<any> | {} = this.setSelectionResult(val);
+      if (this.lookupType === ELookupType.MULTI) {
+        if (updatedElement != null && Array.isArray(updatedElement)) {
+          updatedElement.forEach(element => {
+            this.resultValue.push(element);
+            this.lookupDisplayFn(element);
+          });
+        }
+      }
+      else {
+        this.resultValue = updatedElement;
+      }
     }
     else {
       switch (this.lookupType) {
