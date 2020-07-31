@@ -2,19 +2,20 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { IRequest, EMethod } from 'assureclaims-common';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
+import { tpacodemappingURL, tpacodemappingdeleteURL } from 'src/app/core/services/service-resource.constant';
 
 const TPAReq: IRequest = {
-  url: 'GeneralSystemParameter/tpacodemappings',
+  url: '',
   methodtype: EMethod.GET
 };
 
 const TPACreateReq: IRequest = {
-  url: 'GeneralSystemParameter/tpacodemappings',
+  url: '',
   methodtype: EMethod.PUT
 };
 
 const TPADeleteRequest: IRequest = {
-  url: 'GeneralSystemParameter/tpacodemapping/{tpaId}',
+  url: '',
   methodtype: EMethod.DELETE
 };
 
@@ -63,12 +64,15 @@ export class ViewPostSectionComponent implements OnInit {
   private yourMessage = [];
 
   constructor(private helper: GeneralsystemparameterService) {
+
+    let url = '';
+
     const tpaURL = this.tpaReq.url;
-    this.tpaReq.url = this.helper.getUtilityPath(tpaURL);
+    this.tpaReq.url = this.helper.getUtilityPath(tpacodemappingURL);
     const tpaCreateReq = this.tpaCreateReq.url;
-    this.tpaCreateReq.url = this.helper.getUtilityPath(tpaCreateReq);
+    this.tpaCreateReq.url = this.helper.getUtilityPath(tpacodemappingURL);
     const tpadeleteRequest = this.tpadeleteRequest.url;
-    this.tpadeleteRequest.url = this.helper.getUtilityPath(tpadeleteRequest);
+    this.tpadeleteRequest.url = this.helper.getUtilityPath(tpacodemappingdeleteURL);
   }
 
   ngOnInit() {
