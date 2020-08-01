@@ -10,7 +10,40 @@ const EventTypeRequest: IRequest = {
 
 };
 
+const EventStatusRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
 
+};
+
+const PolicylobGCRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+
+const PolicylobVARequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+
+
+const ClaimTypeGCRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+const ClaimTypeVARequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+const ClaimStatusRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
 
 const resourceRequest: IRequest = {
   url: '',
@@ -75,12 +108,12 @@ export class Digital360SectionComponent implements OnInit {
   GridModeValues = GridMode;
   lookupType = ELookupType;
   eventTypeRequest = EventTypeRequest;
-  eventStatusRequest = EventTypeRequest;
-  policylobGCRequest = EventTypeRequest;
-  policylobVARequest = EventTypeRequest;
-  claimTypeGCRequest = EventTypeRequest;
-  claimTypeVARequest = EventTypeRequest;
-  claimStatusRequest = EventTypeRequest;
+  eventStatusRequest = EventStatusRequest;
+ policylobGCRequest = PolicylobGCRequest;
+ policylobVARequest = PolicylobVARequest;
+ claimTypeGCRequest = ClaimTypeGCRequest;
+ claimTypeVARequest = ClaimTypeVARequest;
+ claimStatusRequest = ClaimStatusRequest;
 
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;

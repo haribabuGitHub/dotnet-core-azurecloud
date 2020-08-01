@@ -11,6 +11,28 @@ const EventTypeRequest: IRequest = {
 
 };
 
+const EventStatusRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+const PolicyLobRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+const ClaimTypeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+const ClaimStatusRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+
+
 const resourceRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
@@ -73,11 +95,12 @@ export class ScopeSectionComponent implements OnInit {
   GridModeValues = GridMode;
   lookupType = ELookupType;
   eventTypeCodeRequest = EventTypeRequest;
-  eventStatusCodeRequest = EventTypeRequest;
-  policyLobCodeRequest = EventTypeRequest;
-  claimTypeCodeRequest = EventTypeRequest;
+  eventStatusCodeRequest = EventStatusRequest;
+  policyLobCodeRequest = PolicyLobRequest;
+  claimTypeCodeRequest = ClaimTypeRequest;
 
-  claimStatusCodeRequest = EventTypeRequest;
+  claimStatusCodeRequest = ClaimStatusRequest;
+
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
   claimLobListOption: any;
