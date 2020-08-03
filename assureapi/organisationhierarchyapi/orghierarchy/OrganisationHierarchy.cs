@@ -701,12 +701,12 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     if (this.Helper.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel, out nodeCat) == 1)
                     {
                         this.sNodCat = nodeCat;
-                        objOrg = this.Helper.OpenToThisLevel(m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                        objOrg = this.Helper.OpenToThisLevel(m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, rootLoadToLevel);
                         return objOrg;
                     }
                     else
                     {
-                        objOrg = this.Helper.OpenToThisLevel(m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                        objOrg = this.Helper.OpenToThisLevel(m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, rootLoadToLevel);
                         return objOrg;
                     }
                 }
@@ -744,7 +744,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_tableName">Name of the p table.</param>
         /// <param name="p_lRowId">The p l row identifier.</param>
         /// <returns></returns>
-        public async Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, bool isLookup = false, long entityId = 0, long nodeId = 0, string treeNode = "", string p_tableName = "", long p_lRowId = 0)
+        public async Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0)
         {
             OrganizationHierarchy objOrg = null;
             bool isCaseSensitive = false;
@@ -770,7 +770,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
                 }
 
-                this.lLevel = this.Helper.GetLevel(nodeCategory);
+                this.lLevel = this.Helper.GetLevelForSearch(nodeCategory);
                 this.userId = this.userLogin.UserId;
                 this.table = p_tableName;
                 this.rowId = p_lRowId;
@@ -1015,6 +1015,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 this.clientId = this.userLogin.ClientId;
                 this.userId = this.userLogin.UserId;
                 this.languageCode = this.userLogin.objUser.NlsCode.ToString();
+                this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 if (searchCriteria.IndexOf("*", 0) > -1)
                 {
                     operatorExpresion = "LIKE";

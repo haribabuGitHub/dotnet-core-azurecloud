@@ -1,7 +1,5 @@
 import { GlobalSearchService } from './../../core/services/global-search.service';
-import { SCREEN_SIZE } from './../../core/components/size-detector.enum';
-import { ResizeService } from './../../core/services/size-detector.service';
-import { MessageService } from 'assureclaims-common';
+import { MessageService, ResizeService } from 'assureclaims-common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
@@ -26,6 +24,8 @@ enum Tab {
 export class GeneralsystemparameterComponent implements OnInit {
   resources: any;
   isDivVisible = false;
+
+  isformValid = true;
   isFormDataLoaded = false;
   systemSectionList: List<any>;
   employeeSectionList: List<any>;
@@ -33,12 +33,13 @@ export class GeneralsystemparameterComponent implements OnInit {
   assureClaimModuleSectionList: List<any>;
   thirdPartySectionList: List<any>;
   xybionBankOptions: List<any>;
+  
   tabList = Tab;
   currentSelectionTab = '';
   currentSelectionSection;
   selectedSectionName = '';
   visible = false;
-  size: SCREEN_SIZE;
+  size;
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
@@ -69,16 +70,30 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = () => {
     const setting = this.generalsettingForm.getRawValue();
-    // if (this.generalsettingForm.invalid) {
-    //   Object.keys(this.generalsettingForm.controls).forEach((key)=>{
-    //     if(this.generalsettingForm.controls[key].status !== 'VALID'){
-    //       console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
-    //     }
-    //   })
+    
+      if (this.generalsettingForm.invalid) {
+      Object.keys(this.generalsettingForm.controls).forEach((key)=>{
+      if(this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors !=null){
+      if(this.generalsettingForm.controls[key].errors.required)
+      {
 
-    //   this.messageService.Error("Not all required fields comtain a value.");
-    //   return false;
-    // }
+        this.isformValid = false;
+        console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
+           
+      }
+      }
+      })
+    
+      if(!this.isformValid){
+this.messageService.Error("Not all required fields comtain a value.");
+   return false;
+
+      }
+
+
+    }
+
+    
     this.helper.save(setting).subscribe((response) => {
 
       if (response !== undefined && response !== null &&
@@ -116,6 +131,7 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.orghLevelOptions = response.orgLevelList;
     this.helper.licenceOptions = response.incidentCollectionList;
     this.helper.assignAdjusterOption = response.autoAssignAdjusterList;
+    this.helper.claimLobListOption = response.claimLobList;
     this.helper.fasSystemOption = response.fasSystemList;
     this.helper.bankAccountOption = response.bankAccountList;
     this.helper.fasFileLocationOption = response.fasFileLocationOptionList;

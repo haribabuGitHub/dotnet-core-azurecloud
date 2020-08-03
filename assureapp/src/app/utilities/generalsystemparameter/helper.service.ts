@@ -27,6 +27,7 @@ export class GeneralsystemparameterService {
   private taskEmailNotificationOptionList = List<any>();
   private policySearchOptionsList = List<any>();
   private assignAdjusterOptionList = List<any>();
+  private claimLobListOptionList = List<any>();
   private fasFileLocationOptionList = List<any>();
   private fasSystemOptionList = List<any>();
   private jurisInPolicyTrackingList = List<any>();
@@ -149,8 +150,8 @@ export class GeneralsystemparameterService {
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
       enhNoteTime: ['12.00'],
-      odgrtwapiurl: ['', Validators.required],
-      odgrtwAuthToken: ['', Validators.required],
+      odgrtwapiurl: [{ value: '', disabled: true }, Validators.required],
+      odgrtwAuthToken: [{ value: '', disabled: true }, Validators.required],
       odgrcenable: [false],
       odgrcenableActivationCode: [''],
       odgInterfaceName:[''],
@@ -197,18 +198,18 @@ export class GeneralsystemparameterService {
       useRuleEngineActivationCode: [''],
       xybionMBREnable: [false],
       xybionMBREnableActivationCode: [''],
-      xybionMBRBankAccXyb: [10, Validators.required],
-      xybionMBRURL: ['', Validators.required],
-      xybionMBRUserName: ['', Validators.required],
-      xybionMBRPassword: ['', Validators.required],
-      xybionMBRDownloadStatus: ['', Validators.required],
-      xybionMBRUploadStatus: ['', Validators.required],
+      xybionMBRBankAccXyb: [{ value: 10, disabled: true }, Validators.required],
+      xybionMBRURL: [{ value: '', disabled: true }, Validators.required],
+      xybionMBRUserName: [{ value: '', disabled: true }, Validators.required],
+      xybionMBRPassword: [{ value: '', disabled: true }, Validators.required],
+      xybionMBRDownloadStatus: [{ value: '', disabled: true }, Validators.required],
+      xybionMBRUploadStatus: [{ value: '', disabled: true }, Validators.required],
       // useXybionDocumentInterface: [false],
-      xybionDocumentBaseUrl: ['', Validators.required],
+      xybionDocumentBaseUrl: [{ value: '', disabled: true }, Validators.required],
       //XybionDocumentUserName: [''],
-      xybionDocumentPassword: ['', Validators.required],
-      xybionDocumentQuery: ['', Validators.required],
-      xybionDocumentRootFolder: ['', Validators.required],
+      xybionDocumentPassword: [{ value: '', disabled: true }, Validators.required],
+      xybionDocumentQuery: [{ value: '', disabled: true }, Validators.required],
+      xybionDocumentRootFolder: [{ value: '', disabled: true }, Validators.required],
       // XybionThirdPartIdentifier: [''],
       usePolicyInterface: [false],
       useStagingPolicySystem: [false],
@@ -226,8 +227,8 @@ export class GeneralsystemparameterService {
       allowAutoLogin: [false],
       enableTPAAccess: [false],
       rmxVPEnable: [false],
-      vpapiurl: ['', Validators.required],
-      vpAuthToken: ['', Validators.required],
+      vpapiurl: [{ value: '', disabled: true }, Validators.required],
+      vpAuthToken: [{ value: '', disabled: true }, Validators.required],
       strataWare: [false],
       // useSingleUserStrataWare: [false],
       doOfacCheck: [false],
@@ -238,43 +239,43 @@ export class GeneralsystemparameterService {
       useTPA: [false],
       useNMVTISReqFields: [false],
       useCDTIntegration: [false],
-      cdtIntegrationURL: ['', Validators.required],
+      cdtIntegrationURL: [{ value: '', disabled: true }, Validators.required],
       useQualityMgt: [false],
       // useProgressNoteOutlook: [false],
      // odgInterfaceName:[''],
       odgrtwEnable: [false],
       odgrtwEnableActivationCode: [''],
-      odgrcapiurl: ['', Validators.required],
-      odgrcauthtoken: ['', Validators.required],
+      odgrcapiurl: [{ value: '', disabled: true }, Validators.required],
+      odgrcauthtoken: [{ value: '', disabled: true }, Validators.required],
       odgRiskScoreEnable: [false],
       odgRiskScoreEnableActivationCode: [''],
-      odgrmturl: ['', Validators.required],
-      odgmtUserName: ['', Validators.required],
-      odgmtPwd: ['', Validators.required],
+      odgrmturl: [{ value: '', disabled: true }, Validators.required],
+      odgmtUserName: [{ value: '', disabled: true }, Validators.required],
+      odgmtPwd: [{ value: '', disabled: true }, Validators.required],
       useDigital360: [false],
-      digital360Url: ['', Validators.required],
-      digital360UserId: ['', Validators.required],
-      digital360Password: ['', Validators.required],
-      digital360OrganizationId: ['', Validators.required],
-      digital360TemplateId: ['', Validators.required],
-      eventTypeCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      eventStatusCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      departmentCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      policyLobCodeGC360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      claimTypeCodeGC360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      policyLobCodeVA360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      claimTypeCodeVA360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      claimStatusCode360: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      digital360Url: [{ value: '', disabled: true }, Validators.required],
+      digital360UserId: [{ value: '', disabled: true }, Validators.required],
+      digital360Password: [{ value: '', disabled: true }, Validators.required],
+      digital360OrganizationId: [{ value: '', disabled: true }, Validators.required],
+      digital360TemplateId: [{ value: '', disabled: true }, Validators.required],
+      eventTypeCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      eventStatusCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      departmentCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      policyLobCodeGC360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      claimTypeCodeGC360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      policyLobCodeVA360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      claimTypeCodeVA360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      claimStatusCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       useScope: [false],
-      scopeUrl: ['', Validators.required],
-      eventTypeCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      eventStatusCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      departmentCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      scopeUrl: [{ value: '', disabled: true }, Validators.required],
+      eventTypeCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      eventStatusCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      departmentCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       createClaim: [false],
-      claimLob: [0, Validators.required],
-      policyLobCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      claimTypeCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
-      claimStatusCode: [{ shortCode: '', desc: '', id: 0 }, Validators.required],
+      claimLob: [{ value: 0, disabled: true }, Validators.required],
+      policyLobCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      claimTypeCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      claimStatusCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       useBrokerBES: [false],
       // baseCurrencyType: [{ id: 0, shortCode: '', desc: '' }],//doubt
       cpUrl: [''], //doubt
@@ -343,12 +344,12 @@ export class GeneralsystemparameterService {
       fasSystem: [0],//doubt
       fasSystemActivationCode: [''], //doubt:[''],
       fasSystemList: [],//doubt
-      xybionTPIName: ['', Validators.required], //doubt
+      xybionTPIName: [{ value: '', disabled: true }, Validators.required], //doubt
       useXybionDocumentSystem: [false],  //doubt
       useXybionDocumentSystemActivationCode: [''],  //doubt
-      xybionDocumentUserName: ['', Validators.required],
+      xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
 
-      xybionThirdPartIdentifier: ['', Validators.required],
+      xybionThirdPartIdentifier: [{ value: '', disabled: true }, Validators.required],
       noteTypeForMail: [''],
       useInsuredClaimDept: [false],
       useSSO: [false],
@@ -412,6 +413,15 @@ export class GeneralsystemparameterService {
   set assignAdjusterOption(val) {
     this.assignAdjusterOptionList = val;
   }
+
+get claimLobListOption(){
+
+  return this.claimLobListOptionList;
+}
+
+set claimLobListOption(val) {
+  this.claimLobListOptionList = val;
+}
 
   get fasSystemOption() {
     return this.fasSystemOptionList;

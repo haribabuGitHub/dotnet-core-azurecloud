@@ -30,7 +30,9 @@ export * from './lib/services/httpconfiguration/httpcall.service';
 export * from './lib/services/httpconfiguration/interceptor.service';
 export * from './lib/services/toaster/message.service';
 export * from './lib/components/confirmation-dialog/confirmation-dialog.service';
-
+export * from './lib/components/size-detector/size-detector.module';
+export * from './lib/components/size-detector.service';
+export * from './lib/components/size-detector.enum';
 export * from './lib/components/tree/tree.module';
 export * from './lib/models/startup/configuration.model';
 export * from './lib/models/grid/grid.model';

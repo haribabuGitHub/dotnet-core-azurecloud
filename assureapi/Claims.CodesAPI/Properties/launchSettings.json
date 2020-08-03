@@ -1,0 +1,13 @@
+﻿{
+  "profiles": {
+    "Claims.CodesAPI": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "codestable/claim_type/codes",
+      "applicationUrl": "http://localhost:6003",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

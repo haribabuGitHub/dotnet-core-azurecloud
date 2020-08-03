@@ -21,45 +21,6 @@ namespace Claims.Application.CodeList
         private string m_sConnectionString = string.Empty;
         private int m_iClientId = 0;
 
-        internal int GetNLSCode(int p_iDatabaseId, int m_userid, IConfiguration configuration)
-        {
-            int iReturnValue = 1033;
-            StringBuilder sbSQL = null;
-            DbReader objReader = null;
-            try
-            {
-                sbSQL = new StringBuilder();
-                sbSQL.Append("SELECT USER_TABLE.NLS_CODE ");
-                sbSQL.Append("FROM USER_TABLE,USER_DETAILS_TABLE  ");
-                sbSQL.Append("WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID= ");
-                sbSQL.Append(p_iDatabaseId);
-                if (m_userid != 0)
-                {
-                    sbSQL.Append(" AND USER_TABLE.USER_ID= ");
-                    sbSQL.Append(m_userid);
-                }
-                //objReader = DbFactory.GetDbReader(SecurityDatabase.GetSecurityDsn(m_iClientId), sbSQL.ToString());// uk change
-                string secCon = RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString();
-                using (objReader = DbFactory.GetDbReader(secCon, sbSQL.ToString()))// uk change
-                {
-                    if (objReader.Read())
-                    {
-                        iReturnValue = Conversion.ConvertStrToInteger(objReader.GetValue("NLS_CODE").ToString());
-                    }
-                }
-            }
-            catch (Exception objException)
-            {
-                throw new RMAppException(Globalization.GetString("UtilityDriver.GetNLSCode.Err", m_iClientId), objException);
-            }
-            finally
-            {
-                sbSQL = null;
-
-            }
-            return iReturnValue;
-        }
-
         /// <summary>
         /// 
         /// </summary>

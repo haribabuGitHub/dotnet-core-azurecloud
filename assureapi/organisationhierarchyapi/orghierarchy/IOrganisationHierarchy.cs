@@ -114,7 +114,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_tableName">Name of the p table.</param>
         /// <param name="p_lRowId">The p l row identifier.</param>
         /// <returns></returns>
-        public Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, bool isLookup = false, long entityId = 0, long nodeId = 0, string treeNode = "", string p_tableName = "", long p_lRowId = 0);
+        public Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0);
 
         /// <summary>
         /// Gets the org hierarchy TreeView.

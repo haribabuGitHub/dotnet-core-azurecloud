@@ -21,18 +21,6 @@ namespace Claims.Application.CodeList.CodesManager
         Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
         private Helper helper { get => new Helper(this.m_sConnectionString, this.m_iClientId); }
 
-        /// <summary>
-        /// Overloaded constructor, which sets the connection string.
-        /// </summary>
-        /// <param name="p_sConnectionstring">Database connection string</param>        
-        public CodesListManager(string p_sConnectionString, int p_iClientId)
-        {
-            m_sConnectionString = p_sConnectionString;
-            m_iClientId = p_iClientId;
-            MAX_CODES_PER_PAGE = GetMaxRecordsonPage();
-            m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
-        }
-
         public CodesListManager()
         {
             // default constructor is needed to inject dependency
@@ -46,6 +34,7 @@ namespace Claims.Application.CodeList.CodesManager
             MAX_CODES_PER_PAGE = GetMaxRecordsonPage();
             m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
             configuration = _configuration;
+            m_sLanguageCode = oLogin.objUser.NlsCode.ToString();
         }
 
         /// <summary>
@@ -231,9 +220,6 @@ namespace Claims.Application.CodeList.CodesManager
             {
                 sysSettings = new SysSettings(m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
                 bOracleCaseInSensitive = m_bIsOracle & ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
-                m_sLanguageCode = helper.GetNLSCode(int.Parse(m_DBId), m_userid, configuration).ToString();
-                string conStr = configuration.GetValue<string>("CacheTestDB");
-                int clientId = configuration.GetValue<int>("ClientId");
                 objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
                 bool p_bDescriptionSearch = false;
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
@@ -262,12 +248,10 @@ namespace Claims.Application.CodeList.CodesManager
                 if (string.IsNullOrEmpty(p_objRequest.LOB))
                 {
                     p_objRequest.LOB = "";
-                    //p_objRequest.SessionLOB = "0";
                 }
                 else
                 {
                     iLOB = Conversion.ConvertStrToInteger(p_objRequest.LOB);
-                    //iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
                 }
                 if (iMonthNow < 10)
                     sToday = sToday + "0" + iMonthNow.ToString();
@@ -2027,8 +2011,6 @@ namespace Claims.Application.CodeList.CodesManager
                 throw p_objEx;
             }
             return iReturn;
-
         }
-
     }
 }

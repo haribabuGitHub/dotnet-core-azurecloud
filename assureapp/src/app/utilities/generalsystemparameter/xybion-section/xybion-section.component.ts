@@ -104,7 +104,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
      this.parentFormGroup.get('xybionDocumentPassword').enable();
      this.parentFormGroup.get('xybionDocumentQuery').enable();
     this.parentFormGroup.get('xybionDocumentRootFolder').enable();
-    //this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
+    this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
   
 
 
@@ -119,7 +119,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
      this.parentFormGroup.get('xybionDocumentPassword').disable();
      this.parentFormGroup.get('xybionDocumentQuery').disable();
      this.parentFormGroup.get('xybionDocumentRootFolder').disable();
-     //this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+     this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
      
  
       
@@ -184,7 +184,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('xybionDocumentPassword').enable();
         this.parentFormGroup.get('xybionDocumentQuery').enable();
         this.parentFormGroup.get('xybionDocumentRootFolder').enable();
-        //this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
+        this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
 
       } else {
         this.isVisible = false;
@@ -196,7 +196,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('xybionDocumentPassword').disable();
         this.parentFormGroup.get('xybionDocumentQuery').disable();
         this.parentFormGroup.get('xybionDocumentRootFolder').disable();
-        //this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+        this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
       }
     });
   }

@@ -1,5 +1,5 @@
 import { Component, ViewChild, ElementRef, AfterViewInit, HostListener } from '@angular/core';
-import { ResizeService } from '../../services/size-detector.service';
+import { ResizeService } from '../size-detector.service';
 import { SCREEN_SIZE } from '../size-detector.enum';
 
 @Component({
@@ -32,7 +32,8 @@ export class SizeDetectorComponent implements AfterViewInit {
     },
   ];
 
-  constructor(private elementRef: ElementRef, private resizeSvc: ResizeService) { }
+  constructor(private elementRef: ElementRef,
+    private resizeSvc: ResizeService) { }
 
   @HostListener("window:resize", [])
  onResize() {

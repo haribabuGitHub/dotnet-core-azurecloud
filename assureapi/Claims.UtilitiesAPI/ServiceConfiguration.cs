@@ -9,17 +9,24 @@
     using Claims.JwtAuthenticator;
     using Claims.Model;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.IdentityModel.Tokens;
     using Org.BouncyCastle.Crypto.Parameters;
     using Org.BouncyCastle.OpenSsl;
     using Org.BouncyCastle.Security;
+    using Serilog;
 
     public static class ServiceConfigurator
     {
         public static void ConfigureServices(this IServiceCollection services, IConfiguration configuration)
         {
+            services.Configure<IISServerOptions>(options =>
+            {
+                options.AutomaticAuthentication = false;
+            });
+
             if (configuration.GetValue<bool>("CloudDeployed"))
             {
                 services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
@@ -35,6 +42,7 @@
             IConnectionStringProvider connectionStringProvider = services.BuildServiceProvider().GetService<IConnectionStringProvider>();
             ConnectionStrings connectionStrings = connectionStringProvider.GetConnectionStrings();
             CustomJwtFormat customJwtFormat = new CustomJwtFormat(default(int), configuration, connectionStrings);
+            Log.Information($"Security Connection: { connectionStrings.RMXSecurity}");
             services.AddAuthentication(x =>
             {
                 x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

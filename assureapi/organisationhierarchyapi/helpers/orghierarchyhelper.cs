@@ -38,6 +38,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             this.userId = userLogin.objUser.UserId;
             this.clientId = userLogin.ClientId;
             this.isBesEnabled = userLogin.objRiskmasterDatabase.OrgSecFlag;
+            this.languageCode = userLogin.objUser.NlsCode.ToString();
         }
 
         /// <summary>
@@ -498,14 +499,16 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Noes the record.
+        /// No record found method.
         /// </summary>
-        /// <param name="userlogin">The userlogin.</param>
-        /// <param name="objOrganisationHierarchyData">The object organisation hierarchy data.</param>
-        /// <param name="start">The start.</param>
-        /// <param name="pageSize">Size of the page.</param>
-        internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, int start, int pageSize)
+        /// <param name="userlogin"></param>
+        /// <param name="objOrganisationHierarchyData"></param>
+        /// <param name="orgHierarchyList"></param>
+        /// <param name="start"></param>
+        /// <param name="pageSize"></param>
+        internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, OrgHierarchyList orgHierarchyList, int start, int pageSize)
         {
+            objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
             objOrganisationHierarchyData.Total = 0;
             objOrganisationHierarchyData.Links = this.NoNavigationPage();
@@ -2664,7 +2667,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     return 1;
             }
         }
-
+        internal int GetLevelForSearch(string nodeCategory)
+        {
+            switch (nodeCategory.ToUpper())
+            {
+                case CLIENT:
+                    return 0;
+                case COMPANY:
+                    return 1;
+                case OPERATION:
+                    return 2;
+                case REGION:
+                    return 3;
+                case DIVISION:
+                    return 4;
+                case LOCATION:
+                    return 5;
+                case FACILITY:
+                    return 6;
+                case DEPARTMENT:
+                    return 7;
+                default:
+                    return 0;
+            }
+        }
         /// <summary>
         /// Method to fetch organisation sorting order.
         /// </summary>
@@ -3174,6 +3200,75 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
+        internal OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string,object> sqlParameters, string sysDate, long rootLoadToLevel = -1)
+        {
+            OrganizationHierarchy objOrg = null;
+            DataSet objDataSet = null;
+            bool bFirstTime = true;
+            string p_sErrorMessage = string.Empty;
+            int iCount = 0;
+            try
+            {
+                this.lLevel = p_lLevel;
+                this.sNodCat = nodeCategory;
+                this.table = p_tableName;
+                this.rowId = p_lRowId;
+                this.sFilter = sFilterKey;
+                this.clientId = clientId;
+                this.systemDate = sysDate;
+                while (bFirstTime)
+                {
+                    if (!string.IsNullOrEmpty(p_tableName) && string.Compare(p_tableName, "nothing", true) != 0)
+                    {
+                        if (p_lRowId != 0)
+                        {
+                            this.SetEffectiveDate(p_tableName, p_lRowId);
+                        }
+                        else
+                        {
+                            this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(this.sNodCat))
+                    {
+                        objDataSet = this.GetTreeLevelWiseData(this.connectionString, this.sNodCat, this.isBesEnabled, this.userId, p_tableName, this.sFilter, this.systemDate, this.claimDate, this.eventDate, this.policyDate, this.clientId, sqlParameters);
+                        iCount = objDataSet.Tables[0].Rows.Count;
+
+                        if (iCount > iMax_Number_Item)
+                        {
+                            if (bFirstTime)
+                            {
+                                p_sErrorMessage = Globalization.GetString("OrgHierarchy.TooManyNodes", this.clientId);
+                                this.isError = true;
+                            }
+
+                            objDataSet.Clear();
+                            this.GetOrgPreferenceXml(nodeCategory, false);
+                        }
+
+                        bFirstTime = false;
+                    }
+                }
+
+                objOrg = this.MakeJSON(objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            finally
+            {
+                if (objDataSet != null)
+                {
+                    objDataSet.Dispose();
+                }
+            }
+
+            return objOrg;
+        }
+
         /// <summary>
         /// Opens to this level.
         /// </summary>
@@ -3637,7 +3732,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objOrg = new OrganizationHierarchy();
                 objOrg.Client = new List<OrgHierarchyElement>();
-
+                this.lLevel = this.GetLevelForSearch(p_sNodcat);
                 this.isError = false;
                 using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
                 {
@@ -3838,6 +3933,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
                     }
                 }
+
                 objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
                 return objOrg;
             }

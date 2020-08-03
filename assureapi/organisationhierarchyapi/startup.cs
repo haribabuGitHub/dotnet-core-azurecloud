@@ -10,6 +10,7 @@ namespace Claims.OrganisationHierarchyAPI
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Serilog;
 
     /// <summary>
     /// Startup class.
@@ -74,6 +75,7 @@ namespace Claims.OrganisationHierarchyAPI
 
             app.UseCors();
             app.UseHttpsRedirection();
+            app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

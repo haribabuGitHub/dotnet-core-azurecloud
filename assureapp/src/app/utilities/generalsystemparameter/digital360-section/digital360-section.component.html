@@ -42,10 +42,10 @@
   </assureclaims-common-label>
 
     <div>
-      <assureclaims-common-password id="digital360Password"
+      <assureclaims-common-textinput type="password" id="digital360Password"
       arialabelledby="lbl_digital360Password" labelPosition="after"
         formControlName="digital360Password">
-      </assureclaims-common-password>
+      </assureclaims-common-textinput>
 
 
 
@@ -83,11 +83,12 @@
   </assureclaims-common-label>
 
     <div>
+    
       <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest"
-        [resourcerequest]="resourceRequest" formControlName="eventTypeCode360">
-      </assureclaims-common-code-lookup>
+      id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360"
+      [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest" formControlName="eventTypeCode360">
+    </assureclaims-common-code-lookup>
     </div>
   </div>
 </div>
@@ -99,8 +100,8 @@
 
     <div>
       <assureclaims-common-code-lookup id="eventStatusCode360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_eventStatusCode360"
-        [resourcerequest]="resourceRequest" formControlName="eventStatusCode360">
+      arialabelledby="lbl_eventStatusCode360" [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventStatusRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest" formControlName="eventStatusCode360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
@@ -110,10 +111,11 @@
     [required]="this.parentFormGroup.get('useDigital360').value">
   </assureclaims-common-label>
     <div>
-      <assureclaims-common-code-lookup id="departmentCode360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_departmentCode360"
-        [resourcerequest]="resourceRequest" formControlName="departmentCode360">
-      </assureclaims-common-code-lookup>
+     
+	  <assureclaims-common-orghlookup id="departmentCode360" arialabelledby="lbl_departmentCode360"
+        [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE"
+        [topnode]="topNode" formControlName="departmentCode360" [resourcerequest]="orghResource">
+      </assureclaims-common-orghlookup>
     </div>
   </div>
   <div class="col-md-4">
@@ -123,8 +125,9 @@
   </assureclaims-common-label>
     <div>
       <assureclaims-common-code-lookup id="policyLobCodeGC360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_policyLobCodeGC360"
-        [resourcerequest]="resourceRequest" formControlName="policyLobCodeGC360">
+      arialabelledby="lbl_policyLobCodeGC360"  
+      [lookuptype]="lookupType.SINGLE" [sourcerequest]="policylobGCRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest" formControlName="policyLobCodeGC360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
@@ -137,8 +140,10 @@
 
     <div>
       <assureclaims-common-code-lookup id="claimTypeCodeGC360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_claimTypeCodeGC360"
-        [resourcerequest]="resourceRequest" formControlName="claimTypeCodeGC360">
+        
+         arialabelledby="lbl_claimTypeCodeGC360"
+         [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeGCRequest" [gridstaterequest]="gridStateRequest"
+         [resourcerequest]="resourceRequest" formControlName="claimTypeCodeGC360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
@@ -150,8 +155,10 @@
 
     <div>
       <assureclaims-common-code-lookup id="policyLobCodeVA360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_policyLobCodeVA360"
-        [resourcerequest]="resourceRequest" formControlName="policyLobCodeVA360">
+       arialabelledby="lbl_policyLobCodeVA360"
+       [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobVARequest" [gridstaterequest]="gridStateRequest"
+       [resourcerequest]="resourceRequest" 
+       formControlName="policyLobCodeVA360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
@@ -162,8 +169,10 @@
   </assureclaims-common-label>
     <div>
       <assureclaims-common-code-lookup id="claimTypeCodeVA360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_claimTypeCodeVA360"
-        [resourcerequest]="resourceRequest" formControlName="claimTypeCodeVA360">
+        arialabelledby="lbl_claimTypeCodeVA360"
+        [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeVARequest" [gridstaterequest]="gridStateRequest"
+        [resourcerequest]="resourceRequest" 
+         formControlName="claimTypeCodeVA360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
@@ -176,8 +185,10 @@
   </assureclaims-common-label>
     <div>
       <assureclaims-common-code-lookup id="claimStatusCode360" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        [lookuptype]="lookupType.SINGLE" arialabelledby="lbl_claimStatusCode360"
-        [resourcerequest]="resourceRequest" formControlName="claimStatusCode360">
+        arialabelledby="lbl_claimStatusCode360"
+        [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusRequest" [gridstaterequest]="gridStateRequest"
+        [resourcerequest]="resourceRequest" 
+         formControlName="claimStatusCode360">
       </assureclaims-common-code-lookup>
     </div>
   </div>
