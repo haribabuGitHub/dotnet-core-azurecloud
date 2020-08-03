@@ -59,6 +59,21 @@ export class StratawareSectionComponent implements OnInit {
 
     }
 
+    if(this.parentFormGroup.get('enableSingleuser').value)
+    {
+      
+      this.parentFormGroup.get('stratawareUserName').enable();
+    }
+
+    else 
+    {
+      
+      this.parentFormGroup.get('stratawareUserName').disable();
+      
+
+
+    }
+
     this.parentFormGroup.get('enableSingleuser').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('stratawareUserName').enable();
