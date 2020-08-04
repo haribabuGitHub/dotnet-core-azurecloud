@@ -3,6 +3,8 @@
 [Oracle] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD SECTION_NAME VARCHAR2(250)
 [Oracle] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD KEYWORDS CLOB
 
+[ASSIGN %%1=ADD_USER_GRID_STATE(0, 0 , codelookuptextnew ,{ "columns":[ { "colId":"shortCode"replacecomma "headerName":"Action"replacecomma "field":"shortCode"replacecomma "minWidth":80replacecomma "filter":falsereplacecomma "hide":false }replacecomma { "colId":"desc"replacecomma "headerName":"Description"replacecomma "field":"desc"replacecomma "minWidth":80replacecomma "hide":falsereplacecomma "cellRenderer":"simpleCellRenderer"replacecomma "enablehiding":truereplacecomma "filter":false }replacecomma { "colId":"parentDesc"replacecomma "headerName":"Parent Code"replacecomma "field":"parentDesc"replacecomma "minWidth":80replacecomma "hide":falsereplacecomma "enablehiding":truereplacecomma "filter":false } ] })]
+
 ;Lob Parameter Setup
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,closeReserve:option1,13,Do Nothing:,,,csc)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,closeReserve:option2,13,Close Reserve and Set Negative Reserve Balance to Zero:,,,csc)]
