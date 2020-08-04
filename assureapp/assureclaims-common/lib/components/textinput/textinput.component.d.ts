@@ -5,6 +5,7 @@ export declare class TextinputComponent implements OnInit, ControlValueAccessor 
     suffix: string;
     prefixIconSrc: string;
     suffixIconSrc: string;
+    allowVisibility: boolean;
     theme: string;
     disabled: boolean;
     required: boolean;
@@ -27,8 +28,10 @@ export declare class TextinputComponent implements OnInit, ControlValueAccessor 
     constructor();
     onTouched: () => void;
     onChangeRegister: (val: any) => void;
+    visibleIconName: string;
     ngOnInit(): void;
     onChanges: (value: any) => void;
+    changeVisible: () => void;
     onClickPrefixs: () => void;
     onClickSuffixs: () => void;
     onClickSuffixHandler($event: any): void;

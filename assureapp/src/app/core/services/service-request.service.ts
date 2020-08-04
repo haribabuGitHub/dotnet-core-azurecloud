@@ -1,6 +1,7 @@
+import { IConfig } from './../../../../assureclaims-common/lib/models/startup/configuration.model.d';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { HttpcallService, ConfigurationsetupService, IRequest, EMethod,  ServiceRequest} from 'assureclaims-common';
+import { HttpcallService, ConfigurationsetupService, IRequest, EMethod, ServiceRequest } from 'assureclaims-common';
 // import { ServiceRequest } from '../../core/services/service-request.enum';
 import { Method } from 'ag-grid-community/dist/lib/widgets/componentAnnotations';
 
@@ -13,52 +14,68 @@ export class ResourceRequestService {
     private serviceRequest: HttpcallService) { }
 
   claimResource(request: IRequest): Observable<any> {
-    request.url = this.config.configservice.SERVER[ServiceRequest.CLAIMSERVER] + '/' + request.url;
+    const server = this.getServer(ServiceRequest.CLAIMSERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
     return this.resourceRequest(request);
   }
 
   utilityResource(request: IRequest): Observable<any> {
-    request.url = this.config.configservice.SERVER[ServiceRequest.UTITILTYSERVER] + '/' + request.url;
+    const server = this.getServer(ServiceRequest.UTITILTYSERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
     return this.resourceRequest(request);
   }
 
   codesResource(request: IRequest): Observable<any> {
-    request.url = this.config.configservice.SERVER[ServiceRequest.CODESERVER] + '/' + request.url;
+    const server = this.getServer(ServiceRequest.CODESERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
+    return this.resourceRequest(request);
+  }
+
+  userResource(request: IRequest): Observable<any> {
+    const server = this.getServer(ServiceRequest.USERSERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
     return this.resourceRequest(request);
   }
 
   multiLingualResource(request: IRequest): Observable<any> {
-    request.url = this.config.configservice.SERVER[ServiceRequest.RESOURCESERVER] + '/' + request.url;
+    const server = this.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
     return this.resourceRequest(request);
   }
 
   claimAPIResource(request: IRequest): Observable<any> {
-    request.url = this.config.configservice.SERVER[ServiceRequest.BASEAPISERVER] + '/' + request.url;
+    const server = this.getServer(ServiceRequest.RMASERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
     return this.resourceRequest(request);
   }
 
   createClaimAPIPath(href: string): string {
-    return this.config.configservice.SERVER[ServiceRequest.BASEAPISERVER] + '/' + href;
+    return this.getServer(ServiceRequest.RMASERVER, this.config.configservice) + '/' + href;
   }
 
   createClaimPath(href: string): string {
-    return this.config.configservice.SERVER[ServiceRequest.CLAIMSERVER] + '/' + href;
+    return this.getServer(ServiceRequest.CLAIMSERVER, this.config.configservice) + '/' + href;
   }
 
+  createUserPath(href: string): string {
+    return this.getServer(ServiceRequest.USERSERVER, this.config.configservice) + '/' + href;
+  }
+
+
   createCodePath(href: string): string {
-    return this.config.configservice.SERVER[ServiceRequest.CODESERVER] + '/' + href;
+    return this.getServer(ServiceRequest.CODESERVER, this.config.configservice) + '/' + href;
   }
 
   createUtiltyPath(href: string): string {
-    return this.config.configservice.SERVER[ServiceRequest.UTITILTYSERVER] + '/' + href;
+    return this.getServer(ServiceRequest.UTITILTYSERVER, this.config.configservice) + '/' + href;
   }
 
   createResourcePath(href: string): string {
-    return this.config.configservice.SERVER[ServiceRequest.RESOURCESERVER] + '/' + href;
+    return this.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice) + '/' + href;
   }
 
   createEnitiyPath(href: string): string {
-    return this.config.configservice.SERVER[ServiceRequest.ENTITYSERVER] + '/' + href;
+    return this.getServer(ServiceRequest.ENTITYSERVER, this.config.configservice) + '/' + href;
   }
 
 
@@ -77,6 +94,17 @@ export class ResourceRequestService {
       default:
         break;
     }
+  }
 
+  private getServer(serviceRequest: ServiceRequest, config: IConfig) {
+    let server = '';
+    if (config.SERVER[ServiceRequest.CLAIMSROOTURI] !== undefined &&
+      config.SERVER[ServiceRequest.CLAIMSROOTURI] !== null &&
+      config.SERVER[ServiceRequest.CLAIMSROOTURI] !== '') {
+      server = config.SERVER[ServiceRequest.CLAIMSROOTURI];
+    } else {
+      server = config.SERVER[serviceRequest];
+    }
+    return server;
   }
 }
