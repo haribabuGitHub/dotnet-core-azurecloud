@@ -2414,6 +2414,14 @@ namespace Claims.UtilitiesAPI.Models
         public float EnhNoteTime { get; set; }
 
         /// <summary>
+        /// Gets or sets the Formatted EnhanceNote Time.
+        /// </summary>
+        /// <value>
+        /// The Formatted EnhanceNote Time.
+        /// </value>
+        public string TxtDaysnHours { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [EnhNoteEditRight].
         /// </summary>
         /// <value>

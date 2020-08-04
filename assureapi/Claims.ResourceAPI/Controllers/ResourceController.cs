@@ -155,7 +155,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             catch(Exception ex)
             {
-                return this.Ok("Error : " + ex.Message);
+                return this.NotFound("Error : " + ex.Message);
             }
         }
 
@@ -173,7 +173,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             catch (Exception ex)
             {
-                return this.Ok("Error : " + ex.Message);
+                return this.NotFound("Error : " + ex.Message);
             }
         }
 
@@ -188,7 +188,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             catch (Exception ex)
             {
-                return this.Ok("Error : " + ex.Message);
+                return this.NotFound("Error : " + ex.Message);
             }
         }
     }
