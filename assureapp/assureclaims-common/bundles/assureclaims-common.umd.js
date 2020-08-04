@@ -3956,6 +3956,7 @@
     var TextinputComponent = /** @class */ (function () {
         function TextinputComponent() {
             var _this = this;
+            this.allowVisibility = false;
             this.theme = 'light';
             this.disabled = false;
             this.required = false;
@@ -3976,6 +3977,7 @@
              * @return {?}
              */
             function (val) { });
+            this.visibleIconName = 'visibility';
             this.onChanges = (/**
              * @param {?} value
              * @return {?}
@@ -3985,6 +3987,19 @@
                 _this.valueChange.emit(value);
                 _this.onChangeRegister(value);
                 _this.onChange.emit(value);
+            });
+            this.changeVisible = (/**
+             * @return {?}
+             */
+            function () {
+                if (_this.type === 'password') {
+                    _this.type = 'text';
+                    _this.visibleIconName = 'visibility_off';
+                }
+                else {
+                    _this.type = 'password';
+                    _this.visibleIconName = 'visibility';
+                }
             });
             this.onClickPrefixs = (/**
              * @return {?}
@@ -4086,7 +4101,7 @@
         TextinputComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-textinput',
-                        template: "<dxc-input-text id=\"cl_{{id}}\" [arialabelledby]=\"arialabelledby\" label=\"\" [assistiveText]=\"assistiveText\" [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\"\r\n  [prefix]=\"prefix\" [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\" [size]=\"'fillParent'\" [type]=\"type\"\r\n  (onChange)=\"onChanges($event)\" (onBlur)=\"onBlurs($event)\" (onClickSuffix)=\"onClickSuffixs()\"\r\n  (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\" [required]=\"required\" [disabled]=\"disabled\"></dxc-input-text>\r\n\r\n\r\n<!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
+                        template: "<dxc-input-text id=\"cl_{{id}}\" [arialabelledby]=\"arialabelledby\" label=\"\" [assistiveText]=\"assistiveText\"\r\n  [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\" [prefix]=\"prefix\" [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\"\r\n  [size]=\"'fillParent'\" [type]=\"type\" (onChange)=\"onChanges($event)\" (onBlur)=\"onBlurs($event)\"\r\n  (onClickSuffix)=\"onClickSuffixs()\" (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\" [required]=\"required\"\r\n  [disabled]=\"disabled\"></dxc-input-text>\r\n<assureclaims-common-button *ngIf=\"allowVisibility\" [iconname]=\"visibleIconName\" (onclick)=\"changeVisible()\">\r\n</assureclaims-common-button>\r\n<!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
                         providers: [
                             {
                                 provide: forms.NG_VALUE_ACCESSOR,
@@ -4107,6 +4122,7 @@
             suffix: [{ type: core.Input }],
             prefixIconSrc: [{ type: core.Input }],
             suffixIconSrc: [{ type: core.Input }],
+            allowVisibility: [{ type: core.Input }],
             theme: [{ type: core.Input }],
             disabled: [{ type: core.Input }],
             required: [{ type: core.Input }],
@@ -4138,6 +4154,8 @@
         TextinputComponent.prototype.prefixIconSrc;
         /** @type {?} */
         TextinputComponent.prototype.suffixIconSrc;
+        /** @type {?} */
+        TextinputComponent.prototype.allowVisibility;
         /** @type {?} */
         TextinputComponent.prototype.theme;
         /** @type {?} */
@@ -4181,7 +4199,11 @@
         /** @type {?} */
         TextinputComponent.prototype.onChangeRegister;
         /** @type {?} */
+        TextinputComponent.prototype.visibleIconName;
+        /** @type {?} */
         TextinputComponent.prototype.onChanges;
+        /** @type {?} */
+        TextinputComponent.prototype.changeVisible;
         /** @type {?} */
         TextinputComponent.prototype.onClickPrefixs;
         /** @type {?} */
@@ -4217,7 +4239,8 @@
                             forms.ReactiveFormsModule,
                             material.MatInputModule,
                             material.MatCheckboxModule,
-                            dxcNgxCdk.DXCInputTextModule
+                            dxcNgxCdk.DXCInputTextModule,
+                            ButtonModule
                         ],
                         exports: [TextinputComponent]
                     },] }
@@ -7985,6 +8008,7 @@
         UTITILTYSERVER: "UTITILTYSERVER",
         RMASERVER: "RMASERVER",
         CLAIMSROOTURI: "CLAIMSROOTURI",
+        USERSERVER: "USERSERVER",
     };
 
     /**

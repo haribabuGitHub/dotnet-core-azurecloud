@@ -31,6 +31,12 @@ export class ResourceRequestService {
     return this.resourceRequest(request);
   }
 
+  userResource(request: IRequest): Observable<any> {
+    const server = this.getServer(ServiceRequest.USERSERVER, this.config.configservice);
+    request.url = server + '/' + request.url;
+    return this.resourceRequest(request);
+  }
+
   multiLingualResource(request: IRequest): Observable<any> {
     const server = this.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
     request.url = server + '/' + request.url;
@@ -50,6 +56,11 @@ export class ResourceRequestService {
   createClaimPath(href: string): string {
     return this.getServer(ServiceRequest.CLAIMSERVER, this.config.configservice) + '/' + href;
   }
+
+  createUserPath(href: string): string {
+    return this.getServer(ServiceRequest.USERSERVER, this.config.configservice) + '/' + href;
+  }
+
 
   createCodePath(href: string): string {
     return this.getServer(ServiceRequest.CODESERVER, this.config.configservice) + '/' + href;

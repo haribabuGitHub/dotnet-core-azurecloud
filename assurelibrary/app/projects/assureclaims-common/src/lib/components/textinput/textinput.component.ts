@@ -26,7 +26,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Input() public suffix: string;
   @Input() public prefixIconSrc: string;
   @Input() public suffixIconSrc: string;
-
+  @Input() public allowVisibility = false;
   @Input() public theme = 'light';
   @Input() public disabled = false;
   @Input() public required = false;
@@ -53,6 +53,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
 
   public onTouched: () => void = () => { };
   public onChangeRegister = (val) => { };
+  visibleIconName = 'visibility';
 
 
   ngOnInit() {
@@ -63,6 +64,17 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
     this.valueChange.emit(value);
     this.onChangeRegister(value);
     this.onChange.emit(value);
+  }
+
+
+  changeVisible = () => {
+    if (this.type === 'password') {
+      this.type = 'text';
+      this.visibleIconName = 'visibility_off';
+    } else {
+      this.type = 'password';
+      this.visibleIconName = 'visibility';
+    }
   }
 
   onClickPrefixs = () => {
