@@ -218,9 +218,11 @@ namespace Claims.Common
 		/// for all Riskmaster assemblies.</summary>
 		public static string GetString(string resourceName,int iClientId,string sLangCode="")
 		{
-            if (sLangCode == string.Empty)
-                sLangCode = ConfigurationSettings.AppSettings["RMABaseLangCodeWithCulture"].Split('|')[0].ToString();
-            //Deb ML Changes
+            if (string.IsNullOrEmpty(sLangCode))
+            {
+                sLangCode = "1033";
+            }
+
             string resourceValue = GlobalResource.GetResource(resourceName,iClientId);
             resourceValue = FilterBusinessMessage(resourceValue, sLangCode);
             return resourceValue;
@@ -256,7 +258,7 @@ namespace Claims.Common
                 }
                 if (string.IsNullOrEmpty(sReturnMsg))
                 {
-                    sLangCode = ConfigurationManager.AppSettings["RMABaseLangCodeWithCulture"].Split('|')[0].ToString();
+                    sLangCode = "1033";
                     foreach (string s in ArrErrMsg)
                     {
                         if (s.Contains(sLangCode))
