@@ -10,7 +10,7 @@ namespace Claims.OrganisationHierarchyAPI
     using System.Threading.Tasks;
     using Claims.Db;
     using Claims.JwtAuthenticator;
-    using Claims.Model;
+    using Claims.Models;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;

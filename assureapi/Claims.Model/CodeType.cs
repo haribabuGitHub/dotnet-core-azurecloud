@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.Text;
 
-namespace Claims.Model
+namespace Claims.Models
 {
     public class CodeType
     {

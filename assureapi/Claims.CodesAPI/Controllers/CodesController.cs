@@ -12,7 +12,6 @@ namespace Claims.CodesAPI.Controllers
     using Claims.CodesAPI.Helpers;
     using Claims.CodesAPI.Models;
     using Claims.Common;
-    using Claims.Model;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;

@@ -7,7 +7,7 @@ using System.Data;
 using Claims.Db;
 using Claims.Common;
 using Claims.ExceptionTypes;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 { /// <summary>

@@ -12,7 +12,7 @@ using Microsoft.Extensions.Primitives;
 using Claims.Security.Encryption;
 using System.Net.Http;
 using System.Net;
-using Claims.Model;
+using Claims.Models;
 
 namespace ClaimsAPI.Controllers
 {

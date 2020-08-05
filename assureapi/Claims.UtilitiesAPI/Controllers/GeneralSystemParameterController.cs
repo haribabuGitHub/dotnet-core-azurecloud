@@ -8,7 +8,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Common;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Authorization;
@@ -45,40 +45,6 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-        }
-
-        /// <summary>
-        /// Gets GeneralSystemParameter schema.
-        /// </summary>
-        /// <returns>GeneralSystemParameter schema.</returns>
-        [HttpOptions]
-        [Route("", Name = "GSPOptions")]
-        [Obsolete]
-        public IActionResult GeneralSystemParameterOptions()
-        {
-            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
-            List<Link> links = new List<Link>();
-            Link link = new Link();
-            link.Schema = jsonSchemaGenerator.Generate(typeof(GeneralSystemParameter));
-            links.Add(link);
-            return new OkObjectResult(new { links = links, title = "GeneralSystemParameter" });
-        }
-
-        /// <summary>
-        /// Gets GeneralSystemParameter schema.
-        /// </summary>
-        /// <returns>GeneralSystemParameter schema.</returns>
-        [HttpGet]
-        [Route("options", Name = "GSP")]
-        [Obsolete]
-        public IActionResult GeneralSystemParameter()
-        {
-            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
-            List<Link> links = new List<Link>();
-            Link link = new Link();
-            link.Schema = jsonSchemaGenerator.Generate(typeof(GeneralSystemParameter));
-            links.Add(link);
-            return new OkObjectResult(new { links = links, title = "GeneralSystemParameter" });
         }
 
         /// <summary>

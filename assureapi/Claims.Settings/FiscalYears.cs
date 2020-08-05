@@ -5,7 +5,7 @@ using Claims.Db;
 using Claims.Common;
 using Claims.ExceptionTypes;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Settings
 {

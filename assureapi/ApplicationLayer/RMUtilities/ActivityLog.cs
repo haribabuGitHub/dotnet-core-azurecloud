@@ -9,7 +9,7 @@ using Claims.Db;
 using Claims.Security;
 using Claims.ExceptionTypes;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

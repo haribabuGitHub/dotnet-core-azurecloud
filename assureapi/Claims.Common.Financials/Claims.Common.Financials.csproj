@@ -10,6 +10,7 @@
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
     <ProjectReference Include="..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\Claims.Settings\Claims.Settings.csproj" />
   </ItemGroup>
 

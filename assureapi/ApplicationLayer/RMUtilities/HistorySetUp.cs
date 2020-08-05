@@ -7,7 +7,7 @@ using Claims.Db;
 using Claims.Common;
 using Claims.Settings;
 using System.Collections;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

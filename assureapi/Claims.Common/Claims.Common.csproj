@@ -15,6 +15,7 @@
     <ProjectReference Include="..\Claims.Common.TempStorageSolution\Claims.Common.TempStorageSolution.csproj" />
     <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
     <ProjectReference Include="..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
   </ItemGroup>
 

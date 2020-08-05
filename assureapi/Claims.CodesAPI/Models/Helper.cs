@@ -10,7 +10,7 @@ namespace Claims.CodesAPI.Models
     using System.Linq;
     using Claims.CodesAPI.Helpers;
     using Claims.Common;
-    using Claims.Model;
+    using Claims.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;

@@ -1,7 +1,7 @@
 ﻿using Claims.Security;
 using Claims.Common;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.BusinessAdaptor.Common
 {

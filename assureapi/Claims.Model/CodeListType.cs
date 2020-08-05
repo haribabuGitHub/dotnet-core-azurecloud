@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Claims.Model
+namespace Claims.Models
 {
     public class CodeListType : RMServiceType
     {

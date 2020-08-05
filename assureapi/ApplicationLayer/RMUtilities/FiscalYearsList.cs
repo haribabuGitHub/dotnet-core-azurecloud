@@ -8,7 +8,7 @@ using System.Collections;
 using System.IO;
 using System.Text;
 using System.Xml;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

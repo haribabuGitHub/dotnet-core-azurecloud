@@ -1,4 +1,4 @@
-﻿using Claims.Model;
+﻿using Claims.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System;

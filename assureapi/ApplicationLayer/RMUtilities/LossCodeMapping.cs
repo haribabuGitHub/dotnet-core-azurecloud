@@ -17,7 +17,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 using GrapeCity.Documents.Text;
 using GrapeCity.Documents.Pdf;
 

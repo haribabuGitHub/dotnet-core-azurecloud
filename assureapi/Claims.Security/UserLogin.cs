@@ -1,7 +1,7 @@
 ﻿using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
-using Claims.Model;
+using Claims.Models;
 using Claims.Security.Encryption;
 using Microsoft.Extensions.Configuration;
 using System;

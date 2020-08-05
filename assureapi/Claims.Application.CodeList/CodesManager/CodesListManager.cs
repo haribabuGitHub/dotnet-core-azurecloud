@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using Claims.ExceptionTypes;
 using Claims.Security;
-using Claims.Model;
+using Claims.Models;
 using Claims.Common.Financials;
 using Claims.Settings;
 using Claims.Common;

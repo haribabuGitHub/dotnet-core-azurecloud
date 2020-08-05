@@ -7,7 +7,7 @@ using Claims.ExceptionTypes;
 using System.Text;
 using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Settings
 {

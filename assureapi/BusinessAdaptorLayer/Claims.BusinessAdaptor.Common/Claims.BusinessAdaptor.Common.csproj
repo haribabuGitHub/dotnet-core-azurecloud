@@ -12,7 +12,6 @@
     <ProjectReference Include="..\..\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
     <ProjectReference Include="..\..\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
-    <ProjectReference Include="..\..\Claims.Model\Claims.Model.csproj" />
     <ProjectReference Include="..\..\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 

@@ -14,7 +14,7 @@ namespace Claims.CodesAPI.UserGroupList
     using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;

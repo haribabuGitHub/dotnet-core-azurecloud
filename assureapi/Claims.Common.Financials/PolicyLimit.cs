@@ -1,6 +1,6 @@
 ﻿using Claims.Db;
 using Claims.ExceptionTypes;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Text;

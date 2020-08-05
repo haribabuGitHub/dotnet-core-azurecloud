@@ -16,7 +16,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Linq;

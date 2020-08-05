@@ -12,7 +12,7 @@ using Claims.Settings;
 using System.Collections.Specialized;
 using System.Xml.Linq;
 using System.Linq;
-using Claims.Model;
+using Claims.Models;
 using System.Threading.Tasks;
 using System.Net.Http;
 using Claims.Security;
