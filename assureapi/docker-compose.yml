@@ -1,0 +1,10 @@
+version: '3.4'
+
+services:
+  claims.organisationhierarchyapi:
+    image: ${DOCKER_REGISTRY-}claimsorganisationhierarchyapi
+    build:
+      context: .
+      dockerfile: organisationhierarchyapi/Dockerfile
+    ports:
+      - "8080:80"
