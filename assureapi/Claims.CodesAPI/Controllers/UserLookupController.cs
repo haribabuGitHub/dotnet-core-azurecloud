@@ -7,19 +7,25 @@ namespace Claims.CodesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.CodesAPI.Helpers;
     using Claims.CodesAPI.Models;
     using Claims.CodesAPI.UserGroupList;
+    using Claims.Common;
+    using Claims.Db;
     using Claims.Model;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Claims.Settings;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Newtonsoft.Json.Schema;
 
     /// <summary>
     /// The UserLookupController.
@@ -36,6 +42,7 @@ namespace Claims.CodesAPI.Controllers
         /// Connection String Keys.
         /// </summary>
         private ConnectionStrings ConnectionStringKeys;
+        private SysSettings sysSettings = null;
         private int? clientId;
         private UserLogin userLogin = null;
 
@@ -152,7 +159,7 @@ namespace Claims.CodesAPI.Controllers
         /// Customize User List.
         /// </summary>
         /// <returns>users list. </returns>
-        [Route("users")]
+        [Route("users", Name = "SystemUsers")]
         [HttpGet]
         public async Task<IActionResult> CustomizeUserList()
         {
@@ -168,7 +175,7 @@ namespace Claims.CodesAPI.Controllers
                 {
                     UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
                     this.userGroups = userHelper;
-                    var objReturn = await this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
+                    var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
 
                     SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                     {
@@ -195,7 +202,7 @@ namespace Claims.CodesAPI.Controllers
         /// The CustomizeGroupList.
         /// </summary>
         /// <returns>Groups.</returns>
-        [Route("groups")]
+        [Route("groups", Name = "SystemGroups")]
         [HttpGet]
         public async Task<IActionResult> CustomizeGroupList()
         {
@@ -211,7 +218,7 @@ namespace Claims.CodesAPI.Controllers
                 {
                     UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
                     this.userGroups = userHelper;
-                    var objReturn = await this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
+                    var objReturn = this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
 
                     SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                     {
@@ -223,7 +230,7 @@ namespace Claims.CodesAPI.Controllers
                     return await Task.Run(() => this.Ok(systemUsers));
                 }
 
-                return await Task.Run(() => this.Ok(new SystemUsers<GroupsList>(){ Links = Helper.NoNavigationPage(), Embedded = new GroupsList() { Groups = new List<Group>() } }));
+                return await Task.Run(() => this.Ok(new SystemUsers<GroupsList>() { Links = Helper.NoNavigationPage(), Embedded = new GroupsList() { Groups = new List<Group>() } }));
             }
             catch (Exception ex)
             {
@@ -232,6 +239,131 @@ namespace Claims.CodesAPI.Controllers
                 objAPIException.Type = MessageType.ERROR;
                 return this.Ok(objAPIException);
             }
+        }
+
+        /// <summary>
+        /// MarkUserFavourate.
+        /// </summary>
+        /// <returns>Boolean.</returns>
+        [Route("users", Name = "MarkUserFavoriteFlag")]
+        [HttpPatch]
+        public IActionResult MarkUserFavorite()
+        {
+            SystemUserRequest p_objRequest = new SystemUserRequest();
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+            UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+            this.userGroups = userHelper;
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+            bool objReturn = this.userGroups.SetUserFavoriteFlag(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
+            return this.Ok(objReturn);
+        }
+
+        /// <summary>
+        /// DeleteCustomUserList.
+        /// </summary>
+        /// <returns>Boolean.</returns>
+        [Route("users", Name = "RemoveFavoriteUser")]
+        [HttpDelete]
+        public IActionResult CustomUser()
+        {
+            try
+            {
+                SystemUserRequest p_objRequest = new SystemUserRequest();
+                Dictionary<string, string> requestParams = new Dictionary<string, string>();
+                requestParams = FilterHelper.GetQueryStrings(this.Request);
+                p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+                this.userGroups = userHelper;
+                this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+                bool objReturn = this.userGroups.DeleteCustomUser(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
+                return this.Ok(objReturn);
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        /// <summary>
+        /// UsersOptions.
+        /// </summary>
+        /// <returns>AnonymousType.</returns>
+        [Route("users", Name = "UsersOptions")]
+        [HttpOptions]
+        public IActionResult UsersOptions()
+        {
+            string lookupSearchFilter = string.Empty;
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            SystemUserRequest p_objRequest = new SystemUserRequest();
+            p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+
+            Link link = new Link();
+            List<Link> links = new List<Link>();
+            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
+            var schema = jsonSchemaGenerator.Generate(typeof(SystemUserRequestParams));
+            link.Schema = jsonSchemaGenerator.Generate(typeof(SystemUserRequestParams));
+
+            PageLinkBuilder paging = new PageLinkBuilder();
+            string qs = string.Empty;
+            if (requestParams.Count >= 1)
+            {
+                qs = paging.PagingFromQueryString(requestParams, 0);
+                link.Href = this.Url.Link("SystemUsers", null) + qs;
+            }
+            else
+            {
+                link.Href = this.Url.Link("SystemUsers", null);
+            }
+
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+            links.Add(link);
+
+            var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "System Users" };
+            return this.Ok(myAnonymousType);
+        }
+
+        /// <summary>
+        /// UsersOptions.
+        /// </summary>
+        /// <returns>AnonymousType.</returns>
+        [Route("groups", Name = "GroupsOptions")]
+        [HttpOptions]
+        public IActionResult GroupsOptions()
+        {
+            string lookupSearchFilter = string.Empty;
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            SystemUserRequest p_objRequest = new SystemUserRequest();
+            p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+
+            Link link = new Link();
+            List<Link> links = new List<Link>();
+            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
+            var schema = jsonSchemaGenerator.Generate(typeof(SystemGroupsRequestParams));
+            link.Schema = jsonSchemaGenerator.Generate(typeof(SystemGroupsRequestParams));
+
+            PageLinkBuilder paging = new PageLinkBuilder();
+            string qs = string.Empty;
+            if (requestParams.Count >= 1)
+            {
+                qs = paging.PagingFromQueryString(requestParams, 0);
+                link.Href = this.Url.Link("SystemGroups", null) + qs;
+            }
+            else
+            {
+                link.Href = this.Url.Link("SystemGroups", null);
+            }
+
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+            links.Add(link);
+
+            var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "System Groups" };
+            return this.Ok(myAnonymousType);
         }
     }
 }
