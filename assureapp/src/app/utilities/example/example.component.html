@@ -174,7 +174,35 @@
       </div>
     </div>
 
+    <div class="row">
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'CodeLookup- Single_Select'">
+        </assureclaims-common-label>
 
+        <div>
+          <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.SINGLE"
+            [(result)]="result" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+          </assureclaims-common-code-lookup>
+
+        </div>
+
+      </div>
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'CodeLookup - Single_Grid'">
+        </assureclaims-common-label>
+        <div>
+
+          <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.MODAl"
+              id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360"
+              [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
+              [resourcerequest]="resourceRequest">
+          </assureclaims-common-code-lookup>
+     
+        </div>
+
+      </div>
+    </div>
+    
     
   </div>
 

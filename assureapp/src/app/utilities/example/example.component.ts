@@ -15,12 +15,31 @@ import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, Grid
   from 'assureclaims-common';
 import { List } from 'immutable';
 
+const EventTypeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+
+};
+
+const gridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const resourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
 @Component({
   selector: 'app-example',
   templateUrl: './example.component.html',
   styleUrls: ['./example.component.scss']
 })
 export class ExampleComponent implements OnInit {
+  eventTypeRequest = EventTypeRequest;
+  gridStateRequest = gridStateRequest;
+  resourceRequest = resourceRequest;
   title = 'angular-example';
   gridid = 'codelookuptext1';
   lookupType = ELookupType;
@@ -112,6 +131,10 @@ export class ExampleComponent implements OnInit {
     this.filteredFruits = this.fruitCtrl.valueChanges.pipe(
       startWith(null),
       map((fruit: string | null) => fruit ? this._filter(fruit) : this.allFruits.slice()));
+
+    this.eventTypeRequest.url = "http://localhost:6003/codestable/EVENT_TYPE/codes";
+    this.resourceRequest.url = "http://localhost:6002/resource/pages/9112";
+    this.gridStateRequest.url = "http://localhost:6002/resource/gridstate/codelookuptextnew";
   }
   ngOnInit(): void {
      this.registerForm = this.fb.group({
