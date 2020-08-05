@@ -981,7 +981,7 @@ namespace Claims.Application.CodeList
                                 tmpcode.RelatedCodeId = p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId));
                             }
                             tmpcode.ParentCode = sParentCode;
-                            tmpcode.parentDesc = "Parent Desc";
+                            tmpcode.parentDesc = p_ObjCache.GetCodeDesc(p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                             tmpcode.ShortCode = sShortCode;
                             retCodes.Codes.Add(tmpcode);
                         }
