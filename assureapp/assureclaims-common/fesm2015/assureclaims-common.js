@@ -6650,14 +6650,21 @@ class BaselookupComponent {
         if (this.setSelectionResult) {
             /** @type {?} */
             let updatedElement = this.setSelectionResult(val);
-            updatedElement.forEach((/**
-             * @param {?} element
-             * @return {?}
-             */
-            element => {
-                this.resultValue.push(element);
-                this.lookupDisplayFn(element);
-            }));
+            if (this.lookupType === ELookupType.MULTI) {
+                if (updatedElement != null && Array.isArray(updatedElement)) {
+                    updatedElement.forEach((/**
+                     * @param {?} element
+                     * @return {?}
+                     */
+                    element => {
+                        this.resultValue.push(element);
+                        this.lookupDisplayFn(element);
+                    }));
+                }
+            }
+            else {
+                this.resultValue = updatedElement;
+            }
         }
         else {
             switch (this.lookupType) {
@@ -7282,6 +7289,13 @@ class UserLookupComponent extends BaseComponent {
         this.registerOnTouchFn = fn;
     }
     /**
+     * @param {?} value
+     * @return {?}
+     */
+    setDisabledState(value) {
+        this.disabled = value;
+    }
+    /**
      * @private
      * @return {?}
      */
@@ -7314,7 +7328,7 @@ class UserLookupComponent extends BaseComponent {
 UserLookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'assureclaims-common-user-lookup',
-                template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"gridRequest\"\r\n    [gridstaterequest]=\"gridStateRequest\" [setSelectionResult]=\"setResult\" [node]=\"rowIdentity\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #appFoo>\r\n    <ng-container content=\"toolbar\">\r\n        <mat-tab-group animationDuration=\"900ms\" [(selectedIndex)]=\"selectedIndex\" (selectedTabChange)=\"tabSelection($event)\">\r\n            <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n                <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n                    <span>My User's</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n                    <span>User's</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n                    <span>Group's</span>\r\n                </ng-template>\r\n            </mat-tab>\r\n        </mat-tab-group>\r\n    </ng-container>\r\n</assureclaims-common-baselookup>",
+                template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"gridRequest\"\r\n    [gridstaterequest]=\"gridStateRequest\" [setSelectionResult]=\"setResult\" [disabled]=\"disabled\" [node]=\"rowIdentity\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #appFoo>\r\n    <ng-container content=\"toolbar\">\r\n        <mat-tab-group animationDuration=\"900ms\" [(selectedIndex)]=\"selectedIndex\" (selectedTabChange)=\"tabSelection($event)\">\r\n            <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n                <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n                    <span>My User's</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n                    <span>User's</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n                    <span>Group's</span>\r\n                </ng-template>\r\n            </mat-tab>\r\n        </mat-tab-group>\r\n    </ng-container>\r\n</assureclaims-common-baselookup>",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
