@@ -977,6 +977,11 @@ namespace Claims.UtilitiesAPI.Controllers
                             case "Double":
                                 value = Conversion.ConvertStrToDouble(oElement.Attribute(sName).Value);
                                 break;
+                            case "Single":
+                                float flReturnValue = 0.0F;
+                                float.TryParse(oElement.Attribute(sName).Value, out flReturnValue);
+                                value = flReturnValue;
+                                break;
                             default:
                                 value = oElement.Attribute(sName).Value;
                                 break;
@@ -1046,6 +1051,11 @@ namespace Claims.UtilitiesAPI.Controllers
                                 break;
                             case "Boolean":
                                 value = oElement.Value.Equals("-1") || oElement.Value.Equals("1") || oElement.Value.Equals("True", StringComparison.InvariantCultureIgnoreCase) ? true : false;
+                                break;
+                            case "Single":
+                                float flReturnValue = 0.0F;
+                                float.TryParse(oElement.Value, out flReturnValue);
+                                value = flReturnValue;
                                 break;
                             case "Codes":
                                 Codes code = new Codes();

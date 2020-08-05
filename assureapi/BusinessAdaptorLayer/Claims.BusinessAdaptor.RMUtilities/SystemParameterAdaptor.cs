@@ -38,9 +38,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
 			SystemParameter objSys=null; 			
 			try
 			{
-                //Ashish Ahuja
-				//objSys = new SystemParameter(connectionString);
-                objSys = new SystemParameter(connectionString, userLogin.UserId, base.ClientId, configKeys, connectionStringKeys);
+                objSys = new SystemParameter(connectionString, userLogin.UserId, base.m_LangCode, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objSys.Get(p_objXmlIn);
 				return true;
 			}
@@ -56,7 +54,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
 			}
 		}
 
-        //rgupta221 JIRA RMA-35024
         /// <summary>
         /// Get Custom Hierarchy List
         /// </summary>
@@ -84,7 +81,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 return false;
             }
         }
-        //rgupta221 JIRA RMA-35024
+
 		/// <summary>
 		///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.Save() method.		
 		/// </summary>
@@ -99,8 +96,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
             SystemParameter objSys = null; 		
 			try
 			{
-                //gagnihotri MITS 11995 Changes made for Audit table
-				//objSys = new SystemParameter(connectionString);
                 objSys = new SystemParameter(connectionString,userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objSys.Save(p_objXmlIn);
 				return true;
@@ -240,8 +235,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
 
         /// <summary>
-        /// Author: Sumit Kumar
-        /// Date : 02/07/2010
         /// Description: Method to activate BRS
         ///	This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseBRS() method.		
         /// </summary>
@@ -273,8 +266,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
         }
 
         /// <summary>
-        /// Author: Sumit Kumar
-        /// Date : 02/07/2010
         /// Description: Method to activate Lines of Business (GC,DI,PC,VA and WC)
         ///	This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseLOB() method.		
         /// </summary>
@@ -552,7 +543,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 return false;
             }
         }
-        //***************************************************
 
         public bool UseRuleEngine(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {

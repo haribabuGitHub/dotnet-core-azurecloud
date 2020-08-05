@@ -1,20 +1,31 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Model;
-using Claims.Security;
-using Claims.UtilitiesAPI.Models;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Dynamic;
-using System.Text;
+﻿// <copyright file="SystemParameterHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Claims.UtilitiesAPI.Helpers
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Dynamic;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Model;
+    using Claims.Security;
+    using Claims.UtilitiesAPI.Models;
+    using Microsoft.Extensions.Configuration;
+
+    /// <summary>
+    /// SystemParameter Helper Class.
+    /// </summary>
     public class SystemParameterHelper
     {
+        /// <summary>
+        /// Load TPA Code Mappings.
+        /// </summary>
+        /// <param name="userLogin">userLogin instance.</param>
+        /// <returns>TPA Code Mappings.</returns>
         internal List<TPACodeMapping> LoadTPACodeMappings(UserLogin userLogin)
         {
             List<TPACodeMapping> lstTPACodeMappping = new List<TPACodeMapping>();
@@ -47,6 +58,14 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Add New TPA CodeMapping.
+        /// </summary>
+        /// <param name="tpaCodeMapping">tpaCodeMapping instance.</param>
+        /// <param name="userLogin">userLogin instance.</param>
+        /// <param name="configKeys">appsetting keys.</param>
+        /// <param name="connectionStringKeys">connectionString list.</param>
+        /// <returns>TPA CodeMapping.</returns>
         internal TPACodeMapping AddNewMapping(TPACodeMapping tpaCodeMapping, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             int iTPACount = 0;
@@ -69,7 +88,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 else
                 {
                     int iTPAId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "TPA_SYSTEM_NAME", userLogin.ClientId);
-                    InsertTPAMapTablesIntoGlossary(userLogin, tpaCodeMapping.TPASystemName, iTPAId, configKeys, connectionStringKeys);
+                    this.InsertTPAMapTablesIntoGlossary(userLogin, tpaCodeMapping.TPASystemName, iTPAId, configKeys, connectionStringKeys);
                     dictParams.Clear();
                     string sSQL = "INSERT INTO TPA_SYSTEM_NAME(TPA_ROW_ID,TPA_SYSTEM_NAME,TPA_SYSTEM)" +
                            "VALUES(~TPAId~,~TPASystemName~,~TPAName~)";
@@ -91,116 +110,22 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        private bool InsertTPAMapTablesIntoGlossary(UserLogin userLogin, string p_SystemTableName, int iTPAid, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
-        {
-            DbReader objReader = null;
-            DbReader objReaderGlos = null;
-            LocalCache objCache = null;
-            int iCount = 0;
-            int iPSTableId = 0;
-            string sPSTableName = string.Empty;
-            string sSQL = string.Empty;
-            string sSQLInsert = string.Empty;
-            int iRMXTableId = 0;
-            int iRowId = 0;
-            string sRMXTableName = string.Empty;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-
-            try
-            {
-
-                using (objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys))
-                {
-                    sSQL = "SELECT TPARISK_TABLE_NAME,TPARISK_ROW_ID FROM TPA_RISMASTER_TABLES";
-
-                    using (objReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                    {
-                        while (objReader.Read())
-                        {
-                            dictParams.Clear();
-                            sRMXTableName = objReader.GetString("TPARISK_TABLE_NAME");
-                            iRowId = objReader.GetInt32("TPARISK_ROW_ID");
-                            sPSTableName = p_SystemTableName + "_" + sRMXTableName;
-                            iRMXTableId = objCache.GetTableId(sRMXTableName);
-                            sSQL = "SELECT COUNT(TABLE_ID) FROM GLOSSARY WHERE SYSTEM_TABLE_NAME= ~TableName~";
-                            dictParams.Add("TableName", sPSTableName);
-                            iCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams), userLogin.ClientId);
-
-                            if (iCount == 0)
-                            {
-                                sSQL = "SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'GLOSSARY'";
-                                using (objReaderGlos = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                                {
-                                    if (objReaderGlos.Read())
-                                    {
-                                        iPSTableId = objReaderGlos.GetInt("NEXT_UNIQUE_ID");
-                                        objReaderGlos.Close();
-                                        dictParams.Clear();
-                                        dictParams.Add("TABLEID", iPSTableId + 1);
-                                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "UPDATE GLOSSARY SET NEXT_UNIQUE_ID=~TABLEID~ WHERE SYSTEM_TABLE_NAME='GLOSSARY'", dictParams);
-                                    }
-                                }
-
-                                //insert values into glossary table
-                                dictParams.Clear();
-                                dictParams.Add("TableId", iPSTableId);
-                                dictParams.Add("TableName", sPSTableName);
-                                sSQLInsert = "INSERT INTO GLOSSARY (TABLE_ID, SYSTEM_TABLE_NAME, GLOSSARY_TYPE_CODE, NEXT_UNIQUE_ID, DELETED_FLAG, REQD_REL_TABL_FLAG, ATTACHMENTS_FLAG, REQD_IND_TABL_FLAG, LINE_OF_BUS_FLAG) VALUES( ~TableId~ ,~TableName~,3,1,0,0,0,0,0)";
-                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
-
-                                //insert values into GLOSSARY_TEXT table
-                                dictParams.Clear();
-                                dictParams.Add("TableId", iPSTableId);
-                                dictParams.Add("TableName", sPSTableName);
-                                dictParams.Add("DateAdded", DateTime.Now.ToString("yyyyMMddHHmmss"));
-                                dictParams.Add("DateUpdated", DateTime.Now.ToString("yyyyMMddHHmmss"));
-                                dictParams.Add("AddedUser", userLogin.objUser.Name);
-                                dictParams.Add("UpdatedUser", userLogin.objUser.Name);
-                                sSQLInsert = "INSERT INTO GLOSSARY_TEXT (TABLE_ID, TABLE_NAME, LANGUAGE_CODE ,DTTM_RCD_ADDED ,DTTM_RCD_LAST_UPD ,ADDED_BY_USER ,UPDATED_BY_USER) VALUES(~TableId~,~TableName~,1033,~DateAdded~,~DateUpdated~,~AddedUser~,~UpdatedUser~)";
-                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
-
-                                //update glosary timestamp
-                                string sTimeStamp = DateTime.Now.ToString("yyyyMMddHHmm00");
-                                dictParams.Clear();
-                                dictParams.Add("TimeStamp", sTimeStamp);
-                                dictParams.Add("TableName", sPSTableName);
-                                sSQLInsert = "UPDATE GLOSSARY SET DTTM_LAST_UPDATE = ~TimeStamp~  WHERE SYSTEM_TABLE_NAME = ~TableName~";
-                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
-
-                                dictParams.Clear();
-                                dictParams.Add("RMXTableId", iRMXTableId);
-                                dictParams.Add("TableId", iPSTableId);
-                                dictParams.Add("TPAid", iTPAid);
-                                sSQLInsert = "INSERT INTO TPI_MAP_TABLES(RMX_TABLE_ID,TPI_TABLE_ID,TPI_SYSTEM_ID) VALUES (~RMXTableId~,~TableId~,~TPAid~)";
-                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
-                            }
-                        }
-                    }
-                }
-                return true;
-            }
-            catch (RMAppException p_objRMExp)
-            {
-                Log.Write(p_objRMExp.Message + " Stack Trace: " + p_objRMExp.StackTrace, Log.LOG_CATEGORY_DEFAULT, userLogin.ClientId);
-                throw p_objRMExp;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("SetUpTPASystem.InsertTPAMapTablesIntoGlossary.Error", userLogin.ClientId), p_objExp);
-            }
-        }
-
+        /// <summary>
+        /// Delete TPA Code Mapping.
+        /// </summary>
+        /// <param name="tpaMappingId">tpaMapping Id.</param>
+        /// <param name="userLogin">userLogin instance.</param>
+        /// <returns>True if deleted.</returns>
         internal bool DeleteMapping(int tpaMappingId, UserLogin userLogin)
         {
             string sSQLTPA = string.Empty;
-            DbReader objReader = null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
                 dictParams.Add("TPAMAPPINGId", tpaMappingId);
                 string sSQL = "SELECT TPI_TABLE_ID FROM TPI_MAP_TABLES WHERE TPI_SYSTEM_ID = ~TPAMAPPINGId~";
 
-                using (objReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                using (DbReader objReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
                     if (objReader.Read())
                     {
@@ -209,7 +134,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         sSQLTPA = "DELETE FROM GLOSSARY WHERE TABLE_ID = ~tpaTableId~";
                         DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLTPA, dictParams);
                         sSQLTPA = "DELETE FROM GLOSSARY_TEXT WHERE TABLE_ID = ~tpaTableId~";
-                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLTPA, dictParams);   
+                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLTPA, dictParams);
                     }
                 }
 
@@ -226,9 +151,14 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 throw new RMAppException(Globalization.GetString("TPACodeMapping.DeleteTPA.Error", userLogin.ClientId), p_objEx);
             }
-
         }
 
+        /// <summary>
+        /// Load ClaimDeletion Users.
+        /// </summary>
+        /// <param name="userLogin">userLogin instance.</param>
+        /// <param name="securityConStr">security Connection String.</param>
+        /// <returns>ClaimDeletion Users.</returns>
         internal ClaimDeletion LoadClaimDeletionUsers(UserLogin userLogin, string securityConStr)
         {
             string sql = string.Empty;
@@ -299,32 +229,50 @@ namespace Claims.UtilitiesAPI.Helpers
                             {
                                 dictElement.Add("usertype", "G");
                                 if (objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()))
+                                {
                                     dictElement.Add("title", objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString());
+                                }
                                 else
+                                {
                                     dictElement.Add("title", string.Empty);
+                                }
 
                                 if (string.IsNullOrEmpty(objClaimDeletion.SelectedUsers))
+                                {
                                     objClaimDeletion.SelectedUsers = "g" + dictElement["value"];
+                                }
                                 else
+                                {
                                     objClaimDeletion.SelectedUsers += "|" + "g" + dictElement["value"];
+                                }
                             }
                             else
                             {
                                 dictElement.Add("usertype", "U");
                                 if (objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()))
+                                {
                                     dictElement.Add("title", objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString());
+                                }
                                 else
+                                {
                                     dictElement.Add("title", string.Empty);
+                                }
 
                                 if (string.IsNullOrEmpty(objClaimDeletion.SelectedUsers))
+                                {
                                     objClaimDeletion.SelectedUsers = "u" + dictElement["value"];
+                                }
                                 else
+                                {
                                     objClaimDeletion.SelectedUsers += "|" + "u" + dictElement["value"];
-                            }                            
+                                }
+                            }
+
                             objClaimDeletion.SelectedUserList.Add(dictElement);
                         }
                     }
                 }
+
                 return objClaimDeletion;
             }
             catch (RMAppException p_objEx)
@@ -341,6 +289,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     objHashForms.Clear();
                 }
+
                 if (objHashUsers != null)
                 {
                     objHashUsers.Clear();
@@ -348,6 +297,12 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Save ClaimDeletion User.
+        /// </summary>
+        /// <param name="claimDeletion">claimDeletion user instance.</param>
+        /// <param name="userLogin">userLogin instance.</param>
+        /// <returns>True if deleted.</returns>
         internal bool SaveUser(ClaimDeletion claimDeletion, UserLogin userLogin)
         {
             string sql = string.Empty;
@@ -367,15 +322,19 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         for (int i = 0; i < arrUsers.Length; i++)
                         {
-                            if (arrUsers[i].ToString().Trim() != "")
+                            if (arrUsers[i].ToString().Trim() != string.Empty)
                             {
                                 dictParams.Clear();
                                 dictParams.Add("MEMBERID", arrUsers[i].ToString().Substring(1));
                                 dictParams.Add("DSNID", userLogin.DatabaseId);
                                 if (arrUsers[i].ToString().Substring(0, 1) == "g")
+                                {
                                     dictParams.Add("ISGROUP", 1);
+                                }
                                 else
+                                {
                                     dictParams.Add("ISGROUP", 0);
+                                }
 
                                 sql = "INSERT INTO CLAIMS_DEL_USERS(MEMBER_ID, DATA_SOURCE_ID,ISGROUP) VALUES(~MEMBERID~, ~DSNID~, ~ISGROUP~)";
                                 DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
@@ -396,5 +355,101 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
+        private bool InsertTPAMapTablesIntoGlossary(UserLogin userLogin, string p_SystemTableName, int iTPAid, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            DbReader objReader = null;
+            int iCount = 0;
+            int iPSTableId = 0;
+            string sPSTableName = string.Empty;
+            string sSQL = string.Empty;
+            string sSQLInsert = string.Empty;
+            int iRMXTableId = 0;
+            int iRowId = 0;
+            string sRMXTableName = string.Empty;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+
+            try
+            {
+                using (LocalCache objCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys))
+                {
+                    sSQL = "SELECT TPARISK_TABLE_NAME,TPARISK_ROW_ID FROM TPA_RISMASTER_TABLES";
+
+                    using (objReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                    {
+                        while (objReader.Read())
+                        {
+                            dictParams.Clear();
+                            sRMXTableName = objReader.GetString("TPARISK_TABLE_NAME");
+                            iRowId = objReader.GetInt32("TPARISK_ROW_ID");
+                            sPSTableName = p_SystemTableName + "_" + sRMXTableName;
+                            iRMXTableId = objCache.GetTableId(sRMXTableName);
+                            sSQL = "SELECT COUNT(TABLE_ID) FROM GLOSSARY WHERE SYSTEM_TABLE_NAME= ~TableName~";
+                            dictParams.Add("TableName", sPSTableName);
+                            iCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams), userLogin.ClientId);
+
+                            if (iCount == 0)
+                            {
+                                sSQL = "SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'GLOSSARY'";
+                                using (DbReader objReaderGlos = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                                {
+                                    if (objReaderGlos.Read())
+                                    {
+                                        iPSTableId = objReaderGlos.GetInt("NEXT_UNIQUE_ID");
+                                        objReaderGlos.Close();
+                                        dictParams.Clear();
+                                        dictParams.Add("TABLEID", iPSTableId + 1);
+                                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "UPDATE GLOSSARY SET NEXT_UNIQUE_ID=~TABLEID~ WHERE SYSTEM_TABLE_NAME='GLOSSARY'", dictParams);
+                                    }
+                                }
+
+                                // insert values into glossary table
+                                dictParams.Clear();
+                                dictParams.Add("TableId", iPSTableId);
+                                dictParams.Add("TableName", sPSTableName);
+                                sSQLInsert = "INSERT INTO GLOSSARY (TABLE_ID, SYSTEM_TABLE_NAME, GLOSSARY_TYPE_CODE, NEXT_UNIQUE_ID, DELETED_FLAG, REQD_REL_TABL_FLAG, ATTACHMENTS_FLAG, REQD_IND_TABL_FLAG, LINE_OF_BUS_FLAG) VALUES( ~TableId~ ,~TableName~,3,1,0,0,0,0,0)";
+                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
+
+                                // insert values into GLOSSARY_TEXT table
+                                dictParams.Clear();
+                                dictParams.Add("TableId", iPSTableId);
+                                dictParams.Add("TableName", sPSTableName);
+                                dictParams.Add("DateAdded", DateTime.Now.ToString("yyyyMMddHHmmss"));
+                                dictParams.Add("DateUpdated", DateTime.Now.ToString("yyyyMMddHHmmss"));
+                                dictParams.Add("AddedUser", userLogin.objUser.Name);
+                                dictParams.Add("UpdatedUser", userLogin.objUser.Name);
+                                sSQLInsert = "INSERT INTO GLOSSARY_TEXT (TABLE_ID, TABLE_NAME, LANGUAGE_CODE ,DTTM_RCD_ADDED ,DTTM_RCD_LAST_UPD ,ADDED_BY_USER ,UPDATED_BY_USER) VALUES(~TableId~,~TableName~,1033,~DateAdded~,~DateUpdated~,~AddedUser~,~UpdatedUser~)";
+                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
+
+                                // update glosary timestamp
+                                string sTimeStamp = DateTime.Now.ToString("yyyyMMddHHmm00");
+                                dictParams.Clear();
+                                dictParams.Add("TimeStamp", sTimeStamp);
+                                dictParams.Add("TableName", sPSTableName);
+                                sSQLInsert = "UPDATE GLOSSARY SET DTTM_LAST_UPDATE = ~TimeStamp~  WHERE SYSTEM_TABLE_NAME = ~TableName~";
+                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
+
+                                dictParams.Clear();
+                                dictParams.Add("RMXTableId", iRMXTableId);
+                                dictParams.Add("TableId", iPSTableId);
+                                dictParams.Add("TPAid", iTPAid);
+                                sSQLInsert = "INSERT INTO TPI_MAP_TABLES(RMX_TABLE_ID,TPI_TABLE_ID,TPI_SYSTEM_ID) VALUES (~RMXTableId~,~TableId~,~TPAid~)";
+                                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
+                            }
+                        }
+                    }
+                }
+
+                return true;
+            }
+            catch (RMAppException p_objRMExp)
+            {
+                Log.Write(p_objRMExp.Message + " Stack Trace: " + p_objRMExp.StackTrace, Log.LOG_CATEGORY_DEFAULT, userLogin.ClientId);
+                throw p_objRMExp;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("SetUpTPASystem.InsertTPAMapTablesIntoGlossary.Error", userLogin.ClientId), p_objExp);
+            }
+        }
     }
 }
