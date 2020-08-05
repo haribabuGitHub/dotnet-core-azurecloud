@@ -1,5 +1,6 @@
 ﻿using Claims.Db;
 using Claims.Model;
+using Claims.Security.Encryption;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Primitives;
@@ -22,7 +23,7 @@ namespace Claims.CommonAPI
 
             StringValues headerClientId = string.Empty;
             accessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
-            int host = int.Parse(headerClientId);
+            int host = int.Parse(RMCryptography.DecryptString(headerClientId));
             var connectionStringSet = mtConnectionStrings[host];
             if (connectionStringSet != null)
             {
