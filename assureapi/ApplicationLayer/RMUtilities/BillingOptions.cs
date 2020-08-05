@@ -5,7 +5,7 @@ using System.Xml;
 using System.Text;
 using Claims.Common;
 using Claims.ExceptionTypes;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

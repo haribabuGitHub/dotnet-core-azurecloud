@@ -7,7 +7,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Claims.Common;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Settings;
     using Microsoft.AspNetCore.Mvc;

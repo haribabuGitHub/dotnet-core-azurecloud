@@ -6,7 +6,7 @@ using System.Configuration;
 using System.Data;
 using System.Collections;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Common
 {

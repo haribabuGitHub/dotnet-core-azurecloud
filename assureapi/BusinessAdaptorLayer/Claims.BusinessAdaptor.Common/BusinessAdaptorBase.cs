@@ -1,5 +1,5 @@
 ﻿using Claims.Security;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
 

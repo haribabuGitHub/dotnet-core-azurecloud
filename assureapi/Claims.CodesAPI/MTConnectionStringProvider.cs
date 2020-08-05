@@ -7,7 +7,7 @@ namespace Claims.CodesAPI
 {
     using System.Collections.Generic;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;

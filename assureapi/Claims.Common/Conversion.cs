@@ -1,6 +1,6 @@
 ﻿using Claims.Cache;
 using Claims.ExceptionTypes;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using System;

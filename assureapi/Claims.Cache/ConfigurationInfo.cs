@@ -1,6 +1,6 @@
 ﻿using Claims.Common;
 using Claims.Db;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;

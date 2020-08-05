@@ -12,7 +12,7 @@ namespace Claims.JwtAuthenticator
     using Org.BouncyCastle.Security;
     using Microsoft.AspNetCore.Authentication;
     using Microsoft.Extensions.Configuration;
-    using Claims.Model;
+    using Claims.Models;
 
     /// <summary>
     /// ISecureDataFormat methods Protect and UnProtect used for JWT creation and validation

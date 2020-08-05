@@ -9,7 +9,7 @@ using Claims.Security;
 using Claims.ExceptionTypes;
 using System.Globalization;
 using System.Threading;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

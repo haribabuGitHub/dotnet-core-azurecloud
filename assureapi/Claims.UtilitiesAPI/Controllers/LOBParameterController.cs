@@ -7,7 +7,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using System;
     using System.Xml.Linq;
     using Claims.Common;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Mvc;

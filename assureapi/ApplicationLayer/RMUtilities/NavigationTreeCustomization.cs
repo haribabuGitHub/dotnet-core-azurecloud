@@ -6,7 +6,7 @@ using Claims.ExceptionTypes;
 using System.Collections;
 using System.Xml.Linq;
 using Claims.Settings;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

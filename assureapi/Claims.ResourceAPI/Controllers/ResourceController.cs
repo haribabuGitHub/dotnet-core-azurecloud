@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Claims.Model;
+using Claims.Models;
 using Claims.ResourceAPI.Helpers;
 using Claims.Security;
 using Claims.Security.Encryption;

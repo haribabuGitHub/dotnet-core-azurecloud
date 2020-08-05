@@ -11,7 +11,7 @@ using System.Xml.XPath;
 using Claims.ExceptionTypes;
 using System.Collections;
 using System.Collections.Generic;
-using Claims.Model;
+using Claims.Models;
 using Claims.Security;
 
 namespace Claims.Application.RMUtilities

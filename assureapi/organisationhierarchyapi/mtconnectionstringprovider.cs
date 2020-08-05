@@ -6,7 +6,7 @@ namespace Claims.OrganisationHierarchyAPI
 {
     using System.Collections.Generic;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;

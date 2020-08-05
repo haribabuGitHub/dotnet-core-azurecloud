@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Claims.Common;
 using Claims.ExceptionTypes;
 using System.Xml;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

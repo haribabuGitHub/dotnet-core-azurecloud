@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Claims.Common;
-using Claims.Model;
+using Claims.Models;
 using System;
 
 namespace Claims.Application.RMUtilities

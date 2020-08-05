@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Claims.Model
+namespace Claims.Models
 {
     public class ConnectionStrings
     {

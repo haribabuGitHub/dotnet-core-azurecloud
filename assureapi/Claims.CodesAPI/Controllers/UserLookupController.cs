@@ -14,7 +14,6 @@ namespace Claims.CodesAPI.Controllers
     using Claims.CodesAPI.UserGroupList;
     using Claims.Common;
     using Claims.Db;
-    using Claims.Model;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;

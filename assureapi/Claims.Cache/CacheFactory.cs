@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Claims.Common;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using StackExchange.Redis.Extensions.Binary;
 using StackExchange.Redis.Extensions.Core;
@@ -58,18 +59,40 @@ namespace Claims.Cache
         /// </summary>
         /// <param name="serializer">Serialization method specifier</param>
         /// <returns>An object of LocalCacheTable with Serialization specified</returns>
-        public static ICache CreateCacheFactory(IConfiguration configuration, ISerializer serializer = null)
+        public static ICache CreateCacheFactory(CacheTypeEnumeration.eCacheType cacheType, IConfiguration configuration, ISerializer serializer = null)
         {
+            ICache objCache = null;
+            switch (cacheType)
+            {
+                case CacheTypeEnumeration.eCacheType.Local:
+                    objCache = new LocalCacheTable();
+                    break;
+                case CacheTypeEnumeration.eCacheType.Redis:
+                    if (serializer == null)
+                    {
+                        serializer = new JilSerializer();
+                    }
 
-            //if (serializer == null)
-            //    serializer = new JilSerializer();
+                    objCache = new RedisCache(serializer, Initialize(configuration));
+                    break;
+                default:
+                    break;
+            }
 
-            //ICache objCache = new RedisCache(serializer, Initialize(configuration));
-            //return objCache;
-
-            ICache objCache = new LocalCacheTable();
             return objCache;
+        }
+    }
 
+    internal class CacheTypeEnumeration
+    {
+        /// <summary>
+        /// Enumeration for Cache Type. It will be used to Instantiate appropriate Class.
+        /// </summary>
+        public enum eCacheType
+        {
+            Local = 1,
+            //Memcached = 2,
+            Redis = 3,
         }
     }
 
@@ -87,6 +110,19 @@ namespace Claims.Cache
         public CacheCommonFunctions(IConfiguration configData)
         {
             localConfig = configData;
+        }
+
+        /// <summary>
+        /// This function retrieves the CacheType value from config and then instantiates appropriate class based on value from config.
+        /// If this key is not available in config then it will instantiate the Local Cache Type
+        /// </summary>
+        internal static CacheTypeEnumeration.eCacheType CacheType(IConfiguration configData)
+        {
+            string sCacheLocation = string.Empty;
+            CacheTypeEnumeration.eCacheType enumCacheType;
+            sCacheLocation = configData.GetValue<string>("CacheMode") ?? "Local";
+            enumCacheType = (CacheTypeEnumeration.eCacheType)Enum.Parse(typeof(CacheTypeEnumeration.eCacheType), sCacheLocation);
+            return enumCacheType;
         }
 
         /// <summary>
@@ -117,7 +153,7 @@ namespace Claims.Cache
             try
             {
                 ISerializer objSerializer = GetSerialization<T>();
-                ICache objCache = CacheFactory.CreateCacheFactory(localConfig, objSerializer);
+                ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
                 return objCache.Get<T>(Key, p_iClientId);
             }
             catch (StackExchange.Redis.RedisConnectionException ex)
@@ -145,7 +181,7 @@ namespace Claims.Cache
             try
             {
                 ISerializer objSerializer = GetSerialization<T>();
-                ICache objCache = CacheFactory.CreateCacheFactory(localConfig, objSerializer);
+                ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
                 return objCache.Add(Key, p_iClientId, Value);
             }
             catch (StackExchange.Redis.RedisConnectionException ex)
@@ -193,7 +229,7 @@ namespace Claims.Cache
         {
             try
             {     
-                ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
+                ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig);
                 return objCache.Remove(Key, p_iClientId);
             }
             catch (StackExchange.Redis.RedisConnectionException ex)
@@ -231,7 +267,7 @@ namespace Claims.Cache
         {          
             try
             {
-                ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
+                ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig);
                 return objCache.ContainsKey(Key, p_iClientId);
             }
             catch(StackExchange.Redis.RedisConnectionException ex)
@@ -255,7 +291,7 @@ namespace Claims.Cache
         {
             try
             {
-                ICache objCache = CacheFactory.CreateCacheFactory(localConfig);
+                ICache objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig);
                 return objCache.RemoveKeys();
             }
             catch (StackExchange.Redis.RedisConnectionException ex)

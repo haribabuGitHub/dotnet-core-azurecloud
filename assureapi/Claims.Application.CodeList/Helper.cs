@@ -6,7 +6,7 @@ using System.Text;
 using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
-using Claims.Model;
+using Claims.Models;
 using Claims.Settings;
 
 namespace Claims.Application.CodeList

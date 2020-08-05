@@ -1,5 +1,5 @@
 ﻿using Claims.Common;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 
 namespace Claims.Settings

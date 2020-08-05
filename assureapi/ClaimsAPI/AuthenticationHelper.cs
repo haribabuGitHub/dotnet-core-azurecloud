@@ -10,7 +10,7 @@ using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.JwtAuthenticator;
-using Claims.Model;
+using Claims.Models;
 using Claims.Security;
 using Claims.Security.Authentication;
 using Claims.Security.Encryption;

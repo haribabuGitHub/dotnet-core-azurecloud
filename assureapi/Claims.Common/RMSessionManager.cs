@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 using System.Data;
 
 namespace Claims.Common

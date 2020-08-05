@@ -2,7 +2,7 @@
 {
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Claims.Model;
+    using Claims.Models;
 
     public static class ServiceConfigurator
     {

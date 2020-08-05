@@ -14,7 +14,6 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Xml.XPath;
     using Claims.BusinessAdaptor.Common;
     using Claims.Common;
-    using Claims.Model;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;

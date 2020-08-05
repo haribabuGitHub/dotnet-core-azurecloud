@@ -14,7 +14,7 @@
     using System.Net.Http;
     using System.Net.Http.Formatting;
     using System.Threading.Tasks;
-    using Claims.Model;
+    using Claims.Models;
 
     /// <summary>
     /// A class can be used to manage user session and access other RMA api route

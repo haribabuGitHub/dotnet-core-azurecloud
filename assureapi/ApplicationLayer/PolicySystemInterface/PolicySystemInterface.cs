@@ -3,7 +3,7 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Security;
 using Claims.Settings;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Xml;

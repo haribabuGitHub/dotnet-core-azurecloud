@@ -11,7 +11,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.BusinessAdaptor.Common;
     using Claims.BusinessAdaptor.RMUtilities;
     using Claims.Common;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Helpers;

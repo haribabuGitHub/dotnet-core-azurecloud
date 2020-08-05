@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using Microsoft.Extensions.Configuration;
 using System.IO;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.AspNetCore.Http;
 
 namespace CacheTestProject

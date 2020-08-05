@@ -103,7 +103,7 @@ namespace Claims.CodesAPI.Helpers
             sShortCode = bOracleCaseInSensitive ? " UPPER(" + sShortCode + ") " : " " + sShortCode + " ";
             sDesc = bOracleCaseInSensitive ? " UPPER(" + sDesc + ") " : " " + sDesc + " ";
             sParentDesc = bOracleCaseInSensitive ? " UPPER(" + sParentDesc + ") " : " " + sParentDesc + " ";
-
+            
             string sQuickLookupValue = requestParams.ContainsKey("qklookupvalue") ? requestParams.Where(x => x.Key.Contains("qklookupvalue")).FirstOrDefault().Value : string.Empty;
             if (!string.IsNullOrEmpty(sQuickLookupValue))
             {

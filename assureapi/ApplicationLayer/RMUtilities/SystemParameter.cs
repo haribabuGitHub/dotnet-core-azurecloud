@@ -4,7 +4,7 @@ using Claims.ExceptionTypes;
 using Claims.Security;
 using Claims.Security.Encryption;
 using Claims.Settings;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections;

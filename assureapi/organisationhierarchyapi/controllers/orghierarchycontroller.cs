@@ -10,7 +10,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using System.Threading.Tasks;
     using Claims.Common;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Helpers;
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
