@@ -48,16 +48,6 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// Gets GeneralSystemParameter schema.
-        /// </summary>
-        /// <returns>GeneralSystemParameter schema.</returns>
-        [Obsolete]
-        /// <summary>
-        /// Gets GeneralSystemParameter schema.
-        /// </summary>
-        /// <returns>GeneralSystemParameter schema.</returns>
-        [Obsolete]
-        /// <summary>
         /// Gets the general system parameter.
         /// </summary>
         /// <returns>The general system parameters.</returns>
