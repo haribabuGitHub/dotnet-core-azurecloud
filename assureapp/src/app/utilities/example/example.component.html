@@ -45,3 +45,137 @@
     </div>
 
   </div>
+  
+  
+  <div class="form-group" [formGroup]="registerForm" style="padding: 28px;
+">
+
+    <div class="form-group">
+      <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Button Control'">
+      </assureclaims-common-label>
+      <div>
+       
+        <assureclaims-common-button tabindex="0" iconname="save" >
+
+        </assureclaims-common-button>
+      </div>
+      
+
+        
+
+            
+    </div>
+    <div class="row">
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Checkbox Control'">
+        </assureclaims-common-label>
+
+        <div>
+
+          <assureclaims-common-checkbox id="checkboxchecked" labelPosition="after"
+          arialabelledby="lbl_checkboxchecked" formControlName="checkboxchecked">
+          </assureclaims-common-checkbox>
+        </div>
+         
+          
+      </div>
+
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_label" [text]="'Label Control'">
+        </assureclaims-common-label>
+
+      </div>
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_label" [text]="'Dropdown Control'">
+        </assureclaims-common-label>
+
+        <div>
+          <assureclaims-common-dropdown id="xybionMBRBankAccXyb" labelPosition="after"  [options]="DropdownOptions"
+        arialabelledby="lbl_xybionMBRBankAccXyb"  formControlName="selectedDropdown">
+        </assureclaims-common-dropdown>
+        </div>
+        
+
+      </div>
+    
+    </div>
+
+    <div class="row">
+<div class="col-md-4">
+
+  <assureclaims-common-label id="lbl_label" [text]="'Number Control'">
+  </assureclaims-common-label>
+
+
+    <div>
+      <assureclaims-common-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
+    formControlName="codeList">
+  </assureclaims-common-textinput>
+    </div>
+    
+</div>
+
+
+<div class="col-md-4">
+
+  <assureclaims-common-label id="lbl_label" [text]="'Password Control'">
+  </assureclaims-common-label>
+  <div>
+    <assureclaims-common-textinput type="password" id="digital360Password"
+      arialabelledby="lbl_digital360Password" labelPosition="after"
+        formControlName="Passwordvalue">
+      </assureclaims-common-textinput>
+
+</div>
+</div>
+
+
+<div class="col-md-4">
+
+  <assureclaims-common-label id="lbl_label" [text]="'Radio Control Group'">
+  </assureclaims-common-label>
+  <div>
+<assureclaims-common-radio label="Radio 1" labelPosition="after"
+           name="radiovalue" formControlName="radiovalue" value="0">
+        </assureclaims-common-radio> 
+        
+        
+      
+
+      
+     
+
+</div>
+</div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Text Input Control'">
+        </assureclaims-common-label>
+
+        <div>
+          <assureclaims-common-textinput id="digital360Url" arialabelledby="lbl_digital360Url" labelPosition="after"
+          formControlName="textinputValue">
+        </assureclaims-common-textinput>
+
+        </div>
+
+      </div>
+      <div class="col-md-4">
+        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Timepicker Control'">
+        </assureclaims-common-label>
+        <div>
+
+          <assureclaims-common-timepicker [format]="12" formControlName="timepickervalue"></assureclaims-common-timepicker>
+     
+        </div>
+
+      </div>
+    </div>
+
+
+    
+  </div>
+
+

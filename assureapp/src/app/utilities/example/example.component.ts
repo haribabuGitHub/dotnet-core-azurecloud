@@ -1,10 +1,11 @@
-import { Component, ElementRef, ViewChild, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, ViewChild, SimpleChanges, OnInit } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
-import { FormControl } from '@angular/forms';
+import { FormControl, FormGroup, FormBuilder } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocomplete } from '@angular/material/autocomplete';
 import { MatChipInputEvent } from '@angular/material/chips';
 import { Observable } from 'rxjs';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { map, startWith } from 'rxjs/operators';
 export interface Fruit {
   name: string;
@@ -12,18 +13,20 @@ export interface Fruit {
 
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode }
   from 'assureclaims-common';
+import { List } from 'immutable';
 
 @Component({
   selector: 'app-example',
   templateUrl: './example.component.html',
   styleUrls: ['./example.component.scss']
 })
-export class ExampleComponent {
+export class ExampleComponent implements OnInit {
   title = 'angular-example';
   gridid = 'codelookuptext1';
   lookupType = ELookupType;
   lookupModeType = Mode;
   GridModeValues = GridMode;
+  registerForm: FormGroup;
   rowSelectionTypeValues = RowSelectionType;
   gridRequest: IRequest = {
     url: 'https://systemuserlist.getsandbox.com/codes?',
@@ -89,21 +92,63 @@ export class ExampleComponent {
   separatorKeysCodes: number[] = [ENTER, COMMA];
   fruitCtrl = new FormControl();
   filteredFruits: Observable<string[]>;
+  xybionBankOptions: List<any>;
+
   fruits: string[] = ['Lemon'];
   allFruits: string[] = ['Apple', 'Lemon', 'Lime', 'Orange', 'Strawberry'];
 
   @ViewChild('fruitInput', { static: false }) fruitInput: ElementRef<HTMLInputElement>;
   @ViewChild('auto', { static: false }) matAutocomplete: MatAutocomplete;
-
-  constructor() {
+  DropdownOptions: any;;
+  //formBuilder: any;
+  getxybionOptionList() {
+    const xybionBankOptions = List<any>([{ label: 'None', value: 0 },{ label: 'ew', value: 5 }, { label: 'ICIC', value: 3 },
+    { label: 'MKEFTBankAcc', value: 4 },
+    { label: 'new bank Dec19', value: 7 },
+    { label: 'yer', value: 6 }])
+    return xybionBankOptions;
+  }
+  constructor(private fb:FormBuilder) {
     this.filteredFruits = this.fruitCtrl.valueChanges.pipe(
       startWith(null),
       map((fruit: string | null) => fruit ? this._filter(fruit) : this.allFruits.slice()));
   }
+  ngOnInit(): void {
+     this.registerForm = this.fb.group({
+     checkboxchecked:[true],
+    dropdownOptions:[],
+    selectedDropdown:[4],
+    codeList:[10],
+    Passwordvalue:['hhhhhtestpass'],
+    radiovalue: ['1'],
+    textinputValue:['test name text'],
+     timepickervalue:['8:00 AM']
+  });  
 
+  this.DropdownOptions = this.getxybionOptionList();
+  
+   /* this.registerForm = this.fb.group({
+   checkboxchecked:[false],
+    dropdownOptions: [],
+    selectedDropdown:[0],
+    codeList:[0],
+    Passwordvalue:[''],
+    radiovalue: ['0'],
+    textinputValue:[''],
+    timepickervalue:['']
+
+});    */
+  }
+
+  
 
   ngOnChange(changes: SimpleChanges) {
-    debugger
+   
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.DropdownOptions = this.getxybionOptionList();
+    }
+
+    
   }
   open() {
     debugger;
