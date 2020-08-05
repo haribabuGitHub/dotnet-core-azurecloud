@@ -1130,6 +1130,13 @@ namespace Claims.Application.RMUtilities
                                 objElemTemp.InnerText = strTemp;
                                 objElemParent.AppendChild(objElemTemp);
 
+                                strTemp = string.Empty;
+                                this.GetMedicalReserveType(sLobCode, ref strTemp);
+                                objElemTemp = objDOM.CreateElement("MedicalReserveTypeIds");
+                                objElemTemp.InnerText = strTemp;
+                                objElemParent.AppendChild(objElemTemp);
+
+
                                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
                                 strTemp = string.Empty;
                                 objElemTemp = objDOM.CreateElement("PerReserveTypesBalance");
@@ -1744,6 +1751,11 @@ namespace Claims.Application.RMUtilities
                 SaveCollOptions(alQuery, p_objXmlDocument, "SYS_RES_COLL_NOT_ALLOWED", "RsvCollRsvTypeCodeListIds"); 
                 SavePerReserveTypes(alQuery, p_objXmlDocument);
 				SaveReserveTypes(alQuery,p_objXmlDocument);
+                if (sLobCode.Equals("844") || sLobCode.Equals("243"))
+                {
+                    SaveMedicalReserveTypes(alQuery, p_objXmlDocument);
+                }
+
                 SaveRSWClaimTypesAndStatus(alQuery, p_objXmlDocument);
 				objNode=p_objXmlDocument.SelectSingleNode("//Duplicate");
 				if(objNode != null)
@@ -2357,58 +2369,119 @@ namespace Claims.Application.RMUtilities
 			}
 			return true;
         }
+
+        private void SaveMedicalReserveTypes(ArrayList p_alSql, XmlDocument p_objDOC)
+        {
+            string sSQL = string.Empty;
+            string[] arrIds = null;
+            XmlNode objNode = null;
+            string sLobCode = string.Empty;
+            Dictionary<string, object> sqlParamater = new Dictionary<string, object>();
+            try
+            {
+                objNode = p_objDOC.SelectSingleNode(".//LineOfBusiness");
+                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
+                {
+                    sLobCode = objNode.InnerText;
+                }
+
+                objNode = p_objDOC.SelectSingleNode("//MedicalReserveTypeIds");
+                if (objNode != null)
+                {
+                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sDSN))
+                    {
+                        objConn.Open();
+                        objConn.ExecuteNonQuery("DELETE from SYS_LOB_MED_RESERVES where LINE_OF_BUS_CODE=" + sLobCode);
+                    }
+
+                    if (objNode.InnerText != null)
+                    {
+                        if (!objNode.InnerText.Trim().Equals(string.Empty))
+                        {
+                            arrIds = objNode.InnerText.Split(' ');
+                            foreach (string sTemp in arrIds)
+                            {
+                                if (!sTemp.Trim().Equals(string.Empty))
+                                {
+                                    sqlParamater.Add("lobCode", sLobCode);
+                                    sqlParamater.Add("sTemp", sTemp);
+                                    sSQL = "SELECT reserve_type_code FROM SYS_LOB_MED_RESERVES WHERE LINE_OF_BUS_CODE= ~lobCode~ AND reserve_type_code=~sTemp~";
+                                    using (DbReader objRead = DbFactory.ExecuteReader(m_sDSN, sSQL, sqlParamater))
+                                    {
+                                        sqlParamater.Clear();
+                                        if (!objRead.Read())
+                                        {
+                                            sSQL = "INSERT INTO SYS_LOB_MED_RESERVES(reserve_type_code,LINE_OF_BUS_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
+                                                + sTemp + "','" + sLobCode + "','" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
+                                            p_alSql.Add(sSQL);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("LOCParms.SaveReserveTypes.Error", m_iClientId), p_objEx);
+            }
+        }
+
         /// <summary>
         /// function to save Claim Type and Status used for Reserve WorkSheet
         /// </summary>
         /// <param name="p_alSql"></param>
         /// <param name="p_objDOC"></param>
         /// <returns></returns>
-        private bool SaveRSWClaimTypesAndStatus(ArrayList p_alSql,XmlDocument p_objDOC)
+        private bool SaveRSWClaimTypesAndStatus(ArrayList p_alSql, XmlDocument p_objDOC)
         {
-            string sSQL = "";
+            string sSQL = string.Empty;
             string[] arrRSW = null;
-            XmlNode objNode = null;                    
-            string sLobCode = "";
+            XmlNode objNode = null;
+            string sLobCode = string.Empty;
             try
             {
-                objNode=p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-						sLobCode=objNode.InnerText;
-				}
+                objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
+                if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
+                {
+                    sLobCode = objNode.InnerText;
+                }
 
                 objNode = p_objDOC.SelectSingleNode("//GetAllRSWClaimTypes");
                 if (objNode != null)
-                {                       
-                   
+                {
                     sSQL = "DELETE from SYS_LOB_RSW_CLAIM_TYPE where LINE_OF_BUS_CODE=" + sLobCode;
-                    p_alSql.Add(sSQL); 
-                    if (objNode.InnerText != null)
+                    p_alSql.Add(sSQL);
+                    if (!string.IsNullOrEmpty(objNode.InnerText))
                     {
-                        if (!objNode.InnerText.Trim().Equals(""))
+                        if (!objNode.InnerText.Trim().Equals(string.Empty))
                         {
                             arrRSW = objNode.InnerText.Trim().Split(new char[] { ' ' });
                             foreach (string sClaimType in arrRSW)
                             {
-                                if (!sClaimType.Trim().Equals(""))
+                                if (!sClaimType.Trim().Equals(string.Empty))
                                 {
                                     sSQL = "INSERT INTO SYS_LOB_RSW_CLAIM_TYPE(LINE_OF_BUS_CODE,CLAIM_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES("
                                                 + sLobCode + "," + sClaimType + ",'" + m_sUserName + "','" + Conversion.ToDbDateTime(DateTime.Now) + "')";
                                     p_alSql.Add(sSQL);
                                 }
                             }
-                         }
+                        }
 
-                    }                                
-                } 
+                    }
+                }
 
                 objNode = p_objDOC.SelectSingleNode("//GetAllRSWClaimStatus");
                 if (objNode != null)
                 {
 
                     sSQL = "DELETE from SYS_LOB_RSW_CLAIM_STATUS where LINE_OF_BUS_CODE=" + sLobCode;
-                    p_alSql.Add(sSQL);                    
+                    p_alSql.Add(sSQL);
                     if (objNode.InnerText != null)
                     {
                         if (!objNode.InnerText.Trim().Equals(""))
@@ -2428,7 +2501,7 @@ namespace Claims.Application.RMUtilities
 
                     }
                 }
-            } 
+            }
             catch (RMAppException p_objEx)
             {
                 throw p_objEx;
@@ -2513,6 +2586,40 @@ namespace Claims.Application.RMUtilities
 			//	objElemTemp=null;
 			//}
 		}
+
+        /// <summary>
+		/// Gets the Reserve type
+		/// </summary>
+		/// <param name="p_sLobCode">LOB code</param>
+		/// <returns>Xml containing the Reserve types</returns>
+		public void GetMedicalReserveType(string p_sLobCode, ref string strCodeId)
+        {
+            StringBuilder sbSQL = new StringBuilder();
+            try
+            {
+                string sSQL = "SELECT SYS_LOB_MED_RESERVES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_LOB_MED_RESERVES, CODES_TEXT, CODES " +
+                    "WHERE SYS_LOB_MED_RESERVES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
+                    "CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES_TEXT.LANGUAGE_CODE = 1033  AND CODES.DELETED_FLAG <> -1 AND SYS_LOB_MED_RESERVES.LINE_OF_BUS_CODE = " + p_sLobCode +
+                    " ORDER BY CODES_TEXT.CODE_DESC";
+
+                sbSQL = CommonFunctions.PrepareMultilingualQuery(sSQL, "RESERVE_TYPE", this.LanguageCode, this.localConfig);
+                using (DbReader objReader = DbFactory.GetDbReader(this.m_sDSN, sbSQL.ToString()))
+                {
+                    while (objReader.Read())
+                    {
+                        strCodeId = strCodeId + " " + Conversion.ConvertObjToStr(objReader.GetValue(0));
+                    }
+                }
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw p_objEx;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", this.m_iClientId), p_objEx);
+            }
+        }
 
         public void GetReserveTypeForDedTab(string p_sLobCode, string p_sClaimCode, bool bReserveByClaim, ref string strCodeId)
         {

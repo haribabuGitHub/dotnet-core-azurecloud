@@ -64,7 +64,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
-                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
+                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
 
                 return new OkObjectResult(objPaymentParameter);
             }
@@ -101,7 +101,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
-                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
+                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
 
                 return new OkObjectResult(objPaymentParameter);
             }

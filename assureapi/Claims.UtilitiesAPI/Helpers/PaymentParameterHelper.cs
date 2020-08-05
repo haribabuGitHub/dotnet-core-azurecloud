@@ -7,15 +7,18 @@ namespace Claims.UtilitiesAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Drawing.Printing;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Model;
     using Claims.Models;
-    using Claims.ResourceAPI.Helpers;
     using Claims.Security;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// Helper class for Payment Parameter Setup.
@@ -29,7 +32,8 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="objUserLogin">UserLogin instance.</param>
         /// <param name="configKeys">AppSetting Configuration.</param>
         /// <param name="connectionStringKeys">ConnectionString List.</param>
-        internal void LoadPaymentParameter(PaymentParameter objPaymentParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        /// <param name="authToken">Authen</param>
+        internal void LoadPaymentParameter(PaymentParameter objPaymentParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
@@ -38,163 +42,201 @@ namespace Claims.UtilitiesAPI.Helpers
                 objPaymentParameter.DistributionTypeList = objUtilitiesHelper.SetCodeListInfo(objPaymentParameter.DistributionTypeId, objCache);
             }
 
+            objPaymentParameter.ScheduleDayList = this.GetScheduleDayList(objUserLogin, configKeys, connectionStringKeys);
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             Dictionary<string, string> resoureItem;
             IDictionary<string, object> objItem;
             int index = 1;
-            int pageId = 576;
-
-            objPaymentParameter.OrgLevelList = objUtilitiesHelper.LoadOrgHierarchy(objUserLogin.objRiskmasterDatabase.ConnectionString);
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "printCheck", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new Dictionary<string, object>();
-                switch (item.Key)
-                {
-                    case "printCheck_option1":
-                        objItem.Add("value", (int)ConstantId.Zero);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option2":
-                        objItem.Add("value", (int)ConstantId.One);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option3":
-                        objItem.Add("value", (int)ConstantId.Two);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option4":
-                        objItem.Add("value", (int)ConstantId.Three);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option5":
-                        objItem.Add("value", (int)ConstantId.Four);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "printCheck_option6":
-                        objItem.Add("value", (int)ConstantId.Five);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                }
-            }
-
-            objPaymentParameter.PrintCheckToFileList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "timeFrame", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new Dictionary<string, object>();
-                switch (item.Key)
-                {
-                    case "timeFrame_option1":
-                        objItem.Add("value", (int)ConstantId.Zero);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "timeFrame_option2":
-                        objItem.Add("value", (int)ConstantId.One);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            objPaymentParameter.TimeFrameList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "scheduleDay", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new Dictionary<string, object>();
-                switch (item.Key)
-                {
-                    case "scheduleDay_option1":
-                        objItem.Add("value", (int)ConstantId.Zero);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "scheduleDay_option2":
-                        objItem.Add("value", (int)ConstantId.One);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "scheduleDay_option3":
-                        objItem.Add("value", (int)ConstantId.Two);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    case "scheduleDay_option4":
-                        objItem.Add("value", (int)ConstantId.Three);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-
-            objPaymentParameter.SchedulecheckList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "printerList", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new Dictionary<string, object>();
-                switch (item.Key)
-                {
-                    case "printerList_option1":
-                        objItem.Add("value", (int)ConstantId.Zero);
-                        objItem.Add("label", item.Value);
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
 
             try
             {
-                foreach (string printer in PrinterSettings.InstalledPrinters)
+                using (var httpClient = new HttpClient())
                 {
-                    if (printer == objPaymentParameter.PrinterName)
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        objPaymentParameter.PrinterId = index;
+                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
                     }
 
-                    objItem = new Dictionary<string, object>
+                    var response = httpClient.GetAsync("resource/pages/576");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            objPaymentParameter.Errors.Add(objApiMessage);
+                            return;
+                        }
+                    }
+                }
+
+                objPaymentParameter.OrgLevelList = objUtilitiesHelper.LoadOrgHierarchy(objUserLogin.objRiskmasterDatabase.ConnectionString);
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("printCheck")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "printCheck_option1":
+                            objItem.Add("value", (int)ConstantId.Zero);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "printCheck_option2":
+                            objItem.Add("value", (int)ConstantId.One);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "printCheck_option3":
+                            objItem.Add("value", (int)ConstantId.Two);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "printCheck_option4":
+                            objItem.Add("value", (int)ConstantId.Three);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "printCheck_option5":
+                            objItem.Add("value", (int)ConstantId.Four);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "printCheck_option6":
+                            objItem.Add("value", (int)ConstantId.Five);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                objPaymentParameter.PrintCheckToFileList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("timeFrame")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "timeFrame_option1":
+                            objItem.Add("value", (int)ConstantId.Zero);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "timeFrame_option2":
+                            objItem.Add("value", (int)ConstantId.One);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objPaymentParameter.TimeFrameList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("scheduleDay")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "scheduleDay_option1":
+                            objItem.Add("value", (int)ConstantId.Zero);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "scheduleDay_option2":
+                            objItem.Add("value", (int)ConstantId.One);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "scheduleDay_option3":
+                            objItem.Add("value", (int)ConstantId.Two);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        case "scheduleDay_option4":
+                            objItem.Add("value", (int)ConstantId.Three);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objPaymentParameter.SchedulecheckList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "printerList_option1":
+                            objItem.Add("value", (int)ConstantId.Zero);
+                            objItem.Add("label", item.Value);
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                try
+                {
+                    foreach (string printer in PrinterSettings.InstalledPrinters)
+                    {
+                        if (printer == objPaymentParameter.PrinterName)
+                        {
+                            objPaymentParameter.PrinterId = index;
+                        }
+
+                        objItem = new Dictionary<string, object>
                     {
                         { "value", index },
                         { "label", printer },
                     };
-                    index++;
-                    lstItem.Add(objItem);
+                        index++;
+                        lstItem.Add(objItem);
+                    }
                 }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    // Log PrinterList Load Error
+                }
+
+                objPaymentParameter.PrinterList = lstItem;
+                objPaymentParameter.PrinterPaperBinList = this.LoadPaperBin(objPaymentParameter.PrinterName);
+
+                objPaymentParameter.DupCriteriaList = this.GetDuplicatePaymentCriteriaList(objPaymentParameter.DupCriteria, objPaymentParameter.DuplicateNoOfDays, resoureItem);
+
+                objPaymentParameter.PaymentNotificationList = this.GetPaymentNotificationList(objUserLogin, configKeys, connectionStringKeys, resoureItem);
             }
-            catch (System.ComponentModel.Win32Exception)
+            catch (Exception ex)
             {
-                // Log PrinterList Load Error
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = ex.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                objPaymentParameter.Errors.Add(objApiMessage);
             }
-
-            objPaymentParameter.PrinterList = lstItem;
-            objPaymentParameter.PrinterPaperBinList = this.LoadPaperBin(objPaymentParameter.PrinterName);
-
-            objPaymentParameter.DupCriteriaList = this.GetDuplicatePaymentCriteriaList(objPaymentParameter.DupCriteria, objPaymentParameter.DuplicateNoOfDays, objUserLogin, configKeys, connectionStringKeys);
-
-            objPaymentParameter.PaymentNotificationList = this.GetPaymentNotificationList(objUserLogin, configKeys, connectionStringKeys);
-            objPaymentParameter.ScheduleDayList = this.GetScheduleDayList(objUserLogin, configKeys, connectionStringKeys);
         }
 
         /// <summary>
@@ -373,7 +415,7 @@ namespace Claims.UtilitiesAPI.Helpers
             return lstScheduleDate;
         }
 
-        private List<PaymentNotification> GetPaymentNotificationList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        private List<PaymentNotification> GetPaymentNotificationList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, Dictionary<string, string> resoureItem)
         {
             int notifyType = 0;
             string temp = string.Empty;
@@ -382,7 +424,7 @@ namespace Claims.UtilitiesAPI.Helpers
             List<PaymentNotification> lstPaymentNotification = new List<PaymentNotification>();
             Dictionary<int, string> dictNotifyPeriod = new Dictionary<int, string>();
             Dictionary<int, string> dictDateCriteria = new Dictionary<int, string>();
-            this.GetPaymentResourceItems(objUserLogin, configKeys, connectionStringKeys, dictNotifyPeriod, dictDateCriteria);
+            this.GetPaymentResourceItems(dictNotifyPeriod, dictDateCriteria, resoureItem);
 
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
             {
@@ -417,12 +459,11 @@ namespace Claims.UtilitiesAPI.Helpers
             return lstPaymentNotification;
         }
 
-        private void GetPaymentResourceItems(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, Dictionary<int, string> dictNotifyPeriod, Dictionary<int, string> dictDateCriteria)
+        private void GetPaymentResourceItems(Dictionary<int, string> dictNotifyPeriod, Dictionary<int, string> dictDateCriteria, Dictionary<string, string> resoureItem)
         {
-            int pageId = 576;
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "notifyPeriod", pageId);
-            foreach (var item in resoureItem)
+            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
+            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("notifyPeriod")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
             {
                 switch (item.Key)
                 {
@@ -449,8 +490,9 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
             }
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "dateCriteria", pageId);
-            foreach (var item in resoureItem)
+            filteredResoureItem.Clear();
+            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("dateCriteria")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
             {
                 switch (item.Key)
                 {
@@ -492,15 +534,14 @@ namespace Claims.UtilitiesAPI.Helpers
             return lstPaperBin;
         }
 
-        private List<IDictionary<string, object>> GetDuplicatePaymentCriteriaList(int selectedDupCriteria, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        private List<IDictionary<string, object>> GetDuplicatePaymentCriteriaList(int selectedDupCriteria, int dupNoOfDays, Dictionary<string, string> resoureItem)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> resoureItem;
+            Dictionary<string, string> filteredResoureItem;
             IDictionary<string, object> objItem;
-            int pageId = 576;
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "dupPaymentCriteria", pageId);
-            foreach (var item in resoureItem)
+            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("dupPaymentCriteria")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
             {
                 objItem = new Dictionary<string, object>();
                 switch (item.Key)
