@@ -446,12 +446,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
             }
+
             // fill out the sorting pair(sort column and sort order)
             foreach (var sortPair in request.Query.Where(x => x.Key.Contains("_sort")))
             {
                 if (!string.IsNullOrEmpty(sortPair.Value.ToString()))
                 {
-                    if (sortPair.Value.ToString().Contains("-"))
+                    if (sortPair.Value.ToString().StartsWith("-"))
                     {
                         sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
                         sortOrder = "Desc";
