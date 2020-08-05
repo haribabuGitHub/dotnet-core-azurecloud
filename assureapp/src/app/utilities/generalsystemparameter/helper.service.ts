@@ -233,6 +233,7 @@ export class GeneralsystemparameterService {
       // useSingleUserStrataWare: [false],
       doOfacCheck: [false],
       p2Url: [''],
+      // changePayeeName:[0],
       selectedClaimLink: [''],
       // psoEventId: [0],
       enhancedNotesThreshold: [0],
@@ -332,7 +333,7 @@ export class GeneralsystemparameterService {
       fasPassword: [''], //doubt
       fasFolder: [''],//do
       incidentEvalDate: [],//doubt
-      extendEvaluationMode: [],//doubt
+      extendEvaluationMode: [60],//doubt
       extendEvaluationModeActivationCode: [],//doubt
       tempAccessCount: [''],//doubt
       tempAccessEval: [],//doubt
@@ -523,7 +524,8 @@ set claimLobListOption(val) {
       { name: 'ruleenginemodule', title: 'Rule Engine' },
       { name: 'scripteditormodule', title: 'Script Editor' },
       { name: 'tempaccessmodule', title: 'Temp Access' },
-      { name: 'vssmodule', title: 'VSS' }
+      { name: 'vssmodule', title: 'VSS' },
+      { name: 'tokenaccessmodule', title: 'Token Access'}
     ]);
     return assureClaimModuleSectionList;
   }

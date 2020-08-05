@@ -13,14 +13,17 @@ export class TempAccessComponent implements OnInit , OnChanges{
   moduleName = '';
   activateValue = false;
   label = '';
+  tempAccessMode = 0;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
 
   licenceOptions: List<any>;
 
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+   this.tempAccessMode = this.parentFormGroup.get('useTempAccess').value;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -28,5 +31,7 @@ export class TempAccessComponent implements OnInit , OnChanges{
       this.licenceOptions = this.helper.licenceOptions;
     }
   }
+  onChange = () => {
 
+  }
 }
