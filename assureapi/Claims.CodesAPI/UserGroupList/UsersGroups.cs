@@ -173,19 +173,19 @@ namespace Claims.CodesAPI.UserGroupList
                     {
                         switch (filterKey)
                         {
-                            case "loginName":
+                            case "loginname":
                                 sbSql.Append("  AND (UPPER(USER_DETAILS_TABLE.LOGIN_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
                                 break;
                             case "name":
                                 sbSql.Append("  AND (UPPER(USER_TABLE.LAST_NAME||','||USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
                                 break;
-                            case "lastName":
+                            case "lastname":
                                 sbSql.Append("  AND (UPPER(USER_TABLE.LAST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
                                 break;
-                            case "firstName":
+                            case "firstname":
                                 sbSql.Append("  AND (UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
                                 break;
-                            case "userType":
+                            case "usertype":
                                 userGroupsHelper = new UserGroupsHelper();
                                 userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
                                 sbSql.Append("  AND (");
@@ -215,19 +215,19 @@ namespace Claims.CodesAPI.UserGroupList
                     {
                         switch (filterKey)
                         {
-                            case "loginName":
+                            case "loginname":
                                 sbSql.Append("  AND (USER_DETAILS_TABLE.LOGIN_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
                                 break;
                             case "name":
                                 sbSql.Append("  AND (USER_TABLE.LAST_NAME+','+USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
                                 break;
-                            case "lastName":
+                            case "lastname":
                                 sbSql.Append("  AND (USER_TABLE.LAST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
                                 break;
-                            case "firstName":
+                            case "firstname":
                                 sbSql.Append("  AND (USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
                                 break;
-                            case "userType":
+                            case "usertype":
                                 userGroupsHelper = new UserGroupsHelper();
                                 userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
                                 sbSql.Append("  AND (");
@@ -542,9 +542,9 @@ namespace Claims.CodesAPI.UserGroupList
                 {
                     if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
                     {
-                        switch (filterKey)
+                        switch (filterKey.ToLower())
                         {
-                            case "userType":
+                            case "usertype":
                             case "text":
                                 p_objRequest.Lookupmode = "grouponly";
                                 break;
@@ -554,9 +554,9 @@ namespace Claims.CodesAPI.UserGroupList
                     }
                     else
                     {
-                        switch (filterKey)
+                        switch (filterKey.ToLower())
                         {
-                            case "userType":
+                            case "usertype":
                             case "text":
                                 p_objRequest.Lookupmode = "grouponly";
                                 break;

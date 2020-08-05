@@ -24,17 +24,25 @@
         public string _Sort { get; set; }
 
         /// <summary>
-        /// 
+        /// DependentId.
         /// </summary>
         public string DependentId { get; set; }
 
         /// <summary>
-        /// Gets or sets the filter.
+        /// DependentId.
         /// </summary>
-        /// <value>
-        /// The filter.
-        /// </value>
-        public string Filter { get; set; }
+        public string ShortCode { get; set; }
+        
+        /// <summary>
+        /// DependentId.
+        /// </summary>
+        public string Desc { get; set; }
+        
+        /// <summary>
+        /// DependentId.
+        /// </summary>
+        public string ParentDesc { get; set; }
+
 
     }
 
@@ -406,5 +414,13 @@
         /// The sort order.
         /// </value>
         public string SortOrder { get; set; }
+
+        /// <summary>
+        /// Gets or sets the filter.
+        /// </summary>
+        /// <value>
+        /// The filter.
+        /// </value>
+        public string Filter { get; set; }
     }
 }

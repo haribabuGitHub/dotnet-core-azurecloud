@@ -146,7 +146,7 @@ namespace Claims.Application.CodeList.Helpers
                     value = requestParams.Where(x => x.Key.ToLower() == filterPair.ToLower()).FirstOrDefault().Value;
                     if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
                     {
-                        filterKey = key;
+                        filterKey = key.ToLower();
                         return value;
                     }
                 }

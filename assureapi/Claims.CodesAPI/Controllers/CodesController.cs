@@ -252,15 +252,15 @@ namespace Claims.CodesAPI.Controllers
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = FilterHelper.GetQueryStrings(this.Request);
-            CodeTypeRequest p_objRequest = new CodeTypeRequest();
-            p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequest>(requestParams);
+            CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
+            p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
             string tableName = (string)this.Request.RouteValues["codetablename"];
             this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
             lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(tableName) && tableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
             int res = 0;
             if (!int.TryParse(p_objRequest.Filter, out res))
             {
-                p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : string.Empty);
+                p_objRequest.Filter = lookupSearchFilter;
             }
 
             Link link = new Link();
