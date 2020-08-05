@@ -9,7 +9,7 @@ using System.Xml.Linq;
 using System.Linq;
 using System.Configuration;
 using Microsoft.Extensions.Configuration;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Common
 {

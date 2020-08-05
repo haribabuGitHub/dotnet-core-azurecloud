@@ -15,7 +15,6 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
-    using Claims.Model;
     using Claims.Models;
     using Claims.Security;
     using Claims.UtilitiesAPI.Models;

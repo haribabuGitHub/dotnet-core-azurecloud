@@ -12,7 +12,7 @@ namespace Claims.CodesAPI.Helpers
     using System.Reflection;
     using Claims.Common;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.Security;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
