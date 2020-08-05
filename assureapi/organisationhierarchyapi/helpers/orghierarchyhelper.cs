@@ -505,7 +505,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
             objOrganisationHierarchyData.Embedded = orgHierarchy;
             objOrganisationHierarchyData.Total = orgHierarchyList.Total;
-            objOrganisationHierarchyData.Count = 10;
+            objOrganisationHierarchyData.Count = orgHierarchy.OrgHierarchy.Count;
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.CurrentPageNumber = start + 1;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
@@ -539,7 +539,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Links = this.NoNavigationPage();
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
-            objOrganisationHierarchyData.Count = pageSize;
+            objOrganisationHierarchyData.Count = 0;
         }
 
         /// <summary>
