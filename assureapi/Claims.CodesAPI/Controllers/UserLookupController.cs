@@ -13,6 +13,7 @@ namespace Claims.CodesAPI.Controllers
     using Claims.CodesAPI.UserGroupList;
     using Claims.Model;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -72,8 +73,9 @@ namespace Claims.CodesAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
+                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
                 }
+
                 return this.clientId.Value;
             }
         }

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Claims.Model;
 using Claims.ResourceAPI.Helpers;
 using Claims.Security;
+using Claims.Security.Encryption;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -68,7 +69,7 @@ namespace Claims.ResourceAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
+                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
                 }
                 return this.clientId.Value;
             }
