@@ -82,17 +82,6 @@ namespace Claims.Application.CodeList.CodesManager
                 m_DBId = value;
             }
         }
-        public string LanguageCode
-        {
-            get
-            {
-                return m_sLanguageCode;
-            }
-            set
-            {
-                m_sLanguageCode = value;
-            }
-        }
         public bool OrgSec
         {
             get

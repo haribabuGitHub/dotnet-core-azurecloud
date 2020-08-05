@@ -3,6 +3,44 @@
     public class CodeTypeRequest
     {
         /// <summary>
+        /// This is ClaimId
+        /// </summary>
+        public string ClaimId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the lookup string.
+        /// </summary>
+        /// <value>
+        /// The lookup string.
+        /// </value>
+        public string LookupString { get; set; }
+
+        /// <summary>
+        /// Gets or sets the sort column.
+        /// </summary>
+        /// <value>
+        /// The sort column.
+        /// </value>
+        public string _Sort { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public string DependentId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the filter.
+        /// </summary>
+        /// <value>
+        /// The filter.
+        /// </value>
+        public string Filter { get; set; }
+
+    }
+
+    public class CodeTypeRequestParam : CodeTypeRequest
+    {
+        /// <summary>
         /// Gets or sets a value indicating whether [b is mobile adjuster].
         /// </summary>
         /// <value>
@@ -25,15 +63,7 @@
         /// The name of the field.
         /// </value>
         public string FieldName { get; set; }
-
-        /// <summary>
-        /// Gets or sets the filter.
-        /// </summary>
-        /// <value>
-        /// The filter.
-        /// </value>
-        public string Filter { get; set; }
-
+         
         /// <summary>
         /// Gets or sets the name of the form.
         /// </summary>
@@ -41,7 +71,7 @@
         /// The name of the form.
         /// </value>
         public string FormName { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the is ff PMT.
         /// </summary>
@@ -122,22 +152,7 @@
         /// </value>
         public string ShowCheckBox { get; set; }
 
-        /// <summary>
-        /// Gets or sets the sort column.
-        /// </summary>
-        /// <value>
-        /// The sort column.
-        /// </value>
-        public string SortColumn { get; set; }
-
-        /// <summary>
-        /// Gets or sets the sort order.
-        /// </summary>
-        /// <value>
-        /// The sort order.
-        /// </value>
-        public string SortOrder { get; set; }
-
+        
         /// <summary>
         /// Gets or sets the pay col.
         /// </summary>
@@ -146,12 +161,7 @@
         /// </value>
         public string sPayCol { get; set; }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        public string DependentId { get; set; }
         
-
         /// <summary>
         /// Gets or sets the name of the table.
         /// </summary>
@@ -175,8 +185,6 @@
         /// The trans identifier.
         /// </value>
         public string TransId { get; set; }
-
-        
 
         /// <summary>
         /// Gets or sets the trigger date.
@@ -222,24 +230,15 @@
         public bool IsIncident { get; set; }
 
         /// <summary>
-        /// This is ClaimId
+        ///  Gets or sets Index.
         /// </summary>
-        public string ClaimId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the lookup string.
-        /// </summary>
-        /// <value>
-        /// The lookup string.
-        /// </value>
-        public string LookupString { get; set; }
-
         public string Index { get; set; }
 
-    }
+        /// <summary>
+        /// Gets or sets sFieldName.
+        /// </summary>
+        public string sFieldName { get; set; }
 
-    public class CodeTypeRequestParam : CodeTypeRequest
-    {
         /// <summary>
         /// Gets or sets the lob.
         /// </summary>
@@ -391,5 +390,21 @@
         /// The event identifier.
         /// </value>
         public string EventId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the sort column.
+        /// </summary>
+        /// <value>
+        /// The sort column.
+        /// </value>
+        public string SortColumn { get; set; }
+
+        /// <summary>
+        /// Gets or sets the sort order.
+        /// </summary>
+        /// <value>
+        /// The sort order.
+        /// </value>
+        public string SortOrder { get; set; }
     }
 }

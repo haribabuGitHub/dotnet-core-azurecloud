@@ -182,7 +182,7 @@ namespace Claims.CodesAPI.Controllers
                 int res = 0;
                 if (!int.TryParse(p_objRequest.Filter, out res))
                 {
-                    p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : string.Empty);
+                    p_objRequest.Filter = lookupSearchFilter;
                 }
 
                 int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
@@ -212,7 +212,7 @@ namespace Claims.CodesAPI.Controllers
                 }
 
                 this.codesListManager = objCodeList;
-
+                FilterHelper.SortingParam(p_objRequest);
                 codeListType = this.codesListManager.GetCodes(p_objRequest, tempTableName, this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, this.UserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
 
                 if (codeListType != null)
@@ -254,9 +254,9 @@ namespace Claims.CodesAPI.Controllers
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             CodeTypeRequest p_objRequest = new CodeTypeRequest();
             p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequest>(requestParams);
-            p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
+            string tableName = (string)this.Request.RouteValues["codetablename"];
             this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
-            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(tableName) && tableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
             int res = 0;
             if (!int.TryParse(p_objRequest.Filter, out res))
             {
@@ -269,7 +269,7 @@ namespace Claims.CodesAPI.Controllers
             var schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
             link.Schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
             object routeValues = null;
-            routeValues = new { codetablename = p_objRequest.TableName };
+            routeValues = new { codetablename = tableName };
 
             int start = FilterHelper.GetQueryString(this.Request, "start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "start")) : 0;
             PageLinkBuilder paging = new PageLinkBuilder();

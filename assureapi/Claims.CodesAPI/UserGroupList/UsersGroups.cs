@@ -10,13 +10,13 @@ namespace Claims.CodesAPI.UserGroupList
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
-    using System.Threading.Tasks;
     using Claims.Application.CodeList.Helpers;
     using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Db;
     using Claims.Model;
     using Claims.Security;
+    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -67,14 +67,14 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="requestParams">requestParams.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
         /// <returns>SystemUserList.</returns>
-        public async Task<SystemUserList<List<UserList>>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
+        public SystemUserList<List<UserList>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
         {
             string objTempNode = null;
             StringBuilder sbSql = null;
             LocalCache objCache = null;
             List<UserList> objTempList = null;
             List<int> objUserId = null;
-            string secDSN = RMConfigurationManager.GetAppSetting(this.configuration, "ConnectionStrings:RMXSecurity").ToString();
+            string secDSN = this.connectionStrings.RMXSecurity.ToString();
             string sSQL = string.Empty;
             string name = string.Empty;
             string firstName = string.Empty;
@@ -98,6 +98,7 @@ namespace Claims.CodesAPI.UserGroupList
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string subordinatesLoginNameForLoggedInUser = string.Empty;
             SystemUserList<List<UserList>> objSystemUserList = new SystemUserList<List<UserList>>();
+            string filterString = "loginName,name,lastName,firstName,userType,text";
             if (string.IsNullOrEmpty(p_objRequest.View))
             {
                 p_objRequest.View = "user";
@@ -105,17 +106,10 @@ namespace Claims.CodesAPI.UserGroupList
 
             try
             {
+                UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
                 objTempList = new List<UserList>();
                 parentForm = p_objRequest.ParentForm;
-                foreach (var filterPair in requestParams.Where(x => x.Key.Contains("filter")))
-                {
-                    filterKey = filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
-                    if (!string.IsNullOrEmpty(filterKey) && !string.IsNullOrEmpty(filterPair.Value))
-                    {
-                        lookupString = filterPair.Value;
-                    }
-                }
-
+                lookupString = userGroupsHelper.GetFilterString(requestParams, filterString, out filterKey);
                 sSQL = "SELECT OS.GROUP_ID, OS.GROUP_NAME, OS.RESTRICTDIARIES_FLAG FROM ORG_SECURITY OS  WHERE OS.GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
                 using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
                 {
@@ -137,7 +131,7 @@ namespace Claims.CodesAPI.UserGroupList
                 if (parentForm == "peekdiary")
                 {
                     tmpUserId = " " + objUserLogin.UserId + " ";
-                    UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
+                    userGroupsHelper = new UserGroupsHelper();
                     isAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", string.Empty, objUserLogin.objRiskmasterDatabase.ConnectionString), this.m_iClientId);
                     sbSql = new StringBuilder();
                     sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
@@ -192,7 +186,7 @@ namespace Claims.CodesAPI.UserGroupList
                                 sbSql.Append("  AND (UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
                                 break;
                             case "userType":
-                                UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
+                                userGroupsHelper = new UserGroupsHelper();
                                 userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
                                 sbSql.Append("  AND (");
                                 if (objUserId.Count > 0)
@@ -234,7 +228,7 @@ namespace Claims.CodesAPI.UserGroupList
                                 sbSql.Append("  AND (USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
                                 break;
                             case "userType":
-                                UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
+                                userGroupsHelper = new UserGroupsHelper();
                                 userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
                                 sbSql.Append("  AND (");
                                 if (objUserId.Count > 0)
@@ -360,7 +354,7 @@ namespace Claims.CodesAPI.UserGroupList
                             objSystemUser.Name = name;
                             objSystemUser.FirstName = firstName;
                             objSystemUser.LastName = lastName;
-                            UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
+                            userGroupsHelper = new UserGroupsHelper();
                             sGroupNameAndId = userGroupsHelper.GetGroupDetail(sUserID, objUserLogin);
                             if (!string.IsNullOrEmpty(sGroupNameAndId))
                             {
@@ -412,7 +406,7 @@ namespace Claims.CodesAPI.UserGroupList
                             objSystemUser.Name = name;
                             objSystemUser.FirstName = firstName;
                             objSystemUser.LastName = lastName;
-                            UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
+                            userGroupsHelper = new UserGroupsHelper();
                             sGroupNameAndId = userGroupsHelper.GetGroupDetail(sUserID, objUserLogin);
                             if (!string.IsNullOrEmpty(sGroupNameAndId))
                             {
@@ -497,16 +491,16 @@ namespace Claims.CodesAPI.UserGroupList
         }
 
         /// <summary>
-        /// 
+        /// GetGroupList.
         /// </summary>
-        /// <param name="p_objRequest"></param>
-        /// <param name="requestParams"></param>
-        /// <param name="objUserLogin"></param>
-        /// <returns></returns>
-        public async Task<SystemUserList<List<Group>>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
+        /// <param name="p_objRequest">p_objRequest</param>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="objUserLogin">objUserLogin.</param>
+        /// <returns>SystemGroupList.</returns>
+        public SystemUserList<List<Group>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
         {
             LocalCache objCache = null;
-            string secDSN = RMConfigurationManager.GetAppSetting(this.configuration, "ConnectionStrings:RMXSecurity").ToString();
+            string secDSN = this.connectionStrings.RMXSecurity.ToString();
             string sSQL = string.Empty;
             string parentForm = string.Empty;
             string lookupString = string.Empty;
@@ -524,17 +518,12 @@ namespace Claims.CodesAPI.UserGroupList
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string subordinatesLoginNameForLoggedInUser = string.Empty;
             SystemUserList<List<Group>> objSystemUserList = new SystemUserList<List<Group>>();
+            string filterString = "userType,text";
             try
             {
                 parentForm = p_objRequest.ParentForm;
-                foreach (var filterPair in requestParams.Where(x => x.Key.Contains("filter")))
-                {
-                    filterKey = filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
-                    if (!string.IsNullOrEmpty(filterKey) && !string.IsNullOrEmpty(filterPair.Value))
-                    {
-                        lookupString = filterPair.Value;
-                    }
-                }
+                UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
+                lookupString = userGroupsHelper.GetFilterString(requestParams, filterString, out filterKey);
 
                 sSQL = "SELECT OS.GROUP_ID, OS.GROUP_NAME, OS.RESTRICTDIARIES_FLAG FROM ORG_SECURITY OS  WHERE OS.GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
                 using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
@@ -675,6 +664,101 @@ namespace Claims.CodesAPI.UserGroupList
             }
 
             return objSystemUserList;
+        }
+
+        /// <summary>
+        /// SetUserFavourate.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="sysSettings">sysSettings.</param>
+        /// <param name="p_objRequest">p_objRequest.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <returns>Boolean.</returns>
+        public bool SetUserFavoriteFlag(UserLogin userLogin, SysSettings sysSettings, SystemUserRequest p_objRequest, int clientId)
+        {
+            string sSql = string.Empty;
+            int iRecordId = 0;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            try
+            {
+                if (string.Compare(p_objRequest.IsFavorite.ToLower(), "false") == 0)
+                {
+                    iRecordId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", clientId);
+                    sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
+                    dictParams.Add("CUST_USR_ROWID", iRecordId.ToString());
+                    dictParams.Add("USER_ID", userLogin.UserId);
+                    dictParams.Add("CUSTOM_USER_ID", Convert.ToInt32(p_objRequest.UserId));
+                    DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    return true;
+                }
+                else if (string.Compare(p_objRequest.IsFavorite.ToLower(), "true") == 0)
+                {
+                    sSql = string.Empty;
+                    sSql = string.Format("DELETE FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
+                    dictParams.Add("USER_ID", userLogin.UserId);
+                    dictParams.Add("CUSTOM_USER_ID", Convert.ToInt32(p_objRequest.UserId));
+                    DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    return true;
+                }
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            finally
+            {
+                sSql = null;
+            }
+        }
+
+        /// <summary>
+        /// DeleteCustomUser.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="sysSettings">sysSettings.</param>
+        /// <param name="p_objRequest">p_objRequest.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <returns>Boolean.</returns>
+        public bool DeleteCustomUser(UserLogin userLogin, SysSettings sysSettings, SystemUserRequest p_objRequest, int clientId)
+        {
+            string sSql = string.Empty;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            int recordCount = 0;
+            try
+            {
+                sSql = string.Format("SELECT COUNT(*) as COUNTUSER FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
+                dictParams.Add("USER_ID", userLogin.UserId);
+                dictParams.Add("CUSTOM_USER_ID", Convert.ToInt32(p_objRequest.UserId));
+
+                recordCount = Convert.ToInt32(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams));
+
+                if (recordCount > 0)
+                {
+                    sSql = string.Empty;
+                    sSql = string.Format("DELETE FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
+                    DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    return true;
+                }
+                else
+                {
+                    sSql = string.Empty;
+                    recordCount = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", clientId);
+                    sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
+                    dictParams.Add("CUST_USR_ROWID", recordCount.ToString());
+                    DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            finally
+            {
+                sSql = null;
+            }
         }
     }
 }

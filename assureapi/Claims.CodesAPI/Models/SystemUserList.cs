@@ -171,4 +171,67 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string OptionFlag { get; set; }
     }
+
+    /// <summary>
+    /// SystemUserRequestParams.
+    /// </summary>
+    public class SystemUserRequestParams
+    {
+        /// <summary>
+        /// Gets or sets the lookup string.
+        /// </summary>
+        /// <value>
+        /// The lookup string.
+        /// </value>
+        public string LookupString { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Filter.
+        /// </summary>
+        public string Filter { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UserId.
+        /// </summary>
+        public int UserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the User Id.
+        /// </summary>
+        public string IsFavorite { get; set; }
+
+        /// <summary>
+        /// Gets or sets view.
+        /// </summary>
+        public string View { get; set; }
+
+        /// <summary>
+        /// Gets or sets the parent form.
+        /// </summary>
+        /// <value>
+        /// The parent form.
+        /// </value>
+        public string ParentForm { get; set; }
+
+        /// <summary>
+        /// Gets or sets the option flag.
+        /// </summary>
+        /// <value>
+        /// The option flag.
+        /// </value>
+        public string OptionFlag { get; set; }
+    }
+
+    public class SystemGroupsRequestParams
+    {
+        /// <summary>
+        /// Gets or sets the lookup string.
+        /// </summary>
+        public string Lookupmode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Filter.
+        /// </summary>
+        public string Filter { get; set; }
+    }
 }

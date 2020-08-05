@@ -514,15 +514,15 @@ namespace Claims.Application.CodeList
         /// <returns></returns>
         internal bool IsMultiLingual(IConfiguration configuration)
         {
-            string useMultiLingual = "true";
+            string useMultiLingual = "false";
             try
             {
                 useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", m_sConnectionString, m_iClientId).ToString();
 
-                if (useMultiLingual == "true")
-                    return (false);
+                if (useMultiLingual == "false")
+                    return false;
                 else
-                    return (true);
+                    return true;
             }
             catch
             {
@@ -678,8 +678,7 @@ namespace Claims.Application.CodeList
                                 p_ObjConn.Close();
                                 p_ObjConn = null;
                             }
-                            p_ObjConn = DbFactory.GetDbConnection(RMConfigurationManager.GetAppSetting(configuration, "ConnectionStrings:RMXSecurity").ToString()); // uk change
-                            //p_ObjConn = DbFactory.GetDbConnection(SecurityDatabase.GetSecurityDsn(m_iClientId));
+                            p_ObjConn = DbFactory.GetDbConnection(connectionStrings.RMXSecurity.ToString());
                             p_ObjConn.Open();
                         }
 
@@ -1227,7 +1226,7 @@ namespace Claims.Application.CodeList
         /// </summary>
         /// <param name="transId"></param>
         /// <param name="p_objRequest"></param>
-        internal void GetFundSplitData(int transId, CodeTypeRequest p_objRequest)
+        internal void GetFundSplitData(int transId, CodeTypeRequestParam p_objRequest)
         {
             Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
             sqlParameter.Add("txnId", transId);
