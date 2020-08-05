@@ -179,8 +179,8 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.registerOnTouchFn = fn;
   }
 
-  setDisabledState(boolV): void {
-    this.disabled = boolV;
+  setDisabledState(value): void {
+    this.disabled = value;
   }
 
   private UpdateLookupOptions(): void {
