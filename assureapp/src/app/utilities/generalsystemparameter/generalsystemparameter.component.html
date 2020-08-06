@@ -180,10 +180,10 @@
                 <app-lob-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-lob-section>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'tempaccessmodule'">
-                <app-temp-access [resources]="resources" [parentFormGroup]="generalsettingForm"></app-temp-access>
+                <app-temp-access [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm"></app-temp-access>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'tokenaccessmodule'">
-                <app-token-access-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                <app-token-access-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
                 </app-token-access-section>
               </ng-container>
               <ng-container *ngIf="selectedSectionName === 'evaluationmode'">

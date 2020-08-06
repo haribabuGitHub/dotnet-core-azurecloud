@@ -1,6 +1,8 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { GeneralsystemparameterService } from './../helper.service';
+import { List } from 'immutable';
 
 @Component({
   selector: 'app-claim-deletion-section',
@@ -15,9 +17,14 @@ export class ClaimDeletionSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  constructor(private helper: GeneralsystemparameterService) { }
   constructor() { }
+  availableUsers : List<any>;
 
   ngOnInit() {
+    this.helper.getClaimDeletionUsers().subscribe((response) => {
+      this.availableUsers = response.availableUserGroups;
+    });
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
       if (val) {
         this.isVisible = true;

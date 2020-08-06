@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useTempAccess" [text]="resources.lblUseTempAccess"></assureclaims-common-label>
-      <div *ngIf= "tempAccessMode == '-1'">
+      <div *ngIf= "tempAccessMode == '-2'" class="font-styling">
         Remaining {{parentFormGroup.get('tempAccessCount').value.split(':')[0]}} of
         {{parentFormGroup.get('tempAccessCount').value.split(':')[1]}}
       </div>
@@ -13,3 +13,5 @@
     </div>
   </div>
   </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

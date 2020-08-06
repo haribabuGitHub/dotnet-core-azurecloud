@@ -26,7 +26,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('uploadCheckTotal').enable();
       this.parentFormGroup.get('allowAutoLogin').enable();
       this.parentFormGroup.get('enableTPAAccess').enable();
-      this.parentFormGroup.get('policyCvgType').enable();
+      this.parentFormGroup.get('searchExternalPolicy').enable();
     }
     else {
       this.parentFormGroup.get('allowPolicySearch').disable();
@@ -34,7 +34,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('policySearchCount').disable();
       this.parentFormGroup.get('useCodeMapping').disable();
       this.parentFormGroup.get('uploadCheckTotal').disable();
-      this.parentFormGroup.get('policyCvgType').disable();
+      this.parentFormGroup.get('searchExternalPolicy').disable();
       this.parentFormGroup.get('allowAutoLogin').disable();
       this.parentFormGroup.get('enableTPAAccess').disable();
 
@@ -56,14 +56,14 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('uploadCheckTotal').enable();
         this.parentFormGroup.get('allowAutoLogin').enable();
         this.parentFormGroup.get('enableTPAAccess').enable();
-        this.parentFormGroup.get('policyCvgType').enable();
+        this.parentFormGroup.get('searchExternalPolicy').enable();
       } else {
         this.parentFormGroup.get('allowPolicySearch').disable();
         this.parentFormGroup.get('noReqFieldsForPolicySearch').disable();
         this.parentFormGroup.get('policySearchCount').disable();
         this.parentFormGroup.get('useCodeMapping').disable();
         this.parentFormGroup.get('uploadCheckTotal').disable();
-        this.parentFormGroup.get('policyCvgType').disable();
+        this.parentFormGroup.get('searchExternalPolicy').disable();
         this.parentFormGroup.get('allowAutoLogin').disable();
         this.parentFormGroup.get('enableTPAAccess').disable();
 
