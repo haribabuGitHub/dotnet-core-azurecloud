@@ -157,12 +157,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public string stateid { get; set; }
 
         /// <summary>
-        /// Gets or sets the city.
+        /// Gets or sets the city name.
         /// </summary>
         /// <value>
-        /// The city.
+        /// The city name.
         /// </value>
-        public string city { get; set; }
+        public string cityname { get; set; }
 
         /// <summary>
         /// Gets or sets the searchlookup.
@@ -173,13 +173,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public string searchlookup { get; set; }
 
         /// <summary>
-        /// Gets or sets the zip.
+        /// Gets or sets the zipcode.
         /// </summary>
         /// <value>
-        /// The zip.
+        /// The zipcode.
         /// </value>
-        public string zip { get; set; }
+        public string zipcode { get; set; }
     }
+
     /// <summary>
     /// Sort class.
     /// </summary>

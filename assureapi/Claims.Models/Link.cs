@@ -25,7 +25,9 @@
         /// <summary>
         /// Gets or sets Title.
         /// </summary>
+        /// <value>
+        /// The title.
+        /// </value>
         public string Title { get; set; }
-
     }
 }
