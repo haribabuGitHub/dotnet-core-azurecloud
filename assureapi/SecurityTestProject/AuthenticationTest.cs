@@ -1,5 +1,6 @@
 ﻿using Claims.Security.Authentication;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -10,9 +11,11 @@ namespace SecurityTestProject
     public class AuthenticationTest
     {
         string securityConStr = string.Empty;
-        string userName = "csc";
-        string password = "csc";
-        string dummyPassword = "dummy";
+        string userName = string.Empty;
+        string password = string.Empty;
+        string dummyPassword = string.Empty;
+
+        private static IConfiguration configuration;
 
         private static IConfigurationRoot configurationRoot
         {
@@ -28,29 +31,42 @@ namespace SecurityTestProject
         [SetUp]
         public void Setup()
         {
-            if(string.IsNullOrEmpty(securityConStr))
+            if (string.IsNullOrEmpty(securityConStr))
+            {
                 securityConStr = ConfigurationExtensions.GetConnectionString(configurationRoot, "RMXSecurity");
+            }
+
+            if (configuration == null)
+            {
+                IServiceCollection _serviceColledtion = new ServiceCollection();
+                IConfigurationBuilder configBuilder = new ConfigurationBuilder()
+                        .SetBasePath(Directory.GetCurrentDirectory())
+                        .AddJsonFile("appsettings.json", optional: true);
+                configuration = configBuilder.Build();
+                userName = configuration.GetValue<string>("userName");
+                password = configuration.GetValue<string>("password");
+                dummyPassword = configuration.GetValue<string>("invalidString");
+            }
         }
 
         [Test]
         public void TestSuccessAuthentication()
         {
             bool encryptStr = MembershipProviderFactory.AuthenticateUser(securityConStr, userName, password, out string message, 0);
-            Assert.True(encryptStr);
+            Assert.True(encryptStr, "Authentication failed for valid user");
         }
 
         [Test]
         public void TestFailureAuthentication()
         {
             bool encryptStr = MembershipProviderFactory.AuthenticateUser(securityConStr, userName, dummyPassword, out string message, 0);
-            Assert.False(encryptStr);
+            Assert.False(encryptStr, "Authentication passed for invalid user");
         }
 
         [Test]
         public void TestExceptionAuthentication()
         {
-            // When userName or Password is null
-            Assert.Throws<ArgumentNullException>(() => MembershipProviderFactory.AuthenticateUser(securityConStr, string.Empty, password, out string message, 0));
+            Assert.Throws<ArgumentNullException>(() => MembershipProviderFactory.AuthenticateUser(securityConStr, string.Empty, password, out string message, 0), "Authentication validated without user name");
         }
     }
 }
