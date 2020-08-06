@@ -8,7 +8,7 @@ using System.Text;
 using Claims.Security;
 using Claims.ExceptionTypes;
 using Claims.Settings;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

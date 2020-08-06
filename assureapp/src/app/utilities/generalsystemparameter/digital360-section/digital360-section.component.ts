@@ -141,22 +141,22 @@ export class Digital360SectionComponent implements OnInit {
 
     url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'))+ '?lob=241';
     this.policylobGCRequest.url = url;
 
     url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB')) + '?lob=242';
     this.policylobVARequest.url = url;
 
     url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CLAIM_TYPE'));
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CLAIM_TYPE')) + '?lob=241';
     this.claimTypeGCRequest.url = url;
 
     url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CLAIM_TYPE'));
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CLAIM_TYPE')) + '?lob=242';
     this.claimTypeVARequest.url = url;
 
     url = '';

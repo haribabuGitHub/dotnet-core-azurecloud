@@ -1,4 +1,4 @@
-﻿using Claims.Model;
+﻿using Claims.Models;
 
 namespace Claims.Application.CodeList.CodesManager
 {

@@ -4,7 +4,7 @@ using Claims.ExceptionTypes;
 using Claims.Security;
 using Claims.Security.Encryption;
 using Claims.Settings;
-using Claims.Model;
+using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections;
@@ -57,7 +57,6 @@ namespace Claims.Application.RMUtilities
 			{"DeleteAllClaimDiaries","DELETE_ALL_CLAIM_DIARIES"},
 			{"OracleCaseIns","ORACLE_CASE_INS"},  
 			 {"MultipleReInsurer","MULTIPLE_REINSURER"},
-			 {"UsePrgrmType","USE_PRGM_TYPE"},
 			 {"UseBrokerBES","USE_BROKER_BES"},
 			  {"AutoLaunchDiary","AUTO_LAUNCH_DIARY"},
 			{"DefAssignedTo","DEFAULT_ASSIGNED_TO"},
@@ -116,7 +115,8 @@ namespace Claims.Application.RMUtilities
         string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "bin/umFile.txt";
         bool IsUseMaster = false;
         private string strUserName = string.Empty; 
-        private int intUserId = 0; 
+        private int intUserId = 0;
+        private int nativeLangCode = 0;
 
         /// <summary>
 		/// IConfiguration Service
@@ -128,7 +128,6 @@ namespace Claims.Application.RMUtilities
         /// </summary>
         private ConnectionStrings connectionStrings;
 
-        
         /// <summary>
         /// Constructor accepting Connection String
         /// </summary>
@@ -163,7 +162,19 @@ namespace Claims.Application.RMUtilities
             connectionStrings = ConnectionStringKeys;
             this.Initialize();
         }
-        
+
+        public SystemParameter(string p_sConnString, int p_sUserId, int languageCode, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+            : base(p_sConnString, p_sUserId, p_iClientId, configJson, ConnectionStringKeys)
+        {
+            ConnectString = p_sConnString;
+            intUserId = p_sUserId;
+            nativeLangCode = languageCode;
+            m_iClientId = p_iClientId;
+            configKeys = configJson;
+            connectionStrings = ConnectionStringKeys;
+            this.Initialize();
+        }
+
         #region System Parameter Modules Names
         private const string USE_RULE_ENGINE_KEY = "USERULENGINE";
         private const string USE_XYBION_DOC_INTERFACE_KEY = "USEXYBION";
@@ -324,6 +335,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("XybionDocumentRootFolder", "XYBION_DOC_ROOT_ID");
             arrSystemFields.Add("XybionThirdPartIdentifier", "XYBION_TP_IDENTIFIER");
             arrSystemFields.Add("UseEntityCleanUp", "USE_ENTITY_CLEANUP");
+            arrSystemFields.Add("ChangePayeeName", "CHANGE_PAYEE_NAME");
             arrSystemFields.Add("ODGRTWEnable", "ODG_RTW_ENABLE");
             arrSystemFields.Add("ODGRTWAPIURL", "ODG_RTWAPI_URL");
             arrSystemFields.Add("ODGRTWAuthToken", "ODG_RTWAuth_Token");
@@ -375,7 +387,6 @@ namespace Claims.Application.RMUtilities
             bool blnSuccess = false;
             string smtpserver = string.Empty;
             TaskManager objTaskMgr = null;
-            UserLogin objUserlogin = null;
             XmlElement objLstRow = null;
             XmlElement objRowTxt = null;
             string sValues = string.Empty;
@@ -387,11 +398,27 @@ namespace Claims.Application.RMUtilities
             {
                 XMLDoc = p_objXmlDocument;
 
-                if (p_objXmlDocument.SelectSingleNode("//control[@name='hdAction']").InnerText == "FinHistChange")
-                    return FinHistChange(p_objXmlDocument);
                 base.Get();
 
                 GetSystemSettings(p_objXmlDocument);
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FileLocationSelection']");
+                if (objElm != null)
+                {
+                    switch (objElm.InnerText)
+                    {
+                        case "F":
+                            objElm.InnerText = "1";
+                            break;
+                        case "S":
+                            objElm.InnerText = "2";
+                            break;
+                        default:
+                            objElm.InnerText = "0";
+                            break;
+                    }
+                }
+
                 DataTable dtSettings = RMConfigurationSettings.GetSMTPServerSettings(m_iClientId, connectionStrings);
 
                 if (dtSettings.Rows.Count > 0)
@@ -703,18 +730,18 @@ namespace Claims.Application.RMUtilities
                     string decryptedIncidentEvalStartDate = RMCryptography.DecryptString(incidentEvalStartDate);
                     int tempAccessMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'"));
                     int incidentMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'"));
-                    objUserlogin = new UserLogin(intUserId, m_iClientId, configKeys, connectionStrings);
+
                     if (objElm != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedTempEvalStartDate) && tempAccessMode == -1)
                     {
                         string tempAccessDate = Conversion.ToDate(decryptedTempEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
-                        objElm.InnerText = Conversion.GetUIDate(tempAccessDate, objUserlogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+                        objElm.InnerText = Conversion.GetUIDate(tempAccessDate, nativeLangCode.ToString(), m_iClientId, configKeys, connectionStrings);
                     }
                     else
                         objElm.InnerText = " ";
                     if (objElm1 != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedIncidentEvalStartDate) && incidentMode == -1)
                     {
                         string dataCollectionDate = Conversion.ToDate(decryptedIncidentEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
-                        objElm1.InnerText = Conversion.GetUIDate(dataCollectionDate, objUserlogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+                        objElm1.InnerText = Conversion.GetUIDate(dataCollectionDate, nativeLangCode.ToString(), m_iClientId, configKeys, connectionStrings);
                     }
                     else
                         objElm1.InnerText = " ";
@@ -1232,7 +1259,6 @@ namespace Claims.Application.RMUtilities
                 objTaskMgr = null;
                 objDocTemp = null; 
                 objNode = null; 
-                objUserlogin = null;
             }
         }
         public XmlDocument GetCustomHierarchyLists(XmlDocument p_objXmlDocument)
@@ -1305,7 +1331,7 @@ namespace Claims.Application.RMUtilities
             string defaultValues = "True";
             try
             {
-                XMLDoc = p_objXmlDocument;                
+                XMLDoc = p_objXmlDocument;
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
                 if (objElm != null && objElm.InnerText==string.Empty) {
@@ -1328,6 +1354,23 @@ namespace Claims.Application.RMUtilities
                         defaultValues = "False";
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowJurisdiction']");
                     objElm.InnerText = defaultValues;
+                }
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FileLocationSelection']");
+                if (objElm != null)
+                {
+                    switch (objElm.InnerText)
+                    {
+                        case "1":
+                            objElm.InnerText = "F";
+                            break;
+                        case "2":
+                            objElm.InnerText = "S";
+                            break;
+                        default:
+                            objElm.InnerText = "N";
+                            break;
+                    }
                 }
 
                 XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");

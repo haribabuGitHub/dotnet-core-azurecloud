@@ -40,7 +40,7 @@
     "ngx-infinite-scroll": "^9.0.0",
     "ngx-markjs": "^0.1.2",
     "ngx-mask": "^8.2.0",
-    "ngx-material-timepicker": "^5.5.3",
+    "ngx-material-timepicker": "4.0.0",
     "ngx-toastr": "^11.3.3",
     "pdfmake": "^0.1.65",
     "rxjs": "~6.4.0",

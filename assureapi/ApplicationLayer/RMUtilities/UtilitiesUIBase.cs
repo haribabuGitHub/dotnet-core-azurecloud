@@ -7,7 +7,7 @@ using Claims.Common;
 using System.Data;
 using System.Text;
 using Claims.Security;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

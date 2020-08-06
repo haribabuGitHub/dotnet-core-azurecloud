@@ -7,6 +7,7 @@ namespace Claims.Application.CodeList.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using Claims.Common;
     using Claims.Db;
@@ -122,6 +123,36 @@ namespace Claims.Application.CodeList.Helpers
             }
 
             return lGetSingleLong;
+        }
+
+        /// <summary>
+        /// GetFilterString.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="filterString">filterString.</param>
+        /// <param name="filterKey">filterKey.</param>
+        /// <returns>string.</returns>
+        internal string GetFilterString(Dictionary<string, string> requestParams, string filterString, out string filterKey)
+        {
+            List<string> filterColumns = new List<string>();
+            filterColumns = filterString.Split(",").ToList();
+            string value = string.Empty;
+            filterKey = string.Empty;
+            foreach (var filterPair in filterColumns)
+            {
+                if (requestParams.Any(x => x.Key.ToLower() == filterPair.ToLower()))
+                {
+                    string key = requestParams.Where(x => x.Key.ToLower() == filterPair.ToLower()).FirstOrDefault().Key;
+                    value = requestParams.Where(x => x.Key.ToLower() == filterPair.ToLower()).FirstOrDefault().Value;
+                    if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                    {
+                        filterKey = key.ToLower();
+                        return value;
+                    }
+                }
+            }
+
+            return value;
         }
     }
 }

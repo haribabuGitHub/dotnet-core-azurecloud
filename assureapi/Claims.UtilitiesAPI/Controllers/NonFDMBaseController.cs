@@ -14,9 +14,9 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Xml.XPath;
     using Claims.BusinessAdaptor.Common;
     using Claims.Common;
-    using Claims.Model;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Mvc;
@@ -127,7 +127,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
+                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
                 }
 
                 return this.clientId.Value;
@@ -977,6 +977,11 @@ namespace Claims.UtilitiesAPI.Controllers
                             case "Double":
                                 value = Conversion.ConvertStrToDouble(oElement.Attribute(sName).Value);
                                 break;
+                            case "Single":
+                                float flReturnValue = 0.0F;
+                                float.TryParse(oElement.Attribute(sName).Value, out flReturnValue);
+                                value = flReturnValue;
+                                break;
                             default:
                                 value = oElement.Attribute(sName).Value;
                                 break;
@@ -1046,6 +1051,11 @@ namespace Claims.UtilitiesAPI.Controllers
                                 break;
                             case "Boolean":
                                 value = oElement.Value.Equals("-1") || oElement.Value.Equals("1") || oElement.Value.Equals("True", StringComparison.InvariantCultureIgnoreCase) ? true : false;
+                                break;
+                            case "Single":
+                                float flReturnValue = 0.0F;
+                                float.TryParse(oElement.Value, out flReturnValue);
+                                value = flReturnValue;
                                 break;
                             case "Codes":
                                 Codes code = new Codes();

@@ -6,7 +6,7 @@ namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
     using System.Xml.Linq;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Mvc;
@@ -64,7 +64,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
-                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
+                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
 
                 return new OkObjectResult(objPaymentParameter);
             }
@@ -101,7 +101,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
-                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
+                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
 
                 return new OkObjectResult(objPaymentParameter);
             }

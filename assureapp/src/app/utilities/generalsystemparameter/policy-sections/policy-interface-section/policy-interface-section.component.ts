@@ -16,6 +16,36 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+    if(this.parentFormGroup.get('usePolicyInterface').value !== undefined && 
+    this.parentFormGroup.get('usePolicyInterface').value == true)
+    {
+      this.parentFormGroup.get('allowPolicySearch').enable();
+      this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
+      this.parentFormGroup.get('policySearchCount').enable();
+      this.parentFormGroup.get('useCodeMapping').enable();
+      this.parentFormGroup.get('uploadCheckTotal').enable();
+      this.parentFormGroup.get('allowAutoLogin').enable();
+      this.parentFormGroup.get('enableTPAAccess').enable();
+      this.parentFormGroup.get('policyCvgType').enable();
+    }
+    else {
+      this.parentFormGroup.get('allowPolicySearch').disable();
+      this.parentFormGroup.get('noReqFieldsForPolicySearch').disable();
+      this.parentFormGroup.get('policySearchCount').disable();
+      this.parentFormGroup.get('useCodeMapping').disable();
+      this.parentFormGroup.get('uploadCheckTotal').disable();
+      this.parentFormGroup.get('policyCvgType').disable();
+      this.parentFormGroup.get('allowAutoLogin').disable();
+      this.parentFormGroup.get('enableTPAAccess').disable();
+
+      this.parentFormGroup.get('allowPolicySearch').setValue(false);
+      this.parentFormGroup.get('noReqFieldsForPolicySearch').setValue(false);
+      this.parentFormGroup.get('policySearchCount').setValue(0);
+      this.parentFormGroup.get('useCodeMapping').setValue(false);
+      this.parentFormGroup.get('uploadCheckTotal').setValue(false);
+      this.parentFormGroup.get('allowAutoLogin').setValue(false);
+      this.parentFormGroup.get('enableTPAAccess').setValue(false);
+    }
 
     this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
@@ -24,8 +54,6 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('policySearchCount').enable();
         this.parentFormGroup.get('useCodeMapping').enable();
         this.parentFormGroup.get('uploadCheckTotal').enable();
-        this.parentFormGroup.get('showMediaViewButton').enable();
-        this.parentFormGroup.get('openPointPolicy').enable();
         this.parentFormGroup.get('allowAutoLogin').enable();
         this.parentFormGroup.get('enableTPAAccess').enable();
         this.parentFormGroup.get('policyCvgType').enable();
@@ -36,18 +64,14 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('useCodeMapping').disable();
         this.parentFormGroup.get('uploadCheckTotal').disable();
         this.parentFormGroup.get('policyCvgType').disable();
-        this.parentFormGroup.get('showMediaViewButton').disable();
-        this.parentFormGroup.get('openPointPolicy').disable();
         this.parentFormGroup.get('allowAutoLogin').disable();
         this.parentFormGroup.get('enableTPAAccess').disable();
 
         this.parentFormGroup.get('allowPolicySearch').setValue(false);
         this.parentFormGroup.get('noReqFieldsForPolicySearch').setValue(false);
-        this.parentFormGroup.get('policySearchCount').setValue(false);
+        this.parentFormGroup.get('policySearchCount').setValue(0);
         this.parentFormGroup.get('useCodeMapping').setValue(false);
         this.parentFormGroup.get('uploadCheckTotal').setValue(false);
-        this.parentFormGroup.get('showMediaViewButton').setValue(false);
-        this.parentFormGroup.get('openPointPolicy').setValue(false);
         this.parentFormGroup.get('allowAutoLogin').setValue(false);
         this.parentFormGroup.get('enableTPAAccess').setValue(false);
 

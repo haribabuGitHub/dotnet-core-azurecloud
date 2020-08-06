@@ -7,7 +7,7 @@ namespace Claims.CodesAPI
 {
     using Claims.Application.CodeList.CodesManager;
     using Claims.CodesAPI.UserGroupList;
-    using Claims.Model;
+    using Claims.Models;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;

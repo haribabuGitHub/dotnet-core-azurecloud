@@ -7,7 +7,7 @@ namespace Claims.CodesAPI.Models
 {
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
-    using Claims.Model;
+    using Claims.Models;
 
     /// <summary>
     /// LookupCodeList class.

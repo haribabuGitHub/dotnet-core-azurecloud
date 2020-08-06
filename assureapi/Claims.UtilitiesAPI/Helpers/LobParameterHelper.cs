@@ -1,22 +1,38 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Model;
-using Claims.Models;
-using Claims.ResourceAPI.Helpers;
-using Claims.Security;
-using Claims.UtilitiesAPI.Models;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Drawing.Printing;
-using System.Dynamic;
-using System.Text;
+﻿// <copyright file="LobParameterHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Claims.UtilitiesAPI.Helpers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Drawing.Printing;
+    using System.Dynamic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
+    using System.Text;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.UtilitiesAPI.Models;
+    using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
+
+    /// <summary>
+    /// LobParameter Helper Class.
+    /// </summary>
     public class LobParameterHelper
     {
+        /// <summary>
+        /// Get Deductible Reserve Mapping Details.
+        /// </summary>
+        /// <param name="lobCode">LOB Code.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="objCache">LocalCache  Instance.</param>
+        /// <returns>Deductible Reserve Mapping List.</returns>
         internal List<DeductibleReserveMapping> GetDedResMappingDetails(int lobCode, UserLogin objUserLogin, LocalCache objCache)
         {
             List<DeductibleReserveMapping> lstDeductibleReserveMapping = new List<DeductibleReserveMapping>();
@@ -51,8 +67,8 @@ namespace Claims.UtilitiesAPI.Helpers
                         lstDeductibleReserveMapping.Add(objDeductibleReserveMapping);
                     }
                 }
-                return lstDeductibleReserveMapping;
 
+                return lstDeductibleReserveMapping;
             }
             catch (RMAppException p_objEx)
             {
@@ -64,23 +80,30 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        public bool SaveDedReserveMapping(int lobCode, DeductibleReserveMapping objDeductibleReserveMapping, UserLogin objUserLogin)
+        /// <summary>
+        /// Saves Deductible Reserve Mapping.
+        /// </summary>
+        /// <param name="lobCode">LOB Code.</param>
+        /// <param name="objDeductibleReserveMapping">DeductibleReserveMapping Instance.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <returns>True if saved.</returns>
+        internal bool SaveDedReserveMapping(int lobCode, DeductibleReserveMapping objDeductibleReserveMapping, UserLogin objUserLogin)
         {
             bool bIsAvailable = false;
             DbReader objReader = null;
-            List<String> columnData = new List<String>();
+            List<string> columnData = new List<string>();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
-                StringBuilder SQL = new StringBuilder();
-                SQL.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
-                SQL.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
-                SQL.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
-                SQL.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
-                SQL.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE = ~DedResCODE~ AND LOB_CODE = ~LOBCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE~");
+                StringBuilder sql = new StringBuilder();
+                sql.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT INNER JOIN CLAIM ON RESERVE_CURRENT.CLAIM_ID = CLAIM.CLAIM_ID");
+                sql.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
+                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
+                sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
+                sql.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE = ~DedResCODE~ AND LOB_CODE = ~LOBCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE~");
                 dictParams.Add("LOBCODE", lobCode);
                 dictParams.Add("DedResCODE", objDeductibleReserveMapping.DeductibleReserveType);
-                using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, SQL.ToString(), dictParams))
+                using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (objReader.Read())
                     {
@@ -88,13 +111,14 @@ namespace Claims.UtilitiesAPI.Helpers
                     }
                 }
 
-                if (columnData.Contains(objDeductibleReserveMapping.DeductibleReserveType)) //Checking if Deductible reserve type is already used in making collection.
+                // Checking if Deductible reserve type is already used in making collection.
+                if (columnData.Contains(objDeductibleReserveMapping.DeductibleReserveType))
                 {
                     throw new RMAppException(Globalization.GetString("RMUtilities.RecoveryReserveTypeAlreadyMapped.Error", objUserLogin.ClientId));
                 }
                 else
                 {
-                    //Checking if Deductible reserve type already mapped, if yes throw error to select other option
+                    // Checking if Deductible reserve type already mapped, if yes throw error to select other option
                     string sSQL = "SELECT COUNT(DED_RESERVE_TYPE_CODE) FROM DED_RESERVE_MAPPING WHERE LOB_CODE = ~LOBCODE~ AND DED_RESERVE_TYPE_CODE= ~DedResCODE~";
                     bIsAvailable = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams), objUserLogin.ClientId) > 0 ? true : false;
 
@@ -116,6 +140,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                     DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams);
                 }
+
                 return true;
             }
             catch (RMAppException p_objRMExp)
@@ -128,21 +153,28 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        public bool DeleteDedReserveMapping(int lobCode, int mappingRowId, UserLogin objUserLogin)
+        /// <summary>
+        /// Deletes Deductible reserve mapping.
+        /// </summary>
+        /// <param name="lobCode">LOB Code.</param>
+        /// <param name="mappingRowId">mapping RowId.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <returns>true if deleted.</returns>
+        internal bool DeleteDedReserveMapping(int lobCode, int mappingRowId, UserLogin objUserLogin)
         {
             DbReader objReader = null;
-            List<String> columnData = new List<String>();
+            List<string> columnData = new List<string>();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
-                StringBuilder SQL = new StringBuilder();
-                SQL.Append(" SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT");
-                SQL.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
-                SQL.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0)");
-                SQL.Append(" WHERE RESERVE_TYPE_CODE IN (SELECT RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE ROW_ID = ~RowID~ AND LOB_CODE = ~LOBCODE~ )");
+                StringBuilder sql = new StringBuilder();
+                sql.Append(" SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT");
+                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
+                sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0)");
+                sql.Append(" WHERE RESERVE_TYPE_CODE IN (SELECT RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE ROW_ID = ~RowID~ AND LOB_CODE = ~LOBCODE~ )");
                 dictParams.Add("LOBCODE", lobCode);
                 dictParams.Add("RowID", mappingRowId);
-                using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, SQL.ToString(), dictParams))
+                using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (objReader.Read())
                     {
@@ -170,7 +202,15 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        /// <summary>
+        /// Loads LobParameter Details.
+        /// </summary>
+        /// <param name="objLobParameter">LobParameter Instance.</param>
+        /// <param name="objUserLogin">UserLogin  Instance.</param>
+        /// <param name="configKeys">Appsetting keys.</param>
+        /// <param name="connectionStringKeys">connectionString List.</param>
+        /// <param name="authToken">Authentication Token.</param>
+        internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
@@ -189,101 +229,152 @@ namespace Claims.UtilitiesAPI.Helpers
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem;
             int index = 1;
-            int pageId = 575;
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "autoAdjustReserve", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "autoAdjustReserve_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "autoAdjustReserve_option2":
-                        objItem.value = 1;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-            objLobParameter.AutoAdjustReserveOptionsList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "includeYear", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "includeYear_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "includeYear_option2":
-                        objItem.value = 1;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
-            objLobParameter.ClaimOrEventYearList = lstItem;
-            lstItem = new List<IDictionary<string, object>>();
-            resoureItem.Clear();
-
-            objLobParameter.DuplicateClaimCriteriaList = GetDuplicateClaimCriteriaList(objLobParameter.DuplicateClaimCriteria, objLobParameter.DuplicateNoOfDays, objUserLogin, configKeys, connectionStringKeys);
-            objLobParameter.PolicyDuplicateCriteriaList = GetPolicyDuplicateCriteriaList(objLobParameter.PolicyDuplicateCriteria, objLobParameter.PolClaimDupNoOfDays, objUserLogin, configKeys, connectionStringKeys);
-
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "printerList", pageId);
-            foreach (var item in resoureItem)
-            {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
-                switch (item.Key)
-                {
-                    case "printerList_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    default:
-                        break;
-                }
-            }
 
             try
             {
-                foreach (string printer in PrinterSettings.InstalledPrinters)
+                using (var httpClient = new HttpClient())
                 {
-                    if (printer == objLobParameter.PrinterName)
-                        objLobParameter.PrinterId = index;
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                    }
+
+                    var response = httpClient.GetAsync("resource/pages/575");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            objLobParameter.Errors.Add(objApiMessage);
+                            return;
+                        }
+                    }
+                }
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("autoAdjustReserve")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
-                    objItem.value = index;
-                    objItem.label = printer;
-                    index++;
-                    lstItem.Add(objItem);
+                    switch (item.Key)
+                    {
+                        case "autoAdjustReserve_option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "autoAdjustReserve_option2":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objLobParameter.AutoAdjustReserveOptionsList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("includeYear")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "includeYear_option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "includeYear_option2":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objLobParameter.ClaimOrEventYearList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                objLobParameter.DuplicateClaimCriteriaList = this.GetDuplicateClaimCriteriaList(objLobParameter.DuplicateClaimCriteria, objLobParameter.DuplicateNoOfDays, resoureItem);
+                objLobParameter.PolicyDuplicateCriteriaList = this.GetPolicyDuplicateCriteriaList(objLobParameter.PolicyDuplicateCriteria, objLobParameter.PolClaimDupNoOfDays, resoureItem);
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "printerList_option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                try
+                {
+                    foreach (string printer in PrinterSettings.InstalledPrinters)
+                    {
+                        if (printer == objLobParameter.PrinterName)
+                        {
+                            objLobParameter.PrinterId = index;
+                        }
+
+                        objItem = new ExpandoObject() as IDictionary<string, object>;
+                        objItem.value = index;
+                        objItem.label = printer;
+                        index++;
+                        lstItem.Add(objItem);
+                    }
+                }
+                catch (System.ComponentModel.Win32Exception)
+                {
+                    // Log PrinterList Load Error
+                }
+
+                objLobParameter.PrinterList = lstItem;
+                objLobParameter.PaperBinList = this.LoadPaperBin(objLobParameter.PrinterName);
+
+                using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
+                {
+                    objLobParameter.DeductibleReserveMappingList = this.GetDedResMappingDetails(objLobParameter.LineOfBusiness, objUserLogin, objCache);
                 }
             }
-            catch (System.ComponentModel.Win32Exception ex)
+            catch (Exception ex)
             {
-                //Log PrinterList Load Error
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = ex.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                objLobParameter.Errors.Add(objApiMessage);
             }
-            objLobParameter.PrinterList = lstItem;
-            objLobParameter.PaperBinList = LoadPaperBin(objLobParameter.PrinterName);
-
-            using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
-                objLobParameter.DeductibleReserveMappingList = GetDedResMappingDetails(objLobParameter.LineOfBusiness, objUserLogin, objCache);
         }
 
+        /// <summary>
+        /// Loads Printer PaperBin.
+        /// </summary>
+        /// <param name="printerName">printer Name.</param>
+        /// <returns>Printer PaperBin List.</returns>
         internal List<IDictionary<string, object>> LoadPaperBin(string printerName)
         {
             List<IDictionary<string, object>> lstPaperBin = new List<IDictionary<string, object>>();
@@ -301,9 +392,14 @@ namespace Claims.UtilitiesAPI.Helpers
                     lstPaperBin.Add(objItem);
                 }
             }
+
             return lstPaperBin;
         }
-        
+
+        /// <summary>
+        /// PreSave Validation for LobParameter.
+        /// </summary>
+        /// <param name="objLobParameter">LobParameter Instance.</param>
         internal void PreSaveLobParameter(LOBParameter objLobParameter)
         {
             objLobParameter.ReserveTypeCodeIds = string.Empty;
@@ -359,17 +455,22 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objLobParameter.PerReserveTypesIncurredIds += code.Id + " ";
             }
-
-            //objLobParameter.DeductibleReservesTypeIds = string.Empty; ///Only GET no Save
-            //foreach (Codes code in objLobParameter.DeductibleReservesTypeList)
-            //{
-            //    objLobParameter.DeductibleReservesTypeIds += code.Id + " ";
-            //}
         }
 
-		internal List<IDictionary<string, object>> SaveDuplicateClaimCriteria(int lobCode, int dupCriteriaSelected, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        /// <summary>
+        /// Saves Duplicate ClaimCriteria.
+        /// </summary>
+        /// <param name="lobCode">LOB Code.</param>
+        /// <param name="dupCriteriaSelected">Selected Criteria.</param>
+        /// <param name="dupNoOfDays">duplicate No. Of Days.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="configKeys">Appsetting keys.</param>
+        /// <param name="authToken">Authentication Token.</param>
+        /// <returns>Duplicate ClaimCriteria List.</returns>
+        internal List<IDictionary<string, object>> SaveDuplicateClaimCriteria(int lobCode, int dupCriteriaSelected, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
             try
             {
                 dictParams.Add("LobCode", lobCode);
@@ -377,7 +478,33 @@ namespace Claims.UtilitiesAPI.Helpers
                 dictParams.Add("dupCriteria", dupCriteriaSelected);
                 string sql = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS= ~DupNoOfDays~ ,DUP_PAY_CRITERIA= ~dupCriteria~ WHERE LINE_OF_BUS_CODE= ~LobCode~";
                 DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
-                return GetDuplicateClaimCriteriaList(dupCriteriaSelected, dupNoOfDays, objUserLogin, configKeys, connectionStringKeys);
+
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                    }
+
+                    var response = httpClient.GetAsync("resource/pages/575");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            string errorMsg = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            throw new RMAppException(errorMsg);
+                        }
+                    }
+                }
+
+                return this.GetDuplicateClaimCriteriaList(dupCriteriaSelected, dupNoOfDays, resoureItem);
             }
             catch (RMAppException p_objEx)
             {
@@ -389,9 +516,20 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-		internal List<IDictionary<string, object>> SaveDuplicatePolicyCriteria(int lobCode, int polDupCriteriaSelected, int polDupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        /// <summary>
+        /// Saves Duplicate Policy Criteria.
+        /// </summary>
+        /// <param name="lobCode">LOB Code.</param>
+        /// <param name="polDupCriteriaSelected">policy DupCriteria Selected.</param>
+        /// <param name="polDupNoOfDays">policy Dup No. Of Days.</param>
+        /// <param name="objUserLogin">UserLogin Instacnce.</param>
+        /// <param name="configKeys">Appsetting keys.</param>
+        /// <param name="authToken">Authentication Token.</param>
+        /// <returns>Duplicate Policy Criteria List.</returns>
+        internal List<IDictionary<string, object>> SaveDuplicatePolicyCriteria(int lobCode, int polDupCriteriaSelected, int polDupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
             try
             {
                 dictParams.Add("LobCode", lobCode);
@@ -399,7 +537,33 @@ namespace Claims.UtilitiesAPI.Helpers
                 dictParams.Add("PolDupCriteria", polDupCriteriaSelected);
                 string sql = "UPDATE SYS_PARMS_LOB SET POL_DUP_NUM_DAYS = ~PolicyDupNoOfDays~ ,POL_DUP_CLM_CRITERIA= ~PolDupCriteria~ WHERE LINE_OF_BUS_CODE= ~LobCode~";
                 DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
-                return GetPolicyDuplicateCriteriaList(polDupCriteriaSelected, polDupNoOfDays, objUserLogin, configKeys, connectionStringKeys);
+
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                    }
+
+                    var response = httpClient.GetAsync("resource/pages/575");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            string errorMsg = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            throw new RMAppException(errorMsg);
+                        }
+                    }
+                }
+
+                return this.GetPolicyDuplicateCriteriaList(polDupCriteriaSelected, polDupNoOfDays, resoureItem);
             }
             catch (RMAppException p_objEx)
             {
@@ -411,15 +575,14 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        private List<IDictionary<string, object>> GetDuplicateClaimCriteriaList(int selectedDupCriteria, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        private List<IDictionary<string, object>> GetDuplicateClaimCriteriaList(int selectedDupCriteria, int dupNoOfDays, Dictionary<string, string> resoureItem)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem;
-            int pageId = 575;
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "dupClaimCriteria", pageId);
-            foreach (var item in resoureItem)
+            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("dupClaimCriteria")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
@@ -432,51 +595,71 @@ namespace Claims.UtilitiesAPI.Helpers
                     case "dupClaimCriteria_option2":
                         objItem.value = 1;
                         if (objItem.value == selectedDupCriteria)
+                        {
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        }
                         else
+                        {
                             objItem.label = item.Value;
+                        }
+
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option3":
                         objItem.value = 2;
                         if (objItem.value == selectedDupCriteria)
+                        {
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        }
                         else
+                        {
                             objItem.label = item.Value;
+                        }
+
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option4":
                         objItem.value = 3;
                         if (objItem.value == selectedDupCriteria)
+                        {
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        }
                         else
+                        {
                             objItem.label = item.Value;
+                        }
+
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option5":
                         objItem.value = 4;
                         if (objItem.value == selectedDupCriteria)
+                        {
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        }
                         else
+                        {
                             objItem.label = item.Value;
+                        }
+
                         lstItem.Add(objItem);
                         break;
                     default:
                         break;
                 }
             }
+
             return lstItem;
         }
 
-        private List<IDictionary<string, object>> GetPolicyDuplicateCriteriaList(int selectedDupCriteria, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        private List<IDictionary<string, object>> GetPolicyDuplicateCriteriaList(int selectedDupCriteria, int dupNoOfDays, Dictionary<string, string> resoureItem)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem;
-            int pageId = 575;
 
-            resoureItem = SqlHelper.GetResourceValues(objUserLogin, configKeys, connectionStringKeys, "polClaimDuplicateCriteria", pageId);
-            foreach (var item in resoureItem)
+            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("polClaimDuplicateCriteria")).ToDictionary(x => x.Key, x => x.Value);
+            foreach (var item in filteredResoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
@@ -484,15 +667,21 @@ namespace Claims.UtilitiesAPI.Helpers
                     case "polClaimDuplicateCriteria_option1":
                         objItem.value = 0;
                         if (objItem.value == selectedDupCriteria)
+                        {
                             objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                        }
                         else
+                        {
                             objItem.label = item.Value;
+                        }
+
                         lstItem.Add(objItem);
                         break;
                     default:
                         break;
                 }
             }
+
             return lstItem;
         }
     }

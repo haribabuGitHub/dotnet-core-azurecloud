@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using Claims.ExceptionTypes;
 using Claims.Security;
-using Claims.Model;
+using Claims.Models;
 using Claims.Common.Financials;
 using Claims.Settings;
 using Claims.Common;
@@ -80,17 +80,6 @@ namespace Claims.Application.CodeList.CodesManager
             set
             {
                 m_DBId = value;
-            }
-        }
-        public string LanguageCode
-        {
-            get
-            {
-                return m_sLanguageCode;
-            }
-            set
-            {
-                m_sLanguageCode = value;
             }
         }
         public bool OrgSec

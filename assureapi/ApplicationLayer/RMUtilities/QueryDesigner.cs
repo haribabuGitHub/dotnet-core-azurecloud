@@ -8,7 +8,7 @@ using System.Data;
 using System.Collections.Generic;
 using Claims.Cache;
 using System.Text.RegularExpressions;
-using Claims.Model;
+using Claims.Models;
 
 namespace Claims.Application.RMUtilities
 {

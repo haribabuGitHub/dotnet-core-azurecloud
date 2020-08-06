@@ -12,6 +12,7 @@ namespace Claims.CodesAPI.Helpers
     using System.Reflection;
     using Claims.Common;
     using Claims.Db;
+    using Claims.Models;
     using Claims.Security;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
@@ -79,7 +80,9 @@ namespace Claims.CodesAPI.Helpers
             string sColumnName = string.Empty;
             bool m_bIsOracle = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE);
             bool bOracleCaseInSensitive = m_bIsOracle && ((oracleCaseIns == 1 || oracleCaseIns == -1) ? true : false);
-
+            string filterString = "shortcode,desc,parentdesc";
+            List<string> filterColumns = new List<string>();
+            filterColumns = filterString.Split(",").ToList();
             string sShortCode = "CODES.SHORT_CODE";
             string sDesc = "CODES_TEXT.CODE_DESC";
             string sParentDesc = "C2.SHORT_CODE";
@@ -100,7 +103,7 @@ namespace Claims.CodesAPI.Helpers
             sShortCode = bOracleCaseInSensitive ? " UPPER(" + sShortCode + ") " : " " + sShortCode + " ";
             sDesc = bOracleCaseInSensitive ? " UPPER(" + sDesc + ") " : " " + sDesc + " ";
             sParentDesc = bOracleCaseInSensitive ? " UPPER(" + sParentDesc + ") " : " " + sParentDesc + " ";
-
+            
             string sQuickLookupValue = requestParams.ContainsKey("qklookupvalue") ? requestParams.Where(x => x.Key.Contains("qklookupvalue")).FirstOrDefault().Value : string.Empty;
             if (!string.IsNullOrEmpty(sQuickLookupValue))
             {
@@ -131,22 +134,27 @@ namespace Claims.CodesAPI.Helpers
             {
                 int count = 0;
                 string filtervalue = string.Empty;
-                foreach (var filterPair in requestParams.Where(x => x.Key.Contains("filter")))
+
+                foreach (var filterPair in filterColumns)
                 {
-                    string filterKey = filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
-                    if (count > 0 && !string.IsNullOrEmpty(filterKey) && !string.IsNullOrEmpty(filterPair.Value))
+                    if (requestParams.Any(x => x.Key.ToLower() == filterPair))
                     {
-                        filters += "AND ";
-                    }
+                        string key = requestParams.Where(x => x.Key.ToLower() == filterPair).FirstOrDefault().Key;
+                        string value = requestParams.Where(x => x.Key.ToLower() == filterPair).FirstOrDefault().Value;
+                        if (count > 0 && !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                        {
+                            filters += "AND ";
+                        }
 
-                    if (!string.IsNullOrEmpty(filterKey) && !string.IsNullOrEmpty(filterPair.Value))
-                    {
-                        filtervalue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(filterPair.Value).ToUpper() : WebUtility.HtmlDecode(filterPair.Value);
-                        string columnName = filterKey.ToLower() == "shortcode" ? sShortCode : filterKey.ToLower() == "desc" ? sDesc : filterKey.ToLower() == "parentdesc" ? sParentDesc : string.Empty;
-                        filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
-                    }
+                        if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                        {
+                            filtervalue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(value).ToUpper() : WebUtility.HtmlDecode(value);
+                            string columnName = key.ToLower() == "shortcode" ? sShortCode : key.ToLower() == "desc" ? sDesc : key.ToLower() == "parentdesc" ? sParentDesc : string.Empty;
+                            filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
+                        }
 
-                    count = count + 1;
+                        count = count + 1;
+                    }
                 }
             }
 
@@ -180,6 +188,32 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return objHtmlSanitizer.Sanitize(match.Value);
+        }
+
+        /// <summary>
+        /// SortingParam.
+        /// </summary>
+        /// <param name="codeTypeRequestParam">codeTypeRequestParam.</param>
+        internal static void SortingParam(CodeTypeRequestParam codeTypeRequestParam)
+        {
+            if (!string.IsNullOrWhiteSpace(codeTypeRequestParam._Sort))
+            {
+                //// sort=Name [asc] ==> sort=-Name   [desc];
+                if (codeTypeRequestParam._Sort.StartsWith('-'))
+                {
+                    codeTypeRequestParam.SortColumn = codeTypeRequestParam._Sort.Substring(1);
+                    codeTypeRequestParam.SortOrder = "Desc";
+                }
+                else
+                {
+                    codeTypeRequestParam.SortColumn = codeTypeRequestParam._Sort;
+                    codeTypeRequestParam.SortOrder = "Asc";
+                }
+            }
+            else
+            {
+                codeTypeRequestParam.SortOrder = "Asc";
+            }
         }
     }
 }

@@ -67,7 +67,7 @@
           [allowmultipleselection]="allowMultipleSelection" (action)="actionChange($event)" [topnode]="topNode"
           [(result)]="treeresult" [reload]="reloadTree" [(treeData)]="treeData"></assureclaims-common-org-tree>
         <assureclaims-common-grid *ngIf="currentView === ViewType.GRID" [gridid]="id" [paging]="true"
-          [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)" allowrowselection="false"
+          [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)" [allowrowselection]="false"
           rowselection="0" node="orgHierarchy" [gridrequest]="treeRequest" [gridstaterequest]="gridStateRequest"
           serversidefilter="false">
         </assureclaims-common-grid>

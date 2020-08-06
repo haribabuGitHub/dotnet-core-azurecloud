@@ -16,9 +16,18 @@
         /// Gets or sets Schema.
         /// </summary>
         public object Schema { get; set; }
+
         /// <summary>
         /// Gets or sets Href.
         /// </summary>
         public string Href { get; set; }
+
+        /// <summary>
+        /// Gets or sets Title.
+        /// </summary>
+        /// <value>
+        /// The title.
+        /// </value>
+        public string Title { get; set; }
     }
 }

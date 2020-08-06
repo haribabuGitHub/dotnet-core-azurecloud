@@ -13,7 +13,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;

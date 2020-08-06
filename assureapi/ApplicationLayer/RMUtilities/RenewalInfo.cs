@@ -4,7 +4,7 @@ using System.Xml;
 using Claims.Db;
 using Claims.ExceptionTypes; 
 using Claims.Common;
-using Claims.Model;
+using Claims.Models;
 using System.Collections.Generic;
 
 namespace Claims.Application.RMUtilities

@@ -13,7 +13,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
-    using Claims.Model;
+    using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
@@ -252,9 +252,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     case "name":
                         returnValue = "4";
                         break;
+                    case "address1":
                     case "addr1":
                         returnValue = "5";
                         break;
+                    case "address2":
                     case "addr2":
                         returnValue = "6";
                         break;
@@ -407,23 +409,60 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Set Filter Data.
+        /// Sets the filter data.
         /// </summary>
-        /// <param name="request">the request.</param>
-        /// <param name="userLogin">the userlogin.</param>
-        /// <param name="configJson">configJson.</param>
-        /// <param name="connectionStringKeys">connectionStringKeys.</param>
-        /// <param name="filterData">filterData.</param>
-        /// <param name="gridState">gridState.</param>
-        /// <param name="sortColumn">sortColumn.</param>
-        /// <param name="sortOrder">sortOrder.</param>
-        internal void SetFilterData(HttpRequest request, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, Dictionary<string, string> filterData, string gridState, ref string sortColumn, ref string sortOrder)
+        /// <param name="filterString">The filter string.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configJson">The configuration json.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <param name="filterData">The filter data.</param>
+        /// <param name="gridState">State of the grid.</param>
+        /// <param name="sortColumn">The sort column.</param>
+        /// <param name="sortOrder">The sort order.</param>
+        internal void SetFilterData(string filterString, HttpRequest request, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys, Dictionary<string, string> filterData, string gridState, ref string sortColumn, ref string sortOrder)
         {
-            // fill out the sorting pair(sort column and sort order)
-            foreach (var sortPair in request.Query.Where(x => x.Key.Contains("sort")))
+            List<string> filterColumns = new List<string>();
+            filterColumns = filterString.Split(",").ToList();
+            string value = string.Empty;
+
+            // Fill out the filter pair(filter key and filter data)
+            foreach (var filterPair in filterColumns)
             {
-                sortColumn = sortPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
-                sortOrder = sortPair.Value;
+                if (request.Query.Any(x => x.Key.ToLower() == filterPair.ToLower()))
+                {
+                    string key = request.Query.Where(x => x.Key.ToLower() == filterPair.ToLower()).FirstOrDefault().Key;
+                    value = request.Query.Where(x => x.Key.ToLower() == filterPair.ToLower()).FirstOrDefault().Value;
+                    if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                    {
+                        if (key.Contains("create_Date"))
+                        {
+                            filterData.Add(key, Conversion.GetUIDate(value, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, configJson, connectionStringKeys));
+                        }
+                        else
+                        {
+                            filterData.Add(key, value);
+                        }
+                    }
+                }
+            }
+
+            // fill out the sorting pair(sort column and sort order)
+            foreach (var sortPair in request.Query.Where(x => x.Key.Contains("_sort")))
+            {
+                if (!string.IsNullOrEmpty(sortPair.Value.ToString()))
+                {
+                    if (sortPair.Value.ToString().StartsWith("-"))
+                    {
+                        sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
+                        sortOrder = "Desc";
+                    }
+                    else
+                    {
+                        sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
+                        sortOrder = "Asc";
+                    }
+                }
             }
 
             if (string.IsNullOrEmpty(sortColumn) && !string.IsNullOrEmpty(gridState))
@@ -434,20 +473,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     sortColumn = column.Name;
                     sortOrder = column.Sort.Direction.ToString();
-                }
-            }
-
-            // Fill out the filter pair(filter key and filter data)
-            foreach (var filterPair in request.Query.Where(x => x.Key.Contains("filter")))
-            {
-                string filterKey = filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First();
-                if (filterKey.Contains("create_Date"))
-                {
-                    filterData.Add(filterKey, Conversion.GetUIDate(Convert.ToString(filterPair.Value.ToString()), userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, configJson, connectionStringKeys));
-                }
-                else
-                {
-                    filterData.Add(filterPair.Key.Split(new string[] { "|^|" }, StringSplitOptions.RemoveEmptyEntries).First(), filterPair.Value);
                 }
             }
         }
@@ -480,7 +505,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
             objOrganisationHierarchyData.Embedded = orgHierarchy;
             objOrganisationHierarchyData.Total = orgHierarchyList.Total;
-            objOrganisationHierarchyData.Count = 10;
+            objOrganisationHierarchyData.Count = orgHierarchy.OrgHierarchy.Count;
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.CurrentPageNumber = start + 1;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
@@ -514,7 +539,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Links = this.NoNavigationPage();
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
-            objOrganisationHierarchyData.Count = pageSize;
+            objOrganisationHierarchyData.Count = 0;
         }
 
         /// <summary>

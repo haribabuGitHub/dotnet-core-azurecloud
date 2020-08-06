@@ -171,4 +171,131 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string OptionFlag { get; set; }
     }
+
+    /// <summary>
+    /// SystemUserRequestParams.
+    /// </summary>
+    public class SystemUserRequestParams
+    {
+        /// <summary>
+        /// Gets or sets the lookup string.
+        /// </summary>
+        /// <value>
+        /// The lookup string.
+        /// </value>
+        public string LookupString { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Filter.
+        /// </summary>
+        public string Filter { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UserId.
+        /// </summary>
+        public int UserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the User Id.
+        /// </summary>
+        public string IsFavorite { get; set; }
+
+        /// <summary>
+        /// Gets or sets view.
+        /// </summary>
+        public string View { get; set; }
+
+        /// <summary>
+        /// Gets or sets the parent form.
+        /// </summary>
+        /// <value>
+        /// The parent form.
+        /// </value>
+        public string ParentForm { get; set; }
+
+        /// <summary>
+        /// Gets or sets the option flag.
+        /// </summary>
+        /// <value>
+        /// The option flag.
+        /// </value>
+        public string OptionFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the option flag.
+        /// </summary>
+        /// <value>
+        /// The LoginName.
+        /// </value>
+        public string LoginName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Name.
+        /// </summary>
+        /// <value>
+        /// The Name.
+        /// </value>
+        public string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the LastName.
+        /// </summary>
+        /// <value>
+        /// The LastName.
+        /// </value>
+        public string LastName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the FirstName.
+        /// </summary>
+        /// <value>
+        /// The FirstName.
+        /// </value>
+        public string FirstName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UserType.
+        /// </summary>
+        /// <value>
+        /// The UserType.
+        /// </value>
+        public string UserType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Text.
+        /// </summary>
+        /// <value>
+        /// The Text.
+        /// </value>
+        public string Text { get; set; }
+    }
+
+    public class SystemGroupsRequestParams
+    {
+        /// <summary>
+        /// Gets or sets the lookup string.
+        /// </summary>
+        public string Lookupmode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Filter.
+        /// </summary>
+        public string Filter { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UserType.
+        /// </summary>
+        /// <value>
+        /// The UserType.
+        /// </value>
+        public string UserType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Text.
+        /// </summary>
+        /// <value>
+        /// The Text.
+        /// </value>
+        public string Text { get; set; }
+    }
 }

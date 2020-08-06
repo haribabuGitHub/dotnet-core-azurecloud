@@ -182,6 +182,10 @@
               <ng-container *ngIf="selectedSectionName === 'tempaccessmodule'">
                 <app-temp-access [resources]="resources" [parentFormGroup]="generalsettingForm"></app-temp-access>
               </ng-container>
+              <ng-container *ngIf="selectedSectionName === 'tokenaccessmodule'">
+                <app-token-access-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                </app-token-access-section>
+              </ng-container>
               <ng-container *ngIf="selectedSectionName === 'evaluationmode'">
                 <app-evaluation-duration [resources]="resources" [parentFormGroup]="generalsettingForm">
                 </app-evaluation-duration>

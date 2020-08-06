@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Claims.Model;
+using Claims.Models;
 using Claims.ResourceAPI.Helpers;
 using Claims.Security;
+using Claims.Security.Encryption;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -68,7 +69,7 @@ namespace Claims.ResourceAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
+                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
                 }
                 return this.clientId.Value;
             }
@@ -155,7 +156,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             catch(Exception ex)
             {
-                return this.Ok("Error : " + ex.Message);
+                return this.NotFound("Error : " + ex.Message);
             }
         }
 
@@ -173,7 +174,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             catch (Exception ex)
             {
-                return this.Ok("Error : " + ex.Message);
+                return this.NotFound("Error : " + ex.Message);
             }
         }
 
@@ -188,7 +189,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             catch (Exception ex)
             {
-                return this.Ok("Error : " + ex.Message);
+                return this.NotFound("Error : " + ex.Message);
             }
         }
     }

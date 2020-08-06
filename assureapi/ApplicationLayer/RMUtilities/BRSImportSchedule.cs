@@ -5,7 +5,7 @@
     using System.Collections.Specialized;
     using System.Xml;
     using Claims.Common;
-    using Claims.Model;
+    using Claims.Models;
     
     /// <summary>    
     //Import Schedule Form Implementation

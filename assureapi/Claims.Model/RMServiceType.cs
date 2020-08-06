@@ -1,4 +1,4 @@
-﻿namespace Claims.Model
+﻿namespace Claims.Models
 {
     public class RMServiceType
     {

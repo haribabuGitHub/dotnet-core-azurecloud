@@ -14,7 +14,13 @@ export class AppInitializer {
       .get('../config.json')
       .toPromise()
       .then((data: any) => {
-        this.configService.config(data);
+        this.configService.config({
+          SERVER: { RMASERVER: data.RMASERVER, CLAIMSROOTURI: data.RMASERVER },
+          TIMEOUT: '90',
+          AUTHENTICATIONKEY: '',
+          HELPLINK: '',
+          REQUIRED: RequiredFormat.STAR
+        });
       })
       .catch((err: any) => {
         this.configService.config({
@@ -24,7 +30,7 @@ export class AppInitializer {
             RESOURCESERVER: 'https://localhost:44337',
             UTITILTYSERVER: 'https://localhost:44337',
             ENTITYSERVER: 'http://localhost:62164',
-            BASEAPISERVER: 'http://localhost'
+            RMASERVER: 'http://localhost'
           },
           TIMEOUT: '90',
           AUTHENTICATIONKEY: `a1WuztmA0oJKzv3N2JNvbWUBalcZ6/pIXWSNY+Ie7evkH

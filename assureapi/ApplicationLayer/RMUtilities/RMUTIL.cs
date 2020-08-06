@@ -7,7 +7,7 @@ using System.Data;
 using System.Text;
 using Claims.Settings;
 using Claims.Security.Encryption;
-using Claims.Model;
+using Claims.Models;
 using System.Security.Cryptography;
 
 namespace Claims.Application.RMUtilities

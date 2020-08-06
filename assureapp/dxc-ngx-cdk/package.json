@@ -1,5 +1,5 @@
 {
-  "name": "@diaas/dxc-ngx-cdk",
+  "name": "dxc-ngx-cdk",
   "version": "0.0.0",
   "description": "DXC Angular CDK (Component Development Kit) based on Graphen Design System",
   "author": {
@@ -37,14 +37,14 @@
     "zone.js": "~0.9.1",
     "tslib": "^1.9.0"
   },
-  "main": "bundles/diaas-dxc-ngx-cdk.umd.js",
-  "module": "fesm5/diaas-dxc-ngx-cdk.js",
-  "es2015": "fesm2015/diaas-dxc-ngx-cdk.js",
-  "esm5": "esm5/diaas-dxc-ngx-cdk.js",
-  "esm2015": "esm2015/diaas-dxc-ngx-cdk.js",
-  "fesm5": "fesm5/diaas-dxc-ngx-cdk.js",
-  "fesm2015": "fesm2015/diaas-dxc-ngx-cdk.js",
-  "typings": "diaas-dxc-ngx-cdk.d.ts",
-  "metadata": "diaas-dxc-ngx-cdk.metadata.json",
+  "main": "bundles/dxc-ngx-cdk.umd.js",
+  "module": "fesm5/dxc-ngx-cdk.js",
+  "es2015": "fesm2015/dxc-ngx-cdk.js",
+  "esm5": "esm5/dxc-ngx-cdk.js",
+  "esm2015": "esm2015/dxc-ngx-cdk.js",
+  "fesm5": "fesm5/dxc-ngx-cdk.js",
+  "fesm2015": "fesm2015/dxc-ngx-cdk.js",
+  "typings": "dxc-ngx-cdk.d.ts",
+  "metadata": "dxc-ngx-cdk.metadata.json",
   "sideEffects": false
 }

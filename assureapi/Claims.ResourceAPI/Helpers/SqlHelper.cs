@@ -1,6 +1,6 @@
 ﻿using Claims.Common;
 using Claims.Db;
-using Claims.Model;
+using Claims.Models;
 using Claims.ResourceAPI.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using System.Collections ;
 using Claims.Common; 
 using Claims.Db;
-using Claims.Model;
+using Claims.Models;
 using System.Text;
 
 namespace Claims.Application.RMUtilities
