@@ -1,71 +1,100 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <label for="Shift 1:" class="control-label">Shift 1:</label>
+      
+      <assureclaims-common-label id="lbl_shift1Name" [text]="resources.lblShift1"
+    >
+  </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput  formControlName="shift1Name">
+        <assureclaims-common-textinput id="shift1Name" 
+        arialabelledby="lbl_shift1Name" formControlName="shift1Name">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Start" class="control-label">Start</label>
+     
+      <assureclaims-common-label id="lbl_shift1Start" [text]="resources.lblStart"
+      >
+    </assureclaims-common-label>
       <div>
 
-        <assureclaims-common-timepicker [format]="12" formControlName="shift1Start"></assureclaims-common-timepicker>
+        <assureclaims-common-timepicker id="shift1Start" [format]="12"
+        arialabelledby="lbl_shift1Start" formControlName="shift1Start"></assureclaims-common-timepicker>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="End" class="control-label">End</label>
+      <assureclaims-common-label id="lbl_shift1End" [text]="resources.lblEnd"
+      >
+    </assureclaims-common-label>
       <div>
-        <assureclaims-common-timepicker [format]="12" formControlName="shift1End"></assureclaims-common-timepicker>
+        <assureclaims-common-timepicker id="shift1End" [format]="12"
+        arialabelledby="lbl_shift1End" formControlName="shift1End"></assureclaims-common-timepicker>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Shift 2:" class="control-label">Shift 2:</label>
+      <assureclaims-common-label id="lbl_shift2Name" [text]="resources.lblShift2"
+      >
+    </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput  formControlName="shift2Name">
+        <assureclaims-common-textinput  id="shift2Name"
+        arialabelledby="lbl_shift2Name" formControlName="shift2Name">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Start" class="control-label">Start</label>
+      <assureclaims-common-label id="lbl_shift2Start" [text]="resources.lblStart"
+      >
+    </assureclaims-common-label>
       <div>
 
-        <assureclaims-common-timepicker [format]="12" formControlName="shift2Start"></assureclaims-common-timepicker>
+        <assureclaims-common-timepicker id="shift2Start" [format]="12"
+        arialabelledby="lbl_shift2Start" formControlName="shift2Start"></assureclaims-common-timepicker>
 
       </div>
     </div>
     <div class="col-md-4">
-      <label for="End" class="control-label">End</label>
+      <assureclaims-common-label id="lbl_shift2End" [text]="resources.lblEnd"
+      >
+    </assureclaims-common-label>
       <div>
 
-        <assureclaims-common-timepicker [format]="12" formControlName="shift2End"></assureclaims-common-timepicker>
+        <assureclaims-common-timepicker id="shift2End" [format]="12"
+        arialabelledby="lbl_shift2End" formControlName="shift2End"></assureclaims-common-timepicker>
 
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Shift 3:" class="control-label">Shift 3:</label>
+      <assureclaims-common-label id="lbl_shift3Name" [text]="resources.lblShift3"
+      >
+    </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput  formControlName="shift3Name">
+        <assureclaims-common-textinput id="shift3Name"
+        arialabelledby="lbl_shift3Name" formControlName="shift3Name">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Start" class="control-label">Start</label>
+      <assureclaims-common-label id="lbl_shift3Start" [text]="resources.lblStart"
+      >
+    </assureclaims-common-label>
       <div>
 
-        <assureclaims-common-timepicker [format]="12" formControlName="shift3Start"></assureclaims-common-timepicker>
+        <assureclaims-common-timepicker id="shift3Start" [format]="12"
+        arialabelledby="lbl_shift3Start" formControlName="shift3Start"></assureclaims-common-timepicker>
 
       </div>
     </div>
     <div class="col-md-4">
-      <label for="End" class="control-label">End</label>
+      <assureclaims-common-label id="lbl_shift3End" [text]="resources.lblEnd"
+      >
+    </assureclaims-common-label>
       <div>
-        <assureclaims-common-timepicker [format]="12" formControlName="shift3End"></assureclaims-common-timepicker>
+        <assureclaims-common-timepicker id="shift3End" [format]="12"
+        arialabelledby="lbl_shift3End" formControlName="shift3End"></assureclaims-common-timepicker>
 
       </div>
     </div>

@@ -1,27 +1,35 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 <div class="row">
   <div class="col-md-4">
-    <label for="WC Employee Number Prefix" class="control-label">WC Employee Number Prefix</label>
+   <assureclaims-common-label id="lbl_wcEmployeeNumPrefix" [text]="resources.lblWCEmpNumPrefix"
+    >
+  </assureclaims-common-label>
+    
     <div>
-      <assureclaims-common-textinput  formControlName="wCEmployeeNumPrefix">
+      <assureclaims-common-textinput id="wcEmployeeNumPrefix" labelPosition="after"
+      arialabelledby="lbl_wcEmployeeNumPrefix" formControlName="wCEmployeeNumPrefix">
       </assureclaims-common-textinput>
     </div>
   </div>
   <div class="col-md-4">
-    <label for="Autonumber Blank WC Employee Numbers (new employee entry only)"
-      class="control-label">Autonumber Blank WC Employee Numbers (new employee entry only)</label>
+  
+      <assureclaims-common-label id="lbl_autoNumBankEmp" [text]="resources.lblAutoWCEmpNum"
+      >
+    </assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="autoNumBankEmp">
+      <assureclaims-common-checkbox id="autoNumBankEmp" labelPosition="after"
+      arialabelledby="lbl_autoNumBankEmp"  formControlName="autoNumBankEmp">
       </assureclaims-common-checkbox>
     </div>
   </div>
   <div class="col-md-4">
-    <label for="Exclude Holidays from Work Loss/Restricted Days Calculation" class="control-label">Exclude
-      Holidays from Work Loss/Restricted Days Calculation</label>
+    
+      <assureclaims-common-label id="lbl_excludeHolidays" [text]="resources.lblExcludeHolidays"
+      >
+    </assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="excludeHolidays">
+      <assureclaims-common-checkbox id="excludeHolidays" labelPosition="after"
+      arialabelledby="lbl_excludeHolidays"  formControlName="excludeHolidays">
       </assureclaims-common-checkbox>
     </div>
   </div>
@@ -29,19 +37,23 @@
 </div>
 <div class="row">
   <div class="col-md-4">
-    <label for="Allow Edit of WC/DI Employee Numbers" class="control-label">Allow Edit of WC/DI Employee
-      Numbers</label>
+    
+      <assureclaims-common-label id="lbl_allowEditWCEmp" [text]="resources.lblAllowEdtWCEmpNum"
+      >
+    </assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="allowEditWCEmp">
+      <assureclaims-common-checkbox id="allowEditWCEmp" labelPosition="after"
+      arialabelledby="lbl_allowEditWCEmp" formControlName="allowEditWCEmp">
       </assureclaims-common-checkbox>
     </div>
   </div>
   <div class="col-md-4">
-    <label for="Ignore SSN Checking" class="control-label">Ignore SSN Checking</label>
+    <assureclaims-common-label id="lbl_ignoreSSNChecking" [text]="resources.lblIgnoreSSNCheckg"
+    >
+  </assureclaims-common-label>
     <div>
-      <assureclaims-common-checkbox labelPosition="after"
-        formControlName="ignoreSSNChecking">
+      <assureclaims-common-checkbox id="ignoreSSNChecking" labelPosition="after"
+      arialabelledby="lbl_ignoreSSNChecking"  formControlName="ignoreSSNChecking">
       </assureclaims-common-checkbox>
     </div>
   </div>
