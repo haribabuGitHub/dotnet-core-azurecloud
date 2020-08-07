@@ -1,8 +1,5 @@
-<div class="" >
-  <assureclaims-common-grid [gridid]="gridid" [paging]="true" [resource]="apiResource"
-    (gridEvent)="gridEventResponse($event)"
-    [gridrequest]="gridRequest"
-    [serversidefilter]="true"></assureclaims-common-grid>
+<div class="">
+    <assureclaims-common-grid [gridid]="gridid" [paging]="true" [resource]="apiResource" (gridEvent)="gridEventResponse($event)" [gridrequest]="gridRequest" [serversidefilter]="true"></assureclaims-common-grid>
 </div>
 <!-- <div style="width: 25%;">
 <button mat-raised-button color="primary" (click)="open()">Primary</button>
@@ -11,199 +8,163 @@
   <assureclaims-common-code-lookup mode="select"  [(result)]="result"></assureclaims-common-code-lookup>
 </div> -->
 <div>
-  <button mat-raised-button color="primary" (click)="open()">Primary</button>
-  <!-- <assureclaims-common-code-lookup mode="select" [lookuptype]="lookupType.MULTI"  [(result)]="result1"></assureclaims-common-code-lookup> -->
-  <div style="width: 100%; display: flex; margin-left: -15px; margin-right: -15px;">
-    <div style="width: 24%;">
-      SINGLE -------------- SELECT
-      <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.SINGLE"
-        [(result)]="result" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
-      </assureclaims-common-code-lookup>
+    <button mat-raised-button color="primary" (click)="open()">Primary</button>
+    <!-- <assureclaims-common-code-lookup mode="select" [lookuptype]="lookupType.MULTI"  [(result)]="result1"></assureclaims-common-code-lookup> -->
+    <div style="width: 100%; display: flex; margin-left: -15px; margin-right: -15px;">
+        <div style="width: 24%;">
+            SINGLE -------------- SELECT
+            <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.SINGLE" [(result)]="result" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+            </assureclaims-common-code-lookup>
+
+        </div>
+        <div style="width: 24%;">
+            SINGLE -------------- GRID
+            <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.SELECT" [lookuptype]="lookupType.SINGLE" [(result)]="result1" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+            </assureclaims-common-code-lookup>
+
+        </div>
+        <div style="width: 24%;">
+
+            MULTI --------------------- SELECT
+            <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.MULTI" [sourcerequest]="gridRequest" [(result)]="result1">
+            </assureclaims-common-code-lookup>
+
+        </div>
+        <div id="id12" style="width: 24%;">
+            MULTI -------------------- GRID
+            <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [lookuptype]="lookupType.MULTI" [(result)]="result1" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+            </assureclaims-common-code-lookup>
+        </div>
 
     </div>
-    <div style="width: 24%;">
-      SINGLE -------------- GRID
-      <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.SELECT" [lookuptype]="lookupType.SINGLE"
-        [(result)]="result1" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
-      </assureclaims-common-code-lookup>
 
-    </div>
-    <div style="width: 24%;">
 
-      MULTI --------------------- SELECT
-      <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT"
-      [lookuptype]="lookupType.MULTI" [sourcerequest]="gridRequest"
-        [(result)]="result1">
-      </assureclaims-common-code-lookup>
-
-    </div>
-    <div id="id12" style="width: 24%;">
-      MULTI -------------------- GRID
-      <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [lookuptype]="lookupType.MULTI"
-        [(result)]="result1" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
-      </assureclaims-common-code-lookup>
-    </div>
-
-  </div>
-  
-  
-  <div class="form-group" [formGroup]="registerForm" style="padding: 28px;
+    <div class="form-group" [formGroup]="registerForm" style="padding: 28px;
 ">
-
-    <div class="form-group">
-      <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Button Control'">
-      </assureclaims-common-label>
-      <div>
-       
-        <assureclaims-common-button tabindex="0" iconname="save" >
-
-        </assureclaims-common-button>
-      </div>
-      
-
-        
-
-            
-    </div>
-    <div class="row">
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Checkbox Control'">
-        </assureclaims-common-label>
-
-        <div>
-
-          <assureclaims-common-checkbox id="checkboxchecked" labelPosition="after"
-          arialabelledby="lbl_checkboxchecked" formControlName="checkboxchecked">
-          </assureclaims-common-checkbox>
+        <div class="form-group">
+            <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Button Control'">
+            </assureclaims-common-label>
+            <div>
+                <assureclaims-common-button tabindex="0" iconname="save">
+                </assureclaims-common-button>
+            </div>
         </div>
-         
-          
-      </div>
+        <div class="row">
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Checkbox Control'">
+                </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-checkbox id="checkboxchecked" labelPosition="after" arialabelledby="lbl_checkboxchecked" formControlName="checkboxchecked">
+                    </assureclaims-common-checkbox>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_label" [text]="'Label Control'">
+                </assureclaims-common-label>
+            </div>
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_label" [text]="'Dropdown Control'">
+                </assureclaims-common-label>
 
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_label" [text]="'Label Control'">
-        </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-dropdown id="xybionMBRBankAccXyb" labelPosition="after" [options]="DropdownOptions" arialabelledby="lbl_xybionMBRBankAccXyb" formControlName="selectedDropdown">
+                    </assureclaims-common-dropdown>
+                </div>
 
-      </div>
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_label" [text]="'Dropdown Control'">
-        </assureclaims-common-label>
 
-        <div>
-          <assureclaims-common-dropdown id="xybionMBRBankAccXyb" labelPosition="after"  [options]="DropdownOptions"
-        arialabelledby="lbl_xybionMBRBankAccXyb"  formControlName="selectedDropdown">
-        </assureclaims-common-dropdown>
+            </div>
         </div>
-        
-
-      </div>
-    
-    </div>
-
-    <div class="row">
-<div class="col-md-4">
-
-  <assureclaims-common-label id="lbl_label" [text]="'Number Control'">
-  </assureclaims-common-label>
-
-
-    <div>
-      <assureclaims-common-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
-    formControlName="codeList">
-  </assureclaims-common-textinput>
-    </div>
-    
-</div>
-
-
-<div class="col-md-4">
-
-  <assureclaims-common-label id="lbl_label" [text]="'Password Control'">
-  </assureclaims-common-label>
-  <div>
-    <assureclaims-common-textinput type="password" id="digital360Password"
-      arialabelledby="lbl_digital360Password" labelPosition="after"
-        formControlName="Passwordvalue">
-      </assureclaims-common-textinput>
-
-</div>
-</div>
-
-
-<div class="col-md-4">
-
-  <assureclaims-common-label id="lbl_label" [text]="'Radio Control Group'">
-  </assureclaims-common-label>
-  <div>
-<assureclaims-common-radio label="Radio 1" labelPosition="after"
-           name="radiovalue" formControlName="radiovalue" value="0">
-        </assureclaims-common-radio> 
-        
-        
-      
-
-      
-     
-
-</div>
-</div>
-    </div>
-
-    <div class="row">
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Text Input Control'">
-        </assureclaims-common-label>
-
-        <div>
-          <assureclaims-common-textinput id="digital360Url" arialabelledby="lbl_digital360Url" labelPosition="after"
-          formControlName="textinputValue">
-        </assureclaims-common-textinput>
-
+        <div class="row">
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_label" [text]="'Number Control'">
+                </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-textinput id="codeList" arialabelledby="lbl_codeList" type="number" formControlName="codeList">
+                    </assureclaims-common-textinput>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_label" [text]="'Password Control'">
+                </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-textinput type="password" id="digital360Password" arialabelledby="lbl_digital360Password" labelPosition="after" formControlName="Passwordvalue">
+                    </assureclaims-common-textinput>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_label" [text]="'Radio Control Group'">
+                </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-radio label="Radio 1" labelPosition="after" name="radiovalue" formControlName="radiovalue" value="0">
+                    </assureclaims-common-radio>
+                </div>
+            </div>
         </div>
+        <div class="row">
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Text Input Control'">
+                </assureclaims-common-label>
 
-      </div>
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Timepicker Control'">
-        </assureclaims-common-label>
-        <div>
+                <div>
+                    <assureclaims-common-textinput id="digital360Url" arialabelledby="lbl_digital360Url" labelPosition="after" formControlName="textinputValue">
+                    </assureclaims-common-textinput>
 
-          <assureclaims-common-timepicker [format]="12" formControlName="timepickervalue"></assureclaims-common-timepicker>
-     
+                </div>
+
+            </div>
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Timepicker Control'">
+                </assureclaims-common-label>
+                <div>
+
+                    <assureclaims-common-timepicker [format]="12" formControlName="timepickervalue"></assureclaims-common-timepicker>
+
+                </div>
+
+            </div>
         </div>
+        <div class="row">
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'CodeLookup- Single_Select'">
+                </assureclaims-common-label>
 
-      </div>
-    </div>
+                <div>
+                    <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.SINGLE" [(result)]="result" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
+                    </assureclaims-common-code-lookup>
 
-    <div class="row">
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'CodeLookup- Single_Select'">
-        </assureclaims-common-label>
+                </div>
 
-        <div>
-          <assureclaims-common-code-lookup [mode]="lookupModeType.SELECT" [lookuptype]="lookupType.SINGLE"
-            [(result)]="result" [sourcerequest]="gridRequest" [resourcerequest]="apiResource">
-          </assureclaims-common-code-lookup>
+            </div>
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'CodeLookup - Single_Grid'">
+                </assureclaims-common-label>
+                <div>
 
+                    <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.MODAl" id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360" [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
+                        [resourcerequest]="resourceRequest">
+                    </assureclaims-common-code-lookup>
+
+                </div>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Org Hierarchy '">
+                </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-orghlookup id="autoFillDpteid" arialabelledby="lbl_autoFillDpteid" [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode" formControlName="autoFillDpteid" [resourcerequest]="orghResource">
+                    </assureclaims-common-orghlookup>
+                </div>
+            </div>
+            <!-- <div class="col-md-4">
+                <assureclaims-common-label id="lbl_checkboxchecked" [text]="'Org Hierarchy - Multi_Select'">
+                </assureclaims-common-label>
+                <div>
+                    <assureclaims-common-orghlookup id="autoFillDpteid" arialabelledby="lbl_autoFillDpteid" [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.MULTI" [topnode]="topNode" formControlName="autoFillDpteid1" [resourcerequest]="orghResource">
+                    </assureclaims-common-orghlookup>
+                </div>
+            </div> -->
         </div>
 
-      </div>
-      <div class="col-md-4">
-        <assureclaims-common-label id="lbl_checkboxchecked" [text]="'CodeLookup - Single_Grid'">
-        </assureclaims-common-label>
-        <div>
-
-          <assureclaims-common-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.MODAl"
-              id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360"
-              [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
-              [resourcerequest]="resourceRequest">
-          </assureclaims-common-code-lookup>
-     
-        </div>
-
-      </div>
     </div>
-    
-    
-  </div>
-
-
