@@ -67,6 +67,9 @@ namespace Claims.Cache
                 case CacheTypeEnumeration.eCacheType.Local:
                     objCache = new LocalCacheTable();
                     break;
+                case CacheTypeEnumeration.eCacheType.Memcached:
+                    objCache = new CloudCacheTable(configuration);
+                    break;
                 case CacheTypeEnumeration.eCacheType.Redis:
                     if (serializer == null)
                     {
@@ -91,7 +94,7 @@ namespace Claims.Cache
         public enum eCacheType
         {
             Local = 1,
-            //Memcached = 2,
+            Memcached = 2,
             Redis = 3,
         }
     }
@@ -208,9 +211,19 @@ namespace Claims.Cache
         /// <returns>If the update is successful or not</returns>
         public bool UpdateValue2Cache<T>(string Key, int p_iClientId, T Value)
         {
+            ICache objCache = null;
             try
             {
-                return AddValue2Cache<T>(Key, p_iClientId, Value);
+                ISerializer objSerializer = GetSerialization<T>();
+                objCache = CacheFactory.CreateCacheFactory(CacheType(localConfig), localConfig, objSerializer);
+                if (CheckIfKeyExists(Key, p_iClientId))
+                {
+                    return objCache.Update<T>(Key, p_iClientId, Value);
+                }
+                else
+                {
+                    return AddValue2Cache<T>(Key, p_iClientId, Value);
+                }
             }
             catch (Exception p_objEx)
             {

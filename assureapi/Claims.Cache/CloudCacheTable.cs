@@ -1,39 +1,41 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using CacheManager.Core;
 using Enyim.Caching;
-using Enyim.Caching.Configuration;
 using Enyim.Caching.Memcached;
-using System.Net;
-using System.Configuration;
-using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Claims.Cache
 {
     internal class CloudCacheTable : ICache
     {
         private bool isDisposed = false;
-        private static BaseCacheManager<object> bcmCacheItems;
+        private static MemcachedClient bcmCacheItems;
         private static SHA1KeyTransformer objSHA1KeyTransformer;//For key transformation for remove space and other limitation.
+        private const int MaxSeconds = 2592000;
+        internal CloudCacheTable(IConfiguration configuration)
+        {
+            if (CloudCacheTable.bcmCacheItems == null)
+            {
+                IServiceCollection services = new ServiceCollection();
+                services.AddEnyimMemcached(options =>
+                {
+                    options.AddServer(configuration.GetValue<string>("CacheHost"), configuration.GetValue<int>("CachePort"));
+                    options.Protocol = MemcachedProtocol.Binary;
+                });
+                
+                services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Information));
+
+                IServiceProvider serviceProvider = services.BuildServiceProvider();
+                bcmCacheItems = serviceProvider.GetService<IMemcachedClient>() as MemcachedClient;
+                bcmCacheItems.Remove("VALUE");
+            }
+        }
 
         static CloudCacheTable()
         {
-            // Retrieve the Cache Configuration setting and create CacheManager object.
-            var cacheConfig = CacheManager.Core.ConfigurationBuilder.BuildConfiguration(settings =>
-            {
-               
-                string sCacheType = ConfigurationManager.AppSettings["CacheMode"];
-                //if (sCacheType.ToLower().Equals("memcached"))
-                //    // Ensure that we are working with memcached.
-                //    settings.WithMemcachedCacheHandle("memcached"); // Here we can add multiple layers also for Caching...currently we have single layer for memcached.
-            });
-            //BaseCacheManager object creation on the basis of configuration.
-            bcmCacheItems = new BaseCacheManager<object>(cacheConfig);
             objSHA1KeyTransformer = new SHA1KeyTransformer();//For key transformation.
-       }
+        }
         /// <summary>
         /// Implement the method of IDisposable interface to suppress the finalize
         /// </summary>
@@ -71,7 +73,7 @@ namespace Claims.Cache
             try
             {
                 
-                bcmCacheItems.Add(objSHA1KeyTransformer.Transform(String.Format("{0}_{1}", Key, p_iClientId)), Value);
+                bcmCacheItems.Add(objSHA1KeyTransformer.Transform(String.Format("{0}_{1}", Key, p_iClientId)), Value, MaxSeconds);
                 return true;
             }
             catch
@@ -110,7 +112,7 @@ namespace Claims.Cache
         {
             try
             {
-                bcmCacheItems.Update(objSHA1KeyTransformer.Transform(String.Format("{0}_{1}", Key, p_iClientId)), v => Value);
+                bcmCacheItems.Set(objSHA1KeyTransformer.Transform(String.Format("{0}_{1}", Key, p_iClientId)), Value, MaxSeconds);
                 return true;
             }
             catch
@@ -148,7 +150,6 @@ namespace Claims.Cache
         {
             try
             {
-                //TODO for ContainsKey function for better performance.
                 if (bcmCacheItems.Get(objSHA1KeyTransformer.Transform(String.Format("{0}_{1}", Key, p_iClientId))) != null)
                     return true;
                 else
@@ -172,7 +173,7 @@ namespace Claims.Cache
             {
                 if (bcmCacheItems != null)
                 {
-                    bcmCacheItems.Clear();
+                    bcmCacheItems.FlushAll();
                 }
                 return true;
             }

@@ -1,0 +1,5 @@
+{
+  "CacheMode": "Memcached",
+  "CacheHost": "localhost",
+  "CachePort": "11211"
+}
