@@ -48,5 +48,6 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
+    setDisabledState(value: any): void;
     private UpdateLookupOptions;
 }
