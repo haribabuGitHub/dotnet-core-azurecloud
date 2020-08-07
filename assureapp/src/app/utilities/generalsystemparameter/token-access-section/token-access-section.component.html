@@ -4,11 +4,13 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useToken" [text]="resources.lblUseToken"></assureclaims-common-label>
      
-      <div>
+        <div class="font-styling">
           Remaining {{parentFormGroup.get('tokenApiHitCount').value.split(':')[0]}} of
           {{parentFormGroup.get('tokenApiHitCount').value.split(':')[1]}}
-          <assureclaims-common-checkbox id="useToken" arialabelledby="lbl_useToken"  labelPosition="after" formControlName="useToken">
-          </assureclaims-common-checkbox>
+        </div>
+          <div>
+           <assureclaims-common-dropdown sizes="fitContent" id="useToken" arialabelledby="lbl_useToken" margin="small" [options]="licenceOptions"
+          formControlName="useToken"></assureclaims-common-dropdown>
       </div>
     </div>
   </div>

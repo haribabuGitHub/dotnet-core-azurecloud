@@ -77,7 +77,8 @@ export class GeneralsystemparameterService {
       useMultipleAddresses: [false],
       addModifyAddress: [{ value: false, disabled: true }],
       mulBodyInjIllMapping: [false],
-      statusActive: [false],
+      filterEntityByDate: [false],
+      useTnEActivationCode:[''],
       codeList: [{ value: 10, disabled: true }],
       resultEnhNot: [0],
       resultLkpUp: [0],
@@ -90,8 +91,9 @@ export class GeneralsystemparameterService {
       diaryList: [0],
       recentEvents: [0],
       recentAttachmentsConversation: [0],
-      masterBankAcc: [''],
+      wCEmployeeNumPrefix: [''],
       autoNumBankEmp: [false],
+      fasFileLocationList:[],
       excludeHolidays: [false],
       allowEditWCEmp: [false],
       ignoreSSNChecking: [false],
@@ -144,8 +146,9 @@ export class GeneralsystemparameterService {
       dateStampHTMLText: [false],
       memoHeight: [0],
       allowEditDateAdjuster: [false],
-      hdAction: [''],//doubt
+      // hdAction: [''],//doubt
       freezeExistingNotes: [false],
+      includeCollectioninCoverage:[false],
       enhanceNotesPrintOrder1: [0],
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
@@ -216,7 +219,7 @@ export class GeneralsystemparameterService {
       allowPolicySearch: [false],
       noReqFieldsForPolicySearch: [false],
       policySearchCount: [0],
-      policyCvgType: [0],
+      searchExternalPolicy: [0],
       useCodeMapping: [false],
       // useMultiCurrency: [false], //doubt
       rmxlssEnable: [false], //doubt
@@ -233,7 +236,7 @@ export class GeneralsystemparameterService {
       // useSingleUserStrataWare: [false],
       doOfacCheck: [false],
       p2Url: [''],
-      // changePayeeName:[0],
+      changePayeeName:[false],
       selectedClaimLink: [''],
       // psoEventId: [0],
       enhancedNotesThreshold: [0],
@@ -291,8 +294,7 @@ export class GeneralsystemparameterService {
       cpUserID: [''], //doubt
       cpPass: [''], //doubt
       useDCIReportingFields: [false], //doubt
-      usePrgrmType: [false], // doubt
-      policyDropDown: [false], //policyDropDown
+      // usePrgrmType: [false], // doubt
       claimantProcFlag: [false], // doubt
       oracleCaseIns: [false], //doubt
       claimLetterFlag: [false],
@@ -599,6 +601,22 @@ set claimLobListOption(val) {
     const _request: IRequest = {
       url: 'GeneralSystemParameter/',
       methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getClaimDeletionUsers(): Observable<any> {
+    const _request: IRequest = {
+      url: 'GeneralSystemParameter/claimdeletionusers/',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  saveClaimDeletionUsers(): Observable<any> {
+    const _request: IRequest = {
+      url: 'GeneralSystemParameter/claimdeletionusers/',
+      methodtype: EMethod.POST
     };
     return this._reqResource.utilityResource(_request);
   }

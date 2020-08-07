@@ -108,6 +108,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblEnhancdNoteUsingOutlk,0,Use Enhanced Notes Using Outlook:,,,csc,SystemSettings,EnhancdNoteUsingOutlk)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseMedMgmt,0,Use Medical Management:,,,csc,SystemSettings,UseMedMgmt)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseEntityCleanupTool,0,Use Entity Cleanup Tool:,,,csc,SystemSettings,UseEntityCleanupTool)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblChangePayeeName,0,Change Payee Last and First Names in FUNDS Table:,,,csc,SystemSettings,UseEntityCleanupTool)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblFinancialHistEvalDate,0,Financial History Evaluation Date,,,csc,SystemSettings,FinancialHistEvalDate)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,rdbTransDate,0,Transaction Date,,,csc,SystemSettings,TransDate)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,rdbCheckDate,0,Date of Check,,,csc,SystemSettings,CheckDate)]

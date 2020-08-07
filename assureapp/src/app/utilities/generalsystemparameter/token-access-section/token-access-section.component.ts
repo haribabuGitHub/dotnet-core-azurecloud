@@ -1,5 +1,7 @@
+import { GeneralsystemparameterService } from './../helper.service';
+import { List } from 'immutable';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 @Component({
@@ -10,14 +12,15 @@ import * as ActiveCode from '../../activationcode/activationcode/activation.inte
 export class TokenAccessSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
 
   isVisible = false;
   label = '';
   activateValue = false;
   moduleName = '';
   tokenAPICount = '';
-
-  constructor() { }
+  licenceOptions: List<any>;
+  constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
     // this.tokenAPICount = this.parentFormGroup.get('tokenApiHitCount').get
     this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
@@ -34,13 +37,18 @@ export class TokenAccessSectionComponent implements OnInit {
     });
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.licenceOptions = this.helper.licenceOptions;
+    }
+  }
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
-      this.parentFormGroup.get(this.moduleName).setValue(true);
+      this.parentFormGroup.get(this.moduleName).setValue(-2);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
     } else {
-      this.parentFormGroup.get(this.moduleName).setValue(false);
+      this.parentFormGroup.get(this.moduleName).setValue(0);
       this.parentFormGroup.get(moduleActiveCodeName).setValue('');
     }
     this.moduleName = '';

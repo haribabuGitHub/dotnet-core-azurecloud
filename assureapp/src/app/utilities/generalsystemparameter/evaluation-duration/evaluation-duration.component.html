@@ -3,7 +3,7 @@
   <div class="col-md-4">
     <assureclaims-common-label id="lbl_extendEvaluationMode" [text]="resources?.lblExtendEvalMode"></assureclaims-common-label>
     <div>
-      <div>
+      <div class="font-styling">
         {{this.parentFormGroup.get('extendEvaluationMode').value}} Days
         <a (click)="openActivationCodePopup()"><mat-icon>edit</mat-icon></a>
       </div>
