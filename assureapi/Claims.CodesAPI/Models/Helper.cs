@@ -74,7 +74,7 @@ namespace Claims.CodesAPI.Models
             }
             else
             {
-                objLookupCodeList.CurrentPageNumber = start - 1;
+                objLookupCodeList.CurrentPageNumber = start;
             }
         }
 
