@@ -89,7 +89,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 requestParams.Add("start", "0");
             }
 
-            string baseRequestUrl = string.Concat(request.Request.Scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
+            var scheme = request.Request.IsHttps ? "https" : "http";
+
+            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 
             this.Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo));
 
