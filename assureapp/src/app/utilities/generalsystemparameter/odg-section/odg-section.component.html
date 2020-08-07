@@ -75,8 +75,8 @@
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
       </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="password" id="odgmtPwd" labelPosition="after" 
-        arialabelledby="lbl_odgmtPwd" formControlName="odgmtPwd">
+        <assureclaims-common-textinput type="password" [allowVisibility]="true" id="odgmtPwd" labelPosition="after" 
+        arialabelledby="lbl_odgmtPwd" class="displayrow" formControlName="odgmtPwd">
         </assureclaims-common-textinput>
       </div>
     </div>
