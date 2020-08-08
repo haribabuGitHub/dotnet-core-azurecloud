@@ -11,6 +11,7 @@ export interface IFilter {
   field: string;
   headerName: string;
   chipText: string;
+  hide: boolean;
   type?: string;
   value?: string;
 }
@@ -113,20 +114,25 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
     if ((value || '').trim()) {
       const searchCriteria = value.split(':');
       if (searchCriteria.length === 2) {
-        const valueFilter: Array<IFilter> = this.allCriteriaList.filter(option => option.headerName.toLowerCase()
-          .indexOf(value[0].toLowerCase().trim()) === 0);
+        const valueFilter: Array<IFilter> = this.allCriteriaList
+          .filter((option, index) => option.headerName.toLowerCase()
+            .indexOf(value[0].toLowerCase().trim()) === 0);
+
         if (valueFilter && valueFilter.length === 1) {
+          valueFilter[0].hide = true;
           const resultSet: IFilter = {
             field: valueFilter[0].field,
             chipText: value,
             headerName: valueFilter[0].headerName,
             value: searchCriteria[1].trim(),
-            type: valueFilter[0].type
+            type: valueFilter[0].type,
+            hide: false
           };
           this.result.push(resultSet);
           this.resultDisplay.push(resultSet);
           this.searchEvent.emit(EAction.ADD);
           this.search();
+
         }
       }
     }
@@ -149,6 +155,14 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
     const index = this.resultDisplay.indexOf(filterCriteriaCol);
     const resultIndex = this.result.indexOf(filterCriteriaCol);
     if (index >= 0) {
+
+      for (let i = 0; i < this.allCriteriaList.length; i++) {
+        if (this.allCriteriaList[i].field.toLowerCase() === filterCriteriaCol.field.toLowerCase()) {
+          this.allCriteriaList[i].hide = false;
+          break;
+        }
+      }
+
       this.resultDisplay.splice(index, 1);
       this.result.splice(resultIndex, 1);
       this.searchEvent.emit(EAction.REMOVE);

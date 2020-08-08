@@ -745,7 +745,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     const headerWidths = this.calculatePdfHeaderWidths(exportColumnHeaders);
 
     const headerColumns = exportColumnHeaders.map((header) => {
-      return { text: header.headerName, style: 'tableHeader' };
+      return { text: header.headerName === undefined ? header.displayName : header.headerName, style: 'tableHeader' };
     });
 
     const stringData = exportData.map(this.formatRowAsPdf());

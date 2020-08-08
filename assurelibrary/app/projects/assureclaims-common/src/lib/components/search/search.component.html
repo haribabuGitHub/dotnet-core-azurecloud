@@ -1,8 +1,7 @@
 <mat-form-field class="example-chip-list chipdxc" #field (blur)="onBlur1($event)">
   <mat-chip-list #chipList aria-label="Filter selection">
-    <mat-chip *ngFor="let selectedFilter of resultDisplay" class="chipfilter"
-    [selectable]="selectable" [removable]="removable"
-      (removed)="remove(selectedFilter)">
+    <mat-chip *ngFor="let selectedFilter of resultDisplay" class="chipfilter" [selectable]="selectable"
+      [removable]="removable" (removed)="remove(selectedFilter)">
       {{selectedFilter.chipText}}
       <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
     </mat-chip>
@@ -25,8 +24,10 @@
       [matChipInputSeparatorKeyCodes]="separatorKeysCodes" (matChipInputTokenEnd)="add($event)">
   </mat-chip-list>
   <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event)" [displayWith]="displayFn">
-    <mat-option *ngFor="let filterCriteriaCol of filteredCriteriaList | async" [value]="filterCriteriaCol">
-      {{filterCriteriaCol.headerName}}
-    </mat-option>
+    <ng-container *ngFor="let filterCriteriaCol of filteredCriteriaList | async">
+      <mat-option *ngIf="!filterCriteriaCol.hide" [value]="filterCriteriaCol">
+        {{filterCriteriaCol.headerName}}
+      </mat-option>
+    </ng-container>
   </mat-autocomplete>
 </mat-form-field>

@@ -17,7 +17,7 @@ export class LabelComponent implements OnInit, OnChanges {
   requiredFormatList = RequiredFormat;
 
   constructor(private changeDetecorRef: ChangeDetectorRef, private configService: ConfigurationsetupService) {
-    this.requiredFormat = this.configService.configservice.REQUIRED;
+    this.requiredFormat =  this.configService.configservice !== undefined ? this.configService.configservice.REQUIRED : 0;
   }
 
   ngOnInit() {
