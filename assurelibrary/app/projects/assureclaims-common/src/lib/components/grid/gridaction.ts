@@ -12,32 +12,38 @@ export const gridaction = [
   {
     value: Action.SAVE,
     iconName: 'save',
-    label: 'save'
+    label: 'save',
+    hide: true
   },
   {
     value: Action.EDIT,
     iconName: 'create',
-    label: 'edit'
+    label: 'edit',
+    hide: true
   },
   {
     value: Action.RESTORE,
     iconName: 'restore',
-    label: 'reload'
+    label: 'reload',
+    hide: true
   },
   {
     value: Action.VISIBILTY,
     iconName: 'remove_red_eye',
     label: 'hideshow',
+    hide: true
   },
   {
     value: Action.PDF,
     iconName: 'picture_as_pdf',
-    label: 'pdf'
+    label: 'pdf',
+    hide: false
   },
   {
     value: Action.EXCEL,
     iconName: 'insert_drive_file',
-    label: 'excel'
+    label: 'excel',
+    hide: false
   },
 ];
 

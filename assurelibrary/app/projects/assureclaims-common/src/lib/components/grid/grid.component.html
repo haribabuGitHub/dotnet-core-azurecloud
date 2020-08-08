@@ -1,4 +1,4 @@
-<div *ngIf="!hideGridSection" class="row mb-4">
+<div class="row mb-4">
   <div class="col-12 mb-4">
     <div class="card">
       <div class="card-body">
@@ -64,7 +64,7 @@
                         multiple="true" size="small" label="" [options]="columnVisibiltyOptions"></dxc-select>
                     </ng-template>
                     <ng-template #notShowBlock>
-                      <span mat-menu-item (click)="gridActionChange(action.value)">
+                      <span mat-menu-item (click)="gridActionChange(action.value)" *ngIf="!action.hide">
                         <mat-icon aria-hidden="false" aria-label="action.label">{{action.iconName}}</mat-icon>
                         {{action.label}}
                       </span>
@@ -99,7 +99,7 @@
     </div>
   </div>
 </div>
-<div class="search-results" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="50"
+<!-- <div class="search-results" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="50"
   (scrolled)="onScroll()">
   <mat-card *ngFor="let row of gridOptions.rowData;">
     <mat-card-content>
@@ -107,7 +107,7 @@
         {{row[col?.headerName]}}</h2>
     </mat-card-content>
   </mat-card>
-</div>
+</div> -->
 
 
 

@@ -69,13 +69,11 @@
               "projects/assureclaims-common-cdk/src/assets"
             ],
             "styles": [
-              "projects/assureclaims-common-cdk/src/styles.scss",
               "./node_modules/bootstrap/dist/css/bootstrap.css",
-              "../app/node_modules/jstree/dist/themes/default/style.min.css"
+              "projects/assureclaims-common-cdk/src/styles.scss"
             ],
             "scripts": ["../app/node_modules/jquery/dist/jquery.min.js",
-              "./node_modules/bootstrap/dist/js/bootstrap.js",
-              "../app/node_modules/jstree/dist/jstree.min.js"
+              "./node_modules/bootstrap/dist/js/bootstrap.js"
             ]
           },
           "configurations": {

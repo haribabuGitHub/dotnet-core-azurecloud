@@ -1,0 +1,7 @@
+<div class="">
+  <assureclaims-common-grid [gridid]="'codelookuptext'" [paging]="true" [resource]="resourceRequest"
+    (gridEvent)="gridEventResponse($event)" [allowrowselection]="true" node="codes"
+    [rowselection]="lookupTypeValues.SINGLE" [gridrequest]="canvasDocumentModelRequest"
+    [gridstaterequest]="gridCodeStateRequest" node="codes" [serversidefilter]="true">
+  </assureclaims-common-grid>
+</div>
