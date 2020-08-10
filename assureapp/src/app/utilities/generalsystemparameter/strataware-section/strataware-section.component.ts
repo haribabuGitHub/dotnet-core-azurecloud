@@ -1,10 +1,23 @@
 import { HttpParams } from '@angular/common/http';
 import { List } from 'immutable';
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions} from 'assureclaims-common';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions, ConfigurationsetupService} from 'assureclaims-common';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
+import { GeneralsystemparameterService } from '../helper.service';
 
+
+const UserGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+    .set('loginName', 'dxc')
+    .set('start', '0')
+};
+const UserGridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+};
 @Component({
   selector: 'app-strataware-section',
   templateUrl: './strataware-section.component.html',
@@ -14,33 +27,35 @@ export class StratawareSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
-  userGridRequest: IRequest = {
-    // url: this.configService.configservice['CODESERVER'] + '/users',
-    url: baseUsersPath,
-    methodtype: EMethod.GET,
-    params: new HttpParams()
-      .set('loginName', 'dxc')
-      .set('start', '0')
-  };
-  
-  
-  userGridStateRequest: IRequest = {
-    url: baseGridStatePath.replace('{gridid}', 'userlookupmultitext'),
-    methodtype: EMethod.GET,
-  };
+ 
   
   
 
   lookupMode = Mode;
   GridModeValues = GridMode;
-  canvasUserListRequest = this.userGridRequest;
+  userGridRequest = UserGridRequest;
+  userGridStateRequest = UserGridStateRequest;
   lookupType = ELookupType;
   userLookupOptions = EUserLookupOptions;
   resourceRequest = {
     
   };
 
-  constructor() { }
+  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService) {
+
+    let url = '';
+
+    url = this.helper.getCodesPath(baseUsersPath);
+    this.userGridRequest.url = url;
+
+    
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'userlookupmultitext'));
+    this.userGridStateRequest.url = url;
+	
+	 
+   }
 
   ngOnInit() {
 

@@ -7,6 +7,31 @@ import { HttpParams } from '@angular/common/http';
 import { ConfigurationsetupService } from 'assureclaims-common';
 import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
 
+const UserGridRequest: IRequest = {
+    url: '',
+    methodtype: EMethod.GET,
+    params: new HttpParams()
+      .set('loginName', 'dxc')
+      .set('start', '0')
+  };
+  
+ const GroupGridRequest: IRequest = {
+    url: '',
+    methodtype: EMethod.GET,
+    params: new HttpParams()
+      .set('loginName', 'dxc')
+      .set('start', '0')
+  };
+  
+ const UserGridStateRequest: IRequest = {
+    url: '',
+    methodtype: EMethod.GET,
+  };
+  
+ const GroupGridStateRequest: IRequest = {
+    url: '',
+    methodtype: EMethod.GET,
+  }; 
 
 @Component({
   selector: 'app-task-manager-section',
@@ -18,36 +43,15 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
 
-  userGridRequest: IRequest = {
-    // url: this.configService.configservice['CODESERVER'] + '/users',
-    url: baseUsersPath,
-    methodtype: EMethod.GET,
-    params: new HttpParams()
-      .set('loginName', 'dxc')
-      .set('start', '0')
-  };
-  
-  groupGridRequest: IRequest = {
-    url: baseGroupsPath,
-    methodtype: EMethod.GET,
-    params: new HttpParams()
-      .set('loginName', 'dxc')
-      .set('start', '0')
-  };
-  
-  userGridStateRequest: IRequest = {
-    url: baseGridStatePath.replace('{gridid}', 'userlookupmultitext'),
-    methodtype: EMethod.GET,
-  };
-  
-  groupGridStateRequest: IRequest = {
-    url: baseGridStatePath.replace('{gridid}', 'grouplookupmultitext'),
-    methodtype: EMethod.GET,
-  };
+ 
 
   lookupMode = Mode;
   GridModeValues = GridMode;
-  canvasUserListRequest = this.userGridRequest;
+  //canvasUserListRequest = this.userGridRequest;
+  userGridRequest = UserGridRequest;
+  groupGridRequest = GroupGridRequest;
+  userGridStateRequest = UserGridStateRequest;
+  groupGridStateRequest = GroupGridStateRequest;
   lookupType = ELookupType;
   userLookupOptions = EUserLookupOptions;
   resourceRequest = {
@@ -55,7 +59,22 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   };
   taskManagerEmailOptions: any;
   constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService) {
+    let url = '';
 
+    url = this.helper.getCodesPath(baseUsersPath);
+    this.userGridRequest.url = url;
+
+    url = '';
+    url = this.helper.getCodesPath(baseGroupsPath);
+    this.groupGridRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'userlookupmultitext'));
+    this.userGridStateRequest.url = url;
+	
+	 url = '';
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'grouplookupmultitext'));
+    this.groupGridStateRequest.url = url;
 
   }
 
