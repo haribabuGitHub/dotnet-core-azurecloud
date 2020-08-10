@@ -8,6 +8,7 @@ export interface IFilter {
     field: string;
     headerName: string;
     chipText: string;
+    hide: boolean;
     type?: string;
     value?: string;
 }
