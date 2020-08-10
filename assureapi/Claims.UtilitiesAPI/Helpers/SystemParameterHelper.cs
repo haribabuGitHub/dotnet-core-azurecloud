@@ -7,20 +7,116 @@ namespace Claims.UtilitiesAPI.Helpers
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Data;
     using System.Dynamic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
-using Claims.Models;
+    using Claims.Models;
     using Claims.Security;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// SystemParameter Helper Class.
     /// </summary>
-    public class SystemParameterHelper
+    internal class SystemParameterHelper
     {
+        /// <summary>
+        /// Loads General System Parameter ListItems.
+        /// </summary>
+        /// <param name="generalSystemParameter"> GeneralSystemParameter Instance.</param>
+        /// <param name="objCache">LocalCache instance.</param>
+        /// <param name="userLogin">Userlogin instance.</param>
+        /// <param name="configKeys">Appsetting Keys.</param>
+        /// <param name="connectionStringKeys">connectionString Keys.</param>
+        /// <param name="authToken">Authentication Token.</param>
+        internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
+        {
+            UtilitiesHelper objHelper = new UtilitiesHelper();
+            generalSystemParameter.TxtDaysnHours = (generalSystemParameter.EnhNoteTime > 0) ? generalSystemParameter.EnhNoteTime + " hours" : generalSystemParameter.EnhNoteTime + " hour";
+
+            objHelper.SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
+            objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
+            objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
+
+            objHelper.SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.EventTypeCode360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.EventStatusCode360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCodeGC360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCodeGC360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCodeVA360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCodeVA360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.ClaimStatusCode360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.EventTypeCode, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCode, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.EventStatusCode, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCode, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.ClaimStatusCode, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.NoteTypeForMail, objCache);
+
+            generalSystemParameter.TMEmailUsersList = objHelper.SetUserGroupList(generalSystemParameter.TMUserIdList, objCache, userLogin.DatabaseId, connectionStringKeys.RMXSecurity);
+            generalSystemParameter.PSOEventTypes = objHelper.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
+
+            objHelper.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
+            this.LoadTandEBankAcc(generalSystemParameter, userLogin);
+            this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken);
+        }
+
+        /// <summary>
+        /// Loadc TandEBankAcc List.
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">GeneralSystemParameter Instance.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        internal void LoadTandEBankAcc(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin)
+        {
+            int iFlag = 0;
+            string sSQL = string.Empty;
+            DbReader objRdr = null;
+            List<IDictionary<string, object>> lstBankAccount = new List<IDictionary<string, object>>();
+            dynamic objBankAccount = null;
+            try
+            {
+                using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
+                {
+                    if (objRdr.Read())
+                    {
+                        iFlag = objRdr.GetInt16("USE_SUB_ACCOUNT");
+                    }
+                }
+
+                if (iFlag == 0)
+                {
+                    sSQL = "SELECT ACCOUNT_NAME,ACCOUNT_ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
+                }
+                else
+                {
+                    sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
+                }
+
+                using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                {
+                    while (objRdr.Read())
+                    {
+                        objBankAccount = new ExpandoObject() as IDictionary<string, object>;
+                        objBankAccount.name = objRdr.GetString("ACCOUNT_NAME");
+                        objBankAccount.value = objRdr.GetInt32("ACCOUNT_ID");
+                        lstBankAccount.Add(objBankAccount);
+                    }
+                }
+
+                objGeneralSystemParameter.BankAccountList = lstBankAccount;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", objUserLogin.ClientId), p_objEx);
+            }
+        }
+
         /// <summary>
         /// Load TPA Code Mappings.
         /// </summary>
@@ -29,12 +125,11 @@ using Claims.Models;
         internal List<TPACodeMapping> LoadTPACodeMappings(UserLogin userLogin)
         {
             List<TPACodeMapping> lstTPACodeMappping = new List<TPACodeMapping>();
-            TPACodeMapping objTPACodeMapping = null;
-            DbReader objDbReader = null;
+            TPACodeMapping objTPACodeMapping;
             try
             {
                 string sSQL = "SELECT TPA_ROW_ID,TPA_SYSTEM_NAME,TPA_SYSTEM FROM TPA_SYSTEM_NAME";
-                using (objDbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                using (DbReader objDbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sSQL))
                 {
                     while (objDbReader.Read())
                     {
@@ -118,7 +213,6 @@ using Claims.Models;
         /// <returns>True if deleted.</returns>
         internal bool DeleteMapping(int tpaMappingId, UserLogin userLogin)
         {
-            string sSQLTPA = string.Empty;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {
@@ -131,10 +225,8 @@ using Claims.Models;
                     {
                         dictParams.Clear();
                         dictParams.Add("tpaTableId", objReader.GetInt("TPI_TABLE_ID"));
-                        sSQLTPA = "DELETE FROM GLOSSARY WHERE TABLE_ID = ~tpaTableId~";
-                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLTPA, dictParams);
-                        sSQLTPA = "DELETE FROM GLOSSARY_TEXT WHERE TABLE_ID = ~tpaTableId~";
-                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLTPA, dictParams);
+                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE FROM GLOSSARY WHERE TABLE_ID = ~tpaTableId~", dictParams);
+                        DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE FROM GLOSSARY_TEXT WHERE TABLE_ID = ~tpaTableId~", dictParams);
                     }
                 }
 
@@ -449,6 +541,428 @@ using Claims.Models;
             catch (Exception p_objExp)
             {
                 throw new RMAppException(Globalization.GetString("SetUpTPASystem.InsertTPAMapTablesIntoGlossary.Error", userLogin.ClientId), p_objExp);
+            }
+        }
+
+        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
+            dynamic objItem = null;
+
+            try
+            {
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                    }
+
+                    var response = httpClient.GetAsync("resource/pages/574");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            objGeneralSystemParameter.Errors.Add(objApiMessage);
+                            return;
+                        }
+                    }
+                }
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("incidentCollection")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "incidentCollection:option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "incidentCollection:option2":
+                            objItem.value = -1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "incidentCollection:option3":
+                            objItem.value = -2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.IncidentCollectionList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "orgLevel:option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option2":
+                            objItem.value = 1005;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option3":
+                            objItem.value = 1006;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option4":
+                            objItem.value = 1007;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option5":
+                            objItem.value = 1008;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option6":
+                            objItem.value = 1009;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option7":
+                            objItem.value = 1010;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option8":
+                            objItem.value = 1011;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "orgLevel:option9":
+                            objItem.value = 1012;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.OrgLevelList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("claimLob")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "claimLob:option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "claimLob:option2":
+                            objItem.value = 241;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "claimLob:option3":
+                            objItem.value = 242;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.ClaimLobList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("ehnNotesSortList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "ehnNotesSortList:option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "ehnNotesSortList:option2":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "ehnNotesSortList:option3":
+                            objItem.value = 2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "ehnNotesSortList:option4":
+                            objItem.value = 3;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.EhnNotesSortOrderList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("finHistoryEvalList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "finHistoryEvalList:option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "finHistoryEvalList:option2":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.FinHistoryEvalList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("autoPopulateClaimList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "autoPopulateClaimList:option0":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "autoPopulateClaimList:option1":
+                            objItem.value = 3;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "autoPopulateClaimList:option2":
+                            objItem.value = 2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.AutoPopulateClaimDateRptList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("searchExternalPolicyList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "searchExternalPolicyList:option1":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "searchExternalPolicyList:option2":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.SearchExternalPolicyList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("taskManagerEmailList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "taskManagerEmailList:option0":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "taskManagerEmailList:option1":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "taskManagerEmailList:option2":
+                            objItem.value = 2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.TaskManagerEmailList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("jurisInPolicyTrackingList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "jurisInPolicyTrackingList:option0":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "jurisInPolicyTrackingList:option1":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "jurisInPolicyTrackingList:option2":
+                            objItem.value = 2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.JurisInPolicyTrackingList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("autoAssignAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "autoAssignAdjusterList:option0":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "autoAssignAdjusterList:option1":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "autoAssignAdjusterList:option2":
+                            objItem.value = 2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "fasSystemList:option0":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "fasSystemList:option1":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.FASSystemList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "fasLocationList:option0":
+                            objItem.value = 0;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "fasLocationList:option1":
+                            objItem.value = 1;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        case "fasLocationList:option2":
+                            objItem.value = 2;
+                            objItem.label = item.Value;
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.FASFileLocationList = lstItem;
+            }
+            catch (Exception ex)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = ex.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                objGeneralSystemParameter.Errors.Add(objApiMessage);
             }
         }
     }
