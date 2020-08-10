@@ -1,88 +1,98 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Claims.Models;
-using Claims.ResourceAPI.Helpers;
-using Claims.Security;
-using Claims.Security.Encryption;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Primitives;
-
+﻿// <copyright file="ResourceController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Claims.ResourceAPI.Controllers
 {
+    using System;
+    using Claims.Models;
+    using Claims.ResourceAPI.Helpers;
+    using Claims.Security;
+    using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+
+    /// <summary>
+    /// ResourceController class.
+    /// </summary>
+    /// <seealso cref="Microsoft.AspNetCore.Mvc.ControllerBase" />
     [Authorize]
     [Route("[controller]")]
     [ApiController]
     public class ResourceController : ControllerBase
     {
         /// <summary>
-        /// AppSetting Keys
+        /// The configuration keys.
         /// </summary>
         private IConfiguration configKeys;
 
         /// <summary>
-        /// Connection String List
+        /// The connection string keys.
         /// </summary>
-        private ConnectionStrings ConnectionStringKeys;
+        private ConnectionStrings connectionStringKeys;
 
         /// <summary>
-        /// The user login
+        /// The user login.
         /// </summary>
         private UserLogin userLogin = null;
 
         /// <summary>
-        /// The client identifier
+        /// The client identifier.
         /// </summary>
         private int? clientId;
 
         /// <summary>
-        /// User Name
+        /// The user name.
         /// </summary>
         private string userName = string.Empty;
 
         /// <summary>
-        /// Data source Name
+        /// The DSN name.
         /// </summary>
         private string dsnName = string.Empty;
 
         /// <summary>
-        /// Constructor
+        /// Initializes a new instance of the <see cref="ResourceController"/> class.
         /// </summary>
-        /// <param name="configuration">Configuration service containing appSetting json</param>
-        /// <param name="connectionStringProvider">Connection String Provider</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="connectionStringProvider">The connection string provider.</param>
         public ResourceController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
-            configKeys = configuration;
-            ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
-        /// Get ClientId
+        /// Gets the client identifier.
         /// </summary>
+        /// <value>
+        /// The client identifier.
+        /// </value>
         protected virtual int ClientId
         {
             get
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
+                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
                 }
+
                 return this.clientId.Value;
             }
         }
 
         /// <summary>
-        /// Get ClientId
+        /// Gets the name of the user.
         /// </summary>
+        /// <value>
+        /// The name of the user.
+        /// </value>
         protected virtual string UserName
         {
             get
             {
-                if (string.IsNullOrEmpty(userName))
+                if (string.IsNullOrEmpty(this.userName))
                 {
                     this.Request.Headers.TryGetValue("userName", out StringValues value);
                     this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
@@ -93,13 +103,16 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
-        /// Get ClientId
+        /// Gets the name of the DSN.
         /// </summary>
+        /// <value>
+        /// The name of the DSN.
+        /// </value>
         protected virtual string DSNName
         {
             get
             {
-                if (string.IsNullOrEmpty(dsnName))
+                if (string.IsNullOrEmpty(this.dsnName))
                 {
                     this.Request.Headers.TryGetValue("dsnName", out StringValues value);
                     this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
@@ -108,6 +121,7 @@ namespace Claims.ResourceAPI.Controllers
                 return this.dsnName;
             }
         }
+
         /// <summary>
         /// Gets the user login.
         /// </summary>
@@ -120,7 +134,7 @@ namespace Claims.ResourceAPI.Controllers
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(UserName, DSNName, ClientId, configKeys, ConnectionStringKeys);
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
 
                 return this.userLogin;
@@ -142,9 +156,10 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
-        /// Gets Resources by Page Id
+        /// Gets the resource by page identifier.
         /// </summary>
-        /// <returns></returns>
+        /// <param name="pageId">The page identifier.</param>
+        /// <returns>the dictionary value.</returns>
         [HttpGet]
         [Route("pages/{pageId:int}")]
         public IActionResult GetResourceByPageId([FromRoute]int pageId)
@@ -152,25 +167,7 @@ namespace Claims.ResourceAPI.Controllers
             try
             {
                 ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, configKeys, ConnectionStringKeys));
-            }
-            catch(Exception ex)
-            {
-                return this.NotFound("Error : " + ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// Gets Resources by Page Id
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("pages/{pageName:alpha}")]
-        public IActionResult GetResourceByPageName([FromRoute]string pageName)
-        {
-            try { 
-            ResourceProvider resourceProvider = new ResourceProvider();
-            return new OkObjectResult(resourceProvider.GetResourcesForPage(default(int), pageName, this.LanguageCode, this.ClientId, configKeys, ConnectionStringKeys));
+                return new OkObjectResult(resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception ex)
             {
@@ -178,6 +175,31 @@ namespace Claims.ResourceAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// Gets the resource by page name.
+        /// </summary>
+        /// <param name="pageName">Name of the page.</param>
+        /// <returns>the dictionary value.</returns>
+        [HttpGet]
+        [Route("pages/{pageName:alpha}")]
+        public IActionResult GetResourceByPageName([FromRoute]string pageName)
+        {
+            try
+            {
+                ResourceProvider resourceProvider = new ResourceProvider();
+                return new OkObjectResult(resourceProvider.GetResourcesForPage(default(int), pageName, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys));
+            }
+            catch (Exception ex)
+            {
+                return this.NotFound("Error : " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Gets the state of the grid.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <returns>the dictionary value.</returns>
         [HttpGet]
         [Route("gridstate/{gridId:alpha}")]
         public IActionResult GetGridState([FromRoute]string gridId)
@@ -185,7 +207,7 @@ namespace Claims.ResourceAPI.Controllers
             try
             {
                 ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetGridState(gridId, UserLogin, configKeys, ConnectionStringKeys));
+                return new OkObjectResult(resourceProvider.GetGridState(gridId, this.UserLogin, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception ex)
             {

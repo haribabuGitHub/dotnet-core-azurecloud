@@ -1,30 +1,51 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.Models;
-using Claims.ResourceAPI.Models;
-using Claims.Security;
-using Microsoft.Extensions.Configuration;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
+﻿// <copyright file="SqlHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Claims.ResourceAPI.Helpers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Claims.ResourceAPI.Models;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
+
+    /// <summary>
+    /// SqlHelper class.
+    /// </summary>
     public class SqlHelper
     {
+        /// <summary>
+        /// The populate dictionary.
+        /// </summary>
+        private static Action<string, string, Dictionary<string, string>> populateDictionary = (key, value, dictionary) => { dictionary.Add(key, value); };
+
+        /// <summary>
+        /// The format resource key.
+        /// </summary>
+        private static Func<int, int, string, string> formatResourceKey = (pageId, reseorceType, resourceKey) => { return string.Format("{0}|^|{1}|^|{2}", pageId, reseorceType, resourceKey); };
+
+        /// <summary>
+        /// The append error code.
+        /// </summary>
+        private static Func<int, string> appendErrorCode = keyId => keyId.Equals(default(int)) ? string.Empty : string.Format("rmA-{0}", keyId);
+
         /// <summary>
         /// Gets the resources for page based on PageId.
         /// </summary>
         /// <param name="pageId">The page identifier.</param>
-        /// <param name="pageName">The Page Name</param>
+        /// <param name="pageName">The Page Name.</param>
         /// <param name="userLanguageCode">The user language code.</param>
         /// <param name="clientId">The client identifier.</param>
-        /// <param name="configKeys">AppSetting Keys</param>
-        /// <param name="ConnectionStringKeys">Connnection StringKeys</param>
-        /// <returns></returns>
-        internal static Dictionary<string, string> GetResourcesForPage(ref int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
+        /// <param name="configKeys">AppSetting Keys.</param>
+        /// <param name="connectionStringKeys">Connnection StringKeys.</param>
+        /// <returns>dictionary value.</returns>
+        internal static Dictionary<string, string> GetResourcesForPage(ref int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string sSQL = string.Empty;
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
@@ -44,11 +65,19 @@ namespace Claims.ResourceAPI.Helpers
                 sqlParameters.Add("BASELANGUAGECODE", sBaseLangCode);
             }
 
-            return PopulateUserLanguageDictionary(ref pageId, userLanguageCode, sSQL, sqlParameters, clientId, configKeys, ConnectionStringKeys);
+            return PopulateUserLanguageDictionary(ref pageId, userLanguageCode, sSQL, sqlParameters, clientId, configKeys, connectionStringKeys);
         }
 
-
-        internal static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys, bool defaultState = false)
+        /// <summary>
+        /// Gets the state of the grid.
+        /// </summary>
+        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <param name="defaultState">if set to <c>true</c> [default state].</param>
+        /// <returns>string value.</returns>
+        internal static string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, bool defaultState = false)
         {
             StringBuilder query = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -69,7 +98,7 @@ namespace Claims.ResourceAPI.Helpers
                     .Append(" AND (GROUPID = ~GROUPID~ OR GROUPID = -1 OR GROUPID = 0 OR GROUPID IS NULL)")
                     .Append(" AND (DSNID = ~DSNID~ OR DSNID = 0 )");
 
-                using (DbReader oDBReader = DbFactory.ExecuteReader(ConnectionStringKeys.ViewDataSource, query.ToString(), dictParams))
+                using (DbReader oDBReader = DbFactory.ExecuteReader(connectionStringKeys.ViewDataSource, query.ToString(), dictParams))
                 {
                     while (oDBReader.Read())
                     {
@@ -119,8 +148,7 @@ namespace Claims.ResourceAPI.Helpers
                 }
                 else
                 {
-                    if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) ||
-                       gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)))
+                    if (!(gridId.Equals("errortracerdatabaseGrid", StringComparison.InvariantCultureIgnoreCase) || gridId.Equals("errortracerfileGrid", StringComparison.InvariantCultureIgnoreCase)))
                     {
                         sGridState = AddMissingColumns(sGridState, defaultGridState);
                     }
@@ -134,26 +162,24 @@ namespace Claims.ResourceAPI.Helpers
             }
         }
 
-
-
         /// <summary>
-        /// Gets Resource values based on the resource key provided
+        /// Gets Resource values based on the resource key provided.
         /// </summary>
-        /// <param name="objUserLogin">User Login instance</param>
-        /// <param name="configKeys">Configuration keys</param>
-        /// <param name="ConnectionStringKeys">Connection string keys</param>
-        /// <param name="resourceKey">resource key to search</param>
-        /// <param name="pageId">Page Id</param>
-        /// <param name="pageName">Optional Page Name, used when Page Id is 0</param>
-        /// <returns>Resource values for the corresponding resource key</returns>
-        public static Dictionary<string, string> GetResourceValues(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys, string resourceKey, int pageId, string pageName = "")
+        /// <param name="objUserLogin">User Login instance.</param>
+        /// <param name="configKeys">Configuration keys.</param>
+        /// <param name="connectionStringKeys">Connection string keys.</param>
+        /// <param name="resourceKey">resource key to search.</param>
+        /// <param name="pageId">Page Id.</param>
+        /// <param name="pageName">Optional Page Name, used when Page Id is 0.</param>
+        /// <returns>Resource values for the corresponding resource key.</returns>
+        public static Dictionary<string, string> GetResourceValues(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string resourceKey, int pageId, string pageName = "")
         {
             StringBuilder sbSql = new StringBuilder();
             Dictionary<string, object> dictParam = new Dictionary<string, object>();
             Dictionary<string, string> resourceList = new Dictionary<string, string>();
             DbReader objReader = null;
             string sBaseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0];
-            dictParam.Add("NativeLanguage", objUserLogin.objUser.NlsCode);            
+            dictParam.Add("NativeLanguage", objUserLogin.objUser.NlsCode);
             dictParam.Add("LanguageCode", sBaseLangCode);
 
             if (pageId > 0)
@@ -170,7 +196,8 @@ namespace Claims.ResourceAPI.Helpers
                 sbSql.AppendFormat(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_NAME = LR2.PAGE_NAME AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
                 sbSql.AppendFormat(" AND LR2.LANGUAGE_ID=~NativeLanguage~ WHERE LR1.PAGE_NAME = ~PageName~ AND LR1.LANGUAGE_ID=~LanguageCode~ AND LR1.RESOURCE_KEY like '%{0}%'", resourceKey);
             }
-            using (objReader = DbFactory.ExecuteReader(ConnectionStringKeys.ViewDataSource, sbSql.ToString(), dictParam))
+
+            using (objReader = DbFactory.ExecuteReader(connectionStringKeys.ViewDataSource, sbSql.ToString(), dictParam))
             {
                 while (objReader.Read())
                 {
@@ -189,8 +216,8 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="sqlQuery">The SQL query.</param>
         /// <param name="sqlParameters">The SQL parameters.</param>
         /// <param name="clientId">The client identifier.</param>
-        /// <returns></returns>
-        private static Dictionary<string, string> PopulateUserLanguageDictionary(ref int pageId, string userLanguageCode, string sqlQuery, Dictionary<string, object> sqlParameters, int clientId, IConfiguration configKeys, ConnectionStrings ConnectionStringKeys)
+        /// <returns>the Dictionary value.</returns>
+        private static Dictionary<string, string> PopulateUserLanguageDictionary(ref int pageId, string userLanguageCode, string sqlQuery, Dictionary<string, object> sqlParameters, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             Dictionary<string, string> languageCodes = new Dictionary<string, string>();
             Dictionary<string, string> baseLanguageCodes = new Dictionary<string, string>();
@@ -202,16 +229,19 @@ namespace Claims.ResourceAPI.Helpers
             string viewConnectionString = string.Empty;
             try
             {
-                viewConnectionString = ConnectionStringKeys.ViewDataSource;
+                viewConnectionString = connectionStringKeys.ViewDataSource;
                 using (DbReader oDBReader = DbFactory.ExecuteReader(viewConnectionString, sqlQuery, sqlParameters))
                 {
                     while (oDBReader.Read())
                     {
                         if (pageId == 0)
+                        {
                             pageId = oDBReader.GetInt("PAGE_ID");
-                        resourceKey = FormatResourceKey(pageId, oDBReader.GetInt("RESOURCE_TYPE"), oDBReader.GetString("RESOURCE_KEY"));
+                        }
+
+                        resourceKey = formatResourceKey(pageId, oDBReader.GetInt("RESOURCE_TYPE"), oDBReader.GetString("RESOURCE_KEY"));
                         resourceValue = oDBReader.GetInt("RESOURCE_TYPE").Equals(1) ?
-                            string.Format("{0}:{1}", AppendErrorCode(oDBReader.GetInt("LOCAL_RESOURCE_ID")), oDBReader.GetString("RESOURCE_VALUE")) :
+                            string.Format("{0}:{1}", appendErrorCode(oDBReader.GetInt("LOCAL_RESOURCE_ID")), oDBReader.GetString("RESOURCE_VALUE")) :
                             oDBReader.GetString("RESOURCE_VALUE");
                         if (isShowErrorCode.ToUpper() != "TRUE")
                         {
@@ -221,9 +251,10 @@ namespace Claims.ResourceAPI.Helpers
                             }
                         }
 
-                        PopulateDictionary(resourceKey, resourceValue, oDBReader.GetInt("LANGUAGE_ID").Equals(Conversion.CastToType<int>(userLanguageCode, out success)) ? languageCodes : baseLanguageCodes);
+                        populateDictionary(resourceKey, resourceValue, oDBReader.GetInt("LANGUAGE_ID").Equals(Conversion.CastToType<int>(userLanguageCode, out success)) ? languageCodes : baseLanguageCodes);
                     }
                 }
+
                 if (pageId.Equals(63))
                 {
                     string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE,LANGUAGE_ID FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY IN ('AlreadyOpenedZone','sevenTabAlreadyOpened','threeTabAlreadyOpened')", userLanguageCode);
@@ -232,16 +263,17 @@ namespace Claims.ResourceAPI.Helpers
                     {
                         while (oDBReader.Read())
                         {
-                            resourceKey = FormatResourceKey(pageId, oDBReader.GetInt("RESOURCE_TYPE"), oDBReader.GetString("RESOURCE_KEY"));
+                            resourceKey = formatResourceKey(pageId, oDBReader.GetInt("RESOURCE_TYPE"), oDBReader.GetString("RESOURCE_KEY"));
                             if (isShowErrorCode.ToUpper() == "TRUE")
                             {
-                                resourceValue = string.Format("{0}:{1}", AppendErrorCode(oDBReader.GetInt("GLOBAL_RESOURCE_ID")), oDBReader.GetString("RESOURCE_VALUE"));
+                                resourceValue = string.Format("{0}:{1}", appendErrorCode(oDBReader.GetInt("GLOBAL_RESOURCE_ID")), oDBReader.GetString("RESOURCE_VALUE"));
                             }
                             else
                             {
                                 resourceValue = oDBReader.GetString("RESOURCE_VALUE");
                             }
-                            PopulateDictionary(resourceKey, resourceValue, oDBReader.GetInt("LANGUAGE_ID").Equals(Conversion.CastToType<int>(userLanguageCode, out success)) ? languageCodes : baseLanguageCodes);
+
+                            populateDictionary(resourceKey, resourceValue, oDBReader.GetInt("LANGUAGE_ID").Equals(Conversion.CastToType<int>(userLanguageCode, out success)) ? languageCodes : baseLanguageCodes);
                         }
                     }
                 }
@@ -252,31 +284,16 @@ namespace Claims.ResourceAPI.Helpers
             {
                 throw ex;
             }
+
             return languageCodes;
         }
 
         /// <summary>
-        /// The populate dictionary
+        /// Adds the missing columns.
         /// </summary>
-        private static Action<string, string, Dictionary<string, string>> PopulateDictionary = (key, value, dictionary) => { dictionary.Add(key, value); };
-
-        /// <summary>
-        /// The format resource key
-        /// </summary>
-        private static Func<int, int, string, string> FormatResourceKey = (pageId, reseorceType, resourceKey) => { return string.Format("{0}|^|{1}|^|{2}", pageId, reseorceType, resourceKey); };
-
-        /// <summary>
-        /// The append error code
-        /// </summary>
-        private static Func<int, string> AppendErrorCode = keyId => keyId.Equals(default(int)) ? string.Empty : string.Format("rmA-{0}", keyId);
-
-
-        /// <summary>
-        /// Add Missing Columns.
-        /// </summary>
-        /// <param name="sGridState"></param>
-        /// <param name="defaultGridState"></param>
-        /// <returns></returns>
+        /// <param name="sGridState">State of the s grid.</param>
+        /// <param name="defaultGridState">Default state of the grid.</param>
+        /// <returns>the string value.</returns>
         private static string AddMissingColumns(string sGridState, string defaultGridState)
         {
             if (string.IsNullOrEmpty(defaultGridState))
@@ -293,15 +310,16 @@ namespace Claims.ResourceAPI.Helpers
 
             if (userGridState is GridState)
             {
-                List<GridColumn> missingColumn = (gridState as GridState).columns.Where(x => !(userGridState as GridState).columns.Any(y => y.field.Equals(x.field, StringComparison.InvariantCultureIgnoreCase))).ToList();
-                missingColumn.ForEach(column => { column.hide = true; (userGridState as GridState).columns.Add(column); });
+                List<GridColumn> missingColumn = (gridState as GridState).Columns.Where(x => !(userGridState as GridState).Columns.Any(y => y.Field.Equals(x.Field, StringComparison.InvariantCultureIgnoreCase))).ToList();
+                missingColumn.ForEach(column =>
+                {
+                    column.Hide = true;
+                    (userGridState as GridState).Columns.Add(column);
+                });
             }
-
-          
 
             modifiedGridState = JsonConvert.SerializeObject(userGridState);
             return modifiedGridState;
         }
-
     }
 }
