@@ -127,7 +127,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
+                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
                 }
 
                 return this.clientId.Value;

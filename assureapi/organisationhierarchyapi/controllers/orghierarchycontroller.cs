@@ -124,12 +124,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             {
                 if (!this.isOracleDatabase.HasValue)
                 {
-                    using (DbConnection connection = DbFactory.GetDbConnection(this.UserLogin.objRiskmasterDatabase.ConnectionString))
-                    {
-                        connection.Open();
-                        this.isOracleDatabase = connection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE;
-                        connection.Close();
-                    }
+                   this.isOracleDatabase = this.UserLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE) ? true : false;
                 }
 
                 return this.isOracleDatabase.Value;
