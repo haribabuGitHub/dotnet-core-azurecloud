@@ -11,6 +11,7 @@ export declare const gridaction: {
     value: Action;
     iconName: string;
     label: string;
+    hide: boolean;
 }[];
 export declare enum PagingAction {
     First = 0,

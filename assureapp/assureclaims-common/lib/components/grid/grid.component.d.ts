@@ -46,6 +46,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
         value: Action;
         iconName: string;
         label: string;
+        hide: boolean;
     }[];
     gridColumnModalOpen: boolean;
     gridColumnModalVisibilityOpen: boolean;

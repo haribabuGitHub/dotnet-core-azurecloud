@@ -175,7 +175,7 @@
     <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest"
       (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true">
+      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true" [serversidesort]="true">
     </assureclaims-common-grid>
   </div>
 </ng-template>

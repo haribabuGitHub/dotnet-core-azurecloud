@@ -57,16 +57,16 @@ export class GridDemoComponent implements OnInit {
 
     url = '';
     url = baseResourcePath.replace('{pageid}', '9112');
-    this.resourceRequest.url = 'https://localhost:44337/' + url;
+    this.resourceRequest.url = 'http://localhost/ClaimsAPI/' + url;
 
     url = '';
-    url = baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE');
-    this.canvasDocumentModelRequest.url = 'https://localhost:44328/' + url;
+    url = baseCodesPath.replace('{codetable}', 'CLAIM_TYPE');
+    this.canvasDocumentModelRequest.url = 'http://localhost/ClaimsAPI/' + url;
 
 
     url = '';
     url = baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
-    this.gridCodeStateRequest.url = 'https://localhost:44337/' + url;
+    this.gridCodeStateRequest.url = 'http://localhost/ClaimsAPI/' + url;
   }
 
   ngOnInit() {

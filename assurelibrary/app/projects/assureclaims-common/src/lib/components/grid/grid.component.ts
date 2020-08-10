@@ -259,17 +259,17 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
       for (let i = 0; i < columns.length; i++) {
         const filterVal = filterManager[columns[i]].filterPromise.resolution.getModel();
         if (filterVal && filterVal.filter && filterVal.filter !== '') {
-          filterQuery = filterQuery.append(columns[i] + '|^|filter', filterVal.filter);
+          filterQuery = filterQuery.append(columns[i], filterVal.filter);
         }
       }
 
-      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-      queryKeys.forEach((key) => {
-        if (key.indexOf('|^|filter') < 0) {
-          const value = this.gridRequest.params.get(key);
-          filterQuery = filterQuery.append(key, value);
-        }
-      });
+      // // const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+      // // queryKeys.forEach((key) => {
+      // //   if (key.indexOf('|^|filter') < 0) {
+      // //     const value = this.gridRequest.params.get(key);
+      // //     filterQuery = filterQuery.append(key, value);
+      // //   }
+      // // });
       this.gridUpdateRequestCall(this.gridRequest);
     }
   }
@@ -290,10 +290,10 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     const sortinManager = parms.api.getSortModel();
     if (sortinManager.length > 0) {
       let filterQuery = new HttpParams();
-      filterQuery = filterQuery.append(sortinManager[0].colId + '|^|sort', sortinManager[0].sort);
+      filterQuery = filterQuery.append('_sort=', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
       const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       queryKeys.forEach((key) => {
-        if (key.indexOf('|^|sort') < 0) {
+        if (key.indexOf('_sort') < 0) {
           const value = this.gridRequest.params.get(key);
           filterQuery = filterQuery.append(key, value);
         }
@@ -356,16 +356,16 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
       let filterQuery = new HttpParams();
       if (searchCriteria.length > 0) {
         searchCriteria.forEach(filter => {
-          filterQuery = filterQuery.append(filter.field + '|^|filter', filter.value);
+          filterQuery = filterQuery.append(filter.field, filter.value);
         });
       }
-      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-      queryKeys.forEach((key) => {
-        if (key.indexOf('|^|filter') < 0) {
-          const value = this.gridRequest.params.get(key);
-          filterQuery = filterQuery.append(key, value);
-        }
-      });
+      // // const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+      // // queryKeys.forEach((key) => {
+      // //   if (key.indexOf('|^|filter') < 0) {
+      // //     const value = this.gridRequest.params.get(key);
+      // //     filterQuery = filterQuery.append(key, value);
+      // //   }
+      // // });
 
       this.gridRequest.params = filterQuery;
       this.gridUpdateRequestCall(this.gridRequest);
@@ -883,6 +883,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     this.watcherSubscription = this.gridService.getData(gridRequest).subscribe((response) => {
       this.gridOptions.rowData = response._embedded[this.node];
       ///this.gridId = response.additionalParams['gridId'];
+      this.links = response._links;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
       /// this.additionalParams = response.additionalParams;
       ///this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
