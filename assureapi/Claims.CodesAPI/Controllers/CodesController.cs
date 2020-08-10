@@ -43,7 +43,7 @@ namespace Claims.CodesAPI.Controllers
         private int? clientId;
         private SysSettings sysSettings = null;
         private UserLogin userLogin = null;
-        
+
         /// <summary>
         /// User Name.
         /// </summary>
@@ -212,6 +212,11 @@ namespace Claims.CodesAPI.Controllers
 
                 this.codesListManager = objCodeList;
                 FilterHelper.SortingParam(p_objRequest);
+                if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                {
+                    FilterHelper.OracleCaseInsensitiveString(p_objRequest, this.UserLogin, this.sysSettings.OracleCaseIns);
+                }
+
                 codeListType = this.codesListManager.GetCodes(p_objRequest, tempTableName, this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, this.UserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
 
                 if (codeListType != null)
