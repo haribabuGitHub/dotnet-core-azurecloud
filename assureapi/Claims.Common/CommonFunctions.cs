@@ -1186,5 +1186,22 @@ namespace Claims.Common
 
             return "?" + sb.ToString().TrimEnd('&');
         }
+
+        /// <summary>
+        /// Gets the server request scheme.
+        /// </summary>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns></returns>
+        public static string GetServerRequestScheme(IConfiguration configuration)
+        {
+            try
+            {
+                return RMConfigurationManager.GetAppSetting(configuration, "UseSslOnLoadBalancer").Equals("false", StringComparison.InvariantCultureIgnoreCase) ? "http" : "https";
+            }
+            catch
+            {
+                return "http";
+            }
+        }
     }
 }

@@ -39,17 +39,18 @@ namespace Claims.CodesAPI.Models
         }
 
         /// <summary>
-        /// Create Response.
+        /// Creates the response.
         /// </summary>
-        /// <param name="objLookupCodeList">objLookupCodeList.</param>
-        /// <param name="objdynamic">objdynamic.</param>
-        /// <param name="allCodes">allCodes.</param>
-        /// <param name="clientId">clientId.</param>
-        /// <param name="start">start.</param>
-        /// <param name="pageSize">pageSize.</param>
-        /// <param name="requestParams">requestParams.</param>
-        /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
-        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor)
+        /// <param name="objLookupCodeList">The object lookup code list.</param>
+        /// <param name="objdynamic">The objdynamic.</param>
+        /// <param name="allCodes">All codes.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="httpcontextaccessor">The httpcontextaccessor.</param>
+        /// <param name="configuration">The configuration.</param>
+        internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
             objLookupCodeList.Links = new PageNavigationLinks();
@@ -57,7 +58,7 @@ namespace Claims.CodesAPI.Models
             objLookupCodeList.Start = start - 1;
             if (objdynamic.Codes.Count > 0)
             {
-                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total);
+                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total, configuration);
             }
             else
             {
@@ -116,17 +117,18 @@ namespace Claims.CodesAPI.Models
         }
 
         /// <summary>
-        /// Get Navigation Links.
+        /// Gets the navigation links.
         /// </summary>
-        /// <param name="requestParams">requestParams.</param>
-        /// <param name="start">start.</param>
-        /// <param name="pageSize">pageSize.</param>
-        /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
-        /// <param name="total">total.</param>
-        /// <returns>PageNavigationLinks.</returns>
-        internal static PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total)
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="httpcontextaccessor">The httpcontextaccessor.</param>
+        /// <param name="total">The total.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns>the object of PageNavigationLinks class.</returns>
+        internal static PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration)
         {
-            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total);
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
 
             PageNavigationLinks navigationLinks = new PageNavigationLinks();
             navigationLinks.First = new First() { Href = linkBuilder.FirstPage };

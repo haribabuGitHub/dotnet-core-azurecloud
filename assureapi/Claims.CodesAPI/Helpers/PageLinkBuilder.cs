@@ -8,7 +8,9 @@ namespace Claims.CodesAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Text;
+    using Claims.Common;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// PageLinkBuilder.
@@ -59,7 +61,8 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="pageSize">pageSize.</param>
         /// <param name="totalRecordCount">totalRecordCount.</param>
         /// <param name="httpContext">httpContext.</param>
-        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize, IHttpContextAccessor httpContext, long totalRecordCount)
+        /// <param name="configuration">The configuration.</param>
+        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize, IHttpContextAccessor httpContext, long totalRecordCount, IConfiguration configuration)
         {
             pageNo--;
 
@@ -74,7 +77,7 @@ namespace Claims.CodesAPI.Helpers
                    requestParams.Add("start", "0");
             }
 
-            var scheme = request.Request.IsHttps ? "https" : "http";
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration);
 
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 

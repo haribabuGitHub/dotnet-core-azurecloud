@@ -6,17 +6,19 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Text;
+    using Claims.Common;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// PageLinkBuilder class.
     /// </summary>
     public class PageLinkBuilder
     {
-        public PageLinkBuilder()
-        {
-
-        }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PageLinkBuilder"/> class.
+        /// </summary>
+        public PageLinkBuilder(){}
 
         /// <summary>
         /// Gets or sets the self.
@@ -66,16 +68,16 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// </value>
         public string Href { get; set; }
 
-
         /// <summary>
         /// Initializes a new instance of the <see cref="PageLinkBuilder"/> class.
         /// </summary>
-        /// <param name="requestParams">the requestParams.</param>
-        /// <param name="pageNo">the pageNo.</param>
-        /// <param name="pageSize">the pageSize.</param>
-        /// <param name="httpContext">the httpContext.</param>
-        /// <param name="totalRecordCount">the totalRecordCount.</param>
-        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize, IHttpContextAccessor httpContext, long totalRecordCount)
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="pageNo">The page no.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="httpContext">The HTTP context.</param>
+        /// <param name="totalRecordCount">The total record count.</param>
+        /// <param name="configuration">The configuration.</param>
+        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize, IHttpContextAccessor httpContext, long totalRecordCount, IConfiguration configuration)
         {
             // Determine total number of pages
             var pageCount = totalRecordCount > 0
@@ -88,7 +90,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 requestParams.Add("start", "0");
             }
 
-            var scheme = request.Request.IsHttps ? "https" : "http";
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration);
 
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 
@@ -109,12 +111,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Pagings from query string.
+        /// </summary>
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="pageNo">The page no.</param>
+        /// <returns>the string value.</returns>
         internal string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
             {
-                
                 if (obj.Key != "start")
                 {
                     sb.Append(obj.Key + "=" + obj.Value + "&");
