@@ -179,7 +179,7 @@ namespace Claims.CodesAPI.Controllers
                     SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                     {
                         Embedded = Helper.FormatUsersResponse(objReturn.List),
-                        Links = Helper.GetNavigationLinks(requestParams, 1, objReturn.Total, this.httpContextAccessor, objReturn.Total),
+                        Links = Helper.GetNavigationLinks(requestParams, 1, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
                         Total = objReturn.Total,
                         Count = objReturn.Total,
                     };
@@ -222,7 +222,7 @@ namespace Claims.CodesAPI.Controllers
                     SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                     {
                         Embedded = Helper.FormatGroupResponse(objReturn.List),
-                        Links = Helper.GetNavigationLinks(requestParams, 1, objReturn.Total, this.httpContextAccessor, objReturn.Total),
+                        Links = Helper.GetNavigationLinks(requestParams, 1, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
                         Total = objReturn.Total,
                         Count = objReturn.Total,
                     };
