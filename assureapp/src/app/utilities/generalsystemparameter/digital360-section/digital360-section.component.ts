@@ -88,7 +88,7 @@ const GridStateRequest: IRequest = {
 export class Digital360SectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
-  
+  policyLobVARequest: IRequest;
   allowMultipleSelection = true;
   topNode = [{
     name: 'Organization Hierarchy',
@@ -103,7 +103,7 @@ export class Digital360SectionComponent implements OnInit {
     icon: 'material-icons mdi mdi-file-tree icontree',
     state: { opened: true, disabled: true }
   }];
-  
+
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -117,7 +117,7 @@ export class Digital360SectionComponent implements OnInit {
 
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
-  
+
   treeSourceRequest = TreeSourceRequest;
   canvasDocumentModelRequest = CodeGridRequest
   orghresourceRequest = ResourceRequest;
@@ -127,7 +127,7 @@ export class Digital360SectionComponent implements OnInit {
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
   orghLevel;
-  constructor(private helper: GeneralsystemparameterService) { 
+  constructor(private helper: GeneralsystemparameterService) {
 
     let url = '';
 
@@ -172,7 +172,7 @@ export class Digital360SectionComponent implements OnInit {
     url = this.helper.getResourcePath(
       this.helper.BaseGridStateURL.replace('{gridid}', 'codelookuptextnew'));
     this.gridStateRequest.url = url;
-	
+
 	url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL);
     this.orghresourceRequest.url = url;
@@ -207,11 +207,11 @@ export class Digital360SectionComponent implements OnInit {
 
   ngOnInit() {
 
-   
+
 
     if(this.parentFormGroup.get('useDigital360').value)
     {
-      
+
       this.parentFormGroup.get('digital360Url').enable();
       this.parentFormGroup.get('digital360UserId').enable();
       this.parentFormGroup.get('digital360Password').enable();
@@ -229,7 +229,7 @@ export class Digital360SectionComponent implements OnInit {
     }
     else{
 
-      
+
       this.parentFormGroup.get('digital360Url').disable();
       this.parentFormGroup.get('digital360UserId').disable();
       this.parentFormGroup.get('digital360Password').disable();
@@ -243,12 +243,12 @@ export class Digital360SectionComponent implements OnInit {
       this.parentFormGroup.get('policyLobCodeVA360').disable();
       this.parentFormGroup.get('claimTypeCodeVA360').disable();
       this.parentFormGroup.get('claimStatusCode360').disable();
-      
+
     }
 
     this.parentFormGroup.get('useDigital360').valueChanges.subscribe((val) => {
       if (val) {
-        
+
       this.parentFormGroup.get('digital360Url').enable();
       this.parentFormGroup.get('digital360UserId').enable();
       this.parentFormGroup.get('digital360Password').enable();
@@ -262,9 +262,9 @@ export class Digital360SectionComponent implements OnInit {
       this.parentFormGroup.get('policyLobCodeVA360').enable();
       this.parentFormGroup.get('claimTypeCodeVA360').enable();
       this.parentFormGroup.get('claimStatusCode360').enable();
-        
+
       } else {
-      
+
        this.parentFormGroup.get('digital360Url').disable();
        this.parentFormGroup.get('digital360UserId').disable();
        this.parentFormGroup.get('digital360Password').disable();

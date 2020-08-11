@@ -11,6 +11,10 @@ export declare class TextinputComponent implements OnInit, ControlValueAccessor 
     required: boolean;
     multiline: boolean;
     invalid: boolean;
+    min: number;
+    maxLength: number;
+    minLength: number;
+    max: number;
     label: string;
     assistiveText: string;
     name: string;

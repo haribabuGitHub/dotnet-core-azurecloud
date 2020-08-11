@@ -1,12 +1,8 @@
-<div class="row">
+<div class="container-fluid">
   <div class="col-12">
     <div class="mb-2 ml-2 mt-2">
-      <div class="" id="displayOptions" *ngIf="currentRoute.length  > 0" style="
-          border: 1px solid #ddd;
-          padding: 0.5% 1% 0.2% 1%;
-          border-radius: 9px;
-      ">
-        <div class="breadcrumb-container  d-lg-inline-block" aria-label="breadcrumb">
+      <div class="collapse dont-collapse-sm gsp-search" id="displayOptions" *ngIf="currentRoute.length  > 0">
+        <nav class="breadcrumb-container d-none d-sm-block d-lg-inline-block" aria-label="breadcrumb">
           <ol class="breadcrumb pt-0">
             <li class="breadcrumb-item" *ngFor="let screen of currentRoute; let last = last;">
               <ng-container *ngIf="screen.title !==''">
@@ -18,28 +14,22 @@
               </ng-container>
             </li>
           </ol>
-        </div>
-
+        </nav>
         <div class="float-md-right">
-          <li class="breadcrumb-menu" style="list-style: none;">
-            <div class="mb-2 d-inline-block float-md-left" role="group">
-              <span id="search-1">
-                <input type="search" placeholder="Search" (input)="onInput($event)">
-              </span>
-              <a href="javascript:void(0)" tabindex="0" target="_self" aria-label="refresh"
-                class="mr-2 view-icon active" (click)="refresh()">
-                <mat-icon role="button" class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
-                  refresh
-                </mat-icon>
-              </a>
-              <a target="_self" href="javascript:void(0)" tabindex="0" aria-label="close" (click)="close()"
-                class="mr-2 view-icon active">
-                <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
-                  close
-                </mat-icon>
-              </a></div>
-          </li>
-        </div>
+          <span class="mb-2 d-inline-block float-md-left" style="margin-top: -0.2rem;">
+            <span id="search-1">
+              <input type="search" placeholder="Search">
+            </span>
+            <a target="_self" class="mr-2 view-icon" (click)="refresh()">
+              <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
+                refresh
+              </mat-icon>
+            </a>
+            <a href="#" class="mr-2 view-icon">
+              <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
+                close
+              </mat-icon>
+            </a></span></div>
       </div>
     </div>
   </div>

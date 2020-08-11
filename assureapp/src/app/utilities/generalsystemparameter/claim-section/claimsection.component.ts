@@ -108,6 +108,28 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+  if (this.parentFormGroup.get('claimantProcFlag').value) {
+      this.parentFormGroup.get('cpUrl').enable();
+      this.parentFormGroup.get('cpUserID').enable();
+      this.parentFormGroup.get('cpPass').enable();
+    } else {
+      this.parentFormGroup.get('cpUrl').disable();
+      this.parentFormGroup.get('cpUserID').disable();
+      this.parentFormGroup.get('cpPass').disable();
+    }
+
+    this.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('cpUrl').enable();
+        this.parentFormGroup.get('cpUserID').enable();
+        this.parentFormGroup.get('cpPass').enable();
+      } else {
+        this.parentFormGroup.get('cpUrl').disable();
+        this.parentFormGroup.get('cpUserID').disable();
+        this.parentFormGroup.get('cpPass').disable();
+      }
+    });
+
 //check for autopopulate  dept
     if(this.parentFormGroup.get('autoPopulateDpt').value)
     {

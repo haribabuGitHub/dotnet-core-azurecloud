@@ -5,6 +5,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { AppComponent } from './app.component';
 import { LocalStorageModule } from 'angular-2-local-storage';
+import { APP_BASE_HREF, Location } from '@angular/common';
 
 import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast } from 'assureclaims-common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
@@ -32,7 +33,7 @@ export function startupServiceFactory(startupService: AppInitializer) {
     LocalStorageModule.forRoot({
       prefix: 'rma.csc.com',
       storageType: 'localStorage'
-  })
+    })
     // ToastrModule.forRoot({toastComponent: MessageToast}),
   ],
   providers: [AppInitializer,
@@ -43,7 +44,8 @@ export function startupServiceFactory(startupService: AppInitializer) {
       multi: true
 
     },
-    ],
+    // { provide: APP_BASE_HREF, useValue: '/riskmasterux/assureclaims/'}
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

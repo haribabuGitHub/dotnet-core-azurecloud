@@ -36,12 +36,12 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url(/assets/fonts/MaterialIcons-Regular.eot);
+  src: url(/MaterialIcons-Regular.eot);
   /* For IE6-8 */
   src:
-    url(/assets/fonts/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2) format('woff2'),
-    url(/assets/fonts/MaterialIcons-Regular.woff) format('woff'),
-    url(/assets/fonts/MaterialIcons-Regular.ttf) format('truetype');
+    url('./assets/fonts/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2') format('woff2'),
+    url('./assets/fonts/MaterialIcons-Regular.woff') format('woff'),
+    url('./assets/fonts/MaterialIcons-Regular.ttf') format('truetype');
 }
 
 .material-icons {

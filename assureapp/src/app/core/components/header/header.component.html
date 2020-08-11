@@ -1,9 +1,19 @@
 <nav class="navbar fixed-top" style="opacity: 1;">
   <!-- <mat-toolbar class="header">Header</mat-toolbar> -->
   <div class="d-flex align-items-center navbar-left">
-
-    <a target="_self" (click)="openClose()"
-    class="menu-button-mobile d-xs-block d-sm-block d-md-none">
+    <a href="#" class="menu-button d-none d-md-block">
+      <svg class="main" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 17">
+        <rect x="0.48" y="0.5" width="7" height="1"></rect>
+        <rect x="0.48" y="7.5" width="7" height="1"></rect>
+        <rect x="0.48" y="15.5" width="7" height="1"></rect>
+      </svg>
+      <svg class="sub" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 17">
+        <rect x="1.56" y="0.5" width="16" height="1"></rect>
+        <rect x="1.56" y="7.5" width="16" height="1"></rect>
+        <rect x="1.56" y="15.5" width="16" height="1"></rect>
+      </svg>
+    </a>
+    <a href="#" class="menu-button-mobile d-xs-block d-sm-block d-md-none">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 17">
         <rect x="0.5" y="0.5" width="25" height="1"></rect>
         <rect x="0.5" y="7.5" width="25" height="1"></rect>
@@ -12,7 +22,7 @@
     </a>
   </div>
   <a class="navbar-logo">
-    <span class="logo" style="display: block;"></span>
+    <span class="logo"></span>
     <span class="logo-mobile d-block d-xs-none"></span>
   </a>
   <!-- <div class="navbar-right">
@@ -56,25 +66,33 @@
       </span>
     </button>
   </div> -->
-
-  <div class="user d-inline-block" style="float: left;">
+  <div class="navbar-right">
+  <div class="user d-inline-block">
     <nav class="nav">
       <ul class="nav-list nav-list--cleared">
         <li class="nav-item active">
           <a routerlinkactive="active" class="active nav-link" aria-label="Utility Menu"
           style="padding: 0%; cursor: pointer;" title="" rel="" target="_self"
             [routerLink]="['/utilities']">
-            <mat-icon class="mat-icon material-icons mat-icon-no-color" style="font-size: 38px; color: #020202c7;">
+            <mat-icon class="mat-icon material-icons mat-icon-no-color admin-font">
               admin_panel_settings
             </mat-icon>
           </a>
         </li>
       </ul>
     </nav>
-
   </div>
+  <button class="btn btn-empty p-0 logout-list logout" type="button" (click)="logout()">
+    <span>
+      <div class="account-avatar">
+        <mat-icon class="mat-icon material-icons mat-icon-no-color">
+          login
+        </mat-icon>
+      </div>
+    </span>
+  </button>
   <div class="user d-inline-block">
-    <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" [attr.aria-label]="useLoginName">
+    <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
       <span class="name">
         {{useLoginName}}</span>
       <span>
@@ -84,15 +102,5 @@
       </span>
     </button>
   </div>
-  <div class="user d-inline-block logout" style="margin-right: 2%;">
-    <button class="btn btn-empty p-0" type="button" (click)="logout()" aria-label="logout">
-      <span>
-        <div class="account-avatar">
-          <mat-icon class="mat-icon material-icons mat-icon-no-color">
-            login
-          </mat-icon>
-        </div>
-      </span>
-    </button>
   </div>
 </nav>
