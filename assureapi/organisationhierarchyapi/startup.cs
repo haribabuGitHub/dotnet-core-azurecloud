@@ -1,5 +1,5 @@
-// <copyright file="startup.cs" company="DXC">
-// Copyright (c) DXC. All rights reserved.
+// <copyright file="startup.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {

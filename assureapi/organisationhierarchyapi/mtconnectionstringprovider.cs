@@ -1,10 +1,10 @@
-﻿// <copyright company="DXC" file="MTConnectionStringProvider.cs">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="mtconnectionstringprovider.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {
     using System.Collections.Generic;
+    using System.Linq;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security.Encryption;
@@ -34,9 +34,18 @@ namespace Claims.OrganisationHierarchyAPI
             }
 
             StringValues headerClientId = string.Empty;
-            accessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
-            int host = int.Parse(RMCryptography.DecryptString(headerClientId));
-            var connectionStringSet = mtConnectionStrings[host];
+            int host = default;
+            try
+            {
+                accessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
+                host = int.Parse(RMCryptography.DecryptString(headerClientId));
+            }
+            catch (System.Exception)
+            {
+
+            }
+
+            var connectionStringSet = host != 0 ? mtConnectionStrings[host] : mtConnectionStrings.First().Value;
             if (connectionStringSet != null)
             {
                 this.connectionStrings = connectionStringSet;

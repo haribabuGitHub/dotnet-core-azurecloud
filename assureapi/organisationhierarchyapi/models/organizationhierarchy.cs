@@ -1,11 +1,10 @@
 ﻿//-----------------------------------------------------------------------
-// <copyright file="OrganizationHierarchy.cs" company="DXC">
-//     Copyright (c) DXC technology. All rights reserved.
+// <copyright file="organizationhierarchy.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using System;
     using System.Collections.Generic;
 
     /// <summary>
@@ -18,49 +17,16 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </summary>
         public OrganizationHierarchy()
         {
-            this.ErrorText = string.Empty;
-            this.OrgLevelList = new List<OrganisationLevelData>();
+            this.OrgHierarchy = new List<OrgHierarchyElement>();
         }
 
         /// <summary>
-        /// Gets or sets the client.
+        /// Gets or sets the org hierarchy.
         /// </summary>
         /// <value>
-        /// The client.
+        /// The org hierarchy.
         /// </value>
-        public IEnumerable<OrgHierarchyElement> Client { get; set; }
-
-        /// <summary>
-        /// Gets or sets the selectedlevel.
-        /// </summary>
-        /// <value>
-        /// The selectedlevel.
-        /// </value>
-        public string Selectedlevel { get; set; }
-
-        /// <summary>
-        /// Gets or sets the filter selected.
-        /// </summary>
-        /// <value>
-        /// The filter selected.
-        /// </value>
-        public string FilterSelected { get; set; }
-
-        /// <summary>
-        /// Gets or sets the error text.
-        /// </summary>
-        /// <value>
-        /// The error text.
-        /// </value>
-        public string ErrorText { get; set; }
-
-        /// <summary>
-        /// Gets or sets the org level list.
-        /// </summary>
-        /// <value>
-        /// The org level list.
-        /// </value>
-        public List<OrganisationLevelData> OrgLevelList { get; set; }
+        public IEnumerable<OrgHierarchyElement> OrgHierarchy { get; set; }
     }
 
     /// <summary>

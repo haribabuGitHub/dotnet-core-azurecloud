@@ -1,6 +1,5 @@
-﻿// <copyright file="OrgHierarchyHelper.cs" company="DXC">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="orghierarchyhelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI.Helpers
 {
@@ -3089,11 +3088,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="rootLoadToLevel">The root load to level.</param>
         /// <returns></returns>
-        internal OrganizationHierarchy MakeJSON(DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree MakeJSON(DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
-            OrganizationHierarchy orghStructure = new OrganizationHierarchy();
-            orghStructure.Client = new List<OrgHierarchyElement>();
+            OrganisationHierarchyTree orghStructure = new OrganisationHierarchyTree();
+            orghStructure.Embedded = new OrganizationHierarchy();
             int nodeCatTableId = default(int);
             try
             {
@@ -3112,10 +3111,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
                         Code = this.GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
                         Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
-                        Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
+                        Embedded = new OrganisationHierarchyDataChildren() { Items= Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
 
-                    orghStructure.Client = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, urlHelper);
+                    orghStructure.Embedded = new OrganizationHierarchy() { OrgHierarchy = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, urlHelper) };
                     orghStructure.Selectedlevel = p_nodeCategory;
                     orghStructure.FilterSelected = this.sFilter;
                 }
@@ -3168,8 +3167,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
                         Code = this.GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
                         Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
-                        Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
+                        Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
+
                     orghStructure.Data = rows.GenerateUserTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, entityid, url);
                     orghStructure.FilterSelected = this.sFilter;
                 }
@@ -3177,6 +3177,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     orghStructure.ErrorText = p_sErrorMessage;
                 }
+
                 orghStructure.OrgLevelList = this.GetOrgLevelList(this.connectionString);
                 return orghStructure;
             }
@@ -3225,9 +3226,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
-        internal OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string,object> sqlParameters, string sysDate, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string,object> sqlParameters, string sysDate, long rootLoadToLevel = -1)
         {
-            OrganizationHierarchy objOrg = null;
+            OrganisationHierarchyTree objOrg = null;
             DataSet objDataSet = null;
             bool bFirstTime = true;
             string p_sErrorMessage = string.Empty;
@@ -3307,9 +3308,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="rootLoadToLevel">The root load to level.</param>
         /// <returns></returns>
-        internal OrganizationHierarchy OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree OpenToThisLevel(long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
         {
-            OrganizationHierarchy objOrg = null;
+            OrganisationHierarchyTree objOrg = null;
             DataSet objDataSet = null;
             bool bFirstTime = true;
             string p_sErrorMessage = string.Empty;
@@ -3738,7 +3739,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
         /// <param name="urlHelper">The URL helper.</param>
         /// <returns></returns>
-        internal async Task<OrganizationHierarchy> GetJSONbyName(long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper)
+        internal async Task<OrganisationHierarchyTree> GetJSONbyName(long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper)
         {
             int iNodeCount = 0;
             long lDepartment = 0;
@@ -3752,11 +3753,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             long lDepartmentId = 0;
             string sClientName = string.Empty;
             string allowedLevel = p_sNodcat.ToUpper();
-            OrganizationHierarchy objOrg = null;
+            OrganisationHierarchyTree objOrg = null;
             try
             {
-                objOrg = new OrganizationHierarchy();
-                objOrg.Client = new List<OrgHierarchyElement>();
+                objOrg = new OrganisationHierarchyTree();
+                objOrg.Embedded = new OrganizationHierarchy();
                 this.lLevel = this.GetLevelForSearch(p_sNodcat);
                 this.isError = false;
                 using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
@@ -3780,7 +3781,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                     {
                                         lClientId = Convert.ToInt64(oDbReader["CID"]);
                                         OrgHierarchyElement objClient = this.GetClientJSON(ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId, false);
-                                        objClient.Children = true;
+                                        objClient.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3789,10 +3790,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                     {
                                         lClientId = Convert.ToInt64(oDbReader["CID"]);
                                         OrgHierarchyElement objClient = this.GetClientJSON(ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId);
-                                        objClient.Children = new List<OrgHierarchyElement>();
+                                        objClient.Embedded.Items = new List<OrgHierarchyElement>();
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
                                         OrgHierarchyElement objCompany = this.GetCompanyJSON(ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId, false);
-                                        objCompany.Children = true;
+                                        objCompany.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3807,7 +3808,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
                                         OrgHierarchyElement objOperation = this.GetOperationJSON(ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId, false);
-                                        objOperation.Children = true;
+                                        objOperation.Embedded.Items = true;
 
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
@@ -3826,7 +3827,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
                                         OrgHierarchyElement objRegion = this.GetRegionJSON(ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId, false);
-                                        objRegion.Children = true;
+                                        objRegion.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3847,7 +3848,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                                         lDivisionId = Convert.ToInt64(oDbReader["DID"]);
                                         OrgHierarchyElement objDivision = this.GetDivisionJSON(ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId, false);
-                                        objDivision.Children = true;
+                                        objDivision.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3871,7 +3872,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                                         lLocationId = Convert.ToInt64(oDbReader["LID"]);
                                         OrgHierarchyElement objLocation = this.GetLocationJSON(ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId, false);
-                                        objLocation.Children = true;
+                                        objLocation.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3898,7 +3899,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                                         lFacilityId = Convert.ToInt64(oDbReader["FID"]);
                                         OrgHierarchyElement objFacility = this.GetFacilityJSON(ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId, false);
-                                        objFacility.Children = true;
+                                        objFacility.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3935,9 +3936,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                                                       oDbReader["DT_AB"].ToString() + "-" + oDbReader["DT_NAME"].ToString() : NOENTITY;
                                             objDepartment.Code = "DT";
                                             objDepartment.Id = Conversion.ConvertObjToInt64(oDbReader["DTID"].ToString(), this.clientId);
-                                            objDepartment.Children = null;
+                                            objDepartment.Embedded.Items = null;
                                             iNodeCount = iNodeCount + 1;
-                                            objFacility.Children.Add(objDepartment);
+                                            objFacility.Embedded.Items.Add(objDepartment);
                                         }
 
                                         objOrg.Selectedlevel = p_sNodcat;
@@ -4123,7 +4124,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetFacilityJSON(ref int iNodeCount, long lFacilityId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objLocation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objLocation.Children;
+            IEnumerable<dynamic> topAgents = objLocation.Embedded.Items;
 
             OrgHierarchyElement objFacility = topAgents.FirstOrDefault(x => x.Id.Equals(lFacilityId)) ?? new OrgHierarchyElement();
             if (objFacility.Id == 0)
@@ -4132,12 +4133,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                           oDbReader["F_AB"].ToString() + "-" + oDbReader["F_NAME"].ToString() : NOENTITY;
                 objFacility.Id = Conversion.ConvertObjToInt64(oDbReader["FID"], clientId);
                 objFacility.Code = "F";
-                objFacility.Children = new List<OrgHierarchyElement>();
+                objFacility.Embedded.Items = new List<OrgHierarchyElement>();
                 objFacility.State = new NodeState();
                 objFacility.State.Opened = isChild;
                 objFacility.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("F")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                objLocation.Children.Add(objFacility);
+                objLocation.Embedded.Items.Add(objFacility);
             }
 
             return objFacility;
@@ -4154,7 +4155,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetLocationJSON(ref int iNodeCount, long lLocationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objDivision, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objDivision.Children;
+            IEnumerable<dynamic> topAgents = objDivision.Embedded.Items;
 
             OrgHierarchyElement objLocation = topAgents.FirstOrDefault(x => x.Id.Equals(lLocationId)) ?? new OrgHierarchyElement();
             if (objLocation.Id == 0)
@@ -4163,12 +4164,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                           oDbReader["L_AB"].ToString() + "-" + oDbReader["L_NAME"].ToString() : NOENTITY;
                 objLocation.Code = "L";
                 objLocation.Id = Conversion.ConvertObjToInt64(oDbReader["LID"], clientId);
-                objLocation.Children = new List<OrgHierarchyElement>();
+                objLocation.Embedded.Items = new List<OrgHierarchyElement>();
                 objLocation.State = new NodeState();
                 objLocation.State.Opened = isChild;
                 objLocation.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("L")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                objDivision.Children.Add(objLocation);
+                objDivision.Embedded.Items.Add(objLocation);
             }
 
             return objLocation;
@@ -4185,7 +4186,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetDivisionJSON(ref int iNodeCount, long lDivisionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objRegion, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objRegion.Children;
+            IEnumerable<dynamic> topAgents = objRegion.Embedded.Items;
 
             OrgHierarchyElement objDivision = topAgents.FirstOrDefault(x => x.Id.Equals(lDivisionId)) ?? new OrgHierarchyElement();
             if (objDivision.Id == 0)
@@ -4194,12 +4195,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                           oDbReader["D_AB"].ToString() + "-" + oDbReader["D_NAME"].ToString() : NOENTITY;
                 objDivision.Code = "D";
                 objDivision.Id = Conversion.ConvertObjToInt64(oDbReader["DID"], clientId);
-                objDivision.Children = new List<OrgHierarchyElement>();
+                objDivision.Embedded.Items = new List<OrgHierarchyElement>();
                 objDivision.State = new NodeState();
                 objDivision.State.Opened = isChild;
                 objDivision.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("D")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                objRegion.Children.Add(objDivision);
+                objRegion.Embedded.Items.Add(objDivision);
             }
 
             return objDivision;
@@ -4216,7 +4217,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetRegionJSON(ref int iNodeCount, long lRegionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objOperation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objOperation.Children;
+            IEnumerable<dynamic> topAgents = objOperation.Embedded.Items;
 
             OrgHierarchyElement objRegion = topAgents.FirstOrDefault(x => x.Id.Equals(lRegionId)) ?? new OrgHierarchyElement();
             if (objRegion.Id == 0)
@@ -4225,12 +4226,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                           oDbReader["R_AB"].ToString() + "-" + oDbReader["R_NAME"].ToString() : NOENTITY;
                 objRegion.Code = "R";
                 objRegion.Id = Conversion.ConvertObjToInt64(oDbReader["RID"], clientId);
-                objRegion.Children = new List<OrgHierarchyElement>();
+                objRegion.Embedded.Items = new List<OrgHierarchyElement>();
                 objRegion.State = new NodeState();
                 objRegion.State.Opened = isChild;
                 objRegion.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("R")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                objOperation.Children.Add(objRegion);
+                objOperation.Embedded.Items.Add(objRegion);
             }
 
             return objRegion;
@@ -4247,7 +4248,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetOperationJSON(ref int iNodeCount, long lOperationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objCompany, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objCompany.Children;
+            IEnumerable<dynamic> topAgents = objCompany.Embedded.Items;
 
             OrgHierarchyElement objOperation = topAgents.FirstOrDefault(x => x.Id.Equals(lOperationId)) ?? new OrgHierarchyElement();
             if (objOperation.Id == 0)
@@ -4259,8 +4260,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objOperation.State = new NodeState();
                 objOperation.State.Opened = isChild;
                 objOperation.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("O")) ? true : false;
-                objOperation.Children = new List<OrgHierarchyElement>();
-                objCompany.Children.Add(objOperation);
+                objOperation.Embedded.Items = new List<OrgHierarchyElement>();
+                objCompany.Embedded.Items.Add(objOperation);
             }
 
             return objOperation;
@@ -4277,7 +4278,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetCompanyJSON(ref int iNodeCount, long lCompanyId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objClient, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objClient.Children;
+            IEnumerable<dynamic> topAgents = objClient.Embedded.Items;
             OrgHierarchyElement objCompany = topAgents.FirstOrDefault(x => x.Id.Equals(lCompanyId)) ?? new OrgHierarchyElement();
             if (objCompany.Id == 0)
             {
@@ -4288,10 +4289,10 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objCompany.State = new NodeState();
                 objCompany.State.Opened = isChild;
                 objCompany.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("CO")) ? true : false;
-                objCompany.Children = new List<OrgHierarchyElement>();
+                objCompany.Embedded.Items = new List<OrgHierarchyElement>();
                 iNodeCount = iNodeCount + 1;
 
-                objClient.Children.Add(objCompany);
+                objClient.Embedded.Items.Add(objCompany);
             }
 
             return objCompany;
@@ -4337,9 +4338,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">The o database reader.</param>
         /// <param name="isChild">if set to <c>true</c> [is child].</param>
         /// <returns>the object of OrgHierarchyElement.</returns>
-        private OrgHierarchyElement GetClientJSON(ref int iNodeCount, long lClientId, ref string sClientName, OrganizationHierarchy objOrg, System.Data.Common.DbDataReader oDbReader, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
+        private OrgHierarchyElement GetClientJSON(ref int iNodeCount, long lClientId, ref string sClientName, OrganisationHierarchyTree objOrg, System.Data.Common.DbDataReader oDbReader, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            OrgHierarchyElement objClient = objOrg.Client.FirstOrDefault(x => x.Id.Equals(lClientId)) ?? new OrgHierarchyElement();
+            OrgHierarchyElement objClient = objOrg.Embedded.OrgHierarchy.FirstOrDefault(x => x.Id.Equals(lClientId)) ?? new OrgHierarchyElement();
             if (objClient.Id == 0)
             {
                 sClientName = oDbReader["C_NAME"].ToString();
@@ -4349,11 +4350,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objClient.State = new NodeState();
                 objClient.State.Opened = isChild;
                 objClient.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("C")) ? true : false;
-                objClient.Children = new List<OrgHierarchyElement>();
+                objClient.Embedded.Items = new List<OrgHierarchyElement>();
                 iNodeCount = iNodeCount + 1;
-                IList<OrgHierarchyElement> clientList = objOrg.Client.ToList();
+                IList<OrgHierarchyElement> clientList = objOrg.Embedded.OrgHierarchy.ToList();
                 clientList.Add(objClient);
-                objOrg.Client = clientList;
+                objOrg.Embedded.OrgHierarchy = clientList;
             }
 
             return objClient;
@@ -5002,7 +5003,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// Noes the navigation page.
         /// </summary>
         /// <returns></returns>
-        private NavigationLinks NoNavigationPage()
+        internal NavigationLinks NoNavigationPage()
         {
             NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = string.Empty };

@@ -114,7 +114,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_tableName">Name of the p table.</param>
         /// <param name="p_lRowId">The p l row identifier.</param>
         /// <returns></returns>
-        public Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0);
+        public Task<OrganisationHierarchyTree> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0);
 
         /// <summary>
         /// Gets the org hierarchy TreeView.
@@ -139,7 +139,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_policyDate">The p policy date.</param>
         /// <param name="lSelectedId">The l selected identifier.</param>
         /// <returns></returns>
-        public OrganizationHierarchy GetOrgHierarchyTreeView(IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long));
+        public OrganisationHierarchyTree GetOrgHierarchyTreeView(IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long));
 
         /// <summary>
         /// Gets the org hierarchy custom TreeView.

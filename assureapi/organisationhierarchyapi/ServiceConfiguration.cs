@@ -1,5 +1,5 @@
-﻿// <copyright file="ServiceConfigurator.cs" company="DXC">
-// Copyright (c) DXC. All rights reserved.
+﻿// <copyright file="ServiceConfiguration.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {

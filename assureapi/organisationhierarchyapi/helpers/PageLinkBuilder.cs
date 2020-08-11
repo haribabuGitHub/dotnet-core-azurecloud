@@ -1,6 +1,5 @@
-﻿// <copyright company="DXC" file="PageLinkBuilder.cs">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="PageLinkBuilder.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI.Helpers
 {

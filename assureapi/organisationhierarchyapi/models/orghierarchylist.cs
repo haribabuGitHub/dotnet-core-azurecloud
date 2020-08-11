@@ -1,6 +1,6 @@
 ﻿//-----------------------------------------------------------------------
-// <copyright file="OrgHierarchyList.cs" company="DXC">
-//     Copyright (c) DXC technology. All rights reserved.
+// <copyright file="orghierarchylist.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
@@ -133,6 +133,84 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// The org level list.
         /// </value>
         public List<OrganisationLevelData> OrgLevelList { get; set; }
+    }
+
+    /// <summary>
+    /// OrgHierarchy tree model class.
+    /// </summary>
+    public class OrgHierarchyTree
+    {
+        /// <summary>
+        /// Gets or sets the defaultlevel.
+        /// </summary>
+        /// <value>
+        /// The defaultlevel.
+        /// </value>
+        public string defaultlevel { get; set; }
+
+        /// <summary>
+        /// Gets or sets the allowedlevel.
+        /// </summary>
+        /// <value>
+        /// The allowedlevel.
+        /// </value>
+        public string allowedlevel { get; set; }
+
+        /// <summary>
+        /// Gets or sets the searchlevel.
+        /// </summary>
+        /// <value>
+        /// The searchlevel.
+        /// </value>
+        public string searchlevel { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this <see cref="OrgHierarchyTree"/> is effdatefilter.
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if effdatefilter; otherwise, <c>false</c>.
+        /// </value>
+        public bool effdatefilter { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this <see cref="OrgHierarchyTree"/> is isfromlookup.
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if isfromlookup; otherwise, <c>false</c>.
+        /// </value>
+        public bool isfromlookup { get; set; }
+
+        /// <summary>
+        /// Gets or sets the stateid.
+        /// </summary>
+        /// <value>
+        /// The stateid.
+        /// </value>
+        public string stateid { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city name.
+        /// </summary>
+        /// <value>
+        /// The city name.
+        /// </value>
+        public string cityname { get; set; }
+
+        /// <summary>
+        /// Gets or sets the searchlookup.
+        /// </summary>
+        /// <value>
+        /// The searchlookup.
+        /// </value>
+        public string searchlookup { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zipcode.
+        /// </summary>
+        /// <value>
+        /// The zipcode.
+        /// </value>
+        public string zipcode { get; set; }
     }
 
     /// <summary>

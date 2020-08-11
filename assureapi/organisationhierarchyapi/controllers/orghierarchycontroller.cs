@@ -1,6 +1,5 @@
-﻿// <copyright company="DXC" file="OrgHierarchyController.cs">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="orghierarchycontroller.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI.Controllers
 {
@@ -262,6 +261,10 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// Organizations the hierarchy options.
+        /// </summary>
+        /// <returns></returns>
         [HttpOptions]
         [Route("", Name = "OrganisationHierarchyOptions")]
         public IActionResult OrganizationHierarchyOptions()
@@ -281,24 +284,35 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             if (requestParams.Count > 0)
             {
                 string queryStringData = pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start));
-                if (queryStringData.IndexOf("format=list") > 0)
+                link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
+                if (queryStringData.IndexOf("format=") > 0)
                 {
                     link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
                 }
                 else
                 {
-                    link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData + "&format=list";
+                    link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData + "&format=tree";
                 }
             }
             else
             {
-                link.Href = this.Url.Link("OrganisationHierarchy", null) + "?format=list&start=" + start;
+                link.Href = this.Url.Link("OrganisationHierarchy", null) + "?format=tree&start=" + start;
             }
 
             link.Title = "Load Organisation Hierarchy data";
-            link.Schema = jsonSchemaGenerator.Generate(typeof(OrgHierarchy));
+            string format = string.Empty;
+            format = requestParams.TryGetValue("format", out format) ? format : string.Empty;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                link.Schema = jsonSchemaGenerator.Generate(typeof(OrgHierarchyTree));
+            }
+            else
+            {
+                link.Schema = jsonSchemaGenerator.Generate(typeof(OrgHierarchy));
+            }
+
             links.Add(link);
-            return new OkObjectResult(new { links = links, title = "OrganizationHierarchy" });
+            return new OkObjectResult(new { links = links, title = "Organization Hierarchy" });
         }
 
         /// <summary>
@@ -329,7 +343,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 string treeNode = this.Request.Query.TryGetValue("treenode", out StringValues treenode) ? Convert.ToString(treenode) : string.Empty;
                 long nodeId = this.Request.Query.TryGetValue("nodeid", out StringValues nodeid) ? Convert.ToInt64(nodeid) : 0;
                 OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(this.UserLogin);
-                OrganizationHierarchy objOrganizationHierarchy = new OrganizationHierarchy();
+                OrganisationHierarchyTree objOrganizationHierarchy = new OrganisationHierarchyTree();
                 Dictionary<string, string> requestParams = new Dictionary<string, string>();
                 requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
                 this.organisationHierarchy = organisationHierarchy;
