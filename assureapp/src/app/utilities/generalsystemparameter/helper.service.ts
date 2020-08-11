@@ -78,7 +78,7 @@ export class GeneralsystemparameterService {
       addModifyAddress: [{ value: false, disabled: true }],
       mulBodyInjIllMapping: [false],
       filterEntityByDate: [false],
-      useTnEActivationCode:[''],
+      useTnEActivationCode: [''],
       codeList: [{ value: 10, disabled: false }],
       resultEnhNot: [0],
       resultLkpUp: [0],
@@ -91,9 +91,9 @@ export class GeneralsystemparameterService {
       diaryList: [0],
       recentEvents: [0],
       recentAttachmentsConversation: [0],
-      wCEmployeeNumPrefix: [''],
+      wcEmployeeNumPrefix: [''],
       autoNumBankEmp: [false],
-      fasFileLocationList:[],
+      fasFileLocationList: [],
       excludeHolidays: [false],
       allowEditWCEmp: [false],
       ignoreSSNChecking: [false],
@@ -148,7 +148,7 @@ export class GeneralsystemparameterService {
       allowEditDateAdjuster: [false],
       // hdAction: [''],//doubt
       freezeExistingNotes: [false],
-      includeCollectioninCoverage:[false],
+      includeCollectioninCoverage: [false],
       enhanceNotesPrintOrder1: [0],
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
@@ -157,7 +157,7 @@ export class GeneralsystemparameterService {
       odgrtwAuthToken: [{ value: '', disabled: true }, Validators.required],
       odgrcenable: [false],
       odgrcenableActivationCode: [''],
-      odgInterfaceName:[''],
+      odgInterfaceName: [''],
       txtDaysnHours: [0],
       enhNoteEditRight: [false],
       enhNotePolicyInClaim: [false],
@@ -236,7 +236,7 @@ export class GeneralsystemparameterService {
       // useSingleUserStrataWare: [false],
       doOfacCheck: [false],
       p2Url: [''],
-      changePayeeName:[false],
+      changePayeeName: [false],
       selectedClaimLink: [''],
       // psoEventId: [0],
       enhancedNotesThreshold: [0],
@@ -246,7 +246,7 @@ export class GeneralsystemparameterService {
       cdtIntegrationURL: [{ value: '', disabled: true }, Validators.required],
       useQualityMgt: [false],
       // useProgressNoteOutlook: [false],
-     // odgInterfaceName:[''],
+      // odgInterfaceName:[''],
       odgrtwEnable: [false],
       odgrtwEnableActivationCode: [''],
       odgrcapiurl: [{ value: '', disabled: true }, Validators.required],
@@ -282,7 +282,6 @@ export class GeneralsystemparameterService {
       claimStatusCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       useBrokerBES: [false],
       // baseCurrencyType: [{ id: 0, shortCode: '', desc: '' }],//doubt
-      cpUrl: [''], //doubt
       useClaimDelTool: [false],//doubt
       useClaimDelToolActivationCode: [''], //doubt
       // xybionMBRReserveTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
@@ -290,9 +289,9 @@ export class GeneralsystemparameterService {
       // xybionMBRReserveSubTypeCodeXyb: [{ id: 0, shortCode: '', desc: '' }], //doubt
       enableCustomHierarchy: [false], //doubt
       claimLinkLevel: [0], //doubt
-
-      cpUserID: [''], //doubt
-      cpPass: [''], //doubt
+      cpUrl: [{ value: '', disabled: true }],
+      cpUserID: [{ value: '', disabled: true }],
+      cpPass: [{ value: '', disabled: true }],
       useDCIReportingFields: [false], //doubt
       // usePrgrmType: [false], // doubt
       claimantProcFlag: [false], // doubt
@@ -310,7 +309,7 @@ export class GeneralsystemparameterService {
       useEntityRole: [false], //dout
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''], //doubt
-     
+
       //execSummaryinOfflineMode: [false],
       //fasLocationFileList: [],
       //execSummaryNotesThreshold: [0],
@@ -322,8 +321,8 @@ export class GeneralsystemparameterService {
       tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt
       useMedicalManagementActivationCode: [''],
-     // useMediaViewInterface: [false],
-     // useMediaViewInterfaceActivationCode: [''],
+      // useMediaViewInterface: [false],
+      // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
       p2Login: [''],//doubt
       p2Pass: [''], //doubt
@@ -417,14 +416,14 @@ export class GeneralsystemparameterService {
     this.assignAdjusterOptionList = val;
   }
 
-get claimLobListOption(){
+  get claimLobListOption() {
 
-  return this.claimLobListOptionList;
-}
+    return this.claimLobListOptionList;
+  }
 
-set claimLobListOption(val) {
-  this.claimLobListOptionList = val;
-}
+  set claimLobListOption(val) {
+    this.claimLobListOptionList = val;
+  }
 
   get fasSystemOption() {
     return this.fasSystemOptionList;
@@ -527,7 +526,7 @@ set claimLobListOption(val) {
       { name: 'scripteditormodule', title: 'Script Editor' },
       { name: 'tempaccessmodule', title: 'Temp Access' },
       { name: 'vssmodule', title: 'VSS' },
-      { name: 'tokenaccessmodule', title: 'Token Access'}
+      { name: 'tokenaccessmodule', title: 'Token Access' }
     ]);
     return assureClaimModuleSectionList;
   }

@@ -32,7 +32,10 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Input() public required = false;
   @Input() public multiline = false;
   @Input() public invalid = false;
-
+  @Input() public min: number;
+  @Input() public maxLength: number;
+  @Input() public minLength: number;
+  @Input() public max: number;
   @Input() public label: string;
   @Input() public assistiveText: string;
   @Input() public name: string;

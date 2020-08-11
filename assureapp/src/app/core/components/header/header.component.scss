@@ -12,6 +12,7 @@
   background: url(../../../../assets/images/dxclogo.png) no-repeat;
   background-position: center center;
   margin: 0 auto;
+  display: inline-block;
 }
 
 .navbar {
@@ -83,9 +84,9 @@
   display: none
 }
 
-// .navbar .navbar-left {
-//   flex-basis: 40%
-// }
+.navbar .navbar-left {
+  flex-basis: 40%
+}
 
 .navbar .navbar-right {
   flex-basis: 40%;
@@ -93,11 +94,11 @@
 }
 
 .navbar .navbar-right .user {
-  margin-right: 60px
+  margin-right: 2px
 }
 
 .navbar .navbar-right .logout {
-  margin-right: 2%
+  margin-right: 12px;
 }
 
 

@@ -17,9 +17,9 @@ export class ClaimDeletionSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  availableUsers: List<any>;
+
   constructor(private helper: GeneralsystemparameterService) { }
-  constructor() { }
-  availableUsers : List<any>;
 
   ngOnInit() {
     this.helper.getClaimDeletionUsers().subscribe((response) => {

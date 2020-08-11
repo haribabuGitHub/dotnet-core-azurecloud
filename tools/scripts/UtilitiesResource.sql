@@ -421,5 +421,8 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,autoAssignAdjusterList:option0,13,None,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,autoAssignAdjusterList:option1,13,Date/Time Assigned,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,autoAssignAdjusterList:option2,13,Work Items,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingURL,0,Claimant Processing Web Service URL,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingUID,0,User ID,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingPassword,0,Password,,,csc,,)]
 
 ;apawar25 END 

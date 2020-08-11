@@ -26,6 +26,10 @@ export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterVi
     value: string;
     placeholder: string;
     autocompleteOptions: any;
+    max: number;
+    maxLength: number;
+    minLength: number;
+    min: number;
     margin: any;
     size: string;
     arialabelledby: string;

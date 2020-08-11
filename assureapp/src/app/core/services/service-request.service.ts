@@ -98,12 +98,9 @@ export class ResourceRequestService {
 
   private getServer(serviceRequest: ServiceRequest, config: IConfig) {
     let server = '';
-    if (config.SERVER[ServiceRequest.CLAIMSROOTURI] !== undefined &&
-      config.SERVER[ServiceRequest.CLAIMSROOTURI] !== null &&
-      config.SERVER[ServiceRequest.CLAIMSROOTURI] !== '') {
+    server = config.SERVER[serviceRequest];
+    if (server === undefined || server === null) {
       server = config.SERVER[ServiceRequest.CLAIMSROOTURI];
-    } else {
-      server = config.SERVER[serviceRequest];
     }
     return server;
   }

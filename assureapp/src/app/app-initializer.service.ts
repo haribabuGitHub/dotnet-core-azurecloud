@@ -11,11 +11,14 @@ export class AppInitializer {
   }
   loadConfig() {
     return this.http
-      .get('../config.json')
+      .get('http://localhost/riskmasterux/rmacommon/config.json')
       .toPromise()
       .then((data: any) => {
         this.configService.config({
-          SERVER: { RMASERVER: data.RMASERVER, CLAIMSROOTURI: data.RMASERVER },
+          SERVER: {
+            RMASERVER: data.RMASERVER + '/' + data.RMASERVERVIRDIR,
+            CLAIMSROOTURI: data.RMASERVER + '/' + data.CLAIMSROOTURIVIRDIR
+          },
           TIMEOUT: '90',
           AUTHENTICATIONKEY: '',
           HELPLINK: '',
@@ -25,11 +28,11 @@ export class AppInitializer {
       .catch((err: any) => {
         this.configService.config({
           SERVER: {
-            CLAIMSERVER: 'https://localhost:44328',
-            CODESERVER: 'https://localhost:44328',
-            RESOURCESERVER: 'https://localhost:44337',
-            UTITILTYSERVER: 'https://localhost:44337',
-            ENTITYSERVER: 'http://localhost:62164',
+            CLAIMSERVER: 'http://localhost/claimsapi',
+            CODESERVER: 'http://localhost/claimsapi',
+            RESOURCESERVER: 'http://localhost/claimsapi',
+            UTITILTYSERVER: 'http://localhost/claimsapi',
+            ENTITYSERVER: 'http://localhost/claimsapi',
             RMASERVER: 'http://localhost'
           },
           TIMEOUT: '90',
