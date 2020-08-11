@@ -108,6 +108,44 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+//check for autopopulate  dept
+    if(this.parentFormGroup.get('autoPopulateDpt').value)
+    {
+      this.parentFormGroup.get('autoFillDpteid').enable();
+    }
+    else
+    {
+      this.parentFormGroup.get('autoFillDpteid').disable();
+    }
+
+    this.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('autoFillDpteid').enable();
+      }
+      else{
+        this.parentFormGroup.get('autoFillDpteid').disable();
+      }
+    })
+
+    //check for fnol reserve
+
+    if(this.parentFormGroup.get('usePolicyInterface').value)
+    {
+      this.parentFormGroup.get('fnolReserve').enable();
+    }
+    else
+    {
+      this.parentFormGroup.get('fnolReserve').disable();
+    }
+
+    this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('fnolReserve').enable();
+      }
+      else{
+        this.parentFormGroup.get('fnolReserve').disable();
+      }
+    })
   }
 
 
@@ -126,6 +164,10 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   onChange = () => { };
 
   bindControl = () => {
+
+    
+
+
     this.parentFormGroup.get('useGCLOB').valueChanges.subscribe((val) => {
       if (val) {
         // this.activationCodeDetails.label = 'Use General Claim';
