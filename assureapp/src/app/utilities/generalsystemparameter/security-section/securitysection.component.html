@@ -34,5 +34,5 @@
     </div>
   </div>
 </div>
-<app-activationcode *ngIf="isVisible" [label]="resources.lblUseSingleSignOn" [value]="ssoValue" name="useSSO"
+<app-activationcode *ngIf="isVisible" [label]="resources.lblUseSingleSignOn" [value]="ssoValue" name="useSSO" isCloseVisible="true"
   (onClose)="closeClick($event)"></app-activationcode>

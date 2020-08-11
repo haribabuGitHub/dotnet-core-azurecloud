@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblAutoSelPolicy" id="lbl_autoSelectPolicy"
-        [required]="(parentFormGroup.controls.autoSelectPolicy) | isRequired"></assureclaims-common-label>
+       ></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox id="autoSelectPolicy" arialabelledby="lbl_autoSelectPolicy" labelPosition="after"
           (onChange)="onChange()" formControlName="autoSelectPolicy">
@@ -51,7 +51,8 @@
     </div>
 
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_autoFillDpteid" [text]="resources?.lblDept4AutoPopulate">
+      <assureclaims-common-label id="lbl_autoFillDpteid" [text]="resources?.lblDept4AutoPopulate"
+      [required]="this.parentFormGroup.get('autoPopulateDpt').value">
       </assureclaims-common-label>
       <div>
         <assureclaims-common-orghlookup id="autoFillDpteid" arialabelledby="lbl_autoFillDpteid"
