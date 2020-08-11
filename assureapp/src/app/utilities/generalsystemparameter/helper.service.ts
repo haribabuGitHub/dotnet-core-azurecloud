@@ -79,7 +79,7 @@ export class GeneralsystemparameterService {
       mulBodyInjIllMapping: [false],
       filterEntityByDate: [false],
       useTnEActivationCode:[''],
-      codeList: [{ value: 10, disabled: true }],
+      codeList: [{ value: 10, disabled: false }],
       resultEnhNot: [0],
       resultLkpUp: [0],
       resultQuickLkpUp: [0],
