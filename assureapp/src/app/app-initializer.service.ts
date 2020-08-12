@@ -11,7 +11,7 @@ export class AppInitializer {
   }
   loadConfig() {
     return this.http
-      .get('http://localhost/riskmasterux/rmacommon/config.json')
+      .get('../rmacommon/config.json')
       .toPromise()
       .then((data: any) => {
         this.configService.config({
