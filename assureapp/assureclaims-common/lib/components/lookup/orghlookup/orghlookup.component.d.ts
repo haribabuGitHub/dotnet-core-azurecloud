@@ -86,6 +86,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     treeView: () => void;
     gridView: () => void;
     gridEventResponse: (ev: any) => void;
+    setDisabledState(boolV: any): void;
     showSelected: (node: any, selected: any) => void;
 }
 export {};

@@ -469,6 +469,9 @@ export class OrghlookupComponent extends BaseComponent
     }
   }
 
+  setDisabledState(boolV): void {
+    this.disabled = boolV;
+  }
 
   showSelected = (node, selected) => {
     if ((node.name !== 'Organization Hierarchy') || (node.lastname !== '3102016_PT21')) {

@@ -39,7 +39,8 @@ import {
   CheckboxModule, TextinputModule, DropdownModule, LookupModule,
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
   ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
-  ConfirmationDialogModule
+  ConfirmationDialogModule,
+  ToolbarModule
 } from 'assureclaims-common';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -110,6 +111,7 @@ import {NgxMarkjsModule} from 'ngx-markjs';
     LookupModule,
     RadioModule,
     GridModule,
+    ToolbarModule,
     DialogModule,
     ReactiveFormsModule,
     FormsModule,

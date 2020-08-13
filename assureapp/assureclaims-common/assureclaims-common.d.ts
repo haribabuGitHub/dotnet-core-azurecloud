@@ -28,6 +28,7 @@ export { SearchComponent as ɵg } from './lib/components/search/search.component
 export { SizeDetectorComponent as ɵbh } from './lib/components/size-detector/size-detector.component';
 export { TextinputComponent as ɵk } from './lib/components/textinput/textinput.component';
 export { TimepickerComponent as ɵbb } from './lib/components/timepicker/timepicker.component';
+export { ToolbarComponent as ɵbi } from './lib/components/toolbar/toolbar.component';
 export { TreeComponent as ɵw } from './lib/components/tree/tree.component';
 export { Helper as ɵe } from './lib/helpers/grid/helper';
 export { CssUtils as ɵm } from './lib/scss/utils';

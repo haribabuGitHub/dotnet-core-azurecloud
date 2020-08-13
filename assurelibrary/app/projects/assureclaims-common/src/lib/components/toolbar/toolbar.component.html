@@ -1,0 +1,7 @@
+<ng-container *ngFor="let btn of toolBarList; index as i; first as isFirst; last as isLast;">
+  <assureclaims-common-button [style.border-top-left-radius]="isFirst? '.40rem': '0rem'"
+    [style.border-bottom-left-radius]="isFirst ? '.40rem': '0rem'"
+    [style.border-top-right-radius]="isLast ? '.40rem': '0rem'"
+    [style.border-bottom-right-radius]="isLast ? '.40rem': '0rem'" [name]="btn.rel" [title]="btn.title"
+    [iconname]="buttonMapping[btn.rel]" (onclick)="onClick(btn)"></assureclaims-common-button>
+</ng-container>

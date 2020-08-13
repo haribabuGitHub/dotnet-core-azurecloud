@@ -1,0 +1,29 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
+import { List } from 'immutable';
+import { Component, OnInit, Input, Output, EventEmitter} from '@angular/core';
+import { Button } from '../../models/startup/configuration.model';
+
+
+@Component({
+  selector: 'assureclaims-common-toolbar',
+  templateUrl: './toolbar.component.html',
+  styleUrls: ['./toolbar.component.scss']
+})
+export class ToolbarComponent implements OnInit {
+  @Input() toolBarList: List<Button>;
+  @Output() onclick: EventEmitter<Button>;
+
+  buttonMapping: { [key: string]: string };
+
+  constructor(private configService: ConfigurationsetupService) {
+    this.onclick = new EventEmitter<Button>();
+  }
+
+  ngOnInit() {
+    this.buttonMapping = this.configService.configservice.ButtonIcon;
+  }
+
+  onClick = (event: Button) => {
+    this.onclick.emit(event);
+  }
+}

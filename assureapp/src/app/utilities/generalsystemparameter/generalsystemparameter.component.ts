@@ -4,7 +4,6 @@ import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
-import { EventEmitter } from 'protractor';
 import { delay } from 'rxjs/operators';
 
 enum Tab {
@@ -24,7 +23,7 @@ enum Tab {
 export class GeneralsystemparameterComponent implements OnInit {
   resources: any;
   isDivVisible = false;
-
+  toolbarList: any;
   isformValid = true;
   isFormDataLoaded = false;
   systemSectionList: List<any>;
@@ -33,7 +32,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   assureClaimModuleSectionList: List<any>;
   thirdPartySectionList: List<any>;
   xybionBankOptions: List<any>;
-  
+
   tabList = Tab;
   currentSelectionTab = '';
   currentSelectionSection;
@@ -68,32 +67,25 @@ export class GeneralsystemparameterComponent implements OnInit {
   changedisplay = () => {
     this.hideSection = !this.hideSection;
   }
-  submit = () => {
+  submit = (action) => {
     const setting = this.generalsettingForm.getRawValue();
-    
-      if (this.generalsettingForm.invalid) {
-      Object.keys(this.generalsettingForm.controls).forEach((key)=>{
-      if(this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors !=null){
-      if(this.generalsettingForm.controls[key].errors.required)
-      {
 
-        this.isformValid = false;
-        console.log('test status',key + ' ---------- '+ this.generalsettingForm.controls[key].status);
-           
+    if (this.generalsettingForm.invalid) {
+      Object.keys(this.generalsettingForm.controls).forEach((key) => {
+        if (this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors != null) {
+          if (this.generalsettingForm.controls[key].errors.required) {
+            this.isformValid = false;
+            console.log('test status', key + ' ---------- ' + this.generalsettingForm.controls[key].status);
+          }
+        }
+      });
+
+      if (!this.isformValid) {
+        this.messageService.Error("Not all required fields comtain a value.");
+        return false;
       }
-      }
-      })
-    
-      if(!this.isformValid){
-this.messageService.Error("Not all required fields comtain a value.");
-   return false;
-
-      }
-
-
     }
 
-    
     this.helper.save(setting).subscribe((response) => {
 
       if (response !== undefined && response !== null &&
@@ -107,6 +99,7 @@ this.messageService.Error("Not all required fields comtain a value.");
   }
 
   ngOnInit() {
+    this.toolbarList = [{ rel: 'save', title: 'save' }];
     this.globalSearchService.searchTerm.subscribe((newValue: string) => {
       this.searchTerm = newValue;
       // Object.keys(this.resources).filter((x) => {
@@ -120,6 +113,9 @@ this.messageService.Error("Not all required fields comtain a value.");
     });
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
+      if (response._links) {
+        this.toolbarList = response._links;
+      }
       this.bindControl(response);
       this.isFormDataLoaded = true;
     });
