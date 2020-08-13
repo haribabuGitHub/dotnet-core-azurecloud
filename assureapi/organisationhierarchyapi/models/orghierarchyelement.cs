@@ -18,7 +18,6 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public OrgHierarchyElement()
         {
             this.Links = new ChildLink();
-            this.Embedded = new OrganisationHierarchyDataChildren();
         }
 
         /// <summary>
@@ -105,6 +104,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </value>
         [JsonPropertyName("_embedded")]
         public OrganisationHierarchyDataChildren Embedded { get; set; }
+
+        /// <summary>
+        /// Gets or sets the children.
+        /// </summary>
+        /// <value>
+        /// The children.
+        /// </value>
+        public dynamic Children { get; set; }
 
         /// <summary>
         /// Gets or sets the links.

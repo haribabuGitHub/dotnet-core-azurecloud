@@ -349,15 +349,37 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 this.organisationHierarchy = organisationHierarchy;
                 switch (format)
                 {
+                    case "ux":
                     case "tree":
                         {
                             if (selectedEntityId > 0 || stateId > 0 || !string.IsNullOrEmpty(searchLevel) || !string.IsNullOrEmpty(cityName) || !string.IsNullOrEmpty(searchLookUp) || !string.IsNullOrEmpty(zipCode))
                             {
-                                objOrganizationHierarchy = await this.organisationHierarchy.GetOrgHierarchySearchData(this.Url, maximumNumberItem, this.SystemSettings, this.IsOracleDatabase, searchLevel, searchLookUp, cityName, stateId, zipCode, effdatefilter, nodeId, treeNode, isfromlookup, selectedEntityId);
+                                objOrganizationHierarchy = await this.organisationHierarchy.GetOrgHierarchySearchData(format, this.Url, maximumNumberItem, this.SystemSettings, this.IsOracleDatabase, searchLevel, searchLookUp, cityName, stateId, zipCode, effdatefilter, nodeId, treeNode, isfromlookup, selectedEntityId);
+                                if (format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    if (objOrganizationHierarchy == null)
+                                    {
+                                        objOrganizationHierarchy = objOrgHierarchyHelper.NoDataFoundResponse();
+                                    }
+
+                                    return new OkObjectResult(objOrganizationHierarchy);
+                                }
+                                else
+                                {
+                                    return new OkObjectResult(objOrgHierarchyHelper.FormatTreeData(objOrganizationHierarchy));
+                                }
                             }
                             else
                             {
-                                objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                                objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                                if (format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    return new OkObjectResult(objOrganizationHierarchy);
+                                }
+                                else
+                                {
+                                    return new OkObjectResult(objOrgHierarchyHelper.FormatTreeData(objOrganizationHierarchy));
+                                }
                             }
                         }
 
@@ -406,7 +428,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
                     default:
                         {
-                            objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                            objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
                         }
 
                         break;
