@@ -37,6 +37,7 @@
     "mark.js": "^8.11.1",
     "moment": "^2.24.0",
     "ng-click-outside": "^6.0.0",
+    "ngx-cookie-service": "^10.0.1",
     "ngx-infinite-scroll": "^9.0.0",
     "ngx-markjs": "^0.1.2",
     "ngx-mask": "^8.2.0",

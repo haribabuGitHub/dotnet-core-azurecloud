@@ -1,10 +1,12 @@
+import { ConfigurationsetupService } from './../startup/configurationsetup.service';
 import { Injectable, Injector } from '@angular/core';
-import { HttpInterceptor, HttpHeaders, HttpResponse, HttpErrorResponse, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
+import { HttpInterceptor, HttpHeaders, HttpResponse, HttpErrorResponse, HttpRequest, HttpHandler, HttpEvent, HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map, filter, tap } from 'rxjs/operators';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { MessageService } from '../toaster/message.service';
 import { LoaderService } from '../spinner/loader.service';
+import { CookieService } from 'ngx-cookie-service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +16,11 @@ export class InterceptorService implements HttpInterceptor {
   private _logService;
   private _loaderService;
   constructor(
+    private http: HttpClient,
     private injector: Injector,
+    private _localStorageService: LocalStorageService,
+    private config: ConfigurationsetupService,
+    private cookieService: CookieService
   ) {
     this._loaderService = this.injector.get(LoaderService);
     this._logService = this.injector.get(MessageService);
@@ -53,6 +59,22 @@ export class InterceptorService implements HttpInterceptor {
         } else if (ev.type === 2 && !request.url.endsWith('.json')) {
           this._logService.Error(ev);
         }
+        if (!request.url.endsWith('.json')) {
+          try {
+            const sessionTimeData = this._localStorageService.get('TimeOutSettings');
+            const timeout = (sessionTimeData !== undefined && sessionTimeData != null) ? sessionTimeData[0] :
+              this.config.configservice.TIMEOUT;
+            const cookieWarningMessage = this.cookieService.get('cookieWarningMessage');
+            if (cookieWarningMessage !== undefined) {
+              if (parseInt(cookieWarningMessage) < timeout / 2) {
+                SetCookie('cookieWarningMessage', timeout - 1, 1);
+                this.http.post(this.config.configservice.SERVER.RMUISERVER + '/RMXPortal/AsyncrhonousCallBack.aspx/RenewAuthTicketFromUX', { message: 'Renew Auth Ticket' });
+              }
+            }
+          } catch (ex) {
+          }
+        }
+
         if (ev instanceof HttpResponse) {
         }
       }, error => {
@@ -72,4 +94,13 @@ export class InterceptorService implements HttpInterceptor {
 
   }
 
+}
+function SetCookie(cookieName, cookieValue, nDays) {
+  var today = new Date();
+  var expire = new Date();
+  if (nDays == null || nDays == 0) nDays = 1;
+
+  expire.setTime(today.getTime() + 3600000 * 24 * nDays);
+  document.cookie = cookieName + "=" + escape(cookieValue)
+    + ";path=/;expires=" + expire['toGMTString']();
 }

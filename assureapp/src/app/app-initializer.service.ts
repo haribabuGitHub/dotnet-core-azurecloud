@@ -24,10 +24,11 @@ export class AppInitializer {
     return Promise.all(myPromiseArray).then(result => {
       this.configService.config({
         SERVER: {
-          RMASERVER: result[0].RMASERVER + '/' + result[0].RMASERVERVIRDIR,
+          RMUISERVER: result[0].RMUISERVER + '/RiskmasterUI',
+          RMASERVER: result[0].RMASERVER + '/riskmasterapi',
           CLAIMSROOTURI: result[0].RMASERVER + '/' + result[0].CLAIMSROOTURIVIRDIR
         },
-        TIMEOUT: '90',
+        TIMEOUT: result[0].TIMEOUT,
         AUTHENTICATIONKEY: '',
         HELPLINK: '',
         REQUIRED: RequiredFormat.STAR,
@@ -41,7 +42,7 @@ export class AppInitializer {
           RESOURCESERVER: 'http://localhost/claimsapi',
           UTITILTYSERVER: 'http://localhost/claimsapi',
           ENTITYSERVER: 'http://localhost/claimsapi',
-          RMASERVER: 'http://localhost'
+          RMASERVER: 'http://localhost/riskmasterapi'
         },
         TIMEOUT: '90',
         AUTHENTICATIONKEY: `a1WuztmA0oJKzv3N2JNvbWUBalcZ6/pIXWSNY+Ie7evkH
