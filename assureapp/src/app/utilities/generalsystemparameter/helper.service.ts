@@ -48,6 +48,7 @@ export class GeneralsystemparameterService {
       addAdjAsPI: [false],
       useClaimantName: [false],
       addClaimantPI: [false],
+      selectedUserss:[''],
       // useAutoClaimReported: [false],
       rbAutoAssignClaimReported: [0],
       autoPopulateDpt: [false],
