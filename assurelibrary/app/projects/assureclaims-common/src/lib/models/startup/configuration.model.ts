@@ -8,6 +8,7 @@ export interface IConfig {
   AUTHENTICATIONKEY: string;
   HELPLINK: string;
   REQUIRED: RequiredFormat;
+  ButtonIcon: { [key: string]: string };
 }
 
 
@@ -116,4 +117,11 @@ export interface OrghEntity {
   shortCode: string;
   label: string;
   value: number;
+}
+
+export interface Button {
+  rel: string;
+  title: string;
+  type?: string;
+  disabled?: boolean;
 }

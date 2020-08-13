@@ -7,6 +7,9 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 })
 export class ButtonComponent implements OnInit {
   @Input() iconname = '';
+  @Input() name = '';
+  @Input() title = '';
+  @Input() position = 'below';
   @Output() onclick = new EventEmitter();
   constructor() { }
 

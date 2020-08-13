@@ -1,15 +1,17 @@
 <modal-form>
-  <form aria-describedby="header1" [formGroup]="generalsettingForm" (ngSubmit)="submit()">
+  <form aria-describedby="header1" [formGroup]="generalsettingForm">
     <div style="padding: 1.2em;" class="content_wrapper container-fluid" [markjsHighlight]="searchTerm"
       [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
       <div class="row">
-        <div id="header1" tabindex="" class="col-md-8 iconPostionLft" role="heading"
+        <div id="header1" tabindex="" class="col-md-11 iconPostionLft" role="heading"
           [attr.aria-label]="resources?.lblGenSysHeading">
           <h5>{{resources?.lblGenSysHeading}}</h5>
         </div>
-        <div class="col-md-4 iconPostionRght">
+        <div class="col-md-1 iconPostionRght">
           <div>
-            <assureclaims-common-button tabindex="0" iconname="save" (onclick)="submit()"></assureclaims-common-button>
+            <!-- <assureclaims-common-button tabindex="0" iconname="save" (onclick)="submit()"></assureclaims-common-button> -->
+            <assureclaims-common-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)">
+            </assureclaims-common-toolbar>
           </div>
         </div>
       </div>
@@ -75,7 +77,6 @@
                   </ng-container>
                 </div>
               </div>
-
             </div>
           </div>
         </mat-tab>

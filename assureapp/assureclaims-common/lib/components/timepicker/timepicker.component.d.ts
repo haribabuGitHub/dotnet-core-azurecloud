@@ -1,9 +1,10 @@
 import { ControlValueAccessor } from '@angular/forms';
-import { OnInit } from '@angular/core';
+import { OnInit, EventEmitter } from '@angular/core';
 export declare class TimepickerComponent implements OnInit, ControlValueAccessor {
     timeModel: any;
     disabled: boolean;
     defaultTime: string;
+    defaultTimeChange: EventEmitter<string>;
     format: number;
     min: number;
     max: number;
