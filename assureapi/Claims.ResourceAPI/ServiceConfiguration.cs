@@ -1,4 +1,7 @@
-﻿namespace Claims.ResourceAPI
+﻿// <copyright file="ServiceConfiguration.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Claims.ResourceAPI
 {
     using System;
     using System.Collections.Generic;
@@ -17,8 +20,16 @@
     using Org.BouncyCastle.OpenSsl;
     using Org.BouncyCastle.Security;
 
-    public static class ServiceConfigurator
+    /// <summary>
+    /// ServiceConfiguration class.
+    /// </summary>
+    public static class ServiceConfiguration
     {
+        /// <summary>
+        /// Configures the services.
+        /// </summary>
+        /// <param name="services">The services.</param>
+        /// <param name="configuration">The configuration.</param>
         public static void ConfigureServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.Configure<IISServerOptions>(options =>
@@ -36,6 +47,11 @@
             }
         }
 
+        /// <summary>
+        /// Setups the JWT services.
+        /// </summary>
+        /// <param name="services">The services.</param>
+        /// <param name="configuration">The configuration.</param>
         internal static void SetupJWTServices(this IServiceCollection services, IConfiguration configuration)
         {
             IConnectionStringProvider connectionStringProvider = services.BuildServiceProvider().GetService<IConnectionStringProvider>();
@@ -91,6 +107,11 @@
             });
         }
 
+        /// <summary>
+        /// Reads the public key.
+        /// </summary>
+        /// <returns>object of RSACryptoServiceProvider class.</returns>
+        /// <exception cref="Exception">Could not read RSA public key.</exception>
         private static RSACryptoServiceProvider ReadPublicKey()
         {
             RSAParameters rsaParams;
@@ -111,6 +132,13 @@
             return rSACryptoServiceProvider;
         }
 
+        /// <summary>
+        /// Gets the user details.
+        /// </summary>
+        /// <param name="sessionId">The session identifier.</param>
+        /// <param name="connectionStrings">The connection strings.</param>
+        /// <param name="userName">Name of the user.</param>
+        /// <param name="dsnName">Name of the DSN.</param>
         private static void GetUserDetails(string sessionId, ConnectionStrings connectionStrings, out string userName, out string dsnName)
         {
             int dsnId = default;
