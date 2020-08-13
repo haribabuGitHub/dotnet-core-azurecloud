@@ -49,7 +49,6 @@ import { UtilitiesComponent } from './utilities.component';
 import { ListComponent } from '../utilities/list/list.component';
 import { GeneralsystemparameterComponent } from './generalsystemparameter/generalsystemparameter.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ExampleComponent } from './example/example.component';
 import { ClaimsectionComponent } from './generalsystemparameter/claim-section/claimsection.component';
 import { EmailsectionComponent } from './generalsystemparameter/email-sections/email-section/emailsection.component';
 import { EventsectionComponent } from './generalsystemparameter/event-section/eventsection.component';
@@ -75,7 +74,7 @@ import {NgxMarkjsModule} from 'ngx-markjs';
 
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
-    ListComponent, ExampleComponent, ClaimsectionComponent,
+    ListComponent, ClaimsectionComponent,
     EmailsectionComponent, EventsectionComponent,
     GeneralsectionComponent, PolicysectionComponent,
     SecuritysectionComponent, MaintenancesectionComponent,

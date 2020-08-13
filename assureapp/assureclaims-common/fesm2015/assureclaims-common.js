@@ -9,6 +9,7 @@ import { tap, distinctUntilChanged, delay, startWith, map, debounceTime, switchM
 import { LocalStorageService } from 'angular-2-local-storage';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
+import { Router } from '@angular/router';
 import { MdePopoverModule } from '@material-extended/mde';
 import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MatTableDataSource, MatDialog, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material';
 import { List, fromJS, Map } from 'immutable';
@@ -408,13 +409,15 @@ class InterceptorService {
      * @param {?} _localStorageService
      * @param {?} config
      * @param {?} cookieService
+     * @param {?} router
      */
-    constructor(http, injector, _localStorageService, config, cookieService) {
+    constructor(http, injector, _localStorageService, config, cookieService, router) {
         this.http = http;
         this.injector = injector;
         this._localStorageService = _localStorageService;
         this.config = config;
         this.cookieService = cookieService;
+        this.router = router;
         this._loaderService = this.injector.get(LoaderService);
         this._logService = this.injector.get(MessageService);
     }
@@ -498,6 +501,9 @@ class InterceptorService {
                     this._loaderService.hide();
                     this._logService.Error(message, '');
                 }
+                if (error.status === 401 || error.status === 403) {
+                    this.router.navigateByUrl('/logout?status=' + error.status);
+                }
             }
         })));
     }
@@ -513,9 +519,10 @@ InterceptorService.ctorParameters = () => [
     { type: Injector },
     { type: LocalStorageService },
     { type: ConfigurationsetupService },
-    { type: CookieService }
+    { type: CookieService },
+    { type: Router }
 ];
-/** @nocollapse */ InterceptorService.ngInjectableDef = ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(ɵɵinject(HttpClient), ɵɵinject(INJECTOR), ɵɵinject(LocalStorageService), ɵɵinject(ConfigurationsetupService), ɵɵinject(CookieService)); }, token: InterceptorService, providedIn: "root" });
+/** @nocollapse */ InterceptorService.ngInjectableDef = ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(ɵɵinject(HttpClient), ɵɵinject(INJECTOR), ɵɵinject(LocalStorageService), ɵɵinject(ConfigurationsetupService), ɵɵinject(CookieService), ɵɵinject(Router)); }, token: InterceptorService, providedIn: "root" });
 if (false) {
     /**
      * @type {?}
@@ -557,6 +564,11 @@ if (false) {
      * @private
      */
     InterceptorService.prototype.cookieService;
+    /**
+     * @type {?}
+     * @private
+     */
+    InterceptorService.prototype.router;
 }
 /**
  * @param {?} cookieName
@@ -573,7 +585,7 @@ function SetCookie(cookieName, cookieValue, nDays) {
         nDays = 1;
     expire.setTime(today.getTime() + 3600000 * 24 * nDays);
     document.cookie = cookieName + "=" + escape(cookieValue)
-        + ";path=/;expires=" + expire.toString();
+        + ";path=/;expires=" + expire['toGMTString']();
 }
 
 /**

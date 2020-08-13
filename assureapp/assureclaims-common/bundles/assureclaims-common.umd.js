@@ -1,8 +1,8 @@
 (function (global, factory) {
-    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('@angular/common/http'), require('rxjs/operators'), require('angular-2-local-storage'), require('rxjs'), require('ngx-cookie-service'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('ngx-infinite-scroll'), require('emotion'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
-    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', '@angular/common/http', 'rxjs/operators', 'angular-2-local-storage', 'rxjs', 'ngx-cookie-service', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'ngx-infinite-scroll', 'emotion', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
-    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.ng.common.http, global.rxjs.operators, global.angular2LocalStorage, global.rxjs, global.ngxCookieService, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.ngxInfiniteScroll, global.emotion, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
-}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, http, operators, angular2LocalStorage, rxjs, ngxCookieService, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, ngxInfiniteScroll, emotion, select, ngxMaterialTimepicker, dialog) { 'use strict';
+    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('@angular/common/http'), require('rxjs/operators'), require('angular-2-local-storage'), require('rxjs'), require('ngx-cookie-service'), require('@angular/router'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('ngx-infinite-scroll'), require('emotion'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
+    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', '@angular/common/http', 'rxjs/operators', 'angular-2-local-storage', 'rxjs', 'ngx-cookie-service', '@angular/router', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'ngx-infinite-scroll', 'emotion', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
+    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.ng.common.http, global.rxjs.operators, global.angular2LocalStorage, global.rxjs, global.ngxCookieService, global.ng.router, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.ngxInfiniteScroll, global.emotion, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
+}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, http, operators, angular2LocalStorage, rxjs, ngxCookieService, router, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, ngxInfiniteScroll, emotion, select, ngxMaterialTimepicker, dialog) { 'use strict';
 
     pdfMake = pdfMake && pdfMake.hasOwnProperty('default') ? pdfMake['default'] : pdfMake;
     pdfFonts = pdfFonts && pdfFonts.hasOwnProperty('default') ? pdfFonts['default'] : pdfFonts;
@@ -403,12 +403,13 @@
      * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
      */
     var InterceptorService = /** @class */ (function () {
-        function InterceptorService(http, injector, _localStorageService, config, cookieService) {
+        function InterceptorService(http, injector, _localStorageService, config, cookieService, router) {
             this.http = http;
             this.injector = injector;
             this._localStorageService = _localStorageService;
             this.config = config;
             this.cookieService = cookieService;
+            this.router = router;
             this._loaderService = this.injector.get(LoaderService);
             this._logService = this.injector.get(MessageService);
         }
@@ -498,6 +499,9 @@
                         _this._loaderService.hide();
                         _this._logService.Error(message, '');
                     }
+                    if (error.status === 401 || error.status === 403) {
+                        _this.router.navigateByUrl('/logout?status=' + error.status);
+                    }
                 }
             })));
         };
@@ -512,9 +516,10 @@
             { type: core.Injector },
             { type: angular2LocalStorage.LocalStorageService },
             { type: ConfigurationsetupService },
-            { type: ngxCookieService.CookieService }
+            { type: ngxCookieService.CookieService },
+            { type: router.Router }
         ]; };
-        /** @nocollapse */ InterceptorService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(core.ɵɵinject(http.HttpClient), core.ɵɵinject(core.INJECTOR), core.ɵɵinject(angular2LocalStorage.LocalStorageService), core.ɵɵinject(ConfigurationsetupService), core.ɵɵinject(ngxCookieService.CookieService)); }, token: InterceptorService, providedIn: "root" });
+        /** @nocollapse */ InterceptorService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(core.ɵɵinject(http.HttpClient), core.ɵɵinject(core.INJECTOR), core.ɵɵinject(angular2LocalStorage.LocalStorageService), core.ɵɵinject(ConfigurationsetupService), core.ɵɵinject(ngxCookieService.CookieService), core.ɵɵinject(router.Router)); }, token: InterceptorService, providedIn: "root" });
         return InterceptorService;
     }());
     if (false) {
@@ -558,6 +563,11 @@
          * @private
          */
         InterceptorService.prototype.cookieService;
+        /**
+         * @type {?}
+         * @private
+         */
+        InterceptorService.prototype.router;
     }
     /**
      * @param {?} cookieName
@@ -574,7 +584,7 @@
             nDays = 1;
         expire.setTime(today.getTime() + 3600000 * 24 * nDays);
         document.cookie = cookieName + "=" + escape(cookieValue)
-            + ";path=/;expires=" + expire.toString();
+            + ";path=/;expires=" + expire['toGMTString']();
     }
 
     /**

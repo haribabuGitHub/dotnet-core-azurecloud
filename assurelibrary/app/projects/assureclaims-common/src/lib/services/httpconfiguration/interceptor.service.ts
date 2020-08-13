@@ -7,6 +7,7 @@ import { LocalStorageService } from 'angular-2-local-storage';
 import { MessageService } from '../toaster/message.service';
 import { LoaderService } from '../spinner/loader.service';
 import { CookieService } from 'ngx-cookie-service';
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +21,8 @@ export class InterceptorService implements HttpInterceptor {
     private injector: Injector,
     private _localStorageService: LocalStorageService,
     private config: ConfigurationsetupService,
-    private cookieService: CookieService
+    private cookieService: CookieService,
+    private router: Router
   ) {
     this._loaderService = this.injector.get(LoaderService);
     this._logService = this.injector.get(MessageService);
@@ -85,6 +87,9 @@ export class InterceptorService implements HttpInterceptor {
             const message: string = error.error.title === undefined ? error.error : error.error.title;
             this._loaderService.hide();
             this._logService.Error(message, '');
+          }
+          if (error.status === 401 || error.status === 403) {
+            this.router.navigateByUrl('/logout?status=' + error.status);
           }
         }
 
