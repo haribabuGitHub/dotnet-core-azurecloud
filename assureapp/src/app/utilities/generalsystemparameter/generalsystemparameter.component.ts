@@ -109,7 +109,7 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.bindControlOptions();
     this.generalsettingForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {
-      this.resources = response;
+      this.resources = response._embedded.pageResources;
     });
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
@@ -181,7 +181,6 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.diaryTextSectionList = this.helper.getdDiaryTextSectionList();
     this.assureClaimModuleSectionList = this.helper.getclaimModuleSectionList();
     this.thirdPartySectionList = this.helper.getThidPartySectionList();
-
     this.currentSelectionSection = this.systemSectionList.get(0);
     this.selectedSectionName = this.currentSelectionSection.name;
   }

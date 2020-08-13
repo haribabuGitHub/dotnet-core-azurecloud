@@ -48,7 +48,7 @@ export class GeneralsystemparameterService {
       addAdjAsPI: [false],
       useClaimantName: [false],
       addClaimantPI: [false],
-      selectedUserss:[''],
+      // selectedUserss: [''],
       // useAutoClaimReported: [false],
       rbAutoAssignClaimReported: [0],
       autoPopulateDpt: [false],
@@ -623,7 +623,7 @@ export class GeneralsystemparameterService {
 
   getResource(): Observable<any> {
     const _request: IRequest = {
-      url: 'resource/pages/' + utilitiesResourcePageId,
+      url: baseResourcePath.replace('{pageid}', utilitiesResourcePageId.toString()),
       methodtype: EMethod.GET
     };
     return this._reqResource.multiLingualResource(_request);

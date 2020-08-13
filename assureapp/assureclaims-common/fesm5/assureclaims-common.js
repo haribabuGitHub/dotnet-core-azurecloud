@@ -7,7 +7,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder } from '@angular/forms';
 import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientModule, HTTP_INTERCEPTORS, HttpParams } from '@angular/common/http';
 import { tap, distinctUntilChanged, delay, startWith, map, debounceTime, switchMap, finalize, take } from 'rxjs/operators';
+import { LocalStorageService } from 'angular-2-local-storage';
 import { Subject, BehaviorSubject } from 'rxjs';
+import { CookieService } from 'ngx-cookie-service';
 import { MdePopoverModule } from '@material-extended/mde';
 import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MatTableDataSource, MatDialog, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material';
 import { List, fromJS, Map } from 'immutable';
@@ -327,6 +329,40 @@ if (false) {
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/services/startup/configurationsetup.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var ConfigurationsetupService = /** @class */ (function () {
+    function ConfigurationsetupService() {
+        var _this = this;
+        this.config = (/**
+         * @param {?=} config
+         * @return {?}
+         */
+        function (config) {
+            _this.configservice = config;
+            return _this.configservice;
+        });
+    }
+    ConfigurationsetupService.decorators = [
+        { type: Injectable, args: [{
+                    providedIn: 'root'
+                },] }
+    ];
+    /** @nocollapse */
+    ConfigurationsetupService.ctorParameters = function () { return []; };
+    /** @nocollapse */ ConfigurationsetupService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ConfigurationsetupService_Factory() { return new ConfigurationsetupService(); }, token: ConfigurationsetupService, providedIn: "root" });
+    return ConfigurationsetupService;
+}());
+if (false) {
+    /** @type {?} */
+    ConfigurationsetupService.prototype.configservice;
+    /** @type {?} */
+    ConfigurationsetupService.prototype.config;
+}
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: lib/services/spinner/loader.service.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -387,8 +423,12 @@ if (false) {
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 var InterceptorService = /** @class */ (function () {
-    function InterceptorService(injector) {
+    function InterceptorService(http, injector, _localStorageService, config, cookieService) {
+        this.http = http;
         this.injector = injector;
+        this._localStorageService = _localStorageService;
+        this.config = config;
+        this.cookieService = cookieService;
         this._loaderService = this.injector.get(LoaderService);
         this._logService = this.injector.get(MessageService);
     }
@@ -443,6 +483,25 @@ var InterceptorService = /** @class */ (function () {
             else if (ev.type === 2 && !request.url.endsWith('.json')) {
                 _this._logService.Error(ev);
             }
+            if (!request.url.endsWith('.json')) {
+                try {
+                    /** @type {?} */
+                    var sessionTimeData = _this._localStorageService.get('TimeOutSettings');
+                    /** @type {?} */
+                    var timeout = (sessionTimeData !== undefined && sessionTimeData != null) ? sessionTimeData[0] :
+                        _this.config.configservice.TIMEOUT;
+                    /** @type {?} */
+                    var cookieWarningMessage = _this.cookieService.get('cookieWarningMessage');
+                    if (cookieWarningMessage !== undefined) {
+                        if (parseInt(cookieWarningMessage) < timeout / 2) {
+                            SetCookie('cookieWarningMessage', timeout - 1, 1);
+                            _this.http.post(_this.config.configservice.SERVER.RMUISERVER + '/RMXPortal/AsyncrhonousCallBack.aspx/RenewAuthTicketFromUX', { message: 'Renew Auth Ticket' });
+                        }
+                    }
+                }
+                catch (ex) {
+                }
+            }
             if (ev instanceof HttpResponse) {
             }
         }), (/**
@@ -469,9 +528,13 @@ var InterceptorService = /** @class */ (function () {
     ];
     /** @nocollapse */
     InterceptorService.ctorParameters = function () { return [
-        { type: Injector }
+        { type: HttpClient },
+        { type: Injector },
+        { type: LocalStorageService },
+        { type: ConfigurationsetupService },
+        { type: CookieService }
     ]; };
-    /** @nocollapse */ InterceptorService.ngInjectableDef = ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(ɵɵinject(INJECTOR)); }, token: InterceptorService, providedIn: "root" });
+    /** @nocollapse */ InterceptorService.ngInjectableDef = ɵɵdefineInjectable({ factory: function InterceptorService_Factory() { return new InterceptorService(ɵɵinject(HttpClient), ɵɵinject(INJECTOR), ɵɵinject(LocalStorageService), ɵɵinject(ConfigurationsetupService), ɵɵinject(CookieService)); }, token: InterceptorService, providedIn: "root" });
     return InterceptorService;
 }());
 if (false) {
@@ -494,41 +557,44 @@ if (false) {
      * @type {?}
      * @private
      */
+    InterceptorService.prototype.http;
+    /**
+     * @type {?}
+     * @private
+     */
     InterceptorService.prototype.injector;
+    /**
+     * @type {?}
+     * @private
+     */
+    InterceptorService.prototype._localStorageService;
+    /**
+     * @type {?}
+     * @private
+     */
+    InterceptorService.prototype.config;
+    /**
+     * @type {?}
+     * @private
+     */
+    InterceptorService.prototype.cookieService;
 }
-
 /**
- * @fileoverview added by tsickle
- * Generated from: lib/services/startup/configurationsetup.service.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ * @param {?} cookieName
+ * @param {?} cookieValue
+ * @param {?} nDays
+ * @return {?}
  */
-var ConfigurationsetupService = /** @class */ (function () {
-    function ConfigurationsetupService() {
-        var _this = this;
-        this.config = (/**
-         * @param {?=} config
-         * @return {?}
-         */
-        function (config) {
-            _this.configservice = config;
-            return _this.configservice;
-        });
-    }
-    ConfigurationsetupService.decorators = [
-        { type: Injectable, args: [{
-                    providedIn: 'root'
-                },] }
-    ];
-    /** @nocollapse */
-    ConfigurationsetupService.ctorParameters = function () { return []; };
-    /** @nocollapse */ ConfigurationsetupService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ConfigurationsetupService_Factory() { return new ConfigurationsetupService(); }, token: ConfigurationsetupService, providedIn: "root" });
-    return ConfigurationsetupService;
-}());
-if (false) {
+function SetCookie(cookieName, cookieValue, nDays) {
     /** @type {?} */
-    ConfigurationsetupService.prototype.configservice;
+    var today = new Date();
     /** @type {?} */
-    ConfigurationsetupService.prototype.config;
+    var expire = new Date();
+    if (nDays == null || nDays == 0)
+        nDays = 1;
+    expire.setTime(today.getTime() + 3600000 * 24 * nDays);
+    document.cookie = cookieName + "=" + escape(cookieValue)
+        + ";path=/;expires=" + expire.toString();
 }
 
 /**
@@ -8077,9 +8143,9 @@ if (false) {
 /** @type {?} */
 var baseCodesPath = 'codestable/{codetable}/codes';
 /** @type {?} */
-var baseResourcePath = 'resource/pages/{pageid}';
+var baseResourcePath = 'pages/{pageid}/resources';
 /** @type {?} */
-var baseGridStatePath = 'resource/gridstate/{gridid}';
+var baseGridStatePath = 'grids/{gridid}';
 /** @enum {string} */
 var ServiceRequest = {
     CLAIMSERVER: "CLAIMSERVER",
@@ -10999,7 +11065,7 @@ var ToolbarComponent = /** @class */ (function () {
     ToolbarComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-toolbar',
-                    template: "<ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\n  <assureclaims-common-button [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\n    [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\n    [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\n    [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\" [title]=\"btn.title\"\n    [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\"></assureclaims-common-button>\n</ng-container>\n",
+                    template: "<ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n  <assureclaims-common-button [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n    [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n    [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n    [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\" [title]=\"btn.title\"\r\n    [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\"></assureclaims-common-button>\r\n</ng-container>\r\n",
                     styles: [""]
                 }] }
     ];

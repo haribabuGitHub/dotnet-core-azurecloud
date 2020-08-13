@@ -1,11 +1,18 @@
+import { ConfigurationsetupService } from './../startup/configurationsetup.service';
 import { Injector } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
+import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { LocalStorageService } from 'angular-2-local-storage';
+import { CookieService } from 'ngx-cookie-service';
 export declare class InterceptorService implements HttpInterceptor {
+    private http;
     private injector;
+    private _localStorageService;
+    private config;
+    private cookieService;
     private _localstorage;
     private _logService;
     private _loaderService;
-    constructor(injector: Injector);
+    constructor(http: HttpClient, injector: Injector, _localStorageService: LocalStorageService, config: ConfigurationsetupService, cookieService: CookieService);
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>>;
 }
