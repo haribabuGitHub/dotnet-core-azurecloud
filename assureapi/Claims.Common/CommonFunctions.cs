@@ -10,6 +10,8 @@ using Microsoft.Extensions.Configuration;
 using Claims.ExceptionTypes;
 using System.Collections.Generic;
 using System.IO;
+using Microsoft.AspNetCore.Http;
+using Ganss.XSS;
 
 namespace Claims.Common
 {
@@ -1125,6 +1127,64 @@ namespace Claims.Common
                 throw new RMAppException(Globalization.GetString("CommonFunctions.GetSubForLoggedInUser.Error", iClientId), p_objException);
             }
             return loginNames;
+        }
+
+        /// <summary>
+        /// Gets the query strings.
+        /// </summary>
+        /// <param name="request">The request.</param>
+        /// <param name="includeHtmlFragment">if set to <c>true</c> [include HTML fragment].</param>
+        /// <returns></returns>
+        public static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
+        {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
+                objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Gets the page identifier.
+        /// </summary>
+        /// <param name="connString">The connection string.</param>
+        /// <param name="pageName">Name of the page.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <returns></returns>
+        public static int GetPageId(string connString, string pageName, int clientId)
+        {
+            int pageId = default(int);
+            try
+            {
+                if (!string.IsNullOrEmpty(pageName))
+                {
+                    string sSql = string.Format("SELECT PAGE_ID FROM PAGE_INFO WHERE PAGE_NAME='{0}'", pageName);
+                    pageId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(connString, sSql), clientId);
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return pageId;
+        }
+
+        public static string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (var obj in requestParams)
+            {
+
+                if (obj.Key != "start")
+                {
+                    sb.Append(obj.Key + "=" + obj.Value + "&");
+                }
+                else
+                {
+                    sb.Append(obj.Key + "=" + pageNo + "&");
+                }
+            }
+
+            return "?" + sb.ToString().TrimEnd('&');
         }
     }
 }

@@ -2,7 +2,7 @@
 [SQL Server] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD KEYWORDS NVARCHAR(250)
 [Oracle] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD SECTION_NAME VARCHAR2(250)
 [Oracle] [FORGIVE_ALTER] ALTER TABLE LOCAL_RESOURCE ADD KEYWORDS CLOB
-
+[FORGIVE] UPDATE PAGE_INFO SET PAGE_NAME = 'GeneralSystemParameter' WHERE PAGE_ID = 574
 [ASSIGN %%1=ADD_USER_GRID_STATE(0, 0 , codelookuptextnew ,{ "columns":[ { "colId":"shortCode"replacecomma "headerName":"Short Code"replacecomma "field":"shortCode"replacecomma "width": 80 replacecomma "minWidth":80replacecomma "filter":falsereplacecomma "hide":false }replacecomma { "colId":"desc"replacecomma "headerName":"Description"replacecomma "field":"desc"replacecomma "minWidth":80 replacecomma "width": 180replacecomma "hide":falsereplacecomma "cellRenderer":"simpleCellRenderer"replacecomma "enablehiding":truereplacecomma "filter":false }replacecomma { "colId":"parentDesc"replacecomma "headerName":"Parent Code"replacecomma "field":"parentDesc"replacecomma "minWidth":80 replacecomma "width": 180 replacecomma "hide":falsereplacecomma "enablehiding":truereplacecomma "filter":false } ] })]
 
 ;Lob Parameter Setup

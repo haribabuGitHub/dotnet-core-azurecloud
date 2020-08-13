@@ -4,8 +4,12 @@
 namespace Claims.ResourceAPI.Controllers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
+    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
@@ -18,7 +22,6 @@ namespace Claims.ResourceAPI.Controllers
     /// </summary>
     /// <seealso cref="Microsoft.AspNetCore.Mvc.ControllerBase" />
     [Authorize]
-    [Route("[controller]")]
     [ApiController]
     public class ResourceController : ControllerBase
     {
@@ -156,18 +159,58 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the options resource by page identifier.
+        /// </summary>
+        /// <param name="pageid">The pageid.</param>
+        /// <returns>the dictionary value.</returns>
+        [HttpOptions]
+        [Route("pages/{pageid:int}/resources")]
+        public IActionResult GetOptionsResourceByPageId(int pageid)
+        {
+            List<Link> links = new List<Link>();
+            Link link = new Link();
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+            link.Href = this.Url.Link("PageResourcesByPageId", new { pageid = pageid });
+            link.Title = "Load Resources data";
+            links.Add(link);
+            return new OkObjectResult(new { links = links, title = "Resources" });
+        }
+
+        /// <summary>
+        /// Gets the name of the options resource by page.
+        /// </summary>
+        /// <param name="pagename">The pagename.</param>
+        /// <returns>the dictionary value.</returns>
+        [HttpOptions]
+        [Route("pages/{pagename:alpha}/resources")]
+        public IActionResult GetOptionsResourceByPageName(string pagename)
+        {
+            List<Link> links = new List<Link>();
+            Link link = new Link();
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+            link.Href = this.Url.Link("PageResourcesByPageName", new { pagename = pagename });
+            link.Title = "Load Resources data";
+            links.Add(link);
+            return new OkObjectResult(new { links = links, title = "Resources" });
+        }
+
+        /// <summary>
         /// Gets the resource by page identifier.
         /// </summary>
-        /// <param name="pageId">The page identifier.</param>
+        /// <param name="pageid">The page identifier.</param>
         /// <returns>the dictionary value.</returns>
         [HttpGet]
-        [Route("pages/{pageId:int}")]
-        public IActionResult GetResourceByPageId([FromRoute]int pageId)
+        [Route("pages/{pageid:int}/resources", Name = "PageResourcesByPageId")]
+        public IActionResult GetResourceByPageId([FromRoute]int pageid)
         {
             try
             {
                 ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys));
+                Resources pageResources = new Resources();
+                pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+                return new OkObjectResult(pageResources);
             }
             catch (Exception ex)
             {
@@ -178,16 +221,19 @@ namespace Claims.ResourceAPI.Controllers
         /// <summary>
         /// Gets the resource by page name.
         /// </summary>
-        /// <param name="pageName">Name of the page.</param>
+        /// <param name="pagename">Name of the page.</param>
         /// <returns>the dictionary value.</returns>
         [HttpGet]
-        [Route("pages/{pageName:alpha}")]
-        public IActionResult GetResourceByPageName([FromRoute]string pageName)
+        [Route("pages/{pagename:alpha}/resources", Name = "PageResourcesByPageName")]
+        public IActionResult GetResourceByPageName([FromRoute]string pagename)
         {
             try
             {
                 ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetResourcesForPage(default(int), pageName, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys));
+                Resources pageResources = new Resources();
+                int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
+                pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+                return new OkObjectResult(pageResources);
             }
             catch (Exception ex)
             {
@@ -198,16 +244,16 @@ namespace Claims.ResourceAPI.Controllers
         /// <summary>
         /// Gets the state of the grid.
         /// </summary>
-        /// <param name="gridId">The grid identifier.</param>
+        /// <param name="gridid">The grid identifier.</param>
         /// <returns>the dictionary value.</returns>
         [HttpGet]
-        [Route("gridstate/{gridId:alpha}")]
-        public IActionResult GetGridState([FromRoute]string gridId)
+        [Route("grids/{gridid:alpha}", Name = "GridState")]
+        public IActionResult GetGridState([FromRoute]string gridid)
         {
             try
             {
                 ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetGridState(gridId, this.UserLogin, this.configKeys, this.connectionStringKeys));
+                return new OkObjectResult(resourceProvider.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception ex)
             {
