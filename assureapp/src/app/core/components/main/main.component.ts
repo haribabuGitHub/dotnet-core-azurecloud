@@ -3,7 +3,7 @@ import { SharedService } from './../../services/shared.service';
 import { ResizeService, SCREEN_SIZE } from 'assureclaims-common';
 import { MatSidenav } from '@angular/material';
 import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
-import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';
 import { delay } from 'rxjs/operators';
 
 @Component({
@@ -18,18 +18,24 @@ export class MainComponent implements OnInit {
   size;
   routerIcon: any;
   previousState: string;
+  error = false;
   mode = 'side';
-  constructor(router: Router, route: ActivatedRoute,
+  constructor(private router: Router, private activatedRoute: ActivatedRoute,
     private sharedServiceEvent: SharedService, private resizeSvc: ResizeService) {
+
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
         if (x > 2) {
-          this.sidenav.open();
+          if (this.sidenav) {
+            this.sidenav.open();
+          }
           this.mode = 'side';
         } else {
           this.mode = 'over';
-          this.sidenav.close();
+          if (this.sidenav) {
+            this.sidenav.close();
+          }
         }
       });
 
@@ -37,12 +43,23 @@ export class MainComponent implements OnInit {
       if (this.sidenav.opened) {
         this.sidenav.close();
       } else {
-        this.sidenav.open();
+        if (this.sidenav) {
+          this.sidenav.open();
+        }
       }
     });
   }
 
   ngOnInit() {
+    this.router.events.subscribe((event: Event) => {
+      if (event instanceof NavigationStart) {
+        debugger;
+        if (event && event.url.indexOf('/logout') >= 0) {
+          this.error = true;
+        }
+      }
+    });
+
   }
 
 

@@ -1,7 +1,7 @@
 import { GlobalSearchService } from './../../services/global-search.service';
 import { ConfirmationDialogService } from 'assureclaims-common';
 import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
-import { Component, OnInit, SkipSelf, Input } from '@angular/core';
+import { Component, OnInit, SkipSelf, Input, OnDestroy } from '@angular/core';
 import { Location } from '@angular/common';
 
 import { IRoute, IworkScreen, RouteNavigationService } from '../../services/route-navigation.service';
@@ -14,7 +14,7 @@ import { Router, NavigationStart, ActivatedRoute, NavigationEnd, Event, Navigati
   templateUrl: './navigation-bar.component.html',
   styleUrls: ['./navigation-bar.component.scss']
 })
-export class NavigationBarComponent implements OnInit {
+export class NavigationBarComponent implements OnInit, OnDestroy {
   subscription: Subscription;
   dataPassed: any;
   currentRoute = Array<IRoute>();
@@ -50,10 +50,10 @@ export class NavigationBarComponent implements OnInit {
             href = href + '/' + name;
             const routeO: IRoute = {
               url: href,
-              title: this.dataPassed.title[name] ? this.dataPassed.title[name] : name
+              title: (this.dataPassed !== undefined && this.dataPassed.title[name]) ? this.dataPassed.title[name] : name
             };
             screenIdentifier = name;
-            title = this.dataPassed.title[name] ? this.dataPassed.title[name] : name;
+            title = (this.dataPassed !== undefined && this.dataPassed.title[name]) ? this.dataPassed.title[name] : name;
             this.currentRoute.push(routeO);
           }
         }
@@ -147,9 +147,10 @@ export class NavigationBarComponent implements OnInit {
     }
 
   }
-  // ngOnDestroy() {
-  //   this.subscription.unsubscribe();
-  // }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
 
 }
 

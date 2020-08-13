@@ -1,3 +1,4 @@
+import { ErrorComponent } from './components/error/error.component';
 import { SearchPipe } from './pipes/search.pipe';
 import { AppNumberValidateDirective } from './validators/validation';
 import { ThemeService } from 'dxc-ngx-cdk';
@@ -20,7 +21,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
 
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
-    SidenavComponent, MainComponent, AppNumberValidateDirective,
+    SidenavComponent, MainComponent, AppNumberValidateDirective, ErrorComponent,
     NavigationBarComponent, SearchPipe],
   imports: [
     CommonModule,

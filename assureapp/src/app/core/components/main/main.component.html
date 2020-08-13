@@ -1,11 +1,9 @@
 <app-size-detector></app-size-detector>
 <assureclaims-common-spinner mode="medium" margin="xxlarge" overlay="true"></assureclaims-common-spinner>
-
-<app-header></app-header>
-
-<mat-sidenav-container class="sidecontainer">
-  <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0"
-    [fixedBottomGap]="0">
+<app-error *ngIf="error"></app-error>
+<app-header *ngIf="!error"></app-header>
+<mat-sidenav-container *ngIf="!error" class="sidecontainer">
+  <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
     <app-sidenav></app-sidenav>
   </mat-sidenav>
 
@@ -48,8 +46,3 @@
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>
-<!-- <ng-container>
-  <app-footer></app-footer>
-</ng-container> -->
-
-<!-- <mat-toolbar class="example-footer">Footer</mat-toolbar> -->
