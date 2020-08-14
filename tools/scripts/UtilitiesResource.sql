@@ -5,12 +5,12 @@
 --***********************General System Parameter Setup***************************
 [ASSIGN %%1=ADD_GLOBAL_RESOURCE(0,1033,SystemParameter.IncorrectActivationCode,3,Incorrect activation code. Please contact DXC Assure Claims sales if you are interested in purchasing the DXC Assure Claims General Claim Activation Code.,,,csc)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblGenSysHeading,0,General System Parameter Setup,,,csc,GeneralSystemParameter,genSysParamsSetup)]
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabSysSettings,0,System Settings,,,csc,GeneralSystemParameter,tabSysSettings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabSysSettings,0,System,,,csc,GeneralSystemParameter,tabSysSettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabAssureModule,0,Assure Claims Module,,,csc,GeneralSystemParameter, Assure Claims Module)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabAssureModule,0,Third Party Module,,,csc,GeneralSystemParameter, Third Party Module)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabThirdParty,0,Custom Hierarchy,,,csc,GeneralSystemParameter,tabCustHierarchy)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabFundsSettings,0,Funds Settings,,,csc,GeneralSystemParameter,tabFundsSettings)]
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabEmpSettings,0,Employee Settings,,,csc,GeneralSystemParameter,tabEmpSettings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabEmpSettings,0,Employee,,,csc,GeneralSystemParameter,tabEmpSettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabDiaryTxtFields,0,Diaries / Text Fields,,,csc,GeneralSystemParameter,tabDiaryTxtFields)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabPolicyInfSettings,0,Policy Interface Settings,,,csc,GeneralSystemParameter,tabPolicyInfSettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabGlobalizationSettings,0,Globalization Settings,,,csc,GeneralSystemParameter,tabGlobalizationSettings)]
@@ -328,7 +328,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,tokenaccessmodule,0,Token Access,,,csc,Assure Claim Module,Token Access)]
 
 
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,diarySetting,0,Diary Settings,,,csc,Diary Text,Diary Settings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,diarySetting,0,Diary,,,csc,Diary Text,Diary Settings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,freetextSetting,0,Free Text,,,csc,Diary Text,Free Text)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,adjtextsetting,0,Adjuster Text,,,csc,Diary Text,Adjuster Text)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,noteSetting,0,Enhanced Notes,,,csc,Diary Text,Enhanced Notes)]
@@ -349,7 +349,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,securitysetting,0,Security,,,csc,System Settings,Security)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,policysection,0,Policy,,,csc,System Settings,Policy)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,pagelimit,0,Page Limit,,,csc,System Settings,Page Limit)]
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,taskmanagersetting,0,Task Manager Settings,,,csc,System Settings,Task Manager Settings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,taskmanagersetting,0,Task Manager,,,csc,System Settings,Task Manager Settings)]
 
 
 
