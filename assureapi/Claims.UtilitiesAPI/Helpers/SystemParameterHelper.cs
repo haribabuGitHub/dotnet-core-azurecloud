@@ -207,7 +207,7 @@ namespace Claims.UtilitiesAPI.Helpers
         private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            Resources resoureItem = null;
             Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem = null;
 
@@ -224,11 +224,11 @@ namespace Claims.UtilitiesAPI.Helpers
                         httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
                     }
 
-                    var response = httpClient.GetAsync("resource/pages/574");
+                    var response = httpClient.GetAsync("pages/574/resources");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
-                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                            resoureItem = JsonConvert.DeserializeObject<Resources>(response.Result.Content.ReadAsStringAsync().Result);
                         }
                         else
                         {
@@ -241,7 +241,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     }
                 }
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("incidentCollection")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("incidentCollection")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -271,7 +271,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -331,7 +331,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("claimLob")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("claimLob")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -361,7 +361,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("ehnNotesSortList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("ehnNotesSortList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -396,7 +396,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("finHistoryEvalList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("finHistoryEvalList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -421,7 +421,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("autoPopulateClaimList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("autoPopulateClaimList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -451,7 +451,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("searchExternalPolicyList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("searchExternalPolicyList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -476,7 +476,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("taskManagerEmailList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("taskManagerEmailList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -506,7 +506,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("jurisInPolicyTrackingList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("jurisInPolicyTrackingList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -536,7 +536,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("autoAssignAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("autoAssignAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -566,7 +566,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -589,7 +589,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
