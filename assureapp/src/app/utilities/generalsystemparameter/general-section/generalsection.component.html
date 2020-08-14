@@ -10,14 +10,16 @@
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblLkupTypAhdEntity"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number" formControlName="typeaheadLengthEnitity">
+        <assureclaims-common-textinput type="number" 
+        formControlName="typeaheadLengthEnitity" min="0">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblLkupTypAhdOthers"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number" formControlName="typeaheadLengthOthers">
+        <assureclaims-common-textinput type="number"
+         formControlName="typeaheadLengthOthers" min="0">
         </assureclaims-common-textinput>
       </div>
     </div>
