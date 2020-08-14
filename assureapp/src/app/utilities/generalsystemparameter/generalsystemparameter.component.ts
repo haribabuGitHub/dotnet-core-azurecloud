@@ -106,10 +106,10 @@ export class GeneralsystemparameterComponent implements OnInit {
 
       // });
     });
-    this.bindControlOptions();
     this.generalsettingForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
+      this.bindControlOptions(this.resources);
     });
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
@@ -175,12 +175,12 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 
-  bindControlOptions = () => {
-    this.systemSectionList = this.helper.getsystemSectionList();
-    this.employeeSectionList = this.helper.getemployeeSectionList();
-    this.diaryTextSectionList = this.helper.getdDiaryTextSectionList();
-    this.assureClaimModuleSectionList = this.helper.getclaimModuleSectionList();
-    this.thirdPartySectionList = this.helper.getThidPartySectionList();
+  bindControlOptions = (resource: { [key: string]: string }) => {
+    this.systemSectionList = this.helper.getsystemSectionList(resource);
+    this.employeeSectionList = this.helper.getemployeeSectionList(resource);
+    this.diaryTextSectionList = this.helper.getdDiaryTextSectionList(resource);
+    this.assureClaimModuleSectionList = this.helper.getclaimModuleSectionList(resource);
+    this.thirdPartySectionList = this.helper.getThidPartySectionList(resource);
     this.currentSelectionSection = this.systemSectionList.get(0);
     this.selectedSectionName = this.currentSelectionSection.name;
   }
