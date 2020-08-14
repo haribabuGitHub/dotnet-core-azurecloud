@@ -53,4 +53,31 @@ namespace Claims.ResourceAPI.Models
         /// </value>
         public Dictionary<string, string> ErrorMessages { get; set; }
     }
+
+    public class ResourcesModel
+    {
+        /// <summary>
+        /// Gets or sets the toolbar tooltip.
+        /// </summary>
+        /// <value>
+        /// The toolbar tooltip.
+        /// </value>
+        public string ResourceType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the inline messages.
+        /// </summary>
+        /// <value>
+        /// The inline messages.
+        /// </value>
+        public string ResourceKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the alert messages.
+        /// </summary>
+        /// <value>
+        /// The alert messages.
+        /// </value>
+        public string ResourceValue { get; set; }
+    }
 }

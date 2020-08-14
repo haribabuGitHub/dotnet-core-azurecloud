@@ -11,7 +11,7 @@ namespace Claims.ResourceAPI.Helpers
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
 
-   /// <summary>
+    /// <summary>
     /// ResourceProvider class.
     /// </summary>
     public class ResourceProvider
@@ -130,7 +130,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <returns>string value.</returns>
         internal string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            string griState = SqlHelper.GetGridState(gridId, userLogin,  configKeys, connectionStringKeys);
+            string griState = SqlHelper.GetGridState(gridId, userLogin, configKeys, connectionStringKeys);
             return griState;
         }
 
@@ -144,10 +144,11 @@ namespace Claims.ResourceAPI.Helpers
         internal GlobalResources GetGlobalResources(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             GlobalResources globalResources = new GlobalResources();
-            globalResources.AlertMessages = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.ALERTMESSAGE, userLogin, configKeys, connectionStringKeys);
-            globalResources.ErrorMessages = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.ERRORMESSAGE, userLogin, configKeys, connectionStringKeys);
-            globalResources.ToolbarTooltip = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.TOOLBARTOOLTIP, userLogin, configKeys, connectionStringKeys);
-            globalResources.InlineMessages = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.INLINEMESSAGE, userLogin, configKeys, connectionStringKeys);
+            List<ResourcesModel> lstGlobalResources = SqlHelper.GetGlobalResourcesByLanguage(userLogin, configKeys, connectionStringKeys);
+            globalResources.AlertMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ALERTMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            globalResources.ErrorMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ERRORMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            globalResources.ToolbarTooltip = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.TOOLBARTOOLTIP).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            globalResources.InlineMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.INLINEMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
             return globalResources;
         }
     }
