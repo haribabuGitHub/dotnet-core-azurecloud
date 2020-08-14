@@ -264,37 +264,37 @@ export class OrghlookupComponent extends BaseComponent
 
   search = () => {
     if (this.sidenav.opened) {
-
-
       let params = new HttpParams();
       params = params.append('format', this.currentView === View.TREE ? 'tree' : 'list');
+      //Start Not required while search
       params = params.append('defaultlevel', 'DT');
-
-      params = params.append('level', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
-      params = params.append('city', this.orghCity);
-      params = params.append('zip', this.orghZipCode);
+      //End Not required while search
+      params = params.append('searchlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
+      params = params.append('cityname', this.orghCity);
+      params = params.append('zipcode', this.orghZipCode);
       params = params.append('searchlookup', this.textSearch);
-      params = params.append('state', (this.state !== undefined && this.state.id >= 0) ?
+      params = params.append('stateid', (this.state !== undefined && this.state.id >= 0) ?
         this.state.id.toString() : '0');
-
-      // tslint:disable-next-line: prefer-for-of
+      //Start Not required while search
       for (let i = 0; i < this.orghLevel.length; i++) {
         if (this.defaultOrghLevel === this.orghLevel[i].value) {
           params = params.set('defaultlevel', this.orghLevel[i].shortCode);
           break;
         }
       }
-
       params = params.append('allowedlevel', 'DT');
-      // tslint:disable-next-line: prefer-for-of
       for (let i = 0; i < this.orghLevel.length; i++) {
         if (this.allowedlevel === this.orghLevel[i].value) {
           params = params.set('allowedlevel', this.orghLevel[i].shortCode);
         }
       }
-
+      //End Not required while search
       params = params.append('isfromlookup', this.isfromlookup.toString());
       params = params.append('effdatefilter', this.effdatefilter.toString());
+      if (this.currentSelectedNode) {
+        params = params.append('treenode', this.currentSelectedNode.code);
+        params = params.append('nodeid', this.currentSelectedNode.id.toString());
+      }
       this.treeRequest.params = params;
       this.reloadTree = true;
       setTimeout(() => {

@@ -5,12 +5,12 @@
 --***********************General System Parameter Setup***************************
 [ASSIGN %%1=ADD_GLOBAL_RESOURCE(0,1033,SystemParameter.IncorrectActivationCode,3,Incorrect activation code. Please contact DXC Assure Claims sales if you are interested in purchasing the DXC Assure Claims General Claim Activation Code.,,,csc)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblGenSysHeading,0,General System Parameter Setup,,,csc,GeneralSystemParameter,genSysParamsSetup)]
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabSysSettings,0,System Settings,,,csc,GeneralSystemParameter,tabSysSettings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabSysSettings,0,System,,,csc,GeneralSystemParameter,tabSysSettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabAssureModule,0,Assure Claims Module,,,csc,GeneralSystemParameter, Assure Claims Module)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabAssureModule,0,Third Party Module,,,csc,GeneralSystemParameter, Third Party Module)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabThirdParty,0,Custom Hierarchy,,,csc,GeneralSystemParameter,tabCustHierarchy)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabFundsSettings,0,Funds Settings,,,csc,GeneralSystemParameter,tabFundsSettings)]
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabEmpSettings,0,Employee Settings,,,csc,GeneralSystemParameter,tabEmpSettings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabEmpSettings,0,Employee,,,csc,GeneralSystemParameter,tabEmpSettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabDiaryTxtFields,0,Diaries / Text Fields,,,csc,GeneralSystemParameter,tabDiaryTxtFields)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabPolicyInfSettings,0,Policy Interface Settings,,,csc,GeneralSystemParameter,tabPolicyInfSettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblTabGlobalizationSettings,0,Globalization Settings,,,csc,GeneralSystemParameter,tabGlobalizationSettings)]
@@ -307,6 +307,56 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblThursday,0,Thursday:,,,csc,EmployeeSettings,Thursday)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblFriday,0,Friday:,,,csc,EmployeeSettings,Friday)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblSaturday,0,Saturday:,,,csc,EmployeeSettings,Saturday)]
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,activitylogmodule,0,Activity Log,,,csc,Assure Claim Module,Activity Log)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,billingmodule,0,Billing,,,csc,Assure Claim Module,Billing)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,billingmodule,0,Claim Deletion Tool,,,csc,Assure Claim Module,Claim Deletion Tool)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,datacollectionsetting,0,Data Collection,,,csc,Assure Claim Module,Data Collection)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,documentsettingmodule,0,Document,,,csc,Assure Claim Module,Document)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,emailsettingmodule,0,E-mail,,,csc,Assure Claim Module,E-mail)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,evaluationmode,0,Evaluation Mode Duration,,,csc,Assure Claim Module,Evaluation Mode Duration)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,cluereportingmodule,0,Clue Reporting,,,csc,Assure Claim Module,Clue Reporting)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,brsmodule,0,BRS Module,,,csc,Assure Claim Module,BRS Module)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,entitycleanuputility,0,Entity Cleanup Utility,,,csc,Assure Claim Module,Entity Cleanup Utility)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lobsettingmodule,0,Line Of Business,,,csc,Assure Claim Module,Line Of Business)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,ofacmodule,0,OFAC,,,csc,Assure Claim Module,OFAC)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,polciyinterfcemodule,0,Policy Interface,,,csc,Assure Claim Module,Policy Interface)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,ruleenginemodule,0,Rule Engine,,,csc,Assure Claim Module,Rule Engine)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,scripteditormodule,0,Script Editor,,,csc,Assure Claim Module,Script Editor)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,tempaccessmodule,0,Temp Access,,,csc,Assure Claim Module,Temp Access)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,vssmodule,0,VSS,,,csc,Assure Claim Module,VSS)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,tokenaccessmodule,0,Token Access,,,csc,Assure Claim Module,Token Access)]
+
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,diarySetting,0,Diary,,,csc,Diary Text,Diary Settings)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,freetextSetting,0,Free Text,,,csc,Diary Text,Free Text)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,adjtextsetting,0,Adjuster Text,,,csc,Diary Text,Adjuster Text)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,noteSetting,0,Enhanced Notes,,,csc,Diary Text,Enhanced Notes)]
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,digital360module,0,Digital 360,,,csc,Third Part Module,Digital 360)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,odgmodule,0,ODG,,,csc,Third Part Module,ODG)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,scopemodule,0,Scope,,,csc,Third Part Module,Scope)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,stratawaremodule,0,StrataWare,,,csc,Third Part Module,StrataWare)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,viewpostmodule,0,View Post,,,csc,Third Part Module,View Post)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,xybionsettingmodule,0,Xybion,,,csc,Third Part Module,Xybion)]
+
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,claimsetting,0,Claim,,,csc,System Settings,Claim)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,emailsetting,0,E-Mail,,,csc,System Settings,E-Mail)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,eventsetting,0,Event,,,csc,System Settings,Event)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,generalsetting,0,General,,,csc,System Settings,General)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,maintenancesetting,0,Maintenance,,,csc,System Settings,Maintenance)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,securitysetting,0,Security,,,csc,System Settings,Security)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,policysection,0,Policy,,,csc,System Settings,Policy)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,pagelimit,0,Page Limit,,,csc,System Settings,Page Limit)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,taskmanagersetting,0,Task Manager,,,csc,System Settings,Task Manager Settings)]
+
+
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,empgeneralsetting,0,General,,,csc,System Settings,General)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,empworkshift,0,Work Shift,,,csc,Employee Settings,Work Shift)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,empworksdays,0,Work Days,,,csc,Employee Settings,Work Days)]
+
 --Diaries / Text Fields
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblDiarySettings,0,Diary Settings,,,csc,Diaries/TextFields,DiarySettings)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblAttDiariesGblVisible,0,Attached Diaries Globally Visible:,,,csc,Diaries/TextFields,AttDiariesGblVisible)]

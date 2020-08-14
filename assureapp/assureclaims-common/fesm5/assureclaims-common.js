@@ -8700,14 +8700,16 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                 /** @type {?} */
                 var params = new HttpParams();
                 params = params.append('format', _this.currentView === View.TREE ? 'tree' : 'list');
+                //Start Not required while search
                 params = params.append('defaultlevel', 'DT');
-                params = params.append('level', getNodeLevelName(_this.orghLevel, _this.orghLevelSearch, 'level').shortCode);
-                params = params.append('city', _this.orghCity);
-                params = params.append('zip', _this.orghZipCode);
+                //End Not required while search
+                params = params.append('searchlevel', getNodeLevelName(_this.orghLevel, _this.orghLevelSearch, 'level').shortCode);
+                params = params.append('cityname', _this.orghCity);
+                params = params.append('zipcode', _this.orghZipCode);
                 params = params.append('searchlookup', _this.textSearch);
-                params = params.append('state', (_this.state !== undefined && _this.state.id >= 0) ?
+                params = params.append('stateid', (_this.state !== undefined && _this.state.id >= 0) ?
                     _this.state.id.toString() : '0');
-                // tslint:disable-next-line: prefer-for-of
+                //Start Not required while search
                 for (var i = 0; i < _this.orghLevel.length; i++) {
                     if (_this.defaultOrghLevel === _this.orghLevel[i].value) {
                         params = params.set('defaultlevel', _this.orghLevel[i].shortCode);
@@ -8715,14 +8717,18 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                     }
                 }
                 params = params.append('allowedlevel', 'DT');
-                // tslint:disable-next-line: prefer-for-of
                 for (var i = 0; i < _this.orghLevel.length; i++) {
                     if (_this.allowedlevel === _this.orghLevel[i].value) {
                         params = params.set('allowedlevel', _this.orghLevel[i].shortCode);
                     }
                 }
+                //End Not required while search
                 params = params.append('isfromlookup', _this.isfromlookup.toString());
                 params = params.append('effdatefilter', _this.effdatefilter.toString());
+                if (_this.currentSelectedNode) {
+                    params = params.append('treenode', _this.currentSelectedNode.code);
+                    params = params.append('nodeid', _this.currentSelectedNode.id.toString());
+                }
                 _this.treeRequest.params = params;
                 _this.reloadTree = true;
                 setTimeout((/**

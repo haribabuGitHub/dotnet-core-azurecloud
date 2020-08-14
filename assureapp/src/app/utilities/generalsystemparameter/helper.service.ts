@@ -485,71 +485,72 @@ export class GeneralsystemparameterService {
     this.autoPoulateOptions = val;
   }
 
-  getsystemSectionList() {
+  getsystemSectionList(resource) {
     const systemSectionList = List<any>([
-      { name: 'claimsetting', title: 'Claim' },
-      { name: 'emailsetting', title: 'E-Mail' },
-      { name: 'eventsetting', title: 'Event' },
-      { name: 'generalsetting', title: 'General' },
-      { name: 'maintenancesetting', title: 'Maintenance' },
-      { name: 'securitysetting', title: 'Security' },
-      { name: 'policysection', title: 'Policy' },
-      { name: 'pagelimit', title: 'Page Limit' },
-
-      { name: 'taskmanagersetting', title: 'Task Manager Settings' }
+      { name: 'claimsetting', title: resource.claimsetting },
+      { name: 'emailsetting', title: resource.emailsetting },
+      { name: 'eventsetting', title: resource.eventsetting },
+      { name: 'generalsetting', title: resource.generalsetting },
+      { name: 'maintenancesetting', title: resource.maintenancesetting },
+      { name: 'securitysetting', title: resource.securitysetting },
+      { name: 'policysection', title: resource.policysection },
+      { name: 'pagelimit', title: resource.pagelimit },
+      { name: 'taskmanagersetting', title: resource.taskmanagersetting }
     ]);
     return systemSectionList;
   }
 
-  getemployeeSectionList() {
-    const employeeSectionList = List<any>([{ name: 'empgeneralsetting', title: 'General Setting' },
-    { name: 'empworkshift', title: 'Work Shift' },
-    { name: 'empworksdays', title: 'Work Days' }]);
+  getemployeeSectionList(resource) {
+    const employeeSectionList = List<any>([
+      { name: 'empgeneralsetting', title: resource.empgeneralsetting },
+      { name: 'empworkshift', title: resource.empworkshift },
+      { name: 'empworksdays', title: resource.empworksdays }]);
     return employeeSectionList;
   }
 
-  getclaimModuleSectionList() {
+  getclaimModuleSectionList(resource) {
     const assureClaimModuleSectionList = List<any>([
-      { name: 'activitylogmodule', title: 'Activity Log' },
-      { name: 'billingmodule', title: 'Billing' },
-      { name: 'claimdeletion', title: 'Claim Deletion Tool Settings' },
-      { name: 'datacollectionsetting', title: 'Data Collection' },
-      { name: 'documentsettingmodule', title: 'Document' },
-      { name: 'emailsettingmodule', title: 'E-mail' },
-      { name: 'evaluationmode', title: 'Evaluation Mode Duration' },
-      { name: 'cluereportingmodule', title: 'Clue Reporting' },
-      { name: 'brsmodule', title: 'BRS Module' },
-      { name: 'entitycleanuputility', title: 'Entity Cleanup Utility' },
-      { name: 'lobsettingmodule', title: 'Line Of Business' },
-      { name: 'ofacmodule', title: 'OFAC' },
-      { name: 'polciyinterfcemodule', title: 'Policy Interface' },
-      { name: 'ruleenginemodule', title: 'Rule Engine' },
-      { name: 'scripteditormodule', title: 'Script Editor' },
-      { name: 'tempaccessmodule', title: 'Temp Access' },
-      { name: 'vssmodule', title: 'VSS' },
-      { name: 'tokenaccessmodule', title: 'Token Access' }
+      { name: 'activitylogmodule', title: resource.activitylogmodule },
+      { name: 'billingmodule', title: resource.billingmodule },
+      { name: 'claimdeletion', title: resource.claimdeletion },
+      { name: 'datacollectionsetting', title: resource.datacollectionsetting },
+      { name: 'documentsettingmodule', title: resource.documentsettingmodule },
+      { name: 'emailsettingmodule', title: resource.emailsettingmodule },
+      { name: 'evaluationmode', title: resource.evaluationmode },
+      { name: 'cluereportingmodule', title: resource.cluereportingmodule },
+      { name: 'brsmodule', title: resource.brsmodule },
+      { name: 'entitycleanuputility', title: resource.entitycleanuputility },
+      { name: 'lobsettingmodule', title: resource.lobsettingmodule },
+      { name: 'ofacmodule', title: resource.ofacmodule },
+      { name: 'polciyinterfcemodule', title: resource.polciyinterfcemodule },
+      { name: 'ruleenginemodule', title: resource.ruleenginemodule },
+      { name: 'scripteditormodule', title: resource.scripteditormodule },
+      { name: 'tempaccessmodule', title: resource.tempaccessmodule },
+      { name: 'vssmodule', title: resource.vssmodule },
+      { name: 'tokenaccessmodule', title: resource.tokenaccessmodule }
     ]);
     return assureClaimModuleSectionList;
   }
 
-  getdDiaryTextSectionList() {
-    const diaryTextSectionList = List<any>([{ name: 'diarySetting', title: 'Diary Settings' },
-    { name: 'freetextSetting', title: 'Free Text' },
-    { name: 'adjtextsetting', title: 'Adjuster Text' },
-    { name: 'noteSetting', title: 'Enhanced Notes' }]);
+  getdDiaryTextSectionList(resource) {
+    const diaryTextSectionList = List<any>([
+      { name: 'diarySetting', title: resource.diarySetting },
+      { name: 'freetextSetting', title: resource.freetextSetting },
+      { name: 'adjtextsetting', title: resource.adjtextsetting },
+      { name: 'noteSetting', title: resource.noteSetting }]);
     return diaryTextSectionList;
   }
 
 
-  getThidPartySectionList() {
+  getThidPartySectionList(resource) {
 
     const thirdPartySectionList = List<any>([
-      { name: 'digital360module', title: 'Digital 360' },
-      { name: 'odgmodule', title: 'ODG' },
-      { name: 'scopemodule', title: 'Scope' },
-      { name: 'stratawaremodule', title: 'StrataWare' },
-      { name: 'viewpostmodule', title: 'View Post' },
-      { name: 'xybionsettingmodule', title: 'Xybion' },
+      { name: 'digital360module', title: resource.digital360module },
+      { name: 'odgmodule', title: resource.odgmodule },
+      { name: 'scopemodule', title: resource.scopemodule },
+      { name: 'stratawaremodule', title: resource.stratawaremodule },
+      { name: 'viewpostmodule', title: resource.viewpostmodule },
+      { name: 'xybionsettingmodule', title: resource.xybionsettingmodule },
     ]);
     return thirdPartySectionList;
   }
