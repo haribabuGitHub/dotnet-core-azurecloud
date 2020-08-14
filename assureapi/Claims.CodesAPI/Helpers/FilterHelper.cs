@@ -215,5 +215,18 @@ namespace Claims.CodesAPI.Helpers
                 codeTypeRequestParam.SortOrder = "Asc";
             }
         }
+
+        /// <summary>
+        /// OracleCaseInsensitive.
+        /// </summary>
+        /// <param name="codeTypeRequestParam">codeTypeRequestParam.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="oracleCaseIns">oracleCaseIns.</param>
+        internal static void OracleCaseInsensitiveString(CodeTypeRequestParam codeTypeRequestParam, UserLogin userLogin, int oracleCaseIns)
+        {
+            bool isOracle = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE);
+            bool bOracleCaseInSensitive = isOracle && ((oracleCaseIns == 1 || oracleCaseIns == -1) ? true : false);
+            codeTypeRequestParam.LookupString = bOracleCaseInSensitive ? WebUtility.HtmlDecode(codeTypeRequestParam.LookupString).ToUpper() : WebUtility.HtmlDecode(codeTypeRequestParam.LookupString);
+        }
     }
 }
