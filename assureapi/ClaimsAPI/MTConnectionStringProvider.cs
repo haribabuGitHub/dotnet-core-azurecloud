@@ -42,6 +42,8 @@ namespace ClaimsAPI
                     ConnectionStrings connection = new ConnectionStrings();
                     connection.RMXSecurity = dBReader.GetString("RMXSecurity");
                     connection.SessionDataSource = dBReader.GetString("SessionDataSource");
+                    connection.ViewDataSource = dBReader.GetString("ViewDataSource");
+                    connection.TaskManagerDataSource = dBReader.GetString("TaskManagerDataSource");
                     mtConnectionStrings.Add(dBReader.GetInt("Client_id"), connection);
                 }
             }
