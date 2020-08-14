@@ -84,9 +84,15 @@ export class InterceptorService implements HttpInterceptor {
           if (error.url.indexOf('config.json') < 0) {
             // tslint:disable-next-line: no-shadowed-variable
             ///const header: string = error.status + ': ' + error.statusText;
-            const message: string = error.error.title === undefined ? error.error : error.error.title;
-            this._loaderService.hide();
-            this._logService.Error(message, '');
+              try {
+					if(error.error !=null) {
+                    const message = error.error.title === undefined ? error.error : error.error.title;
+                    this._loaderService.hide();
+                    this._logService.Error(message, '');
+					   }
+                }
+                catch (ex) {
+                }
           }
           if (error.status === 401 || error.status === 403) {
             this.router.navigateByUrl('/logout?status=' + error.status);
