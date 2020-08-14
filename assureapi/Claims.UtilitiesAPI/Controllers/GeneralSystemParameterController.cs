@@ -134,7 +134,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
-                objHelper.UpdatePrefXML(generalSystemParameter.IgnoreSSNChecking, this.UserLogin);
+                objSystemParameterHelper.UpdatePrefXML(generalSystemParameter.IgnoreSSNChecking, this.UserLogin);
                 using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
                 {
                     objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
@@ -196,8 +196,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.LoadTPACodeMappings(this.UserLogin));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
             }
             catch (Exception e)
             {
@@ -219,8 +219,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception e)
             {
@@ -242,8 +242,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.DeleteMapping(tpaMappingId, this.UserLogin));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.DeleteMapping(tpaMappingId, this.UserLogin));
             }
             catch (Exception e)
             {
@@ -264,8 +264,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
             }
             catch (Exception e)
             {
@@ -287,8 +287,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.SaveUser(claimDeletion, this.UserLogin));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
             }
             catch (Exception e)
             {

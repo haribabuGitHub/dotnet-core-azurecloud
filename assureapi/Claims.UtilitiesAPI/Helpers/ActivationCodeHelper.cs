@@ -4,15 +4,8 @@
 
 namespace Claims.UtilitiesAPI.Helpers
 {
-    using System;
     using System.Collections.Generic;
-    using System.Data;
-    using System.Xml;
-    using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.Security;
     using Claims.UtilitiesAPI.Models;
 
     /// <summary>
@@ -448,123 +441,6 @@ namespace Claims.UtilitiesAPI.Helpers
             }
 
             return methodName;
-        }
-
-        /// <summary>
-        /// This function updates the user pref xml for the value of  ignoring SSN check.
-        /// </summary>
-        /// <param name="ignoreSSN">Whether to ignore SSN check or not.</param>
-        /// <param name="objUserLogin">UserLogin instance.</param>
-        internal void UpdatePrefXML(bool ignoreSSN, UserLogin objUserLogin)
-        {
-            string sSQL = string.Empty;
-            string sXml = string.Empty;
-            XmlDocument objPrefXml = new XmlDocument();
-            XmlElement objElem = null;
-            DbCommand objCmd = null;
-            DbParameter objParam = null;
-
-            try
-            {
-                using (DbConnection objConn = DbFactory.GetDbConnection(objUserLogin.objRiskmasterDatabase.ConnectionString))
-                {
-                    objConn.Open();
-                    objCmd = objConn.CreateCommand();
-                    objParam = objCmd.CreateParameter();
-                    objParam.Direction = ParameterDirection.Input;
-                    objParam.ParameterName = "XML";
-                    objParam.SourceColumn = "PREF_XML";
-                    objCmd.Parameters.Add(objParam);
-
-                    sSQL = "SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID=" + objUserLogin.objUser.UserId;
-                    using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                    {
-                        if (objReader != null)
-                        {
-                            if (objReader.Read())
-                            {
-                                if (!string.IsNullOrEmpty(objReader.GetString("PREF_XML")))
-                                {
-                                    sXml = Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
-                                    objReader.Close();
-                                    objPrefXml.LoadXml(sXml);
-                                    objElem = (XmlElement)objPrefXml.SelectSingleNode("//IgnoreSSNChecking");
-
-                                    if (objElem == null)
-                                    {
-                                        objElem = objPrefXml.CreateElement("IgnoreSSNChecking");
-                                        objPrefXml.SelectSingleNode("//setting").AppendChild(objElem);
-                                    }
-
-                                    if (ignoreSSN)
-                                    {
-                                        objElem.InnerText = "1";
-                                    }
-                                    else
-                                    {
-                                        objElem.InnerText = "0";
-                                    }
-
-                                    objParam.Value = objPrefXml.OuterXml;
-                                    sSQL = "UPDATE USER_PREF_XML SET PREF_XML=~XML~ WHERE USER_ID = " + objUserLogin.objUser.UserId;
-                                }
-                                else
-                                {
-                                    sXml = "<setting><IgnoreSSNChecking>";
-                                    if (ignoreSSN)
-                                    {
-                                        sXml = sXml + "1" + "</IgnoreSSNChecking></setting>";
-                                    }
-                                    else
-                                    {
-                                        sXml = sXml + "0" + "</IgnoreSSNChecking></setting>";
-                                    }
-
-                                    objParam.Value = sXml;
-                                    sSQL = "UPDATE USER_PREF_XML SET PREF_XML=~XML~ WHERE USER_ID = " + objUserLogin.objUser.UserId;
-                                }
-                            }
-                            else
-                            {
-                                sXml = "<setting><IgnoreSSNChecking>";
-                                if (ignoreSSN)
-                                {
-                                    sXml = sXml + "1" + "</IgnoreSSNChecking></setting>";
-                                }
-                                else
-                                {
-                                    sXml = sXml + "0" + "</IgnoreSSNChecking></setting>";
-                                }
-
-                                objParam.Value = sXml;
-                                sSQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + objUserLogin.objUser.UserId + ",~XML~)";
-                            }
-                        }
-                        else
-                        {
-                            sXml = "<setting><IgnoreSSNChecking>";
-                            if (ignoreSSN)
-                            {
-                                sXml = sXml + "1" + "</IgnoreSSNChecking></setting>";
-                            }
-                            else
-                            {
-                                sXml = sXml + "0" + "</IgnoreSSNChecking></setting>";
-                            }
-
-                            objParam.Value = sXml;
-                            sSQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + objUserLogin.objUser.UserId + ",~XML~)";
-                        }
-                    }
-
-                    objCmd.CommandText = sSQL;
-                    objCmd.ExecuteNonQuery();
-                }
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("EntitySSNCheck.IgnoreSSNChecking.Error", objUserLogin.ClientId), p_objEx);
-            }
         }
     }
 }
