@@ -1,6 +1,5 @@
-﻿// <copyright file="GenericHelpers.cs" company="DXC">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="generichelpers.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI.Helpers
 {
@@ -18,7 +17,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <summary>
         /// Generates the tree.
         /// </summary>
-        /// <param name="collection">The collection.</param>
+        /// <param name="collection">The collection.</param>        
         /// <param name="id_selector">The id_selector.</param>
         /// <param name="parent_id_selector">The parent_id_selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
@@ -27,10 +26,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="rootLoadToLevel">the rootLoadToLevel.</param>
         /// <param name="rootClientId">the rootClientId.</param>
         /// <param name="url">the url.</param>
+        /// <param name="format">the format.</param> 
         /// <param name="root_id">The root_id.</param>
         /// <returns>Tree of Items.</returns>
         public static IEnumerable<OrgHierarchyElement> GenerateTree(
-            this IEnumerable<OrgHierarchyElement> collection,
+            this IEnumerable<OrgHierarchyElement> collection,            
             Func<OrgHierarchyElement, long> id_selector,
             Func<OrgHierarchyElement, long> parent_id_selector,
             int nodeCatTableId,
@@ -39,6 +39,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             long rootLoadToLevel,
             long rootClientId,
             IUrlHelper url,
+            string format,
             long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(root_id)))
@@ -48,24 +49,48 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     rootClientId = c.Id;
                 }
 
-                yield return new OrgHierarchyElement
+                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    Id = c.Id,
-                    LastName = c.LastName,
-                    Text = c.Text,
-                    ParentId = c.ParentId,
-                    EntityTableId = c.EntityTableId,
-                    SystemTableName = c.SystemTableName,
-                    Code = c.Code,
-                    State = new NodeState
+                    yield return new OrgHierarchyElement
                     {
-                        Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(c.Code, StringComparison.InvariantCultureIgnoreCase)) ? true : false,
-                        Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
-                    },
-                    Level = c.Level,
-                    Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, id_selector(c)),
-                };
+                        Id = c.Id,
+                        LastName = c.LastName,
+                        Text = c.Text,
+                        ParentId = c.ParentId,
+                        EntityTableId = c.EntityTableId,
+                        SystemTableName = c.SystemTableName,
+                        Code = c.Code,
+                        State = new NodeState
+                        {
+                            Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(c.Code, StringComparison.InvariantCultureIgnoreCase)) ? true : false,
+                            Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
+                        },
+                        Level = c.Level,
+                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
+                        Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Embedded.Items : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, format, id_selector(c)) },
+                    };
+                }
+                else
+                {
+                    yield return new OrgHierarchyElement
+                    {
+                        Id = c.Id,
+                        LastName = c.LastName,
+                        Text = c.Text,
+                        ParentId = c.ParentId,
+                        EntityTableId = c.EntityTableId,
+                        SystemTableName = c.SystemTableName,
+                        Code = c.Code,
+                        State = new NodeState
+                        {
+                            Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(c.Code, StringComparison.InvariantCultureIgnoreCase)) ? true : false,
+                            Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
+                        },
+                        Level = c.Level,
+                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
+                        Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, format, id_selector(c)),
+                    };
+                }
             }
         }
 
@@ -120,7 +145,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     },
                     Level = c.Level,
                     Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                    Children = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, c.Id, url, id_selector(c)),
+                    Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, c.Id, url, id_selector(c)) },
                 };
             }
         }

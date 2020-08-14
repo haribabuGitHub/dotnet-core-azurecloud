@@ -247,7 +247,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="gridid">The grid identifier.</param>
         /// <returns>the dictionary value.</returns>
         [HttpGet]
-        [Route("grids/{gridid:alpha}", Name = "GridState")]
+        [Route("grids/{gridid:alpha}/state", Name = "GridState")]
         public IActionResult GetGridState([FromRoute]string gridid)
         {
             try

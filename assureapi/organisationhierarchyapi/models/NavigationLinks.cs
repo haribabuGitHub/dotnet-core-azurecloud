@@ -1,6 +1,5 @@
-﻿// <copyright company="DXC" file="PageNavigationLinks.cs">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="NavigationLinks.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI.Models
 {
@@ -51,10 +50,16 @@ namespace Claims.OrganisationHierarchyAPI.Models
     }
 
     /// <summary>
-    /// Get set Self Page URL
+    /// Get set Self Page URL.
     /// </summary>
     public class Self
     {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
         public string Href { get; set; }
     }
 
@@ -63,6 +68,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class First
     {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
         public string Href { get; set; }
     }
 
@@ -71,6 +82,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class Prev
     {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
         public string Href { get; set; }
     }
 
@@ -79,6 +96,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class Next
     {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
         public string Href { get; set; }
     }
 
@@ -87,8 +110,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class Last
     {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
         public string Href { get; set; }
     }
-
-
 }

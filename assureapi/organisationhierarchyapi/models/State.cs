@@ -1,6 +1,6 @@
 ﻿//-----------------------------------------------------------------------
-// <copyright file="State.cs" company="DXC">
-//     Copyright (c) DXC technology. All rights reserved.
+// <copyright file="State.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models

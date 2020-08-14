@@ -1,6 +1,5 @@
-﻿// <copyright file="OrganisationHierarchy.cs" company="DXC">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="OrganisationHierarchy.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 {
@@ -558,6 +557,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     }
                     else
                     {
+                        bool isnull = false;
                         while (await reader.ReadAsync())
                         {
                             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -568,8 +568,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             objChild.Address1 = Convert.ToString(reader["ADDR1"]);
                             objChild.Address2 = Convert.ToString(reader["ADDR2"]);
                             objChild.City = Convert.ToString(reader["CITY"]);
-                            objCache.GetStateInfo(reader.GetInt32("STATE_ID"), ref tmp, ref tmpResult);
-
+                            objCache.GetStateInfo(Conversion.CastToType<int>(Convert.ToString(reader["STATE_ID"]), out isnull), ref tmp, ref tmpResult);
                             if (tmp != string.Empty && tmpResult != string.Empty)
                             {
                                 filler = " - ";
@@ -577,7 +576,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 
                             objChild.State = tmp + filler + tmpResult;
                             objChild.Zip = Convert.ToString(reader["ZIP_CODE"]);
-                            objChild.Country = objCache.GetCodeDesc(reader.GetInt32("COUNTRY_CODE"), this.userLogin.objUser.NlsCode);
+                            objChild.Country = objCache.GetCodeDesc(Conversion.CastToType<int>(Convert.ToString(reader["COUNTRY_CODE"]), out isnull), this.userLogin.ClientId);
+
                             if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])))
                             {
                                 objChild.EffectiveDate = Conversion.ToDate(reader.GetString("EFFECTIVE_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
@@ -625,6 +625,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <summary>
         /// Gets the org hierarchy TreeView.
         /// </summary>
+        /// <param name="format">the format.</param>
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="allowedLevel">The allowed level.</param>
         /// <param name="p_sOrgCat">The p s org cat.</param>
@@ -644,10 +645,10 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_claimDate">The p claim date.</param>
         /// <param name="p_policyDate">The p policy date.</param>
         /// <param name="lSelectedId">The l selected identifier.</param>
-        /// <returns></returns>
-        public OrganizationHierarchy GetOrgHierarchyTreeView(IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
+        /// <returns>the object of OrganisationHierarchyTree model class.</returns>
+        public OrganisationHierarchyTree GetOrgHierarchyTreeView(string format, IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long))
         {
-            OrganizationHierarchy objOrg = null;
+            OrganisationHierarchyTree objOrg = null;
             XmlNode objNod = null;
             string p_sErrorMessage = string.Empty;
             long rootLoadToLevel = default(long);
@@ -690,7 +691,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 {
                     using (DataSet objDataSet = this.Helper.GetTreeNode(this.connectionString, this.sFilter, p_tableName, this.sqlParameters, this.clientId, this.systemDate, this.claimDate, this.eventDate, this.policyDate))
                     {
-                        objOrg = this.Helper.MakeJSON(objDataSet, nodeCategory, p_sErrorMessage, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                        objOrg = this.Helper.MakeJSON(format, objDataSet, nodeCategory, p_sErrorMessage, bLookup, allowedLevel, urlHelper, rootLoadToLevel);
                     }
                 }
 
@@ -701,12 +702,14 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     if (this.Helper.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel, out nodeCat) == 1)
                     {
                         this.sNodCat = nodeCat;
-                        objOrg = this.Helper.OpenToThisLevel(m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, rootLoadToLevel);
+                        objOrg = this.Helper.OpenToThisLevel(format, m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, rootLoadToLevel);
+                        objOrg.Links = this.Helper.NoNavigationPage();
                         return objOrg;
                     }
                     else
                     {
-                        objOrg = this.Helper.OpenToThisLevel(m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, rootLoadToLevel);
+                        objOrg = this.Helper.OpenToThisLevel(format, m_OrgHierarchySettings, "C", 1, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, rootLoadToLevel);
+                        objOrg.Links = this.Helper.NoNavigationPage();
                         return objOrg;
                     }
                 }
@@ -721,12 +724,14 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 throw;
             }
 
+            objOrg.Links = this.Helper.NoNavigationPage();
             return objOrg;
         }
 
         /// <summary>
         /// Gets the org hierarchy search data.
         /// </summary>
+        /// <param name="format">the format.</param>
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="m_OrgHierarchySettings">The m org hierarchy settings.</param>
         /// <param name="sysSettings">The system settings.</param>
@@ -744,16 +749,15 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_tableName">Name of the p table.</param>
         /// <param name="p_lRowId">The p l row identifier.</param>
         /// <returns></returns>
-        public async Task<OrganizationHierarchy> GetOrgHierarchySearchData(IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0)
+        public async Task<OrganisationHierarchyTree> GetOrgHierarchySearchData(string format, IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0)
         {
-            OrganizationHierarchy objOrg = null;
+            OrganisationHierarchyTree objOrg = null;
             bool isCaseSensitive = false;
             string searchCriteria, sSql = string.Empty;
             string operatorExpresion = string.Empty;
             bool isAdmin = false;
             try
             {
-                //string nodeCategory = this.GetCodeBySearchLevel(level);
                 this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 this.clientId = this.userLogin.ClientId;
                 this.languageCode = this.userLogin.objUser.NlsCode.ToString();
@@ -835,7 +839,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             break;
                     }
 
-                    objOrg = await this.Helper.GetJSONbyName(m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, urlHelper);
+                    objOrg = await this.Helper.GetJSONbyName(format, m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, urlHelper);
+                    objOrg.Links = this.Helper.NoNavigationPage();
                 }
             }
             catch (Exception ex)
@@ -960,7 +965,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         Code = sChildCodeID,
                         Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId))),
                         State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.Helper.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
-                        Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
+                        Embedded = new OrganisationHierarchyDataChildren() { Items = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
                 }
 

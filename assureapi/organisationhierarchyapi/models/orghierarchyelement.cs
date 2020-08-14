@@ -1,6 +1,6 @@
 ﻿//-----------------------------------------------------------------------
-// <copyright file="OrgHierarchyElement.cs" company="DXC">
-//     Copyright (c) DXC technology. All rights reserved.
+// <copyright file="orghierarchyelement.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
@@ -97,6 +97,15 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public NodeState State { get; set; }
 
         /// <summary>
+        /// Gets or sets the embedded.
+        /// </summary>
+        /// <value>
+        /// The embedded.
+        /// </value>
+        [JsonPropertyName("_embedded")]
+        public OrganisationHierarchyDataChildren Embedded { get; set; }
+
+        /// <summary>
         /// Gets or sets the children.
         /// </summary>
         /// <value>
@@ -105,10 +114,27 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public dynamic Children { get; set; }
 
         /// <summary>
-        /// Gets or sets Links.
+        /// Gets or sets the links.
         /// </summary>
+        /// <value>
+        /// The links.
+        /// </value>
         [JsonPropertyName("_links")]
         public ChildLink Links { get; set; }
+    }
+
+    /// <summary>
+    /// OrganisationHierarchyDataChildren model class.
+    /// </summary>
+    public class OrganisationHierarchyDataChildren
+    {
+        /// <summary>
+        /// Gets or sets the children.
+        /// </summary>
+        /// <value>
+        /// The children.
+        /// </value>
+        public dynamic Items { get; set; }
     }
 
     /// <summary>
@@ -116,6 +142,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class ChildLink
     {
+        /// <summary>
+        /// Gets or sets the children.
+        /// </summary>
+        /// <value>
+        /// The children.
+        /// </value>
         public LinkInfo Children { get; set; }
     }
 
@@ -124,6 +156,12 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class LinkInfo
     {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
         public string Href { get; set; }
     }
 }

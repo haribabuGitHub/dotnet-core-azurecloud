@@ -1,6 +1,5 @@
-﻿// <copyright company="DXC" file="ConnectionStringProvider.cs">
-// Copyright © 2020, DXC
-// [Copyright]
+﻿// <copyright file="connectionstringprovider.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {
