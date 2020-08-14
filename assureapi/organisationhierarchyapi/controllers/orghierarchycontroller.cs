@@ -408,7 +408,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
                             if (orgHierarchyList.List.Count > 0)
                             {
-                                objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start);
+                                objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start, this.configKeys);
                             }
                             else
                             {

@@ -497,8 +497,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="requestParams">The request parameters.</param>
         /// <param name="orgHierarchyList">The org hierarchy list.</param>
         /// <param name="start">The start.</param>
+        /// <param name="configuration">The configuration.</param>
         /// <returns></returns>
-        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start)
+        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start, IConfiguration configuration)
         {
             ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
@@ -510,7 +511,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             if (orgHierarchyList.List.Count > 0)
             {
-                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total);
+                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total, configuration);
             }
             else
             {
@@ -5054,10 +5055,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="pageSize">Size of the page.</param>
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="total">The total.</param>
-        /// <returns></returns>
-        private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total)
+        /// <param name="configuration">The configuration.</param>
+        /// <returns>object of NavigationLinks class.</returns>
+        private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration)
         {
-            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total);
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration);
             NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
