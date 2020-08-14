@@ -17,6 +17,11 @@ namespace Claims.ResourceAPI.Helpers
     public class ResourceProvider
     {
         /// <summary>
+        /// The cache object.
+        /// </summary>
+        private static Common.CommonFunctions.CacheTable cacheObject = null;
+
+        /// <summary>
         /// ResourceType ENUM.
         /// </summary>
         public enum ResourceType
@@ -143,8 +148,24 @@ namespace Claims.ResourceAPI.Helpers
         /// <returns>the object of GlobalResources class.</returns>
         internal GlobalResources GetGlobalResources(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
+            List<ResourcesModel> lstGlobalResources = new List<ResourcesModel>();
             GlobalResources globalResources = new GlobalResources();
-            List<ResourcesModel> lstGlobalResources = SqlHelper.GetGlobalResourcesByLanguage(userLogin, configKeys, connectionStringKeys);
+            string sKey = string.Format("GLOBALRES_{0}_{1}", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+            if (object.ReferenceEquals(cacheObject, null))
+            {
+                cacheObject = new Common.CommonFunctions.CacheTable(userLogin.ClientId, configKeys);
+            }
+
+            if (cacheObject.ContainsKey(sKey))
+            {
+                lstGlobalResources = (List<ResourcesModel>)cacheObject[sKey];
+            }
+            else
+            {
+                lstGlobalResources = SqlHelper.GetGlobalResourcesByLanguage(userLogin, configKeys, connectionStringKeys);
+                cacheObject.Add(sKey, lstGlobalResources);
+            }
+
             globalResources.AlertMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ALERTMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
             globalResources.ErrorMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ERRORMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
             globalResources.ToolbarTooltip = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.TOOLBARTOOLTIP).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
