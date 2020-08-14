@@ -197,6 +197,24 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the option global resources.
+        /// </summary>
+        /// <returns></returns>
+        [HttpOptions]
+        [Route("resources")]
+        public IActionResult GetOptionGlobalResources()
+        {
+            List<Link> links = new List<Link>();
+            Link link = new Link();
+            link.Method = HttpMethod.Get.Method;
+            link.Rel = "fetch";
+            link.Href = this.Url.Link("GetGlobalResources", null);
+            link.Title = "Load Global Resources data";
+            links.Add(link);
+            return new OkObjectResult(new { links = links, title = "Global Resources" });
+        }
+
+        /// <summary>
         /// Gets the resource by page identifier.
         /// </summary>
         /// <param name="pageid">The page identifier.</param>
@@ -254,6 +272,27 @@ namespace Claims.ResourceAPI.Controllers
             {
                 ResourceProvider resourceProvider = new ResourceProvider();
                 return new OkObjectResult(resourceProvider.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            }
+            catch (Exception ex)
+            {
+                return this.NotFound("Error : " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Gets the global resources.
+        /// </summary>
+        /// <returns>the dictionary value.</returns>
+        [HttpGet]
+        [Route("resources", Name = "GetGlobalResources")]
+        public IActionResult GetGlobalResources()
+        {
+            try
+            {
+                GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
+                ResourceProvider resourceProvider = new ResourceProvider();
+                globalResourcesHalModel.Embedded.GlobalResources = resourceProvider.GetGlobalResources(this.UserLogin, this.configKeys, this.connectionStringKeys);
+                return new OkObjectResult(globalResourcesHalModel);
             }
             catch (Exception ex)
             {

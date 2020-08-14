@@ -69,6 +69,114 @@ namespace Claims.ResourceAPI.Helpers
         }
 
         /// <summary>
+        /// Gets the global resources by language.
+        /// </summary>
+        /// <param name="resourceType">Type of the i resource.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>the dictionary value.</returns>
+        internal static Dictionary<string, string> GetGlobalResourcesByLanguage(int resourceType, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            Dictionary<string, string> oDict = new Dictionary<string, string>();
+            string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string showErrorCode = configKeys.GetValue<string>("ShowErrorCode");
+            try
+            {
+                string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE = {1}", userLogin.objUser.NlsCode, resourceType);
+                using (DbReader oDBReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
+                {
+                    while (oDBReader.Read())
+                    {
+                        if (oDBReader[3].ToString() == "0")
+                        {
+                            oDict.Add(oDBReader[1].ToString(), oDBReader[2].ToString());
+                        }
+                        else
+                        {
+                            if (showErrorCode.ToUpper() == "TRUE")
+                            {
+                                oDict.Add(oDBReader[1].ToString(), AppendErrorCode(oDBReader[0].ToString()) + ":" + oDBReader[2].ToString());
+                            }
+                            else
+                            {
+                                oDict.Add(oDBReader[1].ToString(), oDBReader[2].ToString());
+                            }
+                        }
+                    }
+                }
+
+                if (oDict.Count == 0)
+                {
+                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE = {1}", baseLangCode, resourceType);
+                    using (DbReader oDBReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
+                    {
+                        while (oDBReader.Read())
+                        {
+                            if (oDBReader[3].ToString() == "0")
+                            {
+                                oDict.Add(oDBReader[1].ToString(), oDBReader[2].ToString());
+                            }
+                            else
+                            {
+                                StringComparer strInvCmp = StringComparer.InvariantCultureIgnoreCase;
+                                oDict.Add(oDBReader[1].ToString(), strInvCmp.Equals(showErrorCode, "TRUE") ? AppendErrorCode(oDBReader[0].ToString()) + ":" + oDBReader[2].ToString() : oDBReader[2].ToString());
+
+                            }
+                        }
+                    }
+
+                    return oDict;
+                }
+
+                sSQL = string.Format("SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE = {1}", baseLangCode, resourceType);
+                int iCount = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, sSQL));
+                if (oDict.Count != iCount)
+                {
+                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1} AND RESOURCE_TYPE = {2}) AND RESOURCE_TYPE = {2}", baseLangCode, userLogin.objUser.NlsCode, resourceType);
+                    using (DbReader oDBReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
+                    {
+                        while (oDBReader.Read())
+                        {
+                            if (oDBReader[3].ToString() == "0")
+                            {
+                                oDict.Add(oDBReader[1].ToString(), oDBReader[2].ToString());
+                            }
+                            else
+                            {
+                                oDict.Add(oDBReader[1].ToString(), AppendErrorCode(oDBReader[0].ToString()) + ":" + oDBReader[2].ToString());
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return oDict;
+        }
+
+        /// <summary>
+        /// Append Error Code to the Resource Value
+        /// </summary>
+        /// <param name="sKeyID"></param>
+        /// <returns></returns>
+        private static string AppendErrorCode(string sKeyID)
+        {
+            if (string.IsNullOrEmpty(sKeyID))
+            {
+                return string.Empty;
+            }
+            else
+            {
+                sKeyID = "rmA-" + sKeyID;
+                return sKeyID;
+            }
+        }
+
+        /// <summary>
         /// Gets the state of the grid.
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>

@@ -7,6 +7,7 @@ namespace Claims.ResourceAPI.Helpers
     using System.Collections.Generic;
     using System.Linq;
     using Claims.Models;
+    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
 
@@ -15,6 +16,32 @@ namespace Claims.ResourceAPI.Helpers
     /// </summary>
     public class ResourceProvider
     {
+        /// <summary>
+        /// ResourceType ENUM.
+        /// </summary>
+        public enum ResourceType
+        {
+            /// <summary>
+            /// The inlinemessage.
+            /// </summary>
+            INLINEMESSAGE = 0,
+
+            /// <summary>
+            /// The alertmessage.
+            /// </summary>
+            ALERTMESSAGE = 1,
+
+            /// <summary>
+            /// The errormessage.
+            /// </summary>
+            ERRORMESSAGE = 3,
+
+            /// <summary>
+            /// The toolbartooltip.
+            /// </summary>
+            TOOLBARTOOLTIP = 4,
+        }
+
         /// <summary>
         /// The resource cache.
         /// </summary>
@@ -105,6 +132,23 @@ namespace Claims.ResourceAPI.Helpers
         {
             string griState = SqlHelper.GetGridState(gridId, userLogin,  configKeys, connectionStringKeys);
             return griState;
+        }
+
+        /// <summary>
+        /// Gets the global resources.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>the object of GlobalResources class.</returns>
+        internal GlobalResources GetGlobalResources(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            GlobalResources globalResources = new GlobalResources();
+            globalResources.AlertMessages = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.ALERTMESSAGE, userLogin, configKeys, connectionStringKeys);
+            globalResources.ErrorMessages = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.ERRORMESSAGE, userLogin, configKeys, connectionStringKeys);
+            globalResources.ToolbarTooltip = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.TOOLBARTOOLTIP, userLogin, configKeys, connectionStringKeys);
+            globalResources.InlineMessages = SqlHelper.GetGlobalResourcesByLanguage((int)ResourceType.INLINEMESSAGE, userLogin, configKeys, connectionStringKeys);
+            return globalResources;
         }
     }
 }
