@@ -497,9 +497,19 @@ class InterceptorService {
                     // tslint:disable-next-line: no-shadowed-variable
                     ///const header: string = error.status + ': ' + error.statusText;
                     /** @type {?} */
+                    try {
+					if(error.error !=null){
                     const message = error.error.title === undefined ? error.error : error.error.title;
                     this._loaderService.hide();
                     this._logService.Error(message, '');
+					   }
+					    else{
+						   
+						   this._loaderService.hide();
+					   }
+                }
+                catch (ex) {
+                }
                 }
                 if (error.status === 401 || error.status === 403) {
                     this.router.navigateByUrl('/logout?status=' + error.status);
