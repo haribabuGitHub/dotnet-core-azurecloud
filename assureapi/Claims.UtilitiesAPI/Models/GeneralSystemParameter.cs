@@ -990,7 +990,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <c>true</c> if [use Change Payee Name in FUNDS Table]; otherwise, <c>false</c>.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ChangePayeeName']")]
-        public int ChangePayeeName { get; set; }
+        public bool ChangePayeeName { get; set; }
 
         /// <summary>
         /// Gets or sets the FinHis.

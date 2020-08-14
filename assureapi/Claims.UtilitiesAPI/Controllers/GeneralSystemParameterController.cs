@@ -15,7 +15,6 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Newtonsoft.Json.Schema;
 
     /// <summary>
     /// GeneralSystemParameter Controller.
@@ -60,7 +59,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 XElement xmlTemplate = null;
                 string sreturnValue = string.Empty;
                 GeneralSystemParameter generalSystemParameter = new GeneralSystemParameter();
-                UtilitiesHelper objHelper = new UtilitiesHelper();
+                SystemParameterHelper objHelper = new SystemParameterHelper();
                 string loadAction = this.Request.Query.TryGetValue("hdAction", out StringValues actionValue) ? actionValue.ToString() : string.Empty;
                 if (loadAction == "SubBankAcct")
                 {
@@ -108,7 +107,8 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 XElement xmlTemplate = null;
                 string sreturnValue = string.Empty;
-                UtilitiesHelper objHelper = new UtilitiesHelper();
+                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+                ActivationCodeHelper objHelper = new ActivationCodeHelper();
                 List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter);
 
                 foreach (ActivationCodeParams activationCodeParams in licenseModules)
@@ -134,9 +134,10 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
+                objSystemParameterHelper.UpdatePrefXML(generalSystemParameter.IgnoreSSNChecking, this.UserLogin);
                 using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
                 {
-                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+                    objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
                 }
 
                 return new OkObjectResult(generalSystemParameter);
@@ -163,7 +164,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 XElement xmlTemplate = null;
                 string sreturnValue = string.Empty;
-                UtilitiesHelper objHelper = new UtilitiesHelper();
+                ActivationCodeHelper objHelper = new ActivationCodeHelper();
                 this.CallCWS(objHelper.GetValidationMethod(objActivationCodeParams), xmlTemplate, out sreturnValue, true, true, objActivationCodeParams);
 
                 if (!objActivationCodeParams.IsValidCode)
@@ -195,8 +196,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.LoadTPACodeMappings(this.UserLogin));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
             }
             catch (Exception e)
             {
@@ -218,8 +219,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception e)
             {
@@ -241,8 +242,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.DeleteMapping(tpaMappingId, this.UserLogin));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.DeleteMapping(tpaMappingId, this.UserLogin));
             }
             catch (Exception e)
             {
@@ -263,8 +264,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
             }
             catch (Exception e)
             {
@@ -286,8 +287,8 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             try
             {
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                return new OkObjectResult(objSystemParameterHelper.SaveUser(claimDeletion, this.UserLogin));
+                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+                return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
             }
             catch (Exception e)
             {
