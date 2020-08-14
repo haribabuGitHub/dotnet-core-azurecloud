@@ -503,6 +503,10 @@ class InterceptorService {
                     this._loaderService.hide();
                     this._logService.Error(message, '');
 					   }
+					    else{
+						   
+						   this._loaderService.hide();
+					   }
                 }
                 catch (ex) {
                 }
