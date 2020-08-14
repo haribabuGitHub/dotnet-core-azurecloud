@@ -69,6 +69,154 @@ namespace Claims.ResourceAPI.Helpers
         }
 
         /// <summary>
+        /// Gets the global resources by language.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>the dictionary value.</returns>
+        internal static List<ResourcesModel> GetGlobalResourcesByLanguage(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            List<ResourcesModel> lstResourcesModel = new List<ResourcesModel>();
+            string baseLanguageCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string showErrorCode = configKeys.GetValue<string>("ShowErrorCode");
+            try
+            {
+                string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", userLogin.objUser.NlsCode);
+                using (DbReader reader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
+                {
+                    while (reader.Read())
+                    {
+                        if (reader.GetInt32("RESOURCE_TYPE") == 0)
+                        {
+                            lstResourcesModel.Add(
+                                new ResourcesModel()
+                                {
+                                    ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                    ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                    ResourceValue = reader.GetString("RESOURCE_VALUE"),
+                                });
+                        }
+                        else
+                        {
+                            if (showErrorCode.ToUpper() == "TRUE")
+                            {
+                                lstResourcesModel.Add(
+                                  new ResourcesModel()
+                                  {
+                                      ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                      ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                      ResourceValue = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                  });
+                            }
+                            else
+                            {
+                                lstResourcesModel.Add(
+                                 new ResourcesModel()
+                                 {
+                                     ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                     ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                     ResourceValue = reader.GetString("RESOURCE_VALUE"),
+                                 });
+                            }
+                        }
+                    }
+                }
+
+                if (lstResourcesModel.Count == 0)
+                {
+                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
+                    using (DbReader reader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.GetInt32("RESOURCE_TYPE") == 0)
+                            {
+                                lstResourcesModel.Add(
+                               new ResourcesModel()
+                               {
+                                   ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                   ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                   ResourceValue = reader.GetString("RESOURCE_VALUE"),
+                               });
+                            }
+                            else
+                            {
+                                StringComparer strInvCmp = StringComparer.InvariantCultureIgnoreCase;
+                                lstResourcesModel.Add(
+                               new ResourcesModel()
+                               {
+                                   ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                   ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                   ResourceValue = strInvCmp.Equals(showErrorCode, "TRUE") ? AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE") : reader.GetString("RESOURCE_VALUE"),
+                               });
+                            }
+                        }
+                    }
+
+                    return lstResourcesModel;
+                }
+
+                sSQL = string.Format("SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
+                int iCount = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, sSQL));
+                if (lstResourcesModel.Count != iCount)
+                {
+                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1})", baseLanguageCode, userLogin.objUser.NlsCode);
+                    using (DbReader reader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.GetInt32("RESOURCE_TYPE") == 0)
+                            {
+                                lstResourcesModel.Add(
+                              new ResourcesModel()
+                              {
+                                  ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                  ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                  ResourceValue = reader.GetString("RESOURCE_VALUE"),
+                              });
+                            }
+                            else
+                            {
+                                lstResourcesModel.Add(
+                                     new ResourcesModel()
+                                     {
+                                         ResourceKey = reader.GetString("RESOURCE_KEY"),
+                                         ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
+                                         ResourceValue = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                     });
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return lstResourcesModel;
+        }
+
+        /// <summary>
+        /// Append Error Code to the Resource Value
+        /// </summary>
+        /// <param name="sKeyID"></param>
+        /// <returns></returns>
+        private static string AppendErrorCode(string sKeyID)
+        {
+            if (string.IsNullOrEmpty(sKeyID))
+            {
+                return string.Empty;
+            }
+            else
+            {
+                sKeyID = "rmA-" + sKeyID;
+                return sKeyID;
+            }
+        }
+
+        /// <summary>
         /// Gets the state of the grid.
         /// </summary>
         /// <param name="gridId">The grid identifier.</param>

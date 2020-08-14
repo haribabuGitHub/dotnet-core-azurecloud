@@ -7,14 +7,46 @@ namespace Claims.ResourceAPI.Helpers
     using System.Collections.Generic;
     using System.Linq;
     using Claims.Models;
+    using Claims.ResourceAPI.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
 
-   /// <summary>
+    /// <summary>
     /// ResourceProvider class.
     /// </summary>
     public class ResourceProvider
     {
+        /// <summary>
+        /// The cache object.
+        /// </summary>
+        private static Common.CommonFunctions.CacheTable cacheObject = null;
+
+        /// <summary>
+        /// ResourceType ENUM.
+        /// </summary>
+        public enum ResourceType
+        {
+            /// <summary>
+            /// The inlinemessage.
+            /// </summary>
+            INLINEMESSAGE = 0,
+
+            /// <summary>
+            /// The alertmessage.
+            /// </summary>
+            ALERTMESSAGE = 1,
+
+            /// <summary>
+            /// The errormessage.
+            /// </summary>
+            ERRORMESSAGE = 3,
+
+            /// <summary>
+            /// The toolbartooltip.
+            /// </summary>
+            TOOLBARTOOLTIP = 4,
+        }
+
         /// <summary>
         /// The resource cache.
         /// </summary>
@@ -103,8 +135,42 @@ namespace Claims.ResourceAPI.Helpers
         /// <returns>string value.</returns>
         internal string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            string griState = SqlHelper.GetGridState(gridId, userLogin,  configKeys, connectionStringKeys);
+            string griState = SqlHelper.GetGridState(gridId, userLogin, configKeys, connectionStringKeys);
             return griState;
+        }
+
+        /// <summary>
+        /// Gets the global resources.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>the object of GlobalResources class.</returns>
+        internal GlobalResources GetGlobalResources(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            List<ResourcesModel> lstGlobalResources = new List<ResourcesModel>();
+            GlobalResources globalResources = new GlobalResources();
+            string sKey = string.Format("GLOBALRES_{0}_{1}", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+            if (object.ReferenceEquals(cacheObject, null))
+            {
+                cacheObject = new Common.CommonFunctions.CacheTable(userLogin.ClientId, configKeys);
+            }
+
+            if (cacheObject.ContainsKey(sKey))
+            {
+                lstGlobalResources = (List<ResourcesModel>)cacheObject[sKey];
+            }
+            else
+            {
+                lstGlobalResources = SqlHelper.GetGlobalResourcesByLanguage(userLogin, configKeys, connectionStringKeys);
+                cacheObject.Add(sKey, lstGlobalResources);
+            }
+
+            globalResources.AlertMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ALERTMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            globalResources.ErrorMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ERRORMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            globalResources.ToolbarTooltip = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.TOOLBARTOOLTIP).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            globalResources.InlineMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.INLINEMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
+            return globalResources;
         }
     }
 }
