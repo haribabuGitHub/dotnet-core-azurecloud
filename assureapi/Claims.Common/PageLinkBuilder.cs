@@ -1,12 +1,11 @@
 ﻿// <copyright file="PageLinkBuilder.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.OrganisationHierarchyAPI.Helpers
+namespace Claims.Common
 {
     using System;
     using System.Collections.Generic;
     using System.Text;
-    using Claims.Common;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
@@ -117,7 +116,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="requestParams">The request parameters.</param>
         /// <param name="pageNo">The page no.</param>
         /// <returns>the string value.</returns>
-        internal string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
+        public string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo)
         {
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
