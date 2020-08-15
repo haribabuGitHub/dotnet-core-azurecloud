@@ -147,26 +147,6 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('autoFillDpteid').disable();
       }
     })
-
-    //check for fnol reserve
-
-    if(this.parentFormGroup.get('usePolicyInterface').value)
-    {
-      this.parentFormGroup.get('fnolReserve').enable();
-    }
-    else
-    {
-      this.parentFormGroup.get('fnolReserve').disable();
-    }
-
-    this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
-      if (val) {
-        this.parentFormGroup.get('fnolReserve').enable();
-      }
-      else{
-        this.parentFormGroup.get('fnolReserve').disable();
-      }
-    })
   }
 
 

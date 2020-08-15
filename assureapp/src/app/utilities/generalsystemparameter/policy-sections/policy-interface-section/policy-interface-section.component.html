@@ -9,6 +9,7 @@
         </assureclaims-common-checkbox>
       </div>
     </div>
+  
   </div>
   <div class="row">
     <div class="col-md-4">
@@ -94,6 +95,16 @@
       <assureclaims-common-label id="lbl_enableTPAAccess" [text]="resources.lblEnableTPAAccess"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" id="enableTPAAccess" arialabelledby="lbl_enableTPAAccess"  formControlName="enableTPAAccess">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_fnolReserve" [text]="resources?.lblFNOLReserve"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox id="fnolReserve" arialabelledby="lbl_fnolReserve" labelPosition="after"
+          (onChange)="onChange()" formControlName="fnolReserve">
         </assureclaims-common-checkbox>
       </div>
     </div>

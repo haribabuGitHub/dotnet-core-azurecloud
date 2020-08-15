@@ -21,6 +21,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     {
       this.parentFormGroup.get('allowPolicySearch').enable();
       this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
+      this.parentFormGroup.get('fnolReserve').enable();
       this.parentFormGroup.get('policySearchCount').enable();
       this.parentFormGroup.get('useCodeMapping').enable();
       this.parentFormGroup.get('uploadCheckTotal').enable();
@@ -37,8 +38,10 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('searchExternalPolicy').disable();
       this.parentFormGroup.get('allowAutoLogin').disable();
       this.parentFormGroup.get('enableTPAAccess').disable();
+      this.parentFormGroup.get('fnolReserve').disable();
 
       this.parentFormGroup.get('allowPolicySearch').setValue(false);
+      this.parentFormGroup.get('fnolReserve').setValue(false);
       this.parentFormGroup.get('noReqFieldsForPolicySearch').setValue(false);
       this.parentFormGroup.get('policySearchCount').setValue(0);
       this.parentFormGroup.get('useCodeMapping').setValue(false);
@@ -51,6 +54,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       if (val !== undefined && val) {
         this.parentFormGroup.get('allowPolicySearch').enable();
         this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
+        this.parentFormGroup.get('fnolReserve').enable();
         this.parentFormGroup.get('policySearchCount').enable();
         this.parentFormGroup.get('useCodeMapping').enable();
         this.parentFormGroup.get('uploadCheckTotal').enable();
@@ -66,8 +70,10 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('searchExternalPolicy').disable();
         this.parentFormGroup.get('allowAutoLogin').disable();
         this.parentFormGroup.get('enableTPAAccess').disable();
+        this.parentFormGroup.get('fnolReserve').disable();
 
         this.parentFormGroup.get('allowPolicySearch').setValue(false);
+        this.parentFormGroup.get('fnolReserve').setValue(false);
         this.parentFormGroup.get('noReqFieldsForPolicySearch').setValue(false);
         this.parentFormGroup.get('policySearchCount').setValue(0);
         this.parentFormGroup.get('useCodeMapping').setValue(false);
