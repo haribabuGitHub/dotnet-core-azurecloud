@@ -6,21 +6,22 @@ import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, Grid
 import { HttpParams } from '@angular/common/http';
 import { ConfigurationsetupService } from 'assureclaims-common';
 import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
+import { LocalStorageService } from 'angular-2-local-storage';
 
 const UserGridRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET,
-    params: new HttpParams()
-      .set('loginName', 'dxc')
-      .set('start', '0')
+    //params: new HttpParams()
+     // .set('loginName', 'dxc')
+     // .set('start', '0')
   };
   
  const GroupGridRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET,
-    params: new HttpParams()
+    /* params: new HttpParams()
       .set('loginName', 'dxc')
-      .set('start', '0')
+      .set('start', '0') */
   };
   
  const UserGridStateRequest: IRequest = {
@@ -42,9 +43,8 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
-
- 
-
+  userName: string;
+  
   lookupMode = Mode;
   GridModeValues = GridMode;
   //canvasUserListRequest = this.userGridRequest;
@@ -58,15 +58,22 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
     
   };
   taskManagerEmailOptions: any;
-  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService) {
+  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService,private _localStorageService: LocalStorageService) {
+    this.userName = this._localStorageService.get('userName');
     let url = '';
 
     url = this.helper.getCodesPath(baseUsersPath);
     this.userGridRequest.url = url;
+    this.userGridRequest.params= new HttpParams()
+      .set('loginName', this.userName)
+      .set('start', '0')
 
     url = '';
     url = this.helper.getCodesPath(baseGroupsPath);
     this.groupGridRequest.url = url;
+    this.groupGridRequest.params= new HttpParams()
+      .set('loginName', this.userName)
+      .set('start', '0')
 
     url = '';
     url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'userlookupmultitext'));
