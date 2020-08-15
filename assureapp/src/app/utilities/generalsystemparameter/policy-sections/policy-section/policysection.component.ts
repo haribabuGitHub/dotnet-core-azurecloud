@@ -26,6 +26,14 @@ export class PolicysectionComponent implements OnInit, OnChanges {
     });
 
   }
+  
+  onChange = (name, value) => {
+	  
+   value = parseInt(value);
+  this.parentFormGroup.get(name).setValue(value);
+  
+	  
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
