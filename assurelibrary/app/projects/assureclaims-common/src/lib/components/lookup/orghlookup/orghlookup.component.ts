@@ -224,7 +224,7 @@ export class OrghlookupComponent extends BaseComponent
       this.treeView();
       this.resetSearch();
       this.helper.multiLingualResource(this.resourceRequest).subscribe((response) => {
-        this.resource = response;
+        this.resource = response._embedded.pageResources;
       });
       this.isPanelOpen1 = true;
     } else if (value === EAction.REMOVE) {
@@ -386,7 +386,7 @@ export class OrghlookupComponent extends BaseComponent
     this.defaultOrghLevelDisabled = false;
     this.searchSpecificBranchDisabled = false;
     let params = new HttpParams();
-    params = params.append('format', 'tree');
+    params = params.append('format', 'ux');
 
     // tslint:disable-next-line: prefer-for-of
     for (let i = 0; i < this.orghLevel.length; i++) {

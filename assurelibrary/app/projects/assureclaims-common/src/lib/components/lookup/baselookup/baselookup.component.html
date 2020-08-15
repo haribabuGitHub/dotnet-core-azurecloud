@@ -1,11 +1,10 @@
 <!-- <button mat-raised-button color="primary" (click)="open()">Primary</button> -->
-<mat-form-field class="example-chip-list" #lookupformfield
-[class.disabled]="disabled">
+<mat-form-field class="example-chip-list" #lookupformfield [class.disabled]="disabled">
   <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
     <div id="multichips">
       <mat-chip-list id="multichips" #chipList aria-label="">
-        <mat-chip *ngFor="let item of result" [selectable]="selectable" [removable]="removable"
-          (removed)="remove(item)" style="margin-bottom: 2%;">
+        <mat-chip *ngFor="let item of result" [selectable]="selectable" [removable]="removable" (removed)="remove(item)"
+          style="margin-bottom: 2%;">
           {{lookupDisplayFn(item)}}
           <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
         </mat-chip>
@@ -104,8 +103,7 @@
         <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
           #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
 
-        <div class="mat-select-arrow-wrapper" (click)="open($event)"
-        style="right: 0;
+        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;
         width: 8%;
         right: 0;
         float: right;
@@ -157,25 +155,14 @@
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
   <div style="padding: 15px;">
-    <div class="lookupIcon" style="padding: 0px 0px 10px 0px;">
-      <span>
-        <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
-      </span>
-      <span class="closeIcon" style="float: right;" *ngIf="gridclose">
-        <a target="_self" (click)="isPanelOpen = !isPanelOpen">
-          <svg height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z">
-            </path>
-            <path d="M0 0h24v24H0z" fill="none"></path>
-          </svg>
-        </a>
-      </span>
+    <div class="mb-2 mt-2 btnhieght">
+      <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
     </div>
     <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest"
       (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true" [serversidesort]="true">
+      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"
+      [serversidesort]="true">
     </assureclaims-common-grid>
   </div>
 </ng-template>
@@ -184,10 +171,10 @@
 <dxc-dialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true"
   (onCloseClick)="isPanelOpen = !isPanelOpen">
   <div style="    color: #ffffff;
-  background-color: #175782 !important;
-  border-color: #175782 !important;
-  display: flex;
-  padding: 0% 1.2% 0% 1.2% !important;">
+    background-color: #175782 !important;
+    border-color: #175782 !important;
+    display: flex;
+    padding: 0% 1.2% 0% 1.2% !important;">
     <h4 class="modal-title">{{label}}</h4>
   </div>
   <div>

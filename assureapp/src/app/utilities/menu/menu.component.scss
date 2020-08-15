@@ -1,0 +1,33 @@
+.truncate {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.list-item-heading {
+  font-size: 1rem;
+}
+
+.nav-link-rp {
+  text-decoration: none;
+  color: #145388;
+}
+
+.positionicon-right {
+  float: right;
+}
+
+.truncate-item {
+  text-align: center;
+  padding: 0rem 0rem 0rem 2rem;
+}
+
+.truncate-icon {
+  padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+  border: 2px solid #dee2e6;
+}
+
+::ng-deep .mat-button-wrapper {
+  padding: 3px 0 !important;
+  display: inline-block !important;
+}
