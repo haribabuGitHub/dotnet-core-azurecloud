@@ -185,6 +185,14 @@ assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field
   padding: 0;
 }
 
+.mat-select-arrow {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent !important;
+    border-right: 7px solid transparent !important;
+    border-top: 7px solid !important;
+    margin: 0 4px;
+}
 
 .disabled {
 cursor: not-allowed;
