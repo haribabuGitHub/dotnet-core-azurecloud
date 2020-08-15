@@ -99,10 +99,9 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
 
 
     let params = new HttpParams();
-    params = params.append('format', 'tree');
+    params = params.append('format', 'ux');
     params = params.append('defaultlevel', 'DT');
     params = params.append('isfromlookup', 'true');
-    params = params.append('effdatefilter', '0');
     this.treeSourceRequest.params = new HttpParams();
     this.treeSourceRequest.params = params;
   }
@@ -187,7 +186,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
 
   bindControl = () => {
 
-    
+
 
 
     this.parentFormGroup.get('useGCLOB').valueChanges.subscribe((val) => {

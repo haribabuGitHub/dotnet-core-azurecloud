@@ -14,24 +14,18 @@
     padding: 0% 1.2% 0% 1.2% !important;">
       <h4 class="modal-title">{{label}}</h4>
     </div>
-    <div class="mb-2">
-      <assureclaims-common-button style="padding-right: .5rem;" iconname="search" (onclick)="search()">
+    <div class="mb-2 mt-2 btnhieght">
+      <assureclaims-common-button iconname="search" (onclick)="search()">
       </assureclaims-common-button>
       <assureclaims-common-button *ngIf="sidenav?.opened" iconname="restore" (onclick)="resetSearch()">
       </assureclaims-common-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left bdrRight">
-          <assureclaims-common-button style="padding-right: .5rem;" iconname="account_tree" (onclick)="treeView()">
+          <assureclaims-common-button iconname="account_tree" (onclick)="treeView()">
           </assureclaims-common-button>
-          <assureclaims-common-button style="padding-right: .5rem;" iconname="view_module" (onclick)="gridView()">
+          <assureclaims-common-button iconname="view_module" (onclick)="gridView()">
           </assureclaims-common-button>
-
         </span>
-        <!-- <span class="mr-3 mb-2 d-inline-block float-md-left"><a href="#" class="mr-2 view-icon"><span
-              class="icon-dxc-wrapper">
-              <i class="mat-icon material-icons" aria-hidden="true"></i>
-            </span>
-          </a></span> -->
       </div>
     </div>
     <mat-drawer-container class="example-container" [hasBackdrop]="true">

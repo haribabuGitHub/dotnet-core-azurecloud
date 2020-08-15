@@ -3,72 +3,27 @@
     <mat-card style="border-top: .25rem solid;">
       <div class="row">
         <div class="col-md-9">
-          <span style="font-weight: 700;">
+          <span class="list-item-heading mb-1 truncate">
             General System Parameter Setup
           </span>
-          <div style="color: #878787; margin-top: 5%;"><span>
-              General System Parameter Setup
-            </span></div>
-        </div>
-        <div class="col-md-3">
-          <div class="example-button-container">
-            <button tabindex="-1" mat-fab color="warn" aria-label="Goto General System Parameter Setup"
-              style="border: .12rem solid #dee0e2;  background-color: #020202c7">
-              <mat-icon>settings_applications</mat-icon>
-            </button>
-          </div>
-        </div>
-      </div>
-      <a href="#" style="text-decoration: none; color: #145388;" class="nav-link" [routerLinkActive]="['active']"
-        [routerLink]="['../utilities/systemparameter']">
-
-        <div class="row" style="float: right;
-          height: 22px;
-          width: 22px;
-          right: 0;
-          margin-right: -30px;">
-
-          <mat-icon class="mat-icon material-icons mat-icon-no-color" style="font-size: 24px; color: #020202c7;">
-            arrow_forward
-          </mat-icon>
-
-        </div>
-      </a>
-
-
-    </mat-card>
-  </div>
-  <div class="form-group col-md-6 col-sm-12" *ngIf="false">
-    <mat-card style="border-top: .25rem solid;">
-      <div class="row">
-        <div class="col-md-9">
-          <span style="font-weight: 700;">
-            Payment Parameter Setup
-          </span>
-          <div style="color: #878787; margin-top: 5%;"><span>
+          <div class="mb-2 mt-2 text-muted text-small"><span>
               General System Parameter Setup General System Parameter Setup General System Parameter Setup General
               System Parameter Setup
             </span></div>
         </div>
         <div class="col-md-3">
-          <div class="example-button-container">
-            <button mat-fab color="warn" aria-label="Example icon button with a home icon"
-              style="border: .12rem solid #dee0e2; background-color: #020202c7">
-              <mat-icon>perm_data_setting</mat-icon>
+          <div class="example-button-container truncate-item">
+            <button tabindex="-1" mat-fab color="warn" aria-label="Goto General System Parameter Setup"
+              class="rounded-circle img-thumbnail truncate-icon">
+              <mat-icon>settings_applications</mat-icon>
             </button>
           </div>
         </div>
       </div>
-      <a href="#" style="text-decoration: none; color: #145388; cursor: pointer" class="nav-link"
-        [routerLinkActive]="['active']" [routerLink]="['../utilities/systemparameter']">
-        <div class="row" style="float: right;
-          border-radius: 50%;
-          height: 22px;
-          width: 22px;
-          right: 0;
-          margin-right: -30px;">
-          <mat-icon class="mat-icon material-icons mat-icon-no-color"
-           style="font-size: 24px; color: #020202c7;">
+      <a href="#" class="nav-link nav-link-rp" [routerLinkActive]="['active']"
+        [routerLink]="['../utilities/systemparameter']">
+        <div class="row mat-icon-postion positionicon-right">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color" style="font-size: 24px; color: #020202c7;">
             arrow_forward
           </mat-icon>
         </div>
