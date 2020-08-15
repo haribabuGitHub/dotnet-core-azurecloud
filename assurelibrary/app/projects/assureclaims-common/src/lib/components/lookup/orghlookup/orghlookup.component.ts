@@ -309,12 +309,14 @@ export class OrghlookupComponent extends BaseComponent
   actionChange = (event: EAction) => {
     switch (event) {
       case EAction.SELECT:
-        if (this.result && this.result.id > 0) {
-          this.registerOnChangeFn(this.result);
-        }
+
         if (getNodeLevelName(this.orghLevel, this.currentSelectedNode.code, 'code').value === this.allowedlevel) {
           this.result = this.selectednodes;
           if (this.isfromlookup) { this.isPanelOpen1 = false; }
+
+          if (this.result && this.result.id > 0) {
+            this.registerOnChangeFn(this.result);
+          }
         }
         break;
       case EAction.REMOVE:

@@ -80,7 +80,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   filteredOptions: Observable<T[]>;
   lookupTypeValues = ELookupType;
   lookupModeValues = Mode;
-  chipwidth = 272;
+  chipwidth = 332;
   displayValue = '';
   hideTemplateBox = false;
   RowSelectionTypeValues = RowSelectionType;
