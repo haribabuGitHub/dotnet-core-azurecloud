@@ -1,29 +1,33 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <label for="Task Manager Auto Diary" class="control-label">Task Manager Auto Diary
-      </label>
+      
+	  
+	    <assureclaims-common-label id="lbl_taskManagerDiary" [text]="resources.lblTskMgrAutoDiary"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="taskManagerDiary">
+        <assureclaims-common-checkbox labelPosition="after"  id="taskManagerDiary" arialabelledby="lbl_taskManagerDiary" formControlName="taskManagerDiary">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Send Task Manager Email Notification" class="control-label">Send Task Manager Email
-        Notification</label>
+    
+		
+		 <assureclaims-common-label id="lbl_tmEmailNotification" [text]="resources.lblSndTskMgrEmail"></assureclaims-common-label>
+      
       <div>
-        <assureclaims-common-dropdown labelPosition="after" formControlName="tmEmailNotification"
+        <assureclaims-common-dropdown labelPosition="after" id="tmEmailNotification" arialabelledby="lbl_tmEmailNotification" formControlName="tmEmailNotification"
           [options]="taskManagerEmailOptions" (onChange)="taskManagerEmailOptionsChange($event)">
         </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <label for="Select users to send email Notification for task manager jobs" class="control-label">Select users to
-        send email Notification for task manager jobs</label>
+    
+		
+		 <assureclaims-common-label id="lbl_tmEmailUsersList" [text]="resources.lblUsers2SendMail"></assureclaims-common-label>
       <div>
         <assureclaims-common-user-lookup
           [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
-           [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          id="tmEmailUsersList" arialabelledby="lbl_tmEmailUsersList"  [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest"
           [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="tmEmailUsersList">
@@ -33,9 +37,9 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <label for="Do Not Send Job Files in Email" class="control-label">Do Not Send Job Files in Email</label>
+       <assureclaims-common-label id="lbl_taskMgrJobFiles" [text]="resources.lblJobFiles"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="taskMgrJobFiles">
+        <assureclaims-common-checkbox labelPosition="after" id="taskMgrJobFiles" arialabelledby="lbl_taskMgrJobFiles" formControlName="taskMgrJobFiles">
         </assureclaims-common-checkbox>
       </div>
     </div>
