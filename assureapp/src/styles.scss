@@ -199,15 +199,27 @@ ul {
   height: 37px;
   padding: 0;
   flex-shrink: 0;
-}
-
-.icon-dxc .icon-dxc-wrapper {
+  }
+  .icon-dxc.icon-primary {
+    box-shadow: none !important;   
+    color: #fff !important;
+    background: none;   
+  }
+  .icon-dxc.icon-primary:hover {
+    background-color: transparent !important;
+    border-color: #00558d !important;
+    color: #00365a !important;
+  }
+  .icon-dxc-wrapper mat-icon:hover {
+    color: #00365a !important;
+  }
+   .icon-dxc .icon-dxc-wrapper {
   padding: 9px 0;
   display: inline-block;
   line-height: 24px;
-}
-
-.mat-icon {
+  color:#145388;
+  }
+  .mat-icon {
   background-repeat: no-repeat;
   display: inline-block;
   fill: currentColor;
@@ -670,7 +682,7 @@ ul {
 
 .truncate-item {
   text-align: center;
-  padding: 0rem 0rem 0rem 2rem;
+  padding: 0rem 0rem 0rem 1rem;
 }
 
 .truncate-icon {
@@ -696,4 +708,14 @@ ul {
   display: block;
 }
 
-
+.nav-link-rp {
+  text-decoration: none;
+  color: #145388;
+  padding: 1rem 2rem 0rem 2rem;
+}
+.navbar .header-icons {
+  margin-right: .5rem;
+}
+.navbar .navbar-right .user {
+  margin-right: 60px;
+}
