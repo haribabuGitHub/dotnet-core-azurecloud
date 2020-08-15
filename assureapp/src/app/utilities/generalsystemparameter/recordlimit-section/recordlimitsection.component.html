@@ -6,7 +6,7 @@
 
       <div>
         <assureclaims-common-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
-          formControlName="codeList" min="10" max="10000">
+         (onChange)="onChange('codeList',this.parentFormGroup.get('codeList').value)" formControlName="codeList" min="10" max="10000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -16,7 +16,7 @@
 
       <div>
         <assureclaims-common-textinput id="resultEnhNot" arialabelledby="lbl_resultEnhNot" type="number"
-          formControlName="resultEnhNot" min="10" max="100">
+        (onChange)="onChange('resultEnhNot',this.parentFormGroup.get('resultEnhNot').value)"  formControlName="resultEnhNot" min="10" max="100">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -24,7 +24,7 @@
       <assureclaims-common-label id="lbl_resultLkpUp" [text]="resources.lblSrchRsltnLkups"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="resultLkpUp" arialabelledby="lbl_resultLkpUp" type="number"
-          formControlName="resultLkpUp" min="10" max="10000">
+        (onChange)="onChange('resultLkpUp',this.parentFormGroup.get('resultLkpUp').value)"  formControlName="resultLkpUp" min="10" max="10000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -34,7 +34,7 @@
       <assureclaims-common-label id="lbl_resultQuickLkpUp" [text]="resources.lblQuickLkUps"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="resultQuickLkpUp" arialabelledby="lbl_resultQuickLkpUp" type="number"
-          formControlName="resultQuickLkpUp" min="10" max="10000">
+        (onChange)="onChange('resultQuickLkpUp',this.parentFormGroup.get('resultQuickLkpUp').value)" formControlName="resultQuickLkpUp" min="10" max="10000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -44,7 +44,7 @@
       </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="resultPayeeCheckReview" arialabelledby="lbl_resultPayeeCheckReview"
-          type="number" formControlName="resultPayeeCheckReview" min="10" max="150">
+        (onChange)="onChange('resultPayeeCheckReview',this.parentFormGroup.get('resultPayeeCheckReview').value)"  type="number" formControlName="resultPayeeCheckReview" min="10" max="150">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -52,7 +52,7 @@
       <assureclaims-common-label id="lbl_docList" [text]="resources.lblDocAttachList"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="docList" arialabelledby="lbl_docList" type="number"
-          formControlName="docList" min="10" max="1000">
+        (onChange)="onChange('docList',this.parentFormGroup.get('docList').value)"  formControlName="docList" min="10" max="1000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -65,7 +65,7 @@
 
       <div>
         <assureclaims-common-textinput id="paymentHistory" arialabelledby="lbl_paymentHistory" type="number"
-          formControlName="paymentHistory" min="10" max="10000">
+        (onChange)="onChange('paymentHistory',this.parentFormGroup.get('paymentHistory').value)"  formControlName="paymentHistory" min="10" max="10000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -73,7 +73,7 @@
       <assureclaims-common-label id="lbl_diaryList" [text]="resources.lblDiaryList"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="diaryList" arialabelledby="lbl_diaryList" type="number" type="number"
-          formControlName="diaryList" min="10" max="10000">
+        (onChange)="onChange('diaryList',this.parentFormGroup.get('diaryList').value)"  formControlName="diaryList" min="10" max="10000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -83,7 +83,7 @@
       <div>
         <assureclaims-common-textinput id="recentAttachmentsConversation"
           arialabelledby="lbl_recentAttachmentsConversation" type="number"
-          formControlName="recentAttachmentsConversation" min="1" max="5">
+         (onChange)="onChange('recentAttachmentsConversation',this.parentFormGroup.get('recentAttachmentsConversation').value)" formControlName="recentAttachmentsConversation" min="1" max="5">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -95,7 +95,7 @@
 
       <div>
         <assureclaims-common-textinput id="recentEvents" arialabelledby="lbl_recentEvents" type="number"
-          formControlName="recentEvents" min="10" max="50">
+        (onChange)="onChange('recentEvents',this.parentFormGroup.get('recentEvents').value)"  formControlName="recentEvents" min="10" max="50">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -104,7 +104,7 @@
       </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="adjusterTransfer" arialabelledby="lbl_adjusterTransfer" type="number"
-          formControlName="adjusterTransfer" min="10" max="10000">
+        (onChange)="onChange('adjusterTransfer',this.parentFormGroup.get('adjusterTransfer').value)"  formControlName="adjusterTransfer" min="10" max="10000">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -113,7 +113,7 @@
       </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="recentNotesConversation" arialabelledby="lbl_recentNotesConversation"
-          type="number" formControlName="recentNotesConversation" min="1" max="5">
+        (onChange)="onChange('recentNotesConversation',this.parentFormGroup.get('recentNotesConversation').value)"  type="number" formControlName="recentNotesConversation" min="1" max="5">
         </assureclaims-common-textinput>
       </div>
     </div>
