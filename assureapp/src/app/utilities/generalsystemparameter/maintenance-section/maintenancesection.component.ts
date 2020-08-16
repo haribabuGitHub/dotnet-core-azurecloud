@@ -17,6 +17,17 @@ export class MaintenancesectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+
+    if(this.parentFormGroup.get('useMultipleAddresses').value){
+      this.parentFormGroup.get('addModifyAddress').enable();
+    }
+
+    else
+    {
+      this.parentFormGroup.get('addModifyAddress').setValue(false);
+      this.parentFormGroup.get('addModifyAddress').disable();
+    }
+
     this.parentFormGroup.get('useMultipleAddresses').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('addModifyAddress').enable();

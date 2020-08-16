@@ -1,6 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { List } from 'immutable';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-generalsection',
@@ -10,12 +11,13 @@ import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/cor
 export class GeneralsectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
-  finHistoryEvalListOption: any;
+  @Input() onLoad: boolean;
+  finHistoryEvalListOption: List<any>;
   constructor(private helper: GeneralsystemparameterService) { }
 
 
   ngOnInit() {
-
+    this.finHistoryEvalListOption = this.helper.finHistoryEvalListOption;
   }
   
     onChange = (name, value) => {
@@ -29,5 +31,13 @@ export class GeneralsectionComponent implements OnInit, OnChanges {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.finHistoryEvalListOption = this.helper.finHistoryEvalListOption;
     }
+    else
+
+    {
+
+      this.finHistoryEvalListOption = this.helper.finHistoryEvalListOption;
+    }
+
+    
   }
 }
