@@ -17,6 +17,14 @@ export class GeneralsectionComponent implements OnInit, OnChanges {
   ngOnInit() {
 
   }
+  
+    onChange = (name, value) => {
+		  value = parseInt(value);
+  
+      this.parentFormGroup.get(name).setValue(value);
+   
+	}
+	
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.finHistoryEvalListOption = this.helper.finHistoryEvalListOption;

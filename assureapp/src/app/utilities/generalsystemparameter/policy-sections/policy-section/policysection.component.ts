@@ -16,6 +16,17 @@ export class PolicysectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+  if( this.parentFormGroup.get('multipleInsurer').value)
+ {
+  this.parentFormGroup.get('multipleReInsurer').enable();
+ }
+  else
+ {
+
+  this.parentFormGroup.get('multipleReInsurer').setValue(false);
+  this.parentFormGroup.get('multipleReInsurer').disable();
+  }
+
     this.parentFormGroup.get('multipleInsurer').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('multipleReInsurer').enable();
