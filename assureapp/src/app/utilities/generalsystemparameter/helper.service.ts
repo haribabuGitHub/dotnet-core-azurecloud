@@ -360,7 +360,7 @@ export class GeneralsystemparameterService {
       useImgRight: [false],
       useImgRightWebService: [false],
       multipleInsurer: [false],
-      multipleReInsurer: [{ value: false, disabled: true }],
+      multipleReInsurer: [{ value: false, disabled: false }],
       usePolicyLOBFilter: [false],
       showJurisdiction: [false],
       state: [0],
