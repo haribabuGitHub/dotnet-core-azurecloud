@@ -16,6 +16,7 @@ import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
+import { HttpParams } from '@angular/common/http';
 
 @Component({
   selector: 'assureclaims-common-baselookup',
@@ -188,7 +189,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
-    this.result = (event.option.value as T);
+    let selectedOption: Array<T> | T = [];
+    this.lookupType == ELookupType.MULTI ?  selectedOption.push(event.option.value) : selectedOption = event.option.value;
+    this.result = (selectedOption as T);
     this.searchInput.nativeElement.value = '';
     this.lookupCtrl.setValue(null);
     this.hideTemplateBox = true;
@@ -233,9 +236,16 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   private _filter(val: string): Observable<T[]> {
-    return this.lookupService.getData(this.codeRequest)
+    
+    // Add Querystring parms for Auto-complete
+    let request = Object.assign({}, this.codeRequest);
+    if(val){
+      request.params = (!request.params) ? new HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
+    }
+
+    return this.lookupService.getData(request)
       .pipe(
-        map(response => response.list.filter(option => {
+        map(response => response._embedded[this.node].filter(option => {
           return this.displayFn(option);
         }))
       );
