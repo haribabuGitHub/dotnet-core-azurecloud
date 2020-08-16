@@ -76,7 +76,7 @@ export class GeneralsystemparameterService {
       orgTimeZoneLevel: [0],
       autoNumPin: [false],
       useMultipleAddresses: [false],
-      addModifyAddress: [{ value: false, disabled: true }],
+      addModifyAddress: [{ value: false, disabled: false }],
       mulBodyInjIllMapping: [false],
       filterEntityByDate: [false],
       useTnEActivationCode: [''],
