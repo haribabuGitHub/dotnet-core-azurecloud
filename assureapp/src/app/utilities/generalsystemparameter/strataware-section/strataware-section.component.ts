@@ -5,14 +5,14 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
 import { GeneralsystemparameterService } from '../helper.service';
-
+import { LocalStorageService } from 'angular-2-local-storage';
 
 const UserGridRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-  params: new HttpParams()
+  /* params: new HttpParams()
     .set('loginName', 'dxc')
-    .set('start', '0')
+    .set('start', '0') */
 };
 const UserGridStateRequest: IRequest = {
   url: '',
@@ -27,7 +27,7 @@ export class StratawareSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
- 
+  userName: string;
   
   
 
@@ -41,13 +41,15 @@ export class StratawareSectionComponent implements OnInit {
     
   };
 
-  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService) {
-
+  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService,private _localStorageService: LocalStorageService) {
+    this.userName = this._localStorageService.get('userName');
     let url = '';
 
     url = this.helper.getCodesPath(baseUsersPath);
     this.userGridRequest.url = url;
-
+this.userGridRequest.params= new HttpParams()
+      .set('loginName', this.userName)
+      .set('start', '0')
     
 
     url = '';
