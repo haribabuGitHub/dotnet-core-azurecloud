@@ -11,7 +11,7 @@
       <assureclaims-common-label [text]="resources.lblLkupTypAhdEntity"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput type="number" 
-        formControlName="typeaheadLengthEnitity" min="0">
+        (onChange)="onChange('typeaheadLengthEnitity',this.parentFormGroup.get('typeaheadLengthEnitity').value)"  formControlName="typeaheadLengthEnitity" min="0">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -19,7 +19,7 @@
       <assureclaims-common-label [text]="resources.lblLkupTypAhdOthers"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput type="number"
-         formControlName="typeaheadLengthOthers" min="0">
+        (onChange)="onChange('typeaheadLengthOthers',this.parentFormGroup.get('typeaheadLengthOthers').value)" formControlName="typeaheadLengthOthers" min="0">
         </assureclaims-common-textinput>
       </div>
     </div>
