@@ -178,10 +178,12 @@ namespace Claims.CodesAPI.Controllers
 
                     SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                     {
-                        Embedded = Helper.FormatUsersResponse(objReturn.List),
-                        Links = Helper.GetNavigationLinks(requestParams, 1, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
+                        Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys),
+                        Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
                         Total = objReturn.Total,
                         Count = objReturn.Total,
+                        Start = 0,
+                        CurrentPageNumber = 1,
                     };
                     return await Task.Run(() => this.Ok(systemUsers));
                 }
@@ -222,9 +224,11 @@ namespace Claims.CodesAPI.Controllers
                     SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                     {
                         Embedded = Helper.FormatGroupResponse(objReturn.List),
-                        Links = Helper.GetNavigationLinks(requestParams, 1, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
+                        Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
                         Total = objReturn.Total,
                         Count = objReturn.Total,
+                        Start = 0,
+                        CurrentPageNumber = 1,
                     };
                     return await Task.Run(() => this.Ok(systemUsers));
                 }
@@ -241,48 +245,24 @@ namespace Claims.CodesAPI.Controllers
         }
 
         /// <summary>
-        /// MarkUserFavourate.
+        /// The MarkUserFavorite.
         /// </summary>
+        /// <param name="userFavoriteRequest">userFavoriteRequest.</param>
         /// <returns>Boolean.</returns>
-        [Route("users", Name = "MarkUserFavoriteFlag")]
+        [Route("users/{userId}", Name = "UpdateUser")]
         [HttpPatch]
-        public IActionResult MarkUserFavorite()
+        public IActionResult MarkUserFavorite([FromBody] UserFavoriteRequest userFavoriteRequest)
         {
-            SystemUserRequest p_objRequest = new SystemUserRequest();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = FilterHelper.GetQueryStrings(this.Request);
-            p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+            SystemUserRequest p_objRequest = new SystemUserRequest()
+            {
+                UserId = Conversion.ConvertStrToInteger(this.Request.RouteValues["userId"].ToString()),
+                IsFavorite = userFavoriteRequest.IsFavorite == true ? "true" : "false",
+            };
             UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
             this.userGroups = userHelper;
             this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
             bool objReturn = this.userGroups.SetUserFavoriteFlag(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
             return this.Ok(objReturn);
-        }
-
-        /// <summary>
-        /// DeleteCustomUserList.
-        /// </summary>
-        /// <returns>Boolean.</returns>
-        [Route("users", Name = "RemoveFavoriteUser")]
-        [HttpDelete]
-        public IActionResult CustomUser()
-        {
-            try
-            {
-                SystemUserRequest p_objRequest = new SystemUserRequest();
-                Dictionary<string, string> requestParams = new Dictionary<string, string>();
-                requestParams = FilterHelper.GetQueryStrings(this.Request);
-                p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
-                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
-                this.userGroups = userHelper;
-                this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
-                bool objReturn = this.userGroups.DeleteCustomUser(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
-                return this.Ok(objReturn);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
         }
 
         /// <summary>
