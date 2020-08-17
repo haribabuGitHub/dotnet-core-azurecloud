@@ -1,10 +1,33 @@
-<nav class="navbar fixed-top">
-  <span>DSN Name</span>
-  <span></span>
-  <span>DSN Name</span>
-  <span></span>
-</nav>
-<nav class="navbar fixed-top" style="opacity: 1;">
+<div class="top-bar">
+  <div class="container-fluid">
+    <div class="cs-top-left">
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons" role="img"
+            aria-hidden="true">pie_chart</mat-icon>
+          {{currentDSN}}
+        </div>
+      </div>
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in mdi mdi-webcam">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons" role="img"
+            aria-hidden="true"> radio_button_checked </mat-icon>
+          {{currentView}}
+        </div>
+      </div>
+    </div>
+    <div class="cs-top-right">
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in mdi mdi-source-branch">
+          rmA-r8 0-79238
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons" role="img"
+            aria-hidden="true"> merge_type </mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<nav class="navbar fixed-top" style="opacity: 1;margin-top: 2%">
   <!-- <mat-toolbar class="header">Header</mat-toolbar> -->
   <div class="d-flex align-items-center navbar-left">
     <a href="#" class="menu-button d-none d-md-block">

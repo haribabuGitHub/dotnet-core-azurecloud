@@ -9,7 +9,7 @@
           </a>
         </li>
         <li class="item" *ngFor="let workScreen of workScreen; let i = index;">
-          <a routerlinkactive="active" class="active" [routerLink]="[workScreen.href]" *ngIf="workScreen.title !== ''">
+          <a routerlinkactive="active" (click)="selected(workScreen)" [class.highlightsection]="currentselection === workScreen" class="active" [routerLink]="[workScreen.href]" *ngIf="workScreen.title !== ''">
             <i class="iconsminds-digital-drawing"></i>{{workScreen.title}}
           </a>
         </li>

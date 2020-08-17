@@ -8,6 +8,7 @@ import { RouteNavigationService, IworkScreen } from '../../services/route-naviga
 })
 export class SidenavComponent implements OnInit {
   workScreen: Array<IworkScreen>;
+  currentselection: any;
   constructor(private routeNavigationService: RouteNavigationService) {
     this.workScreen = Array<IworkScreen>();
   }
@@ -20,6 +21,10 @@ export class SidenavComponent implements OnInit {
         this.workScreen.push(x);
       }
     });
+  }
+
+  selected(workScreen){
+    this.currentselection = workScreen;
   }
 
 }
