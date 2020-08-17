@@ -476,3 +476,10 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingPassword,0,Password,,,csc,,)]
 
 ;apawar25 END 
+
+
+;User Lookup
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,lblMyUsers,0,My User's,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,lblUsers,0,User's,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,lblGroups,0,Group's,,,csc,,)]
+;End User Lookup
