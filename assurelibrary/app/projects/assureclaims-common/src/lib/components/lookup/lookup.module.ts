@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { MatTabsModule, MatAutocompleteModule, MatOptionModule, MatChipsModule, MatIconModule, MatFormFieldModule, MatSidenavModule } from '@angular/material';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridModule } from '../grid/grid.module';
+import { CellrenderComponent } from '../grid/cellrender/cellrender.component';
 import { LookupService } from '../../services/lookup/lookup.service';
 import { BaselookupComponent } from './baselookup/baselookup.component';
 import { CodeLookupComponent } from './codelookup/codelookup.component';
@@ -42,7 +43,10 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     MatSidenavModule
   ],
   exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
-  providers: [LookupService]
+  providers: [LookupService],
+  entryComponents: [
+    CellrenderComponent
+  ]
 })
 export class LookupModule {
   static forRoot(): ModuleWithProviders {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef, ViewEncapsulation } from '@angular/core';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { ELookupType, Mode, GridMode, EUserLookupOptions } from '../../../models/lookup/lookup';
@@ -7,20 +7,25 @@ import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Helper } from '../../../helpers/grid/helper';
+import { EventType } from '../../../models/grid/grid.model';
+import { LookupService } from '../../../services/lookup/lookup.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'assureclaims-common-user-lookup',
   templateUrl: './userlookup.component.html',
   styleUrls: ['./userlookup.component.scss'],
+  encapsulation: ViewEncapsulation.None,
   providers: [{
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => UserLookupComponent),
-    multi: true
+    multi: true,
+
   }]
 })
 export class UserLookupComponent extends BaseComponent implements ControlValueAccessor {
 
-  @ViewChild('appFoo', { static: false }) appFoo: BaselookupComponent<IUsers | Array<IUsers>>;
+  @ViewChild('baseLookup', { static: false }) baseLookup: BaselookupComponent<IUsers | Array<IUsers>>;;
 
   @Input('id') id: string;
   @Input('lookuptype') lookupType: ELookupType = ELookupType.MULTI;
@@ -34,10 +39,12 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   @Input('usergridstaterequest') userGridStateRequest: IRequest;
   @Input('groupgridstaterequest') groupGridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
+  @Input('lookupresourcerequest') lookupResourceRequest: IRequest;
   @Input('disabled') disabled: false;
   @Input('userlookupoptions') userlookupoptions: Array<EUserLookupOptions> = [EUserLookupOptions.MyUsers, EUserLookupOptions.Users, EUserLookupOptions.Groups];
   @Output()
   resultChange: EventEmitter<IUsers | Array<IUsers>> = new EventEmitter<IUsers | Array<IUsers>>();
+
   @Input()
   get result() {
     return this.resultValue;
@@ -51,7 +58,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   resultValue;
-  selectedIndex:number = 0;
+  selectedIndex: number = 0;
   allowMyUsers: boolean = false;
   allowUsers: boolean = false;
   allowGroups: boolean = false;
@@ -59,20 +66,20 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   gridStateRequest: IRequest;
   gridId: string = '';
   rowIdentity: string = '';
-  constructor(private commonServiceEvent: Helper,) {
+  resources: any;
+  constructor(private commonServiceEvent: Helper, private lookupService: LookupService,) {
     super();
   }
 
   ngOnInit() {
     this.UpdateLookupOptions();
+    this.GetLookupResources();
   }
 
   registerOnChangeFn = (value) => { };
   registerOnTouchFn = () => { };
 
   lookupEvent = (value) => {
-    console.log('lookup event');
-    console.log(value);
   };
 
   getMyUsersList = () => {
@@ -81,10 +88,10 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.rowIdentity = "users";
     this.gridRequest = this.userGridRequest;
     if (this.gridRequest) {
-      if (this.gridRequest.params) {
+      if (this.gridRequest.params && (!this.gridRequest.params.has('view'))) {
         this.gridRequest.params = this.gridRequest.params.append('view', 'myuser');
       }
-      else {
+      else if(this.gridRequest.params == null) {
         this.gridRequest.params = new HttpParams().set('view', 'myuser');
       }
     }
@@ -112,6 +119,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   tabSelection = (tabInfo) => {
     if (tabInfo && tabInfo.tab) {
       let tabLabel = tabInfo.tab.textLabel;
+      this.baseLookup.showGrid = false;
       switch (tabLabel) {
         case EUserLookupOptions.MyUsers:
           this.getMyUsersList();
@@ -123,8 +131,45 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
           this.getGroupsList();
           break;
       }
-      this.selectedIndex = tabInfo.index;
+      this.selectedIndex = tabInfo.index;      
+      setTimeout(() => {this.baseLookup.showGrid = true });
+      this.baseLookup.showGrid = true;
+      //this.baseLookup.reloadLookupGrid();
     }
+  }
+
+  gridEventResponse = (ev): boolean => {
+    let returnValue = false;
+    switch (ev.eventtype) {
+      case EventType.CLICK:
+        if (ev.cell && ev.cell.colId == 'isFavorite') {    
+          const row = ev.data;
+          if (row && row._options && row._options.links) {
+            let link = row._options.links.filter((x) => (x.rel &&  x.rel.toLowerCase() === 'update' && x.method && x.method.toLowerCase() === 'patch'));
+            if(link.length > 0)
+            {
+              let request:IRequest = {
+                url: link[0].href,
+                methodtype: EMethod.PATCH,
+                body: {
+                  IsFavorite: !row.isFavorite
+                } 
+              };
+              this.lookupService.updateFavoriteUser(request).subscribe((response) => {
+                this.baseLookup.showGrid = false;
+                if (response == true) {                
+                  returnValue = false;
+                }
+                setTimeout(() => {this.baseLookup.showGrid = true }, 100);
+              });
+            }
+          }
+        }
+        break;
+      default:
+        break;
+    }
+    return returnValue;
   }
 
   displayFn = (user: IUsers) => {
@@ -162,7 +207,6 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     }
     return resultValues;
   }
-
 
   writeValue(val: any): void {
     if (val)
@@ -203,5 +247,12 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
       this.getUsersList();
     else if (this.userlookupoptions.indexOf(EUserLookupOptions.Groups) >= 0)
       this.getGroupsList();
+  }
+
+  private GetLookupResources(): void{
+    this.lookupService.getResource(this.lookupResourceRequest).subscribe((resource: any) => {
+      if(resource && resource._embedded && resource._embedded.pageResources)
+				this.resources = resource._embedded.pageResources;
+    });
   }
 }
