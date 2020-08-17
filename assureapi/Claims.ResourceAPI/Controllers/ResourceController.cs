@@ -223,17 +223,10 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pageid:int}/resources", Name = "PageResourcesByPageId")]
         public IActionResult GetResourceByPageId([FromRoute]int pageid)
         {
-            try
-            {
-                ResourceProvider resourceProvider = new ResourceProvider();
-                Resources pageResources = new Resources();
-                pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-                return new OkObjectResult(pageResources);
-            }
-            catch (Exception ex)
-            {
-                return this.NotFound("Error : " + ex.Message);
-            }
+            ResourceProvider resourceProvider = new ResourceProvider();
+            Resources pageResources = new Resources();
+            pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(pageResources);
         }
 
         /// <summary>
@@ -245,18 +238,11 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pagename:alpha}/resources", Name = "PageResourcesByPageName")]
         public IActionResult GetResourceByPageName([FromRoute]string pagename)
         {
-            try
-            {
-                ResourceProvider resourceProvider = new ResourceProvider();
-                Resources pageResources = new Resources();
-                int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
-                pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-                return new OkObjectResult(pageResources);
-            }
-            catch (Exception ex)
-            {
-                return this.NotFound("Error : " + ex.Message);
-            }
+            ResourceProvider resourceProvider = new ResourceProvider();
+            Resources pageResources = new Resources();
+            int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
+            pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(pageResources);
         }
 
         /// <summary>
@@ -268,15 +254,8 @@ namespace Claims.ResourceAPI.Controllers
         [Route("grids/{gridid:alpha}/state", Name = "GridState")]
         public IActionResult GetGridState([FromRoute]string gridid)
         {
-            try
-            {
-                ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
-            }
-            catch (Exception ex)
-            {
-                return this.NotFound("Error : " + ex.Message);
-            }
+            ResourceProvider resourceProvider = new ResourceProvider();
+            return new OkObjectResult(resourceProvider.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -287,17 +266,10 @@ namespace Claims.ResourceAPI.Controllers
         [Route("resources", Name = "GetGlobalResources")]
         public IActionResult GetGlobalResources()
         {
-            try
-            {
-                GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
-                ResourceProvider resourceProvider = new ResourceProvider();
-                globalResourcesHalModel.Embedded.GlobalResources = resourceProvider.GetGlobalResources(this.UserLogin, this.configKeys, this.connectionStringKeys);
-                return new OkObjectResult(globalResourcesHalModel);
-            }
-            catch (Exception ex)
-            {
-                return this.NotFound("Error : " + ex.Message);
-            }
+            GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
+            ResourceProvider resourceProvider = new ResourceProvider();
+            globalResourcesHalModel.Embedded.GlobalResources = resourceProvider.GetGlobalResources(this.UserLogin, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(globalResourcesHalModel);
         }
     }
 }

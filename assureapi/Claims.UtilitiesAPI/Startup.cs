@@ -1,5 +1,6 @@
 namespace Claims.UtilitiesAPI
 {
+    using Claims.UtilitiesAPI.Handlers;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -45,6 +46,7 @@ namespace Claims.UtilitiesAPI
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();

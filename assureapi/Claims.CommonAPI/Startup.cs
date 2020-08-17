@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Claims.Application.CodeList.CodesManager;
 using Claims.CodesAPI.UserGroupList;
+using Claims.CommonAPI.Handlers;
 using Claims.OrganisationHierarchyAPI.OrgHierarchy;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -57,6 +58,7 @@ namespace Claims.CommonAPI
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
 
             app.UseHttpsRedirection();

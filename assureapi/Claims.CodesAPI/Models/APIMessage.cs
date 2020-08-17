@@ -32,13 +32,8 @@ namespace Claims.CodesAPI.Models
     /// <summary>
     /// APIMessage.
     /// </summary>
-    public class APIMessage
+    public class APIMessage : ProdAPIMessage
     {
-        /// <summary>
-        /// Gets or sets Message.
-        /// </summary>
-        public string Message { get; set; }
-
         /// <summary>
         /// Gets or sets Type.
         /// </summary>
@@ -49,5 +44,36 @@ namespace Claims.CodesAPI.Models
         /// </summary>
         [JsonIgnore]
         public ErrorSubType ErrorCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets stackTrace.
+        /// </summary>
+        public string StackTrace { get; set; }
+
+        /// <summary>
+        /// Gets or sets exceptionInfo.
+        /// </summary>
+        public dynamic ExceptionInfo { get; set; }
+    }
+
+    /// <summary>
+    /// Production API Message Class.
+    /// </summary>
+    public class ProdAPIMessage
+    {
+        /// <summary>
+        /// Gets or sets message.
+        /// </summary>
+        public string Message { get; set; }
+
+        /// <summary>
+        /// Gets or sets statusCode.
+        /// </summary>
+        public int StatusCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets statusText.
+        /// </summary>
+        public string StatusText { get; set; }
     }
 }

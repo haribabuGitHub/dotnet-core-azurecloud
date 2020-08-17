@@ -7,13 +7,16 @@ using Newtonsoft.Json;
 
 namespace Claims.UtilitiesAPI.Models
 {
-    public class APIMessage
+    public class APIMessage : ProdAPIMessage
     {
-        public string Message { get; set; }
         public MessageType Type { get; set; }
 
         [JsonIgnore]
         public ErrorSubType ErrorCode { get; set; }
+
+        public string StackTrace { get; set; }
+
+        public dynamic ExceptionInfo { get; set; }
     }
 
     public enum MessageType
@@ -30,5 +33,14 @@ namespace Claims.UtilitiesAPI.Models
     {
         None,
         PermissionError
+    }
+
+    public class ProdAPIMessage
+    {
+        public string Message { get; set; }
+
+        public int StatusCode { get; set; }
+
+        public string StatusText { get; set; }
     }
 }

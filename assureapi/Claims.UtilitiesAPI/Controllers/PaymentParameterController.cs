@@ -6,6 +6,7 @@ namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
     using System.Xml.Linq;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
@@ -49,32 +50,19 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetPaymentParameter()
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            PaymentParameter objPaymentParameter = new PaymentParameter();
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            this.CallCWS("CheckOptionsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objPaymentParameter);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                PaymentParameter objPaymentParameter = new PaymentParameter();
-                PaymentParameterHelper objHelper = new PaymentParameterHelper();
-                this.CallCWS("CheckOptionsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objPaymentParameter);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-
-                return new OkObjectResult(objPaymentParameter);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+
+            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+
+            return new OkObjectResult(objPaymentParameter);
         }
 
         /// <summary>
@@ -86,32 +74,19 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult SavePaymentParameter([FromBody]PaymentParameter objPaymentParameter)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            objHelper.PreSavePaymentParameter(objPaymentParameter, this.UserLogin);
+            this.CallCWS("CheckOptionsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objPaymentParameter);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                PaymentParameterHelper objHelper = new PaymentParameterHelper();
-                objHelper.PreSavePaymentParameter(objPaymentParameter, this.UserLogin);
-                this.CallCWS("CheckOptionsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objPaymentParameter);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-
-                return new OkObjectResult(objPaymentParameter);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+
+            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+
+            return new OkObjectResult(objPaymentParameter);
         }
 
         /// <summary>
@@ -123,18 +98,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult AddScheduleDate([FromBody]ScheduleDate objScheduleDate)
         {
-            try
-            {
-                PaymentParameterHelper objHelper = new PaymentParameterHelper();
-                return new OkObjectResult(objHelper.AddScheduleDate(objScheduleDate, this.UserLogin, this.configKeys, this.connectionStringKeys));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            return new OkObjectResult(objHelper.AddScheduleDate(objScheduleDate, this.UserLogin, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -146,18 +111,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpDelete]
         public IActionResult AddScheduleDate([FromRoute]int scheduleDateId)
         {
-            try
-            {
-                PaymentParameterHelper objHelper = new PaymentParameterHelper();
-                return new OkObjectResult(objHelper.DeleteScheduleDate(scheduleDateId, this.UserLogin));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            return new OkObjectResult(objHelper.DeleteScheduleDate(scheduleDateId, this.UserLogin));
         }
     }
 }

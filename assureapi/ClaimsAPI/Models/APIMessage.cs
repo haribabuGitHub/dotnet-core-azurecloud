@@ -6,13 +6,22 @@ using System.Threading.Tasks;
 
 namespace ClaimsAPI.Models
 {
-    public class APIMessage
+    public class APIMessage : ProdAPIMessage
     {
-        public string Message { get; set; }
         public MessageType Type { get; set; }
 
         [JsonIgnore]
         public ErrorSubType ErrorCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets stackTrace.
+        /// </summary>
+        public string StackTrace { get; set; }
+
+        /// <summary>
+        /// Gets or sets exceptionInfo.
+        /// </summary>
+        public dynamic ExceptionInfo { get; set; }
     }
 
     public enum MessageType
@@ -29,5 +38,26 @@ namespace ClaimsAPI.Models
     {
         None,
         PermissionError
+    }
+
+    /// <summary>
+    /// Production API Message Class.
+    /// </summary>
+    public class ProdAPIMessage
+    {
+        /// <summary>
+        /// Gets or sets message.
+        /// </summary>
+        public string Message { get; set; }
+
+        /// <summary>
+        /// Gets or sets statusCode.
+        /// </summary>
+        public int StatusCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets statusText.
+        /// </summary>
+        public string StatusText { get; set; }
     }
 }
