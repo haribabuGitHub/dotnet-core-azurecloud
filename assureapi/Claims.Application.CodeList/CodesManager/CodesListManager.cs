@@ -692,7 +692,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
                         }
 
                         if (p_objRequest.LOB.Trim() != "")
@@ -1019,7 +1019,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
                         }
 
                         if (!string.IsNullOrEmpty(p_objRequest.Filter.Trim()) && (p_objRequest.Filter == "LOBSetUp_lstRsvColl"))
@@ -1106,7 +1106,7 @@ namespace Claims.Application.CodeList.CodesManager
                         sSQL.Append(" AND CODES.DELETED_FLAG != -1 ");
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
                         }
                         if (p_objRequest.IsIncident)
                         {
@@ -1461,7 +1461,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
                         }
 
                         if (sLOBSQL != string.Empty)
@@ -1916,7 +1916,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                     {
-                        Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc);
+                        Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
                     }
                     sSQL.Append(" ORDER BY CODES.SHORT_CODE");
                 }
