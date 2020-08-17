@@ -25,8 +25,8 @@
             <assureclaims-common-label id="lbl_tmEmailUsersList" [text]="resources.lblUsers2SendMail"></assureclaims-common-label>
             <div>
                 <assureclaims-common-user-lookup [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]" id="tmEmailUsersList" arialabelledby="lbl_tmEmailUsersList" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-                    [lookuptype]="lookupType.MULTI" [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest" [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
-                    [resourcerequest]="resourceRequest" formControlName="tmEmailUsersList">
+                    [lookuptype]="lookupType.MULTI" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest" [usergridstaterequest]="userGridStateRequest"
+                    [groupgridstaterequest]="groupGridStateRequest" [resourcerequest]="resourceRequest" formControlName="tmEmailUsersList">
                 </assureclaims-common-user-lookup>
             </div>
         </div>
