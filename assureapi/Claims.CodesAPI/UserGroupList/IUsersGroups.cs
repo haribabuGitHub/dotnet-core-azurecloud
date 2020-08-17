@@ -42,15 +42,5 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="clientId">clientId.</param>
         /// <returns>Boolean.</returns>
         public bool SetUserFavoriteFlag(UserLogin userLogin, SysSettings sysSettings, SystemUserRequest p_objRequest, int clientId);
-
-        /// <summary>
-        /// DeleteCustomUser.
-        /// </summary>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="sysSettings">sysSettings.</param>
-        /// <param name="p_objRequest">p_objRequest.</param>
-        /// <param name="clientId">clientId.</param>
-        /// <returns>Boolean.</returns>
-        public bool DeleteCustomUser(UserLogin userLogin, SysSettings sysSettings, SystemUserRequest p_objRequest, int clientId);
     }
 }

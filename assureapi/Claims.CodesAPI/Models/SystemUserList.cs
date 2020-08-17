@@ -3,6 +3,11 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
+using Claims.Models;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
+
 namespace Claims.CodesAPI.Models
 {
     public class SystemUserList<T>
@@ -102,6 +107,12 @@ namespace Claims.CodesAPI.Models
         /// Gets or set user or group type.
         /// </summary>
         public string Type { get; set; }
+
+        /// <summary>
+        /// Gets or sets Options.
+        /// </summary>
+        [JsonPropertyName("_options")]
+        public Options Options { get; set; }
     }
 
     /// <summary>
