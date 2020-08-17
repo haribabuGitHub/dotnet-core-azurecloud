@@ -189,8 +189,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
+    debugger;
     let selectedOption: Array<T> | T = [];
-    this.lookupType == ELookupType.MULTI ?  selectedOption.push(event.option.value) : selectedOption = event.option.value;
+    this.lookupType === ELookupType.MULTI ? selectedOption.push(event.option.value) : selectedOption = event.option.value;
     this.result = (selectedOption as T);
     this.searchInput.nativeElement.value = '';
     this.lookupCtrl.setValue(null);
@@ -236,13 +237,13 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   private _filter(val: string): Observable<T[]> {
-    
+
     // Add Querystring parms for Auto-complete
     let request = Object.assign({}, this.codeRequest);
-    if(val){
+    if (val) {
       request.params = (!request.params) ? new HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
     }
-
+    this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
     return this.lookupService.getData(request)
       .pipe(
         map(response => response._embedded[this.node].filter(option => {
@@ -307,7 +308,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
         debounceTime(400),
         distinctUntilChanged(),
         switchMap((value) => {
-          return this._filter(value || '');
+          if (value !== null) {
+            return this._filter(value || '');
+          }
         }),
         finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
       );
