@@ -9,30 +9,41 @@ import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/
 import { LocalStorageService } from 'angular-2-local-storage';
 
 const UserGridRequest: IRequest = {
-    url: '',
-    methodtype: EMethod.GET,
+  url: '',
+  methodtype: EMethod.GET,
     //params: new HttpParams()
      // .set('loginName', 'dxc')
      // .set('start', '0')
-  };
-  
- const GroupGridRequest: IRequest = {
-    url: '',
-    methodtype: EMethod.GET,
-    /* params: new HttpParams()
+};
+
+const GroupGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+   /* params: new HttpParams()
       .set('loginName', 'dxc')
       .set('start', '0') */
-  };
-  
- const UserGridStateRequest: IRequest = {
-    url: '',
-    methodtype: EMethod.GET,
-  };
-  
- const GroupGridStateRequest: IRequest = {
-    url: '',
-    methodtype: EMethod.GET,
-  }; 
+};
+
+const UserGridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+};
+
+const GroupGridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+};
+
+
+const resourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const LookupResourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
 
 @Component({
   selector: 'app-task-manager-section',
@@ -51,12 +62,12 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   userGridRequest = UserGridRequest;
   groupGridRequest = GroupGridRequest;
   userGridStateRequest = UserGridStateRequest;
+  lookupResourceRequest = LookupResourceRequest;
   groupGridStateRequest = GroupGridStateRequest;
   lookupType = ELookupType;
   userLookupOptions = EUserLookupOptions;
-  resourceRequest = {
-    
-  };
+  resourceRequest = resourceRequest;
+
   taskManagerEmailOptions: any;
   constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService,private _localStorageService: LocalStorageService) {
     this.userName = this._localStorageService.get('userName');
@@ -76,25 +87,30 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
       .set('start', '0')
 
     url = '';
-    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'userlookupmultitext'));
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'userlookupmultitextnew'));
     this.userGridStateRequest.url = url;
-	
-	 url = '';
-    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'grouplookupmultitext'));
+
+    url = ''
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'grouplookupmultitextnew'));
     this.groupGridStateRequest.url = url;
 
+    url = '';
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
+    this.resourceRequest.url = url;
+    
+    url = '';
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '559'));
+    this.lookupResourceRequest.url = url;
   }
 
   ngOnInit() {
-    if(this.parentFormGroup.get('tmEmailNotification').value > 0)
+    if (this.parentFormGroup.get('tmEmailNotification').value > 0) {
 
-    {
-     
       this.parentFormGroup.get('tmEmailUsersList').enable();
       this.parentFormGroup.get('taskMgrJobFiles').enable();
     }
 
-    else{
+    else {
 
       this.parentFormGroup.get('tmEmailUsersList').disable();
       this.parentFormGroup.get('taskMgrJobFiles').setValue(false);
