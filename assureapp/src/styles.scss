@@ -719,3 +719,8 @@ ul {
 .navbar .navbar-right .user {
   margin-right: 60px;
 }
+
+.container:before, .container:after {
+  content: " ";
+  display: table;
+}
