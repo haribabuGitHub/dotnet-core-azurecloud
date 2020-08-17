@@ -80,7 +80,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab [attr.aria-label]="resources?.lblTabEmpSettings">
+        <mat-tab *ngIf="false" [attr.aria-label]="resources?.lblTabEmpSettings">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">person_outline</mat-icon> {{resources?.lblTabEmpSettings}}
             <a target="_self" (click)="changedisplay()">
@@ -119,7 +119,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab [attr.aria-label]="resources?.lblTabDiaryTxtFields">
+        <mat-tab *ngIf="false" [attr.aria-label]="resources?.lblTabDiaryTxtFields">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;"> event_note</mat-icon> {{resources?.lblTabDiaryTxtFields}}
             <a target="_self" (click)="changedisplay()">
@@ -161,7 +161,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab style="height: 100vh" [attr.aria-label]="resources?.lblTabAssureModule">
+        <mat-tab *ngIf="false" style="height: 100vh" [attr.aria-label]="resources?.lblTabAssureModule">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">policy</mat-icon>{{resources?.lblTabAssureModule}}
             <a target="_self" (click)="changedisplay()">
@@ -261,7 +261,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab [attr.aria-label]="resources?.lblTabThirdParty">
+        <mat-tab *ngIf="false" [attr.aria-label]="resources?.lblTabThirdParty">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">policy</mat-icon> {{resources?.lblTabThirdParty}}
             <a target="_self" (click)="changedisplay()">

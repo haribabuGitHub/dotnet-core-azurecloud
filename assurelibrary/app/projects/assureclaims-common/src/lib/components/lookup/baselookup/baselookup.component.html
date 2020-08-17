@@ -60,7 +60,7 @@
       <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
         (optionSelected)="selected($event)">
         <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-          {{code['desc']}}
+          {{lookupDisplayFn(code)}}
         </mat-option>
       </mat-autocomplete>
     </ng-container>

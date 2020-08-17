@@ -71,7 +71,8 @@ export declare enum EAction {
     DELETE = 6,
     BLUR = 7,
     FOCUS = 8,
-    PANELOPEN = 9
+    PANELOPEN = 9,
+    AUTOCOMPLETEINIT = 10
 }
 export interface IRequest {
     url: string;

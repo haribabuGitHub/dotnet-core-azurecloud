@@ -79,7 +79,8 @@ export enum EAction {
   DELETE,
   BLUR,
   FOCUS,
-  PANELOPEN
+  PANELOPEN,
+  AUTOCOMPLETEINIT
 }
 
 export interface IRequest {
