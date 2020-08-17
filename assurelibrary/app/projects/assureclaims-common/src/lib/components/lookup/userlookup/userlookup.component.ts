@@ -133,7 +133,6 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
       }
       this.selectedIndex = tabInfo.index;      
       setTimeout(() => {this.baseLookup.showGrid = true });
-      this.baseLookup.showGrid = true;
       //this.baseLookup.reloadLookupGrid();
     }
   }
