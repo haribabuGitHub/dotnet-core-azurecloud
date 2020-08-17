@@ -10,6 +10,7 @@ namespace Claims.ResourceAPI.Controllers
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Models;
+    using Claims.ResourceAPI.Resources;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
@@ -69,15 +70,22 @@ namespace Claims.ResourceAPI.Controllers
         /// <summary>
         /// Initializes a new instance of the <see cref="ResourceController"/> class.
         /// </summary>
+        /// <param name="resources">the resources.</param>
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
-        public ResourceController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
+        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
+            this.IResources = resources;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
+
+        /// <summary>
+        /// The IResources.
+        /// </summary>
+        private IResources IResources;
 
         /// <summary>
         /// Gets the client identifier.
@@ -238,9 +246,10 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                ResourceProvider resourceProvider = new ResourceProvider();
+                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
+                this.IResources = resourceProvider;
                 Resources pageResources = new Resources();
-                pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+                pageResources.Embedded.PageResources = this.IResources.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
                 return new OkObjectResult(pageResources);
             }
             catch (Exception ex)
@@ -260,10 +269,11 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                ResourceProvider resourceProvider = new ResourceProvider();
+                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
+                this.IResources = resourceProvider;
                 Resources pageResources = new Resources();
                 int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
-                pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+                pageResources.Embedded.PageResources = this.IResources.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
                 return new OkObjectResult(pageResources);
             }
             catch (Exception ex)
@@ -283,8 +293,9 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                ResourceProvider resourceProvider = new ResourceProvider();
-                return new OkObjectResult(resourceProvider.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
+                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
+                this.IResources = resourceProvider;
+                return new OkObjectResult(this.IResources.GetGridState(gridid, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception ex)
             {
@@ -303,8 +314,9 @@ namespace Claims.ResourceAPI.Controllers
             try
             {
                 GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
-                ResourceProvider resourceProvider = new ResourceProvider();
-                globalResourcesHalModel.Embedded.GlobalResources = resourceProvider.GetGlobalResources(this.UserLogin, this.configKeys, this.connectionStringKeys);
+                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
+                this.IResources = resourceProvider;
+                globalResourcesHalModel.Embedded.GlobalResources = this.IResources.GetGlobalResources(this.configKeys, this.connectionStringKeys);
                 return new OkObjectResult(globalResourcesHalModel);
             }
             catch (Exception ex)
