@@ -303,7 +303,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
             });
           } else {
             const filteredValue = this.resultValue.filter((x) => x.id === val.id);
-            if (!filteredValue) {
+            if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
               this.resultValue.push(val);
               this.lookupDisplayFn(val);
             }
