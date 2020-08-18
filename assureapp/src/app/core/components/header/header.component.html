@@ -96,13 +96,13 @@
     </button>
   </div> -->
   <div class="navbar-right">
-  <div class="user d-inline-block">
+  <div class="user d-inline-block userleft">
     <nav class="nav">
       <ul class="nav-list nav-list--cleared">
         <li class="nav-item active">
           <a routerlinkactive="active" class="active nav-link" aria-label="Utility Menu"
           style="padding: 0%; cursor: pointer;" title="" rel="" target="_self"
-            [routerLink]="['/utilities']">
+            [routerLink]="['/utilities']" matTooltip="Menu">
             <mat-icon class="mat-icon material-icons mat-icon-no-color admin-font">
               admin_panel_settings
             </mat-icon>
@@ -111,15 +111,6 @@
       </ul>
     </nav>
   </div>
-  <button class="btn btn-empty p-0 logout-list logout" type="button" (click)="logout()">
-    <span>
-      <div class="account-avatar">
-        <mat-icon class="mat-icon material-icons mat-icon-no-color">
-          login
-        </mat-icon>
-      </div>
-    </span>
-  </button>
   <div class="user d-inline-block">
     <button class="btn btn-empty p-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
       <span class="name">
@@ -131,5 +122,16 @@
       </span>
     </button>
   </div>
+  <button class="btn btn-empty p-0 logout-list logout" type="button" (click)="logout()"
+  [matTooltip]="config.configservice.Resource.logout">
+    <span>
+      <div class="account-avatar">
+        <mat-icon class="mat-icon material-icons mat-icon-no-color">
+          login
+        </mat-icon>
+      </div>
+    </span>
+  </button>
+
   </div>
 </nav>

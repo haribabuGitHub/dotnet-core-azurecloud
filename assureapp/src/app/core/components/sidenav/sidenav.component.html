@@ -15,7 +15,7 @@
             *ngIf="workScreen.title !== ''">
             <i class="iconsminds-digital-drawing"></i>{{workScreen.title}}
           </a>
-          <mat-icon *ngIf="isFormDirty" class="material-icons left-material-icons-fdm">create</mat-icon>
+          <mat-icon *ngIf="workScreen?.name === currentselection?.name && isFormDirty" class="material-icons left-material-icons-fdm">create</mat-icon>
         </li>
       </ul>
     </div>

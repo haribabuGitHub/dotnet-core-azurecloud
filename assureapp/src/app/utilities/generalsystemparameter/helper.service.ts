@@ -316,7 +316,7 @@ export class GeneralsystemparameterService {
       //execSummaryNotesThreshold: [0],
       //execSummarySplitThreshold: [0],
       fnolReserve: [false],
-      autoFillDpteid: [{ shortCode: '', desc: '', id: 0 }],
+      autoFillDpteid: [{ value: { shortCode: '', desc: '', id: 0 } }, Validators.required],
       useToken: [0], // doubt
       useTokenActivationCode: [''], // doubt
       tokenApiHitCount: [''],
