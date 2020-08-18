@@ -335,6 +335,8 @@ export class OrghlookupComponent extends BaseComponent
       case EAction.ONREADY:
         const treeResponse = this.treeData;
         const defaultlevelCode = treeResponse['selectedlevel'];
+        this.errorText = treeResponse['errorText'];
+
         // tslint:disable-next-line: prefer-for-of
         for (let i = 0; i < this.orghLevel.length; i++) {
           const l = this.orghLevel[i];
@@ -343,7 +345,6 @@ export class OrghlookupComponent extends BaseComponent
             break;
           }
         }
-        this.errorText = treeResponse['errorText'];
         break;
       default:
         break;

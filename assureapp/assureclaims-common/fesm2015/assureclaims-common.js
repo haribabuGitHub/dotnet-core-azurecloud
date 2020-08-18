@@ -6036,7 +6036,7 @@ class TreeComponent {
                         $('#treecontainer').jstree(true)._data.core.state.core.open = [];
                     }
                     else {
-                        this.rghChildNode.parentFuncId = obj.original.id;
+                        // this.rghChildNode.parentFuncId = obj.original.id;
                         /** @type {?} */
                         let requestI = {
                             url: obj.original._links.children.href,
@@ -8405,6 +8405,7 @@ class OrghlookupComponent extends BaseComponent {
                     const treeResponse = this.treeData;
                     /** @type {?} */
                     const defaultlevelCode = treeResponse['selectedlevel'];
+                    this.errorText = treeResponse['errorText'];
                     // tslint:disable-next-line: prefer-for-of
                     for (let i = 0; i < this.orghLevel.length; i++) {
                         /** @type {?} */
@@ -8414,7 +8415,6 @@ class OrghlookupComponent extends BaseComponent {
                             break;
                         }
                     }
-                    this.errorText = treeResponse['errorText'];
                     break;
                 default:
                     break;
