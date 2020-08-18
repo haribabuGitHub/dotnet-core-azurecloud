@@ -183,7 +183,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="pagename">The pagename.</param>
         /// <returns>the dictionary value.</returns>
         [HttpOptions]
-        [Route("pages/{pagename:alpha}/resources")]
+        [Route("pages/{pagename}/resources")]
         public IActionResult GetOptionsResourceByPageName(string pagename)
         {
             List<Link> links = new List<Link>();
@@ -242,7 +242,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="pagename">Name of the page.</param>
         /// <returns>the dictionary value.</returns>
         [HttpGet]
-        [Route("pages/{pagename:alpha}/resources", Name = "PageResourcesByPageName")]
+        [Route("pages/{pagename}/resources", Name = "PageResourcesByPageName")]
         public IActionResult GetResourceByPageName([FromRoute]string pagename)
         {
             try
@@ -265,7 +265,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="gridid">The grid identifier.</param>
         /// <returns>the dictionary value.</returns>
         [HttpGet]
-        [Route("grids/{gridid:alpha}/state", Name = "GridState")]
+        [Route("grids/{gridid}/state", Name = "GridState")]
         public IActionResult GetGridState([FromRoute]string gridid)
         {
             try
