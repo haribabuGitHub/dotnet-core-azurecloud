@@ -7,6 +7,8 @@
 [ASSIGN %%1=ADD_USER_GRID_STATE(0, 0 , codelookuptextnew ,{ "columns":[ { "colId":"shortCode"replacecomma "headerName":"Short Code"replacecomma "field":"shortCode"replacecomma "width": 80 replacecomma "minWidth":80replacecomma "filter":falsereplacecomma "hide":false }replacecomma { "colId":"desc"replacecomma "headerName":"Description"replacecomma "field":"desc"replacecomma "minWidth":80 replacecomma "width": 180replacecomma "hide":falsereplacecomma "cellRenderer":"simpleCellRenderer"replacecomma "enablehiding":truereplacecomma "filter":false }replacecomma { "colId":"parentDesc"replacecomma "headerName":"Parent Code"replacecomma "field":"parentDesc"replacecomma "minWidth":80 replacecomma "width": 180 replacecomma "hide":falsereplacecomma "enablehiding":truereplacecomma "filter":false } ] })]
 
 [ASSIGN %%1=ADD_GLOBAL_RESOURCE(0,1033,ResourceAPI.Get,3,Error occured while accessing ResourceAPI ,,,csc)]
+[ASSIGN %%1=ADD_GLOBAL_RESOURCE(0,1033,SystemParameter.IncorrectActivationCode,3,Incorrect activation code. Please contact DXC Assure Claims sales if you are interested in purchasing the DXC Assure Claims General Claim Activation Code.,,,csc)]
+[ASSIGN %%1=ADD_GLOBAL_RESOURCE(0,1033,SysSettings.Delete,3,An error occured while clearing System Settings,,,csc)]
 
 ;General System Parameter Setup
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,incidentCollection:option1,13,Off,,,csc)]
