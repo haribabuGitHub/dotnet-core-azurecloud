@@ -659,8 +659,13 @@ export class GeneralsystemparameterService {
 
   validateform(formgroup: FormGroup): boolean {
     let isValidForm = true;
-    if (formgroup.controls.autoPopulateDpt && formgroup.controls.autoFillDpteid.value.id <= 0) {
+    if (formgroup.controls.autoPopulateDpt.value && formgroup.controls.autoFillDpteid.value.id <= 0) {
       this.messageService.Error(this.config.configservice.Resource.selectDeptForAutoPopulation);
+      isValidForm = false;
+    }
+
+    if (formgroup.controls.tmEmailNotification.value > 0 && formgroup.controls.tmEmailUsersList.value.length == 0) {
+      this.messageService.Error(this.config.configservice.Resource.selectUserFormailNotification);
       isValidForm = false;
     }
     return isValidForm;
