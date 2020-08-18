@@ -28,6 +28,7 @@ import { Action as GridAction } from '../../grid/gridaction';
 })
 export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @ViewChild('searchInput', { read: ElementRef, static: false }) searchInput: ElementRef<HTMLInputElement>;
+  @ViewChild('searchInput', { read: MatAutocompleteTrigger, static: false }) searchInputAutoTrigger;
   @ViewChild('input', { static: false }) searchInput2: MatAutocompleteTrigger;
   @ViewChild('auto', { static: false }) matAutocomplete: MatAutocomplete;
   @ViewChild('lookupformfield', { read: ElementRef, static: false }) lookupformfield: ElementRef;
@@ -113,6 +114,22 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     if (this.lookupType === this.lookupTypeValues.SINGLE) {
       this.calcWidth();
+    }
+    if(this.searchInputAutoTrigger)
+    {
+      this.searchInputAutoTrigger.panelClosingActions.subscribe(
+        (result) => {
+          let selectedOption = undefined;
+          if(this.searchInputAutoTrigger.activeOption && this.searchInputAutoTrigger.autocomplete){
+            selectedOption = {};
+            selectedOption.option = this.searchInputAutoTrigger.activeOption;
+            selectedOption.source = this.searchInputAutoTrigger.autocomplete;
+          }
+          if(selectedOption){
+            this.selected(selectedOption);
+          }
+        }
+      );
     }
   }
 
