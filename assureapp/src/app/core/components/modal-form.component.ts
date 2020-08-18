@@ -19,17 +19,8 @@ export class ModalFormComponent implements OnInit, AfterContentInit {
   }
 
   ngAfterContentInit() {
-    console.log(this.formGroup.value); // {firstName: "", lastName: ""}
-    console.log(this.formGroup.dirty);
-    console.log(Object.getOwnPropertyNames(this.formGroup)); // seems correct?
     this.formGroup.valueChanges.subscribe(() => {
       this.routeNavigationService.setFormCtrl(this.formGroup);
-      console.groupCollapsed('value change');
-      console.log('value', this.formGroup.value);
-      console.log('valid', this.formGroup.valid);
-      console.log('dirty', this.formGroup.dirty);
-      console.groupEnd()
-
-    })
+    });
   }
 }

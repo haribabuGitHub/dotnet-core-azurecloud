@@ -1,9 +1,11 @@
 .example-chip-list {
   width: 100%;
 }
-.btnhieght{
+
+.btnhieght {
   height: 50px;
 }
+
 .mat-input-element {
   animation: cdk-text-field-autofill-end 0s 1ms;
   margin-top: -0.0625em;
@@ -186,32 +188,51 @@ assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field
 }
 
 .mat-select-arrow {
-    width: 0;
-    height: 0;
-    border-left: 7px solid transparent !important;
-    border-right: 7px solid transparent !important;
-    border-top: 7px solid !important;
-    margin: 0 4px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent !important;
+  border-right: 7px solid transparent !important;
+  border-top: 7px solid !important;
+  margin: 0 4px;
 }
 
 .disabled {
-cursor: not-allowed;
+  cursor: not-allowed;
   pointer-events: none;
+
   .mat-form-field-suffix {
     opacity: 0.3;
   }
+
   .mat-form-field-underline {
-    background-color: var(--lightGrey,#d9d9d9)
+    background-color: var(--lightGrey, #d9d9d9)
   }
+
   ::ng-deep {
+
     .mat-form-field-label-wrapper label mat-label,
     .mat-hint,
     input {
       color: var(--darkGrey, #666666);
     }
+
     .mat-form-field-ripple,
     .mat-form-field-underline {
-      background-color: var(--lightGrey,#d9d9d9)
+      background-color: var(--lightGrey, #d9d9d9)
     }
   }
+}
+
+
+.dialog {
+  position: fixed;
+  z-index: 3300;
+  right: 0px;
+  bottom: 0px;
+  top: 54px !important;
+  left: 0px;
+}
+
+.outermodalpadding {
+  padding: 15px;
 }

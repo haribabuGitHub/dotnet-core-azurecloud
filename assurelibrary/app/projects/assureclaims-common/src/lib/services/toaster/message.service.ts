@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../startup/configurationsetup.service';
 import { Injectable } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 
@@ -5,15 +6,18 @@ import { ToastrService } from 'ngx-toastr';
   providedIn: 'root'
 })
 export class MessageService {
-
+  toasterTime = 2000;
   constructor(
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private config: ConfigurationsetupService
+
   ) {
+
   }
 
   Success(message: string, header?: string) {
     this.toastr.success(message, header, {
-      disableTimeOut: true,
+      timeOut: parseInt(this.config.configservice.Settings.toasterDisplayTime, 0),
       positionClass: 'toast-bottom-right',
     });
   }

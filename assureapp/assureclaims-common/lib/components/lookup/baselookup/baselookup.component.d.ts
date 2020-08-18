@@ -36,7 +36,8 @@ export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
     disabled: boolean;
     displayFn: (input: any) => '';
     node: string;
-    setSelectionResult: (input: any) => [{}];
+    setSelectionResult: (input: any, result: any) => [{}];
+    lookupGridEvent: (input: any) => boolean;
     gridStateRequest: IRequest;
     resultChange: EventEmitter<T | Array<T>>;
     lookupEvent: EventEmitter<EAction>;
@@ -59,11 +60,13 @@ export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
     gridModeValues: typeof GridMode;
     calcRight: any;
     calcBottom: any;
+    showGrid: boolean;
     constructor(lookupService: LookupService, commonServiceEvent: Helper, gridService: GridService);
     templateRef: TemplateRef<any>;
     ngOnInit(): void;
     ngAfterViewInit(): void;
     gridEventResponse: (ev: any) => void;
+    gridResponse: (ev: any) => void;
     open: (event: any) => void;
     openPanelList: (event: any) => void;
     calcWidth: () => void;

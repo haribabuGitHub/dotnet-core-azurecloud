@@ -1,3 +1,4 @@
+import { RouteNavigationService } from './../../core/services/route-navigation.service';
 import { GlobalSearchService } from './../../core/services/global-search.service';
 import { MessageService, ResizeService } from 'assureclaims-common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
@@ -51,6 +52,7 @@ export class GeneralsystemparameterComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService,
     private messageService: MessageService,
+    private routeNavigationService: RouteNavigationService,
     private resizeSvc: ResizeService, private globalSearchService: GlobalSearchService) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -93,6 +95,7 @@ export class GeneralsystemparameterComponent implements OnInit {
           response.errors.length === 0)) {
         this.generalsettingForm.markAsPristine();
         this.generalsettingForm.markAsUntouched();
+        this.routeNavigationService.setFormCtrl(this.generalsettingForm);
         this.messageService.Success('Saved Successfully.');
       }
     });
@@ -102,9 +105,6 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.toolbarList = [{ rel: 'save', title: 'save' }];
     this.globalSearchService.searchTerm.subscribe((newValue: string) => {
       this.searchTerm = newValue;
-      // Object.keys(this.resources).filter((x) => {
-
-      // });
     });
     this.generalsettingForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {

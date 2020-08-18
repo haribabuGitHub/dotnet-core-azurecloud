@@ -1,6 +1,7 @@
+import { MainService } from './main.service';
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
-import { ResizeService, SCREEN_SIZE } from 'assureclaims-common';
+import { ResizeService, SCREEN_SIZE, ConfigurationsetupService } from 'assureclaims-common';
 import { MatSidenav } from '@angular/material';
 import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';
@@ -21,7 +22,10 @@ export class MainComponent implements OnInit {
   error = false;
   mode = 'side';
   constructor(private router: Router, private activatedRoute: ActivatedRoute,
-    private sharedServiceEvent: SharedService, private resizeSvc: ResizeService) {
+    private sharedServiceEvent: SharedService,
+    private resizeSvc: ResizeService,
+    private config: ConfigurationsetupService,
+    private mainService: MainService) {
 
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -60,6 +64,9 @@ export class MainComponent implements OnInit {
       }
     });
 
+    this.mainService.getSettings().subscribe((response) => {
+      this.config.configservice.Settings = response.settings;
+    });
   }
 
 

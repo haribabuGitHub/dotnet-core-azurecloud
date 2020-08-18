@@ -6,9 +6,11 @@ import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor } from '@angular/forms';
 import { Helper } from '../../../helpers/grid/helper';
+import { LookupService } from '../../../services/lookup/lookup.service';
 export declare class UserLookupComponent extends BaseComponent implements ControlValueAccessor {
     private commonServiceEvent;
-    appFoo: BaselookupComponent<IUsers | Array<IUsers>>;
+    private lookupService;
+    baseLookup: BaselookupComponent<IUsers | Array<IUsers>>;
     id: string;
     lookupType: ELookupType;
     mode: Mode;
@@ -16,11 +18,13 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     label: string;
     key: string;
     required: boolean;
+    myUserGridRequest: IRequest;
     userGridRequest: IRequest;
     groupGridRequest: IRequest;
     userGridStateRequest: IRequest;
     groupGridStateRequest: IRequest;
     resourceRequest: IRequest;
+    lookupResourceRequest: IRequest;
     disabled: false;
     userlookupoptions: Array<EUserLookupOptions>;
     resultChange: EventEmitter<IUsers | Array<IUsers>>;
@@ -34,7 +38,8 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     gridStateRequest: IRequest;
     gridId: string;
     rowIdentity: string;
-    constructor(commonServiceEvent: Helper);
+    resources: any;
+    constructor(commonServiceEvent: Helper, lookupService: LookupService);
     ngOnInit(): void;
     registerOnChangeFn: (value: any) => void;
     registerOnTouchFn: () => void;
@@ -43,11 +48,13 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     getUsersList: () => void;
     getGroupsList: () => void;
     tabSelection: (tabInfo: any) => void;
+    gridEventResponse: (ev: any) => boolean;
     displayFn: (user: IUsers) => string;
-    setResult: (val: any) => any[];
+    setResult: (val: any, baseResult: any) => any[];
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
     setDisabledState(value: any): void;
     private UpdateLookupOptions;
+    private GetLookupResources;
 }
