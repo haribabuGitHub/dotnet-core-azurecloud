@@ -134,11 +134,6 @@ namespace Claims.CodesAPI.Models
         public string Lookupmode { get; set; }
 
         /// <summary>
-        /// Gets or sets the Filter.
-        /// </summary>
-        public string Filter { get; set; }
-
-        /// <summary>
         /// Gets or sets the UserId.
         /// </summary>
         public int UserId { get; set; }
@@ -181,6 +176,11 @@ namespace Claims.CodesAPI.Models
         /// The option flag.
         /// </value>
         public string OptionFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Group Name string.
+        /// </summary>
+        public string GroupName { get; set; }
     }
 
     /// <summary>
@@ -241,36 +241,16 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string UserType { get; set; }
 
-        /// <summary>
-        /// Gets or sets the Text.
-        /// </summary>
-        /// <value>
-        /// The Text.
-        /// </value>
-        public string Text { get; set; }
     }
 
+    /// <summary>
+    /// SystemGroupsRequestParams.
+    /// </summary>
     public class SystemGroupsRequestParams
     {
         /// <summary>
-        /// Gets or sets the lookup string.
+        /// Gets or sets the Group Name string.
         /// </summary>
-        public string Lookupmode { get; set; }
-
-        /// <summary>
-        /// Gets or sets the UserType.
-        /// </summary>
-        /// <value>
-        /// The UserType.
-        /// </value>
-        public string UserType { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Text.
-        /// </summary>
-        /// <value>
-        /// The Text.
-        /// </value>
-        public string Text { get; set; }
+        public string GroupName { get; set; }
     }
 }
