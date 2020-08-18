@@ -6429,7 +6429,7 @@ var TreeComponent = /** @class */ (function () {
                         $('#treecontainer').jstree(true)._data.core.state.core.open = [];
                     }
                     else {
-                        this.rghChildNode.parentFuncId = obj.original.id;
+                        // this.rghChildNode.parentFuncId = obj.original.id;
                         /** @type {?} */
                         var requestI = {
                             url: obj.original._links.children.href,
@@ -8980,6 +8980,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                     var treeResponse = _this.treeData;
                     /** @type {?} */
                     var defaultlevelCode = treeResponse['selectedlevel'];
+                    _this.errorText = treeResponse['errorText'];
                     // tslint:disable-next-line: prefer-for-of
                     for (var i = 0; i < _this.orghLevel.length; i++) {
                         /** @type {?} */
@@ -8989,7 +8990,6 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                             break;
                         }
                     }
-                    _this.errorText = treeResponse['errorText'];
                     break;
                 default:
                     break;

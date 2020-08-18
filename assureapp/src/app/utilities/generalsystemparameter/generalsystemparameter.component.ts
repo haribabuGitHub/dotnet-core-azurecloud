@@ -1,6 +1,6 @@
 import { RouteNavigationService } from './../../core/services/route-navigation.service';
 import { GlobalSearchService } from './../../core/services/global-search.service';
-import { MessageService, ResizeService } from 'assureclaims-common';
+import { MessageService, ResizeService, ConfigurationsetupService } from 'assureclaims-common';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
@@ -52,6 +52,7 @@ export class GeneralsystemparameterComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService,
     private messageService: MessageService,
+    private config: ConfigurationsetupService,
     private routeNavigationService: RouteNavigationService,
     private resizeSvc: ResizeService, private globalSearchService: GlobalSearchService) {
     this.resizeSvc.onResize$
@@ -77,17 +78,20 @@ export class GeneralsystemparameterComponent implements OnInit {
         if (this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors != null) {
           if (this.generalsettingForm.controls[key].errors.required) {
             this.isformValid = false;
-            console.log('test status', key + ' ---------- ' + this.generalsettingForm.controls[key].status);
           }
         }
       });
 
       if (!this.isformValid) {
-        this.messageService.Error("Not all required fields comtain a value.");
+        this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
         return false;
       }
     }
 
+    let isValidForm = this.helper.validateform(this.generalsettingForm);
+    if (!isValidForm) {
+      return false;
+    }
     this.helper.save(setting).subscribe((response) => {
 
       if (response !== undefined && response !== null &&
