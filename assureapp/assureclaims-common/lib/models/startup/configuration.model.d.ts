@@ -11,6 +11,12 @@ export interface IConfig {
     ButtonIcon: {
         [key: string]: string;
     };
+    Settings: {
+        [key: string]: string;
+    };
+    Resource: {
+        [key: string]: string;
+    };
 }
 export declare enum RequiredFormat {
     UNDERLINE = 0,

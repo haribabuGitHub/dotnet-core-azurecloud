@@ -1,47 +1,56 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblEvtNumPrefix"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_evPrefix" [text]="resources.lblEvtNumPrefix"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput formControlName="evPrefix" maxLength="3">
+        <assureclaims-common-textinput id="evPrefix" arialabelledby="lbl_evPrefix" formControlName="evPrefix"
+          maxLength="3">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblOrgEvtCap"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_evCaptionLevel" [text]="resources.lblOrgEvtCap"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
-          formControlName="evCaptionLevel"></assureclaims-common-dropdown>
+        <assureclaims-common-dropdown id="evCaptionLevel" arialabelledby="lbl_evCaptionLevel" sizes="fitContent"
+          margin="small" [options]="orghLevel" formControlName="evCaptionLevel"></assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblInclYrInEvtNum"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_evIncludeYearFlag" [text]="resources.lblInclYrInEvtNum">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="evIncludeYearFlag">
+        <assureclaims-common-checkbox id="evIncludeYearFlag" arialabelledby="lbl_evIncludeYearFlag"
+          labelPosition="after" formControlName="evIncludeYearFlag">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUseQltyMgmt4Evts"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useQualityMgt" [text]="resources.lblUseQltyMgmt4Evts">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="useQualityMgt">
+        <assureclaims-common-checkbox id="useQualityMgt" arialabelledby="lbl_useQualityMgt" labelPosition="after"
+          formControlName="useQualityMgt">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUsePSORepSys"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_usePSOReportingSys" [text]="resources.lblUsePSORepSys">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="usePSOReportingSys">
+        <assureclaims-common-checkbox id="usePSOReportingSys" arialabelledby="lbl_usePSOReportingSys"
+          labelPosition="after" formControlName="usePSOReportingSys">
         </assureclaims-common-checkbox>
       </div>
     </div>
-    
+  
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblExcludeEvtTypeInPSO"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_psoEventTypes" [text]="resources.lblExcludeEvtTypeInPSO">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        <assureclaims-common-code-lookup id="psoEventTypes" arialabelledby="lbl_psoEventTypes"
+          [label]="resources.lblExcludeEvtTypeInPSO" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="psoEventTypes">
         </assureclaims-common-code-lookup>

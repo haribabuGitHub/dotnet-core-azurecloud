@@ -6,13 +6,9 @@
 
 
 <dxc-dialog *ngIf="isPanelOpen1" isCloseVisible="true" (onCloseClick)="isPanelOpen1 = !isPanelOpen1">
-  <div style="padding: 15px;">
-    <div style="    color: #ffffff;
-    background-color: #175782 !important;
-    border-color: #175782 !important;
-    display: flex;
-    padding: 0% 1.2% 0% 1.2% !important;">
-      <h4 class="modal-title">{{label}}</h4>
+  <div class="outermodalpadding">
+    <div class="headerlabel">
+      <h5 class="modal-title">{{label}}</h5>
     </div>
     <div class="mb-2 mt-2 btnhieght">
       <assureclaims-common-button iconname="search" (onclick)="search()">
@@ -67,7 +63,5 @@
         </assureclaims-common-grid>
       </div>
     </mat-drawer-container>
-
   </div>
-
 </dxc-dialog>
