@@ -1715,7 +1715,7 @@ namespace Claims.Db
             {
                 if (p_iClientId != 0)
                 {
-                    string sBaseConnString = ConfigurationManager.ConnectionStrings["rmATenantSecurity"].ConnectionString;
+                    string sBaseConnString = ConfigurationExtensions.AsEnumerable(configurationRoot).FirstOrDefault(x => x.Key.Equals("rmATenantSecurity")).Value;
                     Dictionary<string, int> objParams = new Dictionary<string, int>();
                     objParams.Add("CLIENT_ID", p_iClientId);
                     string sSQL = String.Format("SELECT {0} FROM CLIENT INNER JOIN CLIENT_DETAIL ON CLIENT.CLIENT_ID = CLIENT_DETAIL.CLIENT_ID WHERE CLIENT_DETAIL.CLIENT_ID={1}", "ViewDataSource", "~CLIENT_ID~");
@@ -1725,7 +1725,6 @@ namespace Claims.Db
                 else
                 {
                     sConnString = ConfigurationExtensions.GetConnectionString(configurationRoot, "ViewDataSource");
-                   // sConnString = ConfigurationManager.ConnectionStrings["ViewDataSource"].ConnectionString;
                 }
                 if (resourceGlobalCache.ContainsKey(sKey))
                 {
@@ -1807,7 +1806,7 @@ namespace Claims.Db
             get {
                 return new ConfigurationBuilder()
                     .SetBasePath(Directory.GetCurrentDirectory())
-                    .AddJsonFile("sqlconnectionstring.json", optional: true)
+                    .AddJsonFile("appsettings.json", optional: true)
                     .Build();
             }
         } 
@@ -1843,7 +1842,7 @@ namespace Claims.Db
                 //todo optimize the code here
                 if (p_iClientId != 0)
                 {
-                    string sBaseConnString = ConfigurationManager.ConnectionStrings["rmATenantSecurity"].ConnectionString;
+                    string sBaseConnString = ConfigurationExtensions.AsEnumerable(configurationRoot).FirstOrDefault(x => x.Key.Equals("rmATenantSecurity")).Value;
                     Dictionary<string, int> objParams = new Dictionary<string, int>();
                     objParams.Add("CLIENT_ID", p_iClientId);
                     string sSQL = String.Format("SELECT {0} FROM CLIENT INNER JOIN CLIENT_DETAIL ON CLIENT.CLIENT_ID = CLIENT_DETAIL.CLIENT_ID WHERE CLIENT_DETAIL.CLIENT_ID={1}", "ViewDataSource", "~CLIENT_ID~");
@@ -1852,7 +1851,7 @@ namespace Claims.Db
                 }
                 else
                 {
-                    sConnString = ConfigurationManager.ConnectionStrings["ViewDataSource"].ConnectionString;
+                    sConnString = ConfigurationExtensions.GetConnectionString(configurationRoot, "ViewDataSource");
                 }
                 if (resourceLocalCache.ContainsKey(sKey))
                 {
@@ -1934,7 +1933,7 @@ namespace Claims.Db
             {
                 if (p_iClientId != 0)
                 {
-                    string sBaseConnString = ConfigurationManager.ConnectionStrings["rmATenantSecurity"].ConnectionString;
+                    string sBaseConnString = ConfigurationExtensions.AsEnumerable(configurationRoot).FirstOrDefault(x => x.Key.Equals("rmATenantSecurity")).Value;
                     Dictionary<string, int> objParams = new Dictionary<string, int>();
                     objParams.Add("CLIENT_ID", p_iClientId);
                     string sSQL = String.Format("SELECT {0} FROM CLIENT INNER JOIN CLIENT_DETAIL ON CLIENT.CLIENT_ID = CLIENT_DETAIL.CLIENT_ID WHERE CLIENT_DETAIL.CLIENT_ID={1}", "ViewDataSource", "~CLIENT_ID~");
