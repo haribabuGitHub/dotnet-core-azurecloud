@@ -118,11 +118,48 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
+        /// PostSave method for General System Parameter.
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">GeneralSystemParameter instance.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="configKeys">AppSetting Keys.</param>
+        /// <param name="authToken">Authentication  Token.</param>
+        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        {
+            this.UpdatePrefXML(objGeneralSystemParameter.IgnoreSSNChecking, objUserLogin);
+
+            try
+            {
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("RiskmasterBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                    }
+
+                    httpClient.DeleteAsync("riskmasterapi/syssettings/clear");
+                }
+            }
+            catch (Exception)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("SysSettings.Delete", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString());
+                objApiMessage.Type = MessageType.ERROR;
+                objGeneralSystemParameter.Errors.Add(objApiMessage);
+                return;
+            }
+        }
+
+        /// <summary>
         /// This function updates the user pref xml for the value of  ignoring SSN check.
         /// </summary>
         /// <param name="ignoreSSN">Whether to ignore SSN check or not.</param>
         /// <param name="objUserLogin">UserLogin instance.</param>
-        internal void UpdatePrefXML(bool ignoreSSN, UserLogin objUserLogin)
+        private void UpdatePrefXML(bool ignoreSSN, UserLogin objUserLogin)
         {
             string sSQL = string.Empty;
             string sXml = string.Empty;

@@ -2212,6 +2212,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkMon = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkMon"] = value;
                 }
             }
         }
@@ -2228,6 +2231,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkTue = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkTue"] = value;
                 }
             }
 
@@ -2245,6 +2251,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkWed = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkWed"] = value;
                 }
             }
 
@@ -2262,6 +2271,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkThu = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkThu"] = value;
                 }
             }
 
@@ -2279,6 +2291,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkFri = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkFri"] = value;
                 }
             }
 
@@ -2296,6 +2311,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkSat = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkSat"] = value;
                 }
             }
 
@@ -2313,6 +2331,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bWorkSun = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WorkSun"] = value;
                 }
             }
 
@@ -2330,6 +2351,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bDateStampFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DateStampFlag"] = value;
                 }
             }
 
@@ -2346,6 +2370,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bFreezeTextFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FreezeTextFlag"] = value;
                 }
             }
 
@@ -2363,6 +2390,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift1Name = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift1Name"] = value;
                 }
             }
 
@@ -2380,6 +2410,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift2Name = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift2Name"] = value;
                 }
             }
 
@@ -2397,6 +2430,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift3Name = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift3Name"] = value;
                 }
             }
 
@@ -2414,6 +2450,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift1Start = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift1Start"] = value;
                 }
             }
         }
@@ -2430,6 +2469,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift2Start = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift2Start"] = value;
                 }
             }
         }
@@ -2446,6 +2488,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift3Start = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift3Start"] = value;
                 }
             }
         }
@@ -2462,6 +2507,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift1End = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift1End"] = value;
                 }
             }
         }
@@ -2478,6 +2526,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift2End = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift2End"] = value;
                 }
             }
         }
@@ -2494,6 +2545,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sShift3End = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Shift3End"] = value;
                 }
             }
         }
@@ -2509,6 +2563,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iESSP = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ESSP"] = value;
                 }
             }
 
@@ -2526,6 +2583,10 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iClientStatusCode = value;
+
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ClientStatusCode"] = value;
                 }
             }
 
@@ -2543,6 +2604,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDateInstalled = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DateInstalled"] = value;
                 }
             }
         }
@@ -2559,6 +2623,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sAddr1 = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Addr1"] = value;
                 }
             }
         }
@@ -2575,6 +2642,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sAddr2 = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Addr2"] = value;
                 }
             }
         }
@@ -2591,6 +2661,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sCity = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["City"] = value;
                 }
             }
         }
@@ -2607,6 +2680,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sState = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["State"] = value;
                 }
             }
         }
@@ -2623,6 +2699,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sZipCode = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ZipCode"] = value;
                 }
             }
         }
@@ -2639,6 +2718,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sPhoneNumber = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PhoneNumber"] = value;
                 }
             }
         }
@@ -2655,6 +2737,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sFaxNumber = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FaxNumber"] = value;
                 }
             }
         }
@@ -2671,6 +2756,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sPrimaryContact = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PrimaryContact"] = value;
                 }
             }
         }
@@ -2687,6 +2775,10 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sPrimaryTitle = value;
+
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PrimaryTitle"] = value;
                 }
             }
         }
@@ -2703,6 +2795,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sSecondaryContact = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SecondaryContact"] = value;
                 }
             }
         }
@@ -2719,6 +2814,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sSecondaryTitle = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SecondaryTitle"] = value;
                 }
             }
         }
@@ -2735,6 +2833,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDataEntryContact = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DataEntryContact"] = value;
                 }
             }
         }
@@ -2751,6 +2852,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDataEntryTitle = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DataEntryTitle"] = value;
                 }
             }
         }
@@ -2766,6 +2870,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sReportingContact = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ReportingContact"] = value;
                 }
             }
         }
@@ -2782,6 +2889,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sReportingTitle = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ReportingTitle"] = value;
                 }
             }
         }
@@ -2798,6 +2908,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDeptMgrContact = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DeptMgrContact"] = value;
                 }
             }
         }
@@ -2814,6 +2927,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDeptMgrTitle = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DeptMgrTitle"] = value;
                 }
             }
         }
@@ -2830,6 +2946,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sAccountingContact = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AccountingContact"] = value;
                 }
             }
         }
@@ -2846,6 +2965,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sAccountingTitle = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AccountingTitle"] = value;
                 }
             }
         }
@@ -2862,6 +2984,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDTGProduct = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DTGProduct"] = value;
                 }
             }
         }
@@ -2878,6 +3003,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDTGVersion = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DTGVersion"] = value;
                 }
             }
         }
@@ -2894,6 +3022,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sHardware = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Hardware"] = value;
                 }
             }
         }
@@ -2909,6 +3040,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sPrinter = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["Printer"] = value;
                 }
             }
         }
@@ -2925,6 +3059,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDistributionMedia = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DistributionMedia"] = value;
                 }
             }
         }
@@ -2941,6 +3078,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sModemPhone = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ModemPhone"] = value;
                 }
             }
         }
@@ -2957,6 +3097,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDTGSupportPhone = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DTGSupportPhone"] = value;
                 }
             }
         }
@@ -2973,6 +3116,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sEvPrefix = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EvPrefix"] = value;
                 }
             }
         }
@@ -2989,6 +3135,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bEvIncYearFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EvIncYearFlag"] = value;
                 }
             }
 
@@ -3006,6 +3155,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sDBReleaseNumber = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DBReleaseNumber"] = value;
                 }
             }
         }
@@ -3022,6 +3174,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bFundsAccountLink = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FundsAccountLink"] = value;
                 }
             }
 
@@ -3039,6 +3194,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseFundsSubAcc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseFundsSubAcc"] = value;
                 }
             }
 
@@ -3056,6 +3214,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bPrintOSHADesc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PrintOSHADesc"] = value;
                 }
             }
 
@@ -3073,6 +3234,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sHierarchyLevel = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["HierarchyLevel"] = value;
                 }
             }
         }
@@ -3089,6 +3253,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iPrintClaimsAdmin = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PrintClaimsAdmin"] = value;
                 }
             }
 
@@ -3106,6 +3273,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bEVTypeAccFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EVTypeAccFlag"] = value;
                 }
             }
 
@@ -3123,6 +3293,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bSMLimitDirect = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SMLimitDirect"] = value;
                 }
             }
 
@@ -3141,6 +3314,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sSMTPServer = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SMTPServer"] = value;
                 }
             }
         }
@@ -3158,6 +3334,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sSenderAlternateDomain = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SenderAlternateDomain"] = value;
                 }
             }
         }
@@ -3174,6 +3353,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sSenderReplytoDomain = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SenderReplytoDomain"] = value;
                 }
             }
         }
@@ -3190,6 +3372,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bExclHolidays = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ExclHolidays"] = value;
                 }
             }
 
@@ -3207,6 +3392,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseDefaultCarrier = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseDefaultCarrier"] = value;
                 }
             }
 
@@ -3224,6 +3412,10 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bAttachDiaryVis = value;
+
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AttachDiaryVis"] = value;
                 }
             }
 
@@ -3242,6 +3434,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iUseDefCarrier = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseDefCarrier"] = value;
                 }
             }
 
@@ -3258,6 +3453,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseAcrosoftInterface = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseAcrosoftInterface"] = value;
                 }
             }
         }
@@ -3275,6 +3473,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseFLMaxRate = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseFLMaxRate"] = value;
                 }
             }
 
@@ -3290,6 +3491,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iEnhPrintOrder1 = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EnhPrintOrder1"] = value;
                 }
             }
 
@@ -3303,6 +3507,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iEnhPrintOrder2 = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EnhPrintOrder2"] = value;
                 }
             }
 
@@ -3317,6 +3524,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iEnhPrintOrder3 = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EnhPrintOrder3"] = value;
                 }
             }
 
@@ -3332,6 +3542,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iShowJurisdiction = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ShowJurisdiction"] = value;
                 }
             }
 
@@ -3351,6 +3564,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFreezeExistingNotes = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FreezeExistingNotes"] = value;
                 }
             }
         }
@@ -3360,6 +3576,17 @@ namespace Claims.Settings
         public int AutoLaunchDiary
         {
             get { return GetPropertyInt("AutoLaunchDiary"); }
+            set
+            {
+                if (m_iAutoLaunchDiary != value)
+                {
+                    m_bDataChanged = true;
+                    m_iAutoLaunchDiary = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoLaunchDiary"] = value;
+                }
+            }
 
         }
 
@@ -3376,6 +3603,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseTAndE = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseTAndE"] = value;
                 }
             }
 
@@ -3393,6 +3623,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iRateLevel = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["RateLevel"] = value;
                 }
             }
 
@@ -3410,6 +3643,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iTandeAcctId = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["TandeAcctId"] = value;
                 }
             }
 
@@ -3427,6 +3663,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bFroiPreparer = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FroiPreparer"] = value;
                 }
             }
 
@@ -3444,6 +3683,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFreezeDateFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FreezeDateFlag"] = value;
                 }
             }
 
@@ -3461,6 +3703,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iDateAdjusterFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DateAdjusterFlag"] = value;
                 }
             }
 
@@ -3478,6 +3723,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFroiBatHighLvl = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FroiBatHighLvl"] = value;
                 }
             }
 
@@ -3495,6 +3743,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFroiBatLowLvl = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FroiBatLowLvl"] = value;
                 }
             }
 
@@ -3512,6 +3763,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFroiBatCldClm = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FroiBatCldClm"] = value;
                 }
             }
 
@@ -3529,6 +3783,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bAutoNumWCEmp = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoNumWCEmp"] = value;
                 }
             }
 
@@ -3546,6 +3803,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sWCEmpPrefix = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WCEmpPrefix"] = value;
                 }
             }
         }
@@ -3562,6 +3822,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bEditWCEmpNum = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EditWCEmpNum"] = value;
                 }
             }
 
@@ -3579,6 +3842,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bAutoNumVin = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoNumVin"] = value;
                 }
             }
 
@@ -3596,6 +3862,10 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bAutoSelectPolicy = value;
+
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoSelectPolicy"] = value;
                 }
             }
 
@@ -3613,6 +3883,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bPrevResBackdating = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoSelectPolicy"] = value;
                 }
             }
 
@@ -3630,6 +3903,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bPrevResModifyzero = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PrevResModifyzero"] = value;
                 }
             }
 
@@ -3647,6 +3923,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iDiaryOrgLevel = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DiaryOrgLevel"] = value;
                 }
             }
 
@@ -3664,6 +3943,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iAllowGlobalPeek = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AllowGlobalPeek"] = value;
                 }
             }
 
@@ -3681,6 +3963,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iAllowTDFilter = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AllowTDFilter"] = value;
                 }
             }
 
@@ -3697,6 +3982,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iResShowOrphans = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ResShowOrphans"] = value;
                 }
             }
 
@@ -3714,6 +4002,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iNoSubDepCheck = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["NoSubDepCheck"] = value;
                 }
             }
 
@@ -3731,6 +4022,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sBlankFieldFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["BlankFieldFlag"] = value;
                 }
             }
         }
@@ -3747,6 +4041,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFinHostEval = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FinHostEval"] = value;
                 }
             }
 
@@ -3766,6 +4063,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iStateEval = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["StateEval"] = value;
                 }
             }
 
@@ -3783,6 +4083,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sWCPrinterSetup = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["WCPrinterSetup"] = value;
                 }
             }
         }
@@ -3799,6 +4102,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_dXAxis = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["XAxis"] = value;
                 }
             }
 
@@ -3816,6 +4122,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_dYAxis = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["YAxis"] = value;
                 }
             }
 
@@ -3833,6 +4142,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iSecurityFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SecurityFlag"] = value;
                 }
             }
 
@@ -3850,6 +4162,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iDefaultTimeFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DefaultTimeFlag"] = value;
                 }
             }
 
@@ -3867,6 +4182,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iDefaultDeptFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DefaultDeptFlag"] = value;
                 }
             }
 
@@ -3884,6 +4202,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFilterOthPeople = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FilterOthPeople"] = value;
                 }
             }
 
@@ -3901,6 +4222,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFreezeEventDesc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FreezeEventDesc"] = value;
                 }
             }
 
@@ -3917,6 +4241,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iFreezeLocDesc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FreezeLocDesc"] = value;
                 }
             }
 
@@ -3933,6 +4260,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseMastBankAcct = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseMastBankAcct"] = value;
                 }
             }
 
@@ -3951,6 +4281,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseResFilter = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseResFilter"] = value;
                 }
             }
 
@@ -3977,7 +4310,13 @@ namespace Claims.Settings
             get { return GetPropertyBool("AssignCheckStockToSubAcc"); }
             set
             {
-                m_bAssignCheckStockToSubAcc = value;
+                if (m_bAssignCheckStockToSubAcc != value)
+                {
+                    m_bAssignCheckStockToSubAcc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AssignCheckStockToSubAcc"] = value;
+                }
             }
         }
 
@@ -3989,7 +4328,13 @@ namespace Claims.Settings
             get { return GetPropertyInt("FundsAcountBalanceDateCriteria"); }
             set
             {
-                m_iFundsAcountBalanceDateCriteria = value;
+                if (m_iFundsAcountBalanceDateCriteria != value)
+                {
+                    m_iFundsAcountBalanceDateCriteria = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["FundsAcountBalanceDateCriteria"] = value;
+                }
             }
         }
 
@@ -4005,6 +4350,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sP2Login = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["P2Login"] = value;
                 }
             }
         }
@@ -4021,6 +4369,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sP2Pass = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["P2Pass"] = value;
                 }
             }
         }
@@ -4054,6 +4405,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sP2Url = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["P2Url"] = value;
                 }
             }
         }
@@ -4067,6 +4421,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_StratawareConsumerUrl = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["StratwareServiceUrl"] = value;
                 }
             }
         }
@@ -4079,6 +4436,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_StratawareConsumerUrl = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["StratawareConsumerUrl"] = value;
                 }
             }
         }
@@ -4095,6 +4455,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iDateEventDesc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DateEventDesc"] = value;
                 }
             }
 
@@ -4112,6 +4475,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iOrderBankAcc = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["OrderBankAcc"] = value;
                 }
             }
 
@@ -4129,6 +4495,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iSuppFldSecFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["SuppFldSecFlag"] = value;
                 }
             }
 
@@ -4146,6 +4515,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iEnhHierarchyList = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EnhHierarchyList"] = value;
                 }
             }
 
@@ -4163,6 +4535,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iEvCaptionLevel = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["EvCaptionLevel"] = value;
                 }
             }
 
@@ -4200,6 +4575,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iUseEnhPolFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseEnhPolFlag"] = value;
                 }
             }
         }
@@ -4263,10 +4641,6 @@ namespace Claims.Settings
             }
         }
 
-
-
-
-
         public bool EditclaimEvtDate
         {
 
@@ -4280,8 +4654,6 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
-
-
 
         public int StrataWare
         {
@@ -4327,17 +4699,14 @@ namespace Claims.Settings
         }
         public bool UploadSuppToPolicy
         {
-
             get
             {
-
                 return false;
             }
         }
 
         public bool UseCodeMapping
         {
-
             get
             {
                 m_bUseCodeMapping = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_CODE_MAPPING"), out blnSuccess)) == 0 ? false : true;
@@ -4363,10 +4732,8 @@ namespace Claims.Settings
             }
         }
 
-
         public bool UploadCheckTotal
         {
-
             get
             {
                 m_bUploadCheckTotal = (Conversion.CastToType<Int32>(RetrieveSystemSettings("UPLOAD_CHECK_TOTAL"), out blnSuccess)) == 0 ? false : true;
@@ -4463,7 +4830,6 @@ namespace Claims.Settings
 
         public int FilterfinancialkeywithPolicyLOB
         {
-
             get
             {
                 m_iFinancialKeyFilter = (Conversion.CastToType<Int32>(RetrieveSystemSettings("FINANCIAL_KEY_FILTER"), out blnSuccess));
@@ -4491,9 +4857,7 @@ namespace Claims.Settings
 
         public bool ChkPayeeOrder
         {
-
             get
-
             {
                 m_PayeeOrder = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CHK_PAYEE_ORDER"), out blnSuccess)) == 0 ? false : true;
 
@@ -4535,10 +4899,8 @@ namespace Claims.Settings
 
         public int UnitStat
         {
-
             get
             {
-
                 m_iUnitStat = (Conversion.CastToType<Int32>(RetrieveSystemSettings("UNIT_STAT"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("UNIT_STAT")) : 0;
                 if (blnSuccess)
                     return m_iUnitStat;
@@ -4549,10 +4911,8 @@ namespace Claims.Settings
 
         public int AutoPopulateDpt
         {
-
             get
             {
-
                 m_iAutoPopulateDpt = (Conversion.CastToType<Int32>(RetrieveSystemSettings("AUTO_POPU_DPT"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("AUTO_POPU_DPT")) : 0;
                 if (blnSuccess)
                     return m_iAutoPopulateDpt;
@@ -4563,10 +4923,8 @@ namespace Claims.Settings
 
         public int AutoFillDpteid
         {
-
             get
             {
-
                 m_iAutoFillDpteid = (Conversion.CastToType<Int32>(RetrieveSystemSettings("AUTO_POPU_DPT_ID"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("AUTO_POPU_DPT_ID")) : 0;
                 if (blnSuccess)
                     return m_iAutoFillDpteid;
@@ -4591,6 +4949,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iUseBillingFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseBillingFlag"] = value;
                 }
             }
 
@@ -4608,6 +4969,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iOracleCaseIns = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["OracleCaseIns"] = value;
                 }
             }
 
@@ -4624,6 +4988,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bMultipleInsurer = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["MultipleInsurer"] = value;
                 }
             }
 
@@ -4641,6 +5008,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bMultipleReInsurer = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["MultipleReInsurer"] = value;
                 }
             }
 
@@ -4658,6 +5028,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bPolicyDropDown = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PolicyDropDown"] = value;
                 }
             }
 
@@ -4682,6 +5055,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iDeleteAllClaimDiaries = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["DeleteAllClaimDiaries"] = value;
                 }
             }
 
@@ -4699,6 +5075,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseBillReview = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseBillReview"] = value;
                 }
             }
 
@@ -4712,6 +5091,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iOrgBillLevel = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["OrgBillLevel"] = value;
                 }
             }
         }
@@ -4725,6 +5107,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_iOrgBillLevelEntityId = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["OrgBillLevelEntityId"] = value;
                 }
             }
         }
@@ -4742,6 +5127,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bAutoCrtWrkLossRest = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoCrtWrkLossRest"] = value;
                 }
             }
 
@@ -4760,6 +5148,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bClmLtrFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["ClaimLetterFlag"] = value;
                 }
             }
 
@@ -4797,6 +5188,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bAutoFROIACORDFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["AutoFROIACORDFlag"] = value;
                 }
             }
         }
@@ -4813,6 +5207,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseLegacyComments = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseLegacyComments"] = value;
                 }
             }
         }
@@ -5177,6 +5574,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bPhysicianSearchFlag = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["PhysicianSearchFlag"] = value;
                 }
             }
         }
@@ -5318,6 +5718,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bRMXLSSEnable = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["RMXLSSEnable"] = value;
                 }
             }
         }
@@ -6208,6 +6611,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_bUseDiariesDen = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["UseDiariesDen"] = value;
                 }
             }
         }
@@ -6597,6 +7003,9 @@ namespace Claims.Settings
                 {
                     m_bDataChanged = true;
                     m_sNoteType = value;
+
+                    Hashtable htProp = GetPropertyHT();
+                    htProp["NoteType"] = value;
                 }
             }
         }
