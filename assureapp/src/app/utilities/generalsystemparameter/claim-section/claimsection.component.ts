@@ -107,7 +107,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-  if (this.parentFormGroup.get('claimantProcFlag').value) {
+    if (this.parentFormGroup.get('claimantProcFlag').value) {
       this.parentFormGroup.get('cpUrl').enable();
       this.parentFormGroup.get('cpUserID').enable();
       this.parentFormGroup.get('cpPass').enable();
@@ -129,26 +129,22 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       }
     });
 
-//check for autopopulate  dept
-    if(this.parentFormGroup.get('autoPopulateDpt').value)
-    {
+    //check for autopopulate  dept
+    if (this.parentFormGroup.get('autoPopulateDpt').value) {
       this.parentFormGroup.get('autoFillDpteid').enable();
     }
-    else
-    {
+    else {
       this.parentFormGroup.get('autoFillDpteid').disable();
     }
 
     this.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('autoFillDpteid').enable();
-      }
-      else{
+      } else {
         this.parentFormGroup.get('autoFillDpteid').disable();
       }
-    })
+    });
   }
-
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {

@@ -21,7 +21,8 @@ export class MainComponent implements OnInit {
   previousState: string;
   error = false;
   mode = 'side';
-  constructor(private router: Router, private activatedRoute: ActivatedRoute,
+  constructor(private router: Router,
+    private activatedRoute: ActivatedRoute,
     private sharedServiceEvent: SharedService,
     private resizeSvc: ResizeService,
     private config: ConfigurationsetupService,
@@ -66,6 +67,8 @@ export class MainComponent implements OnInit {
 
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
+      this.config.configservice.Resource = response.commonValidations;
+      // this.sharedServiceEvent.sendEvent(CoreEvent.SETTINGLOAD);
     });
   }
 

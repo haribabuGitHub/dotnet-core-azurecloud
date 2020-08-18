@@ -1,7 +1,9 @@
+import { CoreEvent } from './../../enums/core-event.enum';
+import { SharedService } from './../../services/shared.service';
 import { GlobalSearchService } from './../../services/global-search.service';
-import { ConfirmationDialogService } from 'assureclaims-common';
+import { ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
 import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
-import { Component, OnInit, SkipSelf, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, SkipSelf, Input, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { Location } from '@angular/common';
 
 import { IRoute, IworkScreen, RouteNavigationService } from '../../services/route-navigation.service';
@@ -20,17 +22,21 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
   currentRoute = Array<IRoute>();
   workScreens = Array<IworkScreen>();
   currentWorkScreenIndex = -1;
-
+  globalResource: any;
   @Input() name: string;
 
-  constructor(private router: Router, private route: ActivatedRoute,
+  constructor(private router: Router,
+    private route: ActivatedRoute,
     private location: Location,
+    // private sharedService: SharedService,
     private routeNavigationService: RouteNavigationService,
     private confirmationDialogService: ConfirmationDialogService,
-    private globalSearchService: GlobalSearchService) {
+    private globalSearchService: GlobalSearchService,
+    public config: ConfigurationsetupService) {
   }
 
   ngOnInit() {
+
     this.router.events.subscribe((event: Event) => {
       if (event instanceof NavigationStart) {
         // Show loading indicator
@@ -63,6 +69,8 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
           if (this.workScreens[i].name.toLowerCase() === screenIdentifier.toLowerCase()) {
             isExist = true;
             this.currentWorkScreenIndex = i;
+            // this.routeNavigationService.removeWorkScreen(i);
+            this.routeNavigationService.setWorkScreen(this.workScreens[i]);
             break;
           }
         }
@@ -92,6 +100,15 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
     });
 
     this.router.routeReuseStrategy.shouldReuseRoute = () => { return false; }
+    // this.sharedService.getEvent().subscribe((response) => {
+    //   switch (response) {
+    //     case CoreEvent.SETTINGLOAD:
+    //       this.globalResource = this.config.configservice.Resource;
+    //       break;
+    //     default:
+    //       break;
+    //   }
+    // });
   }
 
   public onInput(event: any) {
@@ -106,10 +123,10 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.router.navigateByUrl(this.router.url);
     } else {
       const options = {
-        title: 'Confirmation',
-        message: 'Data has been changed. Are you sure you want to navigate?',
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.cancelChanges,
         cancelText: 'Cancel',
-        confirmText: 'Confirm'
+        confirmText: this.config.configservice.Resource.confirmTitle
       };
 
       this.confirmationDialogService.confirm(options);

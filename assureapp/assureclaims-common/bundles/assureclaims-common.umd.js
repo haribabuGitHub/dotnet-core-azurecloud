@@ -10645,7 +10645,7 @@
         ConfirmationDialogComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-confirmation-dialog',
-                        template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" style=\"margin-right:10px;\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
+                        template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Close\" style=\"margin-right:10px;\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
                         styles: [""]
                     }] }
         ];
@@ -10759,6 +10759,7 @@
                         imports: [
                             common.CommonModule,
                             material.MatDialogModule,
+                            material.MatTooltipModule,
                             material.MatButtonModule
                         ],
                         exports: [ConfirmationDialogComponent],

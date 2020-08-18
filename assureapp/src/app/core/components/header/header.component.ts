@@ -2,7 +2,7 @@ import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ConfirmationDialogService, MessageService } from 'assureclaims-common';
+import { ConfirmationDialogService, MessageService, ConfigurationsetupService } from 'assureclaims-common';
 import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';
@@ -26,6 +26,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   constructor(private helper: HeaderService, private router: Router,
     private confirmationDialogService: ConfirmationDialogService,
+    public config: ConfigurationsetupService,
     private _localStorageService: LocalStorageService,
     private messageService: MessageService,
     private sharedServiceEvent: SharedService) {
@@ -36,10 +37,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     let locatStore = this._localStorageService;
     window.onbeforeunload = (event) => {
       event.preventDefault();
-      event.returnValue = "";
-      
+      event.returnValue = '';
       this.resetLocalStorageValues(window.name, locatStore);
-    }
+    };
 
     window.onunload = (event) => {
       let claimWindowCount = locatStore.get('claimWindowCount') as number;
