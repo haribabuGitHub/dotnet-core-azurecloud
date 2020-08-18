@@ -17,15 +17,16 @@
         </nav>
         <div class="float-md-right">
           <span class="mb-2 d-inline-block float-md-left" style="margin-top: -0.2rem;">
-            <span id="search-1">
-              <input type="search" placeholder="Search">
+            <span id="search-1" [matTooltip]="config.configservice.Resource['uxmdimenu.SearchRoot']">
+              <input type="search" placeholder="Search" (input)="onInput($event)">
             </span>
-            <a target="_self" class="mr-2 view-icon" (click)="refresh()">
+            <a target="_self" class="mr-2 view-icon" (click)="refresh()"
+              [matTooltip]="config.configservice.Resource.reload">
               <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
                 refresh
               </mat-icon>
             </a>
-            <a href="#" class="mr-2 view-icon">
+            <a href="#" class="mr-2 view-icon" [matTooltip]="config.configservice.Resource.close">
               <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
                 close
               </mat-icon>

@@ -9,7 +9,7 @@
         <div class="row">
           <div class="col-md-12">
             <a (click)="activationCodeBlurEvent($event)" disabled="licenceActivationForm.invalid">
-              <span class="material-icons" style="font-size: 32px;">
+              <span class="material-icons btnValidate" matTooltip="Validate">
                 check_circle_outline
               </span>
             </a>
@@ -23,10 +23,10 @@
         <div class="row">
           <div class="col-md-11">
             <div>
-              <assureclaims-common-textinput  [allowVisibility]="true" type="password" formControlName="activationCodeVal"
+              <assureclaims-common-textinput type="password" formControlName="activationCodeVal"
                 assistiveText="Hint: Insert licence key to use this feature." class="displayrow" size="fillParent"
                 [className]="activationCodeCtrl.errors?.required ? 'displayrow classinavlid' : 'displayrow classvalid'">
-              </assureclaims-common-textinput >
+              </assureclaims-common-textinput>
               <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>
           </div>

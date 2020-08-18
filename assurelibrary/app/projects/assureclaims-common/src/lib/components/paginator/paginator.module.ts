@@ -1,3 +1,4 @@
+import { ButtonModule } from './../button/button.module';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PaginatorComponent } from './paginator.component';
@@ -8,7 +9,7 @@ import { DxcButtonModule, DxcPaginatorModule } from 'dxc-ngx-cdk';
   declarations: [PaginatorComponent],
   imports: [
     CommonModule,
-    DxcButtonModule,
+    ButtonModule,
     DxcPaginatorModule
   ],
   exports: [PaginatorComponent]

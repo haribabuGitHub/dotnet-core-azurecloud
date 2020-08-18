@@ -7,4 +7,6 @@ export declare class LookupService {
     private configuration;
     constructor(callService: HttpcallService, configuration: ConfigurationsetupService);
     getData(request: IRequest): Observable<any>;
+    updateFavoriteUser(request: IRequest): Observable<any>;
+    getResource(gridRequest: IRequest): Observable<any>;
 }

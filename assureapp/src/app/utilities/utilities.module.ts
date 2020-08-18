@@ -32,7 +32,7 @@ import { EmployeeWorkShiftSectionComponent } from './generalsystemparameter/empl
 import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule, MatCardModule } from '@angular/material';
+import { MatTabsModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule, MatCardModule, MatTooltipModule } from '@angular/material';
 import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 
 import {
@@ -99,6 +99,7 @@ import {NgxMarkjsModule} from 'ngx-markjs';
     NgxMarkjsModule,
     MatButtonModule,
     MatTabsModule,
+    MatTooltipModule,
     MatIconModule,
     MatRadioModule,
     NgxMatTimepickerModule,

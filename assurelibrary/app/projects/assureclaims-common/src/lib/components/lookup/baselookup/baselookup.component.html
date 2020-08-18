@@ -60,7 +60,7 @@
       <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
         (optionSelected)="selected($event)">
         <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-          {{code['desc']}}
+          {{lookupDisplayFn(code)}}
         </mat-option>
       </mat-autocomplete>
     </ng-container>
@@ -154,12 +154,14 @@
 </ng-template>
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
-  <div style="padding: 15px;">
-    <div class="mb-2 mt-2 btnhieght">
+  <div style="padding: 15px;height:100vh;">
+    <div class="mb-2 mt-2 btnhieght" *ngIf="defaulttoolbar">
       <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
     </div>
-    <assureclaims-common-grid [gridid]="id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest"
-      (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
+    <ng-content *ngIf="customtoolbar" select="[content='toolbar']"></ng-content>
+    <assureclaims-common-grid *ngIf="showGrid" [gridid]="id" [paging]="true" [width]="gridwidth"
+      [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)"
+      [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
       [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"
       [serversidesort]="true">
@@ -170,14 +172,12 @@
 
 <dxc-dialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true"
   (onCloseClick)="isPanelOpen = !isPanelOpen">
-  <div style="    color: #ffffff;
-    background-color: #175782 !important;
-    border-color: #175782 !important;
-    display: flex;
-    padding: 0% 1.2% 0% 1.2% !important;">
-    <h4 class="modal-title">{{label}}</h4>
-  </div>
-  <div>
-    <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
+  <div class="outermodalpadding">
+    <div class="headerlabel">
+      <h5 class="modal-title">{{label}}</h5>
+    </div>
+    <div>
+      <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
+    </div>
   </div>
 </dxc-dialog>

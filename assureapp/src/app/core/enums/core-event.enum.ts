@@ -1,3 +1,4 @@
 export enum CoreEvent {
-  SIDENAVEVENT
+  SIDENAVEVENT,
+  SETTINGLOAD
 }

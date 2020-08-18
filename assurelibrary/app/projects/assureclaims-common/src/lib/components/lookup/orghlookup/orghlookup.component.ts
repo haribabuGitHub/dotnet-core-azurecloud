@@ -152,7 +152,7 @@ export class OrghlookupComponent extends BaseComponent
   resultValue;
   treeResultValue;
   selectedIndex: number = 0;
-  gridRequest: IRequest;
+  lisRequest: IRequest;
   params = new HttpParams();
   orghLevel = orghLevel;
   gridId = '';
@@ -212,7 +212,8 @@ export class OrghlookupComponent extends BaseComponent
 
     this.effdatefilter = this.treeRequest.params.get('effdatefilter') !== null ?
       this.treeRequest.params.get('effdatefilter') as unknown as boolean : false;
-
+    this.lisRequest = Object.assign({}, this.treeRequest);
+    this.lisRequest.params = this.lisRequest.params.set('format', 'list');
   }
 
   reset = () => {
@@ -220,18 +221,25 @@ export class OrghlookupComponent extends BaseComponent
   }
 
   lookupEvent = (value) => {
-    if (value === EAction.PANELOPEN) {
-      this.treeView();
-      this.resetSearch();
-      this.helper.multiLingualResource(this.resourceRequest).subscribe((response) => {
-        this.resource = response._embedded.pageResources;
-      });
-      this.isPanelOpen1 = true;
-    } else if (value === EAction.REMOVE) {
-      if (this.lookupType === ELookupType.SINGLE) {
-        this.result = { shortCode: '', id: 0, desc: '' } as Code;
-        this.registerOnChangeFn(this.result);
-      }
+    switch (value) {
+      case EAction.AUTOCOMPLETEINIT:
+        break;
+      case EAction.PANELOPEN:
+        this.treeView();
+        this.resetSearch();
+        this.helper.multiLingualResource(this.resourceRequest).subscribe((response) => {
+          this.resource = response._embedded.pageResources;
+        });
+        this.isPanelOpen1 = true;
+        break;
+      case EAction.REMOVE:
+        if (this.lookupType === ELookupType.SINGLE) {
+          this.result = { shortCode: '', id: 0, desc: '' } as Code;
+          this.registerOnChangeFn(this.result);
+        }
+        break;
+      default:
+        break;
     }
   }
 
@@ -254,9 +262,11 @@ export class OrghlookupComponent extends BaseComponent
     this.registerOnTouchFn = fn;
   }
 
-  displayFn = (code: ICodes) => {
+  displayFn = (code: any) => {
     if (code && (code.shortCode || code.desc)) {
       return code.shortCode + ' ' + code.desc;
+    } else if (code && code.name) {
+      return code.name;
     } else {
       return '';
     }
@@ -325,6 +335,8 @@ export class OrghlookupComponent extends BaseComponent
       case EAction.ONREADY:
         const treeResponse = this.treeData;
         const defaultlevelCode = treeResponse['selectedlevel'];
+        this.errorText = treeResponse['errorText'];
+
         // tslint:disable-next-line: prefer-for-of
         for (let i = 0; i < this.orghLevel.length; i++) {
           const l = this.orghLevel[i];
@@ -333,7 +345,6 @@ export class OrghlookupComponent extends BaseComponent
             break;
           }
         }
-        this.errorText = treeResponse['errorText'];
         break;
       default:
         break;

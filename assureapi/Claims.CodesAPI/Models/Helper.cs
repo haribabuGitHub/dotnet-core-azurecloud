@@ -8,7 +8,6 @@ namespace Claims.CodesAPI.Models
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using Claims.CodesAPI.Helpers;
     using Claims.Common;
     using Claims.Models;
     using Microsoft.AspNetCore.Http;
@@ -167,12 +166,25 @@ namespace Claims.CodesAPI.Models
         }
 
         /// <summary>
-        /// Format Users Response.
+        /// FormatUsersResponse.
         /// </summary>
-        /// <param name="users">users.</param>
+        /// <param name="users">users,</param>
+        /// <param name="httpContext">httpContext.</param>
+        /// <param name="configuration">configuration.</param>
         /// <returns>ListUsers.</returns>
-        internal static ListUsers FormatUsersResponse(List<UserList> users)
+        internal static ListUsers FormatUsersResponse(List<UserList> users, IHttpContextAccessor httpContext, IConfiguration configuration)
         {
+            var request = httpContext.HttpContext;
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration);
+
+            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
+            foreach (var user in users)
+            {
+                user.Options = new Options() { Links = new List<Link>() };
+                user.Options.Links.Add(
+                    new Link() { Href = baseRequestUrl + "/" + user.Id, Method = "PATCH", Rel = "Update", Title = "Mark User Favorite Flag" });
+            }
+
             ListUsers listUsers = new ListUsers();
             listUsers.Users = users;
             return listUsers;

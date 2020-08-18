@@ -93,7 +93,7 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
             cb.call(this, data);
             $('#treecontainer').jstree(true)._data.core.state.core.open = [];
           } else {
-            this.rghChildNode.parentFuncId = obj.original.id;
+            // this.rghChildNode.parentFuncId = obj.original.id;
             let requestI: IRequest = {
               url: obj.original._links.children.href,
               methodtype: EMethod.GET

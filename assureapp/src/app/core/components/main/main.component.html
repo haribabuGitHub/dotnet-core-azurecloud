@@ -1,4 +1,4 @@
-<app-size-detector></app-size-detector>
+<app-size-detector style="display: none;"></app-size-detector>
 <assureclaims-common-spinner mode="medium" margin="xxlarge" overlay="true"></assureclaims-common-spinner>
 <app-error *ngIf="error"></app-error>
 <app-header *ngIf="!error"></app-header>
@@ -8,8 +8,7 @@
   </mat-sidenav>
 
 
-  <mat-sidenav-content style="margin-left: 120px;margin-left: 9%;
-  margin-right: 2%;margin-bottom: 4%;">
+  <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content">
     <app-navigation-bar></app-navigation-bar>
 
     <!-- <div style="   color: black;

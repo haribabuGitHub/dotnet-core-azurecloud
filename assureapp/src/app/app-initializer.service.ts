@@ -32,7 +32,9 @@ export class AppInitializer {
         AUTHENTICATIONKEY: '',
         HELPLINK: '',
         REQUIRED: RequiredFormat.STAR,
-        ButtonIcon: result[1]
+        ButtonIcon: result[1],
+        Settings: {},
+        Resource: {}
       });
     }).catch((err: any) => {
       this.configService.config({
@@ -49,7 +51,9 @@ export class AppInitializer {
             ea089/pUH3xO6P6PXFH1pq3tituSAHYT6jlLCn8ELh59OxNmT8wwLeABoUq3dx9CVPEK3YcXUWGWZFM0cWtdUo9UuhpxrJzIQkOy2nJeKzjCqBFZKcFIjgR59rSTXs=`,
         HELPLINK: '',
         REQUIRED: RequiredFormat.BORDER,
-        ButtonIcon: { "save": "save" }
+        ButtonIcon: { "save": "save" },
+        Settings: {},
+        Resource: {}
       });
       console.log('Error', err);
     });

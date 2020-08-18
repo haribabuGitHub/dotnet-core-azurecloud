@@ -24,15 +24,7 @@
       </div>
     </div>
   </div>
-  <div class="row">
-    <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblInclCollInCvgs"> </assureclaims-common-label>
-      <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="includeCollectioninCoverage">
-        </assureclaims-common-checkbox>
-      </div>
-    </div>
-  </div>
+  
 </div>
 <app-activationcode *ngIf="isVisible" [label]="resources.lblUseSingleSignOn" [value]="ssoValue" name="useSSO" isCloseVisible="true"
   (onClose)="closeClick($event)"></app-activationcode>

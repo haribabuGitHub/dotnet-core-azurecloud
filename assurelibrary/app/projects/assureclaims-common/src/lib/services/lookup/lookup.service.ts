@@ -22,4 +22,33 @@ export class LookupService {
         break;
     }
   }
+
+  updateFavoriteUser(request: IRequest): Observable<any> {
+    const url = request.url;
+    switch (request.methodtype) {
+      case MethodType.POST:
+        return this.callService.post(url, request.body, request.params);
+        break;        
+      case MethodType.PATCH:
+        return this.callService.patch(url, request.body);
+        break;
+      default:
+        return this.callService.patch(url, request.body);
+        break;
+    }
+  }
+
+  getResource(gridRequest: IRequest): Observable<any> {
+    const url = gridRequest.url;
+    switch (gridRequest.methodtype) {
+      case MethodType.GET:
+        return this.callService.get(url, gridRequest.params);
+        break;
+      case MethodType.POST:
+        return this.callService.post(url, gridRequest.body, gridRequest.params);
+      default:
+        return this.callService.get(url, gridRequest.params);
+        break;
+    }
+  }
 }

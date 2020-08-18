@@ -9,6 +9,8 @@ export interface IConfig {
   HELPLINK: string;
   REQUIRED: RequiredFormat;
   ButtonIcon: { [key: string]: string };
+  Settings: { [key: string]: string };
+  Resource: { [key: string]: string };
 }
 
 
@@ -79,7 +81,8 @@ export enum EAction {
   DELETE,
   BLUR,
   FOCUS,
-  PANELOPEN
+  PANELOPEN,
+  AUTOCOMPLETEINIT
 }
 
 export interface IRequest {

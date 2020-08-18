@@ -2,7 +2,7 @@ import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ConfirmationDialogService, MessageService } from 'assureclaims-common';
+import { ConfirmationDialogService, MessageService, ConfigurationsetupService } from 'assureclaims-common';
 import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';
@@ -17,6 +17,8 @@ declare let $: any;
 export class HeaderComponent implements OnInit, OnDestroy {
   userZones: List<any>;
   useLoginName = '';
+  currentView = '';
+  currentDSN = '';
   showDefaultImage = false;
   userPhoto = '';
   selectedIndex = 1;
@@ -24,6 +26,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   constructor(private helper: HeaderService, private router: Router,
     private confirmationDialogService: ConfirmationDialogService,
+    public config: ConfigurationsetupService,
     private _localStorageService: LocalStorageService,
     private messageService: MessageService,
     private sharedServiceEvent: SharedService) {
@@ -33,8 +36,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit() {
     let locatStore = this._localStorageService;
     window.onbeforeunload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
       this.resetLocalStorageValues(window.name, locatStore);
-    }
+    };
 
     window.onunload = (event) => {
       let claimWindowCount = locatStore.get('claimWindowCount') as number;
@@ -46,6 +51,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
       }
     };
     this.useLoginName = this._localStorageService.get('setfullName');
+    this.currentView = this._localStorageService.get('currentView');
+    this.currentDSN = this._localStorageService.get('currentDSN');
     this.helper.getUserLogo().subscribe((response) => {
       if (response != null) {
         this.userPhoto = response;

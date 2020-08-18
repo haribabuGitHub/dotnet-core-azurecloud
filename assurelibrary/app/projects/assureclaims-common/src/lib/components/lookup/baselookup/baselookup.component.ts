@@ -10,13 +10,15 @@ import { MatChipInputEvent } from '@angular/material/chips';
 import { Observable } from 'rxjs';
 import { map, startWith, debounceTime, distinctUntilChanged, switchMap, filter, catchError, finalize } from 'rxjs/operators';
 import { LookupService } from '../../../services/lookup/lookup.service';
-import { EventType, RowSelectionType } from '../../../models/grid/grid.model';
+import { EventType, RowSelectionType, IEventResponse } from '../../../models/grid/grid.model';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
+import { GridComponent } from '../../grid/grid.component';
+import { Action as GridAction } from '../../grid/gridaction';
 
 @Component({
   selector: 'assureclaims-common-baselookup',
@@ -30,6 +32,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @ViewChild('auto', { static: false }) matAutocomplete: MatAutocomplete;
   @ViewChild('lookupformfield', { read: ElementRef, static: false }) lookupformfield: ElementRef;
   @ViewChild('gridTemplate1', { read: ElementRef, static: false }) gridTemplate1: ElementRef;
+  //@ViewChild('lookupGrid', { static: false }) lookupGrid: GridComponent;
 
   @Input('id') id: string;
   @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
@@ -48,7 +51,8 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input() disabled = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input() node = '';
-  @Input('setSelectionResult') setSelectionResult: (input: any) => [{}];
+  @Input('setSelectionResult') setSelectionResult: (input: any, result: any) => [{}];
+  @Input('lookupGridEvent') lookupGridEvent: (input: any) => boolean;
   @Input('gridstaterequest') gridStateRequest: IRequest;
 
 
@@ -88,6 +92,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   gridModeValues = GridMode;
   calcRight = undefined;
   calcBottom = undefined;
+  showGrid = true;
 
   constructor(private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
     console.log('this.type', this.lookupType);
@@ -112,6 +117,19 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   gridEventResponse = (ev) => {
+    if (this.lookupGridEvent) {
+      if (this.lookupGridEvent(ev)) {
+         this.gridResponse(ev);
+      }
+      else {
+        this.gridResponse(ev);
+      }
+    } else {
+    this.gridResponse(ev);
+    }
+  }
+
+  gridResponse = (ev)=>{
     switch (ev.eventtype) {
       case EventType.CLICK:
         // this.setResult(ev.data);
@@ -122,7 +140,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
       default:
         break;
-    }
+  }
   }
 
   open = (event) => {
@@ -189,8 +207,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
+    debugger;
     let selectedOption: Array<T> | T = [];
-    this.lookupType == ELookupType.MULTI ?  selectedOption.push(event.option.value) : selectedOption = event.option.value;
+    this.lookupType === ELookupType.MULTI ? selectedOption.push(event.option.value) : selectedOption = event.option.value;
     this.result = (selectedOption as T);
     this.searchInput.nativeElement.value = '';
     this.lookupCtrl.setValue(null);
@@ -236,13 +255,13 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   }
 
   private _filter(val: string): Observable<T[]> {
-    
+
     // Add Querystring parms for Auto-complete
     let request = Object.assign({}, this.codeRequest);
-    if(val){
+    if (val) {
       request.params = (!request.params) ? new HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
     }
-
+    this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
     return this.lookupService.getData(request)
       .pipe(
         map(response => response._embedded[this.node].filter(option => {
@@ -258,7 +277,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
       }
     }
     if (this.setSelectionResult) {
-      let updatedElement: Array<any> | {} = this.setSelectionResult(val);
+      let updatedElement: Array<any> | {} = this.setSelectionResult(val, this.resultValue);
       if (this.lookupType === ELookupType.MULTI) {
         if (updatedElement != null && Array.isArray(updatedElement)) {
           updatedElement.forEach(element => {
@@ -284,7 +303,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
             });
           } else {
             const filteredValue = this.resultValue.filter((x) => x.id === val.id);
-            if (!filteredValue) {
+            if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
               this.resultValue.push(val);
               this.lookupDisplayFn(val);
             }
@@ -307,7 +326,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
         debounceTime(400),
         distinctUntilChanged(),
         switchMap((value) => {
-          return this._filter(value || '');
+          if (value !== null) {
+            return this._filter(value || '');
+          }
         }),
         finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
       );

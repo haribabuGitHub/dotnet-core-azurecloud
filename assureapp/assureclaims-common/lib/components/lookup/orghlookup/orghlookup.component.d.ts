@@ -50,7 +50,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     resultValue: any;
     treeResultValue: any;
     selectedIndex: number;
-    gridRequest: IRequest;
+    lisRequest: IRequest;
     params: HttpParams;
     orghLevel: OrghEntity[];
     gridId: string;
@@ -78,7 +78,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
-    displayFn: (code: ICodes) => string;
+    displayFn: (code: any) => any;
     search: () => void;
     actionChange: (event: EAction) => void;
     resetSearch: () => void;

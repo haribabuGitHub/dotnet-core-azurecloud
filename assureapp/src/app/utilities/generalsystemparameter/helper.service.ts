@@ -4,7 +4,7 @@ import { List } from 'immutable';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod } from 'assureclaims-common';
+import { IRequest, EMethod, MessageService, ConfigurationsetupService } from 'assureclaims-common';
 
 import { ValidatePhone } from '../../core/validators/validation';
 const utilitiesResourcePageId = 574;
@@ -37,6 +37,8 @@ export class GeneralsystemparameterService {
   private bankAccountOptionList = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
+    private messageService: MessageService,
+    private config: ConfigurationsetupService,
     private fb: FormBuilder) { }
   createFormBuilder() {
     this.generalsettingForm = this.fb.group({
@@ -76,7 +78,7 @@ export class GeneralsystemparameterService {
       orgTimeZoneLevel: [0],
       autoNumPin: [false],
       useMultipleAddresses: [false],
-      addModifyAddress: [{ value: false, disabled: true }],
+      addModifyAddress: [{ value: false, disabled: false }],
       mulBodyInjIllMapping: [false],
       filterEntityByDate: [false],
       useTnEActivationCode: [''],
@@ -316,7 +318,7 @@ export class GeneralsystemparameterService {
       //execSummaryNotesThreshold: [0],
       //execSummarySplitThreshold: [0],
       fnolReserve: [false],
-      autoFillDpteid: [{ shortCode: '', desc: '', id: 0 }],
+      autoFillDpteid: [{ value: { shortCode: '', desc: '', id: 0 } }, Validators.required],
       useToken: [0], // doubt
       useTokenActivationCode: [''], // doubt
       tokenApiHitCount: [''],
@@ -653,6 +655,15 @@ export class GeneralsystemparameterService {
 
   getEntityPath(href: string): string {
     return this._reqResource.createEnitiyPath(href);
+  }
+
+  validateform(formgroup: FormGroup): boolean {
+    let isValidForm = true;
+    if (formgroup.controls.autoPopulateDpt && formgroup.controls.autoFillDpteid.value.id <= 0) {
+      this.messageService.Error(this.config.configservice.Resource.selectDeptForAutoPopulation);
+      isValidForm = false;
+    }
+    return isValidForm;
   }
 
 }

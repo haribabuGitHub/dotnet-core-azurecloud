@@ -199,27 +199,32 @@ ul {
   height: 37px;
   padding: 0;
   flex-shrink: 0;
-  }
-  .icon-dxc.icon-primary {
-    box-shadow: none !important;   
-    color: #fff !important;
-    background: none;   
-  }
-  .icon-dxc.icon-primary:hover {
-    background-color: transparent !important;
-    border-color: #00558d !important;
-    color: #00365a !important;
-  }
-  .icon-dxc-wrapper mat-icon:hover {
-    color: #00365a !important;
-  }
-   .icon-dxc .icon-dxc-wrapper {
+}
+
+.icon-dxc.icon-primary {
+  box-shadow: none !important;
+  color: #fff !important;
+  background: none;
+}
+
+.icon-dxc.icon-primary:hover {
+  background-color: transparent !important;
+  border-color: #00558d !important;
+  color: #00365a !important;
+}
+
+.icon-dxc-wrapper mat-icon:hover {
+  color: #00365a !important;
+}
+
+.icon-dxc .icon-dxc-wrapper {
   padding: 9px 0;
   display: inline-block;
   line-height: 24px;
-  color:#145388;
-  }
-  .mat-icon {
+  color: #145388;
+}
+
+.mat-icon {
   background-repeat: no-repeat;
   display: inline-block;
   fill: currentColor;
@@ -308,15 +313,15 @@ ul {
   text-align: right;
 }
 
-.logout-list {
-  color: #8f8f8f;
-  vertical-align: text-bottom;
-}
+// .logout-list {
+//   color: #00365a;
+//   vertical-align: text-bottom;
+// }
 
-.admin-font {
-  font-size: 30px;
-  color: #8f8f8f;
-}
+// .admin-font {
+//   font-size: 30px;
+//   color: #00365a;
+// }
 
 .iconPostionRght {
   padding-right: 2.0rem;
@@ -560,13 +565,13 @@ ul {
 }
 
 .logout-list {
-  color: #8f8f8f;
+  color: #00365a;
   vertical-align: text-bottom;
 }
 
 .admin-font {
   font-size: 30px;
-  color: #8f8f8f;
+  color: #00365a;
 }
 
 .iconPostionRght {
@@ -713,9 +718,51 @@ ul {
   color: #145388;
   padding: 1rem 2rem 0rem 2rem;
 }
+
 .navbar .header-icons {
   margin-right: .5rem;
 }
+
 .navbar .navbar-right .user {
   margin-right: 60px;
+}
+
+.container:before,
+.container:after {
+  content: " ";
+  display: table;
+}
+
+.mat-drawer-side {
+  border-radius: 0 .4rem .4rem 0;
+}
+
+.card {
+  padding: 0.75em !important;
+  border: initial !important;
+  background: #fff !important;
+  border-radius: .1rem !important;
+  box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04) !important;
+  border-radius: .4rem !important;
+}
+
+
+
+.gsp-search {
+  border: 1px solid rgba(0, 0, 0, .12);
+  padding: .5% 1% .2%;
+  border-radius: .4rem;
+}
+
+.headerlabel {
+  color: #ffffff;
+  background-color: #175782 !important;
+  border-color: #175782 !important;
+  display: flex;
+  padding: 0% 1.2% 0% 1.2% !important;
+}
+
+mark, .mark {
+  padding: 0.2em;
+  background-color: #e3cd5b;
 }

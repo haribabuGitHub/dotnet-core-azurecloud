@@ -23,7 +23,6 @@
   min-width: 64px;
   line-height: 36px;
   padding: 0;
-  float: left;
   box-shadow: 0 1px 2px 0 rgba(34, 36, 38, .15);
   min-height: 2.85714286em;
   background: #fff;
@@ -70,3 +69,11 @@
 }
 
 .mat-mini-fab .mat-button-wrapper {}
+
+
+.disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.3;
+  color: rgba(0,0,0,.26)
+}

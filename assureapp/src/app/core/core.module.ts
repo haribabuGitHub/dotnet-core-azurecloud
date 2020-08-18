@@ -7,7 +7,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule } from '@angular/material';
+import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule, MatTooltipModule } from '@angular/material';
 import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule,
   SizeDetectorModule,
   ResizeService } from 'assureclaims-common';
@@ -31,6 +31,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     MatSidenavModule,
     MatToolbarModule,
     MatIconModule,
+    MatTooltipModule,
     MatButtonModule,
     MatCardModule,
     MatSlideToggleModule,

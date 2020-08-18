@@ -48,7 +48,12 @@ export class PolicysectionComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.showJurisPolicyTracking = this.helper.assignAdjusterOption;
+      this.showJurisPolicyTracking = this.helper.jurisInPolicyTrackingOption;
+    }
+
+    else
+    {
+      this.showJurisPolicyTracking = this.helper.jurisInPolicyTrackingOption;
     }
   }
 

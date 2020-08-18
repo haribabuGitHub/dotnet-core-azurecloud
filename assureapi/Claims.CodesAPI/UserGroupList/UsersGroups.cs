@@ -683,73 +683,28 @@ namespace Claims.CodesAPI.UserGroupList
             {
                 if (string.Compare(p_objRequest.IsFavorite.ToLower(), "false") == 0)
                 {
-                    iRecordId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", clientId);
-                    sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
-                    dictParams.Add("CUST_USR_ROWID", iRecordId.ToString());
+                    dictParams.Clear();
+                    sSql = string.Empty;
+                    sSql = string.Format("DELETE FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
                     dictParams.Add("USER_ID", userLogin.UserId);
-                    dictParams.Add("CUSTOM_USER_ID", Convert.ToInt32(p_objRequest.UserId));
+                    dictParams.Add("CUSTOM_USER_ID", p_objRequest.UserId);
                     DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
                     return true;
                 }
                 else if (string.Compare(p_objRequest.IsFavorite.ToLower(), "true") == 0)
                 {
+                    dictParams.Clear();
                     sSql = string.Empty;
-                    sSql = string.Format("DELETE FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
+                    iRecordId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", clientId);
+                    sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
+                    dictParams.Add("CUST_USR_ROWID", iRecordId.ToString());
                     dictParams.Add("USER_ID", userLogin.UserId);
-                    dictParams.Add("CUSTOM_USER_ID", Convert.ToInt32(p_objRequest.UserId));
+                    dictParams.Add("CUSTOM_USER_ID", p_objRequest.UserId);
                     DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
                     return true;
                 }
 
                 return false;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-            finally
-            {
-                sSql = null;
-            }
-        }
-
-        /// <summary>
-        /// DeleteCustomUser.
-        /// </summary>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="sysSettings">sysSettings.</param>
-        /// <param name="p_objRequest">p_objRequest.</param>
-        /// <param name="clientId">clientId.</param>
-        /// <returns>Boolean.</returns>
-        public bool DeleteCustomUser(UserLogin userLogin, SysSettings sysSettings, SystemUserRequest p_objRequest, int clientId)
-        {
-            string sSql = string.Empty;
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            int recordCount = 0;
-            try
-            {
-                sSql = string.Format("SELECT COUNT(*) as COUNTUSER FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
-                dictParams.Add("USER_ID", userLogin.UserId);
-                dictParams.Add("CUSTOM_USER_ID", Convert.ToInt32(p_objRequest.UserId));
-
-                recordCount = Convert.ToInt32(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams));
-
-                if (recordCount > 0)
-                {
-                    sSql = string.Empty;
-                    sSql = string.Format("DELETE FROM CUSTOM_USER_LIST WHERE USER_ID ={0} AND CUSTOM_USER_ID = {1} ", "~USER_ID~", "~CUSTOM_USER_ID~");
-                    DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
-                    return true;
-                }
-                else
-                {
-                    sSql = string.Empty;
-                    recordCount = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", clientId);
-                    sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
-                    dictParams.Add("CUST_USR_ROWID", recordCount.ToString());
-                    DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
-                    return true;
-                }
             }
             catch (Exception ex)
             {
