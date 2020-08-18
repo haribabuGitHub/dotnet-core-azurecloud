@@ -141,7 +141,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
                     }
 
-                    httpClient.DeleteAsync("riskmasterapi/syssettings/resetsettings");
+                    httpClient.DeleteAsync("riskmasterapi/syssettings/clear");
                 }
             }
             catch (Exception)
