@@ -34,6 +34,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   @Input('label') label: string;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
+  @Input('myusergridrequest') myUserGridRequest: IRequest;
   @Input('usergridrequest') userGridRequest: IRequest;
   @Input('groupgridrequest') groupGridRequest: IRequest;
   @Input('usergridstaterequest') userGridStateRequest: IRequest;
@@ -86,15 +87,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridStateRequest = this.userGridStateRequest;
     this.gridId = "myusersgrid";
     this.rowIdentity = "users";
-    this.gridRequest = this.userGridRequest;
-    if (this.gridRequest) {
-      if (this.gridRequest.params && (!this.gridRequest.params.has('view'))) {
-        this.gridRequest.params = this.gridRequest.params.append('view', 'myuser');
-      }
-      else if(this.gridRequest.params == null) {
-        this.gridRequest.params = new HttpParams().set('view', 'myuser');
-      }
-    }
+    this.gridRequest = this.myUserGridRequest;
   }
 
   getUsersList = () => {
@@ -102,11 +95,6 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridId = "usersgrid";
     this.rowIdentity = "users";
     this.gridRequest = this.userGridRequest;
-    if (this.gridRequest) {
-      if (this.gridRequest.params && this.gridRequest.params.has('view')) {
-        this.gridRequest.params = this.gridRequest.params.delete('view');
-      }
-    }
   }
 
   getGroupsList = () => {
@@ -179,11 +167,11 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     }
   }
 
-  setResult = (val) => {
+  setResult = (val, baseResult) => {
     var resultValues = [];
     switch (this.lookupType) {
       case ELookupType.MULTI:
-        if (!this.resultValue) {
+        if (!this.resultValue || (baseResult == null || baseResult.length == 0)) {
           this.resultValue = [];
         }
         if (val.constructor === Array) {

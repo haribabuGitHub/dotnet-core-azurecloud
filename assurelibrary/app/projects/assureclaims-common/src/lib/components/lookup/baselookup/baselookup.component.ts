@@ -51,7 +51,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input() disabled = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input() node = '';
-  @Input('setSelectionResult') setSelectionResult: (input: any) => [{}];
+  @Input('setSelectionResult') setSelectionResult: (input: any, result: any) => [{}];
   @Input('lookupGridEvent') lookupGridEvent: (input: any) => boolean;
   @Input('gridstaterequest') gridStateRequest: IRequest;
 
@@ -277,7 +277,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
       }
     }
     if (this.setSelectionResult) {
-      let updatedElement: Array<any> | {} = this.setSelectionResult(val);
+      let updatedElement: Array<any> | {} = this.setSelectionResult(val, this.resultValue);
       if (this.lookupType === ELookupType.MULTI) {
         if (updatedElement != null && Array.isArray(updatedElement)) {
           updatedElement.forEach(element => {
