@@ -965,6 +965,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         Code = sChildCodeID,
                         Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId))),
                         State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.Helper.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
+                        Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
                         Embedded = new OrganisationHierarchyDataChildren() { Items = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
                 }
