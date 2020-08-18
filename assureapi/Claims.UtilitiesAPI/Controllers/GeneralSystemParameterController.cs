@@ -134,7 +134,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     return this.Ok(objApiMessage);
                 }
 
-                objSystemParameterHelper.UpdatePrefXML(generalSystemParameter.IgnoreSSNChecking, this.UserLogin);
+                objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken);
                 using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
                 {
                     objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
