@@ -1196,12 +1196,23 @@ namespace Claims.Common
         {
             try
             {
-                return RMConfigurationManager.GetAppSetting(configuration, "UseSslOnLoadBalancer").Equals("false", StringComparison.InvariantCultureIgnoreCase) ? "http" : "https";
+                return configuration.GetValue<bool>("UseSslOnLoadBalancer") ? "https" : "http";
             }
             catch
             {
                 return "http";
             }
+        }
+
+        /// <summary>
+        /// Formats the href.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns></returns>
+        public static string FormatHref(string route, IConfiguration configuration)
+        {
+            return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration), route.Replace("http", string.Empty).Replace("https", string.Empty)) : string.Empty;
         }
     }
 }

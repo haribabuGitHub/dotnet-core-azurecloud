@@ -290,11 +290,11 @@ namespace Claims.CodesAPI.Controllers
             if (requestParams.Count >= 1)
             {
                 qs = paging.PagingFromQueryString(requestParams, 0);
-                link.Href = this.Url.Link("SystemUsers", null) + qs;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys) + qs;
             }
             else
             {
-                link.Href = this.Url.Link("SystemUsers", null);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys);
             }
 
             link.Method = HttpMethod.Get.Method;
@@ -330,11 +330,11 @@ namespace Claims.CodesAPI.Controllers
             if (requestParams.Count >= 1)
             {
                 qs = paging.PagingFromQueryString(requestParams, 0);
-                link.Href = this.Url.Link("SystemGroups", null) + qs;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys) + qs;
             }
             else
             {
-                link.Href = this.Url.Link("SystemGroups", null);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys);
             }
 
             link.Method = HttpMethod.Get.Method;

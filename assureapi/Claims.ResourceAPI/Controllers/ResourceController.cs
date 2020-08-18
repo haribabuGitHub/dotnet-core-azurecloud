@@ -170,8 +170,8 @@ namespace Claims.ResourceAPI.Controllers
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
-            link.Rel = "fetch";
-            link.Href = this.Url.Link("PageResourcesByPageId", new { pageid = pageid });
+            link.Rel = "fetch"; 
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageId", new { pageid = pageid }), this.configKeys);
             link.Title = "Load Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Resources" });
@@ -190,7 +190,7 @@ namespace Claims.ResourceAPI.Controllers
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
-            link.Href = this.Url.Link("PageResourcesByPageName", new { pagename = pagename });
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys);
             link.Title = "Load Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Resources" });
@@ -208,7 +208,7 @@ namespace Claims.ResourceAPI.Controllers
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
-            link.Href = this.Url.Link("GetGlobalResources", null);
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys);
             link.Title = "Load Global Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Global Resources" });

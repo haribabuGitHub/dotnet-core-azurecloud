@@ -287,16 +287,16 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
                 if (queryStringData.IndexOf("format=") > 0)
                 {
-                    link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
+                    link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys) + queryStringData;
                 }
                 else
                 {
-                    link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData + "&format=tree";
+                    link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys) + queryStringData + "&format=tree";
                 }
             }
             else
             {
-                link.Href = this.Url.Link("OrganisationHierarchy", null) + "?format=tree&start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys) + "?format=tree&start=" + start;
             }
 
             link.Title = "Load Organisation Hierarchy data";
@@ -354,7 +354,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                         {
                             if (selectedEntityId > 0 || stateId > 0 || !string.IsNullOrEmpty(searchLevel) || !string.IsNullOrEmpty(cityName) || !string.IsNullOrEmpty(searchLookUp) || !string.IsNullOrEmpty(zipCode))
                             {
-                                objOrganizationHierarchy = await this.organisationHierarchy.GetOrgHierarchySearchData(format, this.Url, maximumNumberItem, this.SystemSettings, this.IsOracleDatabase, searchLevel, searchLookUp, cityName, stateId, zipCode, effdatefilter, nodeId, treeNode, isfromlookup, selectedEntityId);
+                                objOrganizationHierarchy = await this.organisationHierarchy.GetOrgHierarchySearchData(this.configKeys, format, this.Url, maximumNumberItem, this.SystemSettings, this.IsOracleDatabase, searchLevel, searchLookUp, cityName, stateId, zipCode, effdatefilter, nodeId, treeNode, isfromlookup, selectedEntityId);
                                 if (format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     if (objOrganizationHierarchy == null)
@@ -371,7 +371,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             }
                             else
                             {
-                                objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                                objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.configKeys, format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
                                 if (format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                                 {
                                     return new OkObjectResult(objOrganizationHierarchy);
@@ -422,13 +422,13 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                         {
                             CustomOrganizationHierarchy objCustomOrganizationHierarchy = new CustomOrganizationHierarchy();
                             int entityId = this.Request.Query.TryGetValue("entityid", out StringValues sentityId) ? Convert.ToInt32(sentityId) : default(int);
-                            objCustomOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyCustomTreeView(this.Url, entityId, allowedLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                            objCustomOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyCustomTreeView(this.configKeys, this.Url, entityId, allowedLevel, effdatefilter, isfromlookup, maximumNumberItem);
                             return new OkObjectResult(objCustomOrganizationHierarchy);
                         }
 
                     default:
                         {
-                            objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                            objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.configKeys, format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
                         }
 
                         break;
@@ -459,7 +459,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
                 bool isfromlookup = this.Request.Query.TryGetValue("isfromlookup", out StringValues isFromlookup) ? Convert.ToBoolean(isFromlookup) : false;
                 bool effectivedatefilter = this.Request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToBoolean(chkFilter) : default(bool);
-                orgHierarchyChild = await this.organisationHierarchy.GetOrgHierarchyChildren(this.Url, isfromlookup, effectivedatefilter ? "1" : "0", entityid, allowedLevel);
+                orgHierarchyChild = await this.organisationHierarchy.GetOrgHierarchyChildren(this.configKeys, this.Url, isfromlookup, effectivedatefilter ? "1" : "0", entityid, allowedLevel);
                 return new OkObjectResult(orgHierarchyChild);
             }
             catch (Exception e)

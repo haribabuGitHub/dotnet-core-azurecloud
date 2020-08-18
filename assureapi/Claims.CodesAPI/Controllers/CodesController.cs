@@ -282,11 +282,11 @@ namespace Claims.CodesAPI.Controllers
             if (requestParams.Count >= 1)
             {
                 qs = paging.PagingFromQueryString(requestParams, start);
-                link.Href = this.Url.Link("ClaimsCodes", routeValues) + qs;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys) + qs;
             }
             else
             {
-                link.Href = this.Url.Link("ClaimsCodes", routeValues) + "?start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys) + "?start=" + start;
             }
 
             link.Method = HttpMethod.Get.Method;
