@@ -518,7 +518,7 @@ namespace Claims.CodesAPI.UserGroupList
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string subordinatesLoginNameForLoggedInUser = string.Empty;
             SystemUserList<List<Group>> objSystemUserList = new SystemUserList<List<Group>>();
-            string filterString = "userType,text";
+            string filterString = "userType,text,groupName";
             try
             {
                 parentForm = p_objRequest.ParentForm;
@@ -544,6 +544,7 @@ namespace Claims.CodesAPI.UserGroupList
                     {
                         switch (filterKey.ToLower())
                         {
+                            case "groupname":
                             case "usertype":
                             case "text":
                                 p_objRequest.Lookupmode = "grouponly";
@@ -556,6 +557,7 @@ namespace Claims.CodesAPI.UserGroupList
                     {
                         switch (filterKey.ToLower())
                         {
+                            case "groupname":
                             case "usertype":
                             case "text":
                                 p_objRequest.Lookupmode = "grouponly";
