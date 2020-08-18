@@ -16,6 +16,11 @@ const UserGridRequest: IRequest = {
      // .set('start', '0')
 };
 
+const MyUserGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
 const GroupGridRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
@@ -60,6 +65,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   GridModeValues = GridMode;
   //canvasUserListRequest = this.userGridRequest;
   userGridRequest = UserGridRequest;
+  myUserGridRequest = MyUserGridRequest;
   groupGridRequest = GroupGridRequest;
   userGridStateRequest = UserGridStateRequest;
   lookupResourceRequest = LookupResourceRequest;
@@ -76,6 +82,11 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
     url = this.helper.getCodesPath(baseUsersPath);
     this.userGridRequest.url = url;
     this.userGridRequest.params= new HttpParams()
+      .set('start', '0')
+
+      url = this.helper.getCodesPath(baseUsersPath);
+    this.myUserGridRequest.url = url;
+    this.myUserGridRequest.params= new HttpParams()
       .set('loginName', this.userName)
       .set('start', '0')
 
