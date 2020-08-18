@@ -54,7 +54,7 @@ namespace Claims.CodesAPI.Models
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
             objLookupCodeList.Links = new PageNavigationLinks();
             objLookupCodeList.Count = objdynamic.Codes.Count;
-            objLookupCodeList.Start = start - 1;
+            objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
                 objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total, configuration);
@@ -74,7 +74,7 @@ namespace Claims.CodesAPI.Models
             }
             else
             {
-                objLookupCodeList.CurrentPageNumber = start;
+                objLookupCodeList.CurrentPageNumber = start + 1;
             }
         }
 
