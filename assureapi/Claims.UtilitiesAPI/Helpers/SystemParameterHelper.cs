@@ -17,6 +17,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
@@ -138,7 +139,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
                     httpClient.DeleteAsync("riskmasterapi/syssettings/clear");
@@ -258,7 +259,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
                     var response = httpClient.GetAsync("pages/574/resources");
