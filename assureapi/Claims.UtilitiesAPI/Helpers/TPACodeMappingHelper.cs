@@ -13,6 +13,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
 
@@ -349,6 +350,20 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 throw new RMAppException(Globalization.GetString("ClaimDeletionTool.Save.Error"), p_objEx);
             }
+        }
+
+        /// <summary>
+        /// Retrieves System Setting.
+        /// </summary>
+        /// <param name="key">key of the setting</param>
+        /// <param name="userLogin">UserLogin instance.</param>
+        /// <param name="configKeys">appsetting keys.</param>
+        /// <param name="connectionStringKeys">connectionString Keys.</param>
+        /// <returns>True if setting is enabled; Flase if setting is disabled.</returns>
+        internal bool GetSysSettings(string key, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            return Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings(key));
         }
 
         private bool InsertTPAMapTablesIntoGlossary(UserLogin userLogin, string p_SystemTableName, int iTPAid, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
