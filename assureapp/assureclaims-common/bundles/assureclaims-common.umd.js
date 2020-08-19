@@ -1,8 +1,8 @@
 (function (global, factory) {
-    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('@angular/common/http'), require('rxjs/operators'), require('angular-2-local-storage'), require('rxjs'), require('ngx-cookie-service'), require('@angular/router'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('ngx-infinite-scroll'), require('emotion'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
-    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', '@angular/common/http', 'rxjs/operators', 'angular-2-local-storage', 'rxjs', 'ngx-cookie-service', '@angular/router', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'ngx-infinite-scroll', 'emotion', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
-    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.ng.common.http, global.rxjs.operators, global.angular2LocalStorage, global.rxjs, global.ngxCookieService, global.ng.router, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.ngxInfiniteScroll, global.emotion, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
-}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, http, operators, angular2LocalStorage, rxjs, ngxCookieService, router, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, ngxInfiniteScroll, emotion, select, ngxMaterialTimepicker, dialog) { 'use strict';
+    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('tslib'), require('@angular/animations'), require('@angular/core'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('angular-2-local-storage'), require('@angular/common/http'), require('rxjs/operators'), require('rxjs'), require('ngx-cookie-service'), require('@angular/router'), require('amazon-cognito-identity-js'), require('@material-extended/mde'), require('@angular/material'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('ngx-infinite-scroll'), require('emotion'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material/dialog')) :
+    typeof define === 'function' && define.amd ? define('assureclaims-common', ['exports', 'tslib', '@angular/animations', '@angular/core', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', 'angular-2-local-storage', '@angular/common/http', 'rxjs/operators', 'rxjs', 'ngx-cookie-service', '@angular/router', 'amazon-cognito-identity-js', '@material-extended/mde', '@angular/material', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'ngx-infinite-scroll', 'emotion', '@angular/material/select', 'ngx-material-timepicker', '@angular/material/dialog'], factory) :
+    (global = global || self, factory(global['assureclaims-common'] = {}, global.tslib, global.ng.animations, global.ng.core, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.angular2LocalStorage, global.ng.common.http, global.rxjs.operators, global.rxjs, global.ngxCookieService, global.ng.router, global.amazonCognitoIdentityJs, global.mde, global.ng.material, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.ngxInfiniteScroll, global.emotion, global.ng.material.select, global.ngxMaterialTimepicker, global.ng.material.dialog));
+}(this, (function (exports, tslib, animations, core, ngxToastr, animations$1, common, forms, angular2LocalStorage, http, operators, rxjs, ngxCookieService, router, amazonCognitoIdentityJs, mde, material, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, keycodes, autocomplete, ngxInfiniteScroll, emotion, select, ngxMaterialTimepicker, dialog) { 'use strict';
 
     pdfMake = pdfMake && pdfMake.hasOwnProperty('default') ? pdfMake['default'] : pdfMake;
     pdfFonts = pdfFonts && pdfFonts.hasOwnProperty('default') ? pdfFonts['default'] : pdfFonts;
@@ -253,8 +253,28 @@
      * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
      */
     var HttpcallService = /** @class */ (function () {
-        function HttpcallService(http) {
+        function HttpcallService(http, _localStorageService) {
+            var _this = this;
             this.http = http;
+            this._localStorageService = _localStorageService;
+            this.processExecution = (/**
+             * @return {?}
+             */
+            function () {
+                if (sessionStorage.getItem('session') != null &&
+                    (_this._localStorageService.get('session') == null ||
+                        _this._localStorageService.get('session') === '')) {
+                    _this._localStorageService.set('session', sessionStorage.getItem('session'));
+                }
+                if (_this._localStorageService.get('session') != null &&
+                    sessionStorage.getItem('session') == null) {
+                    //Now we remove localStorage for session if sessionStorage does not have session
+                    _this._localStorageService.remove('session');
+                }
+                if ((_this._localStorageService.get('session') != null && sessionStorage.getItem('session') != null) && (_this._localStorageService.get('session') != sessionStorage.getItem('session'))) {
+                    sessionStorage.setItem('session', _this._localStorageService.get('session'));
+                }
+            });
         }
         /**
          * @template T
@@ -338,17 +358,25 @@
         ];
         /** @nocollapse */
         HttpcallService.ctorParameters = function () { return [
-            { type: http.HttpClient }
+            { type: http.HttpClient },
+            { type: angular2LocalStorage.LocalStorageService }
         ]; };
-        /** @nocollapse */ HttpcallService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function HttpcallService_Factory() { return new HttpcallService(core.ɵɵinject(http.HttpClient)); }, token: HttpcallService, providedIn: "root" });
+        /** @nocollapse */ HttpcallService.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function HttpcallService_Factory() { return new HttpcallService(core.ɵɵinject(http.HttpClient), core.ɵɵinject(angular2LocalStorage.LocalStorageService)); }, token: HttpcallService, providedIn: "root" });
         return HttpcallService;
     }());
     if (false) {
+        /** @type {?} */
+        HttpcallService.prototype.processExecution;
         /**
          * @type {?}
          * @private
          */
         HttpcallService.prototype.http;
+        /**
+         * @type {?}
+         * @private
+         */
+        HttpcallService.prototype._localStorageService;
     }
 
     /**
@@ -414,12 +442,119 @@
      */
     var InterceptorService = /** @class */ (function () {
         function InterceptorService(http, injector, _localStorageService, config, cookieService, router) {
+            var _this = this;
             this.http = http;
             this.injector = injector;
             this._localStorageService = _localStorageService;
             this.config = config;
             this.cookieService = cookieService;
             this.router = router;
+            this.processRequest = (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var configData = _this.config.configservice;
+                /** @type {?} */
+                var newDateTime = new Date().getTime() / 1000;
+                /** @type {?} */
+                var newTime = Math.trunc(newDateTime);
+                /** @type {?} */
+                var currentAccessToken = (/** @type {?} */ (_this._localStorageService.get('session')));
+                /** @type {?} */
+                var isCognitoAuthentication = _this._localStorageService.get('isCognitoAuthentication');
+                if (currentAccessToken != null && isCognitoAuthentication != null && isCognitoAuthentication == "true") {
+                    /** @type {?} */
+                    var splitToken = currentAccessToken.split('.');
+                    /** @type {?} */
+                    var decodeToken = atob(splitToken[1]);
+                    /** @type {?} */
+                    var tokenObj = JSON.parse(decodeToken);
+                    /** @type {?} */
+                    var newTimeMin = ((newTime) + (5 * 60));
+                    /** @type {?} */
+                    var refreshedAccessToken_1;
+                    /** @type {?} */
+                    var refreshedIdToken_1;
+                    if (newTimeMin > tokenObj.exp && !(_this._localStorageService.get('refreshtokenstatus'))) {
+                        _this._localStorageService.set('refreshtokenstatus', true);
+                        /** @type {?} */
+                        var userpooldata = {
+                            UserPoolId: _this._localStorageService.get('cognito-UserPoolId'),
+                            ClientId: _this._localStorageService.get('cognito-UserPoolClientId')
+                        };
+                        /** @type {?} */
+                        var userPool = new amazonCognitoIdentityJs.CognitoUserPool(userpooldata);
+                        /** @type {?} */
+                        var userData = {
+                            Username: tokenObj.username,
+                            Pool: userPool
+                        };
+                        /** @type {?} */
+                        var IdToken = new amazonCognitoIdentityJs.CognitoIdToken({ IdToken: _this._localStorageService.get('cognito-idToken') });
+                        /** @type {?} */
+                        var AccessToken = new amazonCognitoIdentityJs.CognitoAccessToken({ AccessToken: _this._localStorageService.get('cognito-accesstoken') });
+                        /** @type {?} */
+                        var tokenData = { 'IdToken': IdToken, 'AccessToken': AccessToken };
+                        /** @type {?} */
+                        var session = new amazonCognitoIdentityJs.CognitoUserSession(tokenData);
+                        /** @type {?} */
+                        var sessionData = {
+                            IdToken: _this._localStorageService.get('cognito-idToken'),
+                            AccessToken: _this._localStorageService.get('cognito-accesstoken'),
+                            RefreshToken: _this._localStorageService.get('cognito-refreshToken')
+                        };
+                        /** @type {?} */
+                        var cognitoUser = new amazonCognitoIdentityJs.CognitoUser(userData);
+                        cognitoUser.setSignInUserSession((/** @type {?} */ (sessionData)));
+                        // cognitoUser.setSignInUserSession = sessionData;
+                        ((/** @type {?} */ (cognitoUser))).signInUserSession = session;
+                        /** @type {?} */
+                        var refresh_token = new amazonCognitoIdentityJs.CognitoRefreshToken({
+                            RefreshToken: _this._localStorageService.get('cognito-refreshToken')
+                        });
+                        //cognitoUser.refreshSession(refresh_token, (refErr, session) => {
+                        cognitoUser.refreshSession(refresh_token, (/**
+                         * @param {?} refErr
+                         * @param {?} session
+                         * @return {?}
+                         */
+                        function (refErr, session) {
+                            if (refErr) {
+                                throw refErr;
+                            }
+                            else {
+                                /** @type {?} */
+                                var cognitoUserSession = session;
+                                refreshedIdToken_1 = cognitoUserSession.getIdToken().jwtToken;
+                                refreshedAccessToken_1 = cognitoUserSession.getAccessToken().jwtToken;
+                                /** @type {?} */
+                                var config = {
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Authorization': 'bearer ' + this._localStorageService.get('session'),
+                                        'clientId': this._localStorageService.get('clientId'),
+                                        'IsFromUX': true,
+                                        'ViewId': this._localStorageService.get('currentViewId')
+                                    }
+                                };
+                                this.http.post(configData.SERVER.RMASERVER + '/riskmasterapi/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken_1, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
+                                    .then((/**
+                                 * @param {?} response
+                                 * @return {?}
+                                 */
+                                function (response) {
+                                    this._localStorageService.set('session', refreshedAccessToken_1);
+                                    this._localStorageService.set('cognito-idToken', refreshedIdToken_1);
+                                    this._localStorageService.set('cognito-accesstoken', refreshedAccessToken_1);
+                                    this._localStorageService.set('refreshtokenstatus', false);
+                                    this._localStorageService.set('Cognito-RefreshActivity', new Date());
+                                }));
+                            }
+                        }));
+                    }
+                }
+            });
             this._loaderService = this.injector.get(LoaderService);
             this._logService = this.injector.get(MessageService);
         }
@@ -557,6 +692,8 @@
          * @private
          */
         InterceptorService.prototype._loaderService;
+        /** @type {?} */
+        InterceptorService.prototype.processRequest;
         /**
          * @type {?}
          * @private
@@ -2841,7 +2978,7 @@
         GridComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-grid',
-                        template: "<div class=\"row mb-4\">\r\n  <div class=\"col-12 mb-4\">\r\n    <div class=\"card\">\r\n      <div class=\"card-body\">\r\n        <div class=\"paginator-container\" #assuregrid>\r\n          <div className=\"test-case\" id=\"fillParent-size\" class=\"outer-div\">\r\n            <dxc-box size=\"fillParent\" margin=\"\" padding=\"\">\r\n              <!-- <dxc-box size=\"fitcontent\" margin=\"small\" shadowDepth=2 style=\"background-color: #617888 !Important;\r\n        /* width: 50%; */\r\n        display: flex;\r\n        margin-top: 5px;\r\n        margin-bottom: 5px;\r\n        margin-right: 0px;\">\r\n\r\n      </dxc-box> -->\r\n              <div [style.width.px]=\"searchBoxWidth\">\r\n                <assureclaims-common-search [widthcontent]=\"searchBoxWidth\" [filterList]=\"gridOptions?.columnDefs\"\r\n                  (resultSet)=\"searchCall($event)\" (searchEvent)=\"searchChange($event)\">\r\n                </assureclaims-common-search>\r\n              </div>\r\n              <div [style.width.px]=\"paginatorWidth\">\r\n\r\n                <assureclaims-common-paginator *ngIf=\"allowPaging && displayPanel\"\r\n                  [totalItems]=\"additionalParams.totalCount\" [itemsPerPage]=\"additionalParams.pageSize\"\r\n                  [currentPage]=\"page\" (nextFunction)=\"pagingCall($event,  pagingAction.Next)\"\r\n                  (prevFunction)=\"pagingCall($event, pagingAction.Prev)\"\r\n                  (firstFunction)=\"pagingCall($event,  pagingAction.First)\"\r\n                  (lastFunction)=\"pagingCall($event,  pagingAction.Last)\" [paginationActions]=\"paginationActions\" style=\"display: flex;\r\n      /* width: 40%; */\r\n      margin-top: 7px;\r\n      margin-bottom: 5px;\r\n      margin-right: 0px;\r\n      margin-left: 0; float: right;\">\r\n                </assureclaims-common-paginator>\r\n\r\n              </div>\r\n\r\n              <div [hidden]=\"!displayPanel\" role=\"refresh\" matTooltip=\"resource?.reload\" class=\"bar-icon\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px; position: inherit;\">\r\n                <a target=\"_self\" (click)=\"gridActionChange(gridAction.REFRESH)\">\r\n                  <img mat-button class=\"prefixElement image-icon\" src=\"../assets/images/refresh-black-18dp.svg\" />\r\n                </a>\r\n              </div>\r\n              <div [hidden]=\"!displayPanel\" role=\"setting\" class=\"bar-icon2\" matTooltip=\"resource?.setting\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px;position: inherit;\">\r\n                <a target=\"_self\" [matMenuTriggerFor]=\"gridaction\">\r\n                  <img mat-button class=\"prefixElement image-icon\" src=\"../assets/images/settings-black-18dp (1).svg\" />\r\n                </a>\r\n                <mat-menu #gridaction=\"matMenu\">\r\n                  <ng-container *ngFor=\"let action of gridActionOptions\">\r\n                    <ng-template *ngIf=\"action.triggerFor;then showBlock; else notShowBlock\">\r\n                    </ng-template>\r\n                    <ng-template #showBlock>\r\n                      <dxc-select (valueChange)=\"visibilityChange($event)\" [(value)]=\"visibilitySelected\"\r\n                        multiple=\"true\" size=\"small\" label=\"\" [options]=\"columnVisibiltyOptions\"></dxc-select>\r\n                    </ng-template>\r\n                    <ng-template #notShowBlock>\r\n                      <span mat-menu-item (click)=\"gridActionChange(action.value)\" *ngIf=\"!action.hide\">\r\n                        <mat-icon aria-hidden=\"false\" aria-label=\"action.label\">{{action.iconName}}</mat-icon>\r\n                        {{action.label}}\r\n                      </span>\r\n                    </ng-template>\r\n                  </ng-container>\r\n                </mat-menu>\r\n              </div>\r\n              <div [hidden]=\"displayPanel\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      margin-top: 20px;position: inherit;\">\r\n                <span (click)=\"openPanel()\">\r\n                  <a target=\"_self\">\r\n                    <span class=\"material-icons\">\r\n                      keyboard_backspace\r\n                    </span>\r\n                  </a>\r\n                </span>\r\n              </div>\r\n            </dxc-box>\r\n          </div>\r\n          <ag-grid-angular #agGrid style=\"width: 100%; height: 400px;\" id=\"myGrid\" class=\"ag-theme-balham\"\r\n            [gridOptions]=\"gridOptions\" (gridReady)=\"onGridReady($event)\" (columnResized)=\"onColumnResized($event)\"\r\n            (filterChanged)=\"onFilterChanged($event)\" (sortChanged)=\"onSortChanged($event)\"\r\n            (filterModified)=\"onFilterModified($event);\" [frameworkComponents]=\"frameworkComponents\"\r\n            [components]=\"components\" (selectionChanged)=\"onSelectionChanged($event)\" [rowSelection]=\"rowSelection\"\r\n            [defaultColDef]=\"defaultColDef\" (firstDataRendered)=\"onFirstDataRendered($event)\" [floatingFilter]=\"false\">\r\n          </ag-grid-angular>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n<!-- <div class=\"search-results\" infiniteScroll [infiniteScrollDistance]=\"2\" [infiniteScrollThrottle]=\"50\"\r\n  (scrolled)=\"onScroll()\">\r\n  <mat-card *ngFor=\"let row of gridOptions.rowData;\">\r\n    <mat-card-content>\r\n      <h2 class=\"example-h2\" *ngFor=\"let col of this.gridOptions.columnDefs\">{{col?.headerName}}:\r\n        {{row[col?.headerName]}}</h2>\r\n    </mat-card-content>\r\n  </mat-card>\r\n</div> -->\r\n\r\n\r\n\r\n\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalVisibilityOpen\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"gridColumnModalVisibilityClose()\">\r\n  <h3 matSubheader>{{resource?.columndisplaylabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columndisplaysave\">\r\n    <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <dxc-checkbox [(checked)]=\"!column.hide\" [label]=\"column.headerName\" labelPosition=\"after\"\r\n        (checkedChange)=\"columnSelection(column)\">\r\n      </dxc-checkbox>\r\n      <mat-label>{{column.headerName}}</mat-label>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalOpen\" isCloseVisible=\"true\" (onCloseClick)=\"gridColumnModalClose()\">\r\n  <h3 matSubheader>{{resource?.columneditlabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columneditsave\">\r\n    <!-- <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a> -->\r\n    <assureclaims-common-button iconname=\"save\" (onclick)=\"saveState()\"></assureclaims-common-button>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <mat-form-field class=\"example-full-width\">\r\n        <mat-label>{{column.headerName}}</mat-label>\r\n        <input matInput placeholder=\"column.headerName\" [(ngModel)]=\"column.headerName\" (blur)=\"onHeaderChange(column)\">\r\n      </mat-form-field>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n",
+                        template: "<div class=\"row mb-4\">\r\n  <div class=\"col-12 mb-4\">\r\n    <div class=\"card\">\r\n      <div class=\"card-body\">\r\n        <div class=\"paginator-container\" #assuregrid>\r\n          <div className=\"test-case\" id=\"fillParent-size\" class=\"outer-div\">\r\n            <dxc-box size=\"fillParent\" margin=\"\" padding=\"\">\r\n              <!-- <dxc-box size=\"fitcontent\" margin=\"small\" shadowDepth=2 style=\"background-color: #617888 !Important;\r\n        /* width: 50%; */\r\n        display: flex;\r\n        margin-top: 5px;\r\n        margin-bottom: 5px;\r\n        margin-right: 0px;\">\r\n\r\n      </dxc-box> -->\r\n              <div [style.width.px]=\"searchBoxWidth\">\r\n                <assureclaims-common-search [widthcontent]=\"searchBoxWidth\" [filterList]=\"gridOptions?.columnDefs\"\r\n                  (resultSet)=\"searchCall($event)\" (searchEvent)=\"searchChange($event)\">\r\n                </assureclaims-common-search>\r\n              </div>\r\n              <div [style.width.px]=\"paginatorWidth\">\r\n\r\n                <assureclaims-common-paginator *ngIf=\"allowPaging && displayPanel\"\r\n                  [totalItems]=\"additionalParams.totalCount\" [itemsPerPage]=\"additionalParams.pageSize\"\r\n                  [currentPage]=\"page\" (nextFunction)=\"pagingCall($event,  pagingAction.Next)\"\r\n                  (prevFunction)=\"pagingCall($event, pagingAction.Prev)\"\r\n                  (firstFunction)=\"pagingCall($event,  pagingAction.First)\"\r\n                  (lastFunction)=\"pagingCall($event,  pagingAction.Last)\" [paginationActions]=\"paginationActions\" style=\"display: flex;\r\n      /* width: 40%; */\r\n      margin-top: 7px;\r\n      margin-bottom: 5px;\r\n      margin-right: 0px;\r\n      margin-left: 0; float: right;\">\r\n                </assureclaims-common-paginator>\r\n\r\n              </div>\r\n\r\n              <div [hidden]=\"!displayPanel\" role=\"refresh\" matTooltip=\"resource?.reload\" class=\"bar-icon\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px; position: inherit;\">\r\n                <a target=\"_self\" (click)=\"gridActionChange(gridAction.REFRESH)\">\r\n                  <mat-icon class=\"mat-icon material-icons\">refresh</mat-icon>\r\n                </a>\r\n              </div>\r\n              <div [hidden]=\"!displayPanel\" role=\"setting\" class=\"bar-icon2\" matTooltip=\"resource?.setting\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px;position: inherit;\">\r\n                <a target=\"_self\" [matMenuTriggerFor]=\"gridaction\">\r\n                  <mat-icon class=\"mat-icon material-icons\">settings</mat-icon>\r\n                </a>\r\n                <mat-menu #gridaction=\"matMenu\">\r\n                  <ng-container *ngFor=\"let action of gridActionOptions\">\r\n                    <ng-template *ngIf=\"action.triggerFor;then showBlock; else notShowBlock\">\r\n                    </ng-template>\r\n                    <ng-template #showBlock>\r\n                      <dxc-select (valueChange)=\"visibilityChange($event)\" [(value)]=\"visibilitySelected\"\r\n                        multiple=\"true\" size=\"small\" label=\"\" [options]=\"columnVisibiltyOptions\"></dxc-select>\r\n                    </ng-template>\r\n                    <ng-template #notShowBlock>\r\n                      <span mat-menu-item (click)=\"gridActionChange(action.value)\" *ngIf=\"!action.hide\">\r\n                        <mat-icon aria-hidden=\"false\" aria-label=\"action.label\">{{action.iconName}}</mat-icon>\r\n                        {{action.label}}\r\n                      </span>\r\n                    </ng-template>\r\n                  </ng-container>\r\n                </mat-menu>\r\n              </div>\r\n              <div [hidden]=\"displayPanel\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      margin-top: 20px;position: inherit;\">\r\n                <span (click)=\"openPanel()\">\r\n                  <a target=\"_self\">\r\n                    <span class=\"material-icons\">\r\n                      keyboard_backspace\r\n                    </span>\r\n                  </a>\r\n                </span>\r\n              </div>\r\n            </dxc-box>\r\n          </div>\r\n          <ag-grid-angular #agGrid style=\"width: 100%; height: 400px;\" id=\"myGrid\" class=\"ag-theme-balham\"\r\n            [gridOptions]=\"gridOptions\" (gridReady)=\"onGridReady($event)\" (columnResized)=\"onColumnResized($event)\"\r\n            (filterChanged)=\"onFilterChanged($event)\" (sortChanged)=\"onSortChanged($event)\"\r\n            (filterModified)=\"onFilterModified($event);\" [frameworkComponents]=\"frameworkComponents\"\r\n            [components]=\"components\" (selectionChanged)=\"onSelectionChanged($event)\" [rowSelection]=\"rowSelection\"\r\n            [defaultColDef]=\"defaultColDef\" (firstDataRendered)=\"onFirstDataRendered($event)\" [floatingFilter]=\"false\">\r\n          </ag-grid-angular>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n<!-- <div class=\"search-results\" infiniteScroll [infiniteScrollDistance]=\"2\" [infiniteScrollThrottle]=\"50\"\r\n  (scrolled)=\"onScroll()\">\r\n  <mat-card *ngFor=\"let row of gridOptions.rowData;\">\r\n    <mat-card-content>\r\n      <h2 class=\"example-h2\" *ngFor=\"let col of this.gridOptions.columnDefs\">{{col?.headerName}}:\r\n        {{row[col?.headerName]}}</h2>\r\n    </mat-card-content>\r\n  </mat-card>\r\n</div> -->\r\n\r\n\r\n\r\n\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalVisibilityOpen\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"gridColumnModalVisibilityClose()\">\r\n  <h3 matSubheader>{{resource?.columndisplaylabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columndisplaysave\">\r\n    <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <dxc-checkbox [(checked)]=\"!column.hide\" [label]=\"column.headerName\" labelPosition=\"after\"\r\n        (checkedChange)=\"columnSelection(column)\">\r\n      </dxc-checkbox>\r\n      <mat-label>{{column.headerName}}</mat-label>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalOpen\" isCloseVisible=\"true\" (onCloseClick)=\"gridColumnModalClose()\">\r\n  <h3 matSubheader>{{resource?.columneditlabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columneditsave\">\r\n    <!-- <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a> -->\r\n    <assureclaims-common-button iconname=\"save\" (onclick)=\"saveState()\"></assureclaims-common-button>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <mat-form-field class=\"example-full-width\">\r\n        <mat-label>{{column.headerName}}</mat-label>\r\n        <input matInput placeholder=\"column.headerName\" [(ngModel)]=\"column.headerName\" (blur)=\"onHeaderChange(column)\">\r\n      </mat-form-field>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n",
                         changeDetection: core.ChangeDetectionStrategy.OnPush,
                         styles: [".outer-div{background-color:#fff!important}.box-height{height:50px}.search-box{background-color:#617888!important;margin:2px}.paginator{float:right;position:absolute;right:4%}.bar-icon{display:-webkit-box;display:flex;float:right;height:50px;position:absolute;right:4%;top:3%}.bar-icon2{display:-webkit-box;display:flex;float:right;height:50px;position:absolute;right:2%;top:3%}.image-icon{display:block;margin-left:18px}dxc-paginator::ng-deep .paginator-container{display:-webkit-box;display:flex;height:50px;background-color:#d1d9e0!important}dxc-paginator::ng-deep .paginator-container button:disabled{background-color:transparent!important;opacity:.3!important}dxc-paginator::ng-deep .labels-container{display:-webkit-box;display:flex;width:100%;-webkit-box-pack:end;justify-content:flex-end;-webkit-box-align:center;align-items:center;margin:0 40px 0 20px;font-size:12px}dxc-paginator::ng-deep .mat-flat-button{padding:8px;min-width:calc(100% - 22px);border-radius:4px;width:100%;line-height:14px;font-size:8px;font-weight:500;white-space:normal;letter-spacing:1px}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}.nameSearch{width:100%;font-size:13px;padding:7px 10px;-webkit-transition:.25s;transition:.25s;background:0 0;outline:initial!important;border-radius:15px;line-height:1;border:1px solid #8f8f8f;color:#3a3a3a;height:initial}.card{border:initial;background:#fff;border-radius:.75rem;box-shadow:0 1px 15px rgba(0,0,0,.04),0 1px 6px rgba(0,0,0,.04)}.buttonHover{background-color:rgba(60,64,67,.08);border-radius:50%;padding:8px;outline:0}.numbers{background-color:rgba(60,64,67,.08);border-radius:4px;height:36px;min-width:80px;outline:0}"]
                     }] }
@@ -5847,6 +5984,109 @@
 
     /**
      * @fileoverview added by tsickle
+     * Generated from: lib/components/dialog/dialog.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var DialogComponent = /** @class */ (function () {
+        function DialogComponent() {
+            this.onCloseClick = new core.EventEmitter();
+            this.onBackgroundClick = new core.EventEmitter();
+        }
+        /**
+         * @return {?}
+         */
+        DialogComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        DialogComponent.prototype.onCloseHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onCloseClick.emit($event);
+        };
+        /**
+         * @param {?} $event
+         * @return {?}
+         */
+        DialogComponent.prototype.onBackgroundClickHandler = /**
+         * @param {?} $event
+         * @return {?}
+         */
+        function ($event) {
+            this.onBackgroundClick.emit($event);
+        };
+        DialogComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'assureclaims-common-dialog',
+                        template: "<dxc-dialog [overlay]=\"overlay\" [padding]=\"padding\" [isCloseVisible]=\"isCloseVisible\"\r\n  (onCloseClick)=\"onCloseHandler($event)\" (onBackgroundClick)=\"onBackgroundClickHandler($event)\">\r\n  <ng-content></ng-content>\r\n</dxc-dialog>\r\n",
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        DialogComponent.ctorParameters = function () { return []; };
+        DialogComponent.propDecorators = {
+            overlay: [{ type: core.Input }],
+            isCloseVisible: [{ type: core.Input }],
+            padding: [{ type: core.Input }],
+            onCloseClick: [{ type: core.Output }],
+            onBackgroundClick: [{ type: core.Output }]
+        };
+        return DialogComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        DialogComponent.prototype.overlay;
+        /** @type {?} */
+        DialogComponent.prototype.isCloseVisible;
+        /** @type {?} */
+        DialogComponent.prototype.padding;
+        /** @type {?} */
+        DialogComponent.prototype.onCloseClick;
+        /** @type {?} */
+        DialogComponent.prototype.onBackgroundClick;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/dialog/dialog.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var DialogModule = /** @class */ (function () {
+        function DialogModule() {
+        }
+        /**
+         * @return {?}
+         */
+        DialogModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: DialogModule
+            };
+        };
+        DialogModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [DialogComponent],
+                        imports: [
+                            common.CommonModule,
+                            dxcNgxCdk.DXCDialogModule
+                        ],
+                        exports: [DialogComponent]
+                    },] }
+        ];
+        return DialogModule;
+    }());
+
+    /**
+     * @fileoverview added by tsickle
      * Generated from: lib/components/label/label.component.ts
      * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
      */
@@ -7191,8 +7431,27 @@
          * @return {?}
          */
         function () {
+            var _this = this;
             if (this.lookupType === this.lookupTypeValues.SINGLE) {
                 this.calcWidth();
+            }
+            if (this.searchInputAutoTrigger) {
+                this.searchInputAutoTrigger.panelClosingActions.subscribe((/**
+                 * @param {?} result
+                 * @return {?}
+                 */
+                function (result) {
+                    /** @type {?} */
+                    var selectedOption = undefined;
+                    if (_this.searchInputAutoTrigger.activeOption && _this.searchInputAutoTrigger.autocomplete) {
+                        selectedOption = {};
+                        selectedOption.option = _this.searchInputAutoTrigger.activeOption;
+                        selectedOption.source = _this.searchInputAutoTrigger.autocomplete;
+                    }
+                    if (selectedOption) {
+                        _this.selected(selectedOption);
+                    }
+                }));
             }
         };
         /**
@@ -7420,7 +7679,7 @@
         BaselookupComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-baselookup',
-                        template: "<!-- <button mat-raised-button color=\"primary\" (click)=\"open()\">Primary</button> -->\r\n<mat-form-field class=\"example-chip-list\" #lookupformfield [class.disabled]=\"disabled\">\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n    <div id=\"multichips\">\r\n      <mat-chip-list id=\"multichips\" #chipList aria-label=\"\">\r\n        <mat-chip *ngFor=\"let item of result\" [selectable]=\"selectable\" [removable]=\"removable\" (removed)=\"remove(item)\"\r\n          style=\"margin-bottom: 2%;\">\r\n          {{lookupDisplayFn(item)}}\r\n          <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n        </mat-chip>\r\n      </mat-chip-list>\r\n    </div>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.SINGLE\">\r\n    <mat-chip-list #chipList aria-label=\"\">\r\n      <mat-chip *ngIf=\"displayValue !==''\" [style.width.px]=\"chipwidth\" [style.display]=\"'block'\"\r\n        [style.background-color]=\"'#fafafa'\" [selectable]=\"selectable\" [removable]=\"removable\"\r\n        (removed)=\"remove(result)\" (mouseenter)=\"chipmouseEnter() \" (mouseleave)=\"chipmouseLeave()\">\r\n        {{lookupDisplayFn(result)}}\r\n        <mat-icon matChipRemove class=\"\" *ngIf=\"removable\" [style.float]=\"'right'\">cancel</mat-icon>\r\n      </mat-chip>\r\n      <ng-container *ngTemplateOutlet=\"modeSingleTemplate\">\r\n      </ng-container>\r\n    </mat-chip-list>\r\n  </ng-container>\r\n</mat-form-field>\r\n\r\n<ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n  <ng-container *ngTemplateOutlet=\"modeMultiTemplate\">\r\n  </ng-container>\r\n</ng-container>\r\n<ng-container [ngSwitch]=\"mode\">\r\n  <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n    <ng-container *ngTemplateOutlet=\"gridoverlaytemplate;\">\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-container>\r\n\r\n\r\n<ng-template #modeSingleTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <input matInput *ngIf=\"displayValue ===''\" focus=\"true\" placeholder=\"Search....\" #searchInput\r\n        [formControl]=\"lookupCtrl\" class=\"mat-input-element\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n      <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"open($event)\" style=\"right: 0;\r\n        float: right;\r\n        position: absolute;\">\r\n        <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n          expand_more\r\n        </span>\r\n      </span> -->\r\n      <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"width:4%; right: 0;float: right;\r\n      position: absolute;\">\r\n        <div class=\"mat-select-arrow\"></div>\r\n      </div>\r\n      <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n        (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n          {{lookupDisplayFn(code)}}\r\n        </mat-option>\r\n      </mat-autocomplete>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateTemplate>\r\n  <input matInput *ngIf=\"!hideTemplateBox\" focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n    #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\" />\r\n  <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\r\n      float: right;\r\n      position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n      expand_more\r\n    </span>\r\n  </span> -->\r\n  <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"right: 0; float: right;\r\n  position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <div class=\"mat-select-arrow\"></div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{code['desc']}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n\r\n<ng-template #modeMultiTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateMultiTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n        <input matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n          #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n\r\n        <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"right: 0;\r\n        width: 9%;\r\n        right: 0;\r\n        float: right;\r\n        position: absolute;\r\n        bottom: 5%;\">\r\n          <div class=\"mat-select-arrow\"></div>\r\n        </div>\r\n        <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n          (optionSelected)=\"selected($event)\">\r\n          <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{lookupDisplayFn(code)}}\r\n          </mat-option>\r\n        </mat-autocomplete>\r\n      </div>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateMultiTemplate>\r\n  <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n    <input matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n      #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n    <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\">\r\n      <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n        expand_more\r\n      </span>\r\n    </span> -->\r\n    <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"width:4%; right: 0;float: right;\r\n    position: absolute; bottom: 10%;\">\r\n      <div class=\"mat-select-arrow\"></div>\r\n    </div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{lookupDisplayFn(code)}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n<ng-template #gridoverlaytemplate>\r\n  <div id=\"{{id}}_gridtemplate\" #gridTemplate1 class=\"cdk-overlay-pane-grid\" [style.right]=\"calcRight\"\r\n    [style.bottom]=\"calcBottom\" *ngIf=\"isPanelOpen && gridMode === gridModeValues.SELECT\">\r\n    <div class=\"mat-autocomplete-panel mat-autocomplete-visible\">\r\n      <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: true}\"></ng-container>\r\n    </div>\r\n  </div>\r\n</ng-template>\r\n\r\n<ng-template #gridTemplate let-gridwidth=\"width\" let-gridclose=\"close\">\r\n  <div style=\"padding: 15px;height:100vh;\">\r\n    <div class=\"mb-2 mt-2 btnhieght\" *ngIf=\"defaulttoolbar\">\r\n      <assureclaims-common-button iconname=\"done\" (onclick)=\"rowSelection()\"></assureclaims-common-button>\r\n    </div>\r\n    <ng-content *ngIf=\"customtoolbar\" select=\"[content='toolbar']\"></ng-content>\r\n    <assureclaims-common-grid *ngIf=\"showGrid\" [gridid]=\"id\" [paging]=\"true\" [width]=\"gridwidth\"\r\n      [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\"\r\n      [allowrowselection]=\"lookupType === lookupTypeValues.MULTI ? true: false\"\r\n      [rowselection]=\"lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE\"\r\n      [gridrequest]=\"codeRequest\" [gridstaterequest]=\"gridStateRequest\" [node]=\"node\" [serversidefilter]=\"true\"\r\n      [serversidesort]=\"true\">\r\n    </assureclaims-common-grid>\r\n  </div>\r\n</ng-template>\r\n\r\n\r\n<dxc-dialog *ngIf=\"!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div class=\"outermodalpadding\">\r\n    <div class=\"headerlabel\">\r\n      <h5 class=\"modal-title\">{{label}}</h5>\r\n    </div>\r\n    <div>\r\n      <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: false}\"></ng-container>\r\n    </div>\r\n  </div>\r\n</dxc-dialog>\r\n",
+                        template: "<!-- <button mat-raised-button color=\"primary\" (click)=\"open()\">Primary</button> -->\r\n<mat-form-field class=\"example-chip-list\" #lookupformfield [class.disabled]=\"disabled\">\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n    <div id=\"multichips\">\r\n      <mat-chip-list id=\"multichips\" #chipList aria-label=\"\">\r\n        <mat-chip *ngFor=\"let item of result\" [selectable]=\"selectable\" [removable]=\"removable\" (removed)=\"remove(item)\"\r\n          style=\"margin-bottom: 2%;\">\r\n          {{lookupDisplayFn(item)}}\r\n          <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n        </mat-chip>\r\n      </mat-chip-list>\r\n    </div>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.SINGLE\">\r\n    <mat-chip-list #chipList aria-label=\"\">\r\n      <mat-chip *ngIf=\"displayValue !==''\" [style.width.px]=\"chipwidth\" [style.display]=\"'block'\"\r\n        [style.background-color]=\"'#fafafa'\" [selectable]=\"selectable\" [removable]=\"removable\"\r\n        (removed)=\"remove(result)\" (mouseenter)=\"chipmouseEnter() \" (mouseleave)=\"chipmouseLeave()\">\r\n        {{lookupDisplayFn(result)}}\r\n        <mat-icon matChipRemove class=\"\" *ngIf=\"removable\" [style.float]=\"'right'\">cancel</mat-icon>\r\n      </mat-chip>\r\n      <ng-container *ngTemplateOutlet=\"modeSingleTemplate\">\r\n      </ng-container>\r\n    </mat-chip-list>\r\n  </ng-container>\r\n</mat-form-field>\r\n\r\n<ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n  <ng-container *ngTemplateOutlet=\"modeMultiTemplate\">\r\n  </ng-container>\r\n</ng-container>\r\n<ng-container [ngSwitch]=\"mode\">\r\n  <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n    <ng-container *ngTemplateOutlet=\"gridoverlaytemplate;\">\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-container>\r\n\r\n\r\n<ng-template #modeSingleTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <input matInput *ngIf=\"displayValue ===''\" focus=\"true\" placeholder=\"Search....\" #searchInput\r\n        [formControl]=\"lookupCtrl\" class=\"mat-input-element\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n      <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"open($event)\" style=\"right: 0;\r\n        float: right;\r\n        position: absolute;\">\r\n        <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n          expand_more\r\n        </span>\r\n      </span> -->\r\n      <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"width:4%; right: 0;float: right;\r\n      position: absolute;\">\r\n        <div class=\"mat-select-arrow\"></div>\r\n      </div>\r\n      <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n        (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n          {{lookupDisplayFn(code)}}\r\n        </mat-option>\r\n      </mat-autocomplete>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateTemplate>\r\n  <input matInput *ngIf=\"!hideTemplateBox\" focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n    #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\" />\r\n  <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\r\n      float: right;\r\n      position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n      expand_more\r\n    </span>\r\n  </span> -->\r\n  <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"right: 0; float: right;\r\n  position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <div class=\"mat-select-arrow\"></div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{code['desc']}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n\r\n<ng-template #modeMultiTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateMultiTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n        <input matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n          #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n\r\n        <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"right: 0;\r\n        width: 9%;\r\n        right: 0;\r\n        float: right;\r\n        position: absolute;\r\n        bottom: 5%;\">\r\n          <div class=\"mat-select-arrow\"></div>\r\n        </div>\r\n        <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n          (optionSelected)=\"selected($event)\">\r\n          <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{lookupDisplayFn(code)}}\r\n          </mat-option>\r\n        </mat-autocomplete>\r\n      </div>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateMultiTemplate>\r\n  <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n    <input matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n      #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n    <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\">\r\n      <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n        expand_more\r\n      </span>\r\n    </span> -->\r\n    <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"width:4%; right: 0;float: right;\r\n    position: absolute; bottom: 10%;\">\r\n      <div class=\"mat-select-arrow\"></div>\r\n    </div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{lookupDisplayFn(code)}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n<ng-template #gridoverlaytemplate>\r\n  <div id=\"{{id}}_gridtemplate\" #gridTemplate1 class=\"cdk-overlay-pane-grid\" [style.right]=\"calcRight\"\r\n    [style.bottom]=\"calcBottom\" *ngIf=\"isPanelOpen && gridMode === gridModeValues.SELECT\">\r\n    <div class=\"mat-autocomplete-panel mat-autocomplete-visible\">\r\n      <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: true}\"></ng-container>\r\n    </div>\r\n  </div>\r\n</ng-template>\r\n\r\n<ng-template #gridTemplate let-gridwidth=\"width\" let-gridclose=\"close\">\r\n  <div style=\"padding: 15px;height:100vh;\">\r\n    <div class=\"mb-2 mt-2 btnhieght\" *ngIf=\"defaulttoolbar\">\r\n      <assureclaims-common-button iconname=\"done\" (onclick)=\"rowSelection()\"></assureclaims-common-button>\r\n    </div>\r\n    <ng-content *ngIf=\"customtoolbar\" select=\"[content='toolbar']\"></ng-content>\r\n    <assureclaims-common-grid *ngIf=\"showGrid\" [gridid]=\"id\" [paging]=\"true\" [width]=\"gridwidth\"\r\n      [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\"\r\n      [allowrowselection]=\"lookupType === lookupTypeValues.MULTI ? true: false\"\r\n      [rowselection]=\"lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE\"\r\n      [gridrequest]=\"codeRequest\" [gridstaterequest]=\"gridStateRequest\" [node]=\"node\" [serversidefilter]=\"true\"\r\n      [serversidesort]=\"true\">\r\n    </assureclaims-common-grid>\r\n  </div>\r\n</ng-template>\r\n<assureclaims-common-dialog #activationdialog *ngIf=\"!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl\"\r\n  isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <assureclaims-common-label [text]=\"label\"></assureclaims-common-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: false}\"></ng-container>\r\n  </div>\r\n</assureclaims-common-dialog>\r\n",
                         encapsulation: core.ViewEncapsulation.None,
                         styles: [".example-chip-list{width:100%}.btnhieght{height:50px}.mat-input-element{-webkit-animation:0s 1ms cdk-text-field-autofill-end;animation:0s 1ms cdk-text-field-autofill-end;-webkit-appearance:none;font:inherit;background:0 0;color:currentColor;border:none;outline:0;padding:0;margin:0;height:36px;width:100%;max-width:100%;vertical-align:bottom;text-align:inherit}[hidden]:not([broken]){display:none!important}.button{outline:0;background:rgba(38,50,56,.8);float:left;height:42px;width:42px;text-align:center;border:0;color:#fff;font:16px/1 FontAwesome;text-rendering:auto;text-shadow:0 1px 1px rgba(0,0,0,.2);-webkit-transition:background-color .4s;transition:background-color .4s;border-radius:0 4px 4px 0}.button:hover{background-color:rgba(0,150,136,.8)}mat-form-field::ng-deep .mat-form-field-flex{background-color:rgba(246,246,246,.04);padding:0}mat-form-field::ng-deep .mat-form-field-infix{padding:.15em 0 .3em}::-webkit-scrollbar-track{-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.3);border-radius:10px}::-webkit-scrollbar-thumb{border-radius:10px;-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.5)}#multichips .mat-chip-list-wrapper{display:block!important;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:0!important;width:100%;height:100px;overflow-y:scroll;background:#d2d6dc}#multichips .mat-chip-list-wrapper::-webkit-scrollbar{background:#54544136!important;width:10px}#multichips .mat-chip.mat-standard-chip{background-color:#fff;color:rgba(0,0,0,.87)}#multichips .mat-chip-list-wrapper:hover::-webkit-scrollbar{background:#ffffe0}.mat-chip-list-wrapper{display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:-10px!important}.matremove:hover{color:rgba(0,0,0,.87)!important}.matremove{color:#ffff!important}.mat-chip{font-size:12px!important;font-weight:400!important}.cdk-overlay-pane-grid{position:fixed;pointer-events:auto;box-sizing:border-box;z-index:1000;display:-webkit-box;display:flex;width:850px;max-height:100%}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper{padding-bottom:1.05em!important}.mat-form-field-appearance-legacy .mat-form-field-infix{padding:0}.mat-select-arrow{width:0;height:0;border-left:7px solid transparent!important;border-right:7px solid transparent!important;border-top:7px solid!important;margin:0 4px}.disabled{cursor:not-allowed;pointer-events:none}.disabled .mat-form-field-suffix{opacity:.3}.disabled .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,.disabled ::ng-deep .mat-hint,.disabled ::ng-deep input{color:var(--darkGrey,#666)}.disabled ::ng-deep .mat-form-field-ripple,.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.dialog{position:fixed;z-index:3300;right:0;bottom:0;top:54px!important;left:0}.outermodalpadding{padding:15px}"]
                     }] }
@@ -7433,6 +7692,7 @@
         ]; };
         BaselookupComponent.propDecorators = {
             searchInput: [{ type: core.ViewChild, args: ['searchInput', { read: core.ElementRef, static: false },] }],
+            searchInputAutoTrigger: [{ type: core.ViewChild, args: ['searchInput', { read: autocomplete.MatAutocompleteTrigger, static: false },] }],
             searchInput2: [{ type: core.ViewChild, args: ['input', { static: false },] }],
             matAutocomplete: [{ type: core.ViewChild, args: ['auto', { static: false },] }],
             lookupformfield: [{ type: core.ViewChild, args: ['lookupformfield', { read: core.ElementRef, static: false },] }],
@@ -7469,6 +7729,8 @@
     if (false) {
         /** @type {?} */
         BaselookupComponent.prototype.searchInput;
+        /** @type {?} */
+        BaselookupComponent.prototype.searchInputAutoTrigger;
         /** @type {?} */
         BaselookupComponent.prototype.searchInput2;
         /** @type {?} */
@@ -9316,7 +9578,7 @@
         OrghlookupComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-orghlookup',
-                        template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n\r\n\r\n<dxc-dialog *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"outermodalpadding\">\r\n    <div class=\"headerlabel\">\r\n      <h5 class=\"modal-title\">{{label}}</h5>\r\n    </div>\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <assureclaims-common-button iconname=\"search\" (onclick)=\"search()\">\r\n      </assureclaims-common-button>\r\n      <assureclaims-common-button *ngIf=\"sidenav?.opened\" iconname=\"restore\" (onclick)=\"resetSearch()\">\r\n      </assureclaims-common-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left bdrRight\">\r\n          <assureclaims-common-button iconname=\"account_tree\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button iconname=\"view_module\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n      <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n        <div class=\"container-fluid\">\r\n          <div class=\"row mb-4\">\r\n            <div class=\"col-12 mb-4\">\r\n              <div class=\"card\">\r\n                <div class=\"card-body\">\r\n                  <assureclaims-common-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                    [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                    [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                    [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                    (searchClick)=\"searchClickFn($event)\" [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                    [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                  </assureclaims-common-orghlookup-search>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </div>\r\n      </mat-drawer>\r\n      <div class=\"example-sidenav-content\">\r\n        <!-- <div class=\"togglePnlColps\">\r\n          <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n              role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n        </div> -->\r\n        <div *ngIf=\"currentView === ViewType.TREE\">\r\n          <label class=\"spanNode\">{{currentLevel}}</label>\r\n          <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n        </div>\r\n        <assureclaims-common-org-tree *ngIf=\"currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n          [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n          [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></assureclaims-common-org-tree>\r\n        <assureclaims-common-grid *ngIf=\"currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n          [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n          rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n          serversidefilter=\"false\">\r\n        </assureclaims-common-grid>\r\n      </div>\r\n    </mat-drawer-container>\r\n  </div>\r\n</dxc-dialog>\r\n",
+                        template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n<assureclaims-common-dialog #activationdialog *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <assureclaims-common-label [text]=\"label\"></assureclaims-common-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <assureclaims-common-button iconname=\"search\" (onclick)=\"search()\">\r\n      </assureclaims-common-button>\r\n      <assureclaims-common-button *ngIf=\"sidenav?.opened\" iconname=\"restore\" (onclick)=\"resetSearch()\">\r\n      </assureclaims-common-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left bdrRight\">\r\n          <assureclaims-common-button iconname=\"account_tree\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button iconname=\"view_module\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <assureclaims-common-orghlookup-search [orghLevel]=\"orghLevel\"\r\n                      [(defaultOrghLevel)]=\"defaultOrghLevel\" [(searchSpecificBranch)]=\"searchSpecificBranch\"\r\n                      [(sChkFilter)]=\"effdatefilter\" [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\"\r\n                      [(orghCity)]=\"orghCity\" [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                    </assureclaims-common-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <assureclaims-common-org-tree *ngIf=\"currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></assureclaims-common-org-tree>\r\n          <assureclaims-common-grid *ngIf=\"currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </assureclaims-common-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</assureclaims-common-dialog>\r\n",
                         providers: [{
                                 provide: forms.NG_VALUE_ACCESSOR,
                                 useExisting: core.forwardRef((/**
@@ -9563,6 +9825,7 @@
                             dxcNgxCdk.DXCDialogModule,
                             ButtonModule,
                             TreeModule,
+                            DialogModule,
                             CheckboxModule,
                             DropdownModule,
                             TextinputModule,
@@ -9578,109 +9841,6 @@
                     },] }
         ];
         return LookupModule;
-    }());
-
-    /**
-     * @fileoverview added by tsickle
-     * Generated from: lib/components/dialog/dialog.component.ts
-     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
-     */
-    var DialogComponent = /** @class */ (function () {
-        function DialogComponent() {
-            this.onCloseClick = new core.EventEmitter();
-            this.onBackgroundClick = new core.EventEmitter();
-        }
-        /**
-         * @return {?}
-         */
-        DialogComponent.prototype.ngOnInit = /**
-         * @return {?}
-         */
-        function () {
-        };
-        /**
-         * @param {?} $event
-         * @return {?}
-         */
-        DialogComponent.prototype.onCloseHandler = /**
-         * @param {?} $event
-         * @return {?}
-         */
-        function ($event) {
-            this.onCloseClick.emit($event);
-        };
-        /**
-         * @param {?} $event
-         * @return {?}
-         */
-        DialogComponent.prototype.onBackgroundClickHandler = /**
-         * @param {?} $event
-         * @return {?}
-         */
-        function ($event) {
-            this.onBackgroundClick.emit($event);
-        };
-        DialogComponent.decorators = [
-            { type: core.Component, args: [{
-                        selector: 'assureclaims-common-dialog',
-                        template: "<dxc-dialog [overlay]=\"overlay\" [padding]=\"padding\" [isCloseVisible]=\"isCloseVisible\"\r\n  (onCloseClick)=\"onCloseHandler($event)\" (onBackgroundClick)=\"onBackgroundClickHandler($event)\">\r\n  <ng-content></ng-content>\r\n</dxc-dialog>\r\n",
-                        styles: [""]
-                    }] }
-        ];
-        /** @nocollapse */
-        DialogComponent.ctorParameters = function () { return []; };
-        DialogComponent.propDecorators = {
-            overlay: [{ type: core.Input }],
-            isCloseVisible: [{ type: core.Input }],
-            padding: [{ type: core.Input }],
-            onCloseClick: [{ type: core.Output }],
-            onBackgroundClick: [{ type: core.Output }]
-        };
-        return DialogComponent;
-    }());
-    if (false) {
-        /** @type {?} */
-        DialogComponent.prototype.overlay;
-        /** @type {?} */
-        DialogComponent.prototype.isCloseVisible;
-        /** @type {?} */
-        DialogComponent.prototype.padding;
-        /** @type {?} */
-        DialogComponent.prototype.onCloseClick;
-        /** @type {?} */
-        DialogComponent.prototype.onBackgroundClick;
-    }
-
-    /**
-     * @fileoverview added by tsickle
-     * Generated from: lib/components/dialog/dialog.module.ts
-     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
-     */
-    var DialogModule = /** @class */ (function () {
-        function DialogModule() {
-        }
-        /**
-         * @return {?}
-         */
-        DialogModule.forRoot = /**
-         * @return {?}
-         */
-        function () {
-            return {
-                ngModule: DialogModule
-            };
-        };
-        DialogModule.decorators = [
-            { type: core.NgModule, args: [{
-                        declarations: [DialogComponent],
-                        imports: [
-                            common.CommonModule,
-                            dxcNgxCdk.DXCDialogModule
-                        ],
-                        exports: [DialogComponent]
-                    },] }
-        ];
-        return DialogModule;
     }());
 
     /**
@@ -10645,8 +10805,8 @@
         ConfirmationDialogComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-confirmation-dialog',
-                        template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Close\" style=\"margin-right:10px;\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
-                        styles: [""]
+                        template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<hr/>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Close\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
+                        styles: [".btn-confirm{background-color:#145388;color:#fff}"]
                     }] }
         ];
         /** @nocollapse */
@@ -11391,7 +11551,7 @@
     exports.tpacodemappingdeleteURL = tpacodemappingdeleteURL;
     exports.ɵa = LoaderService;
     exports.ɵb = GridComponent;
-    exports.ɵba = DialogComponent;
+    exports.ɵba = LabelComponent;
     exports.ɵbb = TimepickerComponent;
     exports.ɵbc = AssureCrudTableComponent;
     exports.ɵbd = CrudTableService;
@@ -11422,8 +11582,8 @@
     exports.ɵv = UserLookupComponent;
     exports.ɵw = TreeComponent;
     exports.ɵx = OrgTreeService;
-    exports.ɵy = DropdownComponent;
-    exports.ɵz = LabelComponent;
+    exports.ɵy = DialogComponent;
+    exports.ɵz = DropdownComponent;
 
     Object.defineProperty(exports, '__esModule', { value: true });
 

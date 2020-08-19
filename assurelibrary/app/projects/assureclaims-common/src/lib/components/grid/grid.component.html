@@ -42,7 +42,7 @@
       float: right;
       margin-top: 20px; position: inherit;">
                 <a target="_self" (click)="gridActionChange(gridAction.REFRESH)">
-                  <img mat-button class="prefixElement image-icon" src="../assets/images/refresh-black-18dp.svg" />
+                  <mat-icon class="mat-icon material-icons">refresh</mat-icon>
                 </a>
               </div>
               <div [hidden]="!displayPanel" role="setting" class="bar-icon2" matTooltip="resource?.setting" style="display: flex;
@@ -53,7 +53,7 @@
       float: right;
       margin-top: 20px;position: inherit;">
                 <a target="_self" [matMenuTriggerFor]="gridaction">
-                  <img mat-button class="prefixElement image-icon" src="../assets/images/settings-black-18dp (1).svg" />
+                  <mat-icon class="mat-icon material-icons">settings</mat-icon>
                 </a>
                 <mat-menu #gridaction="matMenu">
                   <ng-container *ngFor="let action of gridActionOptions">

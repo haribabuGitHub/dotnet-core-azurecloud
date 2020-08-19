@@ -1,3 +1,4 @@
+import { DialogModule } from './../dialog/dialog.module';
 import { LabelModule } from './../label/label.module';
 import { TextinputModule } from './../textinput/textinput.module';
 import { DropdownModule } from './../dropdown/dropdown.module';
@@ -35,6 +36,7 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     DXCDialogModule,
     ButtonModule,
     TreeModule,
+    DialogModule,
     CheckboxModule,
     DropdownModule,
     TextinputModule,

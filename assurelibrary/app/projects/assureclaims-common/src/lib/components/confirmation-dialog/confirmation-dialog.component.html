@@ -1,10 +1,11 @@
 <div class="header">
   <h1 mat-dialog-title>{{ data.title }}</h1>
 </div>
+<hr/>
 <div mat-dialog-content>
   <p class="dialog-message">{{ data.message }}</p>
 </div>
 <div mat-dialog-actions>
-  <button class="btn btn-cancel" matTooltip="Close" style="margin-right:10px;" (click)="cancel()">{{ data.cancelText }}</button>
-  <button class="btn" (click)="confirm()">{{ data.confirmText }}</button>
+  <button class="btn btn-cancel" matTooltip="Close" (click)="cancel()">{{ data.cancelText }}</button>
+  <button class="btn btn-confirm" (click)="confirm()">{{ data.confirmText }}</button>
 </div>

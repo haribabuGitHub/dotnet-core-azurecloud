@@ -17,4 +17,5 @@ export declare class InterceptorService implements HttpInterceptor {
     private _loaderService;
     constructor(http: HttpClient, injector: Injector, _localStorageService: LocalStorageService, config: ConfigurationsetupService, cookieService: CookieService, router: Router);
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>>;
+    processRequest: () => void;
 }

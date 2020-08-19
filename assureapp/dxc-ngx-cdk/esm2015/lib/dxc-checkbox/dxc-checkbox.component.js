@@ -139,7 +139,7 @@ export class DxcCheckboxComponent {
       display: inline-flex;
       .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,
       .mat-checkbox-checked.mat-accent .mat-checkbox-background{
-          background: #00365a !important;
+          background: var(--yellow) !important;
       }
       mat-checkbox {
         width: 100%;
@@ -167,7 +167,7 @@ export class DxcCheckboxComponent {
 
             .mat-checkbox-background {
               svg path {
-                stroke: white !important;
+                stroke: black !important;
                 stroke-width: 3px;
               }
             }
