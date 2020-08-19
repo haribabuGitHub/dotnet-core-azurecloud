@@ -3,6 +3,8 @@
 // </copyright>
 namespace Claims.ResourceAPI
 {
+    using Claims.ResourceAPI.Helpers;
+    using Claims.ResourceAPI.Resources;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -40,6 +42,7 @@ namespace Claims.ResourceAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.ConfigureServices(this.Configuration);
+            services.AddTransient<IResources, ResourceProvider>();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.SetupJWTServices(this.Configuration);
             services.AddControllers();

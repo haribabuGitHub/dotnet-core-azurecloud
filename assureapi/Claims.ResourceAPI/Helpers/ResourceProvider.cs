@@ -8,14 +8,22 @@ namespace Claims.ResourceAPI.Helpers
     using System.Linq;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
+    using Claims.ResourceAPI.Resources;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// ResourceProvider class.
     /// </summary>
-    public class ResourceProvider
+    public class ResourceProvider : IResources
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ResourceProvider"/> class.
+        /// </summary>
+        public ResourceProvider()
+        {
+        }
+
         /// <summary>
         /// The cache object.
         /// </summary>
@@ -72,7 +80,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="configKeys">Configuration Keys.</param>
         /// <param name="connectionStringKeys">Connection String Keys.</param>
         /// <returns>dictionary value.</returns>
-        internal Dictionary<string, string> GetResourcesForPage(int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public Dictionary<string, string> GetResourcesForPage(int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             Dictionary<string, string> resCacheByKey = null;
             Dictionary<string, string> resources = new Dictionary<string, string>();
@@ -133,7 +141,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <returns>string value.</returns>
-        internal string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string griState = SqlHelper.GetGridState(gridId, userLogin, configKeys, connectionStringKeys);
             return griState;
@@ -146,7 +154,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <returns>the object of GlobalResources class.</returns>
-        internal GlobalResources GetGlobalResources(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public GlobalResources GetGlobalResources(IConfiguration configKeys, UserLogin userLogin, ConnectionStrings connectionStringKeys)
         {
             List<ResourcesModel> lstGlobalResources = new List<ResourcesModel>();
             GlobalResources globalResources = new GlobalResources();
