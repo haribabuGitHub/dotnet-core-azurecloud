@@ -75,7 +75,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="connectionStringProvider">The connection string provider.</param>
         public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
-            this.IResources = resources;
+            this.resource = resources;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
@@ -85,7 +85,7 @@ namespace Claims.ResourceAPI.Controllers
         /// <summary>
         /// The IResources.
         /// </summary>
-        private IResources IResources;
+        private IResources resource;
 
         /// <summary>
         /// Gets the client identifier.
@@ -246,10 +246,8 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
-                this.IResources = resourceProvider;
                 Resources pageResources = new Resources();
-                pageResources.Embedded.PageResources = this.IResources.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+                pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
                 return new OkObjectResult(pageResources);
             }
             catch (Exception ex)
@@ -269,11 +267,9 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
-                this.IResources = resourceProvider;
                 Resources pageResources = new Resources();
                 int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
-                pageResources.Embedded.PageResources = this.IResources.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+                pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
                 return new OkObjectResult(pageResources);
             }
             catch (Exception ex)
@@ -293,9 +289,7 @@ namespace Claims.ResourceAPI.Controllers
         {
             try
             {
-                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
-                this.IResources = resourceProvider;
-                return new OkObjectResult(this.IResources.GetGridState(gridid, this.configKeys, this.connectionStringKeys));
+                return new OkObjectResult(this.resource.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
             }
             catch (Exception ex)
             {
@@ -314,9 +308,7 @@ namespace Claims.ResourceAPI.Controllers
             try
             {
                 GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
-                ResourceProvider resourceProvider = new ResourceProvider(this.UserLogin);
-                this.IResources = resourceProvider;
-                globalResourcesHalModel.Embedded.GlobalResources = this.IResources.GetGlobalResources(this.configKeys, this.connectionStringKeys);
+                globalResourcesHalModel.Embedded.GlobalResources = this.resource.GetGlobalResources(this.configKeys, this.UserLogin, this.connectionStringKeys);
                 return new OkObjectResult(globalResourcesHalModel);
             }
             catch (Exception ex)
