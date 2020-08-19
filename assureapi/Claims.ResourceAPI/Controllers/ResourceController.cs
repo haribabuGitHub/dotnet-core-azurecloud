@@ -73,7 +73,8 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="resources">the resources.</param>
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
-        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="httpContextAccessor">the httpContextAccessor.</param>
+        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.resource = resources;
             this.configKeys = configuration;
@@ -83,7 +84,7 @@ namespace Claims.ResourceAPI.Controllers
         }
 
         /// <summary>
-        /// The IResources.
+        /// The resources.
         /// </summary>
         private IResources resource;
 
