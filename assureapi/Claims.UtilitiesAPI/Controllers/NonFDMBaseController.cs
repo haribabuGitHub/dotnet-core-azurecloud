@@ -255,7 +255,6 @@ namespace Claims.UtilitiesAPI.Controllers
             string sReturn = string.Empty;
             try
             {
-                var aa = "abcd".Split("_")[3];
                 CommonService cs = new CommonService(this.UserLogin, this.configKeys, this.connectionStringKeys);
                 XElement xmlTree = XElement.Parse(messageTemplate);
                 xmlTree.Add(new XElement("ClientId", this.ClientId));
