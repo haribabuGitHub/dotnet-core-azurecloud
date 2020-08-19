@@ -5,6 +5,7 @@ namespace Claims.ResourceAPI.Models
 {
     using Claims.Models;
     using Newtonsoft.Json;
+    using Claims.Models;
 
     /// <summary>
     /// GlobalResourcesResponse model class.

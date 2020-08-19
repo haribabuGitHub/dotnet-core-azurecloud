@@ -16,7 +16,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -474,19 +473,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     sortOrder = column.Sort.Direction.ToString();
                 }
             }
-        }
-
-        /// <summary>
-        /// Gets the query strings.
-        /// </summary>
-        /// <param name="request">The request.</param>
-        /// <param name="includeHtmlFragment">if set to <c>true</c> [include HTML fragment].</param>
-        /// <returns></returns>
-        internal Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
-        {
-            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
-                objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>

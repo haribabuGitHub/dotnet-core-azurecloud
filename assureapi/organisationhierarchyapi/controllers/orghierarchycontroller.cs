@@ -275,10 +275,8 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         [Route("", Name = "OrganisationHierarchyOptions")]
         public IActionResult OrganizationHierarchyOptions()
         {
-            OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(this.UserLogin);
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
-            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
+            requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = objOrgHierarchyHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
             Link link = new Link();
@@ -289,7 +287,6 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             if (requestParams.Count > 0)
             {
                 string queryStringData = pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), pageSize);
-                link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
                 if (queryStringData.IndexOf("format=") > 0)
                 {
                     link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys, this.isHttps) + queryStringData;
@@ -354,7 +351,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(this.UserLogin);
             OrganisationHierarchyTree objOrganizationHierarchy = new OrganisationHierarchyTree();
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
+                requestParams = CommonFunctions.GetQueryStrings(this.Request);
 
             int pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : 10;
             int start = 0;

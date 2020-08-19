@@ -12,6 +12,7 @@ namespace Claims.ResourceAPI.Helpers
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.Security;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 
@@ -434,6 +435,18 @@ namespace Claims.ResourceAPI.Helpers
             }
 
             return languageCodes;
+        }
+
+        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration);
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            return navigationLinks;
         }
 
         /// <summary>
