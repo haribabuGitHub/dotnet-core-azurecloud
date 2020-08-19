@@ -154,7 +154,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblRcntConvEnchNoteLmt,0,Recent Conversation Enhanced Notes limit:,,,csc,SystemSettings,RcntConvEnchNoteLmt)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblRcntConvAttachLmt,0,Recent Conversation Attachments limit:,,,csc,SystemSettings,RcntConvAttachLmt)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lbl3RdPartyInfSttgs,0,3rd Party Interface Settings,,,csc,SystemSettings,3RdPartyInfSttgs)]
-[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseTPAImport,0,Use TPA Import:,,,csc,SystemSettings,,UseTPAImport)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseTPAImport,0,Use TPA Import:,,,csc,SystemSettings,UseTPAImport)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseNMVTISRepFlds,0,Use NMVTIS Reported Fields:,,,csc,SystemSettings,UseNMVTISRepFlds)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblAvailableTPA,0,Available TPA(s):,,,csc,SystemSettings,AvailableTPA)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblUseDCIRep,0,Use DCI Reporting:,,,csc,SystemSettings,UseDCIRep)]

@@ -3,7 +3,7 @@
     "Claims.ResourceAPI": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "resource/pages/1",
+      "launchUrl": "pages/1/resources",
       "applicationUrl": "http://localhost:6002",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

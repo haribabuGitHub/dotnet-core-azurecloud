@@ -10,6 +10,7 @@ namespace Claims.ResourceAPI.Controllers
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Models;
+    using Claims.ResourceAPI.Resources;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
@@ -69,15 +70,23 @@ namespace Claims.ResourceAPI.Controllers
         /// <summary>
         /// Initializes a new instance of the <see cref="ResourceController"/> class.
         /// </summary>
+        /// <param name="resources">the resources.</param>
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
-        public ResourceController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
+        /// <param name="httpContextAccessor">the httpContextAccessor.</param>
+        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
+            this.resource = resources;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
+
+        /// <summary>
+        /// The resources.
+        /// </summary>
+        private IResources resource;
 
         /// <summary>
         /// Gets the client identifier.
@@ -236,10 +245,9 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pageid:int}/resources", Name = "PageResourcesByPageId")]
         public IActionResult GetResourceByPageId([FromRoute]int pageid)
         {
-            ResourceProvider resourceProvider = new ResourceProvider();
             Resources pageResources = new Resources();
-            pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(pageResources);
+            pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(pageResources);            
         }
 
         /// <summary>
@@ -251,10 +259,9 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pagename}/resources", Name = "PageResourcesByPageName")]
         public IActionResult GetResourceByPageName([FromRoute]string pagename)
         {
-            ResourceProvider resourceProvider = new ResourceProvider();
             Resources pageResources = new Resources();
             int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
-            pageResources.Embedded.PageResources = resourceProvider.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
             return new OkObjectResult(pageResources);
         }
 
@@ -267,8 +274,7 @@ namespace Claims.ResourceAPI.Controllers
         [Route("grids/{gridid}/state", Name = "GridState")]
         public IActionResult GetGridState([FromRoute]string gridid)
         {
-            ResourceProvider resourceProvider = new ResourceProvider();
-            return new OkObjectResult(resourceProvider.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            return new OkObjectResult(this.resource.GetGridState(gridid, this.UserLogin, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -280,8 +286,7 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetGlobalResources()
         {
             GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
-            ResourceProvider resourceProvider = new ResourceProvider();
-            globalResourcesHalModel.Embedded.GlobalResources = resourceProvider.GetGlobalResources(this.UserLogin, this.configKeys, this.connectionStringKeys);
+            globalResourcesHalModel.Embedded.GlobalResources = this.resource.GetGlobalResources(this.configKeys, this.UserLogin, this.connectionStringKeys);
             return new OkObjectResult(globalResourcesHalModel);
         }
     }
