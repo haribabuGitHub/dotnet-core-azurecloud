@@ -44,6 +44,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
+            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
 
         /// <summary>
@@ -110,6 +111,11 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         /// The is oracle database.
         /// </summary>
         private bool? isOracleDatabase = default(bool?);
+
+        /// <summary>
+        /// Gets or sets Request Scheme;
+        /// </summary>
+        private readonly bool isHttps = false;
 
         /// <summary>
         /// Gets a value indicating whether this instance is oracle database.
@@ -280,23 +286,22 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
-
             if (requestParams.Count > 0)
             {
                 string queryStringData = pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start));
                 link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
                 if (queryStringData.IndexOf("format=") > 0)
                 {
-                    link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys) + queryStringData;
+                    link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys, this.isHttps) + queryStringData;
                 }
                 else
                 {
-                    link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys) + queryStringData + "&format=tree";
+                    link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys, this.isHttps) + queryStringData + "&format=tree";
                 }
             }
             else
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys) + "?format=tree&start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("OrganisationHierarchy", null), this.configKeys, this.isHttps) + "?format=tree&start=" + start;
             }
 
             link.Title = "Load Organisation Hierarchy data";
@@ -323,7 +328,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         [HttpGet]
         public async Task<IActionResult> OrganisationHierarchy()
         {
-            OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin);
+            OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
             try
             {
                 string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
@@ -453,7 +458,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         {
             try
             {
-                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin);
+                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
                 this.organisationHierarchy = organisationHierarchy;
                 List<OrgHierarchyElement> orgHierarchyChild = new List<OrgHierarchyElement>();
                 int allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToInt32(levelAllowed) : default(int);
@@ -478,7 +483,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         {
             try
             {
-                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin);
+                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
                 this.organisationHierarchy = organisationHierarchy;
                 CustomOrganizationHierarchyList objCustomOrganizationHierarchyList = this.organisationHierarchy.LoadCustomOrganizationHierarchyList();
                 return new OkObjectResult(objCustomOrganizationHierarchyList);
@@ -501,7 +506,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             try
             {
                 int entityid = Convert.ToInt32(this.Request.RouteValues["entityid"]);
-                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin);
+                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
                 this.organisationHierarchy = organisationHierarchy;
                 if (entityid > 0)
                 {
@@ -527,7 +532,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             bool success = default(bool);
             try
             {
-                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin);
+                OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
                 this.organisationHierarchy = organisationHierarchy;
                 int entityid = Convert.ToInt32(this.Request.RouteValues["entityid"]);
 

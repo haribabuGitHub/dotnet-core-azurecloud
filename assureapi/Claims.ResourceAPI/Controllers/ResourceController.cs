@@ -13,6 +13,7 @@ namespace Claims.ResourceAPI.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
@@ -56,14 +57,26 @@ namespace Claims.ResourceAPI.Controllers
         private string dsnName = string.Empty;
 
         /// <summary>
+        /// the httpContextAccessor.
+        /// </summary>
+        private readonly IHttpContextAccessor httpContextAccessor;
+
+        /// <summary>
+        /// Gets or sets Request Scheme;
+        /// </summary>
+        private readonly bool isHttps = false;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ResourceController"/> class.
         /// </summary>
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
-        public ResourceController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        public ResourceController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.httpContextAccessor = httpContextAccessor;
+            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
 
         /// <summary>
@@ -171,7 +184,7 @@ namespace Claims.ResourceAPI.Controllers
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch"; 
-            link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageId", new { pageid = pageid }), this.configKeys);
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageId", new { pageid = pageid }), this.configKeys, this.isHttps);
             link.Title = "Load Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Resources" });
@@ -190,7 +203,7 @@ namespace Claims.ResourceAPI.Controllers
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
-            link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys);
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys, this.isHttps);
             link.Title = "Load Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Resources" });
@@ -208,7 +221,7 @@ namespace Claims.ResourceAPI.Controllers
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
-            link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys);
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps);
             link.Title = "Load Global Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Global Resources" });

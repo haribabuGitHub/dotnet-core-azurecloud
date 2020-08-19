@@ -43,6 +43,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             IUrlHelper url, 
             IConfiguration configKeys,
             string format,
+            bool isHttps,
             long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(root_id)))
@@ -69,8 +70,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                         },
                         Level = c.Level,
-                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                        Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Embedded.Items : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, id_selector(c)) },
+                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
+                        Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Embedded.Items : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c)) },
                     };
                 }
                 else
@@ -90,8 +91,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                         },
                         Level = c.Level,
-                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                        Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, id_selector(c)),
+                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
+                        Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c)),
                     };
                 }
             }
@@ -124,6 +125,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             long entityid,
             IUrlHelper url,
             IConfiguration configKeys,
+            bool isHttps,
             long root_id = default(long))
         {
             foreach (var c in collection.Where(c => parent_id_selector(c).Equals(entityid)))
@@ -148,8 +150,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         Opened = c.SystemTableName.Equals("DEPARTMENT") ? false : true,
                     },
                     Level = c.Level,
-                    Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id)) : new ChildLink(),
-                    Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, c.Id, url, configKeys, id_selector(c)) },
+                    Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
+                    Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : collection.GenerateUserTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, c.Id, url, configKeys, isHttps, id_selector(c)) },
                 };
             }
         }
@@ -199,12 +201,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="configKeys">the config keys.</param>
         /// <param name="url">the url helper.</param>
         /// <param name="parentId">the parent id.</param>
+        /// <param name="isHttpsScheme">the isHttpsScheme.</param>
         /// <returns>object of childLink class.</returns>
-        public static ChildLink GetChildLink(IConfiguration configKeys, IUrlHelper url, int parentId)
+        public static ChildLink GetChildLink(IConfiguration configKeys, IUrlHelper url, int parentId, bool isHttpsScheme)
         {
             ChildLink childLink = new ChildLink();
             LinkInfo linkInfo = new LinkInfo();
-            linkInfo.Href = CommonFunctions.FormatHref(url.Link("OrganisationHierarchyChildren", new { entityid = parentId }), configKeys);
+            linkInfo.Href = CommonFunctions.FormatHref(url.Link("OrganisationHierarchyChildren", new { entityid = parentId }), configKeys, isHttpsScheme);
             childLink.Children = linkInfo;
             return childLink;
         }
