@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { RouteNavigationService } from '../core/services/route-navigation.service';
 
 const TitleResource = {
-  utilities: 'Configuration Management',
+  utilities: 'Configuration Manager',
   systemparameter: 'General System Parameter',
 };
 
