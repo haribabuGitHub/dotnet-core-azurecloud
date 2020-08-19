@@ -7,7 +7,7 @@ import { FormControl } from '@angular/forms';
 import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
 import { MatAutocompleteSelectedEvent, MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatChipInputEvent } from '@angular/material/chips';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, startWith, debounceTime, distinctUntilChanged, switchMap, filter, catchError, finalize } from 'rxjs/operators';
 import { LookupService } from '../../../services/lookup/lookup.service';
 import { EventType, RowSelectionType, IEventResponse } from '../../../models/grid/grid.model';
@@ -55,6 +55,8 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   @Input('setSelectionResult') setSelectionResult: (input: any, result: any) => [{}];
   @Input('lookupGridEvent') lookupGridEvent: (input: any) => boolean;
   @Input('gridstaterequest') gridStateRequest: IRequest;
+  @Input('enablequicklookup') enableQuickLookup: boolean = true;
+  @Input('quicklookuprequest') quickLookupRequest: IRequest;
 
 
   @Output()
@@ -115,17 +117,16 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
     if (this.lookupType === this.lookupTypeValues.SINGLE) {
       this.calcWidth();
     }
-    if(this.searchInputAutoTrigger)
-    {
+    if (this.searchInputAutoTrigger) {
       this.searchInputAutoTrigger.panelClosingActions.subscribe(
         (result) => {
           let selectedOption = undefined;
-          if(this.searchInputAutoTrigger.activeOption && this.searchInputAutoTrigger.autocomplete){
+          if (this.searchInputAutoTrigger.activeOption && this.searchInputAutoTrigger.autocomplete) {
             selectedOption = {};
             selectedOption.option = this.searchInputAutoTrigger.activeOption;
             selectedOption.source = this.searchInputAutoTrigger.autocomplete;
           }
-          if(selectedOption){
+          if (selectedOption) {
             this.selected(selectedOption);
           }
         }
@@ -136,17 +137,17 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   gridEventResponse = (ev) => {
     if (this.lookupGridEvent) {
       if (this.lookupGridEvent(ev)) {
-         this.gridResponse(ev);
+        this.gridResponse(ev);
       }
       else {
         this.gridResponse(ev);
       }
     } else {
-    this.gridResponse(ev);
+      this.gridResponse(ev);
     }
   }
 
-  gridResponse = (ev)=>{
+  gridResponse = (ev) => {
     switch (ev.eventtype) {
       case EventType.CLICK:
         // this.setResult(ev.data);
@@ -157,7 +158,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
       default:
         break;
-  }
+    }
   }
 
   open = (event) => {
@@ -274,7 +275,14 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   private _filter(val: string): Observable<T[]> {
 
     // Add Querystring parms for Auto-complete
-    let request = Object.assign({}, this.codeRequest);
+    if(!this.enableQuickLookup)
+      return of(undefined)
+      .pipe(finalize(() => {}));
+    let request = undefined;
+    if (this.quickLookupRequest)
+      request = Object.assign({}, this.quickLookupRequest);
+    else
+      request = Object.assign({}, this.codeRequest);
     if (val) {
       request.params = (!request.params) ? new HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
     }
