@@ -5,6 +5,7 @@ export declare class DxcDialogComponent {
     private utils;
     overlay: boolean;
     isCloseVisible: boolean;
+    closeTitle: string;
     padding: any;
     onCloseClick: EventEmitter<any>;
     onBackgroundClick: EventEmitter<any>;

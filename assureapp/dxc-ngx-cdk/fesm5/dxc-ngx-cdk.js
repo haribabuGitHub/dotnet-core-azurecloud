@@ -4,7 +4,7 @@ import { Subject, BehaviorSubject, isObservable, of } from 'rxjs';
 import { __makeTemplateObject, __assign, __extends, __values } from 'tslib';
 import { css } from 'emotion';
 import { coerceBooleanProperty, coerceNumberProperty, coerceArray } from '@angular/cdk/coercion';
-import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatInputModule, MatFormFieldModule, MatAutocompleteModule, MatDatepickerModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule, MatTooltipModule } from '@angular/material';
+import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatInputModule, MatFormFieldModule, MatAutocompleteModule, MatDatepickerModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatTooltipModule, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import * as momentImported from 'moment';
@@ -1696,8 +1696,8 @@ var DxcCheckboxComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_4$3 || (templateObject_4$3 = __makeTemplateObject(["\n      ", "\n      ", "\n      display: inline-flex;\n      .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,\n      .mat-checkbox-checked.mat-accent .mat-checkbox-background{\n          background: #00365a !important;\n      }\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: whitew !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "], ["\n      ", "\n      ",
-            "\n      display: inline-flex;\n      .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,\n      .mat-checkbox-checked.mat-accent .mat-checkbox-background{\n          background: #00365a !important;\n      }\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: white !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs.margin, inputs.size), this.setTextAlign(inputs.labelPosition));
+        return css(templateObject_4$3 || (templateObject_4$3 = __makeTemplateObject(["\n      ", "\n      ", "\n      display: inline-flex;\n      .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,\n      .mat-checkbox-checked.mat-accent .mat-checkbox-background{\n          background: var(--yellow) !important;\n      }\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: black !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "], ["\n      ", "\n      ",
+            "\n      display: inline-flex;\n      .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,\n      .mat-checkbox-checked.mat-accent .mat-checkbox-background{\n          background: var(--yellow) !important;\n      }\n      mat-checkbox {\n        width: 100%;\n        label.mat-checkbox-layout {\n          display: inline-flex;\n          align-items: center;\n          width: 100%;\n          white-space: normal;\n\n          span.mat-checkbox-label {\n            width: calc(100% - 50px);\n            word-break: break-word;\n            ", "\n          }\n\n          .mat-checkbox-inner-container {\n            margin: 10px 15px;\n            width: 20px;\n            height: 20px;\n\n            .mat-checkbox-background,\n            .mat-checkbox-frame {\n              border-radius: 4px;\n            }\n\n            .mat-checkbox-background {\n              svg path {\n                stroke: black !important;\n                stroke-width: 3px;\n              }\n            }\n          }\n        }\n\n        &.mat-checkbox-disabled {\n          cursor: not-allowed;\n        }\n\n        .mat-checkbox-ripple {\n          left: calc(50% - 23.3px);\n          top: calc(50% - 23.3px);\n          height: 46.6px;\n          width: 46.6px;\n        }\n\n        .mat-ripple-element:not(.mat-checkbox-persistent-ripple) {\n          height: 46.6px !important;\n          width: 46.6px !important;\n          left: 0px !important;\n          top: 0px !important;\n          opacity: 0.25;\n        }\n\n        .mat-checkbox-inner-container:focus .mat-checkbox-persistent-ripple {\n          opacity: 0.15;\n        }\n      }\n    "])), this.utils.getMargins(inputs.margin), this.calculateWidth(inputs.margin, inputs.size), this.setTextAlign(inputs.labelPosition));
     };
     DxcCheckboxComponent.decorators = [
         { type: Component, args: [{
@@ -2776,6 +2776,7 @@ var DxcDialogComponent = /** @class */ (function () {
         this.utils = utils;
         this.overlay = true;
         this.isCloseVisible = true;
+        this.closeTitle = 'Close';
         this.onCloseClick = new EventEmitter();
         this.onBackgroundClick = new EventEmitter();
         this.defaultInputs = new BehaviorSubject({
@@ -2868,7 +2869,7 @@ var DxcDialogComponent = /** @class */ (function () {
     DxcDialogComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-dialog",
-                    template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span class=\"closeIcon\" role=\"closeIcon\" *ngIf=\"isCloseVisible\" (click) = \"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                    template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span class=\"closeIcon\" [matTooltip]=\"closeTitle\" role=\"closeIcon\" *ngIf=\"isCloseVisible\" (click) = \"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                     providers: [CssUtils]
                 }] }
     ];
@@ -2879,6 +2880,7 @@ var DxcDialogComponent = /** @class */ (function () {
     DxcDialogComponent.propDecorators = {
         overlay: [{ type: Input }],
         isCloseVisible: [{ type: Input }],
+        closeTitle: [{ type: Input }],
         padding: [{ type: Input }],
         onCloseClick: [{ type: Output }],
         onBackgroundClick: [{ type: Output }],
@@ -2891,6 +2893,8 @@ if (false) {
     DxcDialogComponent.prototype.overlay;
     /** @type {?} */
     DxcDialogComponent.prototype.isCloseVisible;
+    /** @type {?} */
+    DxcDialogComponent.prototype.closeTitle;
     /** @type {?} */
     DxcDialogComponent.prototype.padding;
     /** @type {?} */
@@ -2921,7 +2925,8 @@ var DXCDialogModule = /** @class */ (function () {
         { type: NgModule, args: [{
                     declarations: [DxcDialogComponent],
                     imports: [
-                        CommonModule
+                        CommonModule,
+                        MatTooltipModule
                     ],
                     exports: [DxcDialogComponent]
                 },] }
@@ -4628,7 +4633,7 @@ var DxcSelectComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        this.renderedValue = this.value || '';
+        this.renderedValue = this.value == '0' ? '0' : this.value || '';
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
         if (this.renderedValue) {
             this.getIconAndLabelByValue(this.renderedValue);

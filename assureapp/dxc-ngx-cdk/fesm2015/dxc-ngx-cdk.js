@@ -3,7 +3,7 @@ import { CommonModule, DOCUMENT } from '@angular/common';
 import { Subject, BehaviorSubject, isObservable, of } from 'rxjs';
 import { css } from 'emotion';
 import { coerceBooleanProperty, coerceNumberProperty, coerceArray } from '@angular/cdk/coercion';
-import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatInputModule, MatFormFieldModule, MatAutocompleteModule, MatDatepickerModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule, MatTooltipModule } from '@angular/material';
+import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatInputModule, MatFormFieldModule, MatAutocompleteModule, MatDatepickerModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatTooltipModule, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import * as momentImported from 'moment';
@@ -1828,7 +1828,7 @@ class DxcCheckboxComponent {
       display: inline-flex;
       .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,
       .mat-checkbox-checked.mat-accent .mat-checkbox-background{
-          background: #00365a !important;
+          background: var(--yellow) !important;
       }
       mat-checkbox {
         width: 100%;
@@ -1856,7 +1856,7 @@ class DxcCheckboxComponent {
 
             .mat-checkbox-background {
               svg path {
-                stroke: white !important;
+                stroke: black !important;
                 stroke-width: 3px;
               }
             }
@@ -2967,6 +2967,7 @@ class DxcDialogComponent {
         this.utils = utils;
         this.overlay = true;
         this.isCloseVisible = true;
+        this.closeTitle = 'Close';
         this.onCloseClick = new EventEmitter();
         this.onBackgroundClick = new EventEmitter();
         this.defaultInputs = new BehaviorSubject({
@@ -3123,7 +3124,7 @@ class DxcDialogComponent {
 DxcDialogComponent.decorators = [
     { type: Component, args: [{
                 selector: "dxc-dialog",
-                template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span class=\"closeIcon\" role=\"closeIcon\" *ngIf=\"isCloseVisible\" (click) = \"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span class=\"closeIcon\" [matTooltip]=\"closeTitle\" role=\"closeIcon\" *ngIf=\"isCloseVisible\" (click) = \"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                 providers: [CssUtils]
             }] }
 ];
@@ -3134,6 +3135,7 @@ DxcDialogComponent.ctorParameters = () => [
 DxcDialogComponent.propDecorators = {
     overlay: [{ type: Input }],
     isCloseVisible: [{ type: Input }],
+    closeTitle: [{ type: Input }],
     padding: [{ type: Input }],
     onCloseClick: [{ type: Output }],
     onBackgroundClick: [{ type: Output }],
@@ -3144,6 +3146,8 @@ if (false) {
     DxcDialogComponent.prototype.overlay;
     /** @type {?} */
     DxcDialogComponent.prototype.isCloseVisible;
+    /** @type {?} */
+    DxcDialogComponent.prototype.closeTitle;
     /** @type {?} */
     DxcDialogComponent.prototype.padding;
     /** @type {?} */
@@ -3172,7 +3176,8 @@ DXCDialogModule.decorators = [
     { type: NgModule, args: [{
                 declarations: [DxcDialogComponent],
                 imports: [
-                    CommonModule
+                    CommonModule,
+                    MatTooltipModule
                 ],
                 exports: [DxcDialogComponent]
             },] }
@@ -5193,7 +5198,7 @@ class DxcSelectComponent {
      * @return {?}
      */
     ngOnInit() {
-        this.renderedValue = this.value == 0 ? this.value : this.value || '';
+        this.renderedValue = this.value == '0' ? '0' : this.value || '';
         this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
         if (this.renderedValue) {
             this.getIconAndLabelByValue(this.renderedValue);

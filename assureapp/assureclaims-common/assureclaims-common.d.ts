@@ -8,12 +8,12 @@ export { ButtonComponent as ɵi } from './lib/components/button/button.component
 export { CheckboxComponent as ɵj } from './lib/components/checkbox/checkbox.component';
 export { ConfirmationDialogComponent as ɵbf } from './lib/components/confirmation-dialog/confirmation-dialog.component';
 export { AssureCrudTableComponent as ɵbc } from './lib/components/crud-table/crud-table.component';
-export { DialogComponent as ɵba } from './lib/components/dialog/dialog.component';
-export { DropdownComponent as ɵy } from './lib/components/dropdown/dropdown.component';
+export { DialogComponent as ɵy } from './lib/components/dialog/dialog.component';
+export { DropdownComponent as ɵz } from './lib/components/dropdown/dropdown.component';
 export { ShowErrorsComponent as ɵbe } from './lib/components/error-template.component';
 export { CellrenderComponent as ɵf } from './lib/components/grid/cellrender/cellrender.component';
 export { GridComponent as ɵb } from './lib/components/grid/grid.component';
-export { LabelComponent as ɵz } from './lib/components/label/label.component';
+export { LabelComponent as ɵba } from './lib/components/label/label.component';
 export { BaselookupComponent as ɵq } from './lib/components/lookup/baselookup/baselookup.component';
 export { CodeLookupComponent as ɵp } from './lib/components/lookup/codelookup/codelookup.component';
 export { OrghlookupSearchComponent as ɵu } from './lib/components/lookup/orghlookup/orghlookup-search/orghlookup-search.component';
