@@ -2,24 +2,27 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblBrokerFirm"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useBrokerBES" [text]="resources.lblBrokerFirm"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="useBrokerBES">
+        <assureclaims-common-checkbox labelPosition="after" id="useBrokerBES" arialabelledby="lbl_useBrokerBES"
+		formControlName="useBrokerBES">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUseSingleSignOn"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useSSO" [text]="resources.lblUseSingleSignOn"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="useSSO">
+        <assureclaims-common-checkbox labelPosition="after" id="useSSO" arialabelledby="lbl_useSSO"
+		formControlName="useSSO">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblJurisImplSSN"></assureclaims-common-label>
+      <assureclaims-common-label  id="lbl_privacySettingsText" [text]="resources.lblJurisImplSSN"></assureclaims-common-label>
 
       <div>
-        <assureclaims-common-textinput formControlName="privacySettingsText">
+        <assureclaims-common-textinput labelPosition="after" id="privacySettingsText" arialabelledby="lbl_privacySettingsText"
+		formControlName="privacySettingsText">
         </assureclaims-common-textinput>
       </div>
     </div>
