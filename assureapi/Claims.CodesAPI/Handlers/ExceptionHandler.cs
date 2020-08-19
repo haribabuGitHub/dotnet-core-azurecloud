@@ -13,8 +13,8 @@ namespace Claims.CodesAPI.Handlers
     using System.Text;
     using System.Text.Json;
     using System.Threading.Tasks;
-    using Claims.CodesAPI.Models;
     using Claims.ExceptionTypes;
+    using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Hosting;

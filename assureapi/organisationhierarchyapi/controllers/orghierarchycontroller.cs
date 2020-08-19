@@ -329,7 +329,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         public async Task<IActionResult> OrganisationHierarchy()
         {
 
-            OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin);
+            OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
 
             string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
             string defaultLevel = this.Request.Query.TryGetValue("defaultlevel", out StringValues defLevel) ? Convert.ToString(defLevel) : string.Empty;

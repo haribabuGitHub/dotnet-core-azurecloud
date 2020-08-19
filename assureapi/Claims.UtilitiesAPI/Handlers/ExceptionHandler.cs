@@ -14,7 +14,7 @@ namespace Claims.UtilitiesAPI.Handlers
     using System.Text.Json;
     using System.Threading.Tasks;
     using Claims.ExceptionTypes;
-    using Claims.UtilitiesAPI.Models;
+    using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Hosting;
