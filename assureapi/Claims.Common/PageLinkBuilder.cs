@@ -88,8 +88,8 @@ namespace Claims.Common
             {
                 requestParams.Add("start", "0");
             }
-
-            var scheme = CommonFunctions.GetServerRequestScheme(configuration);
+            bool isHttps = request.Request.IsHttps;
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
 
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 
