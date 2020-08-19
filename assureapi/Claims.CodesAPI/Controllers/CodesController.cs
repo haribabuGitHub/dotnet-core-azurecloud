@@ -37,6 +37,11 @@ namespace Claims.CodesAPI.Controllers
         private IConfiguration configKeys;
 
         /// <summary>
+        /// Gets or sets Request Scheme.
+        /// </summary>
+        private readonly bool isHttps = false;
+
+        /// <summary>
         /// Connection String Keys.
         /// </summary>
         private ConnectionStrings ConnectionStringKeys;
@@ -149,6 +154,7 @@ namespace Claims.CodesAPI.Controllers
             this.configKeys = configuration;
             this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
+            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
 
         /// <summary>
@@ -221,6 +227,7 @@ namespace Claims.CodesAPI.Controllers
 
                 if (codeListType != null)
                 {
+                    start--;
                     Helper.CreateResponse(objLookupCodeList, codeListType, allCodes, this.ClientId, start, pageSize, requestParams, this.httpContextAccessor, this.configKeys);
                 }
                 else
@@ -267,18 +274,17 @@ namespace Claims.CodesAPI.Controllers
             link.Schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
             object routeValues = null;
             routeValues = new { codetablename = tableName };
-
             int start = FilterHelper.GetQueryString(this.Request, "start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "start")) : 0;
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
             if (requestParams.Count >= 1)
             {
                 qs = paging.PagingFromQueryString(requestParams, start);
-                link.Href = this.Url.Link("ClaimsCodes", routeValues) + qs;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys, this.isHttps) + qs;
             }
             else
             {
-                link.Href = this.Url.Link("ClaimsCodes", routeValues) + "?start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys, this.isHttps) + "?start=" + start;
             }
 
             link.Method = HttpMethod.Get.Method;

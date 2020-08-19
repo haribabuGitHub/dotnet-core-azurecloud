@@ -10,6 +10,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Authorization;
@@ -114,10 +115,10 @@ namespace Claims.UtilitiesAPI.Controllers
             this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
             if (this.Errors.Count > 0)
             {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
+               throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objSystemParameterHelper.UpdatePrefXML(generalSystemParameter.IgnoreSSNChecking, this.UserLogin);
+            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
                 objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
@@ -149,6 +150,28 @@ namespace Claims.UtilitiesAPI.Controllers
             }
 
             return new OkObjectResult(objActivationCodeParams);
+        }
+
+        /// <summary>
+        /// Clears System Settings HashTable.
+        /// </summary>
+        /// <returns>True if unSaved changes were saved before HashTable is Cleared; False if there is no unSaved changes.</returns>
+        [Route("clearsyssettings")]
+        [HttpDelete]
+        public IActionResult ClearSysSettings()
+        {
+            try
+            {
+                SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+                return new OkObjectResult(objSettings.SaveSystemSettings());
+            }
+            catch (Exception e)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = e.Message;
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
         }
 
         /// <summary>

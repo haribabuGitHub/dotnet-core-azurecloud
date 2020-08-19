@@ -256,11 +256,14 @@ namespace Claims.UtilitiesAPI.Helpers
             List<Codes> lstCodes = new List<Codes>();
             foreach (int codeId in sourceCode)
             {
-                code = new Codes();
-                code.Id = codeId;
-                code.Desc = objCache.GetCodeDesc(code.Id);
-                code.ShortCode = objCache.GetShortCode(code.Id);
-                lstCodes.Add(code);
+                if (codeId > 0)
+                {
+                    code = new Codes();
+                    code.Id = codeId;
+                    code.Desc = objCache.GetCodeDesc(code.Id);
+                    code.ShortCode = objCache.GetShortCode(code.Id);
+                    lstCodes.Add(code);
+                }
             }
 
             return lstCodes;

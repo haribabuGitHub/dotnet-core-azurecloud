@@ -1,6 +1,9 @@
 import { ConfigurationsetupService } from './../startup/configurationsetup.service';
 import { Injectable, Injector } from '@angular/core';
-import { HttpInterceptor, HttpHeaders, HttpResponse, HttpErrorResponse, HttpRequest, HttpHandler, HttpEvent, HttpClient } from '@angular/common/http';
+import {
+  HttpInterceptor, HttpHeaders, HttpResponse, HttpErrorResponse,
+  HttpRequest, HttpHandler, HttpEvent, HttpClient
+} from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map, filter, tap } from 'rxjs/operators';
 import { LocalStorageService } from 'angular-2-local-storage';
@@ -8,6 +11,7 @@ import { MessageService } from '../toaster/message.service';
 import { LoaderService } from '../spinner/loader.service';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
+import * as AmazonCognitoIdentity from 'amazon-cognito-identity-js';
 
 @Injectable({
   providedIn: 'root'
@@ -84,30 +88,107 @@ export class InterceptorService implements HttpInterceptor {
           if (error.url.indexOf('config.json') < 0) {
             // tslint:disable-next-line: no-shadowed-variable
             ///const header: string = error.status + ': ' + error.statusText;
-              try {
-					if(error.error !=null) {
-                    const message = error.error.title === undefined ? error.error : error.error.title;
-                    this._loaderService.hide();
-                    this._logService.Error(message, '');
-					   }
-					   else{
-						   
-						   this._loaderService.hide();
-					   }
-					   
-                }
-                catch (ex) {
-                }
+            try {
+              if (error.error != null) {
+                const message = error.error.title === undefined ? error.error : error.error.title;
+                this._loaderService.hide();
+                this._logService.Error(message, '');
+              }
+              else {
+
+                this._loaderService.hide();
+              }
+
+            }
+            catch (ex) {
+            }
           }
           if (error.status === 401 || error.status === 403) {
             this.router.navigateByUrl('/logout?status=' + error.status);
           }
         }
-
       })
     );
+  }
 
+  processRequest = () => {
+    const configData = this.config.configservice;
+    let newDateTime = new Date().getTime() / 1000;
+    let newTime = Math.trunc(newDateTime);
+    let currentAccessToken = this._localStorageService.get('session') as string;
+    let isCognitoAuthentication = this._localStorageService.get('isCognitoAuthentication');
+    if (currentAccessToken != null && isCognitoAuthentication != null && isCognitoAuthentication == "true") {
+      let splitToken = currentAccessToken.split('.');
+      let decodeToken = atob(splitToken[1]);
+      let tokenObj = JSON.parse(decodeToken);
+      let newTimeMin = ((newTime) + (5 * 60));
+      let refreshedAccessToken;
+      let refreshedIdToken;
+      if (newTimeMin > tokenObj.exp && !(this._localStorageService.get('refreshtokenstatus'))) {
+        this._localStorageService.set('refreshtokenstatus', true);
+        let userpooldata: AmazonCognitoIdentity.ICognitoUserPoolData = {
+          UserPoolId: this._localStorageService.get('cognito-UserPoolId'),
+          ClientId: this._localStorageService.get('cognito-UserPoolClientId')
+        };
 
+        var userPool = new AmazonCognitoIdentity.CognitoUserPool(userpooldata);
+        var userData = {
+          Username: tokenObj.username,
+          Pool: userPool
+        };
+
+        var IdToken = new AmazonCognitoIdentity.CognitoIdToken({ IdToken: this._localStorageService.get('cognito-idToken') });
+        var AccessToken = new AmazonCognitoIdentity.CognitoAccessToken({ AccessToken: this._localStorageService.get('cognito-accesstoken') });
+        var tokenData = { 'IdToken': IdToken, 'AccessToken': AccessToken };
+        var session = new AmazonCognitoIdentity.CognitoUserSession(tokenData);
+
+        var sessionData = {
+          IdToken: this._localStorageService.get('cognito-idToken'),
+          AccessToken: this._localStorageService.get('cognito-accesstoken'),
+          RefreshToken: this._localStorageService.get('cognito-refreshToken')
+        };
+
+        let cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
+        cognitoUser.setSignInUserSession(sessionData as any);
+        // cognitoUser.setSignInUserSession = sessionData;
+        (cognitoUser as any).signInUserSession = session;
+
+        var refresh_token = new AmazonCognitoIdentity.CognitoRefreshToken({
+          RefreshToken: this._localStorageService.get('cognito-refreshToken')
+        });
+        //cognitoUser.refreshSession(refresh_token, (refErr, session) => {
+        cognitoUser.refreshSession(refresh_token, function (refErr, session) {
+          if (refErr) {
+            throw refErr;
+          }
+          else {
+            var cognitoUserSession = session;
+            refreshedIdToken = cognitoUserSession.getIdToken().jwtToken;
+            refreshedAccessToken = cognitoUserSession.getAccessToken().jwtToken;
+
+            var config = {
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'bearer ' + this._localStorageService.get('session'),
+                'clientId': this._localStorageService.get('clientId'),
+                'IsFromUX': true,
+                'ViewId': this._localStorageService.get('currentViewId')
+              }
+            }
+            this.http.post(configData.SERVER.RMASERVER + '/riskmasterapi/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
+              .then(function (response) {
+                this._localStorageService.set('session', refreshedAccessToken);
+                this._localStorageService.set('cognito-idToken', refreshedIdToken);
+                this._localStorageService.set('cognito-accesstoken', refreshedAccessToken);
+                this._localStorageService.set('refreshtokenstatus', false);
+                this._localStorageService.set('Cognito-RefreshActivity', new Date());
+
+              });
+          }
+        });
+
+      }
+    }
   }
 
 }
@@ -120,3 +201,5 @@ function SetCookie(cookieName, cookieValue, nDays) {
   document.cookie = cookieName + "=" + escape(cookieValue)
     + ";path=/;expires=" + expire['toGMTString']();
 }
+
+

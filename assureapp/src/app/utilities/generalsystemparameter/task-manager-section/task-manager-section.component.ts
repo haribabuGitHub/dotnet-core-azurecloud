@@ -11,9 +11,9 @@ import { LocalStorageService } from 'angular-2-local-storage';
 const UserGridRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-    //params: new HttpParams()
-     // .set('loginName', 'dxc')
-     // .set('start', '0')
+  //params: new HttpParams()
+  // .set('loginName', 'dxc')
+  // .set('start', '0')
 };
 
 const MyUserGridRequest: IRequest = {
@@ -24,9 +24,9 @@ const MyUserGridRequest: IRequest = {
 const GroupGridRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-   /* params: new HttpParams()
-      .set('loginName', 'dxc')
-      .set('start', '0') */
+  /* params: new HttpParams()
+     .set('loginName', 'dxc')
+     .set('start', '0') */
 };
 
 const UserGridStateRequest: IRequest = {
@@ -60,7 +60,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
   userName: string;
-  
+
   lookupMode = Mode;
   GridModeValues = GridMode;
   //canvasUserListRequest = this.userGridRequest;
@@ -75,25 +75,25 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   resourceRequest = resourceRequest;
 
   taskManagerEmailOptions: any;
-  constructor(private helper: GeneralsystemparameterService, private configService:ConfigurationsetupService,private _localStorageService: LocalStorageService) {
+  constructor(private helper: GeneralsystemparameterService, private configService: ConfigurationsetupService, private _localStorageService: LocalStorageService) {
     this.userName = this._localStorageService.get('userName');
     let url = '';
 
     url = this.helper.getCodesPath(baseUsersPath);
     this.userGridRequest.url = url;
-    this.userGridRequest.params= new HttpParams()
+    this.userGridRequest.params = new HttpParams()
       .set('start', '0')
 
-      url = this.helper.getCodesPath(baseUsersPath);
+    url = this.helper.getCodesPath(baseUsersPath);
     this.myUserGridRequest.url = url;
-    this.myUserGridRequest.params= new HttpParams()
+    this.myUserGridRequest.params = new HttpParams()
       .set('loginName', this.userName)
       .set('start', '0')
 
     url = '';
     url = this.helper.getCodesPath(baseGroupsPath);
     this.groupGridRequest.url = url;
-    this.groupGridRequest.params= new HttpParams()
+    this.groupGridRequest.params = new HttpParams()
       .set('loginName', this.userName)
       .set('start', '0')
 
@@ -108,7 +108,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
     url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
     this.resourceRequest.url = url;
-    
+
     url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '559'));
     this.lookupResourceRequest.url = url;
@@ -119,10 +119,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
 
       this.parentFormGroup.get('tmEmailUsersList').enable();
       this.parentFormGroup.get('taskMgrJobFiles').enable();
-    }
-
-    else {
-
+    } else {
       this.parentFormGroup.get('tmEmailUsersList').disable();
       this.parentFormGroup.get('taskMgrJobFiles').setValue(false);
       this.parentFormGroup.get('taskMgrJobFiles').disable();

@@ -147,7 +147,6 @@ namespace Claims.Application.CodeList.Helpers
                     if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
                     {
                         filterKey = key.ToLower();
-                        return value;
                     }
                 }
             }

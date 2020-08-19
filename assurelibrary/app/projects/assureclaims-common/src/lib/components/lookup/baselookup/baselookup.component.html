@@ -168,16 +168,14 @@
     </assureclaims-common-grid>
   </div>
 </ng-template>
-
-
-<dxc-dialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true"
-  (onCloseClick)="isPanelOpen = !isPanelOpen">
-  <div class="outermodalpadding">
-    <div class="headerlabel">
-      <h5 class="modal-title">{{label}}</h5>
-    </div>
-    <div>
-      <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
+<assureclaims-common-dialog #activationdialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl"
+  isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
+  <div class="modal-content" style="position: inherit;">
+    <div class="modal-header">
+      <assureclaims-common-label [text]="label"></assureclaims-common-label>
     </div>
   </div>
-</dxc-dialog>
+  <div class="modal-body">
+    <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
+  </div>
+</assureclaims-common-dialog>

@@ -17,13 +17,22 @@ export class RecordlimitsectionComponent implements OnInit {
   
   onChange = (name, value) => {
 
-    value = parseInt(value);
+  if(value !== '')
+  {
+	  value = parseInt(value);
+  }
+    
    if(name==='codeList')
    {
-     if(value<10 || value>10000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('codeList').setValue(10);
      }
+	 else if(value>10000)
+	 {
+	  this.parentFormGroup.get('codeList').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('codeList').setValue(value);
@@ -34,10 +43,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
     if(name==='resultEnhNot')
    {
-     if(value<10 || value>100)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('resultEnhNot').setValue(10);
      }
+	 else if(value>100)
+	 {
+	  this.parentFormGroup.get('resultEnhNot').setValue(100);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('resultEnhNot').setValue(value);
@@ -47,10 +61,15 @@ export class RecordlimitsectionComponent implements OnInit {
    }
      if(name==='resultLkpUp')
    {
-     if(value<10 || value>10000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('resultLkpUp').setValue(10);
      }
+	  else if(value>10000)
+	 {
+	  this.parentFormGroup.get('resultLkpUp').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('resultLkpUp').setValue(value);
@@ -61,10 +80,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
        if(name==='resultPayeeCheckReview')
    {
-     if(value<10 || value>150)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('resultPayeeCheckReview').setValue(10);
      }
+	  else if(value>150)
+	 {
+	  this.parentFormGroup.get('resultPayeeCheckReview').setValue(150);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('resultPayeeCheckReview').setValue(value);
@@ -75,10 +99,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
          if(name==='paymentHistory')
    {
-     if(value<10 || value>10000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('paymentHistory').setValue(10);
      }
+	  else if(value>10000)
+	 {
+	  this.parentFormGroup.get('paymentHistory').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('paymentHistory').setValue(value);
@@ -90,10 +119,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
             if(name==='diaryList')
    {
-     if(value<10 || value>10000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('diaryList').setValue(10);
      }
+	  else if(value>10000)
+	 {
+	  this.parentFormGroup.get('diaryList').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('diaryList').setValue(value);
@@ -104,10 +138,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
              if(name==='recentAttachmentsConversation')
    {
-     if(value<1 || value>5)
+     if(value=='' || value<1)
      {
       this.parentFormGroup.get('recentAttachmentsConversation').setValue(1);
      }
+	  else if(value>5)
+	 {
+	  this.parentFormGroup.get('recentAttachmentsConversation').setValue(5);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('recentAttachmentsConversation').setValue(value);
@@ -118,10 +157,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
         if(name==='recentEvents')
    {
-     if(value<10 || value>50)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('recentEvents').setValue(10);
      }
+	  else if(value>50)
+	 {
+	  this.parentFormGroup.get('recentEvents').setValue(50);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('recentEvents').setValue(value);
@@ -132,10 +176,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
         if(name==='adjusterTransfer')
    {
-     if(value<10 || value>10000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('adjusterTransfer').setValue(10);
      }
+	 else if(value>10000)
+	 {
+	  this.parentFormGroup.get('adjusterTransfer').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('adjusterTransfer').setValue(value);
@@ -146,10 +195,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
        if(name==='recentNotesConversation')
    {
-     if(value<1 || value>5)
+     if(value=='' || value<1)
      {
       this.parentFormGroup.get('recentNotesConversation').setValue(1);
      }
+	  else if(value>5)
+	 {
+	  this.parentFormGroup.get('recentNotesConversation').setValue(5);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('recentNotesConversation').setValue(value);
@@ -160,10 +214,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
          if(name==='docList')
    {
-     if(value<10 || value>1000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('docList').setValue(10);
      }
+	 else if(value>10000)
+	 {
+	  this.parentFormGroup.get('docList').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('docList').setValue(value);
@@ -174,10 +233,15 @@ export class RecordlimitsectionComponent implements OnInit {
    
    if(name==='resultQuickLkpUp')
    {
-     if(value<10 || value>10000)
+     if(value=='' || value<10)
      {
       this.parentFormGroup.get('resultQuickLkpUp').setValue(10);
      }
+	 else if(value>10000)
+	 {
+	  this.parentFormGroup.get('resultQuickLkpUp').setValue(10000);
+		 
+	 }
      else{
 
       this.parentFormGroup.get('resultQuickLkpUp').setValue(value);

@@ -289,7 +289,7 @@ ul {
 }
 
 .highlightsection {
-  border-left: 3px solid #00365a !important;
+  border-left: .3rem solid #00365a !important;
 }
 
 .active {
@@ -540,7 +540,7 @@ ul {
 }
 
 .highlightsection {
-  border-left: 3px solid #00365a !important;
+  border-left: .3rem solid #00365a !important;
 }
 
 .active {
@@ -765,4 +765,8 @@ ul {
 mark, .mark {
   padding: 0.2em;
   background-color: #e3cd5b;
+}
+
+a{
+  cursor: pointer;
 }

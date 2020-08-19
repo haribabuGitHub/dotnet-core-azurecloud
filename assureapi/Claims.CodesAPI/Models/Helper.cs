@@ -54,7 +54,7 @@ namespace Claims.CodesAPI.Models
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
             objLookupCodeList.Links = new PageNavigationLinks();
             objLookupCodeList.Count = objdynamic.Codes.Count;
-            objLookupCodeList.Start = start - 1;
+            objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
                 objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total, configuration);
@@ -74,7 +74,7 @@ namespace Claims.CodesAPI.Models
             }
             else
             {
-                objLookupCodeList.CurrentPageNumber = start;
+                objLookupCodeList.CurrentPageNumber = start + 1;
             }
         }
 
@@ -175,7 +175,8 @@ namespace Claims.CodesAPI.Models
         internal static ListUsers FormatUsersResponse(List<UserList> users, IHttpContextAccessor httpContext, IConfiguration configuration)
         {
             var request = httpContext.HttpContext;
-            var scheme = CommonFunctions.GetServerRequestScheme(configuration);
+            bool isHttps = request.Request.IsHttps;
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
 
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
             foreach (var user in users)

@@ -35,6 +35,11 @@ namespace Claims.CodesAPI.Controllers
     {
         private readonly LinkGenerator linkGenerator;
         private readonly IHttpContextAccessor httpContextAccessor;
+        
+        /// <summary>
+        /// Gets or sets Request Scheme.
+        /// </summary>
+        private readonly bool isHttps = false;
         private IUsersGroups userGroups;
         private IConfiguration configKeys;
         /// <summary>
@@ -152,6 +157,7 @@ namespace Claims.CodesAPI.Controllers
             this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.linkGenerator = generator;
             this.httpContextAccessor = httpContextAccessor;
+            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
 
         /// <summary>
@@ -264,17 +270,16 @@ namespace Claims.CodesAPI.Controllers
             JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
             var schema = jsonSchemaGenerator.Generate(typeof(SystemUserRequestParams));
             link.Schema = jsonSchemaGenerator.Generate(typeof(SystemUserRequestParams));
-
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
             if (requestParams.Count >= 1)
             {
                 qs = paging.PagingFromQueryString(requestParams, 0);
-                link.Href = this.Url.Link("SystemUsers", null) + qs;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps) + qs;
             }
             else
             {
-                link.Href = this.Url.Link("SystemUsers", null);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps);
             }
 
             link.Method = HttpMethod.Get.Method;
@@ -304,17 +309,16 @@ namespace Claims.CodesAPI.Controllers
             JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
             var schema = jsonSchemaGenerator.Generate(typeof(SystemGroupsRequestParams));
             link.Schema = jsonSchemaGenerator.Generate(typeof(SystemGroupsRequestParams));
-
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
             if (requestParams.Count >= 1)
             {
                 qs = paging.PagingFromQueryString(requestParams, 0);
-                link.Href = this.Url.Link("SystemGroups", null) + qs;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, isHttps) + qs;
             }
             else
             {
-                link.Href = this.Url.Link("SystemGroups", null);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, isHttps);
             }
 
             link.Method = HttpMethod.Get.Method;

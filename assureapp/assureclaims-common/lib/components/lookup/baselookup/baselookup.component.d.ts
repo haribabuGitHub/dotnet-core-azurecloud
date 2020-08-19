@@ -15,6 +15,7 @@ export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
     private commonServiceEvent;
     private gridService;
     searchInput: ElementRef<HTMLInputElement>;
+    searchInputAutoTrigger: any;
     searchInput2: MatAutocompleteTrigger;
     matAutocomplete: MatAutocomplete;
     lookupformfield: ElementRef;

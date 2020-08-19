@@ -1192,16 +1192,35 @@ namespace Claims.Common
         /// </summary>
         /// <param name="configuration">The configuration.</param>
         /// <returns></returns>
-        public static string GetServerRequestScheme(IConfiguration configuration)
+        public static string GetServerRequestScheme(IConfiguration configuration, bool isHttpsScheme)
         {
             try
             {
-                return RMConfigurationManager.GetAppSetting(configuration, "UseSslOnLoadBalancer").Equals("false", StringComparison.InvariantCultureIgnoreCase) ? "http" : "https";
+                if (isHttpsScheme)
+                {
+                    return "https";
+                }
+                else
+                {
+                    return configuration.GetValue<bool>("UseSslOnLoadBalancer") ? "https" : "http";
+                }
             }
             catch
             {
                 return "http";
             }
         }
+
+        /// <summary>
+        /// Formats the href.
+        /// </summary>
+        /// <param name="route">The route.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <returns></returns>
+        public static string FormatHref(string route, IConfiguration configuration, bool isHttpsScheme)
+        {
+            return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty).Replace("https", string.Empty)) : string.Empty;
+        }
+
     }
 }

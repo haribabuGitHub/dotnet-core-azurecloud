@@ -3103,7 +3103,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="rootLoadToLevel">The root load to level.</param>
         /// <returns>object of OrganisationHierarchyTree model class.</returns>
-        internal OrganisationHierarchyTree MakeJSON(string format, DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree MakeJSON(IConfiguration configKeys, string format, DataSet p_objDtSet, string p_nodeCategory, string p_sErrorMessage, bool isLookup, string allowedLevel, IUrlHelper urlHelper, bool isHttps, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             OrganisationHierarchyTree orghStructure = new OrganisationHierarchyTree();
@@ -3130,7 +3130,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                         }).ToList();
 
-                    orghStructure.Embedded = new OrganizationHierarchy() { OrgHierarchy = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, urlHelper, format) };
+                    orghStructure.Embedded = new OrganizationHierarchy() { OrgHierarchy = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, urlHelper, configKeys, format, isHttps) };
                     orghStructure.Selectedlevel = p_nodeCategory;
                     orghStructure.FilterSelected = this.sFilter;
                 }
@@ -3176,7 +3176,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="allowedLevel">The allowed level.</param>
         /// <param name="rootLoadToLevel">The root load to level.</param>
         /// <returns>the object of CustomOrganizationHierarchy model class.</returns>
-        internal CustomOrganizationHierarchy MakeJSONCustom(IUrlHelper url, long entityid, int entityTableId, DataSet p_objDtSet, string p_sErrorMessage, bool isLookup, string allowedLevel, long rootLoadToLevel = -1)
+        internal CustomOrganizationHierarchy MakeJSONCustom(IConfiguration configKeys, IUrlHelper url, long entityid, int entityTableId, DataSet p_objDtSet, string p_sErrorMessage, bool isLookup,
+            string allowedLevel, bool isHttps, long rootLoadToLevel = -1)
         {
             IEnumerable<OrgHierarchyElement> root = new List<OrgHierarchyElement>();
             CustomOrganizationHierarchy orghStructure = new CustomOrganizationHierarchy();
@@ -3202,7 +3203,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
                     }).ToList();
 
-                    orghStructure.Data = rows.GenerateUserTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, entityid, url);
+                    orghStructure.Data = rows.GenerateUserTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, entityid, url, configKeys, isHttps);
                     orghStructure.FilterSelected = this.sFilter;
                 }
                 else
@@ -3258,7 +3259,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
-        internal OrganisationHierarchyTree OpenToThisLevel(string format, long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string,object> sqlParameters, string sysDate, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree OpenToThisLevel(IConfiguration configKeys, string format, long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string,object> sqlParameters, string sysDate, bool isHttps, long rootLoadToLevel = -1)
         {
             OrganisationHierarchyTree objOrg = null;
             DataSet objDataSet = null;
@@ -3309,7 +3310,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                objOrg = this.MakeJSON(format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                objOrg = this.MakeJSON(configKeys, format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, isHttps,  rootLoadToLevel);
                 objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
             }
             catch (Exception ex)
@@ -3340,7 +3341,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="rootLoadToLevel">The root load to level.</param>
         /// <returns></returns>
-        internal OrganisationHierarchyTree OpenToThisLevel(string format, long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree OpenToThisLevel(IConfiguration configKeys, string format, long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, bool isHttps, long rootLoadToLevel = -1)
         {
             OrganisationHierarchyTree objOrg = null;
             DataSet objDataSet = null;
@@ -3389,7 +3390,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                objOrg = this.MakeJSON(format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, rootLoadToLevel);
+                objOrg = this.MakeJSON(configKeys, format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, isHttps, rootLoadToLevel);
                 objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
             }
             catch (Exception ex)
@@ -3449,7 +3450,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="maximumNumberItem">The maximum number item.</param>
         /// <param name="rootLoadToLevel">The root load to level.</param>
         /// <returns></returns>
-        internal CustomOrganizationHierarchy OpenToThisLevelCustom(IUrlHelper url, int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, long maximumNumberItem, long rootLoadToLevel = -1)
+        internal CustomOrganizationHierarchy OpenToThisLevelCustom(IConfiguration configKeys, IUrlHelper url, int entityid, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup,
+            string allowedLevel, long maximumNumberItem, bool isHttps, long rootLoadToLevel = -1)
         {
             CustomOrganizationHierarchy objOrg = null;
             bool bFirstTime = true;
@@ -3474,7 +3476,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         objDataSet.Clear();
                     }
 
-                    objOrg = this.MakeJSONCustom(url, Convert.ToInt64(entityid), entityTableId, objDataSet, p_sErrorMessage, isLookup, allowedLevel, rootLoadToLevel);
+                    objOrg = this.MakeJSONCustom(configKeys, url, Convert.ToInt64(entityid), entityTableId, objDataSet, p_sErrorMessage, isLookup, allowedLevel, isHttps, rootLoadToLevel);
                 }
             }
             catch (Exception ex)
@@ -3772,7 +3774,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
         /// <param name="urlHelper">The URL helper.</param>
         /// <returns></returns>
-        internal async Task<OrganisationHierarchyTree> GetJSONbyName(string format, long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper)
+        internal async Task<OrganisationHierarchyTree> GetJSONbyName(IConfiguration configKeys, string format, long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper, bool isHttps)
         {
             int iNodeCount = 0;
             long lDepartment = 0;
@@ -3800,7 +3802,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         p_sNodcat = string.Empty;
                         this.sNodCat = p_sNodcat;
                         int iResult = this.GetOrgPreferenceXml(p_sNodcat, false);
-                        objOrg = this.OpenToThisLevel(format, iMax_Number_Item, this.sNodCat, this.lLevel, this.table, this.rowId, isLookup, p_sNodcat, urlHelper);
+                        objOrg = this.OpenToThisLevel(configKeys, format, iMax_Number_Item, this.sNodCat, this.lLevel, this.table, this.rowId, isLookup, p_sNodcat, urlHelper, isHttps);
                         objOrg.ErrorText = Globalization.GetString("OrgHierarchyNoSearch", this.clientId, this.languageCode);
                         return objOrg;
                     }
@@ -3985,7 +3987,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             {
                                 this.sNodCat = "C";
                                 int iResult = this.GetOrgPreferenceXml(this.sNodCat, false);
-                                objOrg = this.OpenToThisLevel(format, iMax_Number_Item, "C", this.lLevel, string.Empty, 0, isLookup, allowedLevel, urlHelper);
+                                objOrg = this.OpenToThisLevel(configKeys, format, iMax_Number_Item, "C", this.lLevel, string.Empty, 0, isLookup, allowedLevel, urlHelper, isHttps);
                                 objOrg.ErrorText = Globalization.GetString("OrgHierarchy.TooManyItems", this.clientId);
                                 return objOrg;
                             }

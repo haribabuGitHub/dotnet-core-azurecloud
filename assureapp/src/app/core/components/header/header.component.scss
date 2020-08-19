@@ -14,6 +14,15 @@
   display: inline-block;
 }
 
+.logo-mobile {
+  width: 100px;
+  height: 46px;
+  background: url(../../../../assets/images/dxclogo.png) no-repeat;
+  background-position: center center;
+  margin: 0 auto;
+  display: inline-block;
+}
+
 .navbar {
   background: #fff;
   height: 50px;
@@ -87,17 +96,13 @@
   flex-basis: 40%
 }
 
-.userleft {
-  float: left;
-}
-
 .navbar .navbar-right {
   flex-basis: 40%;
   text-align: right
 }
 
 .navbar .navbar-right .user {
-  margin-right: 42px
+  margin-right: 2px
 }
 
 .navbar .navbar-right .logout {
@@ -233,10 +238,129 @@ cs-lang-top-modal ul li div,
   height: 30px;
 }
 
-.topBarIcons {
-  color: #d1b933;
-  margin-right: 4px;
-  vertical-align: middle;
-  font-size: 18px;
-  font-weight: bold;
+.container:before,
+.container:after {
+  content: " ";
+  display: table;
+}
+
+.btn {
+
+  border-radius: 50px;
+  outline: initial !important;
+  box-shadow: none !important;
+  box-shadow: initial !important;
+  font-size: .8rem;
+  padding: .1rem 1.25rem .1rem 1.25rem;
+  transition: background-color box-shadow .1s linear;
+  font-size: .8rem;
+  color: #8f8f8f;
+  padding-left: .6rem;
+  padding-right: .6rem;
+  vertical-align: initial;
+  background: 0 0 !important;
+}
+
+.btn-empty {
+  background: 0 0 !important;
+}
+
+.navbar .user img {
+  margin-left: 10px;
+  border-radius: .4rem;
+  width: 40px;
+}
+
+
+@media (max-width: 767px) {
+  .navbar {
+    height: 70px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .navbar {
+    height: 80px;
+    padding: 12px 0;
+  }
+}
+
+@media (max-width: 1439px) {
+  .navbar {
+    height: 60px;
+  }
+}
+
+@media (max-width: 575px) {
+  .navbar .header-icons {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  .navbar .header-icon {
+    padding-left: .3rem;
+    padding-right: .3rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar .navbar-right .user {
+    margin-right: 15px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .navbar .navbar-right .user {
+    margin-right: 40px;
+  }
+}
+
+@media (max-width: 1439px) {
+  .navbar .navbar-right .user {
+    margin-right: 50px;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar .user {
+    margin-left: initial;
+  }
+}
+
+@media (max-width: 991px) {
+  .navbar .user .name {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar .user img {
+    width: 30px;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar .navbar-left {
+    flex-basis: 20%
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar .navbar-right {
+    flex-basis: 13%;
+    text-align: right
+  }
+}
+
+@media (min-width: 576px) {
+  .d-sm-inline-block {
+    display: inline-block !important;
+  }
+}
+
+@media (min-width: 320px) {
+  .d-xs-none {
+    display: none !important;
+  }
 }

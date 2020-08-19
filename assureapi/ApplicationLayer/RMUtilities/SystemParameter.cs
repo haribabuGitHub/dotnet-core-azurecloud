@@ -1242,6 +1242,7 @@ namespace Claims.Application.RMUtilities
                     }
                     p_objXmlDocument.ChildNodes[0].AppendChild(elem);
                 }
+
                 return XMLDoc;
             }
             catch (RMAppException p_objEx)
@@ -1347,6 +1348,7 @@ namespace Claims.Application.RMUtilities
                     objElm.InnerText = defaultValues;
                 }
 
+                defaultValues = "True";
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
                 if (objElm != null)
                 {
