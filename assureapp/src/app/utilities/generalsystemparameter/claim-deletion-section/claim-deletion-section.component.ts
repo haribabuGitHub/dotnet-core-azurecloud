@@ -2,7 +2,10 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
+import { ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
 import { List } from 'immutable';
+
+declare let $: any;
 
 @Component({
   selector: 'app-claim-deletion-section',
@@ -19,7 +22,9 @@ export class ClaimDeletionSectionComponent implements OnInit {
   moduleName = '';
   availableUsers: List<any>;
 
-  constructor(private helper: GeneralsystemparameterService) { }
+  constructor(private helper: GeneralsystemparameterService,
+    private confirmationDialogService: ConfirmationDialogService,
+    public config: ConfigurationsetupService) { }
 
   ngOnInit() {
     this.helper.getClaimDeletionUsers().subscribe((response) => {
@@ -27,14 +32,29 @@ export class ClaimDeletionSectionComponent implements OnInit {
     });
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
       if (val) {
-        this.isVisible = true;
-        this.activateValue = true;
-        this.moduleName = 'useClaimDelTool';
-        this.label = this.resources.lblUseClaimDelTool;
-      } else {
-        this.isVisible = false;
-        this.activateValue = false;
-        this.moduleName = '';
+        $(window).unbind();
+        const options = {
+          title: this.resources.useClaimDelToolHeadingMessage,
+          message: this.resources.useClaimDelToolMessage,
+          cancelText: this.config.configservice.Resource.cancelButtonText,
+          confirmText: this.config.configservice.Resource.okayButtonText
+        };
+        this.confirmationDialogService.confirm(options);
+        this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          if (confirmed) {
+
+            this.isVisible = true;
+            this.activateValue = true;
+            this.moduleName = 'useClaimDelTool';
+            this.label = this.resources.lblUseClaimDelTool;
+
+          }
+          else {
+            this.isVisible = false;
+            this.activateValue = false;
+            this.moduleName = '';
+          }
+        });
       }
     });
   }

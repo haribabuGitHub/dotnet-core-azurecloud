@@ -1,6 +1,9 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { ConfirmationDialogService,ConfigurationsetupService } from 'assureclaims-common';
+
+declare let $: any;
 
 @Component({
   selector: 'app-policy-interface-section',
@@ -13,7 +16,9 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
 
-  constructor(private helper: GeneralsystemparameterService) { }
+  constructor(private helper: GeneralsystemparameterService,
+    private confirmationDialogService: ConfirmationDialogService,
+    public config:ConfigurationsetupService) { }
 
   ngOnInit() {
     if(this.parentFormGroup.get('usePolicyInterface').value !== undefined && 
@@ -21,6 +26,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     {
       this.parentFormGroup.get('allowPolicySearch').enable();
       this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
+      this.parentFormGroup.get('useHCLOB').enable();
       this.parentFormGroup.get('fnolReserve').enable();
       this.parentFormGroup.get('policySearchCount').enable();
       this.parentFormGroup.get('useCodeMapping').enable();
@@ -39,8 +45,10 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('allowAutoLogin').disable();
       this.parentFormGroup.get('enableTPAAccess').disable();
       this.parentFormGroup.get('fnolReserve').disable();
+      this.parentFormGroup.get('useHCLOB').disable();
 
       this.parentFormGroup.get('allowPolicySearch').setValue(false);
+      this.parentFormGroup.get('useHCLOB').setValue(false);
       this.parentFormGroup.get('fnolReserve').setValue(false);
       this.parentFormGroup.get('noReqFieldsForPolicySearch').setValue(false);
       this.parentFormGroup.get('policySearchCount').setValue(0);
@@ -81,6 +89,24 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('allowAutoLogin').setValue(false);
         this.parentFormGroup.get('enableTPAAccess').setValue(false);
 
+      }
+    });
+
+    this.parentFormGroup.get('allowPolicySearch').valueChanges.subscribe((val) => {
+      if (val) {
+        $(window).unbind();
+        const options = {
+          title: this.resources.allowPolicySearchHeadingMessage,
+          message: this.resources.allowPolicySearchMessage,
+          cancelText: this.config.configservice.Resource.cancelButtonText,
+          confirmText: this.config.configservice.Resource.okayButtonText
+        };
+        this.confirmationDialogService.confirm(options);
+        this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          if (confirmed) {
+            this.parentFormGroup.get('allowPolicySearch').setValue(true);
+          }
+        });
       }
     });
   }
