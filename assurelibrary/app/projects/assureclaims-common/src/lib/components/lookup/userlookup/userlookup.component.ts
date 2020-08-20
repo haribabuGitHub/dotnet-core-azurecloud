@@ -153,8 +153,13 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
             }
           }
         }
+        else
+        {
+          returnValue = true;
+        }
         break;
       default:
+        returnValue = true;
         break;
     }
     return returnValue;
