@@ -136,7 +136,7 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
   gridEventResponse = (ev) => {
     if (this.lookupGridEvent) {
-      if (this.lookupGridEvent(ev)) {
+      if (this.lookupGridEvent(ev) == true) {
         this.gridResponse(ev);
       }
     } else {
