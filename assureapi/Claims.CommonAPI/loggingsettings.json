@@ -14,7 +14,7 @@
       {
         "Name": "File",
         "Args": {
-          "path": "(LOGGINGPATH)\\ uxlogs\\claimsapi.json",
+          "path": "(LOGGINGPATH)\\uxlogs\\claimsapi.json",
           "rollingInterval": "Day",
           "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog"
         }

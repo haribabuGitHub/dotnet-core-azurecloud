@@ -2,6 +2,7 @@ namespace Claims.CommonAPI
 {
     using Claims.Application.CodeList.CodesManager;
     using Claims.CodesAPI.UserGroupList;
+    using Claims.CommonAPI.Handlers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
@@ -67,6 +68,7 @@ namespace Claims.CommonAPI
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
 
             app.UseHttpsRedirection();

@@ -7,6 +7,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using System;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
@@ -51,29 +52,19 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetLobParameter([FromRoute]int lobCode)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = lobCode;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                LOBParameter lobParameter = new LOBParameter();
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                lobParameter.LineOfBusiness = lobCode;
-                this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
-                objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-                if (this.Errors.Count > 0)
-                {
-                    return this.Ok(this.Errors[0].ErrorDescription);
-                }
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
 
-                return new OkObjectResult(lobParameter);
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            return new OkObjectResult(lobParameter);
         }
 
         /// <summary>
@@ -85,28 +76,18 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult SaveLobParameter([FromBody]LOBParameter lobParameter)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                objLobParameterHelper.PreSaveLobParameter(lobParameter);
-                this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, lobParameter);
-                objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-                if (this.Errors.Count > 0)
-                {
-                    return this.Ok(this.Errors[0].ErrorDescription);
-                }
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
 
-                return new OkObjectResult(lobParameter);
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            return new OkObjectResult(lobParameter);
         }
 
         /// <summary>
@@ -118,27 +99,17 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult SaveClaimTypeReserve([FromBody]LOBParameter lobParameter)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            this.CallCWS("LOBParmsAdaptor.UpdateSysClaimTypeReserve", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                this.CallCWS("LOBParmsAdaptor.UpdateSysClaimTypeReserve", xmlTemplate, out sreturnValue, true, true, lobParameter);
-                objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-                if (this.Errors.Count > 0)
-                {
-                    return this.Ok(this.Errors[0].ErrorDescription);
-                }
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
 
-                return new OkObjectResult(lobParameter);
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            return new OkObjectResult(lobParameter);
         }
 
         /// <summary>
@@ -150,23 +121,13 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetPrinterPaperSource([FromQuery]string printerName)
         {
-            try
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            if (!string.IsNullOrEmpty(printerName))
             {
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                if (!string.IsNullOrEmpty(printerName))
-                {
-                    return new OkObjectResult(objLobParameterHelper.LoadPaperBin(printerName));
-                }
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
 
-                return new NotFoundObjectResult(printerName);
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            return new NotFoundObjectResult(printerName);
         }
 
         /// <summary>
@@ -180,18 +141,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult UpdateDuplicateClaimCriteria([FromRoute]int lobCode, [FromRoute]int criteriaId, [FromQuery]int noOfDays)
         {
-            try
-            {
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                return new OkObjectResult(objLobParameterHelper.SaveDuplicateClaimCriteria(lobCode, criteriaId, noOfDays, this.UserLogin, this.configKeys, this.AuthenticationToken));
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            return new OkObjectResult(objLobParameterHelper.SaveDuplicateClaimCriteria(lobCode, criteriaId, noOfDays, this.UserLogin, this.configKeys, this.AuthenticationToken));
         }
 
         /// <summary>
@@ -205,18 +156,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult UpdateDuplicatePolicyCriteria([FromRoute]int lobCode, [FromRoute]int criteriaId, [FromQuery]int noOfDays)
         {
-            try
-            {
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                return new OkObjectResult(objLobParameterHelper.SaveDuplicatePolicyCriteria(lobCode, criteriaId, noOfDays, this.UserLogin, this.configKeys, this.AuthenticationToken));
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            return new OkObjectResult(objLobParameterHelper.SaveDuplicatePolicyCriteria(lobCode, criteriaId, noOfDays, this.UserLogin, this.configKeys, this.AuthenticationToken));
         }
 
         /// <summary>
@@ -228,19 +169,9 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetDeductibleReserveMappings([FromRoute]int lobCode)
         {
-            try
-            {
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-                return new OkObjectResult(objLobParameterHelper.GetDedResMappingDetails(lobCode, this.UserLogin, objCache));
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(objLobParameterHelper.GetDedResMappingDetails(lobCode, this.UserLogin, objCache));
         }
 
         /// <summary>
@@ -253,18 +184,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPut]
         public IActionResult AddDeductibleReserveMappings([FromRoute]int lobCode, [FromBody]DeductibleReserveMapping objDeductibleReserveMapping)
         {
-            try
-            {
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                return new OkObjectResult(objLobParameterHelper.SaveDedReserveMapping(lobCode, objDeductibleReserveMapping, this.UserLogin));
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            return new OkObjectResult(objLobParameterHelper.SaveDedReserveMapping(lobCode, objDeductibleReserveMapping, this.UserLogin));
         }
 
         /// <summary>
@@ -277,18 +198,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpDelete]
         public IActionResult DeleteDeductibleReserveMappings([FromRoute]int lobCode, [FromRoute]int deductibleMappingId)
         {
-            try
-            {
-                LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-                return new OkObjectResult(objLobParameterHelper.DeleteDedReserveMapping(lobCode, deductibleMappingId, this.UserLogin));
-            }
-            catch (Exception ex)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = ex.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            return new OkObjectResult(objLobParameterHelper.DeleteDedReserveMapping(lobCode, deductibleMappingId, this.UserLogin));
         }
     }
 }

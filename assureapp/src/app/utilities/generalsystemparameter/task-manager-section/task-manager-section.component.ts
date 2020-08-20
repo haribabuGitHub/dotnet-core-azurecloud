@@ -87,14 +87,13 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
     url = this.helper.getCodesPath(baseUsersPath);
     this.myUserGridRequest.url = url;
     this.myUserGridRequest.params = new HttpParams()
-      .set('loginName', this.userName)
       .set('start', '0')
+      .set('view', 'myuser')
 
     url = '';
     url = this.helper.getCodesPath(baseGroupsPath);
     this.groupGridRequest.url = url;
     this.groupGridRequest.params = new HttpParams()
-      .set('loginName', this.userName)
       .set('start', '0')
 
     url = '';

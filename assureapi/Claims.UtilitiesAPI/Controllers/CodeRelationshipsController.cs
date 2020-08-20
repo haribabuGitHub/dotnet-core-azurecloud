@@ -7,6 +7,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using System;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
@@ -50,35 +51,22 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetRelationshipSubType()
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            CodeRelationships objCodeRelationships = new CodeRelationships();
+            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
+            this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                CodeRelationships objCodeRelationships = new CodeRelationships();
-                CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-                this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                {
-                    objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
-                }
-
-                return new OkObjectResult(objCodeRelationships);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
+
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
             }
+
+            return new OkObjectResult(objCodeRelationships);
         }
 
         /// <summary>
@@ -90,36 +78,23 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetRelationshipSubType([FromRoute]int relatioshiptypeid)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            CodeRelationships objCodeRelationships = new CodeRelationships();
+            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
+            objCodeRelationships.RelationshipType = relatioshiptypeid;
+            this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                CodeRelationships objCodeRelationships = new CodeRelationships();
-                CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-                objCodeRelationships.RelationshipType = relatioshiptypeid;
-                this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                {
-                    objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
-                }
-
-                return new OkObjectResult(objCodeRelationships);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
+
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
             }
+
+            return new OkObjectResult(objCodeRelationships);
         }
 
         /// <summary>
@@ -132,37 +107,24 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetCodeListTypes([FromRoute]int relatioshiptypeid, [FromRoute]int relatioshipsubtypeid)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            CodeRelationships objCodeRelationships = new CodeRelationships();
+            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
+            objCodeRelationships.RelationshipType = relatioshiptypeid;
+            objCodeRelationships.RelationshipSubType = relatioshipsubtypeid;
+            this.CallCWS("CodeRelationshipsAdaptor.GetSubData", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                CodeRelationships objCodeRelationships = new CodeRelationships();
-                CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-                objCodeRelationships.RelationshipType = relatioshiptypeid;
-                objCodeRelationships.RelationshipSubType = relatioshipsubtypeid;
-                this.CallCWS("CodeRelationshipsAdaptor.GetSubData", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                {
-                    objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
-                }
-
-                return new OkObjectResult(objCodeRelationships);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
+
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
             }
+
+            return new OkObjectResult(objCodeRelationships);
         }
 
         /// <summary>
@@ -176,38 +138,25 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetAvailableComponents([FromRoute]int relatioshiptypeid, [FromRoute]int relatioshipsubtypeid, [FromRoute]int codeid)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            CodeRelationships objCodeRelationships = new CodeRelationships();
+            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
+            objCodeRelationships.RelationshipType = relatioshiptypeid;
+            objCodeRelationships.RelationshipSubType = relatioshipsubtypeid;
+            objCodeRelationships.SelectedClaimTypeCode = codeid;
+            this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                CodeRelationships objCodeRelationships = new CodeRelationships();
-                CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-                objCodeRelationships.RelationshipType = relatioshiptypeid;
-                objCodeRelationships.RelationshipSubType = relatioshipsubtypeid;
-                objCodeRelationships.SelectedClaimTypeCode = codeid;
-                this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                {
-                    objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
-                }
-
-                return new OkObjectResult(objCodeRelationships);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
+
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
             }
+
+            return new OkObjectResult(objCodeRelationships);
         }
 
         /// <summary>
@@ -219,35 +168,22 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult SaveCodeRelationships(CodeRelationships objCodeRelationships)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
+            objCodeRelationshipsHelper.PreSaveCodeRelationships(objCodeRelationships);
+            this.CallCWS("CodeRelationshipsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            if (this.Errors.Count > 0)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-                objCodeRelationshipsHelper.PreSaveCodeRelationships(objCodeRelationships);
-                this.CallCWS("CodeRelationshipsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
-                if (this.Errors.Count > 0)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
-                    objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
-                }
-
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                {
-                    objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
-                }
-
-                return new OkObjectResult(objCodeRelationships);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            catch (Exception e)
+
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache);
             }
+
+            return new OkObjectResult(objCodeRelationships);
         }
     }
 }

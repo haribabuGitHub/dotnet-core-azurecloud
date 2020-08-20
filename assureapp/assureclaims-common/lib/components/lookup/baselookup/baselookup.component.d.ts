@@ -40,6 +40,8 @@ export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
     setSelectionResult: (input: any, result: any) => [{}];
     lookupGridEvent: (input: any) => boolean;
     gridStateRequest: IRequest;
+    enableQuickLookup: boolean;
+    quickLookupRequest: IRequest;
     resultChange: EventEmitter<T | Array<T>>;
     lookupEvent: EventEmitter<EAction>;
     result: any;

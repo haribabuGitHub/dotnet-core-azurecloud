@@ -171,38 +171,28 @@ namespace Claims.CodesAPI.Controllers
             SystemUserRequest p_objRequest = new SystemUserRequest();
             string callerNode;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            try
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+            callerNode = p_objRequest.Caller;
+            if (callerNode == null)
             {
-                requestParams = FilterHelper.GetQueryStrings(this.Request);
-                p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
-                callerNode = p_objRequest.Caller;
-                if (callerNode == null)
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+                this.userGroups = userHelper;
+                var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
+
+                SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                 {
-                    UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
-                    this.userGroups = userHelper;
-                    var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
-
-                    SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
-                    {
-                        Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys),
-                        Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
-                        Total = objReturn.Total,
-                        Count = objReturn.Total,
-                        Start = 0,
-                        CurrentPageNumber = 1,
-                    };
-                    return await Task.Run(() => this.Ok(systemUsers));
-                }
-
-                return await Task.Run(() => this.Ok(new SystemUsers<ListUsers>() { Links = Helper.NoNavigationPage(), Embedded = new ListUsers() { Users = new List<UserList>() } }));
+                    Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys),
+                    Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
+                    Total = objReturn.Total,
+                    Count = objReturn.Total,
+                    Start = 0,
+                    CurrentPageNumber = 1,
+                };
+                return await Task.Run(() => this.Ok(systemUsers));
             }
-            catch (Exception ex)
-            {
-                APIMessage objAPIException = new APIMessage();
-                objAPIException.Message = "Error : " + ex.Message;
-                objAPIException.Type = MessageType.ERROR;
-                return this.Ok(objAPIException);
-            }
+
+            return await Task.Run(() => this.Ok(new SystemUsers<ListUsers>() { Links = Helper.NoNavigationPage(), Embedded = new ListUsers() { Users = new List<UserList>() } }));
         }
 
         /// <summary>
@@ -216,38 +206,28 @@ namespace Claims.CodesAPI.Controllers
             SystemUserRequest p_objRequest = new SystemUserRequest();
             string callerNode;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            try
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+            callerNode = p_objRequest.Caller;
+            if (callerNode == null)
             {
-                requestParams = FilterHelper.GetQueryStrings(this.Request);
-                p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
-                callerNode = p_objRequest.Caller;
-                if (callerNode == null)
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+                this.userGroups = userHelper;
+                var objReturn = this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
+
+                SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                 {
-                    UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
-                    this.userGroups = userHelper;
-                    var objReturn = this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
-
-                    SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
-                    {
-                        Embedded = Helper.FormatGroupResponse(objReturn.List),
-                        Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
-                        Total = objReturn.Total,
-                        Count = objReturn.Total,
-                        Start = 0,
-                        CurrentPageNumber = 1,
-                    };
-                    return await Task.Run(() => this.Ok(systemUsers));
-                }
-
-                return await Task.Run(() => this.Ok(new SystemUsers<GroupsList>() { Links = Helper.NoNavigationPage(), Embedded = new GroupsList() { Groups = new List<Group>() } }));
+                    Embedded = Helper.FormatGroupResponse(objReturn.List),
+                    Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
+                    Total = objReturn.Total,
+                    Count = objReturn.Total,
+                    Start = 0,
+                    CurrentPageNumber = 1,
+                };
+                return await Task.Run(() => this.Ok(systemUsers));
             }
-            catch (Exception ex)
-            {
-                APIMessage objAPIException = new APIMessage();
-                objAPIException.Message = "Error : " + ex.Message;
-                objAPIException.Type = MessageType.ERROR;
-                return this.Ok(objAPIException);
-            }
+
+            return await Task.Run(() => this.Ok(new SystemUsers<GroupsList>() { Links = Helper.NoNavigationPage(), Embedded = new GroupsList() { Groups = new List<Group>() } }));
         }
 
         /// <summary>

@@ -3,6 +3,7 @@
 // </copyright>
 namespace Claims.OrganisationHierarchyAPI
 {
+    using Claims.OrganisationHierarchyAPI.Handlers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -73,6 +74,7 @@ namespace Claims.OrganisationHierarchyAPI
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();

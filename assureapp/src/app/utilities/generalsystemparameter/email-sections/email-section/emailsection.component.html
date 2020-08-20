@@ -1,9 +1,10 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblSMTPMailSrvr"></assureclaims-common-label>
+      <assureclaims-common-label  id="lbl_smtpSvr" [text]="resources?.lblSMTPMailSrvr"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="text" formControlName="smtpSvr">
+        <assureclaims-common-textinput type="text" id="smtpSvr" arialabelledby="lbl_smtpSvr"
+		formControlName="smtpSvr">
         </assureclaims-common-textinput>
       </div>
     </div>

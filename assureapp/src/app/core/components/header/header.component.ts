@@ -77,7 +77,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     $(window).unbind();
     const options = {
       title: 'Logout Confirmation',
-      message: 'Are you sure you want to logout?',
+      message: this.config.configservice.Resource.logoutPopupMessage,
       cancelText: 'Cancel',
       confirmText: 'Confirm'
     };

@@ -1,5 +1,6 @@
 ﻿namespace ClaimsAPI.Models
 {
+    using Claims.Models;
     using System.Collections.Generic;
     using System.Text.Json;
     using System.Text.Json.Serialization;
