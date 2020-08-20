@@ -1,8 +1,9 @@
-<dxc-input-text id="cl_{{id}}" [arialabelledby]="arialabelledby" label="" [assistiveText]="assistiveText"
-  [suffixIconSrc]="suffixIconSrc" [suffix]="suffix" [prefix]="prefix" [prefixIconSrc]="prefixIconSrc" [(value)]="value"
-  [size]="'fillParent'" [type]="type" (onChange)="onChanges($event)" (onBlur)="onBlurs($event)"
-  (onClickSuffix)="onClickSuffixs()" (onClickPrefix)="onClickPrefixs()" [size]="size" [required]="required"
-  [disabled]="disabled" [maxLength]="maxLength" [minLength]="minLength" [min]="min" [max]="max"></dxc-input-text>
+<dxc-input-text id="cl_{{id}}" [name]="'cl_'+id" [arialabelledby]="arialabelledby" label=""
+  [assistiveText]="assistiveText" [suffixIconSrc]="suffixIconSrc" [suffix]="suffix" [prefix]="prefix"
+  [prefixIconSrc]="prefixIconSrc" [(value)]="value" [size]="'fillParent'" [type]="type" (onChange)="onChanges($event)"
+  (onBlur)="onBlurs($event)" (onClickSuffix)="onClickSuffixs()" (onClickPrefix)="onClickPrefixs()" [size]="size"
+  [required]="required" [disabled]="disabled" [maxLength]="maxLength" [minLength]="minLength" [min]="min" [max]="max">
+</dxc-input-text>
 <assureclaims-common-button *ngIf="allowVisibility" [iconname]="visibleIconName" (onclick)="changeVisible()">
 </assureclaims-common-button>
 <!-- <mat-form-field [class.disabled]="disabled" appearance="standard">

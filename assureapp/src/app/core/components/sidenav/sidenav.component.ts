@@ -17,7 +17,6 @@ export class SidenavComponent implements OnInit {
   ngOnInit() {
     this.routeNavigationService.getFormCtrl().subscribe((x) => { this.isFormDirty = x.dirty; });
     this.routeNavigationService.getWorkScreen().subscribe(x => {
-      debugger;
       if (typeof (x) === 'number') {
         this.currentselection = null;
         this.workScreen.splice(x, 1);
