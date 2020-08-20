@@ -8,6 +8,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
@@ -55,43 +56,30 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetGeneralSystemParameter()
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            GeneralSystemParameter generalSystemParameter = new GeneralSystemParameter();
+            SystemParameterHelper objHelper = new SystemParameterHelper();
+            string loadAction = this.Request.Query.TryGetValue("hdAction", out StringValues actionValue) ? actionValue.ToString() : string.Empty;
+            if (loadAction == "SubBankAcct")
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                GeneralSystemParameter generalSystemParameter = new GeneralSystemParameter();
-                SystemParameterHelper objHelper = new SystemParameterHelper();
-                string loadAction = this.Request.Query.TryGetValue("hdAction", out StringValues actionValue) ? actionValue.ToString() : string.Empty;
-                if (loadAction == "SubBankAcct")
-                {
-                    objHelper.LoadTandEBankAcc(generalSystemParameter, this.UserLogin);
-                    return new OkObjectResult(generalSystemParameter);
-                }
-                else
-                {
-                    this.CallCWS("SystemParameterAdaptor.Get", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
-                    if (this.Errors.Count > 0)
-                    {
-                        APIMessage objApiMessage = new APIMessage();
-                        objApiMessage.Message = this.Errors[0].ErrorDescription;
-                        objApiMessage.Type = MessageType.ERROR;
-                        return this.Ok(objApiMessage);
-                    }
-
-                    using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                    {
-                        objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-                    }
-
-                    return new OkObjectResult(generalSystemParameter);
-               }
+                objHelper.LoadTandEBankAcc(generalSystemParameter, this.UserLogin);
+                return new OkObjectResult(generalSystemParameter);
             }
-            catch (Exception e)
+            else
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                this.CallCWS("SystemParameterAdaptor.Get", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
+                if (this.Errors.Count > 0)
+                {
+                    throw new RMAppException(this.Errors[0].ErrorDescription);
+                }
+
+                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+                {
+                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+                }
+
+                return new OkObjectResult(generalSystemParameter);
             }
         }
 
@@ -104,52 +92,39 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
-            try
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
+            ActivationCodeHelper objHelper = new ActivationCodeHelper();
+            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter);
+
+            foreach (ActivationCodeParams activationCodeParams in licenseModules)
             {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
-                ActivationCodeHelper objHelper = new ActivationCodeHelper();
-                List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter);
-
-                foreach (ActivationCodeParams activationCodeParams in licenseModules)
-                {
-                    string methodToCalll = objHelper.GetValidationMethod(activationCodeParams);
-                    this.CallCWS(methodToCalll, xmlTemplate, out sreturnValue, true, true, activationCodeParams);
-                    if (!activationCodeParams.IsValidCode)
-                    {
-                        APIMessage objApiMessage = new APIMessage();
-                        objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
-                        objApiMessage.Type = MessageType.ERROR;
-                        generalSystemParameter.Errors.Add(objApiMessage);
-                        return new OkObjectResult(generalSystemParameter);
-                    }
-                }
-
-                this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
-                if (this.Errors.Count > 0)
+                string methodToCalll = objHelper.GetValidationMethod(activationCodeParams);
+                this.CallCWS(methodToCalll, xmlTemplate, out sreturnValue, true, true, activationCodeParams);
+                if (!activationCodeParams.IsValidCode)
                 {
                     APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = this.Errors[0].ErrorDescription;
+                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
                     objApiMessage.Type = MessageType.ERROR;
-                    return this.Ok(objApiMessage);
+                    generalSystemParameter.Errors.Add(objApiMessage);
+                    return new OkObjectResult(generalSystemParameter);
                 }
-
-                objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken);
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
-                {
-                    objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
-                }
-
-                return new OkObjectResult(generalSystemParameter);
             }
-            catch (Exception e)
+
+            this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
+            if (this.Errors.Count > 0)
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+               throw new RMAppException(this.Errors[0].ErrorDescription);
             }
+
+            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken);
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            {
+                objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            }
+
+            return new OkObjectResult(generalSystemParameter);
         }
 
         /// <summary>
@@ -161,30 +136,20 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult ValidateLicense([FromBody]ActivationCodeParams objActivationCodeParams)
         {
-            try
-            {
-                XElement xmlTemplate = null;
-                string sreturnValue = string.Empty;
-                ActivationCodeHelper objHelper = new ActivationCodeHelper();
-                this.CallCWS(objHelper.GetValidationMethod(objActivationCodeParams), xmlTemplate, out sreturnValue, true, true, objActivationCodeParams);
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            ActivationCodeHelper objHelper = new ActivationCodeHelper();
+            this.CallCWS(objHelper.GetValidationMethod(objActivationCodeParams), xmlTemplate, out sreturnValue, true, true, objActivationCodeParams);
 
-                if (!objActivationCodeParams.IsValidCode)
-                {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId,  this.configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
-                    objApiMessage.Type = MessageType.ERROR;
-                    objActivationCodeParams.Errors.Add(objApiMessage);
-                }
-
-                return new OkObjectResult(objActivationCodeParams);
-            }
-            catch (Exception e)
+            if (!objActivationCodeParams.IsValidCode)
             {
                 APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
+                objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
                 objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                objActivationCodeParams.Errors.Add(objApiMessage);
             }
+
+            return new OkObjectResult(objActivationCodeParams);
         }
 
         /// <summary>
@@ -217,18 +182,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetTPACodeMappings()
         {
-            try
-            {
-                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-                return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+            return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
         }
 
         /// <summary>
@@ -240,18 +195,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPut]
         public IActionResult AddTPACodeMappings([FromBody]TPACodeMapping tpaCodeMapping)
         {
-            try
-            {
-                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-                return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+            return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -263,18 +208,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpDelete]
         public IActionResult DeleteTPAMapping([FromRoute]int tpaMappingId)
         {
-            try
-            {
-                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-                return new OkObjectResult(objTPAHelper.DeleteMapping(tpaMappingId, this.UserLogin));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+            return new OkObjectResult(objTPAHelper.DeleteMapping(tpaMappingId, this.UserLogin));
         }
 
         /// <summary>
@@ -285,18 +220,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetClaimDeletionUsers()
         {
-            try
-            {
-                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-                return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+            return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
         }
 
         /// <summary>
@@ -308,18 +233,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult UpdateClaimDeletionUsers([FromBody]ClaimDeletion claimDeletion)
         {
-            try
-            {
-                TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-                return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
+            return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
         }
     }
 }

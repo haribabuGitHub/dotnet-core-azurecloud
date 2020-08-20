@@ -3,6 +3,7 @@
 // </copyright>
 namespace Claims.ResourceAPI
 {
+    using Claims.ResourceAPI.Handlers;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
     using Microsoft.AspNetCore.Builder;
@@ -70,6 +71,7 @@ namespace Claims.ResourceAPI
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
 
             app.UseHttpsRedirection();

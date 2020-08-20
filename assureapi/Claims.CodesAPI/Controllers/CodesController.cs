@@ -237,13 +237,6 @@ namespace Claims.CodesAPI.Controllers
 
                 return await Task.Run(() => Ok(objLookupCodeList));
             }
-            catch (Exception ex)
-            {
-                APIMessage objAPIException = new APIMessage();
-                objAPIException.Message = "Error : " + ex.Message;
-                objAPIException.Type = MessageType.ERROR;
-                return this.Ok(ex.InnerException);
-            }
             finally
             {
                 objLookupCodeList = null;

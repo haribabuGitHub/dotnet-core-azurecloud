@@ -6,6 +6,7 @@
 namespace Claims.CodesAPI
 {
     using Claims.Application.CodeList.CodesManager;
+    using Claims.CodesAPI.Handlers;
     using Claims.CodesAPI.UserGroupList;
     using Claims.Models;
     using Microsoft.AspNetCore.Builder;
@@ -80,6 +81,7 @@ namespace Claims.CodesAPI
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
             app.UseSerilogRequestLogging();
             app.UseHttpsRedirection();

@@ -1,0 +1,160 @@
+﻿// <copyright file="ExceptionHandler.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace ClaimsAPI.Handlers
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Dynamic;
+    using System.IO;
+    using System.Net;
+    using System.Text;
+    using System.Text.Json;
+    using System.Threading.Tasks;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Hosting;
+    using Microsoft.Extensions.Logging;
+
+    /// <summary>
+    /// Custom Exception Handler.
+    /// </summary>
+    public class ExceptionHandler
+    {
+        private readonly RequestDelegate next;
+        private readonly ILogger<ExceptionHandler> logger;
+        private readonly IWebHostEnvironment env;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ExceptionHandler"/> class.
+        /// </summary>
+        /// <param name="next">Request Delegate.</param>
+        /// <param name="logger">Logger.</param>
+        /// <param name="env">Hosting Environment.</param>
+        public ExceptionHandler(RequestDelegate next, ILogger<ExceptionHandler> logger, IWebHostEnvironment env)
+        {
+            this.next = next;
+            this.logger = logger;
+            this.env = env;
+        }
+
+        /// <summary>
+        /// Invoke Async Call.
+        /// </summary>
+        /// <param name="context">HttpContext.</param>
+        /// <returns>A <see cref="Task"/> representing the result of the asynchronous operation.</returns>
+        public async Task InvokeAsync(HttpContext context)
+        {
+            var originalBodyStream = context.Response.Body;
+            using var responseBody = new MemoryStream();
+            context.Response.Body = responseBody;
+            try
+            {
+                await this.next(context);
+                List<int> statusCodes = new List<int>() { (int)HttpStatusCode.NotFound, (int)HttpStatusCode.Forbidden, (int)HttpStatusCode.Unauthorized, (int)HttpStatusCode.NoContent };
+                if (statusCodes.Contains(context.Response.StatusCode))
+                {
+                    var body = await this.FormatResponse(context.Response);
+                    await this.HandleNotSuccessRequestAsync(context, context.Response.StatusCode);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                await this.HandleExceptionAsync(context, ex).ConfigureAwait(false);
+            }
+            finally
+            {
+                responseBody.Seek(0, SeekOrigin.Begin);
+                await responseBody.CopyToAsync(originalBodyStream).ConfigureAwait(false);
+            }
+        }
+
+        private Task HandleNotSuccessRequestAsync(HttpContext context, int code)
+        {
+            context.Response.ContentType = context.Request.ContentType;
+            string message = "Your request cannot be processed. Please contact a support.";
+            HttpStatusCode statusText = HttpStatusCode.InternalServerError;
+
+            switch (code)
+            {
+                case (int)HttpStatusCode.NotFound:
+                    message = "The specified URI does not exist. Please verify and try again.";
+                    statusText = HttpStatusCode.NotFound;
+                    break;
+                case (int)HttpStatusCode.NoContent:
+                    message = "The specified URI does not contain any content.";
+                    statusText = HttpStatusCode.NoContent;
+                    break;
+                case (int)HttpStatusCode.Unauthorized:
+                    message = "Unauthorized Access.";
+                    statusText = HttpStatusCode.Unauthorized;
+                    break;
+            }
+
+            context.Response.StatusCode = (int)code;
+            this.logger.LogError(message);
+            return context.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { StatusCode = (int)code, Message = message, StatusText = statusText.ToString(), Type = MessageType.ERROR }));
+        }
+
+        private Task HandleExceptionAsync(HttpContext context, Exception exception)
+        {
+            dynamic exceptionInfo = new ExpandoObject();
+            HttpStatusCode status = HttpStatusCode.InternalServerError;
+            string message = exception.Message;
+            var exceptionType = exception.GetType();
+
+            // Get stack trace and frame for the exception with source file information
+            var st = new StackTrace(exception, true);
+            var frame = st.GetFrame(0);
+
+            // Get the Class Name, Method name and line number from the stack frame
+            exceptionInfo.ClassName = frame.GetMethod().DeclaringType.FullName;
+            exceptionInfo.MethodName = frame.GetMethod().Name;
+            exceptionInfo.LineNumber = frame.GetFileLineNumber();
+
+            // Log error in File or in Database
+            object[] exInfo = new object[3] { exceptionInfo.ClassName, exceptionInfo.MethodName, exceptionInfo.LineNumber };
+            this.logger.LogError(exception, exception.Message + "{ClassName} {MethodName} {LineNumber}", exInfo);
+
+            if (exceptionType == typeof(UnauthorizedAccessException))
+            {
+                message = "Unauthorized Access";
+                status = HttpStatusCode.Unauthorized;
+            }
+            else if (exceptionType == typeof(NotImplementedException))
+            {
+                message = "A server error occurred.";
+                status = HttpStatusCode.NotImplemented;
+            }
+            else if (exceptionType == typeof(RMAppException))
+            {
+                message = exception.Message;
+                status = HttpStatusCode.InternalServerError;
+            }
+
+            // Serialise using the settings provided
+            context.Response.ContentType = context.Request.ContentType;
+            context.Response.StatusCode = (int)status;
+            if (this.env.IsDevelopment())
+            {
+                return context.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { StatusCode = (int)status, Message = message, StatusText = status.ToString(), Type = MessageType.ERROR, ExceptionInfo = exceptionInfo, StackTrace = exception.StackTrace }), Encoding.UTF8);
+            }
+            else
+            {
+                return context.Response.WriteAsync(JsonSerializer.Serialize(new ProdAPIMessage { StatusCode = (int)status, Message = message, StatusText = status.ToString() }), Encoding.UTF8);
+            }
+        }
+
+        private async Task<string> FormatResponse(HttpResponse response)
+        {
+            response.Body.Seek(0, SeekOrigin.Begin);
+            var plainBodyText = await new StreamReader(response.Body).ReadToEndAsync().ConfigureAwait(false);
+            response.Body.Seek(0, SeekOrigin.Begin);
+            return plainBodyText;
+        }
+    }
+}
