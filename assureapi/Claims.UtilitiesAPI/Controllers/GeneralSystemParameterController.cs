@@ -160,18 +160,8 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpDelete]
         public IActionResult ClearSysSettings()
         {
-            try
-            {
-                SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-                return new OkObjectResult(objSettings.SaveSystemSettings());
-            }
-            catch (Exception e)
-            {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = e.Message;
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
-            }
+            SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(objSettings.SaveSystemSettings());
         }
 
         /// <summary>
@@ -183,7 +173,17 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetTPACodeMappings()
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
+            if (objTPAHelper.GetSysSettings("USE_TPA", this.UserLogin, this.configKeys, this.connectionStringKeys))
+            {
+                return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
+            }
+            else
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId);
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
         }
 
         /// <summary>
@@ -196,7 +196,17 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult AddTPACodeMappings([FromBody]TPACodeMapping tpaCodeMapping)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            if (objTPAHelper.GetSysSettings("USE_TPA", this.UserLogin, this.configKeys, this.connectionStringKeys))
+            {
+                return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            }
+            else
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId);
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
         }
 
         /// <summary>
@@ -209,7 +219,17 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult DeleteTPAMapping([FromRoute]int tpaMappingId)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.DeleteMapping(tpaMappingId, this.UserLogin));
+            if (objTPAHelper.GetSysSettings("USE_TPA", this.UserLogin, this.configKeys, this.connectionStringKeys))
+            {
+                return new OkObjectResult(objTPAHelper.DeleteMapping(tpaMappingId, this.UserLogin));
+            }
+            else
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId);
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
         }
 
         /// <summary>
@@ -221,7 +241,17 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetClaimDeletionUsers()
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
+            if (objTPAHelper.GetSysSettings("USE_CLAIM_DEL_TOOL", this.UserLogin, this.configKeys, this.connectionStringKeys))
+            {
+                return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
+            }
+            else
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId);
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
         }
 
         /// <summary>
@@ -234,7 +264,17 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult UpdateClaimDeletionUsers([FromBody]ClaimDeletion claimDeletion)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
+            if (objTPAHelper.GetSysSettings("USE_CLAIM_DEL_TOOL", this.UserLogin, this.configKeys, this.connectionStringKeys))
+            {
+                return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
+            }
+            else
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId);
+                objApiMessage.Type = MessageType.ERROR;
+                return this.Ok(objApiMessage);
+            }
         }
     }
 }
