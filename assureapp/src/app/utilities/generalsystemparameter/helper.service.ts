@@ -185,7 +185,7 @@ export class GeneralsystemparameterService {
       useCaseMgmtActivationCode: [''],
       useIncidentCollection: [0],
       useIncidentCollectionActivationCode: [''],
-      useDataCollectionTemplates: [0],
+      useDataCollectionTemplates: [false],
       useDataCollectionTemplatesActivationCode: [''],
       usePaperVisionInterface: [0],
       usePaperVisionInterfaceActivationCode: [''],

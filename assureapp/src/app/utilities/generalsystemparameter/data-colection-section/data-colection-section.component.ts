@@ -35,6 +35,19 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
         this.moduleName = '';
       }
     });
+
+    this.parentFormGroup.get('useDataCollectionTemplates').valueChanges.subscribe((val) => {
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useDataCollectionTemplates';
+        this.label = this.resources.lblUseDataColl;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -45,17 +58,33 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
-    if (val.isValidCode) {
-      this.parentFormGroup.get(this.moduleName).setValue(-2);
-      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
-    } else {
-      this.parentFormGroup.get(this.moduleName).setValue(0);
-      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+    if(this.moduleName == 'useIncidentCollection'){
+      if (val.isValidCode) {
+        this.parentFormGroup.get(this.moduleName).setValue(-2);
+        this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+      } else {
+        this.parentFormGroup.get(this.moduleName).setValue(0);
+        this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+      }
+      this.moduleName = '';
+      this.label = '';
+      this.activateValue = false;
+      this.isVisible = false;
     }
-    this.moduleName = '';
-    this.label = '';
-    this.activateValue = false;
-    this.isVisible = false;
+    else if(this.moduleName == 'useDataCollectionTemplates'){
+      if (val.isValidCode) {
+        this.parentFormGroup.get(this.moduleName).setValue(true);
+        this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+      } else {
+        this.parentFormGroup.get(this.moduleName).setValue(false);
+        this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+      }
+      this.moduleName = '';
+      this.label = '';
+      this.activateValue = false;
+      this.isVisible = false;
+    }
+   
   }
 
   onChange = () => {
