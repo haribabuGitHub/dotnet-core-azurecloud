@@ -17,8 +17,10 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.UtilitiesAPI.Controllers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
     /// <summary>
@@ -35,7 +37,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="configKeys">Appsetting Keys.</param>
         /// <param name="connectionStringKeys">connectionString Keys.</param>
         /// <param name="authToken">Authentication Token.</param>
-        internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
+        internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger<GeneralSystemParameterController> logger)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             generalSystemParameter.TxtDaysnHours = (generalSystemParameter.EnhNoteTime > 0) ? generalSystemParameter.EnhNoteTime + " hours" : generalSystemParameter.EnhNoteTime + " hour";
@@ -64,7 +66,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             objHelper.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
             this.LoadTandEBankAcc(generalSystemParameter, userLogin);
-            this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken);
+            this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken, logger);
         }
 
         /// <summary>
@@ -241,7 +243,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger logger)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             Resources resoureItem = null;
@@ -656,6 +658,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 APIMessage objApiMessage = new APIMessage();
                 objApiMessage.Message = ex.Message;
                 objApiMessage.Type = MessageType.ERROR;

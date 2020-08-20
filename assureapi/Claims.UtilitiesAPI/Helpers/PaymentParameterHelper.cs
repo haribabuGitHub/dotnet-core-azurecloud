@@ -17,6 +17,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Security;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
     /// <summary>
@@ -31,8 +32,9 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="objUserLogin">UserLogin instance.</param>
         /// <param name="configKeys">AppSetting Configuration.</param>
         /// <param name="connectionStringKeys">ConnectionString List.</param>
-        /// <param name="authToken">Authen</param>
-        internal void LoadPaymentParameter(PaymentParameter objPaymentParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
+        /// <param name="authToken">Authen.</param>
+        /// <param name="logger">Logger.</param>
+        internal void LoadPaymentParameter(PaymentParameter objPaymentParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
         {
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
@@ -231,6 +233,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 APIMessage objApiMessage = new APIMessage();
                 objApiMessage.Message = ex.Message;
                 objApiMessage.Type = MessageType.ERROR;

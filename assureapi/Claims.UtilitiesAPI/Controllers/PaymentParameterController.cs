@@ -12,6 +12,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Payment Parameter Setup Controller.
@@ -20,6 +21,11 @@ namespace Claims.UtilitiesAPI.Controllers
     [ApiController]
     public class PaymentParameterController : NonFDMBaseController
     {
+        /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<PaymentParameterController> logger;
+
         /// <summary>
         /// AppSetting Keys.
         /// </summary>
@@ -35,11 +41,13 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="configuration">AppSetting Configuration.</param>
         /// <param name="connectionStringProvider">ConnectionString List.</param>
-        public PaymentParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="logger">Logger.</param>
+        public PaymentParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<PaymentParameterController> logger)
             : base(configuration, connectionStringProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.logger = logger;
         }
 
         /// <summary>
@@ -60,7 +68,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
 
             return new OkObjectResult(objPaymentParameter);
         }
@@ -84,7 +92,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
 
             return new OkObjectResult(objPaymentParameter);
         }
