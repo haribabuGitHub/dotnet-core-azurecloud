@@ -106,7 +106,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 if (!activationCodeParams.IsValidCode)
                 {
                     APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
+                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
                     objApiMessage.Type = MessageType.ERROR;
                     generalSystemParameter.Errors.Add(objApiMessage);
                     return new OkObjectResult(generalSystemParameter);
@@ -145,7 +145,7 @@ namespace Claims.UtilitiesAPI.Controllers
             if (!objActivationCodeParams.IsValidCode)
             {
                 APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0]);
+                objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
                 objApiMessage.Type = MessageType.ERROR;
                 objActivationCodeParams.Errors.Add(objApiMessage);
             }
@@ -180,10 +180,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId);
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                return new ObjectResult(Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode.ToString())) { StatusCode = (int)System.Net.HttpStatusCode.Forbidden };
             }
         }
 
@@ -203,10 +200,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId);
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                return new ObjectResult(Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode.ToString())) { StatusCode = (int)System.Net.HttpStatusCode.Forbidden };
             }
         }
 
@@ -226,10 +220,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId);
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                return new ObjectResult(Globalization.GetString("TPACodeMapping.NoPermission", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode.ToString())) { StatusCode = (int)System.Net.HttpStatusCode.Forbidden };
             }
         }
 
@@ -248,10 +239,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId);
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                return new ObjectResult(Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode.ToString())) { StatusCode = (int)System.Net.HttpStatusCode.Forbidden };
             }
         }
 
@@ -271,10 +259,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId);
-                objApiMessage.Type = MessageType.ERROR;
-                return this.Ok(objApiMessage);
+                return new ObjectResult(Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode.ToString())) { StatusCode = (int)System.Net.HttpStatusCode.Forbidden };
             }
         }
     }
