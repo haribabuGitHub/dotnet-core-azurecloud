@@ -453,7 +453,7 @@ namespace Claims.CodesAPI.UserGroupList
                     {
                         foreach (string sBESUser in alBESUsers)
                         {
-                            if (dUserList.Id.Equals(sBESUser.Trim()))
+                            if (dUserList.Id.Equals(Conversion.ConvertStrToInteger(sBESUser.Trim())))
                             {
                                 alAdd.Add(dUserList);
                                 break;
