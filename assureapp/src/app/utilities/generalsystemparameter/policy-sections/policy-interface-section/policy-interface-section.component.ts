@@ -3,7 +3,6 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { ConfirmationDialogService,ConfigurationsetupService } from 'assureclaims-common';
 
-declare let $: any;
 
 @Component({
   selector: 'app-policy-interface-section',
@@ -94,7 +93,6 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('allowPolicySearch').valueChanges.subscribe((val) => {
       if (val) {
-        $(window).unbind();
         const options = {
           title: this.resources.allowPolicySearchHeadingMessage,
           message: this.resources.allowPolicySearchMessage,

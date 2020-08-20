@@ -5,8 +5,6 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
 import { List } from 'immutable';
 
-declare let $: any;
-
 @Component({
   selector: 'app-claim-deletion-section',
   templateUrl: './claim-deletion-section.component.html',
@@ -32,7 +30,6 @@ export class ClaimDeletionSectionComponent implements OnInit {
     });
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
       if (val) {
-        $(window).unbind();
         const options = {
           title: this.resources.useClaimDelToolHeadingMessage,
           message: this.resources.useClaimDelToolMessage,
