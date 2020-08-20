@@ -277,6 +277,7 @@ ul {
 
 .card-body-display {
   display: flex;
+  padding: .5rem;
 }
 
 .card-rounded {
@@ -524,10 +525,6 @@ ul {
   border-radius: .1rem !important;
   box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04) !important;
   border-radius: .75rem !important;
-}
-
-.card-body-display {
-  display: flex;
 }
 
 .card-rounded {

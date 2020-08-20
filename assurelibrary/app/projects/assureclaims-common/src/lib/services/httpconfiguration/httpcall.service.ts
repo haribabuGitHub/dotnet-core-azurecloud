@@ -12,23 +12,27 @@ export class HttpcallService {
 
   }
   get<T>(url: string, paramsQ?: HttpParams): Observable<T> {
-
+    this.processExecution();
     return this.http.get<T>(url, { params: paramsQ });
   }
 
   post<T>(url: string, body: any, paramsQ?: HttpParams): Observable<T> {
+    this.processExecution();
     return this.http.post<T>(url, body, { params: paramsQ });
   }
 
   put<T>(url: string, body: any): Observable<T> {
+    this.processExecution();
     return this.http.put<T>(url, body);
   }
 
   delete<T>(url: string): Observable<T> {
+    this.processExecution();
     return this.http.delete<T>(url);
   }
 
   patch<T>(url: string, body: string): Observable<T> {
+    this.processExecution();
     return this.http.patch<T>(url, body);
   }
 

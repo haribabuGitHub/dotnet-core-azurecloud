@@ -39,6 +39,8 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     gridId: string;
     rowIdentity: string;
     resources: any;
+    quickLookupRequest: IRequest;
+    enableQuickLookup: boolean;
     constructor(commonServiceEvent: Helper, lookupService: LookupService);
     ngOnInit(): void;
     registerOnChangeFn: (value: any) => void;
