@@ -279,7 +279,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="tpaMappingId">TPA Id.</param>
         /// <returns>true if deleted.</returns>
-        [Route("tpacodemapping/{tpaMappingId:int}")]
+        [Route("tpacodemappings/{tpaMappingId:int}")]
         [HttpDelete]
         public IActionResult DeleteTPAMapping([FromRoute]int tpaMappingId)
         {
