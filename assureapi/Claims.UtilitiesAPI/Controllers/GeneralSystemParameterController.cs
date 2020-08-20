@@ -10,6 +10,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.Security;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
@@ -257,16 +258,16 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Updates Claim Deletion User List.
         /// </summary>
-        /// <param name="claimDeletion">ClaimDeletion request.</param>
+        /// <param name="claimDeletionUser">claimDeletionUser instance.</param>
         /// <returns>True if user list saved successfully.</returns>
         [Route("claimdeletionusers")]
         [HttpPost]
-        public IActionResult UpdateClaimDeletionUsers([FromBody]ClaimDeletion claimDeletion)
+        public IActionResult UpdateClaimDeletionUsers([FromBody]List<UserGroup> claimDeletionUser)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
             if (objTPAHelper.GetSysSettings("USE_CLAIM_DEL_TOOL", this.UserLogin, this.configKeys, this.connectionStringKeys))
             {
-                return new OkObjectResult(objTPAHelper.SaveUser(claimDeletion, this.UserLogin));
+                return new OkObjectResult(objTPAHelper.SaveUser(claimDeletionUser, this.UserLogin));
             }
             else
             {

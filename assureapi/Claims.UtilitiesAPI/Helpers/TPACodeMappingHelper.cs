@@ -165,7 +165,7 @@ namespace Claims.UtilitiesAPI.Helpers
             Hashtable objHashForms = null;
             Hashtable objHashUsers = null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            Dictionary<string, object> dictElement;
+            UserGroup objUserGroup;
 
             try
             {
@@ -173,7 +173,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objHashUsers = new Hashtable();
                 sql = "SELECT * FROM USER_GROUPS ORDER BY GROUP_NAME";
                 objClaimDeletion.AvailableUserGroups = new List<IDictionary<string, object>>();
-                objClaimDeletion.SelectedUserList = new List<Dictionary<string, object>>();
+                objClaimDeletion.SelectedUserList = new List<UserGroup>();
 
                 using (objReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sql))
                 {
@@ -219,53 +219,35 @@ namespace Claims.UtilitiesAPI.Helpers
                         while (objReader.Read())
                         {
                             objItem = new ExpandoObject() as IDictionary<string, object>;
-                            dictElement = new Dictionary<string, object>();
-                            dictElement.Add("value", objReader.GetInt32("MEMBER_ID"));
+                            objUserGroup = new UserGroup();
+                            objUserGroup.Id = objReader.GetInt32("MEMBER_ID");
 
                             if (objReader.GetBoolean("ISGROUP"))
                             {
-                                dictElement.Add("usertype", "G");
+                                objUserGroup.Type = "Group";
                                 if (objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()))
                                 {
-                                    dictElement.Add("title", objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString());
+                                    objUserGroup.Name = objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString();
                                 }
                                 else
                                 {
-                                    dictElement.Add("title", string.Empty);
-                                }
-
-                                if (string.IsNullOrEmpty(objClaimDeletion.SelectedUsers))
-                                {
-                                    objClaimDeletion.SelectedUsers = "g" + dictElement["value"];
-                                }
-                                else
-                                {
-                                    objClaimDeletion.SelectedUsers += "|" + "g" + dictElement["value"];
+                                    objUserGroup.Name = string.Empty;
                                 }
                             }
                             else
                             {
-                                dictElement.Add("usertype", "U");
+                                objUserGroup.Type = "User";
                                 if (objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()))
                                 {
-                                    dictElement.Add("title", objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString());
+                                    objUserGroup.Name = objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString();
                                 }
                                 else
                                 {
-                                    dictElement.Add("title", string.Empty);
-                                }
-
-                                if (string.IsNullOrEmpty(objClaimDeletion.SelectedUsers))
-                                {
-                                    objClaimDeletion.SelectedUsers = "u" + dictElement["value"];
-                                }
-                                else
-                                {
-                                    objClaimDeletion.SelectedUsers += "|" + "u" + dictElement["value"];
+                                    objUserGroup.Name = string.Empty;
                                 }
                             }
 
-                            objClaimDeletion.SelectedUserList.Add(dictElement);
+                            objClaimDeletion.SelectedUserList.Add(objUserGroup);
                         }
                     }
                 }
@@ -297,13 +279,12 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// Save ClaimDeletion User.
         /// </summary>
-        /// <param name="claimDeletion">claimDeletion user instance.</param>
+        /// <param name="claimDeletionUser">claimDeletion user instance.</param>
         /// <param name="userLogin">userLogin instance.</param>
         /// <returns>True if deleted.</returns>
-        internal bool SaveUser(ClaimDeletion claimDeletion, UserLogin userLogin)
+        internal bool SaveUser(List<UserGroup> claimDeletionUser, UserLogin userLogin)
         {
             string sql = string.Empty;
-            string[] arrUsers;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
 
             try
@@ -312,31 +293,24 @@ namespace Claims.UtilitiesAPI.Helpers
                 sql = "DELETE FROM CLAIMS_DEL_USERS WHERE  DATA_SOURCE_ID = ~DSNID~";
                 DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
 
-                if (!string.IsNullOrEmpty(claimDeletion.SelectedUsers))
+                foreach (UserGroup user in claimDeletionUser)
                 {
-                    arrUsers = claimDeletion.SelectedUsers.Split('|');
-                    if (arrUsers.Length > 0)
+                    if (user.Id > 0)
                     {
-                        for (int i = 0; i < arrUsers.Length; i++)
+                        dictParams.Clear();
+                        dictParams.Add("MEMBERID", user.Id.ToString());
+                        dictParams.Add("DSNID", userLogin.DatabaseId);
+                        if (user.Type == "Group")
                         {
-                            if (arrUsers[i].ToString().Trim() != string.Empty)
-                            {
-                                dictParams.Clear();
-                                dictParams.Add("MEMBERID", arrUsers[i].ToString().Substring(1));
-                                dictParams.Add("DSNID", userLogin.DatabaseId);
-                                if (arrUsers[i].ToString().Substring(0, 1) == "g")
-                                {
-                                    dictParams.Add("ISGROUP", 1);
-                                }
-                                else
-                                {
-                                    dictParams.Add("ISGROUP", 0);
-                                }
-
-                                sql = "INSERT INTO CLAIMS_DEL_USERS(MEMBER_ID, DATA_SOURCE_ID,ISGROUP) VALUES(~MEMBERID~, ~DSNID~, ~ISGROUP~)";
-                                DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
-                            }
+                            dictParams.Add("ISGROUP", 1);
                         }
+                        else
+                        {
+                            dictParams.Add("ISGROUP", 0);
+                        }
+
+                        sql = "INSERT INTO CLAIMS_DEL_USERS(MEMBER_ID, DATA_SOURCE_ID,ISGROUP) VALUES(~MEMBERID~, ~DSNID~, ~ISGROUP~)";
+                        DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
                     }
                 }
 
@@ -355,7 +329,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// Retrieves System Setting.
         /// </summary>
-        /// <param name="key">key of the setting</param>
+        /// <param name="key">key of the setting.</param>
         /// <param name="userLogin">UserLogin instance.</param>
         /// <param name="configKeys">appsetting keys.</param>
         /// <param name="connectionStringKeys">connectionString Keys.</param>
