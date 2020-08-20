@@ -16,7 +16,8 @@
         "Args": {
           "path": "(LOGGINGPATH)\\ uxlogs\\claimsapi.json",
           "rollingInterval": "Day",
-          "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog"
+          "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog",
+          "shared": "true"
         }
       }
     ]
