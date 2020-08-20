@@ -72,8 +72,9 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = (action) => {
     const setting = this.generalsettingForm.getRawValue();
-
-    if (this.generalsettingForm.invalid) {
+    if(this.generalsettingForm.dirty) {
+		
+		if (this.generalsettingForm.invalid) {
       Object.keys(this.generalsettingForm.controls).forEach((key) => {
         if (this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors != null) {
           if (this.generalsettingForm.controls[key].errors.required) {
@@ -103,6 +104,9 @@ export class GeneralsystemparameterComponent implements OnInit {
         this.messageService.Success('Saved Successfully.');
       }
     });
+		
+	}
+
   }
 
   ngOnInit() {
