@@ -247,7 +247,7 @@ namespace Claims.ResourceAPI.Controllers
         {
             Resources pageResources = new Resources();
             pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(pageResources);            
+            return new OkObjectResult(pageResources);
         }
 
         /// <summary>
@@ -288,6 +288,26 @@ namespace Claims.ResourceAPI.Controllers
             GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
             globalResourcesHalModel.Embedded.GlobalResources = this.resource.GetGlobalResources(this.configKeys, this.UserLogin, this.connectionStringKeys);
             return new OkObjectResult(globalResourcesHalModel);
+        }
+
+        /// <summary>
+        /// Deletes the resources.
+        /// </summary>
+        /// <param name="key">The key.</param>
+        /// <returns>bool value.</returns>
+        [HttpDelete]
+        [Route("resources/{key}", Name = "DeleteResources")]
+        public IActionResult DeleteResources(string key)
+        {
+            bool success = default(bool);
+            CommonFunctions.CacheTable cacheObject = new CommonFunctions.CacheTable(this.UserLogin.ClientId, this.configKeys);
+            if (cacheObject.ContainsKey(key))
+            {
+                cacheObject.Remove(key);
+                success = true;
+            }
+
+            return new OkObjectResult(success);
         }
     }
 }
