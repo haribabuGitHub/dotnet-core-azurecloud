@@ -5,6 +5,7 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
+    using System.Dynamic;
     using System.Text.Json.Serialization;
 
     /// <summary>
@@ -18,6 +19,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public OrgHierarchyElement()
         {
             this.Links = new ChildLink();
+            this.Embedded = new OrganisationHierarchyDataChildren();
         }
 
         /// <summary>
@@ -128,6 +130,11 @@ namespace Claims.OrganisationHierarchyAPI.Models
     /// </summary>
     public class OrganisationHierarchyDataChildren
     {
+        public OrganisationHierarchyDataChildren()
+        {
+            this.Items = new ExpandoObject();
+        }
+
         /// <summary>
         /// Gets or sets the children.
         /// </summary>
