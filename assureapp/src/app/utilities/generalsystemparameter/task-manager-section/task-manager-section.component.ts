@@ -127,9 +127,11 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
     this.parentFormGroup.get('tmEmailNotification').valueChanges.subscribe((val) => {
       if (val !== undefined && parseInt(val) > 0) {
         this.parentFormGroup.get('taskMgrJobFiles').enable();
+        this.parentFormGroup.get('tmEmailUsersList').enable();
         // this.parentFormGroup.get('multipleReInsurer').enable();
       } else {
         this.parentFormGroup.get('taskMgrJobFiles').setValue(false);
+        this.parentFormGroup.get('tmEmailUsersList').disable();
         this.parentFormGroup.get('taskMgrJobFiles').disable();
       }
     });
