@@ -1,76 +1,70 @@
 <!-- <button mat-raised-button color="primary" (click)="open()">Primary</button> -->
 <mat-form-field class="example-chip-list" #lookupformfield [class.disabled]="disabled">
-  <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
-    <div id="multichips">
-      <mat-chip-list id="multichips" #chipList aria-label="">
-        <mat-chip *ngFor="let item of result" [selectable]="selectable" [removable]="removable" (removed)="remove(item)"
-          style="margin-bottom: 2%;">
-          {{lookupDisplayFn(item)}}
-          <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
-        </mat-chip>
-      </mat-chip-list>
-    </div>
-  </ng-container>
-  <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
-    <mat-chip-list #chipList aria-label="">
-      <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'"
-        [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable"
-        (removed)="remove(result)" (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
-        {{lookupDisplayFn(result)}}
-        <mat-icon matChipRemove class="" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
-      </mat-chip>
-      <ng-container *ngTemplateOutlet="modeSingleTemplate">
-      </ng-container>
-    </mat-chip-list>
-  </ng-container>
+    <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
+        <div id="multichips">
+            <mat-chip-list id="multichips" #chipList aria-label="">
+                <mat-chip *ngFor="let item of result" [selectable]="selectable" [removable]="removable" (removed)="remove(item)" style="margin-bottom: 2%;">
+                    {{lookupDisplayFn(item)}}
+                    <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
+                </mat-chip>
+            </mat-chip-list>
+        </div>
+    </ng-container>
+    <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
+        <mat-chip-list #chipList aria-label="">
+            <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'" [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable" (removed)="remove(result)" (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
+                {{lookupDisplayFn(result)}}
+                <mat-icon matChipRemove class="" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
+            </mat-chip>
+            <ng-container *ngTemplateOutlet="modeSingleTemplate">
+            </ng-container>
+        </mat-chip-list>
+    </ng-container>
 </mat-form-field>
 
 <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
-  <ng-container *ngTemplateOutlet="modeMultiTemplate">
-  </ng-container>
+    <ng-container *ngTemplateOutlet="modeMultiTemplate">
+    </ng-container>
 </ng-container>
 <ng-container [ngSwitch]="mode">
-  <ng-container *ngSwitchCase="lookupModeValues.GRID">
-    <ng-container *ngTemplateOutlet="gridoverlaytemplate;">
+    <ng-container *ngSwitchCase="lookupModeValues.GRID">
+        <ng-container *ngTemplateOutlet="gridoverlaytemplate;">
+        </ng-container>
     </ng-container>
-  </ng-container>
 </ng-container>
 
 
 <ng-template #modeSingleTemplate>
-  <ng-container [ngSwitch]="mode">
-    <ng-container *ngSwitchCase="lookupModeValues.SELECT">
-      <ng-container *ngTemplateOutlet="estimateTemplate;">
-      </ng-container>
-    </ng-container>
-    <ng-container *ngSwitchCase="lookupModeValues.GRID">
-      <input [name]="id" matInput *ngIf="displayValue ===''" focus="true" placeholder="Search...." #searchInput
-        [formControl]="lookupCtrl" class="mat-input-element" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
-      <!-- <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
+    <ng-container [ngSwitch]="mode">
+        <ng-container *ngSwitchCase="lookupModeValues.SELECT">
+            <ng-container *ngTemplateOutlet="estimateTemplate;">
+            </ng-container>
+        </ng-container>
+        <ng-container *ngSwitchCase="lookupModeValues.GRID">
+            <input [name]="id" [class.disabled]="disabled" matInput *ngIf="displayValue ===''" focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl" class="mat-input-element" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
+            <!-- <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
         float: right;
         position: absolute;">
         <span class="material-icons" style="line-height: 1.5">
           expand_more
         </span>
       </span> -->
-      <div class="mat-select-arrow-wrapper" (click)="open($event)" style="width:4%; right: 0;float: right;
+            <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="open($event)" style="width:4%; right: 0;float: right;
       position: absolute;">
-        <div class="mat-select-arrow"></div>
-      </div>
-      <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
-        (optionSelected)="selected($event)">
-        <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-          {{lookupDisplayFn(code)}}
-        </mat-option>
-      </mat-autocomplete>
+                <div class="mat-select-arrow"></div>
+            </div>
+            <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
+                <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
+                    {{lookupDisplayFn(code)}}
+                </mat-option>
+            </mat-autocomplete>
+        </ng-container>
     </ng-container>
-  </ng-container>
 </ng-template>
 
 <ng-template #estimateTemplate>
-  <input [name]="id" matInput *ngIf="!hideTemplateBox" focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
-    #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" />
-  <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
+    <input [name]="id" matInput [class.disabled]="disabled" *ngIf="!hideTemplateBox" focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" />
+    <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
       float: right;
       position: absolute;">
     <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
@@ -78,104 +72,93 @@
       expand_more
     </span>
   </span> -->
-  <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="right: 0; float: right;
+    <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="openPanelList($event)" style="right: 0; float: right;
   position: absolute;">
-    <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
-    <div class="mat-select-arrow"></div>
-  </div>
-  <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
-    (optionSelected)="selected($event)">
-    <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-      {{code['desc']}}
-    </mat-option>
-  </mat-autocomplete>
+        <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
+        <div class="mat-select-arrow"></div>
+    </div>
+    <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
+        <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
+            {{code['desc']}}
+        </mat-option>
+    </mat-autocomplete>
 </ng-template>
 
 
 <ng-template #modeMultiTemplate>
-  <ng-container [ngSwitch]="mode">
-    <ng-container *ngSwitchCase="lookupModeValues.SELECT">
-      <ng-container *ngTemplateOutlet="estimateMultiTemplate;">
-      </ng-container>
-    </ng-container>
-    <ng-container *ngSwitchCase="lookupModeValues.GRID">
-      <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
-        <input [name]="id" matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
-          #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
+    <ng-container [ngSwitch]="mode">
+        <ng-container *ngSwitchCase="lookupModeValues.SELECT">
+            <ng-container *ngTemplateOutlet="estimateMultiTemplate;">
+            </ng-container>
+        </ng-container>
+        <ng-container *ngSwitchCase="lookupModeValues.GRID">
+            <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
+                <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search...." #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
 
-        <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;
+                <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="open($event)" style="right: 0;
         width: 9%;
         right: 0;
         float: right;
         position: absolute;
         bottom: 5%;">
-          <div class="mat-select-arrow"></div>
-        </div>
-        <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
-          (optionSelected)="selected($event)">
-          <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-            {{lookupDisplayFn(code)}}
-          </mat-option>
-        </mat-autocomplete>
-      </div>
+                    <div class="mat-select-arrow"></div>
+                </div>
+                <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
+                    <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
+                        {{lookupDisplayFn(code)}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+        </ng-container>
     </ng-container>
-  </ng-container>
 </ng-template>
 
 <ng-template #estimateMultiTemplate>
-  <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
-    <input [name]="id" matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
-      #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
-    <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">
+    <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
+        <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search...." #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
+        <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">
       <span class="material-icons" style="line-height: 1.5">
         expand_more
       </span>
     </span> -->
-    <div class="mat-select-arrow-wrapper" (click)="openPanelList($event)" style="width:4%; right: 0;float: right;
+        <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="openPanelList($event)" style="width:4%; right: 0;float: right;
     position: absolute; bottom: 10%;">
-      <div class="mat-select-arrow"></div>
+            <div class="mat-select-arrow"></div>
+        </div>
     </div>
-  </div>
-  <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"
-    (optionSelected)="selected($event)">
-    <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-      {{lookupDisplayFn(code)}}
-    </mat-option>
-  </mat-autocomplete>
+    <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
+        <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
+            {{lookupDisplayFn(code)}}
+        </mat-option>
+    </mat-autocomplete>
 </ng-template>
 
 <ng-template #gridoverlaytemplate>
-  <div id="{{id}}_gridtemplate" #gridTemplate1 class="cdk-overlay-pane-grid" [style.right]="calcRight"
-    [style.bottom]="calcBottom" *ngIf="isPanelOpen && gridMode === gridModeValues.SELECT">
-    <div class="mat-autocomplete-panel mat-autocomplete-visible">
-      <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: true}"></ng-container>
+    <div id="{{id}}_gridtemplate" #gridTemplate1 class="cdk-overlay-pane-grid" [style.right]="calcRight" [style.bottom]="calcBottom" *ngIf="isPanelOpen && gridMode === gridModeValues.SELECT">
+        <div class="mat-autocomplete-panel mat-autocomplete-visible">
+            <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: true}"></ng-container>
+        </div>
     </div>
-  </div>
 </ng-template>
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
-  <div style="padding: 15px;height:100vh;">
-    <div class="mb-2 mt-2 btnhieght" *ngIf="defaulttoolbar">
-      <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
+    <div style="padding: 15px;height:100vh;">
+        <div class="mb-2 mt-2 btnhieght" *ngIf="defaulttoolbar">
+            <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
+        </div>
+        <ng-content *ngIf="customtoolbar" select="[content='toolbar']"></ng-content>
+        <assureclaims-common-grid *ngIf="showGrid" [gridid]="'grid'+id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false" [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
+            [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true" [serversidesort]="true">
+        </assureclaims-common-grid>
     </div>
-    <ng-content *ngIf="customtoolbar" select="[content='toolbar']"></ng-content>
-    <assureclaims-common-grid *ngIf="showGrid" [gridid]="'grid'+id" [paging]="true" [width]="gridwidth"
-      [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)"
-      [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
-      [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"
-      [serversidesort]="true">
-    </assureclaims-common-grid>
-  </div>
 </ng-template>
-<assureclaims-common-dialog #activationdialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl"
-  isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
-  <div class="modal-content" style="position: inherit;">
-    <div class="modal-header">
-      <assureclaims-common-label [text]="label"></assureclaims-common-label>
+<assureclaims-common-dialog #activationdialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
+    <div class="modal-content" style="position: inherit;">
+        <div class="modal-header">
+            <assureclaims-common-label [text]="label"></assureclaims-common-label>
+        </div>
     </div>
-  </div>
-  <div class="modal-body">
-    <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
-  </div>
+    <div class="modal-body">
+        <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
+    </div>
 </assureclaims-common-dialog>
