@@ -7,12 +7,19 @@ export declare enum Action {
     VISIBILTY = 5,
     REFRESH = 6
 }
-export declare const gridaction: {
+export declare const gridaction: ({
     value: Action;
     iconName: string;
     label: string;
     hide: boolean;
-}[];
+    name?: undefined;
+} | {
+    value: Action;
+    iconName: string;
+    label: string;
+    hide: boolean;
+    name: string;
+})[];
 export declare enum PagingAction {
     First = 0,
     Next = 1,

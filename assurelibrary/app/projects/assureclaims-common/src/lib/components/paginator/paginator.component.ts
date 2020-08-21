@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
@@ -18,6 +19,7 @@ export class PaginatorComponent implements OnInit {
   @Output() prevFunction: EventEmitter<any> = new EventEmitter<any>();
   @Output() lastFunction: EventEmitter<any> = new EventEmitter<any>();
 
+  globalResource: { [key: string]: string };
   buttonMargin = { left: 'xxsmall', right: 'xxsmall' };
   firstImgSrc = "../../assets/previousPage.svg";
   prevImgSrc = "../../assets/previous.svg";
@@ -41,13 +43,14 @@ export class PaginatorComponent implements OnInit {
     paginationActions: 0,
   });
 
-  constructor() {
+  constructor(private config: ConfigurationsetupService) {
     this.currentPage = 1;
     this.itemsPerPage = 5;
     this.totalItems = 1;
   }
 
   ngOnInit() {
+    this.globalResource = this.config.configservice.Resource;
     this.calculateInternalValues(this.defaultInputs.getValue());
     this.setButtonVisibility(this.paginationActions);
   }

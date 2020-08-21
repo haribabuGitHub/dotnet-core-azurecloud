@@ -24,8 +24,9 @@ export const gridaction = [
   {
     value: Action.RESTORE,
     iconName: 'restore',
-    label: 'reload',
-    hide: true
+    label: 'Reload',
+    hide: true,
+    name: 'tltrefresh',
   },
   {
     value: Action.VISIBILTY,
@@ -36,14 +37,16 @@ export const gridaction = [
   {
     value: Action.PDF,
     iconName: 'picture_as_pdf',
-    label: 'pdf',
-    hide: false
+    label: 'PDF',
+    hide: false,
+    name: 'lblpdf'
   },
   {
     value: Action.EXCEL,
     iconName: 'insert_drive_file',
-    label: 'excel',
-    hide: false
+    label: 'Excel',
+    hide: false,
+    name: 'lblexcel'
   },
 ];
 

@@ -448,6 +448,7 @@ export class OrghlookupComponent extends BaseComponent
     params = params.append('isfromlookup', this.isfromlookup.toString());
     // params = params.append('effdatefilter', this.effdatefilter.toString());
     this.treeRequest.params = params;
+    this.lisRequest.params = params;
   }
 
   gridEventResponse = (ev) => {

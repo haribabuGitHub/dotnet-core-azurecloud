@@ -36,9 +36,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit() {
     let locatStore = this._localStorageService;
     window.onbeforeunload = (event) => {
-      event.preventDefault();
-      event.returnValue = '';
-      this.resetLocalStorageValues(window.name, locatStore);
+      // event.preventDefault();
+      // event.returnValue = '';
+      // this.resetLocalStorageValues(window.name, locatStore);
     };
 
     window.onunload = (event) => {
@@ -500,7 +500,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
     //Remove session from localStorage only when below condition satisfies
     if (claimWindowCount === undefined || claimWindowCount == 0) {
-      localStorageService.remove('session');
+      // localStorageService.remove('session');
     }
   }
 
