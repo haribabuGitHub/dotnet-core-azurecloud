@@ -56,11 +56,6 @@ namespace Claims.ResourceAPI.Helpers
         }
 
         /// <summary>
-        /// The resource cache.
-        /// </summary>
-        private static Dictionary<string, Dictionary<string, string>> resourceCache = new Dictionary<string, Dictionary<string, string>>();
-
-        /// <summary>
         /// The syn object.
         /// </summary>
         private static object synObj = new object();
@@ -85,9 +80,15 @@ namespace Claims.ResourceAPI.Helpers
             Dictionary<string, string> resCacheByKey = null;
             Dictionary<string, string> resources = new Dictionary<string, string>();
             Dictionary<string, string> resCacheByKeyPage = null;
-            if (pageId > 0 && resourceCache.ContainsKey(userLanguageCode))
+            string sKey = string.Format("local_{0}_{1}_{2}", pageId, clientId, userLanguageCode);
+            if (object.ReferenceEquals(cacheObject, null))
             {
-                resCacheByKey = resourceCache[userLanguageCode];
+                cacheObject = new Common.CommonFunctions.CacheTable(clientId, configKeys);
+            }
+
+            if (pageId > 0 && cacheObject.ContainsKey(sKey))
+            {
+                resCacheByKey = (Dictionary<string, string>)cacheObject[sKey];
 
                 resCacheByKey = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string)
                                         .ToDictionary(dict => dict.Key, dict => dict.Value);
@@ -97,14 +98,13 @@ namespace Claims.ResourceAPI.Helpers
                     return resources;
                 }
             }
-
-            lock (synObj)
+            else
             {
                 bool isPageKeyExit = false;
                 Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName, userLanguageCode, clientId, configKeys, connectionStringKeys);
-                if (resourceCache.ContainsKey(userLanguageCode))
+                if (cacheObject.ContainsKey(sKey))
                 {
-                    resCacheByKey = resourceCache[userLanguageCode];
+                    resCacheByKey = (Dictionary<string, string>)cacheObject[sKey];
                     resCacheByKeyPage = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string).ToDictionary(dict => dict.Key, dict => dict.Value);
                     if (resCacheByKeyPage.Count == 0)
                     {
@@ -120,7 +120,7 @@ namespace Claims.ResourceAPI.Helpers
                 }
                 else
                 {
-                    resourceCache.Add(userLanguageCode, resourcesValuesFromDB);
+                    cacheObject.Add(sKey, resourcesValuesFromDB);
                     isPageKeyExit = true;
                 }
 
@@ -158,7 +158,7 @@ namespace Claims.ResourceAPI.Helpers
         {
             List<ResourcesModel> lstGlobalResources = new List<ResourcesModel>();
             GlobalResources globalResources = new GlobalResources();
-            string sKey = string.Format("GLOBALRES_{0}_{1}", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+            string sKey = string.Format("global_{0}_{1}", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
             if (object.ReferenceEquals(cacheObject, null))
             {
                 cacheObject = new Common.CommonFunctions.CacheTable(userLogin.ClientId, configKeys);
