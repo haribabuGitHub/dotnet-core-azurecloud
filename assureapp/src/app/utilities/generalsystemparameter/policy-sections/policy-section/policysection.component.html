@@ -49,7 +49,7 @@
       <assureclaims-common-label id="lbl_maxDiscTier" [text]="resources?.lblMaxDiscntTiers4StateNLOB"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput type="number" labelPosition="after" id="maxDiscTier" arialabelledby="lbl_maxDiscTier"
-        (onChange)="onChange('maxDiscTier',this.parentFormGroup.get('maxDiscTier').value)"  formControlName="maxDiscTier">
+        (onBlur)="onChange('maxDiscTier',this.parentFormGroup.get('maxDiscTier').value)"  formControlName="maxDiscTier" min="0">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -59,7 +59,7 @@
       <assureclaims-common-label id="lbl_maxDiscounts"  [text]="resources?.lblMaxDiscntAssocitd4StateNLOB"></assureclaims-common-label>
       <div>
         <assureclaims-common-textinput type="number" id="maxDiscounts" arialabelledby="lbl_maxDiscounts" labelPosition="after"
-        (onChange)="onChange('maxDiscounts',this.parentFormGroup.get('maxDiscounts').value)"  formControlName="maxDiscounts">
+        (onBlur)="onChange('maxDiscounts',this.parentFormGroup.get('maxDiscounts').value)"  formControlName="maxDiscounts" min="0">
         </assureclaims-common-textinput>
       </div>
     </div>
