@@ -110,7 +110,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'save', title: 'save' }];
+    this.toolbarList = [{ rel: 'save', title: 'Save' }];
     this.globalSearchService.searchTerm.subscribe((newValue: string) => {
       this.searchTerm = newValue;
     });
