@@ -2243,10 +2243,12 @@ namespace Claims.Common
         /// </summary>
         /// <param name="userId">User Id.</param>
         /// <param name="secConnStr">Connection String for Security DB.</param>
+        /// <param name="dsnId">Optional DSN Id</param>
         /// <returns>User Full Name</returns>
-        public string GetSystemUserFullName(int userId, string secConnStr)
+        public string GetSystemUserFullName(int userId, string secConnStr, int dsnId = default(int))
         {
             string userName = string.Empty;
+            string query = string.Empty;
             StringBuilder sbUserName;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
@@ -2259,13 +2261,20 @@ namespace Claims.Common
                     return m_Cache.RetriveValue<string>(sKey);
 
                 dictParams.Add("userId", userId);
-                using (DbReader objReader = DbFactory.ExecuteReader(secConnStr, "select last_name, first_name from user_table where user_id = ~userId~", dictParams))
+                query = "select last_name, first_name from user_table where user_id = ~userId~";
+                if (dsnId > default(int))
+                {
+                    query = "select user_table.last_name, user_table.first_name from user_details_table, user_table where user_details_table.user_id = ~userId~ and dsnid = ~dsnId~ and user_details_table.user_id = user_table.user_id";
+                    dictParams.Add("dsnId", dsnId);
+                }
+
+                using (DbReader objReader = DbFactory.ExecuteReader(secConnStr, query, dictParams))
                 {
                     if (objReader.Read())
                     {
                         sbUserName = new StringBuilder();
                         sbUserName.Append(objReader.GetString("last_name"));
-                        sbUserName.Append(", ");
+                        sbUserName.Append(string.IsNullOrEmpty(objReader.GetString("last_name")) || string.IsNullOrEmpty(objReader.GetString("first_name")) ? "": ", ");
                         sbUserName.Append(objReader.GetString("first_name"));
                         userName = sbUserName.ToString();
                     }

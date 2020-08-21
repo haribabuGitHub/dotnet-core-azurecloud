@@ -234,7 +234,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     else
                     {
                         userGroup.Type = "User";
-                        userGroup.Name = objCache.GetSystemLoginName(userGroup.Id, dsnId, secConStr);
+                        userGroup.Name = objCache.GetSystemUserFullName(userGroup.Id, secConStr, dsnId);
                     }
 
                     lstUserGroup.Add(userGroup);
