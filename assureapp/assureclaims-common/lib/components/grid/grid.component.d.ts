@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
 import { EventEmitter, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
@@ -16,6 +17,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     private gridService;
     private commonServiceEvent;
     private resizeService;
+    private config;
     private changeDetecorRef;
     field: ElementRef;
     gridApi: any;
@@ -42,12 +44,19 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
         value: any;
         iconSrc?: string;
     }[];
-    gridActionOptions: {
+    gridActionOptions: ({
         value: Action;
         iconName: string;
         label: string;
         hide: boolean;
-    }[];
+        name?: undefined;
+    } | {
+        value: Action;
+        iconName: string;
+        label: string;
+        hide: boolean;
+        name: string;
+    })[];
     gridColumnModalOpen: boolean;
     gridColumnModalVisibilityOpen: boolean;
     gridAction: typeof Action;
@@ -60,6 +69,9 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     links: any;
     hideGridSection: boolean;
     pagingAction: typeof PagingAction;
+    globalResource: {
+        [key: string]: string;
+    };
     gridId: string;
     gridRequest: IRequest;
     respourceAPI: IRequest;
@@ -77,7 +89,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     node: string;
     gridEvent: EventEmitter<IEventResponse>;
     inputValue: string;
-    constructor(gridService: GridService, commonServiceEvent: Helper, resizeService: ResizeService, changeDetecorRef: ChangeDetectorRef);
+    constructor(gridService: GridService, commonServiceEvent: Helper, resizeService: ResizeService, config: ConfigurationsetupService, changeDetecorRef: ChangeDetectorRef);
     ngOnInit(): void;
     onScroll(): void;
     ngAfterViewInit(): void;

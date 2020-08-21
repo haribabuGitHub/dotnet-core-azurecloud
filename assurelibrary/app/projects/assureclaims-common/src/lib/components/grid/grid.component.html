@@ -5,21 +5,12 @@
         <div class="paginator-container" #assuregrid>
           <div className="test-case" id="fillParent-size" class="outer-div">
             <dxc-box size="fillParent" margin="" padding="">
-              <!-- <dxc-box size="fitcontent" margin="small" shadowDepth=2 style="background-color: #617888 !Important;
-        /* width: 50%; */
-        display: flex;
-        margin-top: 5px;
-        margin-bottom: 5px;
-        margin-right: 0px;">
-
-      </dxc-box> -->
               <div [style.width.px]="searchBoxWidth">
                 <assureclaims-common-search [widthcontent]="searchBoxWidth" [filterList]="gridOptions?.columnDefs"
                   (resultSet)="searchCall($event)" (searchEvent)="searchChange($event)">
                 </assureclaims-common-search>
               </div>
               <div [style.width.px]="paginatorWidth">
-
                 <assureclaims-common-paginator *ngIf="allowPaging && displayPanel"
                   [totalItems]="additionalParams.totalCount" [itemsPerPage]="additionalParams.pageSize"
                   [currentPage]="page" (nextFunction)="pagingCall($event,  pagingAction.Next)"
@@ -35,7 +26,8 @@
 
               </div>
 
-              <div [hidden]="!displayPanel" role="refresh" matTooltip="resource?.reload" class="bar-icon" style="display: flex;
+              <div [hidden]="!displayPanel" role="refresh" [matTooltip]="globalResource.tltrefresh" class="bar-icon"
+                style="display: flex;
       /* width: 5%; */
       text-align: center;
       right:0;
@@ -45,7 +37,8 @@
                   <mat-icon class="mat-icon material-icons">refresh</mat-icon>
                 </a>
               </div>
-              <div [hidden]="!displayPanel" role="setting" class="bar-icon2" matTooltip="resource?.setting" style="display: flex;
+              <div [hidden]="!displayPanel" role="setting" class="bar-icon2"
+                [matTooltip]="globalResource['uxmdimenu.gridconfig']" style="display: flex;
       /* width: 5%; */
       text-align: center;
       margin-right: 15px;
@@ -66,7 +59,13 @@
                     <ng-template #notShowBlock>
                       <span mat-menu-item (click)="gridActionChange(action.value)" *ngIf="!action.hide">
                         <mat-icon aria-hidden="false" aria-label="action.label">{{action.iconName}}</mat-icon>
-                        {{action.label}}
+                        <ng-container
+                          *ngIf="globalResource[action.name] && globalResource[action.name] !== ''; else noresource">
+                          {{globalResource[action.name]}}
+                        </ng-container>
+                        <ng-template #noresource>
+                          {{action.label}}
+                        </ng-template>
                       </span>
                     </ng-template>
                   </ng-container>

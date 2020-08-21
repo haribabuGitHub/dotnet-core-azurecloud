@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
 import {
@@ -65,6 +66,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   links: any;
   hideGridSection = false;
   pagingAction = PagingAction;
+  globalResource: { [key: string]: string };
   // tslint:disable-next-line: no-input-rename
   @Input('gridid') gridId: string;
   // tslint:disable-next-line: no-input-rename
@@ -90,11 +92,13 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     private gridService: GridService,
     private commonServiceEvent: Helper,
     private resizeService: ResizeService,
+    private config: ConfigurationsetupService,
     private changeDetecorRef: ChangeDetectorRef) {
     super();
   }
 
   ngOnInit() {
+    this.globalResource = this.config.configservice.Resource;
     this.resizeService.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -290,7 +294,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     const sortinManager = parms.api.getSortModel();
     if (sortinManager.length > 0) {
       let filterQuery = new HttpParams();
-      filterQuery = filterQuery.append('_sort=', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+      filterQuery = filterQuery.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
       const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       queryKeys.forEach((key) => {
         if (key.indexOf('_sort') < 0) {

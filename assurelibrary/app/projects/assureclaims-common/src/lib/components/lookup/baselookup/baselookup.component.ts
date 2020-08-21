@@ -272,9 +272,9 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
   private _filter(val: string): Observable<T[]> {
 
     // Add Querystring parms for Auto-complete
-    if(!this.enableQuickLookup)
+    if (!this.enableQuickLookup)
       return of(undefined)
-      .pipe(finalize(() => {}));
+        .pipe(finalize(() => { }));
     let request = undefined;
     if (this.quickLookupRequest)
       request = Object.assign({}, this.quickLookupRequest);

@@ -114,9 +114,12 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
     if ((value || '').trim()) {
       const searchCriteria = value.split(':');
       if (searchCriteria.length === 2) {
+        if (value.split(':')[1] === '') {
+          return;
+        }
         const valueFilter: Array<IFilter> = this.allCriteriaList
           .filter((option, index) => option.headerName.toLowerCase()
-            .indexOf(value[0].toLowerCase().trim()) === 0);
+            .indexOf(searchCriteria[0].toLowerCase().trim()) === 0);
 
         if (valueFilter && valueFilter.length === 1) {
           valueFilter[0].hide = true;
@@ -215,15 +218,16 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
       }
     }
 
-    if (calcWidth >= (this.widthcontent - 80)) {
+    if (calcWidth >= (this.widthcontent - 180)) {
       const chipWrapper = (this.el.nativeElement)
         .querySelector('.mat-chip-list-wrapper');
       if (chipWrapper) {
-        chipWrapper.style.height = '40px';
-        chipWrapper.style.overflow = 'hidden';
-        this.renderer.listen(chipWrapper, 'click', () => {
-          removewrapper(chipWrapper);
-        });
+        this.renderer.addClass(chipWrapper, 'content');
+        chipWrapper.style.height = '54px';
+        chipWrapper.style['overflow-y'] = 'auto';
+        // this.renderer.listen(chipWrapper, 'click', () => {
+        //   removewrapper(chipWrapper);
+        // });
       }
     } else {
       const chipWrapper = (this.el.nativeElement)

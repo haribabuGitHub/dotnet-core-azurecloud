@@ -1,6 +1,8 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { OnInit, EventEmitter, SimpleChanges } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 export declare class PaginatorComponent implements OnInit {
+    private config;
     currentPage: number;
     itemsPerPage: number;
     totalItems: number;
@@ -9,6 +11,9 @@ export declare class PaginatorComponent implements OnInit {
     nextFunction: EventEmitter<any>;
     prevFunction: EventEmitter<any>;
     lastFunction: EventEmitter<any>;
+    globalResource: {
+        [key: string]: string;
+    };
     buttonMargin: {
         left: string;
         right: string;
@@ -26,7 +31,7 @@ export declare class PaginatorComponent implements OnInit {
     showNext: boolean;
     showPrev: boolean;
     defaultInputs: BehaviorSubject<any>;
-    constructor();
+    constructor(config: ConfigurationsetupService);
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
     onFirstHandler($event: any): void;
