@@ -1219,7 +1219,9 @@ namespace Claims.Common
         /// <returns></returns>
         public static string FormatHref(string route, IConfiguration configuration, bool isHttpsScheme)
         {
-            return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty).Replace("https", string.Empty)) : string.Empty;
+            if(isHttpsScheme)
+                return route;
+            return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty)) : string.Empty;
         }
 
     }
