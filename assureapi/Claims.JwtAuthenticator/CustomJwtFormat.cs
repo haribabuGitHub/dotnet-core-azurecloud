@@ -64,7 +64,7 @@ namespace Claims.JwtAuthenticator
             int.TryParse(clientId, out int iclientId);
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
-            RSAKeys.ConnectionString = configuration.GetValue<bool>("CloudDeployed") ? configuration.GetValue<string>("rmATenantSecurity") : this.connectionStrings.RMXSecurity;
+            RSAKeys.ConnectionString = configuration.GetValue<bool>("CloudDeployed") ? configuration.GetValue<string>("rmATenantSecurity") : configuration.GetConnectionString("RMXSecurity");
         }
 
         public CustomJwtFormat(int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
@@ -72,7 +72,7 @@ namespace Claims.JwtAuthenticator
             this.clientId = clientId;
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
-            RSAKeys.ConnectionString = configuration.GetValue<bool>("CloudDeployed") ? configuration.GetValue<string>("rmATenantSecurity") : this.connectionStrings.RMXSecurity;
+            RSAKeys.ConnectionString = configuration.GetValue<bool>("CloudDeployed") ? configuration.GetValue<string>("rmATenantSecurity") : configuration.GetConnectionString("RMXSecurity");
         }
 
         /// <summary>

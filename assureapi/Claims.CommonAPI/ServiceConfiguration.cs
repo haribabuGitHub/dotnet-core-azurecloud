@@ -38,9 +38,7 @@
 
         internal static void SetupJWTServices(this IServiceCollection services, IConfiguration configuration)
         {
-            IConnectionStringProvider connectionStringProvider = services.BuildServiceProvider().GetService<IConnectionStringProvider>();
-            ConnectionStrings connectionStrings = connectionStringProvider.GetConnectionStrings();
-            CustomJwtFormat customJwtFormat = new CustomJwtFormat(default(int), configuration, connectionStrings);
+            CustomJwtFormat customJwtFormat = new CustomJwtFormat(default(int), configuration, null);
             services.AddAuthentication(x =>
             {
                 x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -52,6 +50,9 @@
                 {
                     OnTokenValidated = context =>
                     {
+                        ConnectionStrings connectionStrings;
+                        IConnectionStringProvider connectionStringProvider = context.HttpContext.RequestServices.GetService<IConnectionStringProvider>();
+                        connectionStrings = connectionStringProvider.GetConnectionStrings();
                         string sessionId = context.Principal.Identity.Name;
                         GetUserDetails(sessionId, connectionStrings, out string userName, out string dsnName);
 

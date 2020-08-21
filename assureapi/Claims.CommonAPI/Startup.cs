@@ -45,7 +45,7 @@ namespace Claims.CommonAPI
             services.AddTransient<IUsersGroups, UsersGroups>();
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
             services.AddTransient<IResources, ResourceProvider>();
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            services.AddHttpContextAccessor();
             services.SetupJWTServices(this.Configuration);
             services.AddControllers();
 
