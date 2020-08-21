@@ -3,6 +3,7 @@
 // </copyright>
 namespace Claims.UtilitiesAPI.Models
 {
+    using Newtonsoft.Json;
     using System.Text.Json.Serialization;
 
     /// <summary>
@@ -25,7 +26,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The embedded.
         /// </value>
-        [JsonPropertyName("_embedded")]
+        [JsonProperty("_embedded")]
         public ResourcesList _embedded { get; set; }
 
         /// <summary>
@@ -34,7 +35,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The links.
         /// </value>
-        [JsonPropertyName("_links")]
+        [JsonProperty("_links")]
         public NavigationLinks _links { get; set; }
     }
 }

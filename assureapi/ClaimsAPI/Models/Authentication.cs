@@ -1,6 +1,7 @@
 ﻿namespace ClaimsAPI.Models
 {
     using Claims.Models;
+    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Text.Json;
     using System.Text.Json.Serialization;
@@ -236,7 +237,7 @@
         /// <summary>
         /// 
         /// </summary>
-         [JsonPropertyName("_links")]
+         [JsonProperty("_links")]
         public Dictionary<string, LinkObject> Links { get; set; }
 
         /// <summary>

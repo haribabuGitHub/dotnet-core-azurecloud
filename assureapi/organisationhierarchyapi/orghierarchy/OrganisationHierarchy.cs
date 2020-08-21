@@ -738,6 +738,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <summary>
         /// Gets the org hierarchy search data.
         /// </summary>
+        /// <param name="configKeys"></param>
         /// <param name="format">the format.</param>
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="m_OrgHierarchySettings">The m org hierarchy settings.</param>
@@ -749,10 +750,10 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="stateId">The state identifier.</param>
         /// <param name="zipCode">The zip code.</param>
         /// <param name="p_sChkFilter">The p s CHK filter.</param>
-        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
-        /// <param name="entityId">The entity identifier.</param>
         /// <param name="nodeId">The node identifier.</param>
         /// <param name="treeNode">The tree node.</param>
+        /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
+        /// <param name="entityId">The entity identifier.</param>
         /// <param name="p_tableName">Name of the p table.</param>
         /// <param name="p_lRowId">The p l row identifier.</param>
         /// <returns></returns>
@@ -971,6 +972,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
                         Code = sChildCodeID,
+                        Format = DataFormat.UX.ToString(),
                         Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(configKeys, url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId)), this.isHttps),
                         State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.Helper.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
                         Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,

@@ -5,8 +5,8 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// OrgHierarchyList class.
@@ -52,7 +52,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
-        [JsonPropertyName("_embedded")]
+        [JsonProperty("_embedded")]
         public ListOrganisationHierarchy Embedded { get; set; }
     }
 
@@ -123,7 +123,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <summary>
         /// Gets or sets Links.
         /// </summary>
-        [JsonPropertyName("_links")]
+        [Newtonsoft.Json.JsonProperty("_links")]
         public NavigationLinks Links { get; set; }
 
         /// <summary>

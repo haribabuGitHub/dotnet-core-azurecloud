@@ -111,7 +111,7 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// Gets or sets Options.
         /// </summary>
-        [JsonPropertyName("_options")]
+        [JsonProperty("_options")]
         public Options Options { get; set; }
     }
 

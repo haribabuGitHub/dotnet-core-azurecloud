@@ -5,9 +5,7 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
-    using System;
     using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// OrganisationHierarchyTree model class.
@@ -26,7 +24,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
-        [JsonPropertyName("_embedded")]
+        [Newtonsoft.Json.JsonProperty("_embedded")]
         public OrganizationHierarchy Embedded { get; set; }
 
         /// <summary>
@@ -64,7 +62,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <summary>
         /// Gets or sets Links.
         /// </summary>
-        [JsonPropertyName("_links")]
+        [Newtonsoft.Json.JsonProperty("_links")]
         public NavigationLinks Links { get; set; }
     }
 

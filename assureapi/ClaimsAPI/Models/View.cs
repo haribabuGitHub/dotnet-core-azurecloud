@@ -1,5 +1,6 @@
 ﻿namespace ClaimsAPI.Models
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
 
@@ -10,7 +11,7 @@
 
         public bool IsSelected { get; set; }
 
-        [JsonPropertyName("_links")]
+        [JsonProperty("_links")]
         public Dictionary<string, LinkObject> Links { get; set; }
 
         public bool ShouldSerializeViewId()

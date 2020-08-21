@@ -19,20 +19,22 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <summary>
         /// Generates the tree.
         /// </summary>
-        /// <param name="collection">The collection.</param>        
-        /// <param name="id_selector">The id_selector.</param>
-        /// <param name="parent_id_selector">The parent_id_selector.</param>
+        /// <param name="collection">The collection.</param>
+        /// <param name="id_selector">The identifier selector.</param>
+        /// <param name="parent_id_selector">The parent identifier selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
         /// <param name="allowedLevelCode">The allowed level code.</param>
-        /// <param name="rootLoadToLevel">the rootLoadToLevel.</param>
-        /// <param name="rootClientId">the rootClientId.</param>
-        /// <param name="url">the url.</param>
-        /// <param name="format">the format.</param> 
-        /// <param name="root_id">The root_id.</param>
-        /// <returns>Tree of Items.</returns>
+        /// <param name="rootLoadToLevel">The root load to level.</param>
+        /// <param name="rootClientId">The root client identifier.</param>
+        /// <param name="url">The URL.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="format">The format.</param>
+        /// <param name="isHttps">if set to <c>true</c> [is HTTPS].</param>
+        /// <param name="root_id">The root identifier.</param>
+        /// <returns></returns>
         public static IEnumerable<OrgHierarchyElement> GenerateTree(
-            this IEnumerable<OrgHierarchyElement> collection,            
+            this IEnumerable<OrgHierarchyElement> collection,
             Func<OrgHierarchyElement, long> id_selector,
             Func<OrgHierarchyElement, long> parent_id_selector,
             int nodeCatTableId,
@@ -70,6 +72,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                         },
                         Level = c.Level,
+                        Format = DataFormat.TREE.ToString(),
                         Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
                         Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Embedded.Items : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c)) },
                     };
@@ -91,6 +94,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
                         },
                         Level = c.Level,
+                        Format = DataFormat.UX.ToString(),
                         Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
                         Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c)),
                     };
@@ -102,17 +106,19 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// Generates the user tree.
         /// </summary>
         /// <param name="collection">The collection.</param>
-        /// <param name="id_selector">The id_selector.</param>
-        /// <param name="parent_id_selector">The parent_id_selector.</param>
+        /// <param name="id_selector">The identifier selector.</param>
+        /// <param name="parent_id_selector">The parent identifier selector.</param>
         /// <param name="nodeCatTableId">The node cat table identifier.</param>
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
         /// <param name="allowedLevelCode">The allowed level code.</param>
-        /// <param name="rootLoadToLevel">rootLoadToLevel.</param>
-        /// <param name="rootClientId">rootClientId.</param>
-        /// <param name="entityid">entityid.</param>
-        /// <param name="url">the url.</param>
-        /// <param name="root_id">The root_id.</param>
-        /// <returns>Tree of Items.</returns>
+        /// <param name="rootLoadToLevel">The root load to level.</param>
+        /// <param name="rootClientId">The root client identifier.</param>
+        /// <param name="entityid">The entityid.</param>
+        /// <param name="url">The URL.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="isHttps">if set to <c>true</c> [is HTTPS].</param>
+        /// <param name="root_id">The root identifier.</param>
+        /// <returns></returns>
         public static IEnumerable<OrgHierarchyElement> GenerateUserTree(
             this IEnumerable<OrgHierarchyElement> collection,
             Func<OrgHierarchyElement, long> id_selector,
