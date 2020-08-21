@@ -13,6 +13,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// LOBParameter Controller Class.
@@ -21,6 +22,11 @@ namespace Claims.UtilitiesAPI.Controllers
     [ApiController]
     public class LOBParameterController : NonFDMBaseController
     {
+        /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<LOBParameterController> logger;
+
         /// <summary>
         /// AppSetting Keys.
         /// </summary>
@@ -36,11 +42,13 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="configuration">AppSetting Keys.</param>
         /// <param name="connectionStringProvider">Connection String List.</param>
-        public LOBParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="logger">Logger.</param>
+        public LOBParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<LOBParameterController> logger)
             : base(configuration, connectionStringProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.logger = logger;
         }
 
         /// <summary>
@@ -58,7 +66,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = lobCode;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
-            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
@@ -81,7 +89,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
             this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, lobParameter);
-            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
@@ -103,7 +111,7 @@ namespace Claims.UtilitiesAPI.Controllers
             string sreturnValue = string.Empty;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             this.CallCWS("LOBParmsAdaptor.UpdateSysClaimTypeReserve", xmlTemplate, out sreturnValue, true, true, lobParameter);
-            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);

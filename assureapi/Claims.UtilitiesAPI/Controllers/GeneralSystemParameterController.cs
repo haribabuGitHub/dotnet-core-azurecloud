@@ -17,6 +17,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -27,6 +28,11 @@ namespace Claims.UtilitiesAPI.Controllers
     [Authorize]
     public class GeneralSystemParameterController : NonFDMBaseController
     {
+        /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<GeneralSystemParameterController> logger;
+
         /// <summary>
         /// AppSetting keys.
         /// </summary>
@@ -42,11 +48,13 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="configuration">AppSetting keys.</param>
         /// <param name="connectionStringProvider">Connection string list.</param>
-        public GeneralSystemParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="logger">Logger.</param>
+        public GeneralSystemParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<GeneralSystemParameterController> logger)
             : base(configuration, connectionStringProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.logger = logger;
         }
 
         /// <summary>
@@ -77,7 +85,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
                 using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
                 {
-                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
                 }
 
                 return new OkObjectResult(generalSystemParameter);
@@ -122,7 +130,7 @@ namespace Claims.UtilitiesAPI.Controllers
             objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
-                objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+                objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             }
 
             return new OkObjectResult(generalSystemParameter);
