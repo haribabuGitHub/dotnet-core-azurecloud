@@ -7,7 +7,7 @@ import { TreeModule } from './../tree/tree.module';
 import { ButtonModule } from './../button/button.module';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTabsModule, MatAutocompleteModule, MatOptionModule, MatChipsModule, MatIconModule, MatFormFieldModule, MatSidenavModule } from '@angular/material';
+import { MatTabsModule, MatAutocompleteModule, MatOptionModule, MatChipsModule, MatIconModule, MatFormFieldModule, MatSidenavModule, MatTooltipModule } from '@angular/material';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridModule } from '../grid/grid.module';
 import { CellrenderComponent } from '../grid/cellrender/cellrender.component';
@@ -42,7 +42,8 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     TextinputModule,
     LabelModule,
     MatTabsModule,
-    MatSidenavModule
+    MatSidenavModule,
+    MatTooltipModule
   ],
   exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
   providers: [LookupService],

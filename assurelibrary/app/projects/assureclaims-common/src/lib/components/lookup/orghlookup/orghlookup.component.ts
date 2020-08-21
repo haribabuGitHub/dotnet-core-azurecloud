@@ -79,7 +79,7 @@ export class OrghlookupComponent extends BaseComponent
 
   @Input('treerequest') treeRequest: IRequest;
   @Input('topnode') topNode = new Array<TreeNode>();
-  @Input() label = 'Orgh Lookup Text';
+  @Input() label = 'Orgh Lookup';
   @ViewChild('drawer', { static: false }) sidenav: MatSidenav;
   @Input('id') id: string;
   @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;

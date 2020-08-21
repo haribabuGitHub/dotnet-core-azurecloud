@@ -9,15 +9,15 @@
     </div>
     <div class="modal-body">
         <div class="mb-2 mt-2 btnhieght">
-            <assureclaims-common-button iconname="search" (onclick)="search()">
+            <assureclaims-common-button iconname="search" matTooltip="{{resource?.ttsearch}}" (onclick)="search()">
             </assureclaims-common-button>
-            <assureclaims-common-button *ngIf="sidenav?.opened" iconname="restore" (onclick)="resetSearch()">
+            <assureclaims-common-button *ngIf="sidenav?.opened" matTooltip="{{resource?.ttreset}}" iconname="restore" (onclick)="resetSearch()">
             </assureclaims-common-button>
             <div class="float-md-right">
-                <span class="mr-3 mb-2 d-inline-block float-md-left bdrRight">
-          <assureclaims-common-button iconname="account_tree" (onclick)="treeView()">
+                <span class="mr-3 mb-2 d-inline-block float-md-left">
+          <assureclaims-common-button iconname="account_tree" matTooltip="{{resource?.tttreeview}}" (onclick)="treeView()">
           </assureclaims-common-button>
-          <assureclaims-common-button iconname="view_module" (onclick)="gridView()">
+          <assureclaims-common-button iconname="view_module" matTooltip="{{resource?.ttgridview}}" (onclick)="gridView()">
           </assureclaims-common-button>
         </span>
             </div>

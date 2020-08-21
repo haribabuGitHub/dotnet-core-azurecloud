@@ -6,7 +6,7 @@
             <mat-tab *ngFor="let userlookupoption of userlookupoptions;" [label]="userlookupoption">
                 <ng-template *ngIf="userlookupoption == 0" mat-tab-label>
                     <mat-icon style="margin-right: 10px;">emoji_people</mat-icon>
-                    <span>{{resources?.lblMyUsers}}</span>
+                    <span>{{resources?.lblMyUsers}}</span><span>{{selectedIndex}}</span>
                 </ng-template>
                 <ng-template *ngIf="userlookupoption == 1" mat-tab-label>
                     <mat-icon style="margin-right: 10px;">person</mat-icon>
