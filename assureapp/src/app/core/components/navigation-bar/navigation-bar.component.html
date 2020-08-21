@@ -26,7 +26,8 @@
                 refresh
               </mat-icon>
             </a>
-            <a href="#" class="mr-2 view-icon" [matTooltip]="config.configservice.Resource.close">
+            <a target="_self" class="mr-2 view-icon" [matTooltip]="config.configservice.Resource.close"
+              (click)="close()">
               <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
                 close
               </mat-icon>

@@ -12,6 +12,7 @@ export interface IFilter {
   headerName: string;
   chipText: string;
   hide: boolean;
+  filter?: boolean;
   type?: string;
   value?: string;
 }
@@ -86,6 +87,10 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.filterList && (!changes.filterList.firstChange && (changes.filterList.previousValue !== changes.filterList.currentValue))) {
       this.allCriteriaList = changes.filterList.currentValue;
+      const filteredArray = this.allCriteriaList.filter((filterCol) => {
+        return filterCol.filter === true;
+      });
+      this.allCriteriaList = filteredArray;
     }
   }
 

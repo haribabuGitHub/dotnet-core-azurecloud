@@ -66,6 +66,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   links: any;
   hideGridSection = false;
   pagingAction = PagingAction;
+  searchCriteria: Array<IFilter> = new Array<IFilter>();
   globalResource: { [key: string]: string };
   // tslint:disable-next-line: no-input-rename
   @Input('gridid') gridId: string;
@@ -260,20 +261,18 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     let filterQuery = new HttpParams();
     if (columns.length > 0) {
       // tslint:disable-next-line: prefer-for-of
+      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+      queryKeys.forEach((key) => {
+        const value = this.gridRequest.params.get(key);
+        filterQuery = filterQuery.append(key, value);
+      });
+
       for (let i = 0; i < columns.length; i++) {
         const filterVal = filterManager[columns[i]].filterPromise.resolution.getModel();
         if (filterVal && filterVal.filter && filterVal.filter !== '') {
           filterQuery = filterQuery.append(columns[i], filterVal.filter);
         }
       }
-
-      // // const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-      // // queryKeys.forEach((key) => {
-      // //   if (key.indexOf('|^|filter') < 0) {
-      // //     const value = this.gridRequest.params.get(key);
-      // //     filterQuery = filterQuery.append(key, value);
-      // //   }
-      // // });
       this.gridUpdateRequestCall(this.gridRequest);
     }
   }
@@ -358,21 +357,29 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
       this.gridApi.onFilterChanged();
     } else if (this.allowServerSideFilter) {
       let filterQuery = new HttpParams();
+
+      const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+      queryKeys.forEach((key) => {
+        let isFilterKeyFound = false;
+        for (let i = 0; i < this.searchCriteria.length; i++) {
+          if (this.searchCriteria[i].field.toLowerCase() === key.toLowerCase()) {
+            isFilterKeyFound = true;
+            break;
+          }
+        }
+        if (!isFilterKeyFound) {
+          const value = this.gridRequest.params.get(key);
+          filterQuery = filterQuery.append(key, value);
+        }
+      });
       if (searchCriteria.length > 0) {
         searchCriteria.forEach(filter => {
           filterQuery = filterQuery.append(filter.field, filter.value);
         });
       }
-      // // const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-      // // queryKeys.forEach((key) => {
-      // //   if (key.indexOf('|^|filter') < 0) {
-      // //     const value = this.gridRequest.params.get(key);
-      // //     filterQuery = filterQuery.append(key, value);
-      // //   }
-      // // });
-
       this.gridRequest.params = filterQuery;
       this.gridUpdateRequestCall(this.gridRequest);
+      this.searchCriteria = [...searchCriteria];
     }
   }
 
@@ -651,7 +658,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
 
   pdfExport = () => {
     const exportColumnHeaders = this.getColumnHeaders();
-    const exportData = this.getData();
+    const exportData = this.getData(exportColumnHeaders);
     const docDefinition = this.prepareAsPdf(exportColumnHeaders, exportData);
     const isIEOrEdge = /msie\s|trident\/|edge\//i.test(window.navigator.userAgent)
 
@@ -704,33 +711,36 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
   }
 
   getColumnHeaders = () => {
-    const headers = [];
+    let headers = [];
     this.gridOptions.columnDefs.forEach((gridCol: any, index) => {
-      headers.push({
-        name: gridCol.field,
-        displayName: gridCol.headerName,
-        width: gridCol.width,
-        align: gridCol.type === 'number' ? 'right' : 'left'
-      });
+      if ((!gridCol.hide) &&
+        gridCol.exporterSuppressExport !== true) {
+        headers.push({
+          name: gridCol.field,
+          displayName: gridCol.headerName,
+          width: gridCol.width,
+          exportToCol: gridCol.gridCol,
+          align: gridCol.type === 'number' ? 'right' : 'left'
+        });
+      }
     });
+    headers = headers.slice(0, 10);
     return headers;
   }
 
-  getData = () => {
+  getData = (columnHeader) => {
     const data = [];
     this.gridOptions.rowData.forEach((row, index) => {
       if (row.exporterEnableExporting !== false) {
         const extractedRow = [];
-        this.gridOptions.columnDefs.forEach((gridCol: any, index) => {
-          if ((!gridCol.hide) &&
-            gridCol.exporterSuppressExport !== true) {
-            const cellValue = row[gridCol.field];
-            const extractedField = {
-              value:
-                this.exporterFieldCallback(row, gridCol, cellValue)
-            };
-            extractedRow.push(extractedField);
-          }
+        columnHeader.forEach((gridCol: any, index) => {
+
+          const cellValue = row[gridCol.name];
+          const extractedField = {
+            value:
+              this.exporterFieldCallback(row, gridCol, cellValue)
+          };
+          extractedRow.push(extractedField);
         });
 
         data.push(extractedRow);

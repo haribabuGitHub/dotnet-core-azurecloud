@@ -1682,6 +1682,7 @@ class GridComponent extends BaseComponent {
         this.displayPanel = true;
         this.hideGridSection = false;
         this.pagingAction = PagingAction;
+        this.searchCriteria = new Array();
         this.allowPaging = false;
         this.allowServerSideFilter = false;
         this.allowCleintSideFilter = false;
@@ -1836,6 +1837,27 @@ class GridComponent extends BaseComponent {
             else if (this.allowServerSideFilter) {
                 /** @type {?} */
                 let filterQuery = new HttpParams();
+                /** @type {?} */
+                const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+                queryKeys.forEach((/**
+                 * @param {?} key
+                 * @return {?}
+                 */
+                (key) => {
+                    /** @type {?} */
+                    let isFilterKeyFound = false;
+                    for (let i = 0; i < this.searchCriteria.length; i++) {
+                        if (this.searchCriteria[i].field.toLowerCase() === key.toLowerCase()) {
+                            isFilterKeyFound = true;
+                            break;
+                        }
+                    }
+                    if (!isFilterKeyFound) {
+                        /** @type {?} */
+                        const value = this.gridRequest.params.get(key);
+                        filterQuery = filterQuery.append(key, value);
+                    }
+                }));
                 if (searchCriteria.length > 0) {
                     searchCriteria.forEach((/**
                      * @param {?} filter
@@ -1845,15 +1867,9 @@ class GridComponent extends BaseComponent {
                         filterQuery = filterQuery.append(filter.field, filter.value);
                     }));
                 }
-                // // const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-                // // queryKeys.forEach((key) => {
-                // //   if (key.indexOf('|^|filter') < 0) {
-                // //     const value = this.gridRequest.params.get(key);
-                // //     filterQuery = filterQuery.append(key, value);
-                // //   }
-                // // });
                 this.gridRequest.params = filterQuery;
                 this.gridUpdateRequestCall(this.gridRequest);
+                this.searchCriteria = [...searchCriteria];
             }
         });
         this.visibilityChange = (/**
@@ -2101,7 +2117,7 @@ class GridComponent extends BaseComponent {
             /** @type {?} */
             const exportColumnHeaders = this.getColumnHeaders();
             /** @type {?} */
-            const exportData = this.getData();
+            const exportData = this.getData(exportColumnHeaders);
             /** @type {?} */
             const docDefinition = this.prepareAsPdf(exportColumnHeaders, exportData);
             /** @type {?} */
@@ -2166,26 +2182,32 @@ class GridComponent extends BaseComponent {
          */
         () => {
             /** @type {?} */
-            const headers = [];
+            let headers = [];
             this.gridOptions.columnDefs.forEach((/**
              * @param {?} gridCol
              * @param {?} index
              * @return {?}
              */
             (gridCol, index) => {
-                headers.push({
-                    name: gridCol.field,
-                    displayName: gridCol.headerName,
-                    width: gridCol.width,
-                    align: gridCol.type === 'number' ? 'right' : 'left'
-                });
+                if ((!gridCol.hide) &&
+                    gridCol.exporterSuppressExport !== true) {
+                    headers.push({
+                        name: gridCol.field,
+                        displayName: gridCol.headerName,
+                        width: gridCol.width,
+                        exportToCol: gridCol.gridCol,
+                        align: gridCol.type === 'number' ? 'right' : 'left'
+                    });
+                }
             }));
+            headers = headers.slice(0, 10);
             return headers;
         });
         this.getData = (/**
+         * @param {?} columnHeader
          * @return {?}
          */
-        () => {
+        (columnHeader) => {
             /** @type {?} */
             const data = [];
             this.gridOptions.rowData.forEach((/**
@@ -2197,22 +2219,19 @@ class GridComponent extends BaseComponent {
                 if (row.exporterEnableExporting !== false) {
                     /** @type {?} */
                     const extractedRow = [];
-                    this.gridOptions.columnDefs.forEach((/**
+                    columnHeader.forEach((/**
                      * @param {?} gridCol
                      * @param {?} index
                      * @return {?}
                      */
                     (gridCol, index) => {
-                        if ((!gridCol.hide) &&
-                            gridCol.exporterSuppressExport !== true) {
-                            /** @type {?} */
-                            const cellValue = row[gridCol.field];
-                            /** @type {?} */
-                            const extractedField = {
-                                value: this.exporterFieldCallback(row, gridCol, cellValue)
-                            };
-                            extractedRow.push(extractedField);
-                        }
+                        /** @type {?} */
+                        const cellValue = row[gridCol.name];
+                        /** @type {?} */
+                        const extractedField = {
+                            value: this.exporterFieldCallback(row, gridCol, cellValue)
+                        };
+                        extractedRow.push(extractedField);
                     }));
                     data.push(extractedRow);
                 }
@@ -2662,6 +2681,17 @@ class GridComponent extends BaseComponent {
         let filterQuery = new HttpParams();
         if (columns.length > 0) {
             // tslint:disable-next-line: prefer-for-of
+            /** @type {?} */
+            const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+            queryKeys.forEach((/**
+             * @param {?} key
+             * @return {?}
+             */
+            (key) => {
+                /** @type {?} */
+                const value = this.gridRequest.params.get(key);
+                filterQuery = filterQuery.append(key, value);
+            }));
             for (let i = 0; i < columns.length; i++) {
                 /** @type {?} */
                 const filterVal = filterManager[columns[i]].filterPromise.resolution.getModel();
@@ -2669,13 +2699,6 @@ class GridComponent extends BaseComponent {
                     filterQuery = filterQuery.append(columns[i], filterVal.filter);
                 }
             }
-            // // const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-            // // queryKeys.forEach((key) => {
-            // //   if (key.indexOf('|^|filter') < 0) {
-            // //     const value = this.gridRequest.params.get(key);
-            // //     filterQuery = filterQuery.append(key, value);
-            // //   }
-            // // });
             this.gridUpdateRequestCall(this.gridRequest);
         }
     }
@@ -2952,6 +2975,8 @@ if (false) {
     /** @type {?} */
     GridComponent.prototype.pagingAction;
     /** @type {?} */
+    GridComponent.prototype.searchCriteria;
+    /** @type {?} */
     GridComponent.prototype.globalResource;
     /** @type {?} */
     GridComponent.prototype.gridId;
@@ -3186,6 +3211,8 @@ if (false) {
     /** @type {?} */
     IFilter.prototype.hide;
     /** @type {?|undefined} */
+    IFilter.prototype.filter;
+    /** @type {?|undefined} */
     IFilter.prototype.type;
     /** @type {?|undefined} */
     IFilter.prototype.value;
@@ -3288,6 +3315,15 @@ class SearchComponent {
     ngOnChanges(changes) {
         if (changes.filterList && (!changes.filterList.firstChange && (changes.filterList.previousValue !== changes.filterList.currentValue))) {
             this.allCriteriaList = changes.filterList.currentValue;
+            /** @type {?} */
+            const filteredArray = this.allCriteriaList.filter((/**
+             * @param {?} filterCol
+             * @return {?}
+             */
+            (filterCol) => {
+                return filterCol.filter === true;
+            }));
+            this.allCriteriaList = filteredArray;
         }
     }
     /**
@@ -6598,7 +6634,7 @@ class TreeComponent {
 TreeComponent.decorators = [
     { type: Component, args: [{
                 selector: 'assureclaims-common-org-tree',
-                template: "<div id=\"treecontainer\" style=\"max-height: 480px; min-height: 400px; overflow-y: auto;\"></div>\r\n",
+                template: "<div id=\"treecontainer\" style=\"max-height: calc(100vh - 320px); min-height: 315px; overflow-y: auto;\"></div>",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -8546,7 +8582,7 @@ class OrghlookupComponent extends BaseComponent {
         this.helper = helper;
         this.messageService = messageService;
         this.topNode = new Array();
-        this.label = 'Orgh Lookup Text';
+        this.label = 'Orgh Lookup';
         this.lookupType = ELookupType.SINGLE;
         this.allowMultipleSelection = this.lookupType === ELookupType.SINGLE ? false : true;
         this.mode = Mode.GRID;
@@ -8842,6 +8878,7 @@ class OrghlookupComponent extends BaseComponent {
             params = params.append('isfromlookup', this.isfromlookup.toString());
             // params = params.append('effdatefilter', this.effdatefilter.toString());
             this.treeRequest.params = params;
+            this.lisRequest.params = params;
         });
         this.gridEventResponse = (/**
          * @param {?} ev
@@ -9038,7 +9075,7 @@ class OrghlookupComponent extends BaseComponent {
 OrghlookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'assureclaims-common-orghlookup',
-                template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\"\r\n    [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n<assureclaims-common-dialog #activationdialog *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n    <div class=\"modal-content\" style=\"position: inherit;\">\r\n        <div class=\"modal-header\">\r\n            <assureclaims-common-label [text]=\"label\"></assureclaims-common-label>\r\n        </div>\r\n    </div>\r\n    <div class=\"modal-body\">\r\n        <div class=\"mb-2 mt-2 btnhieght\">\r\n            <assureclaims-common-button iconname=\"search\" (onclick)=\"search()\">\r\n            </assureclaims-common-button>\r\n            <assureclaims-common-button *ngIf=\"sidenav?.opened\" iconname=\"restore\" (onclick)=\"resetSearch()\">\r\n            </assureclaims-common-button>\r\n            <div class=\"float-md-right\">\r\n                <span class=\"mr-3 mb-2 d-inline-block float-md-left bdrRight\">\r\n          <assureclaims-common-button iconname=\"account_tree\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button iconname=\"view_module\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n        </span>\r\n            </div>\r\n        </div>\r\n        <div>\r\n            <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n                <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n                    <div class=\"container-fluid\">\r\n                        <div class=\"row mb-4\">\r\n                            <div class=\"col-12 mb-4\">\r\n                                <div class=\"card\">\r\n                                    <div class=\"card-body\">\r\n                                        <assureclaims-common-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\" [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\" [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                                            [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\" (searchClick)=\"searchClickFn($event)\" [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\" [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                                        </assureclaims-common-orghlookup-search>\r\n                                    </div>\r\n                                </div>\r\n                            </div>\r\n                        </div>\r\n                    </div>\r\n                </mat-drawer>\r\n                <div class=\"example-sidenav-content\">\r\n                    <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n                    <div *ngIf=\"currentView === ViewType.TREE\">\r\n                        <label class=\"spanNode\">{{currentLevel}}</label>\r\n                        <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n                    </div>\r\n                    <assureclaims-common-org-tree *ngIf=\"currentView === ViewType.TREE\" [treerequest]=\"treeRequest\" [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\" [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></assureclaims-common-org-tree>\r\n                    <assureclaims-common-grid *ngIf=\"currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\" [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\" rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\"\r\n                        [gridstaterequest]=\"gridStateRequest\" serversidefilter=\"false\">\r\n                    </assureclaims-common-grid>\r\n                </div>\r\n            </mat-drawer-container>\r\n        </div>\r\n    </div>\r\n</assureclaims-common-dialog>",
+                template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\"\r\n    [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n<assureclaims-common-dialog #activationdialog *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n    <div class=\"modal-content\" style=\"position: inherit;\">\r\n        <div class=\"modal-header\">\r\n            <assureclaims-common-label [text]=\"label\"></assureclaims-common-label>\r\n        </div>\r\n    </div>\r\n    <div class=\"modal-body\">\r\n        <div class=\"mb-2 mt-2 btnhieght\">\r\n            <assureclaims-common-button iconname=\"search\" matTooltip=\"{{resource?.ttsearch}}\" (onclick)=\"search()\">\r\n            </assureclaims-common-button>\r\n            <assureclaims-common-button *ngIf=\"sidenav?.opened\" matTooltip=\"{{resource?.ttreset}}\" iconname=\"restore\" (onclick)=\"resetSearch()\">\r\n            </assureclaims-common-button>\r\n            <div class=\"float-md-right\">\r\n                <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <assureclaims-common-button iconname=\"account_tree\" matTooltip=\"{{resource?.tttreeview}}\" (onclick)=\"treeView()\">\r\n          </assureclaims-common-button>\r\n          <assureclaims-common-button iconname=\"view_module\" matTooltip=\"{{resource?.ttgridview}}\" (onclick)=\"gridView()\">\r\n          </assureclaims-common-button>\r\n        </span>\r\n            </div>\r\n        </div>\r\n        <div>\r\n            <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n                <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n                    <div class=\"container-fluid\">\r\n                        <div class=\"row mb-4\">\r\n                            <div class=\"col-12 mb-4\">\r\n                                <div class=\"card\">\r\n                                    <div class=\"card-body\">\r\n                                        <assureclaims-common-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\" [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\" [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                                            [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\" (searchClick)=\"searchClickFn($event)\" [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\" [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                                        </assureclaims-common-orghlookup-search>\r\n                                    </div>\r\n                                </div>\r\n                            </div>\r\n                        </div>\r\n                    </div>\r\n                </mat-drawer>\r\n                <div class=\"example-sidenav-content\">\r\n                    <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n                    <div *ngIf=\"currentView === ViewType.TREE\">\r\n                        <label class=\"spanNode\">{{currentLevel}}</label>\r\n                        <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n                    </div>\r\n                    <assureclaims-common-org-tree *ngIf=\"currentView === ViewType.TREE\" [treerequest]=\"treeRequest\" [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\" [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></assureclaims-common-org-tree>\r\n                    <assureclaims-common-grid *ngIf=\"currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\" [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\" rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\"\r\n                        [gridstaterequest]=\"gridStateRequest\" serversidefilter=\"false\">\r\n                    </assureclaims-common-grid>\r\n                </div>\r\n            </mat-drawer-container>\r\n        </div>\r\n    </div>\r\n</assureclaims-common-dialog>",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -9284,7 +9321,8 @@ LookupModule.decorators = [
                     TextinputModule,
                     LabelModule,
                     MatTabsModule,
-                    MatSidenavModule
+                    MatSidenavModule,
+                    MatTooltipModule
                 ],
                 exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
                 providers: [LookupService],

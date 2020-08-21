@@ -69,6 +69,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     links: any;
     hideGridSection: boolean;
     pagingAction: typeof PagingAction;
+    searchCriteria: Array<IFilter>;
     globalResource: {
         [key: string]: string;
     };
@@ -124,7 +125,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     pdfExport: () => void;
     downloadPDF: (fileName: any, docDefinition: any) => void;
     getColumnHeaders: () => any[];
-    getData: () => any[];
+    getData: (columnHeader: any) => any[];
     formatRowAsPdf: () => (row: any) => any;
     prepareAsPdf: (exportColumnHeaders: any, exportData: any) => any;
     calculatePdfHeaderWidths: (exportHeaders: any) => any;

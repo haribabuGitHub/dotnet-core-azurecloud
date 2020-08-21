@@ -58,7 +58,6 @@ export class MainComponent implements OnInit {
   ngOnInit() {
     this.router.events.subscribe((event: Event) => {
       if (event instanceof NavigationStart) {
-        debugger;
         if (event && event.url.indexOf('/logout') >= 0) {
           this.error = true;
         }
