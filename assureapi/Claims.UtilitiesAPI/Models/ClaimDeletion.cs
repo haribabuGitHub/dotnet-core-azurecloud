@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Claims.Models;
+using System.Collections.Generic;
 
 namespace Claims.UtilitiesAPI.Models
 {
@@ -18,14 +19,6 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Selected Users.
         /// </value>
-        public List<Dictionary<string, object>> SelectedUserList { get; set; }
-
-        /// <summary>
-        /// Gets or sets the SelectedUsers.
-        /// </summary>
-        /// <value>
-        /// The appended SelectedUsers.
-        /// </value>
-        public string SelectedUsers { get; set; }
+        public List<UserGroup> SelectedUserList { get; set; }
     }
 }
