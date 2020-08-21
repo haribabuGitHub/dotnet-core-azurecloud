@@ -109,7 +109,7 @@ export class OrghlookupComponent extends BaseComponent
     if (val !== undefined) {
       this.treeResultValue = val;
       if (val !== undefined) {
-        this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code').label;
+        this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
       }
       switch (this.lookupType) {
         case ELookupType.SINGLE:
@@ -119,12 +119,24 @@ export class OrghlookupComponent extends BaseComponent
             targetValue.desc = val.lastName;
             targetValue.shortCode = val.code;
           }
-          this.currentSelectedNode = val;
+          this.currentSelectedNode = val.id <= 0 ? undefined : val;
           this.showSelected(targetValue, true);
           break;
         default:
           break;
       }
+    } else {
+      switch (this.lookupType) {
+      case ELookupType.SINGLE:
+          let targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
+          this.currentLevel= '';
+          this.treeResultValue = targetValue;
+          this.currentSelectedNode = null;
+          this.searchSpecificBranch = false;
+          this.showSelected(targetValue, true);
+        break;
+    }
+
     }
   }
 
@@ -310,6 +322,7 @@ export class OrghlookupComponent extends BaseComponent
       setTimeout(() => {
         this.reloadTree = false;
       });
+      this.treeresult = undefined;
       this.sidenav.close();
     } else {
       this.sidenav.open();
@@ -360,6 +373,7 @@ export class OrghlookupComponent extends BaseComponent
     this.defaultOrghLevel = 1009;
     this.state = { id: 0, shortCode: '', desc: '' };
     this.effdatefilter = false;
+    this.searchSpecificBranch = false;
   }
   searchClickFn = (event) => {
     switch (event) {
@@ -392,6 +406,7 @@ export class OrghlookupComponent extends BaseComponent
       default:
         break;
     }
+    this.treeresult = undefined;
   }
 
   treeView = () => {
@@ -421,6 +436,7 @@ export class OrghlookupComponent extends BaseComponent
     params = params.append('effdatefilter', this.effdatefilter.toString());
 
     this.treeRequest.params = params;
+    this.treeresult = undefined;
   }
 
   gridView = () => {
