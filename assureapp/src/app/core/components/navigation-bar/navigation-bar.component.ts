@@ -149,10 +149,10 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       routeNavigationOnClose(this);
     } else {
       const options = {
-        title: 'Confirmation',
-        message: 'Data has been changed. Are you sure you want to navigate?',
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.cancelChanges,
         cancelText: 'Cancel',
-        confirmText: 'Confirm'
+        confirmText: this.config.configservice.Resource.confirmTitle
       };
 
       this.confirmationDialogService.confirm(options);
@@ -173,7 +173,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
 function routeNavigationOnClose(vm) {
   vm.currentRoute = [];
-  vm.router.navigateByUrl('/');
   vm.workScreens.splice(vm.currentWorkScreenIndex, 1);
   vm.routeNavigationService.removeWorkScreen(vm.currentWorkScreenIndex);
+  vm.router.navigateByUrl('/');
 }

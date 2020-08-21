@@ -9,6 +9,7 @@ export interface IFilter {
     headerName: string;
     chipText: string;
     hide: boolean;
+    filter?: boolean;
     type?: string;
     value?: string;
 }
