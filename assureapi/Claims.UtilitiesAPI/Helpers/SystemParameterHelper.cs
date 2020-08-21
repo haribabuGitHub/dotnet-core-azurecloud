@@ -18,6 +18,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.UtilitiesAPI.Controllers;
+    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
@@ -134,13 +135,13 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 using (var httpClient = new HttpClient())
                 {
-                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("RiskmasterBaseUrl"));
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
                     httpClient.DefaultRequestHeaders.Accept.Clear();
                     httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
                     httpClient.DeleteAsync("riskmasterapi/syssettings/clear");
@@ -260,7 +261,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
                     var response = httpClient.GetAsync("pages/574/resources");

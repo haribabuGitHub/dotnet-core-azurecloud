@@ -44,7 +44,7 @@
       </ng-container>
     </ng-container>
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
-      <input matInput *ngIf="displayValue ===''" focus="true" placeholder="Search...." #searchInput
+      <input [name]="id" matInput *ngIf="displayValue ===''" focus="true" placeholder="Search...." #searchInput
         [formControl]="lookupCtrl" class="mat-input-element" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
       <!-- <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
         float: right;
@@ -68,7 +68,7 @@
 </ng-template>
 
 <ng-template #estimateTemplate>
-  <input matInput *ngIf="!hideTemplateBox" focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
+  <input [name]="id" matInput *ngIf="!hideTemplateBox" focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
     #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" />
   <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
       float: right;
@@ -100,7 +100,7 @@
     </ng-container>
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
       <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
-        <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
+        <input [name]="id" matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
           #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
 
         <div class="mat-select-arrow-wrapper" (click)="open($event)" style="right: 0;
@@ -124,7 +124,7 @@
 
 <ng-template #estimateMultiTemplate>
   <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
-    <input matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
+    <input [name]="id" matInput focus="true" placeholder="Search...." #searchInput [formControl]="lookupCtrl"
       #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
     <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">
       <span class="material-icons" style="line-height: 1.5">
@@ -159,7 +159,7 @@
       <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
     </div>
     <ng-content *ngIf="customtoolbar" select="[content='toolbar']"></ng-content>
-    <assureclaims-common-grid *ngIf="showGrid" [gridid]="id" [paging]="true" [width]="gridwidth"
+    <assureclaims-common-grid *ngIf="showGrid" [gridid]="'grid'+id" [paging]="true" [width]="gridwidth"
       [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)"
       [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"

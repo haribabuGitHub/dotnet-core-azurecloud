@@ -34,16 +34,15 @@ export class InterceptorService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (!request.url.endsWith('.json')) {
       this._loaderService.show();
+      this.processRequest();
     }
 
     const header = new HttpHeaders();
     const headerJson = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: 'bearer ' + ((localStorage.getItem('rma.csc.com.session') == null) ?
-        '' : localStorage.getItem('rma.csc.com.session').replace(/\"/g, '')),
-      // clientId: '' + localStorage.getItem('rma.csc.com.clientId') == null ?
-      //   localStorage.getItem('rma.csc.com.clientId') : '0'
+      Authorization: 'bearer ' + this._localStorageService.get('session') as string,
+      clientId: this._localStorageService.get('clientId') as string
     };
     const headersConfig = new HttpHeaders(headerJson);
 
@@ -112,82 +111,86 @@ export class InterceptorService implements HttpInterceptor {
   }
 
   processRequest = () => {
-    const configData = this.config.configservice;
-    let newDateTime = new Date().getTime() / 1000;
-    let newTime = Math.trunc(newDateTime);
-    let currentAccessToken = this._localStorageService.get('session') as string;
-    let isCognitoAuthentication = this._localStorageService.get('isCognitoAuthentication');
-    if (currentAccessToken != null && isCognitoAuthentication != null && isCognitoAuthentication == "true") {
-      let splitToken = currentAccessToken.split('.');
-      let decodeToken = atob(splitToken[1]);
-      let tokenObj = JSON.parse(decodeToken);
-      let newTimeMin = ((newTime) + (5 * 60));
-      let refreshedAccessToken;
-      let refreshedIdToken;
-      if (newTimeMin > tokenObj.exp && !(this._localStorageService.get('refreshtokenstatus'))) {
-        this._localStorageService.set('refreshtokenstatus', true);
-        let userpooldata: AmazonCognitoIdentity.ICognitoUserPoolData = {
-          UserPoolId: this._localStorageService.get('cognito-UserPoolId'),
-          ClientId: this._localStorageService.get('cognito-UserPoolClientId')
-        };
+    try {
+      const configData = this.config.configservice;
+      const newDateTime = new Date().getTime() / 1000;
+      const newTime = Math.trunc(newDateTime);
+      const currentAccessToken = this._localStorageService.get('session') as string;
+      const isCognitoAuthentication = this._localStorageService.get('isCognitoAuthentication');
+      if (currentAccessToken != null && isCognitoAuthentication != null && isCognitoAuthentication == "true") {
+        const splitToken = currentAccessToken.split('.');
+        const decodeToken = atob(splitToken[1]);
+        const tokenObj = JSON.parse(decodeToken);
+        const newTimeMin = ((newTime) + (5 * 60));
+        let refreshedAccessToken;
+        let refreshedIdToken;
+        if (newTimeMin > tokenObj.exp && !(this._localStorageService.get('refreshtokenstatus'))) {
+          this._localStorageService.set('refreshtokenstatus', true);
+          const userpooldata: AmazonCognitoIdentity.ICognitoUserPoolData = {
+            UserPoolId: this._localStorageService.get('cognito-UserPoolId'),
+            ClientId: this._localStorageService.get('cognito-UserPoolClientId')
+          };
 
-        var userPool = new AmazonCognitoIdentity.CognitoUserPool(userpooldata);
-        var userData = {
-          Username: tokenObj.username,
-          Pool: userPool
-        };
+          const userPool = new AmazonCognitoIdentity.CognitoUserPool(userpooldata);
+          const userData = {
+            Username: tokenObj.username,
+            Pool: userPool
+          };
 
-        var IdToken = new AmazonCognitoIdentity.CognitoIdToken({ IdToken: this._localStorageService.get('cognito-idToken') });
-        var AccessToken = new AmazonCognitoIdentity.CognitoAccessToken({ AccessToken: this._localStorageService.get('cognito-accesstoken') });
-        var tokenData = { 'IdToken': IdToken, 'AccessToken': AccessToken };
-        var session = new AmazonCognitoIdentity.CognitoUserSession(tokenData);
+          const IdToken = new AmazonCognitoIdentity.CognitoIdToken({ IdToken: this._localStorageService.get('cognito-idToken') });
+          const AccessToken = new AmazonCognitoIdentity.CognitoAccessToken(
+            { AccessToken: this._localStorageService.get('cognito-accesstoken') });
+          const tokenData = { IdToken, AccessToken };
+          const session = new AmazonCognitoIdentity.CognitoUserSession(tokenData);
 
-        var sessionData = {
-          IdToken: this._localStorageService.get('cognito-idToken'),
-          AccessToken: this._localStorageService.get('cognito-accesstoken'),
-          RefreshToken: this._localStorageService.get('cognito-refreshToken')
-        };
+          const sessionData = {
+            IdToken: this._localStorageService.get('cognito-idToken'),
+            AccessToken: this._localStorageService.get('cognito-accesstoken'),
+            RefreshToken: this._localStorageService.get('cognito-refreshToken')
+          };
 
-        let cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
-        cognitoUser.setSignInUserSession(sessionData as any);
-        // cognitoUser.setSignInUserSession = sessionData;
-        (cognitoUser as any).signInUserSession = session;
+          const cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
+          cognitoUser.setSignInUserSession(sessionData as any);
+          // cognitoUser.setSignInUserSession = sessionData;
+          (cognitoUser as any).signInUserSession = session;
 
-        var refresh_token = new AmazonCognitoIdentity.CognitoRefreshToken({
-          RefreshToken: this._localStorageService.get('cognito-refreshToken')
-        });
-        //cognitoUser.refreshSession(refresh_token, (refErr, session) => {
-        cognitoUser.refreshSession(refresh_token, function (refErr, session) {
-          if (refErr) {
-            throw refErr;
-          }
-          else {
-            var cognitoUserSession = session;
-            refreshedIdToken = cognitoUserSession.getIdToken().jwtToken;
-            refreshedAccessToken = cognitoUserSession.getAccessToken().jwtToken;
+          const refresh_token = new AmazonCognitoIdentity.CognitoRefreshToken({
+            RefreshToken: this._localStorageService.get('cognito-refreshToken')
+          });
+          //cognitoUser.refreshSession(refresh_token, (refErr, session) => {
+          cognitoUser.refreshSession(refresh_token, function (refErr, session) {
+            if (refErr) {
+              throw refErr;
+            } else {
+              const cognitoUserSession = session;
+              refreshedIdToken = cognitoUserSession.getIdToken().jwtToken;
+              refreshedAccessToken = cognitoUserSession.getAccessToken().jwtToken;
 
-            var config = {
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'bearer ' + this._localStorageService.get('session'),
-                'clientId': this._localStorageService.get('clientId'),
-                'IsFromUX': true,
-                'ViewId': this._localStorageService.get('currentViewId')
+              const config = {
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'bearer ' + this._localStorageService.get('session'),
+                  'clientId': this._localStorageService.get('clientId'),
+                  'IsFromUX': true,
+                  'ViewId': this._localStorageService.get('currentViewId')
+                }
               }
+              this.http.post(configData.SERVER.RMASERVER + '/riskmasterapi/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
+                .then(function (response) {
+                  this._localStorageService.set('session', refreshedAccessToken);
+                  this._localStorageService.set('cognito-idToken', refreshedIdToken);
+                  this._localStorageService.set('cognito-accesstoken', refreshedAccessToken);
+                  this._localStorageService.set('refreshtokenstatus', false);
+                  this._localStorageService.set('Cognito-RefreshActivity', new Date());
+
+                });
             }
-            this.http.post(configData.SERVER.RMASERVER + '/riskmasterapi/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
-              .then(function (response) {
-                this._localStorageService.set('session', refreshedAccessToken);
-                this._localStorageService.set('cognito-idToken', refreshedIdToken);
-                this._localStorageService.set('cognito-accesstoken', refreshedAccessToken);
-                this._localStorageService.set('refreshtokenstatus', false);
-                this._localStorageService.set('Cognito-RefreshActivity', new Date());
+          });
 
-              });
-          }
-        });
-
+        }
       }
+    } catch (ex) {
+      console.log('isCognitoAuthentication', ex);
     }
   }
 

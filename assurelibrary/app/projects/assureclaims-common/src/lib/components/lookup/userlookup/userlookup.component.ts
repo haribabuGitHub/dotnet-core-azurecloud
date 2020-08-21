@@ -68,6 +68,8 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   gridId: string = '';
   rowIdentity: string = '';
   resources: any;
+  quickLookupRequest: IRequest;
+  enableQuickLookup: boolean = false;
   constructor(private commonServiceEvent: Helper, private lookupService: LookupService,) {
     super();
   }
@@ -119,8 +121,8 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
           this.getGroupsList();
           break;
       }
-      this.selectedIndex = tabInfo.index;      
-      setTimeout(() => {this.baseLookup.showGrid = true });
+      this.selectedIndex = tabInfo.index;
+      setTimeout(() => { this.baseLookup.showGrid = true });
       //this.baseLookup.reloadLookupGrid();
     }
   }
@@ -129,31 +131,35 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     let returnValue = false;
     switch (ev.eventtype) {
       case EventType.CLICK:
-        if (ev.cell && ev.cell.colId == 'isFavorite') {    
+        if (ev.cell && ev.cell.colId == 'isFavorite') {
           const row = ev.data;
           if (row && row._options && row._options.links) {
-            let link = row._options.links.filter((x) => (x.rel &&  x.rel.toLowerCase() === 'update' && x.method && x.method.toLowerCase() === 'patch'));
-            if(link.length > 0)
-            {
-              let request:IRequest = {
+            let link = row._options.links.filter((x) => (x.rel && x.rel.toLowerCase() === 'update' && x.method && x.method.toLowerCase() === 'patch'));
+            if (link.length > 0) {
+              let request: IRequest = {
                 url: link[0].href,
                 methodtype: EMethod.PATCH,
                 body: {
                   IsFavorite: !row.isFavorite
-                } 
+                }
               };
               this.lookupService.updateFavoriteUser(request).subscribe((response) => {
                 this.baseLookup.showGrid = false;
-                if (response == true) {                
+                if (response == true) {
                   returnValue = false;
                 }
-                setTimeout(() => {this.baseLookup.showGrid = true }, 100);
+                setTimeout(() => { this.baseLookup.showGrid = true }, 100);
               });
             }
           }
         }
+        else
+        {
+          returnValue = true;
+        }
         break;
       default:
+        returnValue = true;
         break;
     }
     return returnValue;
@@ -234,12 +240,16 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
       this.getUsersList();
     else if (this.userlookupoptions.indexOf(EUserLookupOptions.Groups) >= 0)
       this.getGroupsList();
+    if (this.userGridRequest) {
+      this.enableQuickLookup = true;
+      this.quickLookupRequest = this.userGridRequest;
+    }
   }
 
-  private GetLookupResources(): void{
+  private GetLookupResources(): void {
     this.lookupService.getResource(this.lookupResourceRequest).subscribe((resource: any) => {
-      if(resource && resource._embedded && resource._embedded.pageResources)
-				this.resources = resource._embedded.pageResources;
+      if (resource && resource._embedded && resource._embedded.pageResources)
+        this.resources = resource._embedded.pageResources;
     });
   }
 }

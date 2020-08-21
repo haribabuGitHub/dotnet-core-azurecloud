@@ -277,6 +277,7 @@ ul {
 
 .card-body-display {
   display: flex;
+  padding: .5rem;
 }
 
 .card-rounded {
@@ -526,10 +527,6 @@ ul {
   border-radius: .75rem !important;
 }
 
-.card-body-display {
-  display: flex;
-}
-
 .card-rounded {
   padding: .25em;
   border: initial;
@@ -769,4 +766,8 @@ mark, .mark {
 
 a{
   cursor: pointer;
+}
+
+.cursorDefault{
+  cursor: default !important;
 }
