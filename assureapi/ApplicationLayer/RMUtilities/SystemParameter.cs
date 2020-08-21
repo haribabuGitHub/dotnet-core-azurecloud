@@ -112,7 +112,7 @@ namespace Claims.Application.RMUtilities
 
 
 		private Hashtable arrSystemFields;
-        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "bin/umFile.txt";
+        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "/umFile.txt";
         bool IsUseMaster = false;
         private string strUserName = string.Empty; 
         private int intUserId = 0;
@@ -2939,7 +2939,7 @@ namespace Claims.Application.RMUtilities
 
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
                 {
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                     p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                     return p_objXmlDoc;
                 }
@@ -2957,7 +2957,7 @@ namespace Claims.Application.RMUtilities
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
                 }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3020,8 +3020,8 @@ namespace Claims.Application.RMUtilities
 
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
                 {
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                     return p_objXmlDoc;
                 }
 
@@ -3554,7 +3554,7 @@ namespace Claims.Application.RMUtilities
 
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date <= updateDate.AddDays(3)))
                 {
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                     p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
                     return p_objXmlDoc;
                 }
@@ -3567,7 +3567,7 @@ namespace Claims.Application.RMUtilities
                 else
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3625,19 +3625,13 @@ namespace Claims.Application.RMUtilities
                     string evaluationDay = RMCryptography.EncryptString(evalDays);
                     parms.Add("evaluationDays", evaluationDay);
                     DbFactory.ExecuteNonQuery(ConnectString, sQL, parms);
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1 :" + evalDays;
-                    p_objXmlDoc.SelectSingleNode("//control[@name='FormMode']").InnerText = "close";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                 }
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='LabelMsg']")).SetAttribute("type", "labelonly");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label']")).SetAttribute("type", "hidden");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Password']")).SetAttribute("type", "hidden");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Label']")).Attributes.RemoveNamedItem("title");
-                    ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='Password']")).Attributes.RemoveNamedItem("title");
                 }
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3695,8 +3689,8 @@ namespace Claims.Application.RMUtilities
                 DateTime.TryParseExact(licensedate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
                 {
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-2";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                     return p_objXmlDoc;
                 }
                 if ((sPwdKey == RMUTIL.GetEncryptedKey(clientDsn, "SYSTA", ConnectString, m_iClientId, linkCount, licensedate, configKeys, connectionStrings) || IsUseMaster) && !inValidPasswd)
@@ -3707,7 +3701,7 @@ namespace Claims.Application.RMUtilities
                 else
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
