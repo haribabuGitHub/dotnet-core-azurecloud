@@ -47,16 +47,20 @@ export class PolicysectionComponent implements OnInit, OnChanges {
   }
   
   
-    if(value=='' || value<0)
+    if(value==='' || value < 1)
      {
-      this.parentFormGroup.get(name).setValue(0);
+      this.parentFormGroup.get(name).setValue(1);
      }
-	 
+     
+     else if (value > 2147483647)
+     {
+
+      this.parentFormGroup.get(name).setValue(2147483647);
+     }
      else{
 
       this.parentFormGroup.get(name).setValue(value);
      }
-  
 	  
   }
 
