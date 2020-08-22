@@ -250,9 +250,15 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
 
   rowSelection = () => {
     const selectedRows = this.commonServiceEvent.gridSelectedRows.toJS();
-    this.result = selectedRows;
-    this.isPanelOpen = false;
-    this.lookupEvent.emit(Action.ADD);
+    if (selectedRows == null || selectedRows.length <= 0) {
+      this.lookupEvent.emit(Action.NOSELECTEDROW);
+    }
+    else {
+      this.result = selectedRows;
+      this.isPanelOpen = false;
+      this.lookupEvent.emit(Action.ADD);
+      this.commonServiceEvent.clearGridSelectedRow();
+    }
   }
 
   calcGridWidth = () => {

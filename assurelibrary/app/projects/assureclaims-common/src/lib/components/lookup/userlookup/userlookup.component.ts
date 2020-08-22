@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef, ViewEncapsulation } from '@angular/core';
-import { IRequest, EMethod } from '../../../models/startup/configuration.model';
+import { IRequest, EMethod, EAction } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { ELookupType, Mode, GridMode, EUserLookupOptions } from '../../../models/lookup/lookup';
 import { IUsers } from '../../../models/lookup/lookup.model';
@@ -10,6 +10,8 @@ import { Helper } from '../../../helpers/grid/helper';
 import { EventType } from '../../../models/grid/grid.model';
 import { LookupService } from '../../../services/lookup/lookup.service';
 import { Observable } from 'rxjs';
+import { MessageService } from './../../../services/toaster/message.service';
+import { Action } from 'rxjs/internal/scheduler/Action';
 
 @Component({
   selector: 'assureclaims-common-user-lookup',
@@ -60,6 +62,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
 
   resultValue;
   selectedIndex: number = 0;
+  selectedTab: EUserLookupOptions;
   allowMyUsers: boolean = false;
   allowUsers: boolean = false;
   allowGroups: boolean = false;
@@ -70,7 +73,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   resources: any;
   quickLookupRequest: IRequest;
   enableQuickLookup: boolean = false;
-  constructor(private commonServiceEvent: Helper, private lookupService: LookupService,) {
+  constructor(private commonServiceEvent: Helper, private lookupService: LookupService, private messageService: MessageService) {
     super();
   }
 
@@ -83,6 +86,22 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   registerOnTouchFn = () => { };
 
   lookupEvent = (value) => {
+    switch (value) {
+      case EAction.NOSELECTEDROW:
+        switch (this.selectedTab) {
+          case EUserLookupOptions.MyUsers:
+          case EUserLookupOptions.Users:
+            this.messageService.Error(this.resources.usersselectionerror);
+            break;
+          case EUserLookupOptions.Groups:
+            this.messageService.Error(this.resources.groupsselectionerror);
+            break;
+        }
+        break;
+      case EAction.PANELOPEN:
+        this.selectedIndex = 0;
+        break;
+    }
   };
 
   getMyUsersList = () => {
@@ -90,6 +109,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridId = "myusersgrid";
     this.rowIdentity = "users";
     this.gridRequest = this.myUserGridRequest;
+    this.selectedTab = EUserLookupOptions.MyUsers;
   }
 
   getUsersList = () => {
@@ -97,6 +117,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridId = "usersgrid";
     this.rowIdentity = "users";
     this.gridRequest = this.userGridRequest;
+    this.selectedTab = EUserLookupOptions.Users;
   }
 
   getGroupsList = () => {
@@ -104,6 +125,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
     this.gridId = "groupsgrid";
     this.rowIdentity = "groups";
     this.gridRequest = this.groupGridRequest;
+    this.selectedTab = EUserLookupOptions.Groups;
   }
 
   tabSelection = (tabInfo) => {
@@ -140,21 +162,22 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
                 url: link[0].href,
                 methodtype: EMethod.PATCH,
                 body: {
-                  IsFavorite: !row.isFavorite
+                  IsFavorite: row.isFavorite
                 }
               };
               this.lookupService.updateFavoriteUser(request).subscribe((response) => {
-                this.baseLookup.showGrid = false;
-                if (response == true) {
-                  returnValue = false;
+                if (this.selectedTab == EUserLookupOptions.MyUsers) {
+                  this.baseLookup.showGrid = false;
+                  if (response == true) {
+                    returnValue = false;
+                  }
+                  setTimeout(() => { this.baseLookup.showGrid = true }, 100);
                 }
-                setTimeout(() => { this.baseLookup.showGrid = true }, 100);
               });
             }
           }
         }
-        else
-        {
+        else {
           returnValue = true;
         }
         break;
@@ -182,7 +205,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
         }
         if (val.constructor === Array) {
           val.forEach(element => {
-            const filteredValue = this.resultValue.filter((x) => (x.id === element.id && x.type === element.type));
+            const filteredValue = this.resultValue.filter((x) => (x.id === element.id && (x.type != null && element.type != null && x.type.toLowerCase() === element.type.toLowerCase())));
             if (filteredValue == null || (filteredValue != null && filteredValue.length === 0) && element != null && element.id > 0) {
               resultValues.push(element);
             }
@@ -240,6 +263,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
       this.getUsersList();
     else if (this.userlookupoptions.indexOf(EUserLookupOptions.Groups) >= 0)
       this.getGroupsList();
+    this.selectedIndex = 0;
     if (this.userGridRequest) {
       this.enableQuickLookup = true;
       this.quickLookupRequest = this.userGridRequest;
