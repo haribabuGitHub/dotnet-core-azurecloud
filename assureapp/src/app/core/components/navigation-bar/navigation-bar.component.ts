@@ -142,6 +142,28 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
   }
 
+  navigate = (url) => {
+    let isFormDirty = false;
+    this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
+    if (!isFormDirty) {
+      routeNavigationOnClose(this, url);
+    } else {
+      const options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.cancelChanges,
+        cancelText: 'Cancel',
+        confirmText: this.config.configservice.Resource.confirmTitle
+      };
+
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          routeNavigationOnClose(this, url);
+        }
+      });
+    }
+  }
+
   close = () => {
     let isFormDirty = false;
     this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
@@ -171,9 +193,13 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
 }
 
-function routeNavigationOnClose(vm) {
+function routeNavigationOnClose(vm, route = null) {
   vm.currentRoute = [];
   vm.workScreens.splice(vm.currentWorkScreenIndex, 1);
   vm.routeNavigationService.removeWorkScreen(vm.currentWorkScreenIndex);
-  vm.router.navigateByUrl('/');
+  if (route === null) {
+    vm.router.navigateByUrl('/');
+  } else {
+    vm.router.navigateByUrl(route);
+  }
 }
