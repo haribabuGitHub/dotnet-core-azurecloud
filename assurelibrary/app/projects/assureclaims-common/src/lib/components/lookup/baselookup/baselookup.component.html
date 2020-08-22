@@ -142,7 +142,7 @@
 </ng-template>
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
-    <div style="padding: 15px;height:100vh;">
+    <div style="padding: 15px;" class="base-lookup-grid_height">
         <div class="mb-2 mt-2 btnhieght" *ngIf="defaulttoolbar">
             <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
         </div>
@@ -153,12 +153,12 @@
     </div>
 </ng-template>
 <assureclaims-common-dialog #activationdialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
-    <div class="modal-content" style="position: inherit;">
+    <div class="modal-content" style="position: inherit;" class="base-lookup-dialog">
         <div class="modal-header">
             <assureclaims-common-label [text]="label"></assureclaims-common-label>
         </div>
     </div>
-    <div class="modal-body">
+    <div class="modal-body baselookup-modal-body">
         <ng-container *ngTemplateOutlet="gridTemplate; context:{width: 800, close: false}"></ng-container>
     </div>
 </assureclaims-common-dialog>
