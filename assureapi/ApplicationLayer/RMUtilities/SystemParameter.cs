@@ -716,7 +716,7 @@ namespace Claims.Application.RMUtilities
                                 objElm.InnerText = remainingCount + ":" + totalCount;
                         }
                         else
-                            objElm.InnerText = "Off:Off";
+                            objElm.InnerText = "0:0";
                     }
                     
                     objElm = null;
