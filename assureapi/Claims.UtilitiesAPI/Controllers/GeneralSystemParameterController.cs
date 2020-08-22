@@ -105,7 +105,7 @@ namespace Claims.UtilitiesAPI.Controllers
             string sreturnValue = string.Empty;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
-            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter);
+            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.logger);
 
             foreach (ActivationCodeParams activationCodeParams in licenseModules)
             {
