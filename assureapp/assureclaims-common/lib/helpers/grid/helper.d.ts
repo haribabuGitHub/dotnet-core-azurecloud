@@ -10,6 +10,7 @@ export declare class Helper {
     gridSelectedRows: Immutable.List<any[]>;
     gridEventRequest(eventType: string, gridRequest: IRequest): void;
     gridSelectedRow(rows?: any): any;
+    clearGridSelectedRow(): void;
     gridAdditonalParams(gridId: string, additionalParams?: any): any;
     loadGridOptions(option: any): GridOptions;
     onGridReady(params: any): void;
