@@ -10,6 +10,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;   
 
@@ -54,7 +55,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="eventDate">The event date.</param>
         /// <param name="policyDate">The policy date.</param>
         /// <returns></returns>
-        public Task<List<OrgHierarchyElement>> GetOrgHierarchyChildren(IConfiguration configKeys, IUrlHelper url, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "");
+        public Task<List<OrgHierarchyElement>> GetOrgHierarchyChildren(IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, IUrlHelper url, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "");
 
         /// <summary>
         /// Gets the org hierarchy list by level.
@@ -116,7 +117,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_tableName">Name of the p table.</param>
         /// <param name="p_lRowId">The p l row identifier.</param>
         /// <returns></returns>
-        public Task<OrganisationHierarchyTree> GetOrgHierarchySearchData(IConfiguration configKeys, string format, IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0);
+        public Task<OrganisationHierarchyTree> GetOrgHierarchySearchData(IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, string format, IUrlHelper urlHelper, long m_OrgHierarchySettings, SysSettings sysSettings, bool isOracleDatabase, string nodeCategory, string p_searchCriteria, string cityName, long stateId, string zipCode, string p_sChkFilter, long nodeId = 0, string treeNode = "", bool isLookup = false, long entityId = 0, string p_tableName = "", long p_lRowId = 0);
 
         /// <summary>
         /// Gets the org hierarchy TreeView.
@@ -142,7 +143,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_policyDate">The p policy date.</param>
         /// <param name="lSelectedId">The l selected identifier.</param>
         /// <returns></returns>
-        public OrganisationHierarchyTree GetOrgHierarchyTreeView(IConfiguration configKeys, string format, IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long));
+        public OrganisationHierarchyTree GetOrgHierarchyTreeView(IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, string format, IUrlHelper urlHelper, string allowedLevel, string p_sOrgCat, string p_sChkFilter, bool bLookup, long m_OrgHierarchySettings, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long));
 
         /// <summary>
         /// Gets the org hierarchy custom TreeView.
@@ -168,6 +169,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="p_policyDate">The p policy date.</param>
         /// <param name="lSelectedId">The l selected identifier.</param>
         /// <returns></returns>
-        public CustomOrganizationHierarchy GetOrgHierarchyCustomTreeView(IConfiguration configKeys, IUrlHelper url, int entityid, string allowedLevel, string p_sChkFilter, bool bLookup, long maximumNumberItem, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long));
+        public CustomOrganizationHierarchy GetOrgHierarchyCustomTreeView(IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, IUrlHelper url, int entityid, string allowedLevel, string p_sChkFilter, bool bLookup, long maximumNumberItem, bool p_bLoadLevel = false, string p_tableName = "", bool p_bExpand = true, long p_lLevel = 0, long nodeId = 0, long p_lRowId = 0, string sSelectedLevel = "", string nodeCategory = "", string p_sParent = "", string p_eventDate = "", string p_claimDate = "", string p_policyDate = "", long lSelectedId = default(long));
     }
 }

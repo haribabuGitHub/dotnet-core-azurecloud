@@ -515,7 +515,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
             else
             {
-                objOrganisationHierarchyData.Links = this.NoNavigationPage();
+                objOrganisationHierarchyData.Links = this.NoNavigationPage(urlHelper, configuration);
             }
 
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
@@ -531,12 +531,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="orgHierarchyList"></param>
         /// <param name="start"></param>
         /// <param name="pageSize"></param>
-        internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, OrgHierarchyList orgHierarchyList, int start, int pageSize)
+        internal void NoRecord(UserLogin userlogin, OrganisationHierarchyData objOrganisationHierarchyData, OrgHierarchyList orgHierarchyList, int start, int pageSize, IHttpContextAccessor httpContextAccessor, IConfiguration configuration)
         {
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
             objOrganisationHierarchyData.Total = 0;
-            objOrganisationHierarchyData.Links = this.NoNavigationPage();
+            objOrganisationHierarchyData.Links = this.NoNavigationPage(httpContextAccessor, configuration);
             objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
             objOrganisationHierarchyData.Count = 0;
@@ -546,11 +546,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// Noes the data found response.
         /// </summary>
         /// <returns></returns>
-        internal OrganisationHierarchyTree NoDataFoundResponse()
+        internal OrganisationHierarchyTree NoDataFoundResponse(IHttpContextAccessor httpContextAccessor, IConfiguration configuration)
         {
             OrganisationHierarchyTree objOrganizationHierarchy = new OrganisationHierarchyTree();
             objOrganizationHierarchy.Embedded = new OrganizationHierarchy();
-            objOrganizationHierarchy.Links = this.NoNavigationPage();
+            objOrganizationHierarchy.Links = this.NoNavigationPage(httpContextAccessor, configuration);
             objOrganizationHierarchy.OrgLevelList = this.GetOrgLevelList(this.connectionString);
             return objOrganizationHierarchy;
         }
@@ -5118,15 +5118,28 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <summary>
         /// Noes the navigation page.
         /// </summary>
+        /// <param name="httpcontextaccessor"></param>
+        /// <param name="configuration"></param>
         /// <returns></returns>
-        internal NavigationLinks NoNavigationPage()
+        internal NavigationLinks NoNavigationPage(IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
+            string self = string.Empty;
+            try
+            {
+                PageLinkBuilder paging = new PageLinkBuilder();
+                var request = httpcontextaccessor.HttpContext;
+                bool isHttps = request.Request.IsHttps;
+                var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
+                string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
+                self = !request.Request.QueryString.HasValue ? baseRequestUrl : string.Concat(baseRequestUrl, request.Request.QueryString);
+            }
+            catch { }
             NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = string.Empty };
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = string.Empty };
+            navigationLinks.Self = new Self() { Href = self };
             return navigationLinks;
         }
 

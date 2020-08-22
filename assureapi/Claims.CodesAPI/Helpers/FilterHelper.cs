@@ -80,7 +80,7 @@ namespace Claims.CodesAPI.Helpers
             string sColumnName = string.Empty;
             bool m_bIsOracle = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE);
             bool bOracleCaseInSensitive = m_bIsOracle && ((oracleCaseIns == 1 || oracleCaseIns == -1) ? true : false);
-            string filterString = "shortcode,desc,parentdesc";
+            string filterString = "shortcode,desc,parentcode";
             List<string> filterColumns = new List<string>();
             filterColumns = filterString.Split(",").ToList();
             string sShortCode = "CODES.SHORT_CODE";
@@ -103,7 +103,6 @@ namespace Claims.CodesAPI.Helpers
             sShortCode = bOracleCaseInSensitive ? " UPPER(" + sShortCode + ") " : " " + sShortCode + " ";
             sDesc = bOracleCaseInSensitive ? " UPPER(" + sDesc + ") " : " " + sDesc + " ";
             sParentDesc = bOracleCaseInSensitive ? " UPPER(" + sParentDesc + ") " : " " + sParentDesc + " ";
-            
             string sQuickLookupValue = requestParams.ContainsKey("qklookupvalue") ? requestParams.Where(x => x.Key.Contains("qklookupvalue")).FirstOrDefault().Value : string.Empty;
             if (!string.IsNullOrEmpty(sQuickLookupValue))
             {
@@ -149,7 +148,7 @@ namespace Claims.CodesAPI.Helpers
                         if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
                         {
                             filtervalue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(value).ToUpper() : WebUtility.HtmlDecode(value);
-                            string columnName = key.ToLower() == "shortcode" ? sShortCode : key.ToLower() == "desc" ? sDesc : key.ToLower() == "parentdesc" ? sParentDesc : string.Empty;
+                            string columnName = key.ToLower() == "shortcode" ? sShortCode : key.ToLower() == "desc" ? sDesc : key.ToLower() == "parentcode" ? sParentDesc : string.Empty;
                             filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
                         }
 
