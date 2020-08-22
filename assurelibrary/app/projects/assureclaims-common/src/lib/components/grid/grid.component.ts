@@ -172,6 +172,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit {
     this.gridApi = params.api;
     this.gridColumnApi = params.columnApi;
     this.gridService.getData(this.gridRequest).subscribe((response) => {
+	  this.commonServiceEvent.gridSelectedRows = Immutable.List([]);
       this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.gridOptions.rowData = response._embedded[this.node];
       //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
