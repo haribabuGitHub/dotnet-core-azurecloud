@@ -52,7 +52,7 @@ namespace Claims.CodesAPI.Models
         internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList.Links = new PageNavigationLinks();
+            objLookupCodeList.Links = new NavigationLinks();
             objLookupCodeList.Count = objdynamic.Codes.Count;
             objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
@@ -125,11 +125,11 @@ namespace Claims.CodesAPI.Models
         /// <param name="total">The total.</param>
         /// <param name="configuration">The configuration.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
-        internal static PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration)
+        internal static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
 
-            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };

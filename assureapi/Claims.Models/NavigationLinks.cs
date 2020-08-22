@@ -1,10 +1,10 @@
 ﻿// <copyright file="NavigationLinks.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.ResourceAPI.Models
+namespace Claims.Models
 {
     /// <summary>
-    /// Page NavigationLinks class.
+    /// PageNavigationLinks class.
     /// </summary>
     public class NavigationLinks
     {
@@ -59,6 +59,20 @@ namespace Claims.ResourceAPI.Models
         /// The last.
         /// </value>
         public Last Last { get; set; }
+    }
+
+    /// <summary>
+    /// Get set Self Page URL.
+    /// </summary>
+    public class Self
+    {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
+        public string Href { get; set; }
     }
 
     /// <summary>

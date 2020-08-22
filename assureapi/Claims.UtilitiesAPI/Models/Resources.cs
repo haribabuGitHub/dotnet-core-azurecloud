@@ -3,6 +3,7 @@
 // </copyright>
 namespace Claims.UtilitiesAPI.Models
 {
+    using Claims.Models;
     using Newtonsoft.Json;
 
     /// <summary>
