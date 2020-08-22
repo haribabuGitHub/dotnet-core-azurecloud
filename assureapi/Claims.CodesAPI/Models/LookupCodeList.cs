@@ -6,7 +6,6 @@
 namespace Claims.CodesAPI.Models
 {
     using System.Collections.Generic;
-    using System.Text.Json.Serialization;
     using Claims.Models;
     using Newtonsoft.Json;
 
@@ -29,7 +28,7 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonProperty("_links")]
-        public PageNavigationLinks Links { get; set; }
+        public NavigationLinks Links { get; set; }
 
         /// <summary>
         /// Gets or sets Embedded.

@@ -1,13 +1,25 @@
 ﻿// <copyright file="NavigationLinks.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.OrganisationHierarchyAPI.Models
+namespace Claims.Models
 {
     /// <summary>
     /// PageNavigationLinks class.
     /// </summary>
     public class NavigationLinks
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NavigationLinks"/> class.
+        /// </summary>
+        public NavigationLinks()
+        {
+            this.Self = new Self();
+            this.First = new First();
+            this.Prev = new Prev();
+            this.Next = new Next();
+            this.Last = new Last();
+        }
+
         /// <summary>
         /// Gets or sets the self.
         /// </summary>

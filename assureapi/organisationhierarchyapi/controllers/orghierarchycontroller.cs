@@ -367,6 +367,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                                     objOrganizationHierarchy = objOrgHierarchyHelper.NoDataFoundResponse(this.httpContextAccessor, this.configKeys);
                                 }
 
+                                objOrganizationHierarchy.Links = objOrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
                                 return new OkObjectResult(objOrganizationHierarchy);
                             }
                             else
@@ -379,6 +380,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                             objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.configKeys, this.httpContextAccessor, format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
                             if (format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                             {
+                                objOrganizationHierarchy.Links = objOrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
                                 return new OkObjectResult(objOrganizationHierarchy);
                             }
                             else
@@ -433,6 +435,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
                 default:
                     {
                         objOrganizationHierarchy = this.organisationHierarchy.GetOrgHierarchyTreeView(this.configKeys, this.httpContextAccessor, format, this.Url, allowedLevel, defaultLevel, effdatefilter, isfromlookup, maximumNumberItem);
+                        objOrganizationHierarchy.Links = objOrgHierarchyHelper.SetLinksData(this.configKeys, this.httpContextAccessor);
                     }
 
                     break;

@@ -3,10 +3,10 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
+using Newtonsoft.Json;
+
 namespace Claims.Models
 {
-    using System.Text.Json.Serialization;
-
     /// <summary>
     /// Message Type Enum.
     /// </summary>

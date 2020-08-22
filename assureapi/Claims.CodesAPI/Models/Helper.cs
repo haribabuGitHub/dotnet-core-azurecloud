@@ -52,7 +52,7 @@ namespace Claims.CodesAPI.Models
         internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
             objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
-            objLookupCodeList.Links = new PageNavigationLinks();
+            objLookupCodeList.Links = new NavigationLinks();
             objLookupCodeList.Count = objdynamic.Codes.Count;
             objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
@@ -125,11 +125,11 @@ namespace Claims.CodesAPI.Models
         /// <param name="total">The total.</param>
         /// <param name="configuration">The configuration.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
-        internal static PageNavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration)
+        internal static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
 
-            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
@@ -146,7 +146,7 @@ namespace Claims.CodesAPI.Models
         /// <param name="configuration">configuration.</param>
         /// <param name="start">start.</param>
         /// <returns>PageNavigationLinks.</returns>
-        internal static PageNavigationLinks NoNavigationPage(Dictionary<string, string> requestParams,  IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int start)
+        internal static NavigationLinks NoNavigationPage(Dictionary<string, string> requestParams,  IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int start)
         {
             PageLinkBuilder paging = new PageLinkBuilder();
             var request = httpcontextaccessor.HttpContext;
@@ -154,7 +154,7 @@ namespace Claims.CodesAPI.Models
             var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
             string self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, paging.PagingFromQueryString(requestParams, start));
-            PageNavigationLinks navigationLinks = new PageNavigationLinks();
+            NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = string.Empty };
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };

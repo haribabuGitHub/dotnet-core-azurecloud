@@ -24,7 +24,7 @@ namespace Claims.UtilitiesAPI
             services.ConfigureServices(this.Configuration);
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.SetupJWTServices(this.Configuration);
-            services.AddControllers();
+            services.AddControllers().AddNewtonsoftJson();
 
             services.AddCors(options =>
             {

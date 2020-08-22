@@ -5,9 +5,9 @@
 
 namespace Claims.CodesAPI.Models
 {
+    using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// System Users.
@@ -80,6 +80,6 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonProperty("_links")]
-        public PageNavigationLinks Links { get; set; }
+        public NavigationLinks Links { get; set; }
     }
 }

@@ -50,7 +50,7 @@ namespace Claims.CodesAPI
         /// <param name="services">services.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers();
+            services.AddControllers().AddNewtonsoftJson();
             services.AddTransient<ICodesListManager, CodesListManager>();
             services.AddTransient<IUsersGroups, UsersGroups>();
             services.ConfigureServices(this.Configuration);

@@ -3,8 +3,8 @@
 // </copyright>
 namespace Claims.ResourceAPI.Models
 {
+    using Claims.Models;
     using Newtonsoft.Json;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// Resources model class.

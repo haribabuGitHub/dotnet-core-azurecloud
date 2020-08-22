@@ -247,6 +247,7 @@ namespace Claims.ResourceAPI.Controllers
         {
             Resources pageResources = new Resources();
             pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            pageResources.Links = this.NoNavigationPage(this.configKeys, this.httpContextAccessor);
             return new OkObjectResult(pageResources);
         }
 
@@ -262,6 +263,7 @@ namespace Claims.ResourceAPI.Controllers
             Resources pageResources = new Resources();
             int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
             pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            pageResources.Links = this.NoNavigationPage(this.configKeys, this.httpContextAccessor);
             return new OkObjectResult(pageResources);
         }
 
@@ -287,6 +289,7 @@ namespace Claims.ResourceAPI.Controllers
         {
             GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
             globalResourcesHalModel.Embedded.GlobalResources = this.resource.GetGlobalResources(this.configKeys, this.UserLogin, this.connectionStringKeys);
+            globalResourcesHalModel.Links = this.NoNavigationPage(this.configKeys, this.httpContextAccessor);
             return new OkObjectResult(globalResourcesHalModel);
         }
 
@@ -308,6 +311,21 @@ namespace Claims.ResourceAPI.Controllers
             }
 
             return new OkObjectResult(success);
+        }
+
+        /// <summary>
+        /// Noes the navigation page.
+        /// </summary>
+        /// <returns></returns>
+        private NavigationLinks NoNavigationPage(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        {
+            NavigationLinks navigationLinks = new NavigationLinks();
+            var request = httpContextAccessor.HttpContext;
+            bool isHttps = request.Request.IsHttps;
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
+            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
+            navigationLinks.Self = new Self() { Href = baseRequestUrl };
+            return navigationLinks;
         }
     }
 }
