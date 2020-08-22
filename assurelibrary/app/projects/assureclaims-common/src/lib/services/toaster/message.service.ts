@@ -43,6 +43,10 @@ export class MessageService {
     });
   }
 
+  Clear(toastId?: number){
+    this.toastr.clear(toastId);
+  }
+
   private Custom(message: string) {
   }
 }

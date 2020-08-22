@@ -1,7 +1,7 @@
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
 import { GlobalSearchService } from './../../services/global-search.service';
-import { ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
+import { ConfirmationDialogService, ConfigurationsetupService,MessageService } from 'assureclaims-common';
 import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
 import { Component, OnInit, SkipSelf, Input, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { Location } from '@angular/common';
@@ -32,7 +32,8 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
     private routeNavigationService: RouteNavigationService,
     private confirmationDialogService: ConfirmationDialogService,
     private globalSearchService: GlobalSearchService,
-    public config: ConfigurationsetupService) {
+    public config: ConfigurationsetupService,
+    private toasterConfig: MessageService) {
   }
 
   ngOnInit() {
@@ -121,6 +122,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
     this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
     if (!isFormDirty) {
       this.router.navigateByUrl(this.router.url);
+      this.toasterConfig.Clear();
     } else {
       const options = {
         title: this.config.configservice.Resource.confirmation,
@@ -133,6 +135,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
           this.router.navigateByUrl(this.router.url);
+          this.toasterConfig.Clear();
         }
       });
     }
