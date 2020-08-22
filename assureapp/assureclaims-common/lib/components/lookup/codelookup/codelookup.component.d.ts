@@ -22,6 +22,7 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     disabled: false;
     resultChange: EventEmitter<ICodes | Array<ICodes>>;
     result: ICodes | ICodes[];
+    isPanelOpen: boolean;
     registerOnChangeFn: (val: any) => void;
     registerOnTouchFn: () => void;
     constructor();

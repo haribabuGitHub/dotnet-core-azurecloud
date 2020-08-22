@@ -7,9 +7,11 @@ import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor } from '@angular/forms';
 import { Helper } from '../../../helpers/grid/helper';
 import { LookupService } from '../../../services/lookup/lookup.service';
+import { MessageService } from './../../../services/toaster/message.service';
 export declare class UserLookupComponent extends BaseComponent implements ControlValueAccessor {
     private commonServiceEvent;
     private lookupService;
+    private messageService;
     baseLookup: BaselookupComponent<IUsers | Array<IUsers>>;
     id: string;
     lookupType: ELookupType;
@@ -31,6 +33,7 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     result: any;
     resultValue: any;
     selectedIndex: number;
+    selectedTab: EUserLookupOptions;
     allowMyUsers: boolean;
     allowUsers: boolean;
     allowGroups: boolean;
@@ -41,7 +44,7 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     resources: any;
     quickLookupRequest: IRequest;
     enableQuickLookup: boolean;
-    constructor(commonServiceEvent: Helper, lookupService: LookupService);
+    constructor(commonServiceEvent: Helper, lookupService: LookupService, messageService: MessageService);
     ngOnInit(): void;
     registerOnChangeFn: (value: any) => void;
     registerOnTouchFn: () => void;

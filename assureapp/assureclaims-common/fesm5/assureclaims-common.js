@@ -1213,6 +1213,7 @@ var EAction = {
     FOCUS: 8,
     PANELOPEN: 9,
     AUTOCOMPLETEINIT: 10,
+    NOSELECTEDROW: 11,
 };
 EAction[EAction.ADD] = 'ADD';
 EAction[EAction.ONLOAD] = 'ONLOAD';
@@ -1225,6 +1226,7 @@ EAction[EAction.BLUR] = 'BLUR';
 EAction[EAction.FOCUS] = 'FOCUS';
 EAction[EAction.PANELOPEN] = 'PANELOPEN';
 EAction[EAction.AUTOCOMPLETEINIT] = 'AUTOCOMPLETEINIT';
+EAction[EAction.NOSELECTEDROW] = 'NOSELECTEDROW';
 /**
  * @record
  */
@@ -1572,7 +1574,7 @@ var CellrenderComponent = /** @class */ (function () {
     CellrenderComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-cellrender',
-                    template: "<div class=\"cell-wrap-text\" *ngIf=\"params.colDef.field == 'entryNotes'\">\r\n    <div style=\"float:left;\">\r\n        <span [ngSwitch]=\"gridAPIRow.img\">\r\n          <span *ngSwitchCase=\"'IMG_USER'\"> <img src=\"assets/images/img_user.png\" title=\"Same user diary ,  not overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_USERS'\"> <img src=\"assets/images/img_users.png\" title=\"Other user diary ,  not overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_USERS_OVERDUE'\"> <img src=\"assets/images/user_task_overdue.png\" title=\"Other user diary , Overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_USER_OVERDUE'\"> <img src=\"./assets/images/img_user_overdue.png\" title=\"Same user diary ,  Overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_SYSTEM_OVERDUE'\"> <img src=\"assets/images/img_system_overdue.png\" title=\"System diary ,  overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_SYSTEM'\"> <img src=\"assets/images/img_system_overdue.png\" title=\"System diary ,  notoverdue\">\r\n          </span>\r\n        </span>\r\n        <span [ngSwitch]=\"gridAPIRow.grpflag\"> <span *ngSwitchCase=\"true\"> <img src=\"assets/images/diary-users.png\"\r\n                  title=\"Group\"> </span> <span *ngSwitchCase=\"false\"> <img src=\"assets/images/diary-user.png\" title=\"User\">\r\n          </span> </span>\r\n    </div>\r\n    <div [ngSwitch]=\"gridAPIRow.priority\">\r\n        <div *ngSwitchCase=\"'Important'\">\r\n            <div style=\"float: left;width: 23px;    background: #EC4242;border-radius: 19px;font-size: 15px;font-weight:bold;padding-left: 10px;padding-top: 1%;padding-right: 11px;\" class=\"cRadius\" class=\"bw35\">I</div>\r\n            <div style=\" margin-left: 26px;\">{{gridAPIRow.priority }}</div>\r\n        </div>\r\n        <div *ngSwitchCase=\"'Required'\">\r\n            <div>\r\n                <div style=\"float: left;width: 23px;background: #BADA55;border-radius: 157px;font-size: 14px;font-weight:bold;padding-left: 6px; padding-top: 1%;padding-right: 11px;\">R</div>\r\n                <div style=\"     margin-left: 26px;\">{{gridAPIRow.priority }}</div>\r\n            </div>\r\n        </div>\r\n        <div *ngSwitchCase=\"'Optional'\">\r\n            <div>\r\n                <div style=\"float: left;width: 23px;background: #73BBDC;border-radius: 19px;font-size: 16px;font-weight:bold;padding-left: 6px; padding-top: 1%;padding-right: 11px;\">O</div>\r\n                <div style=\" margin-left: 26px;\">{{gridAPIRow.priority }}</div>\r\n            </div>\r\n        </div>\r\n    </div>\r\n</div>\r\n<div class=\"ui-grid-cell-contents\" *ngIf=\"params.colDef.field == 'tasksubject'\">\r\n    <a style=\"cursor:pointer\" title=\"{{gridAPIRow.tasksubject }}  {{gridAPIRow.entryNotes}} {{gridAPIRow.regarding}}\" (click)=\"invokeParentMethod();\">\r\n        <span class=\"ng-cell-headerName \"><b>Entry Id{{gridAPIRow.entry_id }} - {{gridAPIRow.tasksubject }}</b>\r\n      </span>\r\n    </a>\r\n    <br>\r\n    <span class=\"ng-cell-text txt1\">{{gridAPIRow.entryNotes}}</span><br> <span class=\"ng-cell-text txt1\">{{gridAPIRow.regarding}}</span>\r\n</div>\r\n<div *ngIf=\"params.colDef.field == 'action'\">\r\n    <span><i class=\"mdi mdi-content-copy\" (click)=\"invokeParentMethod();\"></i> </span>\r\n</div>\r\n\r\n<div *ngIf=\"params.colDef.field == 'errorLog' && gridAPIRow.errorLogList?.length\">\r\n    <span><i class=\"mdi mdi-alert-circle-outline\" style=\"color: #EC4242;\" (click)=\"invokeParentMethod();\"></i> </span>\r\n</div>\r\n\r\n<div *ngIf=\"params.colDef.field == 'noteMemoCareTech'\">\r\n    <span><i class=\"materialdesign-icons mdi mdi-magnify\" style=\"border:none\" (click)=\"invokeParentMethod();\"></i> {{gridAPIRow.noteMemoCareTech}}</span>\r\n</div>\r\n<div *ngIf=\"params.colDef.field == 'colorcode'\" class=\"ui-grid-cell-contents\">\r\n    <div style=\"float:left;\">\r\n        <span [ngSwitch]=\"gridAPIRow.colorCode\">\r\n          <span *ngSwitchCase=\"'5d9cec'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-blue\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'0a8a28'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-green\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'f05050'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-red\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'ff902b'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-orange\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'8929ef'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-purple\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'f5c962'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-yellow\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'A52A2A'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-brown\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'7266ba'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-voilet\"></i></span>\r\n        <span *ngSwitchCase=\"'6fd487'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-lightgreen\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'fb59ee'\">\r\n              <i class=\"material-icons icon-pink\"></i>\r\n          </span>\r\n        </span>\r\n    </div>\r\n</div>\r\n<div *ngIf=\"params.colDef.field == 'timestamp'\">\r\n    <span class=\"ng-cell-headerName \">{{gridAPIRow.timestampText }}\r\n  </span>\r\n</div>\r\n\r\n<div *ngIf=\"params.colDef.field == 'isFavorite'\">\r\n    <div [ngSwitch]=\"gridAPIRow.isFavorite\">\r\n        <a *ngSwitchCase=\"true\" class=\"row-icon-padding-top7\" href=\"javascript:void(0)\" tabindex=\"0\" (click)=\"invokeParentMethod();\" title=\"Mark Unfavorite\">\r\n            <span class=\"material-icons\">star</span>\r\n        </a>\r\n        <a *ngSwitchCase=\"false\" class=\"row-icon-padding-top7\" href=\"javascript:void(0)\" tabindex=\"0\" (click)=\"invokeParentMethod();\" title=\"Mark Favorite\">\r\n            <span class=\"material-icons\">star_border</span>\r\n        </a>\r\n    </div>\r\n</div>",
+                    template: "<div class=\"cell-wrap-text\" *ngIf=\"params.colDef.field == 'entryNotes'\">\r\n    <div style=\"float:left;\">\r\n        <span [ngSwitch]=\"gridAPIRow.img\">\r\n          <span *ngSwitchCase=\"'IMG_USER'\"> <img src=\"assets/images/img_user.png\" title=\"Same user diary ,  not overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_USERS'\"> <img src=\"assets/images/img_users.png\" title=\"Other user diary ,  not overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_USERS_OVERDUE'\"> <img src=\"assets/images/user_task_overdue.png\" title=\"Other user diary , Overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_USER_OVERDUE'\"> <img src=\"./assets/images/img_user_overdue.png\" title=\"Same user diary ,  Overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_SYSTEM_OVERDUE'\"> <img src=\"assets/images/img_system_overdue.png\" title=\"System diary ,  overdue\">\r\n          </span>\r\n        <span *ngSwitchCase=\"'IMG_SYSTEM'\"> <img src=\"assets/images/img_system_overdue.png\" title=\"System diary ,  notoverdue\">\r\n          </span>\r\n        </span>\r\n        <span [ngSwitch]=\"gridAPIRow.grpflag\"> <span *ngSwitchCase=\"true\"> <img src=\"assets/images/diary-users.png\"\r\n                  title=\"Group\"> </span> <span *ngSwitchCase=\"false\"> <img src=\"assets/images/diary-user.png\" title=\"User\">\r\n          </span> </span>\r\n    </div>\r\n    <div [ngSwitch]=\"gridAPIRow.priority\">\r\n        <div *ngSwitchCase=\"'Important'\">\r\n            <div style=\"float: left;width: 23px;    background: #EC4242;border-radius: 19px;font-size: 15px;font-weight:bold;padding-left: 10px;padding-top: 1%;padding-right: 11px;\" class=\"cRadius\" class=\"bw35\">I</div>\r\n            <div style=\" margin-left: 26px;\">{{gridAPIRow.priority }}</div>\r\n        </div>\r\n        <div *ngSwitchCase=\"'Required'\">\r\n            <div>\r\n                <div style=\"float: left;width: 23px;background: #BADA55;border-radius: 157px;font-size: 14px;font-weight:bold;padding-left: 6px; padding-top: 1%;padding-right: 11px;\">R</div>\r\n                <div style=\"     margin-left: 26px;\">{{gridAPIRow.priority }}</div>\r\n            </div>\r\n        </div>\r\n        <div *ngSwitchCase=\"'Optional'\">\r\n            <div>\r\n                <div style=\"float: left;width: 23px;background: #73BBDC;border-radius: 19px;font-size: 16px;font-weight:bold;padding-left: 6px; padding-top: 1%;padding-right: 11px;\">O</div>\r\n                <div style=\" margin-left: 26px;\">{{gridAPIRow.priority }}</div>\r\n            </div>\r\n        </div>\r\n    </div>\r\n</div>\r\n<div class=\"ui-grid-cell-contents\" *ngIf=\"params.colDef.field == 'tasksubject'\">\r\n    <a style=\"cursor:pointer\" title=\"{{gridAPIRow.tasksubject }}  {{gridAPIRow.entryNotes}} {{gridAPIRow.regarding}}\" (click)=\"invokeParentMethod();\">\r\n        <span class=\"ng-cell-headerName \"><b>Entry Id{{gridAPIRow.entry_id }} - {{gridAPIRow.tasksubject }}</b>\r\n      </span>\r\n    </a>\r\n    <br>\r\n    <span class=\"ng-cell-text txt1\">{{gridAPIRow.entryNotes}}</span><br> <span class=\"ng-cell-text txt1\">{{gridAPIRow.regarding}}</span>\r\n</div>\r\n<div *ngIf=\"params.colDef.field == 'action'\">\r\n    <span><i class=\"mdi mdi-content-copy\" (click)=\"invokeParentMethod();\"></i> </span>\r\n</div>\r\n\r\n<div *ngIf=\"params.colDef.field == 'errorLog' && gridAPIRow.errorLogList?.length\">\r\n    <span><i class=\"mdi mdi-alert-circle-outline\" style=\"color: #EC4242;\" (click)=\"invokeParentMethod();\"></i> </span>\r\n</div>\r\n\r\n<div *ngIf=\"params.colDef.field == 'noteMemoCareTech'\">\r\n    <span><i class=\"materialdesign-icons mdi mdi-magnify\" style=\"border:none\" (click)=\"invokeParentMethod();\"></i> {{gridAPIRow.noteMemoCareTech}}</span>\r\n</div>\r\n<div *ngIf=\"params.colDef.field == 'colorcode'\" class=\"ui-grid-cell-contents\">\r\n    <div style=\"float:left;\">\r\n        <span [ngSwitch]=\"gridAPIRow.colorCode\">\r\n          <span *ngSwitchCase=\"'5d9cec'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-blue\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'0a8a28'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-green\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'f05050'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-red\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'ff902b'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-orange\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'8929ef'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-purple\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'f5c962'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-yellow\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'A52A2A'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-brown\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'7266ba'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-voilet\"></i></span>\r\n        <span *ngSwitchCase=\"'6fd487'\">\r\n              <i class=\"materialdesign-icons mdi mdi-briefcase icon-lightgreen\"></i>\r\n          </span>\r\n        <span *ngSwitchCase=\"'fb59ee'\">\r\n              <i class=\"material-icons icon-pink\"></i>\r\n          </span>\r\n        </span>\r\n    </div>\r\n</div>\r\n<div *ngIf=\"params.colDef.field == 'timestamp'\">\r\n    <span class=\"ng-cell-headerName \">{{gridAPIRow.timestampText }}\r\n  </span>\r\n</div>\r\n\r\n<div *ngIf=\"params.colDef.field == 'isFavorite'\">\r\n    <div [ngSwitch]=\"gridAPIRow.isFavorite\">\r\n        <a *ngSwitchCase=\"true\" class=\"row-icon-padding-top7\" href=\"javascript:void(0)\" tabindex=\"0\" (click)=\"gridAPIRow.isFavorite = !gridAPIRow.isFavorite; invokeParentMethod();\" title=\"Mark Unfavorite\">\r\n            <span class=\"material-icons\">star</span>\r\n        </a>\r\n        <a *ngSwitchCase=\"false\" class=\"row-icon-padding-top7\" href=\"javascript:void(0)\" tabindex=\"0\" (click)=\"gridAPIRow.isFavorite = !gridAPIRow.isFavorite; invokeParentMethod();\" title=\"Mark Favorite\">\r\n            <span class=\"material-icons\">star_border</span>\r\n        </a>\r\n    </div>\r\n</div>",
                     styles: [".row-icon-padding-top7{padding-top:\"7px\"}"]
                 }] }
     ];
@@ -1633,6 +1635,15 @@ var Helper = /** @class */ (function () {
             }
         }
         return fromJS(this.gridSelectedRows);
+    };
+    /**
+     * @return {?}
+     */
+    Helper.prototype.clearGridSelectedRow = /**
+     * @return {?}
+     */
+    function () {
+        this.gridSelectedRows = List([]);
     };
     /**
      * @param {?} gridId
@@ -3957,10 +3968,18 @@ var PaginatorComponent = /** @class */ (function () {
      * @return {?}
      */
     function (input) {
-        this.totalPages = Math.ceil(input.totalItems / input.itemsPerPage);
-        this.currentPageInternal = input.currentPage === -1 ? input.totalPages : input.currentPage;
-        this.minItemsPerPage = this.currentPageInternal === 1 ? this.currentPageInternal : (this.currentPageInternal - 1) * input.itemsPerPage + 1;
-        this.maxItemsPerPage = this.minItemsPerPage - 1 + input.itemsPerPage > input.totalItems ? input.totalItems : this.minItemsPerPage - 1 + input.itemsPerPage;
+        if (input.itemsPerPage == 0 && input.totalItems == 0) {
+            this.totalPages = 1;
+            this.currentPageInternal = 1;
+            this.minItemsPerPage = 0;
+            this.maxItemsPerPage = 0;
+        }
+        else {
+            this.totalPages = Math.ceil(input.totalItems / input.itemsPerPage);
+            this.currentPageInternal = input.currentPage === -1 ? input.totalPages : input.currentPage;
+            this.minItemsPerPage = this.currentPageInternal === 1 ? this.currentPageInternal : (this.currentPageInternal - 1) * input.itemsPerPage + 1;
+            this.maxItemsPerPage = this.minItemsPerPage - 1 + input.itemsPerPage > input.totalItems ? input.totalItems : this.minItemsPerPage - 1 + input.itemsPerPage;
+        }
     };
     PaginatorComponent.decorators = [
         { type: Component, args: [{
@@ -7462,9 +7481,15 @@ var BaselookupComponent = /** @class */ (function () {
         function () {
             /** @type {?} */
             var selectedRows = _this.commonServiceEvent.gridSelectedRows.toJS();
-            _this.result = selectedRows;
-            _this.isPanelOpen = false;
-            _this.lookupEvent.emit(EAction.ADD);
+            if (selectedRows == null || selectedRows.length <= 0) {
+                _this.lookupEvent.emit(EAction.NOSELECTEDROW);
+            }
+            else {
+                _this.result = selectedRows;
+                _this.isPanelOpen = false;
+                _this.lookupEvent.emit(EAction.ADD);
+                _this.commonServiceEvent.clearGridSelectedRow();
+            }
         });
         this.calcGridWidth = (/**
          * @return {?}
@@ -7782,7 +7807,7 @@ var BaselookupComponent = /** @class */ (function () {
     BaselookupComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-baselookup',
-                    template: "<!-- <button mat-raised-button color=\"primary\" (click)=\"open()\">Primary</button> -->\r\n<mat-form-field class=\"example-chip-list\" #lookupformfield [class.disabled]=\"disabled\">\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n    <div id=\"multichips\">\r\n      <mat-chip-list id=\"multichips\" #chipList aria-label=\"\">\r\n        <mat-chip *ngFor=\"let item of result\" [selectable]=\"selectable\" [removable]=\"removable\" (removed)=\"remove(item)\"\r\n          style=\"margin-bottom: 2%;\">\r\n          {{lookupDisplayFn(item)}}\r\n          <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n        </mat-chip>\r\n      </mat-chip-list>\r\n    </div>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.SINGLE\">\r\n    <mat-chip-list #chipList aria-label=\"\">\r\n      <mat-chip *ngIf=\"displayValue !==''\" [style.width.px]=\"chipwidth\" [style.display]=\"'block'\"\r\n        [style.background-color]=\"'#fafafa'\" [selectable]=\"selectable\" [removable]=\"removable\"\r\n        (removed)=\"remove(result)\" (mouseenter)=\"chipmouseEnter() \" (mouseleave)=\"chipmouseLeave()\">\r\n        {{lookupDisplayFn(result)}}\r\n        <mat-icon matChipRemove class=\"\" *ngIf=\"removable\" [style.float]=\"'right'\">cancel</mat-icon>\r\n      </mat-chip>\r\n      <ng-container *ngTemplateOutlet=\"modeSingleTemplate\">\r\n      </ng-container>\r\n    </mat-chip-list>\r\n  </ng-container>\r\n</mat-form-field>\r\n\r\n<ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n  <ng-container *ngTemplateOutlet=\"modeMultiTemplate\">\r\n  </ng-container>\r\n</ng-container>\r\n<ng-container [ngSwitch]=\"mode\">\r\n  <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n    <ng-container *ngTemplateOutlet=\"gridoverlaytemplate;\">\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-container>\r\n\r\n\r\n<ng-template #modeSingleTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <input [name]=\"id\" matInput *ngIf=\"displayValue ===''\" focus=\"true\" placeholder=\"Search....\" #searchInput\r\n        [formControl]=\"lookupCtrl\" class=\"mat-input-element\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n      <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"open($event)\" style=\"right: 0;\r\n        float: right;\r\n        position: absolute;\">\r\n        <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n          expand_more\r\n        </span>\r\n      </span> -->\r\n      <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"width:4%; right: 0;float: right;\r\n      position: absolute;\">\r\n        <div class=\"mat-select-arrow\"></div>\r\n      </div>\r\n      <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n        (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n          {{lookupDisplayFn(code)}}\r\n        </mat-option>\r\n      </mat-autocomplete>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateTemplate>\r\n  <input [name]=\"id\" matInput *ngIf=\"!hideTemplateBox\" focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n    #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\" />\r\n  <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\r\n      float: right;\r\n      position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n      expand_more\r\n    </span>\r\n  </span> -->\r\n  <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"right: 0; float: right;\r\n  position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <div class=\"mat-select-arrow\"></div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{code['desc']}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n\r\n<ng-template #modeMultiTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateMultiTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n        <input [name]=\"id\" matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n          #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n\r\n        <div class=\"mat-select-arrow-wrapper\" (click)=\"open($event)\" style=\"right: 0;\r\n        width: 9%;\r\n        right: 0;\r\n        float: right;\r\n        position: absolute;\r\n        bottom: 5%;\">\r\n          <div class=\"mat-select-arrow\"></div>\r\n        </div>\r\n        <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n          (optionSelected)=\"selected($event)\">\r\n          <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{lookupDisplayFn(code)}}\r\n          </mat-option>\r\n        </mat-autocomplete>\r\n      </div>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateMultiTemplate>\r\n  <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n    <input [name]=\"id\" matInput focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\"\r\n      #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n    <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\">\r\n      <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n        expand_more\r\n      </span>\r\n    </span> -->\r\n    <div class=\"mat-select-arrow-wrapper\" (click)=\"openPanelList($event)\" style=\"width:4%; right: 0;float: right;\r\n    position: absolute; bottom: 10%;\">\r\n      <div class=\"mat-select-arrow\"></div>\r\n    </div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{lookupDisplayFn(code)}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n<ng-template #gridoverlaytemplate>\r\n  <div id=\"{{id}}_gridtemplate\" #gridTemplate1 class=\"cdk-overlay-pane-grid\" [style.right]=\"calcRight\"\r\n    [style.bottom]=\"calcBottom\" *ngIf=\"isPanelOpen && gridMode === gridModeValues.SELECT\">\r\n    <div class=\"mat-autocomplete-panel mat-autocomplete-visible\">\r\n      <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: true}\"></ng-container>\r\n    </div>\r\n  </div>\r\n</ng-template>\r\n\r\n<ng-template #gridTemplate let-gridwidth=\"width\" let-gridclose=\"close\">\r\n  <div style=\"padding: 15px;height:100vh;\">\r\n    <div class=\"mb-2 mt-2 btnhieght\" *ngIf=\"defaulttoolbar\">\r\n      <assureclaims-common-button iconname=\"done\" (onclick)=\"rowSelection()\"></assureclaims-common-button>\r\n    </div>\r\n    <ng-content *ngIf=\"customtoolbar\" select=\"[content='toolbar']\"></ng-content>\r\n    <assureclaims-common-grid *ngIf=\"showGrid\" [gridid]=\"'grid'+id\" [paging]=\"true\" [width]=\"gridwidth\"\r\n      [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\"\r\n      [allowrowselection]=\"lookupType === lookupTypeValues.MULTI ? true: false\"\r\n      [rowselection]=\"lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE\"\r\n      [gridrequest]=\"codeRequest\" [gridstaterequest]=\"gridStateRequest\" [node]=\"node\" [serversidefilter]=\"true\"\r\n      [serversidesort]=\"true\">\r\n    </assureclaims-common-grid>\r\n  </div>\r\n</ng-template>\r\n<assureclaims-common-dialog #activationdialog *ngIf=\"!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl\"\r\n  isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <assureclaims-common-label [text]=\"label\"></assureclaims-common-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: false}\"></ng-container>\r\n  </div>\r\n</assureclaims-common-dialog>\r\n",
+                    template: "<!-- <button mat-raised-button color=\"primary\" (click)=\"open()\">Primary</button> -->\r\n<mat-form-field class=\"example-chip-list\" #lookupformfield [class.disabled]=\"disabled\">\r\n    <ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n        <div id=\"multichips\">\r\n            <mat-chip-list id=\"multichips\" #chipList aria-label=\"\">\r\n                <mat-chip *ngFor=\"let item of result\" [selectable]=\"selectable\" [removable]=\"removable\" (removed)=\"remove(item)\" style=\"margin-bottom: 2%;\">\r\n                    {{lookupDisplayFn(item)}}\r\n                    <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n                </mat-chip>\r\n            </mat-chip-list>\r\n        </div>\r\n    </ng-container>\r\n    <ng-container *ngIf=\"lookupType === lookupTypeValues.SINGLE\">\r\n        <mat-chip-list #chipList aria-label=\"\">\r\n            <mat-chip *ngIf=\"displayValue !==''\" [style.width.px]=\"chipwidth\" [style.display]=\"'block'\" [style.background-color]=\"'#fafafa'\" [selectable]=\"selectable\" [removable]=\"removable\" (removed)=\"remove(result)\" (mouseenter)=\"chipmouseEnter() \" (mouseleave)=\"chipmouseLeave()\">\r\n                {{lookupDisplayFn(result)}}\r\n                <mat-icon matChipRemove class=\"\" *ngIf=\"removable\" [style.float]=\"'right'\">cancel</mat-icon>\r\n            </mat-chip>\r\n            <ng-container *ngTemplateOutlet=\"modeSingleTemplate\">\r\n            </ng-container>\r\n        </mat-chip-list>\r\n    </ng-container>\r\n</mat-form-field>\r\n\r\n<ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n    <ng-container *ngTemplateOutlet=\"modeMultiTemplate\">\r\n    </ng-container>\r\n</ng-container>\r\n<ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n        <ng-container *ngTemplateOutlet=\"gridoverlaytemplate;\">\r\n        </ng-container>\r\n    </ng-container>\r\n</ng-container>\r\n\r\n\r\n<ng-template #modeSingleTemplate>\r\n    <ng-container [ngSwitch]=\"mode\">\r\n        <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n            <ng-container *ngTemplateOutlet=\"estimateTemplate;\">\r\n            </ng-container>\r\n        </ng-container>\r\n        <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n            <input [name]=\"id\" [class.disabled]=\"disabled\" matInput *ngIf=\"displayValue ===''\" focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\" class=\"mat-input-element\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n            <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"open($event)\" style=\"right: 0;\r\n        float: right;\r\n        position: absolute;\">\r\n        <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n          expand_more\r\n        </span>\r\n      </span> -->\r\n            <div class=\"mat-select-arrow-wrapper\" [class.disabled]=\"disabled\" (click)=\"open($event)\" style=\"width:4%; right: 0;float: right;\r\n      position: absolute;\">\r\n                <div class=\"mat-select-arrow\"></div>\r\n            </div>\r\n            <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\" (optionSelected)=\"selected($event)\">\r\n                <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n                    {{lookupDisplayFn(code)}}\r\n                </mat-option>\r\n            </mat-autocomplete>\r\n        </ng-container>\r\n    </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateTemplate>\r\n    <input [name]=\"id\" matInput [class.disabled]=\"disabled\" *ngIf=\"!hideTemplateBox\" focus=\"true\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\" />\r\n    <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\r\n      float: right;\r\n      position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n      expand_more\r\n    </span>\r\n  </span> -->\r\n    <div class=\"mat-select-arrow-wrapper\" [class.disabled]=\"disabled\" (click)=\"openPanelList($event)\" style=\"right: 0; float: right;\r\n  position: absolute;\">\r\n        <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n        <div class=\"mat-select-arrow\"></div>\r\n    </div>\r\n    <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\" (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{code['desc']}}\r\n        </mat-option>\r\n    </mat-autocomplete>\r\n</ng-template>\r\n\r\n\r\n<ng-template #modeMultiTemplate>\r\n    <ng-container [ngSwitch]=\"mode\">\r\n        <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n            <ng-container *ngTemplateOutlet=\"estimateMultiTemplate;\">\r\n            </ng-container>\r\n        </ng-container>\r\n        <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n            <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n                <input [name]=\"id\" matInput focus=\"true\" [class.disabled]=\"disabled\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n\r\n                <div class=\"mat-select-arrow-wrapper\" [class.disabled]=\"disabled\" (click)=\"open($event)\" style=\"right: 0;\r\n        width: 9%;\r\n        right: 0;\r\n        float: right;\r\n        position: absolute;\r\n        bottom: 5%;\">\r\n                    <div class=\"mat-select-arrow\"></div>\r\n                </div>\r\n                <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\" (optionSelected)=\"selected($event)\">\r\n                    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n                        {{lookupDisplayFn(code)}}\r\n                    </mat-option>\r\n                </mat-autocomplete>\r\n            </div>\r\n        </ng-container>\r\n    </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateMultiTemplate>\r\n    <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n        <input [name]=\"id\" matInput focus=\"true\" [class.disabled]=\"disabled\" placeholder=\"Search....\" #searchInput [formControl]=\"lookupCtrl\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" class=\"mat-input-element\">\r\n        <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\">\r\n      <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n        expand_more\r\n      </span>\r\n    </span> -->\r\n        <div class=\"mat-select-arrow-wrapper\" [class.disabled]=\"disabled\" (click)=\"openPanelList($event)\" style=\"width:4%; right: 0;float: right;\r\n    position: absolute; bottom: 10%;\">\r\n            <div class=\"mat-select-arrow\"></div>\r\n        </div>\r\n    </div>\r\n    <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\" (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{lookupDisplayFn(code)}}\r\n        </mat-option>\r\n    </mat-autocomplete>\r\n</ng-template>\r\n\r\n<ng-template #gridoverlaytemplate>\r\n    <div id=\"{{id}}_gridtemplate\" #gridTemplate1 class=\"cdk-overlay-pane-grid\" [style.right]=\"calcRight\" [style.bottom]=\"calcBottom\" *ngIf=\"isPanelOpen && gridMode === gridModeValues.SELECT\">\r\n        <div class=\"mat-autocomplete-panel mat-autocomplete-visible\">\r\n            <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: true}\"></ng-container>\r\n        </div>\r\n    </div>\r\n</ng-template>\r\n\r\n<ng-template #gridTemplate let-gridwidth=\"width\" let-gridclose=\"close\">\r\n    <div style=\"padding: 15px;height:100vh;\">\r\n        <div class=\"mb-2 mt-2 btnhieght\" *ngIf=\"defaulttoolbar\">\r\n            <assureclaims-common-button iconname=\"done\" (onclick)=\"rowSelection()\"></assureclaims-common-button>\r\n        </div>\r\n        <ng-content *ngIf=\"customtoolbar\" select=\"[content='toolbar']\"></ng-content>\r\n        <assureclaims-common-grid *ngIf=\"showGrid\" [gridid]=\"'grid'+id\" [paging]=\"true\" [width]=\"gridwidth\" [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"lookupType === lookupTypeValues.MULTI ? true: false\" [rowselection]=\"lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE\"\r\n            [gridrequest]=\"codeRequest\" [gridstaterequest]=\"gridStateRequest\" [node]=\"node\" [serversidefilter]=\"true\" [serversidesort]=\"true\">\r\n        </assureclaims-common-grid>\r\n    </div>\r\n</ng-template>\r\n<assureclaims-common-dialog #activationdialog *ngIf=\"!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl\" isCloseVisible=\"true\" (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n    <div class=\"modal-content\" style=\"position: inherit;\">\r\n        <div class=\"modal-header\">\r\n            <assureclaims-common-label [text]=\"label\"></assureclaims-common-label>\r\n        </div>\r\n    </div>\r\n    <div class=\"modal-body\">\r\n        <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: false}\"></ng-container>\r\n    </div>\r\n</assureclaims-common-dialog>",
                     encapsulation: ViewEncapsulation.None,
                     styles: [".example-chip-list{width:100%}.btnhieght{height:50px}.mat-input-element{-webkit-animation:0s 1ms cdk-text-field-autofill-end;animation:0s 1ms cdk-text-field-autofill-end;-webkit-appearance:none;font:inherit;background:0 0;color:currentColor;border:none;outline:0;padding:0;margin:0;height:36px;width:100%;max-width:100%;vertical-align:bottom;text-align:inherit}[hidden]:not([broken]){display:none!important}.button{outline:0;background:rgba(38,50,56,.8);float:left;height:42px;width:42px;text-align:center;border:0;color:#fff;font:16px/1 FontAwesome;text-rendering:auto;text-shadow:0 1px 1px rgba(0,0,0,.2);-webkit-transition:background-color .4s;transition:background-color .4s;border-radius:0 4px 4px 0}.button:hover{background-color:rgba(0,150,136,.8)}mat-form-field::ng-deep .mat-form-field-flex{background-color:rgba(246,246,246,.04);padding:0}mat-form-field::ng-deep .mat-form-field-infix{padding:.15em 0 .3em}::-webkit-scrollbar-track{-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.3);border-radius:10px}::-webkit-scrollbar-thumb{border-radius:10px;-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.5)}#multichips .mat-chip-list-wrapper{display:block!important;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:0!important;width:100%;height:100px;overflow-y:scroll;background:#d2d6dc}#multichips .mat-chip-list-wrapper::-webkit-scrollbar{background:#54544136!important;width:10px}#multichips .mat-chip.mat-standard-chip{background-color:#fff;color:rgba(0,0,0,.87)}#multichips .mat-chip-list-wrapper:hover::-webkit-scrollbar{background:#ffffe0}.mat-chip-list-wrapper{display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:-10px!important}.matremove:hover{color:rgba(0,0,0,.87)!important}.matremove{color:#ffff!important}.mat-chip{font-size:12px!important;font-weight:400!important}.cdk-overlay-pane-grid{position:fixed;pointer-events:auto;box-sizing:border-box;z-index:1000;display:-webkit-box;display:flex;width:850px;max-height:100%}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper{padding-bottom:1.05em!important}.mat-form-field-appearance-legacy .mat-form-field-infix{padding:0}.mat-select-arrow{width:0;height:0;border-left:7px solid transparent!important;border-right:7px solid transparent!important;border-top:7px solid!important;margin:0 4px}.disabled{cursor:not-allowed;pointer-events:none}.disabled .mat-form-field-suffix{opacity:.3}.disabled .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,.disabled ::ng-deep .mat-hint,.disabled ::ng-deep input{color:var(--darkGrey,#666)}.disabled ::ng-deep .mat-form-field-ripple,.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.dialog{position:fixed;z-index:3300;right:0;bottom:0;top:54px!important;left:0}.outermodalpadding{padding:15px}"]
                 }] }
@@ -7982,6 +8007,7 @@ var CodeLookupComponent = /** @class */ (function (_super) {
         _this.mode = Mode.SELECT;
         _this.gridMode = GridMode.MODAl;
         _this.resultChange = new EventEmitter();
+        _this.isPanelOpen = false;
         _this.registerOnChangeFn = (/**
          * @param {?} val
          * @return {?}
@@ -8014,6 +8040,13 @@ var CodeLookupComponent = /** @class */ (function (_super) {
                     break;
                 case EAction.REMOVE:
                     _this.registerOnChangeFn(_this.result);
+                    break;
+                case EAction.NOSELECTEDROW:
+                    _this.isPanelOpen = !_this.isPanelOpen;
+                    setTimeout((/**
+                     * @return {?}
+                     */
+                    function () { _this.isPanelOpen = false; }));
                     break;
                 default:
                     break;
@@ -8103,7 +8136,7 @@ var CodeLookupComponent = /** @class */ (function (_super) {
     CodeLookupComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-code-lookup',
-                    template: "<assureclaims-common-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\"\r\n  [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\"\r\n  [resourcerequest]=\"resourceRequest\" (lookupEvent)=\"lookupEvent($event)\" [gridstaterequest]=\"gridStateRequest\"\r\n   [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</assureclaims-common-baselookup>\r\n",
+                    template: "<assureclaims-common-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\" [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\"\r\n    (lookupEvent)=\"lookupEvent($event)\" [gridstaterequest]=\"gridStateRequest\" [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</assureclaims-common-baselookup>",
                     providers: [{
                             provide: NG_VALUE_ACCESSOR,
                             useExisting: forwardRef((/**
@@ -8165,6 +8198,8 @@ if (false) {
     /** @type {?} */
     CodeLookupComponent.prototype.resultChange;
     /** @type {?} */
+    CodeLookupComponent.prototype.isPanelOpen;
+    /** @type {?} */
     CodeLookupComponent.prototype.registerOnChangeFn;
     /** @type {?} */
     CodeLookupComponent.prototype.registerOnTouchFn;
@@ -8181,10 +8216,11 @@ if (false) {
  */
 var UserLookupComponent = /** @class */ (function (_super) {
     __extends(UserLookupComponent, _super);
-    function UserLookupComponent(commonServiceEvent, lookupService) {
+    function UserLookupComponent(commonServiceEvent, lookupService, messageService) {
         var _this = _super.call(this) || this;
         _this.commonServiceEvent = commonServiceEvent;
         _this.lookupService = lookupService;
+        _this.messageService = messageService;
         _this.lookupType = ELookupType.MULTI;
         _this.mode = Mode.GRID;
         _this.gridMode = GridMode.MODAl;
@@ -8211,6 +8247,22 @@ var UserLookupComponent = /** @class */ (function (_super) {
          * @return {?}
          */
         function (value) {
+            switch (value) {
+                case EAction.NOSELECTEDROW:
+                    switch (_this.selectedTab) {
+                        case EUserLookupOptions.MyUsers:
+                        case EUserLookupOptions.Users:
+                            _this.messageService.Error(_this.resources.usersselectionerror);
+                            break;
+                        case EUserLookupOptions.Groups:
+                            _this.messageService.Error(_this.resources.groupsselectionerror);
+                            break;
+                    }
+                    break;
+                case EAction.PANELOPEN:
+                    _this.selectedIndex = 0;
+                    break;
+            }
         });
         _this.getMyUsersList = (/**
          * @return {?}
@@ -8220,6 +8272,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
             _this.gridId = "myusersgrid";
             _this.rowIdentity = "users";
             _this.gridRequest = _this.myUserGridRequest;
+            _this.selectedTab = EUserLookupOptions.MyUsers;
         });
         _this.getUsersList = (/**
          * @return {?}
@@ -8229,6 +8282,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
             _this.gridId = "usersgrid";
             _this.rowIdentity = "users";
             _this.gridRequest = _this.userGridRequest;
+            _this.selectedTab = EUserLookupOptions.Users;
         });
         _this.getGroupsList = (/**
          * @return {?}
@@ -8238,6 +8292,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
             _this.gridId = "groupsgrid";
             _this.rowIdentity = "groups";
             _this.gridRequest = _this.groupGridRequest;
+            _this.selectedTab = EUserLookupOptions.Groups;
         });
         _this.tabSelection = (/**
          * @param {?} tabInfo
@@ -8292,7 +8347,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
                                     url: link[0].href,
                                     methodtype: EMethod.PATCH,
                                     body: {
-                                        IsFavorite: !row.isFavorite
+                                        IsFavorite: row.isFavorite
                                     }
                                 };
                                 _this.lookupService.updateFavoriteUser(request).subscribe((/**
@@ -8300,14 +8355,16 @@ var UserLookupComponent = /** @class */ (function (_super) {
                                  * @return {?}
                                  */
                                 function (response) {
-                                    _this.baseLookup.showGrid = false;
-                                    if (response == true) {
-                                        returnValue = false;
+                                    if (_this.selectedTab == EUserLookupOptions.MyUsers) {
+                                        _this.baseLookup.showGrid = false;
+                                        if (response == true) {
+                                            returnValue = false;
+                                        }
+                                        setTimeout((/**
+                                         * @return {?}
+                                         */
+                                        function () { _this.baseLookup.showGrid = true; }), 100);
                                     }
-                                    setTimeout((/**
-                                     * @return {?}
-                                     */
-                                    function () { _this.baseLookup.showGrid = true; }), 100);
                                 }));
                             }
                         }
@@ -8358,7 +8415,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
                              * @param {?} x
                              * @return {?}
                              */
-                            function (x) { return (x.id === element.id && x.type === element.type); }));
+                            function (x) { return (x.id === element.id && (x.type != null && element.type != null && x.type.toLowerCase() === element.type.toLowerCase())); }));
                             if (filteredValue == null || (filteredValue != null && filteredValue.length === 0) && element != null && element.id > 0) {
                                 resultValues.push(element);
                             }
@@ -8495,6 +8552,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
             this.getUsersList();
         else if (this.userlookupoptions.indexOf(EUserLookupOptions.Groups) >= 0)
             this.getGroupsList();
+        this.selectedIndex = 0;
         if (this.userGridRequest) {
             this.enableQuickLookup = true;
             this.quickLookupRequest = this.userGridRequest;
@@ -8522,7 +8580,7 @@ var UserLookupComponent = /** @class */ (function (_super) {
     UserLookupComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-user-lookup',
-                    template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"gridRequest\"\r\n    [gridstaterequest]=\"gridStateRequest\" [enablequicklookup]=\"enableQuickLookup\" [quicklookuprequest]=\"quickLookupRequest\" [setSelectionResult]=\"setResult\" [disabled]=\"disabled\" [node]=\"rowIdentity\" [lookupGridEvent]=\"gridEventResponse\" [resourcerequest]=\"resourceRequest\"\r\n    [displayfn]=\"displayFn\" #baseLookup>\r\n    <ng-container content=\"toolbar\">\r\n        <mat-tab-group animationDuration=\"900ms\" class=\"hidden-tab-content\" [(selectedIndex)]=\"selectedIndex\" (selectedTabChange)=\"tabSelection($event)\">\r\n            <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n                <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n                    <span>{{resources?.lblMyUsers}}</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n                    <span>{{resources?.lblUsers}}</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n                    <span>{{resources?.lblGroups}}</span>\r\n                </ng-template>\r\n            </mat-tab>\r\n        </mat-tab-group>\r\n    </ng-container>\r\n</assureclaims-common-baselookup>",
+                    template: "<assureclaims-common-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\" [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"gridRequest\"\r\n    [gridstaterequest]=\"gridStateRequest\" [enablequicklookup]=\"enableQuickLookup\" [quicklookuprequest]=\"quickLookupRequest\" [setSelectionResult]=\"setResult\" [disabled]=\"disabled\" [node]=\"rowIdentity\" [lookupGridEvent]=\"gridEventResponse\" [resourcerequest]=\"resourceRequest\"\r\n    [displayfn]=\"displayFn\" #baseLookup>\r\n    <ng-container content=\"toolbar\">\r\n        <mat-tab-group animationDuration=\"900ms\" class=\"hidden-tab-content tabs-holder\" [(selectedIndex)]=\"selectedIndex\" (selectedTabChange)=\"tabSelection($event)\">\r\n            <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n                <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n                    <span>{{resources?.lblMyUsers}}</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n                    <span>{{resources?.lblUsers}}</span>\r\n                </ng-template>\r\n                <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n                    <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n                    <span>{{resources?.lblGroups}}</span>\r\n                </ng-template>\r\n            </mat-tab>\r\n        </mat-tab-group>\r\n    </ng-container>\r\n</assureclaims-common-baselookup>",
                     encapsulation: ViewEncapsulation.None,
                     providers: [{
                             provide: NG_VALUE_ACCESSOR,
@@ -8532,13 +8590,14 @@ var UserLookupComponent = /** @class */ (function (_super) {
                             function () { return UserLookupComponent; })),
                             multi: true,
                         }],
-                    styles: [".hidden-tab-content .mat-tab-body{height:0!important;overflow:hidden!important;display:none!important;min-height:0!important}"]
+                    styles: [".hidden-tab-content .mat-tab-body{height:0!important;overflow:hidden!important;display:none!important;min-height:0!important}.tabs-holder .mat-ink-bar{min-width:160px}"]
                 }] }
     ];
     /** @nocollapse */
     UserLookupComponent.ctorParameters = function () { return [
         { type: Helper },
-        { type: LookupService }
+        { type: LookupService },
+        { type: MessageService }
     ]; };
     UserLookupComponent.propDecorators = {
         baseLookup: [{ type: ViewChild, args: ['baseLookup', { static: false },] }],
@@ -8605,6 +8664,8 @@ if (false) {
     /** @type {?} */
     UserLookupComponent.prototype.selectedIndex;
     /** @type {?} */
+    UserLookupComponent.prototype.selectedTab;
+    /** @type {?} */
     UserLookupComponent.prototype.allowMyUsers;
     /** @type {?} */
     UserLookupComponent.prototype.allowUsers;
@@ -8654,6 +8715,11 @@ if (false) {
      * @private
      */
     UserLookupComponent.prototype.lookupService;
+    /**
+     * @type {?}
+     * @private
+     */
+    UserLookupComponent.prototype.messageService;
     /* Skipping unhandled member: ;*/
 }
 
@@ -9312,6 +9378,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                 function () {
                     _this.reloadTree = false;
                 }));
+                _this.treeresult = undefined;
                 _this.sidenav.close();
             }
             else {
@@ -9370,6 +9437,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
             _this.defaultOrghLevel = 1009;
             _this.state = { id: 0, shortCode: '', desc: '' };
             _this.effdatefilter = false;
+            _this.searchSpecificBranch = false;
         });
         _this.searchClickFn = (/**
          * @param {?} event
@@ -9414,6 +9482,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                 default:
                     break;
             }
+            _this.treeresult = undefined;
         });
         _this.treeView = (/**
          * @return {?}
@@ -9442,6 +9511,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
             params = params.append('isfromlookup', _this.isfromlookup.toString());
             params = params.append('effdatefilter', _this.effdatefilter.toString());
             _this.treeRequest.params = params;
+            _this.treeresult = undefined;
         });
         _this.gridView = (/**
          * @return {?}
@@ -9552,7 +9622,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
             if (val !== undefined) {
                 this.treeResultValue = val;
                 if (val !== undefined) {
-                    this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code').label;
+                    this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
                 }
                 switch (this.lookupType) {
                     case ELookupType.SINGLE:
@@ -9563,10 +9633,23 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                             targetValue.desc = val.lastName;
                             targetValue.shortCode = val.code;
                         }
-                        this.currentSelectedNode = val;
+                        this.currentSelectedNode = val.id <= 0 ? undefined : val;
                         this.showSelected(targetValue, true);
                         break;
                     default:
+                        break;
+                }
+            }
+            else {
+                switch (this.lookupType) {
+                    case ELookupType.SINGLE:
+                        /** @type {?} */
+                        var targetValue = { shortCode: '', desc: '', id: -1, table: '' };
+                        this.currentLevel = '';
+                        this.treeResultValue = targetValue;
+                        this.currentSelectedNode = null;
+                        this.searchSpecificBranch = false;
+                        this.showSelected(targetValue, true);
                         break;
                 }
             }
