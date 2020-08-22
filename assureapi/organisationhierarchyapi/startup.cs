@@ -48,7 +48,7 @@ namespace Claims.OrganisationHierarchyAPI
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.SetupJWTServices(this.Configuration);
-            services.AddControllers();
+            services.AddControllers().AddNewtonsoftJson();
 
             services.AddCors(options =>
             {

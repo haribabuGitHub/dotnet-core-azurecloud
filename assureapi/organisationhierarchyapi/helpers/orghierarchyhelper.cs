@@ -3766,13 +3766,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <summary>
         /// Gets the name of the jso nby.
         /// </summary>
-        /// <param name="format">the format.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="format">The format.</param>
         /// <param name="iMax_Number_Item">The i maximum number item.</param>
         /// <param name="s_sql">The s SQL.</param>
         /// <param name="p_sNodcat">The p s nodcat.</param>
         /// <param name="entityId">The entity identifier.</param>
         /// <param name="isLookup">if set to <c>true</c> [is lookup].</param>
         /// <param name="urlHelper">The URL helper.</param>
+        /// <param name="isHttps">if set to <c>true</c> [is HTTPS].</param>
         /// <returns></returns>
         internal async Task<OrganisationHierarchyTree> GetJSONbyName(IConfiguration configKeys, string format, long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper, bool isHttps)
         {
@@ -4178,12 +4180,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objFacility.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objFacility.Id), isHttps);
                 objFacility.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("F")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if(string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    objFacility.Format = DataFormat.TREE.ToString();
                     objLocation.Embedded.Items.Add(objFacility);
                 }
                 else
                 {
+                    objFacility.Format = DataFormat.UX.ToString();
                     objLocation.Children.Add(objFacility);
                 }
             }
@@ -4220,10 +4224,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 iNodeCount = iNodeCount + 1;
                 if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    objLocation.Format = DataFormat.TREE.ToString();
                     objDivision.Embedded.Items.Add(objLocation);
                 }
                 else
                 {
+                    objLocation.Format = DataFormat.UX.ToString();
                     objDivision.Children.Add(objLocation);
                 }
             }
@@ -4260,10 +4266,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 iNodeCount = iNodeCount + 1;
                 if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    objDivision.Format = DataFormat.TREE.ToString();
                     objRegion.Embedded.Items.Add(objDivision);
                 }
                 else
                 {
+                    objDivision.Format = DataFormat.UX.ToString();
                     objRegion.Children.Add(objDivision);
                 }
             }
@@ -4300,10 +4308,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objRegion.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objRegion.Id), isHttps);
                 if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    objRegion.Format = DataFormat.TREE.ToString();
                     objOperation.Embedded.Items.Add(objRegion);
                 }
                 else
                 {
+                    objRegion.Format = DataFormat.UX.ToString();
                     objOperation.Children.Add(objRegion);
                 }
             }
@@ -4339,10 +4349,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objOperation.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objOperation.Id), isHttps);
                 if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    objOperation.Format = DataFormat.TREE.ToString();
                     objCompany.Embedded.Items.Add(objOperation);
                 }
                 else
                 {
+                    objOperation.Format = DataFormat.UX.ToString();
                     objCompany.Children.Add(objOperation);
                 }
             }
@@ -4378,10 +4390,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 iNodeCount = iNodeCount + 1;
                 if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
                 {
+                    objCompany.Format = DataFormat.TREE.ToString();
                     objClient.Embedded.Items.Add(objCompany);
                 }
                 else
                 {
+                    objCompany.Format = DataFormat.UX.ToString();
                     objClient.Children.Add(objCompany);
                 }
             }
@@ -4434,6 +4448,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             OrgHierarchyElement objClient = objOrg.Embedded.OrgHierarchy.FirstOrDefault(x => x.Id.Equals(lClientId)) ?? new OrgHierarchyElement();
             if (objClient.Id == 0)
             {
+                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    objClient.Format = DataFormat.TREE.ToString();
+                }
+                else
+                {
+                    objClient.Format = DataFormat.UX.ToString();
+                }
+
                 sClientName = oDbReader["C_NAME"].ToString();
                 objClient.Text = !string.IsNullOrEmpty(sClientName) ? oDbReader["C_AB"].ToString() + "-" + sClientName : NOENTITY;
                 objClient.Code = this.GetCode("CLIENT");

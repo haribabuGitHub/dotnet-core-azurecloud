@@ -8,6 +8,7 @@ namespace Claims.CodesAPI.Models
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
     using Claims.Models;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// LookupCodeList class.
@@ -27,14 +28,14 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// Gets or sets Links.
         /// </summary>
-        [JsonPropertyName("_links")]
+        [JsonProperty("_links")]
         public PageNavigationLinks Links { get; set; }
 
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
 
-        [JsonPropertyName("_embedded")]
+        [JsonProperty("_embedded")]
         public CodesList Embedded { get; set; }
 
         /// <summary>

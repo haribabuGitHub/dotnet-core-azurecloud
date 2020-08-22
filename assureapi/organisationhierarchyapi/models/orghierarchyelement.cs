@@ -5,8 +5,8 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
+    using Newtonsoft.Json;
     using System.Dynamic;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// OrgHierarchyElement class.
@@ -21,6 +21,33 @@ namespace Claims.OrganisationHierarchyAPI.Models
             this.Links = new ChildLink();
             this.Embedded = new OrganisationHierarchyDataChildren();
         }
+
+        /// <summary>
+        /// Shoulds the serialize embedded.
+        /// </summary>
+        /// <returns></returns>
+        public bool ShouldSerializeEmbedded()
+        {
+            return !ReferenceEquals(this.Format, null) && this.Format.Equals(DataFormat.TREE.ToString());
+        }
+
+        /// <summary>
+        /// Shoulds the serialize children.
+        /// </summary>
+        /// <returns></returns>
+        public bool ShouldSerializeChildren()
+        {
+            return !ReferenceEquals(this.Format, null) && this.Format.Equals(DataFormat.UX.ToString());
+        }
+
+        /// <summary>
+        /// Gets or sets the format.
+        /// </summary>
+        /// <value>
+        /// The format.
+        /// </value>
+        [Newtonsoft.Json.JsonIgnore]
+        public string Format { get; set; }
 
         /// <summary>
         /// Gets or sets the identifier.
@@ -104,7 +131,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <value>
         /// The embedded.
         /// </value>
-        [JsonPropertyName("_embedded")]
+        [Newtonsoft.Json.JsonProperty("_embedded")]
         public OrganisationHierarchyDataChildren Embedded { get; set; }
 
         /// <summary>
@@ -121,8 +148,29 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <value>
         /// The links.
         /// </value>
-        [JsonPropertyName("_links")]
+        [Newtonsoft.Json.JsonProperty("_links")]
         public ChildLink Links { get; set; }
+    }
+
+    /// <summary>
+    /// Data Format Enum.
+    /// </summary>
+    public enum DataFormat
+    {
+        /// <summary>
+        /// The ux.
+        /// </summary>
+        UX,
+
+        /// <summary>
+        /// The tree.
+        /// </summary>
+        TREE,
+
+        /// <summary>
+        /// The list.
+        /// </summary>
+        LIST
     }
 
     /// <summary>

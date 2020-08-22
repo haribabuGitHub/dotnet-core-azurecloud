@@ -4,6 +4,7 @@
 
 namespace Claims.UtilitiesAPI.Models.Supplements
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
     using System.Xml.Serialization;
@@ -481,7 +482,7 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// <summary>
         /// Gets or sets ListRow.
         /// </summary>
-        [JsonPropertyName("_embedded")]
+        [JsonProperty("_embedded")]
         public ListRowField ListRow { get; set; }
     }
 
