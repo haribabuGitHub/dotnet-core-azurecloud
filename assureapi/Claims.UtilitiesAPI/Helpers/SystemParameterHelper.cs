@@ -14,11 +14,10 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Controllers;
     using Claims.Security.Encryption;
+    using Claims.UtilitiesAPI.Controllers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
@@ -38,6 +37,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="configKeys">Appsetting Keys.</param>
         /// <param name="connectionStringKeys">connectionString Keys.</param>
         /// <param name="authToken">Authentication Token.</param>
+        /// <param name="logger">Logger Instance to log Errors.</param>
         internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger<GeneralSystemParameterController> logger)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
@@ -116,7 +116,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", objUserLogin.ClientId), p_objEx);
+                throw new Exception(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", objUserLogin.ClientId), p_objEx);
             }
         }
 
@@ -127,7 +127,8 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="objUserLogin">UserLogin Instance.</param>
         /// <param name="configKeys">AppSetting Keys.</param>
         /// <param name="authToken">Authentication  Token.</param>
-        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        /// <param name="logger">Logger Instance to log Errors.</param>
+        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger<GeneralSystemParameterController> logger)
         {
             this.UpdatePrefXML(objGeneralSystemParameter.IgnoreSSNChecking, objUserLogin);
 
@@ -149,6 +150,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
             catch (Exception)
             {
+                logger.LogError(Globalization.GetString("SysSettings.Delete", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()));
                 APIMessage objApiMessage = new APIMessage();
                 objApiMessage.Message = Globalization.GetString("SysSettings.Delete", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString());
                 objApiMessage.Type = MessageType.ERROR;
@@ -196,7 +198,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("EntitySSNCheck.IgnoreSSNChecking.Error", objUserLogin.ClientId), p_objEx);
+                throw new Exception(Globalization.GetString("EntitySSNCheck.IgnoreSSNChecking.Error", objUserLogin.ClientId), p_objEx);
             }
         }
 

@@ -80,7 +80,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 if (iTPACount > 0)
                 {
                     APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = Globalization.GetString("TPACodeMapping.SaveTPA.Duplicate", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+                    objApiMessage.Message = Globalization.GetString("TPACodeMappingAdaptorTPAAlreadyExist", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
                     objApiMessage.Type = MessageType.ERROR;
                     tpaCodeMapping.Errors.Add(objApiMessage);
                     return tpaCodeMapping;

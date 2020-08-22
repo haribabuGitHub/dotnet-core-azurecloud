@@ -124,10 +124,11 @@ namespace Claims.UtilitiesAPI.Controllers
             this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
             if (this.Errors.Count > 0)
             {
-               throw new RMAppException(this.Errors[0].ErrorDescription);
+                this.logger.LogError(this.Errors[0].ErrorDescription);
+                throw new Exception(this.Errors[0].ErrorDescription);
             }
 
-            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken);
+            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken, this.logger);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
                 objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
