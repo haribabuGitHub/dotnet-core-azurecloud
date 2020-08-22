@@ -34,6 +34,10 @@ export class Helper {
     return Immutable.fromJS(this.gridSelectedRows);
   }
 
+  clearGridSelectedRow(){
+    this.gridSelectedRows = Immutable.List([]);
+  }
+
   gridAdditonalParams(gridId: string, additionalParams?: any) {
     if (additionalParams) {
       if (this.gridMap[gridId]) {

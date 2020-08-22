@@ -51,6 +51,8 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
     // this.registerOnChangeFn(this.resultValue);
   }
 
+  isPanelOpen: boolean = false;
+
 
   registerOnChangeFn = (val) => { this.result = val; };
   registerOnTouchFn = () => { };
@@ -102,6 +104,10 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
         break;
       case EAction.REMOVE:
         this.registerOnChangeFn(this.result);
+        break;
+      case EAction.NOSELECTEDROW:
+        this.isPanelOpen = !this.isPanelOpen ;
+        setTimeout(()=>{this.isPanelOpen = false;})
         break;
       default:
         break;

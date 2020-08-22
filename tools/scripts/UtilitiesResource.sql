@@ -482,4 +482,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,lblMyUsers,0,My User's,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,lblUsers,0,User's,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,lblGroups,0,Group's,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,usersselectionerror,0,Please select a user.,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(559,0,1033,groupsselectionerror,0,Please select a group.,,,csc,,)]
+
 ;End User Lookup
