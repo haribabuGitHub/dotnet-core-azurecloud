@@ -192,7 +192,7 @@ namespace Claims.CodesAPI.Controllers
                 return await Task.Run(() => this.Ok(systemUsers));
             }
 
-            return await Task.Run(() => this.Ok(new SystemUsers<ListUsers>() { Links = Helper.NoNavigationPage(), Embedded = new ListUsers() { Users = new List<UserList>() } }));
+            return await Task.Run(() => this.Ok(new SystemUsers<ListUsers>() { Links = Helper.NoNavigationPage(requestParams, this.httpContextAccessor, this.configKeys, 0), Embedded = new ListUsers() { Users = new List<UserList>() } }));
         }
 
         /// <summary>
@@ -227,7 +227,7 @@ namespace Claims.CodesAPI.Controllers
                 return await Task.Run(() => this.Ok(systemUsers));
             }
 
-            return await Task.Run(() => this.Ok(new SystemUsers<GroupsList>() { Links = Helper.NoNavigationPage(), Embedded = new GroupsList() { Groups = new List<Group>() } }));
+            return await Task.Run(() => this.Ok(new SystemUsers<GroupsList>() { Links = Helper.NoNavigationPage(requestParams, this.httpContextAccessor, this.configKeys, 0), Embedded = new GroupsList() { Groups = new List<Group>() } }));
         }
 
         /// <summary>

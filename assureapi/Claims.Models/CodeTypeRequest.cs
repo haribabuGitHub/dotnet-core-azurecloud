@@ -39,9 +39,9 @@
         public string Desc { get; set; }
 
         /// <summary>
-        /// DependentId.
+        /// ParentCode.
         /// </summary>
-        public string ParentDesc { get; set; }
+        public string ParentCode { get; set; }
 
 
     }
