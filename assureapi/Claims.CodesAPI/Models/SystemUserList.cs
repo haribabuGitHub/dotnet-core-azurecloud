@@ -6,7 +6,6 @@
 using Claims.Models;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using System.Text.Json.Serialization;
 
 namespace Claims.CodesAPI.Models
 {

@@ -9,6 +9,18 @@ namespace Claims.OrganisationHierarchyAPI.Models
     public class NavigationLinks
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="NavigationLinks"/> class.
+        /// </summary>
+        public NavigationLinks()
+        {
+            this.Self = new Self();
+            this.First = new First();
+            this.Prev = new Prev();
+            this.Next = new Next();
+            this.Last = new Last();
+        }
+
+        /// <summary>
         /// Gets or sets the self.
         /// </summary>
         /// <value>

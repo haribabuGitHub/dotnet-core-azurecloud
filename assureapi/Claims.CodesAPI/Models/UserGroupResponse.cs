@@ -7,7 +7,6 @@ namespace Claims.CodesAPI.Models
 {
     using Newtonsoft.Json;
     using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// System Users.

@@ -6,7 +6,6 @@ namespace Claims.UtilitiesAPI.Models.Supplements
 {
     using Newtonsoft.Json;
     using System.Collections.Generic;
-    using System.Text.Json.Serialization;
     using System.Xml.Serialization;
 
     /// <summary>

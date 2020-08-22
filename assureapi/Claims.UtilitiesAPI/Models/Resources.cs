@@ -4,7 +4,6 @@
 namespace Claims.UtilitiesAPI.Models
 {
     using Newtonsoft.Json;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// Resources model class.

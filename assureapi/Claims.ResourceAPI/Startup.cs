@@ -46,7 +46,7 @@ namespace Claims.ResourceAPI
             services.AddTransient<IResources, ResourceProvider>();
             services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.SetupJWTServices(this.Configuration);
-            services.AddControllers();
+            services.AddControllers().AddNewtonsoftJson();
 
             services.AddCors(options =>
             {

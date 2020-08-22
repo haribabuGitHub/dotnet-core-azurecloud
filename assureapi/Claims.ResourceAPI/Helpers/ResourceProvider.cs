@@ -98,7 +98,8 @@ namespace Claims.ResourceAPI.Helpers
                     return resources;
                 }
             }
-            else
+
+            lock (synObj)
             {
                 bool isPageKeyExit = false;
                 Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName, userLanguageCode, clientId, configKeys, connectionStringKeys);

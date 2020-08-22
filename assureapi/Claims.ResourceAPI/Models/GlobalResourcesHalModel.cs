@@ -4,7 +4,6 @@
 namespace Claims.ResourceAPI.Models
 {
     using Newtonsoft.Json;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// GlobalResourcesResponse model class.

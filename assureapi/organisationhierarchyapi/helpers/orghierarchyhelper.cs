@@ -5164,5 +5164,20 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Self = new Self() { Href = linkBuilder.Self };
             return navigationLinks;
         }
+
+        /// <summary>
+        /// Noes the navigation page.
+        /// </summary>
+        /// <returns></returns>
+        internal NavigationLinks SetLinksData(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        {
+            var request = httpContextAccessor.HttpContext;
+            NavigationLinks navigationLinks = new NavigationLinks();
+            bool isHttps = request.Request.IsHttps;
+            var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
+            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
+            navigationLinks.Self = new Self() { Href = !request.Request.QueryString.HasValue ? baseRequestUrl : string.Concat(baseRequestUrl, request.Request.QueryString) };
+            return navigationLinks;
+        }
     }
 }
