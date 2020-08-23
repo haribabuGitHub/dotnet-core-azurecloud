@@ -105,7 +105,7 @@ namespace Claims.UtilitiesAPI.Controllers
             string sreturnValue = string.Empty;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
-            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter);
+            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
 
             foreach (ActivationCodeParams activationCodeParams in licenseModules)
             {
@@ -113,18 +113,13 @@ namespace Claims.UtilitiesAPI.Controllers
                 this.CallCWS(methodToCalll, xmlTemplate, out sreturnValue, true, true, activationCodeParams);
                 if (!activationCodeParams.IsValidCode)
                 {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
-                    objApiMessage.Type = MessageType.ERROR;
-                    generalSystemParameter.Errors.Add(objApiMessage);
-                    return new OkObjectResult(generalSystemParameter);
+                    throw new Exception(activationCodeParams.ModuleName + " - " + Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
                 }
             }
 
             this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
                 throw new Exception(this.Errors[0].ErrorDescription);
             }
 
@@ -153,10 +148,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
             if (!objActivationCodeParams.IsValidCode)
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
-                objApiMessage.Type = MessageType.ERROR;
-                objActivationCodeParams.Errors.Add(objApiMessage);
+                throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
             }
 
             return new OkObjectResult(objActivationCodeParams);

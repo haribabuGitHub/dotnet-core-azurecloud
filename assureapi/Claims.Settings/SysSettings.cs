@@ -1415,7 +1415,8 @@ namespace Claims.Settings
                     
                     rows = m_DataTable.Select("ColumnName='ODG_MT_GL_Enable'");
                     if (rows.GetLength(0) == 1)
-                        htProp["ODGMTGuidelinesEnable"] = Conversion.ConvertObjToBool(rdr.GetInt32("ODG_MT_GL_Enable"));
+                        htProp["ODGRiskScoreEnable"] = Conversion.ConvertObjToBool(rdr.GetInt32("ODG_RISKSCORE_Enable"));
+
                     rows = m_DataTable.Select("ColumnName='RMX_VP_ENABLE'");
                     if (rows.GetLength(0) == 1)
                         htProp["RMXVPEnable"] = Conversion.ConvertObjToBool(rdr.GetInt32("RMX_VP_ENABLE"));
@@ -1653,6 +1654,7 @@ namespace Claims.Settings
         private bool m_bUseCDTIntegration;
         private string m_sCDTIntegrationURL;
         private int m_bUseFLMaxRate;
+        private bool m_bUseProgressNoteUsingOutlook;
         private string m_sNoteType;
         private int m_CanvasdocumentType;
         private int m_iEnhPrintOrder1;
@@ -1681,12 +1683,14 @@ namespace Claims.Settings
         private bool m_bUseXybionDocumentInterface;
         private string m_sXybionDocumentBaseUrl;
         private string m_sXybionDocumentUserName;
+        private bool m_bXybioncommonUser;
         private string m_sXybionDocumentPassword;
         private string m_sXybionDocumentQuery;
         private string m_sXybionDocumentRootFolder;
         private string m_sXybionThirdPartIdentifier;
         private bool m_bUseDocumentSearch;
         private string m_bUseEvaluationExpirationDays;
+        private string m_bDatacollectionTemplateModulenumber;
         private string m_bTemporaryAccessCount;
         private bool m_bUseMediaView;
         private int m_iFileSizeLimitForOutlook;
@@ -1702,7 +1706,8 @@ namespace Claims.Settings
         private bool m_bPhysicianSearchFlag;
         private bool m_bEnhNotesPolicyInClaim;
         private int m_iResultLookUp;
-
+  private bool m_bXybionSSORedirect;
+        
         private bool m_bFilterPolicyBasedOnLOB;
 
         private bool m_bDoOfacCheck;
@@ -1869,7 +1874,7 @@ namespace Claims.Settings
 
         private bool m_ODGRTWEnable;
         private string m_ODGRTWAuthToken;
-        private bool m_ODGMTGuidelinesEnable;
+        private bool m_ODGRiskScoreEnable;
         private string m_ODGMTAPIURL;
         private string m_ODGMTUserName;
         private string m_ODGMTPassword;
@@ -1878,8 +1883,10 @@ namespace Claims.Settings
         private string m_ODGRCAuthToken;
         private int m_iFasSystem;
         private string m_sTokenAPIHit;
-        private int m_UseEntityCleanupTool;
+        private string m_ODGInterfaceName;
 
+        private int m_UseEntityCleanupTool;
+        private bool m_bChangePayeeName = false;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -5272,6 +5279,22 @@ namespace Claims.Settings
         }
 
         /// <summary>
+        /// Property to access m_bUseProgressNoteUsingOutlook.
+        /// </summary>
+        public bool UseProgressNoteUsingOutlook
+        {
+            get
+            {
+
+                m_bUseProgressNoteUsingOutlook = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_PROGNOTE_OUTLK"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bUseProgressNoteUsingOutlook;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        /// <summary>
         /// Property to access m_bUseXybionDocumentInterface.
         /// </summary>
         public bool UseXybionDocumentInterface
@@ -5322,6 +5345,23 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
                 return m_sXybionDocumentUserName;
+            }
+
+        }
+
+
+        /// <summary>
+        ///Property to access m_sXybionDocumentUserName.
+        /// </summary>
+        public bool XybioncommonUser
+        {
+            get
+            {
+                m_bXybioncommonUser = (Conversion.CastToType<Int32>(RetrieveSystemSettings("XYBION_COM_USER"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bXybioncommonUser;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
 
         }
@@ -5435,6 +5475,24 @@ namespace Claims.Settings
 
         }
 
+        public string DatacollectionTemplateModulenumber
+        {
+            get
+            {
+                try
+                {
+                    m_bDatacollectionTemplateModulenumber = (Conversion.ConvertObjToStr(RetrieveSystemSettings("LICENSE_DC_TEMPLATES"))) != string.Empty ? Conversion.ConvertObjToStr(RetrieveSystemSettings("LICENSE_DC_TEMPLATES")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_bDatacollectionTemplateModulenumber;
+            }
+
+           
+
+        }
         public string TemporaryAcessCount
         {
             get
@@ -5455,6 +5513,19 @@ namespace Claims.Settings
                 m_CanvasdocumentType = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CANVAS_DOCUMENT_TYPE"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("CANVAS_DOCUMENT_TYPE")) : 0;
                 if (blnSuccess)
                     return m_CanvasdocumentType;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+        /// </summary>
+        public bool XybionSSORedirect
+        {
+            get
+            {
+
+                m_bXybionSSORedirect = (Conversion.CastToType<Int32>(RetrieveSystemSettings("XYBION_SSO_REDIRECT"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bXybionSSORedirect;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
@@ -6125,7 +6196,23 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure"));
             }
         }
+        
+        public bool ChangePayeeName
+        {
+            get
+            {
+                m_bChangePayeeName = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CHANGE_PAYEE_NAME"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                {
+                    return m_bChangePayeeName;
+                }
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure"));
+            }
 
+        }
+
+        ///</summary>
         public bool AddPersonInvolvedAsPayeeType
         {
             get
@@ -7924,17 +8011,16 @@ namespace Claims.Settings
         /// <summary>
         ///Property to access m_ODGMDAEnable
         /// </summary>
-        public bool ODGMTGuidelinesEnable
+        public bool ODGRiskScoreEnable
         {
 
             get
             {
-                m_ODGMTGuidelinesEnable = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ODG_MT_GL_Enable"), out blnSuccess)) == 0 ? false : true;
+                m_ODGRiskScoreEnable = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ODG_RISKSCORE_Enable"), out blnSuccess)) == 0 ? false : true;
                 if (blnSuccess)
-                    return m_ODGMTGuidelinesEnable;
+                    return m_ODGRiskScoreEnable;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
-
             }
         }
         /// <summary>
@@ -7990,6 +8076,26 @@ namespace Claims.Settings
                 }
                 return m_ODGMTPassword;
             }
+        }
+
+        /// <summary>
+        ///Property to access m_ODGInterfaceName.
+        /// </summary>
+        public string ODGInterfaceName
+        {
+            get
+            {
+                try
+                {
+                    m_ODGInterfaceName = (Convert.ToString(RetrieveSystemSettings("ODG_INTERFACE_NAME"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ODG_INTERFACE_NAME")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_ODGInterfaceName;
+            }
+
         }
 
         public int FASSystem
