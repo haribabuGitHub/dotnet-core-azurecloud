@@ -3082,6 +3082,7 @@ class DxcDialogComponent {
               display: flex;
               justify-content: flex-end;
               position: absolute;
+			  z-index: 9999;
               top: 4px;
               right: 7px;
               svg {
