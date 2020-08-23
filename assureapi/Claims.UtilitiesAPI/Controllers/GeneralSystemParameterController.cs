@@ -105,7 +105,7 @@ namespace Claims.UtilitiesAPI.Controllers
             string sreturnValue = string.Empty;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
-            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.logger);
+            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
 
             foreach (ActivationCodeParams activationCodeParams in licenseModules)
             {
@@ -113,16 +113,13 @@ namespace Claims.UtilitiesAPI.Controllers
                 this.CallCWS(methodToCalll, xmlTemplate, out sreturnValue, true, true, activationCodeParams);
                 if (!activationCodeParams.IsValidCode)
                 {
-                    string errorMessage = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
-                    this.logger.LogError(activationCodeParams.ModuleName + " - " + errorMessage);
-                    throw new Exception(activationCodeParams.ModuleName + " - " + errorMessage);
+                    throw new Exception(activationCodeParams.ModuleName + " - " + Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
                 }
             }
 
             this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
             if (this.Errors.Count > 0)
             {
-                this.logger.LogError(this.Errors[0].ErrorDescription);
                 throw new Exception(this.Errors[0].ErrorDescription);
             }
 

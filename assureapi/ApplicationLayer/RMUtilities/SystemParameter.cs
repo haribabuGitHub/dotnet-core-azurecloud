@@ -1329,6 +1329,7 @@ namespace Claims.Application.RMUtilities
             string defaultValues = "True";
             try
             {
+                objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                 XMLDoc = p_objXmlDocument;
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
@@ -1384,7 +1385,6 @@ namespace Claims.Application.RMUtilities
 
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']") != null)
                     {
-                        objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']");
                         if (!string.IsNullOrEmpty(objElm.InnerText))
                         {
@@ -1443,7 +1443,6 @@ namespace Claims.Application.RMUtilities
                     }
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionMBRPassword']") != null)
                     {
-                        objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionMBRPassword']");
                         if (!string.IsNullOrEmpty(objElm.InnerText))
                         {
@@ -1714,7 +1713,6 @@ namespace Claims.Application.RMUtilities
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                         if (objElm != null)
                         {
-                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                             if (!string.IsNullOrEmpty(objElm.InnerText))
                             {
                                 if(objElm.InnerText == "1")
@@ -1742,7 +1740,6 @@ namespace Claims.Application.RMUtilities
                         objCon.ExecuteNonQuery("DELETE FROM TM_EMAIL_NOTIFICATION_USERLIST");
                         if ((XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification") != null)
                         {
-                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
                             if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
                             {
@@ -1784,7 +1781,6 @@ namespace Claims.Application.RMUtilities
                         strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
                         if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']") != null)
                         {
-                            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']");
                             sParamValue = Conversion.ConvertStrToBool(objElm.InnerText) ? "-1" : "0";
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TASK_MGR_JOBFILES'", "~STR_PARM_VALUE~"));
@@ -2191,6 +2187,7 @@ namespace Claims.Application.RMUtilities
                 }
 
                 DisableSSO();
+                objSysSetting.SaveSystemSettings();
                 return XMLDoc;
             }
             catch (RMAppException p_objEx)
