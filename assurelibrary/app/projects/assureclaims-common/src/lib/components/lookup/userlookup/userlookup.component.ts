@@ -54,7 +54,6 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   set result(val) {
-    console.log('call user lookup');
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
     this.registerOnChangeFn(this.resultValue);

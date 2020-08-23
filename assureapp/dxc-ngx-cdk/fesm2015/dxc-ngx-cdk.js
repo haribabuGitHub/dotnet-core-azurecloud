@@ -5198,7 +5198,7 @@ class DxcSelectComponent {
      * @return {?}
      */
     ngOnInit() {
-        this.renderedValue = this.value == '0' ? '0' : this.value || '';
+        this.renderedValue = this.value;
         this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
         if (this.renderedValue) {
             this.getIconAndLabelByValue(this.renderedValue);

@@ -25,7 +25,7 @@ export declare class DxcSelectComponent implements OnChanges {
     margin: any;
     size: string;
     onChange: EventEmitter<any>;
-    renderedValue: string | string[];
+    renderedValue: any;
     iconsToShow: string[];
     labeltoShow: string[];
     _dxcSelect: MatSelect;

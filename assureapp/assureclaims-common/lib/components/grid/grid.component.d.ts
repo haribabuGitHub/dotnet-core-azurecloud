@@ -1,7 +1,7 @@
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
-import { EventEmitter, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
+import { EventEmitter, ChangeDetectorRef, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import * as Immutable from 'immutable';
 import { Subscription } from 'rxjs';
 import { GridService } from '../../services/grid/grid.service';
@@ -10,10 +10,11 @@ import { IRequest, IAdditionalParams } from '../../models/startup/configuration.
 import { CellrenderComponent } from './cellrender/cellrender.component';
 import { Helper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef } from 'ag-grid-community';
+import { HttpParams } from '@angular/common/http';
 import { IFilter } from '../search/search.component';
 import { Action } from '../grid/gridaction';
 import { BaseComponent } from '../basecomponent';
-export declare class GridComponent extends BaseComponent implements AfterViewInit {
+export declare class GridComponent extends BaseComponent implements AfterViewInit, OnDestroy {
     private gridService;
     private commonServiceEvent;
     private resizeService;
@@ -67,6 +68,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     defaultColDef: any;
     displayPanel: boolean;
     links: any;
+    filterQuery: HttpParams;
     hideGridSection: boolean;
     pagingAction: typeof PagingAction;
     searchCriteria: Array<IFilter>;
@@ -92,6 +94,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     inputValue: string;
     constructor(gridService: GridService, commonServiceEvent: Helper, resizeService: ResizeService, config: ConfigurationsetupService, changeDetecorRef: ChangeDetectorRef);
     ngOnInit(): void;
+    ngOnDestroy(): void;
     onScroll(): void;
     ngAfterViewInit(): void;
     ngOnChanges(): void;

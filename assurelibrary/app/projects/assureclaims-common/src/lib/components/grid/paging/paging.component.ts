@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import { Component, OnInit, Input, Output, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { EPaging } from '../../../models/grid/grid.model';
 import { EventEmitter } from 'events';
@@ -17,7 +18,9 @@ export class PagingComponent implements OnInit {
   minPageNumber = 0;
   maxPageNumber = 0;
   pageValue: number;
-  constructor(private changeDetectionRef: ChangeDetectorRef) {
+  globalResource: { [key: string]: string };
+
+  constructor(private changeDetectionRef: ChangeDetectorRef, private config: ConfigurationsetupService) {
 
   }
 
@@ -35,7 +38,8 @@ export class PagingComponent implements OnInit {
   }
 
   ngOnInit() {
-      if (this.pageSize <= 0 || this.totalCount <= 0) {
+    this.globalResource = this.config.configservice.Resource;
+    if (this.pageSize <= 0 || this.totalCount <= 0) {
           throw new Error(('Paging Configuration is missing.'));
       }
       this.maxPageNumber = Math.floor(this.totalCount / this.pageSize);

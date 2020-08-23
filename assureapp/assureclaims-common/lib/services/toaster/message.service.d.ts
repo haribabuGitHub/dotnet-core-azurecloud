@@ -9,5 +9,6 @@ export declare class MessageService {
     Error(message: string, header?: string): void;
     Warning(message: string, header?: string): void;
     Info(message: string, header?: string): void;
+    Clear(toastId?: number): void;
     private Custom;
 }

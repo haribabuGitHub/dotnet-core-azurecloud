@@ -1,7 +1,7 @@
 import { ButtonComponent } from './../../button/button.component';
 import {
   Component, ElementRef, ViewChild, OnInit, Input, Output,
-  EventEmitter, AfterViewInit, ViewEncapsulation, ContentChild, TemplateRef
+  EventEmitter, AfterViewInit, ViewEncapsulation, ContentChild, TemplateRef, OnDestroy
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
@@ -26,7 +26,7 @@ import { Action as GridAction } from '../../grid/gridaction';
   styleUrls: ['./baselookup.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class BaselookupComponent<T> implements OnInit, AfterViewInit {
+export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('searchInput', { read: ElementRef, static: false }) searchInput: ElementRef<HTMLInputElement>;
   @ViewChild('searchInput', { read: MatAutocompleteTrigger, static: false }) searchInputAutoTrigger;
   @ViewChild('input', { static: false }) searchInput2: MatAutocompleteTrigger;
@@ -111,6 +111,10 @@ export class BaselookupComponent<T> implements OnInit, AfterViewInit {
     }
     this.configureFilteredOptions();
     this.lookupEvent.emit(Action.ONLOAD);
+  }
+
+  ngOnDestroy() {
+    this.codeRequest = null;
   }
 
   ngAfterViewInit(): void {

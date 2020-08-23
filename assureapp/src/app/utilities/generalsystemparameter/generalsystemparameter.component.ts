@@ -72,40 +72,40 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = (action) => {
     const setting = this.generalsettingForm.getRawValue();
-    if(this.generalsettingForm.dirty) {
-		
-		if (this.generalsettingForm.invalid) {
-      Object.keys(this.generalsettingForm.controls).forEach((key) => {
-        if (this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors != null) {
-          if (this.generalsettingForm.controls[key].errors.required) {
-            this.isformValid = false;
+    if (this.generalsettingForm.dirty) {
+
+      if (this.generalsettingForm.invalid) {
+        Object.keys(this.generalsettingForm.controls).forEach((key) => {
+          if (this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors != null) {
+            if (this.generalsettingForm.controls[key].errors.required) {
+              this.isformValid = false;
+            }
           }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const isValidForm = this.helper.validateform(this.generalsettingForm, this.resources);
+      if (!isValidForm) {
+        return false;
+      }
+      this.helper.save(setting).subscribe((response) => {
+
+        if (response !== undefined && response !== null &&
+          response.errors !== undefined && (response.errors === null ||
+            response.errors.length === 0)) {
+          this.generalsettingForm.markAsPristine();
+          this.generalsettingForm.markAsUntouched();
+          this.routeNavigationService.setFormCtrl(this.generalsettingForm);
+          this.messageService.Success('Saved Successfully.');
         }
       });
 
-      if (!this.isformValid) {
-        this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-        return false;
-      }
     }
-
-    let isValidForm = this.helper.validateform(this.generalsettingForm);
-    if (!isValidForm) {
-      return false;
-    }
-    this.helper.save(setting).subscribe((response) => {
-
-      if (response !== undefined && response !== null &&
-        response.errors !== undefined && (response.errors === null ||
-          response.errors.length === 0)) {
-        this.generalsettingForm.markAsPristine();
-        this.generalsettingForm.markAsUntouched();
-        this.routeNavigationService.setFormCtrl(this.generalsettingForm);
-        this.messageService.Success('Saved Successfully.');
-      }
-    });
-		
-	}
 
   }
 
