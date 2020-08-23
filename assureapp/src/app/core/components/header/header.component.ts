@@ -36,9 +36,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit() {
     let locatStore = this._localStorageService;
     window.onbeforeunload = (event) => {
-      // event.preventDefault();
-      // event.returnValue = '';
-      // this.resetLocalStorageValues(window.name, locatStore);
+      event.preventDefault();
+      event.returnValue = '';
+      this.resetLocalStorageValues(window.name, locatStore);
     };
 
     window.onunload = (event) => {
