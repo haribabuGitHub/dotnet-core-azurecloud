@@ -1,3 +1,4 @@
+import { LocalStorageService } from 'angular-2-local-storage';
 import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -9,10 +10,16 @@ import { forkJoin } from 'rxjs';
 })
 export class AppInitializer {
   rmaConfig: any = {};
-  constructor(private http: HttpClient, private configService: ConfigurationsetupService) {
+  constructor(private http: HttpClient,
+    private configService: ConfigurationsetupService,
+    private localStorage: LocalStorageService) {
 
   }
   loadConfig() {
+    const val = this.localStorage.get('clientId');
+    if (val === null) {
+      this.localStorage.set('clientId', '0');
+    }
     let myPromiseArray = [];
     myPromiseArray.push(this.http
       .get('../rmacommon/config.json')
