@@ -1,3 +1,4 @@
+import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Subject, Observable } from 'rxjs';
 
@@ -23,16 +24,16 @@ export class GridService {
     return this.uxapicall.get(gridRequest.url, gridRequest.params);
   }
 
-  getData(gridRequest: IRequest): Observable<IResponse> {
+  getData(gridRequest: IRequest, params: HttpParams): Observable<IResponse> {
     const url = gridRequest.url;
     switch (gridRequest.methodtype) {
       case EMethod.GET:
-        return this.uxapicall.get(url, gridRequest.params);
+        return this.uxapicall.get(url, params);
         break;
       case EMethod.POST:
-        return this.uxapicall.post(url, gridRequest.body, gridRequest.params);
+        return this.uxapicall.post(url, gridRequest.body, params);
       default:
-        return this.uxapicall.get(url, gridRequest.params);
+        return this.uxapicall.get(url, params);
         break;
     }
   }

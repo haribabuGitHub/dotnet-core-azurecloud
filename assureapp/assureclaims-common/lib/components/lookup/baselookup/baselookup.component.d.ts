@@ -1,4 +1,4 @@
-import { ElementRef, OnInit, EventEmitter, AfterViewInit, TemplateRef } from '@angular/core';
+import { ElementRef, OnInit, EventEmitter, AfterViewInit, TemplateRef, OnDestroy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatChipInputEvent } from '@angular/material/chips';
@@ -10,7 +10,7 @@ import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
 import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction } from '../../../models/startup/configuration.model';
-export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
+export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit {
     private lookupService;
     private commonServiceEvent;
     private gridService;
@@ -67,6 +67,7 @@ export declare class BaselookupComponent<T> implements OnInit, AfterViewInit {
     constructor(lookupService: LookupService, commonServiceEvent: Helper, gridService: GridService);
     templateRef: TemplateRef<any>;
     ngOnInit(): void;
+    ngOnDestroy(): void;
     ngAfterViewInit(): void;
     gridEventResponse: (ev: any) => void;
     gridResponse: (ev: any) => void;

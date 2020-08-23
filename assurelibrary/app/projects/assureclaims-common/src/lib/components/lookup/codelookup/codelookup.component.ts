@@ -1,5 +1,5 @@
 import { EAction } from './../../../models/startup/configuration.model';
-import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef, OnDestroy } from '@angular/core';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
@@ -20,7 +20,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     multi: true
   }]
 })
-export class CodeLookupComponent extends BaseComponent implements ControlValueAccessor {
+export class CodeLookupComponent extends BaseComponent implements
+  ControlValueAccessor, OnInit, OnDestroy {
   resultValue: ICodes | Array<ICodes>;
   @ViewChild('appFoo', { static: false }) appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
 
@@ -70,7 +71,11 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   ngOnChange() {
+    debugger;
+  }
 
+  ngOnInit() {
+    debugger;
   }
 
   displayFn = (code: ICodes) => {
@@ -84,7 +89,9 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
   writeValue(val: any): void {
     this.resultValue = val;
   }
-
+  ngOnDestroy() {
+    this.codeRequest = null;
+  }
   registerOnChange(fn: any): void {
     this.registerOnChangeFn = fn;
   }
@@ -106,8 +113,8 @@ export class CodeLookupComponent extends BaseComponent implements ControlValueAc
         this.registerOnChangeFn(this.result);
         break;
       case EAction.NOSELECTEDROW:
-        this.isPanelOpen = !this.isPanelOpen ;
-        setTimeout(()=>{this.isPanelOpen = false;})
+        this.isPanelOpen = !this.isPanelOpen;
+        setTimeout(() => { this.isPanelOpen = false; })
         break;
       default:
         break;

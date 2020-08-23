@@ -86,31 +86,20 @@
               </div>
             </dxc-box>
           </div>
-          <ag-grid-angular #agGrid style="width: 100%; max-height: 100vh; min-height: 200px; height: 400px;" id="myGrid" class="ag-theme-balham ag-grid"
-            [gridOptions]="gridOptions" (gridReady)="onGridReady($event)" (columnResized)="onColumnResized($event)"
+          <ag-grid-angular #agGrid style="width: 100%; max-height: 100vh;
+          min-height: 200px; height: 400px;" id="myGrid" class="ag-theme-balham ag-grid" [gridOptions]="gridOptions"
+            (gridReady)="onGridReady($event)" (columnResized)="onColumnResized($event)"
             (filterChanged)="onFilterChanged($event)" (sortChanged)="onSortChanged($event)"
             (filterModified)="onFilterModified($event);" [frameworkComponents]="frameworkComponents"
             [components]="components" (selectionChanged)="onSelectionChanged($event)" [rowSelection]="rowSelection"
-            [defaultColDef]="defaultColDef" (firstDataRendered)="onFirstDataRendered($event)" [floatingFilter]="false">
+            [suppressRowClickSelection]="true" [defaultColDef]="defaultColDef"
+            (firstDataRendered)="onFirstDataRendered($event)" [floatingFilter]="false">
           </ag-grid-angular>
         </div>
       </div>
     </div>
   </div>
 </div>
-<!-- <div class="search-results" infiniteScroll [infiniteScrollDistance]="2" [infiniteScrollThrottle]="50"
-  (scrolled)="onScroll()">
-  <mat-card *ngFor="let row of gridOptions.rowData;">
-    <mat-card-content>
-      <h2 class="example-h2" *ngFor="let col of this.gridOptions.columnDefs">{{col?.headerName}}:
-        {{row[col?.headerName]}}</h2>
-    </mat-card-content>
-  </mat-card>
-</div> -->
-
-
-
-
 
 <dxc-dialog *ngIf="gridColumnModalVisibilityOpen" isCloseVisible="true"
   (onCloseClick)="gridColumnModalVisibilityClose()">

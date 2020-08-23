@@ -380,9 +380,9 @@ export class GeneralsystemparameterService {
       incidentCollectionList: [],
       jurisInPolicyTrackingList: [],
       orgLevelList: [],
-     // psoEventIdList: [],
-     // tmUserIdList: [],
-     languageFormatList: [],
+      // psoEventIdList: [],
+      // tmUserIdList: [],
+      languageFormatList: [],
       searchExternalPolicyList: [],
       taskManagerEmailList: [],
       tmEmailUsersList: [[{}]],
@@ -657,91 +657,91 @@ export class GeneralsystemparameterService {
     return this._reqResource.createEnitiyPath(href);
   }
 
-  validateform(formgroup: FormGroup): boolean {
+  validateform(formgroup: FormGroup, resources: { [key: string]: string }): boolean {
     let isValidForm = true;
     if (formgroup.controls.autoPopulateDpt.value && formgroup.controls.autoFillDpteid.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectDeptForAutoPopulation);
+      this.messageService.Error(resources.msgSelectDeptForAutoPopulation);
       isValidForm = false;
     }
 
     if (formgroup.controls.tmEmailNotification.value > 0 && formgroup.controls.tmEmailUsersList.value.length == 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectUserFormailNotification);
+      this.messageService.Error(resources.msgselectUserFormailNotification);
       isValidForm = false;
     }
-	//digital360
-	if (formgroup.controls.useDigital360.value && formgroup.controls.eventTypeCode360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selecteventTypeCode360);
+    //digital360
+    if (formgroup.controls.useDigital360.value && formgroup.controls.eventTypeCode360.value.id <= 0) {
+      this.messageService.Error(resources.selecteventTypeCode360);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.useDigital360.value && formgroup.controls.eventStatusCode360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selecteventStatusCode360);
+
+    if (formgroup.controls.useDigital360.value && formgroup.controls.eventStatusCode360.value.id <= 0) {
+      this.messageService.Error(resources.selecteventStatusCode360);
       isValidForm = false;
     }
-	if (formgroup.controls.useDigital360.value && formgroup.controls.departmentCode360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectdepartmentCode360);
+    if (formgroup.controls.useDigital360.value && formgroup.controls.departmentCode360.value.id <= 0) {
+      this.messageService.Error(resources.selectdepartmentCode360);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeGC360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectpolicyLobCodeGC360);
+
+    if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeGC360.value.id <= 0) {
+      this.messageService.Error(resources.selectpolicyLobCodeGC360);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeGC360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectclaimTypeCodeGC360);
+
+    if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeGC360.value.id <= 0) {
+      this.messageService.Error(resources.selectclaimTypeCodeGC360);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeVA360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectpolicyLobCodeVA360);
+
+    if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeVA360.value.id <= 0) {
+      this.messageService.Error(resources.selectpolicyLobCodeVA360);
       isValidForm = false;
     }
-	if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeVA360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectclaimTypeCodeVA360);
+    if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeVA360.value.id <= 0) {
+      this.messageService.Error(resources.selectclaimTypeCodeVA360);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.useDigital360.value && formgroup.controls.claimStatusCode360.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectclaimStatusCode360);
+
+    if (formgroup.controls.useDigital360.value && formgroup.controls.claimStatusCode360.value.id <= 0) {
+      this.messageService.Error(resources.selectclaimStatusCode360);
       isValidForm = false;
     }
-	//Scope
-	if (formgroup.controls.useScope.value && formgroup.controls.eventTypeCode.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selecteventTypeCode);
+    //Scope
+    if (formgroup.controls.useScope.value && formgroup.controls.eventTypeCode.value.id <= 0) {
+      this.messageService.Error(resources.selecteventTypeCode);
       isValidForm = false;
     }
-	if (formgroup.controls.useScope.value && formgroup.controls.eventStatusCode.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selecteventStatusCode);
+    if (formgroup.controls.useScope.value && formgroup.controls.eventStatusCode.value.id <= 0) {
+      this.messageService.Error(resources.selecteventStatusCode);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.useScope.value && formgroup.controls.departmentCode.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectdepartmentCode);
+
+    if (formgroup.controls.useScope.value && formgroup.controls.departmentCode.value.id <= 0) {
+      this.messageService.Error(resources.selectdepartmentCode);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.createClaim.value && formgroup.controls.claimLob.value == 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectclaimLob);
-      isValidForm = false; 
-    }
-	
-	if (formgroup.controls.createClaim.value && formgroup.controls.policyLobCode.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectpolicyLobCode);
+
+    if (formgroup.controls.createClaim.value && formgroup.controls.claimLob.value == 0) {
+      this.messageService.Error(resources.selectclaimLob);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.createClaim.value && formgroup.controls.claimTypeCode.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectclaimTypeCode);
+
+    if (formgroup.controls.createClaim.value && formgroup.controls.policyLobCode.value.id <= 0) {
+      this.messageService.Error(resources.selectpolicyLobCode);
       isValidForm = false;
     }
-	
-	if (formgroup.controls.createClaim.value && formgroup.controls.claimStatusCode.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.selectclaimStatusCode);
+
+    if (formgroup.controls.createClaim.value && formgroup.controls.claimTypeCode.value.id <= 0) {
+      this.messageService.Error(resources.selectclaimTypeCode);
       isValidForm = false;
     }
-	
-	
+
+    if (formgroup.controls.createClaim.value && formgroup.controls.claimStatusCode.value.id <= 0) {
+      this.messageService.Error(resources.selectclaimStatusCode);
+      isValidForm = false;
+    }
+
+
     return isValidForm;
   }
 
