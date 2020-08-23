@@ -52,8 +52,7 @@ namespace Claims.Application.RMUtilities
 			{"CPPass","CLAIMANT_PROCESS_PASS"},
 			{"BillingFlag","USE_BILLING_FLAG"},
 			{"ClaimantProcFlag","USE_CLAIMANT_PROC_FLAG"},
-			{"MultipleInsurer","MULTIPLE_INSURER"}, 
-			{"PolicyDropDown","POLICY_DROP_DOWN"}, 
+			{"MultipleInsurer","MULTIPLE_INSURER"},
 			{"DeleteAllClaimDiaries","DELETE_ALL_CLAIM_DIARIES"},
 			{"OracleCaseIns","ORACLE_CASE_INS"},  
 			 {"MultipleReInsurer","MULTIPLE_REINSURER"},
@@ -215,7 +214,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("TaskManagerEmail", "TASK_MGR_EMAIL");
             arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES");
             arrSystemFields.Add("AutoNumPin", "AUTO_NUM_PIN");
-            arrSystemFields.Add("UseEntityApproval", "USE_ENTITY_APPROVAL");
             arrSystemFields.Add("UsePolicyLOBFilter", "USE_POLICY_LOB");
             arrSystemFields.Add("UseDefaultTemplates", "USE_DC_TEMPLATES");
             arrSystemFields.Add("UseBRS", "USE_BRS");
@@ -273,7 +271,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("AddAdjAsPI", "ADD_ADJ_AS_PI");
             arrSystemFields.Add("CurrentDateForDiaries", "USE_CUR_DATE_DIARY");
             arrSystemFields.Add("NotifyAssignerOfCompletion", "NOTIFY_ASSIGNER");
-            arrSystemFields.Add("FNOLReserve", "FNOL_RESERVE");
             arrSystemFields.Add("SearchCodeDescription", "SEARCH_CODE_DESC");
             arrSystemFields.Add("ClaimantLength", "CLAIMANT_LENGTH");
             arrSystemFields.Add("AllowNotesAtClaimant", "ENH_NOTE_CLMNT");

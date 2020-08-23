@@ -297,15 +297,6 @@ namespace Claims.UtilitiesAPI.Models
         public bool UseBrokerBES { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether [use Include Collection in Coverages].
-        /// </summary>
-        /// <value>
-        /// use Include Collection in Coverages.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='PolicyDropDown']")]
-        public bool IncludeCollectioninCoverage { get; set; }
-
-        /// <summary>
         /// Gets or sets the claimant proc flag.
         /// </summary>
         /// <value>
@@ -358,15 +349,6 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name='AutoFROIACORDFlag']")]
         public bool AutoFROIACORDFlag { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [use entity approval].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use entity approval]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseEntityApproval']")]
-        public bool UseEntityApproval { get; set; }
 
         /// <summary>
         /// Gets or sets the rb automatic assign adj.
@@ -812,15 +794,6 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>		
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignClaimReported")]
         public int RBAutoAssignClaimReported { get; set; }
-
-		/// <summary>
-        /// Gets or sets a value indicating whether [use FNOLReserve].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [use FNOLReserve]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='FNOLReserve']")]
-        public bool FNOLReserve { get; set; }
 
 		/// <summary>
         /// Gets or sets a value indicating whether [use UnitStat].
