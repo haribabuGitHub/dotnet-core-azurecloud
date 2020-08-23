@@ -148,9 +148,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
             if (!objActivationCodeParams.IsValidCode)
             {
-                string errorMessage = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
-                this.logger.LogError(errorMessage);
-                throw new Exception(errorMessage);
+                throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
             }
 
             return new OkObjectResult(objActivationCodeParams);
