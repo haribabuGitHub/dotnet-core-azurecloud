@@ -3,6 +3,7 @@ import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PaginatorComponent } from './paginator.component';
 import { DxcButtonModule, DxcPaginatorModule } from 'dxc-ngx-cdk';
+import {MatTooltipModule } from '@angular/material';
 
 
 @NgModule({
@@ -10,7 +11,8 @@ import { DxcButtonModule, DxcPaginatorModule } from 'dxc-ngx-cdk';
   imports: [
     CommonModule,
     ButtonModule,
-    DxcPaginatorModule
+    DxcPaginatorModule,
+    MatTooltipModule
   ],
   exports: [PaginatorComponent]
 })
