@@ -151,7 +151,7 @@ export class GeneralsystemparameterService {
       allowEditDateAdjuster: [false],
       // hdAction: [''],//doubt
       freezeExistingNotes: [false],
-      includeCollectioninCoverage: [false],
+      // includeCollectioninCoverage: [false],
       enhanceNotesPrintOrder1: [0],
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
@@ -300,7 +300,7 @@ export class GeneralsystemparameterService {
       claimantProcFlag: [false], // doubt
       oracleCaseIns: [false], //doubt
       claimLetterFlag: [false],
-      useEntityApproval: [false],
+      // useEntityApproval: [false],
       maxDiscTier: [0],
       maxDiscounts: [0],
       useTempAccess: [0],
@@ -317,7 +317,7 @@ export class GeneralsystemparameterService {
       //fasLocationFileList: [],
       //execSummaryNotesThreshold: [0],
       //execSummarySplitThreshold: [0],
-      fnolReserve: [false],
+      // fnolReserve: [false],
       autoFillDpteid: [{ value: { shortCode: '', desc: '', id: 0 } }, Validators.required],
       useToken: [0], // doubt
       useTokenActivationCode: [''], // doubt
