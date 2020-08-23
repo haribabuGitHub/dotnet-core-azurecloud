@@ -200,12 +200,38 @@ namespace Claims.CodesAPI.Helpers
                 //// sort=Name [asc] ==> sort=-Name   [desc];
                 if (codeTypeRequestParam._Sort.StartsWith('-'))
                 {
-                    codeTypeRequestParam.SortColumn = codeTypeRequestParam._Sort.Substring(1);
+                    string sortColumn = codeTypeRequestParam._Sort.Substring(1);
+                    switch (sortColumn.ToLower())
+                    {
+                        case "shortcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE";
+                            break;
+                        case "desc":
+                            codeTypeRequestParam.SortColumn = "CODE_DESC";
+                            break;
+                        case "parentcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE1";
+                            break;
+                    }
+
                     codeTypeRequestParam.SortOrder = "Desc";
                 }
                 else
                 {
-                    codeTypeRequestParam.SortColumn = codeTypeRequestParam._Sort;
+                    string sortColumn = codeTypeRequestParam._Sort;
+                    switch (sortColumn.ToLower())
+                    {
+                        case "shortcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE";
+                            break;
+                        case "desc":
+                            codeTypeRequestParam.SortColumn = "CODE_DESC";
+                            break;
+                        case "parentcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE1";
+                            break;
+                    }
+
                     codeTypeRequestParam.SortOrder = "Asc";
                 }
             }
