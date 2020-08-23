@@ -90,6 +90,8 @@ export class ResourceRequestService {
         break;
       case EMethod.POST:
         return this.serviceRequest.post(request.url, request.body, request.params);
+      case EMethod.DELETE:
+        return this.serviceRequest.delete(request.url);
         break;
       default:
         break;

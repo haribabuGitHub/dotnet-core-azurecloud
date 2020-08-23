@@ -88,7 +88,7 @@ export class HeaderService {
       queryString = '?ClientToken=' + clientid;
     }
     const request: IRequest = {
-      url: '/riskmasterapi/authentications/SingleLogOutEnabled',
+      url: 'authentications/SingleLogOutEnabled',
       methodtype: EMethod.POST,
       body: reqdata
     };
@@ -109,7 +109,7 @@ export class HeaderService {
       ssoLaunchedFromUI: ssoLaunchedFromUI
     };
 
-    const urls = this._reqResource.createClaimAPIPath('/riskmasterapi/dashboard/singlelogout');
+    const urls = this._reqResource.createClaimAPIPath('dashboard/singlelogout');
 
     const request: IRequest = {
       url: urls,
@@ -121,19 +121,19 @@ export class HeaderService {
 
   cognitologout = () => {
     const request: IRequest = {
-      url: '/riskmasterapi/authentications/cognitologout',
+      url: 'authentications/cognitologout',
       methodtype: EMethod.DELETE,
     };
 
-    return this._reqResource.claimAPIResource(request);
+    return this._reqResource.claimAPIResource(request).toPromise();
   }
 
   logout = () => {
     const request: IRequest = {
-      url: '/riskmasterapi/authentications/logout',
-      methodtype: EMethod.GET,
+      url: 'authentications/logout',
+      methodtype: EMethod.DELETE,
     };
-    return this._reqResource.claimAPIResource(request);
+    return this._reqResource.claimAPIResource(request).toPromise();
   }
 
 }
