@@ -113,11 +113,9 @@ namespace Claims.UtilitiesAPI.Controllers
                 this.CallCWS(methodToCalll, xmlTemplate, out sreturnValue, true, true, activationCodeParams);
                 if (!activationCodeParams.IsValidCode)
                 {
-                    APIMessage objApiMessage = new APIMessage();
-                    objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
-                    objApiMessage.Type = MessageType.ERROR;
-                    generalSystemParameter.Errors.Add(objApiMessage);
-                    return new OkObjectResult(generalSystemParameter);
+                    string errorMessage = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
+                    this.logger.LogError(activationCodeParams.ModuleName + " - " + errorMessage);
+                    throw new Exception(activationCodeParams.ModuleName + " - " + errorMessage);
                 }
             }
 
@@ -153,10 +151,9 @@ namespace Claims.UtilitiesAPI.Controllers
 
             if (!objActivationCodeParams.IsValidCode)
             {
-                APIMessage objApiMessage = new APIMessage();
-                objApiMessage.Message = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
-                objApiMessage.Type = MessageType.ERROR;
-                objActivationCodeParams.Errors.Add(objApiMessage);
+                string errorMessage = Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString());
+                this.logger.LogError(errorMessage);
+                throw new Exception(errorMessage);
             }
 
             return new OkObjectResult(objActivationCodeParams);

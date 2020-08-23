@@ -10,6 +10,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Controllers;
     using Claims.UtilitiesAPI.Models;
@@ -32,7 +33,6 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <returns>ActivationCode Detail List.</returns>
         internal List<ActivationCodeParams> PreSaveValidation(GeneralSystemParameter objGeneralSystemParameter, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ILogger<GeneralSystemParameterController> logger)
         {
-            string errorMessage = Globalization.GetString("SystemParameter.IncorrectActivationCode", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
             SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
             objGeneralSystemParameter.PSOEventIdList = new List<int>();
             foreach (Codes code in objGeneralSystemParameter.PSOEventTypes)
@@ -54,7 +54,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
             ActivationCodeParams objActivationCodeParams;
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_GC_LOB")) != objGeneralSystemParameter.UseGCLOB && this.CheckActivationCode("UseGCLOB", objGeneralSystemParameter.UseGCLobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_GC_LOB")) != objGeneralSystemParameter.UseGCLOB && this.CheckActivationCode("UseGCLOB", objGeneralSystemParameter.UseGCLobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "UseGCLOB";
@@ -63,7 +63,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_DI_LOB")) != objGeneralSystemParameter.UseDILOB && this.CheckActivationCode("USEDILOB", objGeneralSystemParameter.UseDILobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_DI_LOB")) != objGeneralSystemParameter.UseDILOB && this.CheckActivationCode("USEDILOB", objGeneralSystemParameter.UseDILobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEDILOB";
@@ -72,7 +72,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_PC_LOB")) != objGeneralSystemParameter.UsePCLOB && this.CheckActivationCode("USEPCLOB", objGeneralSystemParameter.UsePCLobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_PC_LOB")) != objGeneralSystemParameter.UsePCLOB && this.CheckActivationCode("USEPCLOB", objGeneralSystemParameter.UsePCLobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPCLOB";
@@ -81,7 +81,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_VA_LOB")) != objGeneralSystemParameter.UseVALOB && this.CheckActivationCode("USEVALOB", objGeneralSystemParameter.UseVALobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_VA_LOB")) != objGeneralSystemParameter.UseVALOB && this.CheckActivationCode("USEVALOB", objGeneralSystemParameter.UseVALobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEVALOB";
@@ -90,7 +90,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_WC_LOB")) != objGeneralSystemParameter.UseWCLOB && this.CheckActivationCode("USEWCLOB", objGeneralSystemParameter.UseWCLobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_WC_LOB")) != objGeneralSystemParameter.UseWCLOB && this.CheckActivationCode("USEWCLOB", objGeneralSystemParameter.UseWCLobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEWCLOB";
@@ -99,7 +99,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_HC_LOB")) != objGeneralSystemParameter.UseHCLOB && this.CheckActivationCode("USEHCLOB", objGeneralSystemParameter.UseHCLobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_HC_LOB")) != objGeneralSystemParameter.UseHCLOB && this.CheckActivationCode("USEHCLOB", objGeneralSystemParameter.UseHCLobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEHCLOB";
@@ -108,7 +108,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_LC_LOB")) != objGeneralSystemParameter.UseLCLOB && this.CheckActivationCode("USELCLOB", objGeneralSystemParameter.UseLCLobActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_LC_LOB")) != objGeneralSystemParameter.UseLCLOB && this.CheckActivationCode("USELCLOB", objGeneralSystemParameter.UseLCLobActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USELCLOB";
@@ -117,7 +117,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("CASE_MGT_FLAG")) != objGeneralSystemParameter.UseCaseMgmt && this.CheckActivationCode("USECASEMGMT", objGeneralSystemParameter.UseCaseMgmtActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("CASE_MGT_FLAG")) != objGeneralSystemParameter.UseCaseMgmt && this.CheckActivationCode("USECASEMGMT", objGeneralSystemParameter.UseCaseMgmtActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USECASEMGMT";
@@ -125,7 +125,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("SCRPT_EDI_FLAG")) != objGeneralSystemParameter.UseScriptEditor && this.CheckActivationCode("USESCRIPTEDITOR", objGeneralSystemParameter.UseScriptEditorActivationCode, errorMessage, logger))
+            if (this.GetDBSetting("SCRPT_EDI_FLAG", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) != objGeneralSystemParameter.UseScriptEditor && this.CheckActivationCode("USESCRIPTEDITOR", objGeneralSystemParameter.UseScriptEditorActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USESCRIPTEDITOR";
@@ -133,7 +133,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_CLAIM_DEL_TOOL")) != objGeneralSystemParameter.UseClaimDelTool && this.CheckActivationCode("USECLAIMDELTOOL", objGeneralSystemParameter.UseClaimDelToolActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_CLAIM_DEL_TOOL")) != objGeneralSystemParameter.UseClaimDelTool && this.CheckActivationCode("USECLAIMDELTOOL", objGeneralSystemParameter.UseClaimDelToolActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USECLAIMDELTOOL";
@@ -141,7 +141,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_BRS")) != objGeneralSystemParameter.UseBRS && this.CheckActivationCode("USEBRS", objGeneralSystemParameter.UseBRSActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_BRS")) != objGeneralSystemParameter.UseBRS && this.CheckActivationCode("USEBRS", objGeneralSystemParameter.UseBRSActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEBRS";
@@ -149,7 +149,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objSettings.UseBillingFlag != Conversion.ConvertBoolToInt(objGeneralSystemParameter.BillingFlag, userLogin.ClientId) && this.CheckActivationCode("BILLINGFLAG", objGeneralSystemParameter.BillingFlagActivationCode, errorMessage, logger))
+            if (objSettings.UseBillingFlag != Conversion.ConvertBoolToInt(objGeneralSystemParameter.BillingFlag, userLogin.ClientId) && this.CheckActivationCode("BILLINGFLAG", objGeneralSystemParameter.BillingFlagActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "BILLINGFLAG";
@@ -157,7 +157,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_INCIDENT_DATA")) != objGeneralSystemParameter.UseIncidentCollection && this.CheckActivationCode("USEINCIDENTCOLLECTION", objGeneralSystemParameter.UseIncidentCollectionActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_INCIDENT_DATA")) != objGeneralSystemParameter.UseIncidentCollection && this.CheckActivationCode("USEINCIDENTCOLLECTION", objGeneralSystemParameter.UseIncidentCollectionActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEINCIDENTCOLLECTION";
@@ -165,7 +165,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (this.GetDBSetting("USE_DC_TEMPLATES", userLogin.objRiskmasterDatabase.ConnectionString) != objGeneralSystemParameter.UseDataCollectionTemplates && this.CheckActivationCode("USEDATACOLLECTIONTEMPLATES", objGeneralSystemParameter.UseDataCollectionTemplatesActivationCode, errorMessage, logger))
+            if (this.GetEncryptedSetting("USE_DC_TEMPLATES", userLogin.objRiskmasterDatabase.ConnectionString) != objGeneralSystemParameter.UseDataCollectionTemplates && this.CheckActivationCode("USEDATACOLLECTIONTEMPLATES", objGeneralSystemParameter.UseDataCollectionTemplatesActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEDATACOLLECTIONTEMPLATES";
@@ -173,7 +173,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_PAPERVISION")) != objGeneralSystemParameter.UsePaperVisionInterface && this.CheckActivationCode("USEPAPERVISIONINTERFACE", objGeneralSystemParameter.UsePaperVisionInterfaceActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_PAPERVISION")) != objGeneralSystemParameter.UsePaperVisionInterface && this.CheckActivationCode("USEPAPERVISIONINTERFACE", objGeneralSystemParameter.UsePaperVisionInterfaceActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPAPERVISIONINTERFACE";
@@ -181,7 +181,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("SHOW_MEDIA_VIEW")) != objGeneralSystemParameter.UseMediaViewInterface && this.CheckActivationCode("USEMEDIAVIEWINTERFACE", objGeneralSystemParameter.UseMediaViewInterfaceActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("SHOW_MEDIA_VIEW")) != objGeneralSystemParameter.UseMediaViewInterface && this.CheckActivationCode("USEMEDIAVIEWINTERFACE", objGeneralSystemParameter.UseMediaViewInterfaceActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEMEDIAVIEWINTERFACE";
@@ -189,7 +189,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("PSO_REP_FLAG")) != objGeneralSystemParameter.UsePSOReportingSys && this.CheckActivationCode("USEPSOREPORTINGSYS", objGeneralSystemParameter.UsePSOReportingSysActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("PSO_REP_FLAG")) != objGeneralSystemParameter.UsePSOReportingSys && this.CheckActivationCode("USEPSOREPORTINGSYS", objGeneralSystemParameter.UsePSOReportingSysActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPSOREPORTINGSYS";
@@ -197,7 +197,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (this.GetDBSetting("USE_SSO", userLogin.objRiskmasterDatabase.ConnectionString) != objGeneralSystemParameter.UseSSO && this.CheckActivationCode("USESSO", objGeneralSystemParameter.UseSSOActivationCode, errorMessage, logger))
+            if (this.GetDBSetting("USE_SSO", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) != objGeneralSystemParameter.UseSSO && this.CheckActivationCode("USESSO", objGeneralSystemParameter.UseSSOActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USESSO";
@@ -205,7 +205,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_RULE_ENGINE")) != objGeneralSystemParameter.UseRuleEngine && this.CheckActivationCode("USERULEENGINE", objGeneralSystemParameter.UseRuleEngineActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_RULE_ENGINE")) != objGeneralSystemParameter.UseRuleEngine && this.CheckActivationCode("USERULEENGINE", objGeneralSystemParameter.UseRuleEngineActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USERULEENGINE";
@@ -213,7 +213,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TOKEN")) != objGeneralSystemParameter.UseToken && this.CheckActivationCode("USETOKEN", objGeneralSystemParameter.UseTokenActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TOKEN")) != objGeneralSystemParameter.UseToken && this.CheckActivationCode("USETOKEN", objGeneralSystemParameter.UseTokenActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETOKEN";
@@ -221,7 +221,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TEMP_ACCESS_LINK")) != objGeneralSystemParameter.UseTempAccess && this.CheckActivationCode("USETEMPACCESS", objGeneralSystemParameter.UseTempAccessActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TEMP_ACCESS_LINK")) != objGeneralSystemParameter.UseTempAccess && this.CheckActivationCode("USETEMPACCESS", objGeneralSystemParameter.UseTempAccessActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETEMPACCESS";
@@ -229,7 +229,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_MED_MNGMT")) != objGeneralSystemParameter.UseMedicalManagement && this.CheckActivationCode("USEMEDICALMANAGEMENT", objGeneralSystemParameter.UseMedicalManagementActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_MED_MNGMT")) != objGeneralSystemParameter.UseMedicalManagement && this.CheckActivationCode("USEMEDICALMANAGEMENT", objGeneralSystemParameter.UseMedicalManagementActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEMEDICALMANAGEMENT";
@@ -237,7 +237,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("IS_ELASTIC_ENABLED")) != objGeneralSystemParameter.UseDocumentSearch && this.CheckActivationCode("USEDOCUMENTSEARCH", objGeneralSystemParameter.UseDocumentSearchActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("IS_ELASTIC_ENABLED")) != objGeneralSystemParameter.UseDocumentSearch && this.CheckActivationCode("USEDOCUMENTSEARCH", objGeneralSystemParameter.UseDocumentSearchActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEDOCUMENTSEARCH";
@@ -245,7 +245,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("ODG_RTW_ENABLE")) != objGeneralSystemParameter.ODGRTWEnable && this.CheckActivationCode("ODGRTWENABLE", objGeneralSystemParameter.ODGRTWEnableActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("ODG_RTW_ENABLE")) != objGeneralSystemParameter.ODGRTWEnable && this.CheckActivationCode("ODGRTWENABLE", objGeneralSystemParameter.ODGRTWEnableActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGRTWENABLE";
@@ -253,7 +253,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("ODG_RISKSCORE_Enable")) != objGeneralSystemParameter.ODGRiskScoreEnable && this.CheckActivationCode("ODGRISKSCOREENABLE", objGeneralSystemParameter.ODGRiskScoreEnableActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("ODG_RISKSCORE_Enable")) != objGeneralSystemParameter.ODGRiskScoreEnable && this.CheckActivationCode("ODGRISKSCOREENABLE", objGeneralSystemParameter.ODGRiskScoreEnableActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGRISKSCOREENABLE";
@@ -261,7 +261,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_XYBION_MBR")) != objGeneralSystemParameter.XybionMBREnable && this.CheckActivationCode("XYBIONMBRENABLE", objGeneralSystemParameter.XybionMBREnableActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_XYBION_MBR")) != objGeneralSystemParameter.XybionMBREnable && this.CheckActivationCode("XYBIONMBRENABLE", objGeneralSystemParameter.XybionMBREnableActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "XYBIONMBRENABLE";
@@ -269,7 +269,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("ODG_RC_ENABLE")) != objGeneralSystemParameter.ODGRCENABLE && this.CheckActivationCode("ODGRCENABLE", objGeneralSystemParameter.ODGRCENABLEActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("ODG_RC_ENABLE")) != objGeneralSystemParameter.ODGRCENABLE && this.CheckActivationCode("ODGRCENABLE", objGeneralSystemParameter.ODGRCENABLEActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "ODGRCENABLE";
@@ -277,7 +277,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("EVAL_EXPIRATION_TIME")) != objGeneralSystemParameter.ExtendEvaluationMode && this.CheckActivationCode("EXTENDEVALUATIONMODE", objGeneralSystemParameter.ExtendEvaluationModeActivationCode, errorMessage, logger))
+            if (this.GetEvalExpirationSetting(objSettings.RetrieveSystemSettings("EVAL_EXPIRATION_TIME")) != objGeneralSystemParameter.ExtendEvaluationMode && this.CheckActivationCode("EXTENDEVALUATIONMODE", objGeneralSystemParameter.ExtendEvaluationModeActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "EXTENDEVALUATIONMODE";
@@ -285,7 +285,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_ENTITY_CLEANUP")) != objGeneralSystemParameter.UseEntityCleanUp && this.CheckActivationCode("USEENTITYCLEANUP", objGeneralSystemParameter.UseEntityCleanUpActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_ENTITY_CLEANUP")) != objGeneralSystemParameter.UseEntityCleanUp && this.CheckActivationCode("USEENTITYCLEANUP", objGeneralSystemParameter.UseEntityCleanUpActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEENTITYCLEANUP";
@@ -293,7 +293,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("ENABLE_FAS")) != objGeneralSystemParameter.FASSystem && this.CheckActivationCode("FASSYSTEM", objGeneralSystemParameter.FASSystemActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("FAS_SYSTEM")) != objGeneralSystemParameter.FASSystem && this.CheckActivationCode("FASSYSTEM", objGeneralSystemParameter.FASSystemActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "FASSYSTEM";
@@ -301,7 +301,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objSettings.UseTAndE != objGeneralSystemParameter.UseTnE && this.CheckActivationCode("USETNE", objGeneralSystemParameter.UseTnEActivationCode, errorMessage, logger))
+            if (objSettings.UseTAndE != objGeneralSystemParameter.UseTnE && this.CheckActivationCode("USETNE", objGeneralSystemParameter.UseTnEActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETNE";
@@ -309,7 +309,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_XYBION_DOC_KEY")) != objGeneralSystemParameter.UseXybionDocumentSystem && this.CheckActivationCode("USEXYBIONDOCUMENTSYSTEM", objGeneralSystemParameter.UseXybionDocumentSystemActivationCode, errorMessage, logger))
+            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_XYBION_DOC_KEY")) != objGeneralSystemParameter.UseXybionDocumentSystem && this.CheckActivationCode("USEXYBIONDOCUMENTSYSTEM", objGeneralSystemParameter.UseXybionDocumentSystemActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEXYBIONDOCUMENTSYSTEM";
@@ -317,7 +317,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_PROGNOTE_OUTLK")) != objGeneralSystemParameter.UseProgressNotesUsingOutlook && this.CheckActivationCode("USEPROGRESSNOTESUSINGOUTLOOK", objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode, errorMessage, logger))
+            if (this.GetEncryptedSetting("USE_PROGNOTE_OUTLK", userLogin.objRiskmasterDatabase.ConnectionString) != objGeneralSystemParameter.UseProgressNotesUsingOutlook && this.CheckActivationCode("USEPROGRESSNOTESUSINGOUTLOOK", objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode, userLogin, logger))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEPROGRESSNOTESUSINGOUTLOOK";
@@ -457,10 +457,11 @@ namespace Claims.UtilitiesAPI.Helpers
             return methodName;
         }
 
-        private bool CheckActivationCode(string key, string activationCode, string errorMessage, ILogger<GeneralSystemParameterController> logger)
+        private bool CheckActivationCode(string key, string activationCode, UserLogin userLogin, ILogger<GeneralSystemParameterController> logger)
         {
             if (string.IsNullOrEmpty(activationCode))
             {
+                string errorMessage = Globalization.GetString("SystemParameter.IncorrectActivationCode", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
                 logger.LogError(key + " - " + errorMessage);
                 throw new Exception(key + " - " + errorMessage);
             }
@@ -470,11 +471,31 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        private bool GetDBSetting(string key, string conStr)
+        private bool GetDBSetting(string key, string conStr, int clientId)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             dictParams.Add("KEY", key);
-            return Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(conStr, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME= ~KEY~" , dictParams));
+            return Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(conStr, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME= ~KEY~", dictParams), clientId);
+        }
+
+        private bool GetEncryptedSetting(string key, string conStr)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            dictParams.Add("KEY", key);
+            string encryptString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(conStr, "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME= ~KEY~", dictParams));
+            string decryptedString = RMCryptography.DecryptString(encryptString);
+            return Conversion.ConvertStrToBool(decryptedString.Split(':')[0]);
+        }
+
+        private int GetEvalExpirationSetting(string value)
+        {
+            int evalDays = 60;
+            if (!string.IsNullOrEmpty(value))
+            {
+                evalDays = Conversion.ConvertStrToInteger(value);
+            }
+
+            return evalDays;
         }
     }
 }
