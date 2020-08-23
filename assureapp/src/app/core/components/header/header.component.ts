@@ -124,12 +124,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
             this.helper.logout();
             this.closeAllTab(this.appName);
           });
-        }
-        else if (cognitoLoggedOut === true) {
+        } else if (cognitoLoggedOut === true) {
           this.helper.cognitologout();
           this.closeAllTab(this.appName);
-        }
-        else {
+
+        } else {
           this.helper.logout();
           this.closeAllTab(this.appName);
         }
@@ -343,7 +342,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
               url = url + '&' + ssoquerystring;
           }
           if (cognitoLoggedOut && cognitoLoggedOut === true) {
-            this.helper.cognitologout().subscribe((data) => {
+            this.helper.cognitologout().then((data) => {
               url = data;
             });
             url = cognitoLoggedOuturl;
