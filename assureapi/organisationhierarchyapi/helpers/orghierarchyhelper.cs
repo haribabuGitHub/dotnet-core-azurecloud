@@ -2341,11 +2341,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         sIds = "(" + sIds + ")";
                         return string.Format(" UPPER(ENTITY_TABLE_ID) IN {0} ", sIds.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
@@ -2363,8 +2363,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
 
                         sIds = sIds.TrimEnd(',');
-                        sIds = "(" + sIds + ")";
-                        return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        if (!string.IsNullOrEmpty(sIds))
+                        {
+                            sIds = "(" + sIds + ")";
+                            return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        }
+
+                        return " UPPER(STATE_ID) = -1 ";
                     }
                     else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
                     {
@@ -2442,11 +2447,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         sIds = sIds.TrimEnd(',');
                         return string.Format(" UPPER(ENTITY_TABLE_ID) LIKE '%{0}%' ", stableIds.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
@@ -2464,9 +2469,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
 
                         sIds = sIds.TrimEnd(',');
-                        sIds = "(" + sIds + ")";
+                        if (!string.IsNullOrEmpty(sIds))
+                        {
+                            sIds = "(" + sIds + ")";
+                            return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        }
 
-                        return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        return " UPPER(STATE_ID) = -1 ";
                     }
                     else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
                     {
