@@ -522,7 +522,7 @@ namespace Claims.UtilitiesAPI.Helpers
             int evalDays = 60;
             if (!string.IsNullOrEmpty(value))
             {
-                evalDays = Conversion.ConvertStrToInteger(value);
+                evalDays = Conversion.ConvertStrToInteger(RMCryptography.DecryptString(value));
             }
 
             return evalDays;
