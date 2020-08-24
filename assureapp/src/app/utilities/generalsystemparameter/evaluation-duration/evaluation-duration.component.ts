@@ -30,13 +30,10 @@ export class EvaluationDurationComponent implements OnInit {
 
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
-      this.parentFormGroup.get(this.moduleName).setValue(true);
-      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+     this.parentFormGroup.get(this.moduleName).setValue(val.activationValue);
     } else {
-      this.parentFormGroup.get(this.moduleName).setValue(false);
-      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+      this.parentFormGroup.get(this.moduleName).setValue(this.extendEvaluationMode);
     }
     this.moduleName = '';
     this.label = '';

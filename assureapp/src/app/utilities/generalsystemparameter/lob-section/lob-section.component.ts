@@ -31,7 +31,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useCaseMgmt';
-        this.label = 'Use Case Management';
+        this.label = this.resources.lblUseCaseMgmt;
       } else {
         this.isVisible = false;
         this.activateValue = false;
@@ -43,7 +43,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useGCLOB';
-        this.label = 'Use General Claim';
+        this.label = this.resources.lblUseGC;
       } else {
         this.isVisible = false;
         this.activateValue = false;
@@ -55,7 +55,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useDILOB';
-        this.label = 'Use Non-occupational Claim';
+        this.label = this.resources.lblUseNonOcc;
       } else {
         this.isVisible = false;
         this.activateValue = false;
@@ -67,7 +67,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'usePCLOB';
-        this.label = 'Use Property Claim';
+        this.label = this.resources.lblUsePC;
       } else {
         this.isVisible = false;
         this.activateValue = false;
@@ -79,7 +79,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useVALOB';
-        this.label = 'Use Vehicle Accident Claim';
+        this.label = this.resources.lblUseVA;
       } else {
         this.isVisible = false;
         this.activateValue = false;
@@ -91,7 +91,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useWCLOB';
-        this.label = 'Use Workers Compensation Claim';
+        this.label = this.resources.lblUseWC;
 
       } else {
         this.isVisible = false;
@@ -104,7 +104,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useLCLOB';
-        this.label = 'Use Life Claim';
+        this.label = this.resources.lblUseLF;
       } else {
         this.isVisible = false;
         this.activateValue = false;
@@ -116,7 +116,7 @@ export class LobSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useHCLOB';
-        this.label = 'Use Health Claim';
+        this.label = this.resources.lblUseHC;
       } else {
         this.isVisible = false;
         this.activateValue = false;
