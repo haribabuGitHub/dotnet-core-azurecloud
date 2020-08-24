@@ -3,6 +3,7 @@ namespace Claims.CommonAPI
     using Claims.Application.CodeList.CodesManager;
     using Claims.CodesAPI.UserGroupList;
     using Claims.CommonAPI.Handlers;
+    using Claims.CommonAPI.Installers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
@@ -40,24 +41,7 @@ namespace Claims.CommonAPI
         // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public void ConfigureServices(IServiceCollection services)
         {
-            services.ConfigureServices(this.Configuration);
-            services.AddTransient<ICodesListManager, CodesListManager>();
-            services.AddTransient<IUsersGroups, UsersGroups>();
-            services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
-            services.AddTransient<IResources, ResourceProvider>();
-            services.AddHttpContextAccessor();
-            services.SetupJWTServices(this.Configuration);
-            services.AddControllers().AddNewtonsoftJson();
-
-            services.AddCors(options =>
-            {
-                options.AddDefaultPolicy(policy =>
-                {
-                    policy.AllowAnyOrigin();
-                    policy.AllowAnyMethod();
-                    policy.AllowAnyHeader();
-                });
-            });
+            services.InstallServicesInAssembly(Configuration);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
