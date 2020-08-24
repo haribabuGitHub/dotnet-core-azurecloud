@@ -1,6 +1,7 @@
 ﻿
 namespace Claims.UtilitiesAPI.Models
 {
+    using Newtonsoft.Json;
     public class ActivationCodeParams : ViewModel
     {
 		/// <summary>
@@ -36,6 +37,18 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Lob ShortCode.
         /// </value>
+        [JsonIgnore]
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='LOB']")]
         public string LobShortCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Activation Value
+        /// </summary>
+        /// <value>
+        /// The Activation Value
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Value']")]
+        public string ActivationValue { get; set; }
+
     }
 }

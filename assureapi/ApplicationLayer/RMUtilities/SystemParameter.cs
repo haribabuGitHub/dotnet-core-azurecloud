@@ -3626,6 +3626,7 @@ namespace Claims.Application.RMUtilities
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
                 }
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
+                p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = evalDays;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
