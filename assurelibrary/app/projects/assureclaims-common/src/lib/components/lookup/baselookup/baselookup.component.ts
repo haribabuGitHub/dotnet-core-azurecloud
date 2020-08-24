@@ -1,4 +1,5 @@
 import { ButtonComponent } from './../../button/button.component';
+import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import {
   Component, ElementRef, ViewChild, OnInit, Input, Output,
   EventEmitter, AfterViewInit, ViewEncapsulation, ContentChild, TemplateRef, OnDestroy
@@ -80,6 +81,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
   @Input() isPanelOpen = false;
 
   @Output() isPanelOpenChange = new EventEmitter<boolean>();
+  globalResource: { [key: string]: string };
   visible = true;
   selectable = true;
   removable = true;
@@ -97,7 +99,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
   calcBottom = undefined;
   showGrid = true;
 
-  constructor(private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
+  constructor(private config: ConfigurationsetupService,private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
     console.log('this.type', this.lookupType);
   }
 
@@ -106,6 +108,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
 
 
   ngOnInit() {
+    this.globalResource = this.config.configservice.Resource;
     if (this.lookupType === this.lookupTypeValues.SINGLE) {
       this.removable = false;
     }

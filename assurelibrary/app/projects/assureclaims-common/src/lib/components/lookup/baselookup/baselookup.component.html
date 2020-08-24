@@ -144,7 +144,7 @@
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
     <div style="padding: 15px;" class="base-lookup-grid_height">
         <div class="mb-2 mt-2 btnhieght" *ngIf="defaulttoolbar">
-            <assureclaims-common-button iconname="done" (onclick)="rowSelection()"></assureclaims-common-button>
+            <assureclaims-common-button iconname="done" [matTooltip]="globalResource.tltokButton" (onclick)="rowSelection()"></assureclaims-common-button>
         </div>
         <ng-content *ngIf="customtoolbar" select="[content='toolbar']"></ng-content>
         <assureclaims-common-grid *ngIf="showGrid" [gridid]="'grid'+id" [paging]="true" [width]="gridwidth" [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)" [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false" [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
