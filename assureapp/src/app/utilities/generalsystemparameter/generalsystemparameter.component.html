@@ -193,7 +193,7 @@
                     </app-entity-cleanup-utility>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'timeexpensemodule'">
-                    <app-time-and-expense-module [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    <app-time-and-expense-module [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
                     </app-time-and-expense-module>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">

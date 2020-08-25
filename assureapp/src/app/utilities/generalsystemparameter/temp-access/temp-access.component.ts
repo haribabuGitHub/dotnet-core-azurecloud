@@ -50,7 +50,7 @@ export class TempAccessComponent implements OnInit , OnChanges{
       this.parentFormGroup.get(this.moduleName).setValue(-2);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
     } else {
-      this.parentFormGroup.get(this.moduleName).setValue(0);
+      this.parentFormGroup.get(this.moduleName).setValue(this.tempAccessMode);
       this.parentFormGroup.get(moduleActiveCodeName).setValue('');
     }
     this.moduleName = '';

@@ -514,22 +514,23 @@ export class GeneralsystemparameterService {
     const assureClaimModuleSectionList = List<any>([
       { name: 'activitylogmodule', title: resource.activitylogmodule },
       { name: 'billingmodule', title: resource.billingmodule },
+      { name: 'brsmodule', title: resource.brsmodule },
       { name: 'claimdeletion', title: resource.claimdeletion },
+      { name: 'cluereportingmodule', title: resource.cluereportingmodule },
       { name: 'datacollectionsetting', title: resource.datacollectionsetting },
       { name: 'documentsettingmodule', title: resource.documentsettingmodule },
       { name: 'emailsettingmodule', title: resource.emailsettingmodule },
-      { name: 'evaluationmode', title: resource.evaluationmode },
-      { name: 'cluereportingmodule', title: resource.cluereportingmodule },
-      { name: 'brsmodule', title: resource.brsmodule },
       { name: 'entitycleanuputility', title: resource.entitycleanuputility },
+      { name: 'evaluationmode', title: resource.evaluationmode },
       { name: 'lobsettingmodule', title: resource.lobsettingmodule },
       { name: 'ofacmodule', title: resource.ofacmodule },
       { name: 'polciyinterfcemodule', title: resource.polciyinterfcemodule },
       { name: 'ruleenginemodule', title: resource.ruleenginemodule },
       { name: 'scripteditormodule', title: resource.scripteditormodule },
       { name: 'tempaccessmodule', title: resource.tempaccessmodule },
-      { name: 'vssmodule', title: resource.vssmodule },
-      { name: 'tokenaccessmodule', title: resource.tokenaccessmodule }
+      { name: 'timeexpensemodule', title: resource.lblTnEModule},
+      { name: 'tokenaccessmodule', title: resource.tokenaccessmodule },
+      { name: 'vssmodule', title: resource.vssmodule }
     ]);
     return assureClaimModuleSectionList;
   }

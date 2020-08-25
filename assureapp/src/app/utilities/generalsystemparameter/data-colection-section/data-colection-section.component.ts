@@ -19,10 +19,12 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
   label = '';
   activateValue = false;
   moduleName = '';
+  useIncidentCollection = '';
 
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+    this.useIncidentCollection = this.parentFormGroup.get('useIncidentCollection').value;
     this.parentFormGroup.get('useIncidentCollection').valueChanges.subscribe((val) => {
       if (val == -2) {
         this.isVisible = true;
@@ -63,7 +65,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get(this.moduleName).setValue(-2);
         this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
       } else {
-        this.parentFormGroup.get(this.moduleName).setValue(0);
+        this.parentFormGroup.get(this.moduleName).setValue(this.useIncidentCollection);
         this.parentFormGroup.get(moduleActiveCodeName).setValue('');
       }
       this.moduleName = '';

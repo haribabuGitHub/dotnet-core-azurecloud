@@ -20,11 +20,12 @@ export class TokenAccessSectionComponent implements OnInit {
   moduleName = '';
   tokenAPICount = '';
   licenceOptions: List<any>;
+  tokenMode = '';
   constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
-    // this.tokenAPICount = this.parentFormGroup.get('tokenApiHitCount').get
+    this.tokenMode = this.parentFormGroup.get('useToken').value;
     this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
-      if (val) {
+      if (val == -2) {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useToken';
@@ -48,7 +49,7 @@ export class TokenAccessSectionComponent implements OnInit {
       this.parentFormGroup.get(this.moduleName).setValue(-2);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
     } else {
-      this.parentFormGroup.get(this.moduleName).setValue(0);
+      this.parentFormGroup.get(this.moduleName).setValue(this.tokenMode);
       this.parentFormGroup.get(moduleActiveCodeName).setValue('');
     }
     this.moduleName = '';
