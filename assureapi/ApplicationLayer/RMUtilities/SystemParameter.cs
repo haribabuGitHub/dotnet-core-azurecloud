@@ -318,6 +318,15 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseDocumentSearch", "IS_ELASTIC_ENABLED");
             arrSystemFields.Add("UseXybionDocumentInterface", "USE_XYBION_DOC_KEY");
             arrSystemFields.Add("EnhancedNotesThreshold", "ENH_NOTE_LIMIT");
+            arrSystemFields.Add("RmxAmlEnable", "RMX_AML_ENABLE");
+            arrSystemFields.Add("AmaliAddURL", "AML_ADD_URL");
+            arrSystemFields.Add("AmaliTokenURL", "AML_TOKEN_URL");
+            arrSystemFields.Add("ReserveTypeCodeAml", "AML_RESERVE_TYPE");
+            arrSystemFields.Add("AmaliUser", "AML_USER");
+            arrSystemFields.Add("TransTypeCodeAml", "AML_TRANS_TYPE");
+            arrSystemFields.Add("AmaliPwd", "AML_PWD");
+            arrSystemFields.Add("ReserveSubtypecodeAml", "AML_RESERVE_SUB_TYPE");
+            arrSystemFields.Add("AmlBankAcc", "AML_BNKACT");
             arrSystemFields.Add("RmxVPEnable", "RMX_VP_ENABLE");
             arrSystemFields.Add("VPAuthToken", "VP_AUTH_TOKEN");
             arrSystemFields.Add("VPAPIURL", "VP_API_URL");

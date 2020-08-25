@@ -1352,6 +1352,87 @@ namespace Claims.UtilitiesAPI.Models
         public bool UseDCIReportingFields { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [RmxAmlEnable].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [RmxAmlEnable]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='RmxAmlEnable']")]
+        public bool AmaliEnable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AmaliClaimURL.
+        /// </summary>
+        /// <value>
+        /// The AmaliClaimURL.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AmaliAddURL']")]
+        public string AmaliClaimUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AmaliTokenURL.
+        /// </summary>
+        /// <value>
+        /// The AmaliTokenURL.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AmaliTokenURL']")]
+        public string AmaliTokenUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Amali ReserveType Code.
+        /// </summary>
+        /// <value>
+        /// The Amali ReserveType Code.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ReserveTypeCodeAml']")]
+        public Codes AmaliReserveType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Amali UserName.
+        /// </summary>
+        /// <value>
+        /// The Amali UserName.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AmaliUser']")]
+        public string AmaliUserName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Amali TransactionType Code.
+        /// </summary>
+        /// <value>
+        /// The Amali TransactionType Code.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TransTypeCodeAml']")]
+        public Codes AmaliTransType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Amali Password.
+        /// </summary>
+        /// <value>
+        /// The Amali Password.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AmaliPwd']")]
+        public string AmaliPassword { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Amali ReserveSubType Code.
+        /// </summary>
+        /// <value>
+        /// The Amali ReserveSubType Code.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ReserveSubtypecodeAml']")]
+        public Codes AmaliReserveSubType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Amali Bank Account.
+        /// </summary>
+        /// <value>
+        /// The Amali Bank Account.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AmlBankAcc']")]
+        public int AmaliBankAcc { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [RmxVPEnable].
         /// </summary>
         /// <value>
