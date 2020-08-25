@@ -23,6 +23,17 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+	 if(this.parentFormGroup.get('allowEditingOfEnhNotesPdfReport').value){
+		 this.parentFormGroup.get('enhNotesPDFReportEditingPassword').enable(); 
+		 
+	 }
+     else{
+		 
+		this.parentFormGroup.get('enhNotesPDFReportEditingPassword').setValue(false);
+        this.parentFormGroup.get('enhNotesPDFReportEditingPassword').disable();
+	 }	 
+	  
+	  
     this.parentFormGroup.get('allowEditingOfEnhNotesPdfReport').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('enhNotesPDFReportEditingPassword').enable();
@@ -36,7 +47,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
-        this.moduleName = 'useRuleEngine';
+        this.moduleName = 'useProgressNotesUsingOutlook';
         this.label = this.resources.lblUseRuleEngine;
       } else {
         this.isVisible = false;

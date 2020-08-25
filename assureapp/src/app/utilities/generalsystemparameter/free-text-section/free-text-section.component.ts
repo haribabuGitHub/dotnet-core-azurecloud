@@ -17,6 +17,32 @@ export class FreeTextSectionComponent implements OnInit, OnChanges {
 
   ngOnInit() {
   }
+  
+    onChange = (name, value) => {
+
+  if(value !== '')
+  {
+	  value = parseInt(value);
+  }
+    
+   
+     if(value=='' || value<0)
+     {
+      this.parentFormGroup.get(name).setValue(0);
+     }
+	 else if(value>800)
+	 {
+	  this.parentFormGroup.get(name).setValue(800);
+		 
+	 }
+     else{
+
+      this.parentFormGroup.get(name).setValue(value);
+     }
+    
+
+   
+	}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
