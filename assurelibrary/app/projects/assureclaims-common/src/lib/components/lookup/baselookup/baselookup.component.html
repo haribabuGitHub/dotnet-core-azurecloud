@@ -12,7 +12,9 @@
     </ng-container>
     <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
         <mat-chip-list #chipList aria-label="">
-            <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'" [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable" (removed)="remove(result)" (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
+            <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth"
+            [style.display]="'block'" [style.background-color]="'#fafafa'"
+            [selectable]="selectable" [removable]="removable" (removed)="remove(result)" (mouseenter)="chipmouseEnter() " (mouseleave)="chipmouseLeave()">
                 {{lookupDisplayFn(result)}}
                 <mat-icon matChipRemove class="" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
             </mat-chip>
@@ -55,7 +57,7 @@
             </div>
             <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
                 <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-                    {{lookupDisplayFn(code)}}
+                    {{resultLookupDisplayFn(code)}}
                 </mat-option>
             </mat-autocomplete>
         </ng-container>
@@ -105,7 +107,7 @@
                 </div>
                 <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
                     <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-                        {{lookupDisplayFn(code)}}
+                        {{resultLookupDisplayFn(code)}}
                     </mat-option>
                 </mat-autocomplete>
             </div>
@@ -128,7 +130,7 @@
     </div>
     <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()" (optionSelected)="selected($event)">
         <mat-option *ngFor="let code of filteredOptions | async" [value]="code">
-            {{lookupDisplayFn(code)}}
+            {{resultLookupDisplayFn(code)}}
         </mat-option>
     </mat-autocomplete>
 </ng-template>

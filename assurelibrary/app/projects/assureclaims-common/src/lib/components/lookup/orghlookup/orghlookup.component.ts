@@ -127,15 +127,15 @@ export class OrghlookupComponent extends BaseComponent
       }
     } else {
       switch (this.lookupType) {
-      case ELookupType.SINGLE:
+        case ELookupType.SINGLE:
           let targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
-          this.currentLevel= '';
+          this.currentLevel = '';
           this.treeResultValue = targetValue;
           this.currentSelectedNode = null;
           this.searchSpecificBranch = false;
           this.showSelected(targetValue, true);
-        break;
-    }
+          break;
+      }
 
     }
   }
@@ -146,6 +146,7 @@ export class OrghlookupComponent extends BaseComponent
   }
 
   set result(val) {
+    debugger;
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
     // this.registerOnChangeFn(this.resultValue);
@@ -234,6 +235,15 @@ export class OrghlookupComponent extends BaseComponent
 
   lookupEvent = (value) => {
     switch (value) {
+      case EAction.ADD:
+        if (this.allowMultipleSelection) {
+          this.selectednodes = (this.selectednodes === undefined) ? [] : this.selectednodes;
+          (this.selectednodes as Array<Code>).push(this.result);
+        } else {
+          (this.selectednodes as Code) = this.result;
+        }
+        this.registerOnChangeFn(this.result);
+        break;
       case EAction.AUTOCOMPLETEINIT:
         break;
       case EAction.PANELOPEN:
@@ -284,10 +294,26 @@ export class OrghlookupComponent extends BaseComponent
     }
   }
 
+  resultFormatfn = (code: any) => {
+    let result: ICodes = { id: 0, shortCode: '', desc: '' };
+    if (code && (code.shortCode || code.desc)) {
+      result.id = code.id;
+      result.shortCode = code.shortCode;
+      result.desc = code.desc;
+    } else if (code && code.name) {
+      result.id = parseInt(code.entityid);
+      result.shortCode = code.abbreviation;
+      result.desc = code.name;
+    } else {
+      result = code;
+    }
+    return result;
+  }
+
   search = () => {
     if (this.sidenav.opened) {
       let params = new HttpParams();
-      params = params.append('format', this.currentView === View.TREE ? 'tree' : 'list');
+      params = params.append('format', this.currentView === View.TREE ? 'ux' : 'list');
       //Start Not required while search
       params = params.append('defaultlevel', 'DT');
       //End Not required while search

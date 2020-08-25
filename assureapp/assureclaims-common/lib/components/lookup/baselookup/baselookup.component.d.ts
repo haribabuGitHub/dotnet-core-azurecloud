@@ -38,6 +38,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterV
     overrideModal: boolean;
     disabled: boolean;
     displayFn: (input: any) => '';
+    resultFormatfn: (input: any) => T;
     node: string;
     setSelectionResult: (input: any, result: any) => [{}];
     lookupGridEvent: (input: any) => boolean;
@@ -87,6 +88,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterV
     panelOpen(): void;
     panelClose(): void;
     lookupDisplayFn: (item: T) => string;
+    resultLookupDisplayFn: (item: T) => "";
     rowSelection: () => void;
     calcGridWidth: () => void;
     private _filter;

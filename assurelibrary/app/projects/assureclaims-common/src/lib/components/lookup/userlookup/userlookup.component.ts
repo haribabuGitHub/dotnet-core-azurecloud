@@ -56,7 +56,6 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   set result(val) {
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
-    this.registerOnChangeFn(this.resultValue);
   }
 
   resultValue;
@@ -86,6 +85,12 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
 
   lookupEvent = (value) => {
     switch (value) {
+      case EAction.ADD:
+        this.registerOnChangeFn(this.result);
+        break;
+      case EAction.REMOVE:
+        this.registerOnChangeFn(this.result);
+        break;
       case EAction.NOSELECTEDROW:
         switch (this.selectedTab) {
           case EUserLookupOptions.MyUsers:

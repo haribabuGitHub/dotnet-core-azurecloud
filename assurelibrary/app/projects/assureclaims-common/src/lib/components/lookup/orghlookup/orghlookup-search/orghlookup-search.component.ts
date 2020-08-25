@@ -149,16 +149,26 @@ export class OrghlookupSearchComponent implements OnInit {
 
   constructor(private config: ConfigurationsetupService) {
     let url = '';
-    url = this.config.configservice.SERVER[ServiceRequest.CODESERVER] + '/' + baseCodesPath.replace('{codetable}', 'states');
+    let server = '';
+
+    server = this.config.getServer
+      (ServiceRequest.CODESERVER, this.config.configservice);
+    url = server + '/' + baseCodesPath.replace('{codetable}', 'states');
     this.stateCodeRequest.url = url;
 
     url = '';
-    url = this.config.configservice.SERVER[ServiceRequest.RESOURCESERVER]
+    server = this.config.getServer
+      (ServiceRequest.RESOURCESERVER, this.config.configservice);
+
+    url = server
       + '/' + baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
     this.gridStateRequest.url = url;
 
     url = '';
-    url = this.config.configservice.SERVER[ServiceRequest.RESOURCESERVER]
+    server = this.config.getServer
+      (ServiceRequest.RESOURCESERVER, this.config.configservice);
+
+    url = server
       + '/' + baseResourcePath.replace('{pageid}', '9112');
     this.resourceRequest.url = url;
   }

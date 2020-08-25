@@ -52,6 +52,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
   @Input('overridemodal') overrideModal = false;
   @Input() disabled = false;
   @Input('displayfn') displayFn: (input: any) => '';
+  @Input('resultformatfn') resultFormatfn: (input: any) => T;
   @Input() node = '';
   @Input('setSelectionResult') setSelectionResult: (input: any, result: any) => [{}];
   @Input('lookupGridEvent') lookupGridEvent: (input: any) => boolean;
@@ -99,7 +100,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
   calcBottom = undefined;
   showGrid = true;
 
-  constructor(private config: ConfigurationsetupService,private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
+  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
     console.log('this.type', this.lookupType);
   }
 
@@ -185,7 +186,6 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
     if (this.lookupformfield && this.lookupformfield.nativeElement && this.lookupformfield.nativeElement.offsetWidth) {
       this.chipwidth = (this.lookupformfield.nativeElement.offsetWidth - 42);
     }
-    // console.log(this.myDiv.nativeElement.innerHTML);
   }
 
   chipmouseEnter = () => {
@@ -212,6 +212,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
   }
 
   remove(code: any): void {
+
     switch (this.lookupType) {
       case this.lookupTypeValues.MULTI:
         const index = this.result.indexOf(code);
@@ -222,19 +223,23 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
       default:
         this.hideTemplateBox = false;
         this.result = {};
-        this.lookupDisplayFn(this.result);
+        this.lookupCtrl.setValue(null);
+        this.displayValue = '';
         break;
     }
     this.lookupEvent.emit(Action.REMOVE);
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
-    debugger;
     let selectedOption: Array<T> | T = [];
     this.lookupType === ELookupType.MULTI ? selectedOption.push(event.option.value) : selectedOption = event.option.value;
-    this.result = (selectedOption as T);
+    if (this.resultFormatfn) {
+      this.result = this.resultFormatfn(selectedOption);
+    } else {
+      this.result = (selectedOption as T);
+    }
     this.searchInput.nativeElement.value = '';
-    this.lookupCtrl.setValue(null);
+    // this.lookupCtrl.setValue(null);
     this.hideTemplateBox = true;
     this.lookupEvent.emit(Action.ADD);
   }
@@ -255,12 +260,19 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
     }
   }
 
+  resultLookupDisplayFn = (item: T) => {
+    if (this.displayFn) {
+      return this.displayFn(item);
+    }
+  }
+
+
+
   rowSelection = () => {
     const selectedRows = this.commonServiceEvent.gridSelectedRows.toJS();
     if (selectedRows == null || selectedRows.length <= 0) {
       this.lookupEvent.emit(Action.NOSELECTEDROW);
-    }
-    else {
+    } else {
       this.result = selectedRows;
       this.isPanelOpen = false;
       this.lookupEvent.emit(Action.ADD);
