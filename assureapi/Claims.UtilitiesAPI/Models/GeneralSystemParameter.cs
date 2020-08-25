@@ -122,6 +122,11 @@ namespace Claims.UtilitiesAPI.Models
         public bool BillingFlag { get; set; }
 
         /// <summary>
+        /// Gets or sets Activation code to enable Policy Billing setting.
+        /// </summary>
+        public string BillingFlagActivationCode { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether enable VSS.
         /// </summary>
         /// <value>
