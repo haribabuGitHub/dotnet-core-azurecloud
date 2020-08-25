@@ -2341,11 +2341,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         sIds = "(" + sIds + ")";
                         return string.Format(" UPPER(ENTITY_TABLE_ID) IN {0} ", sIds.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
@@ -2363,8 +2363,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
 
                         sIds = sIds.TrimEnd(',');
-                        sIds = "(" + sIds + ")";
-                        return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        if (!string.IsNullOrEmpty(sIds))
+                        {
+                            sIds = "(" + sIds + ")";
+                            return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        }
+
+                        return " UPPER(STATE_ID) = -1 ";
                     }
                     else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
                     {
@@ -2442,11 +2447,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         sIds = sIds.TrimEnd(',');
                         return string.Format(" UPPER(ENTITY_TABLE_ID) LIKE '%{0}%' ", stableIds.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
+                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
                     {
                         return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
                     }
@@ -2464,9 +2469,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
 
                         sIds = sIds.TrimEnd(',');
-                        sIds = "(" + sIds + ")";
+                        if (!string.IsNullOrEmpty(sIds))
+                        {
+                            sIds = "(" + sIds + ")";
+                            return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        }
 
-                        return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+                        return " UPPER(STATE_ID) = -1 ";
                     }
                     else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
                     {
@@ -3818,6 +3827,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                     {
                                         lClientId = Convert.ToInt64(oDbReader["CID"]);
                                         OrgHierarchyElement objClient = this.GetClientJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lClientId, ref sClientName, objOrg, oDbReader, isLookup, allowedLevel, this.clientId, false);
+                                        objClient.Children = true;
                                         objClient.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
@@ -3830,6 +3840,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         objClient.Embedded.Items = new List<OrgHierarchyElement>();
                                         lCompanyId = Convert.ToInt64(oDbReader["COID"]);
                                         OrgHierarchyElement objCompany = this.GetCompanyJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lCompanyId, oDbReader, objClient, isLookup, allowedLevel, this.clientId, false);
+                                        objCompany.Children = true;
                                         objCompany.Embedded.Items = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
@@ -3846,7 +3857,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         lOperationId = Convert.ToInt64(oDbReader["OID"]);
                                         OrgHierarchyElement objOperation = this.GetOperationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lOperationId, oDbReader, objCompany, isLookup, allowedLevel, this.clientId, false);
                                         objOperation.Embedded.Items = true;
-
+                                        objOperation.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3865,6 +3876,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         lRegionId = Convert.ToInt64(oDbReader["RID"]);
                                         OrgHierarchyElement objRegion = this.GetRegionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lRegionId, oDbReader, objOperation, isLookup, allowedLevel, this.clientId, false);
                                         objRegion.Embedded.Items = true;
+                                        objRegion.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3886,6 +3898,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         lDivisionId = Convert.ToInt64(oDbReader["DID"]);
                                         OrgHierarchyElement objDivision = this.GetDivisionJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lDivisionId, oDbReader, objRegion, isLookup, allowedLevel, this.clientId, false);
                                         objDivision.Embedded.Items = true;
+                                        objDivision.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3910,6 +3923,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         lLocationId = Convert.ToInt64(oDbReader["LID"]);
                                         OrgHierarchyElement objLocation = this.GetLocationJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lLocationId, oDbReader, objDivision, isLookup, allowedLevel, this.clientId, false);
                                         objLocation.Embedded.Items = true;
+                                        objLocation.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
@@ -3937,6 +3951,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         lFacilityId = Convert.ToInt64(oDbReader["FID"]);
                                         OrgHierarchyElement objFacility = this.GetFacilityJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId, false);
                                         objFacility.Embedded.Items = true;
+                                        objFacility.Children = true;
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
 
