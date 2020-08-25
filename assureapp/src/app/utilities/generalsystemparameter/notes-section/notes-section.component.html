@@ -47,8 +47,8 @@
       <assureclaims-common-label id="lbl_enhNoteTime" [text]="resources?.lblHrs4EnchNotes">
       </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput 
-		id="enhNoteTime" arialabelledby="lbl_enhNoteTime"
+        <assureclaims-common-textinput  type="number" (onBlur)="onChange('enhNoteTime',this.parentFormGroup.get('enhNoteTime').value)"
+		id="enhNoteTime" arialabelledby="lbl_enhNoteTime" min="0" max="1000"
 		formControlName="enhNoteTime">
         </assureclaims-common-textinput>
       </div>
@@ -113,7 +113,9 @@
 		 <assureclaims-common-label id="lbl_enhNotesPDFReportEditingPassword" [text]="resources?.lblPwd4EdtExpPdf">
       </assureclaims-common-label>
       <div>
-     <assureclaims-common-textinput type="password" id="enhNotesPDFReportEditingPassword"
+     
+		
+		 <assureclaims-common-textinput type="password" id="enhNotesPDFReportEditingPassword"
       arialabelledby="lbl_enhNotesPDFReportEditingPassword" labelPosition="after"
         formControlName="enhNotesPDFReportEditingPassword">
       </assureclaims-common-textinput>
@@ -122,9 +124,10 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_enhancedNotesThreshold" [text]="resources.lblEnhcdNotesThrshld"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after"
+        <assureclaims-common-textinput labelPosition="after" type="number"
         id="enhancedNotesThreshold" arialabelledby="lbl_enhancedNotesThreshold"
-		formControlName="enhancedNotesThreshold">
+		(onBlur)="onChange('enhancedNotesThreshold',this.parentFormGroup.get('enhancedNotesThreshold').value)"
+		formControlName="enhancedNotesThreshold" min="1" max="2147483647">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -137,6 +140,17 @@
         id="useProgressNotesUsingOutlook" arialabelledby="lbl_useProgressNotesUsingOutlook"
 		formControlName="useProgressNotesUsingOutlook">
         </assureclaims-common-checkbox>
+      </div>
+    </div>
+	
+	 <div class="col-md-4">
+      <assureclaims-common-label id="lbl_noteTypeForMail" [text]="resources.lblNoteType4Mail"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+      id="noteTypeForMail" arialabelledby="lbl_noteTypeForMail"
+      [lookuptype]="lookupType.SINGLE" [sourcerequest]="noteTypeRequest" [gridstaterequest]="gridStateRequest"
+      [resourcerequest]="resourceRequest" formControlName="noteTypeForMail">
+    </assureclaims-common-code-lookup>
       </div>
     </div>
   </div>

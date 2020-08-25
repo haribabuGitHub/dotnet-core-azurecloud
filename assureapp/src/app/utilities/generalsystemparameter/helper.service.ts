@@ -155,7 +155,7 @@ export class GeneralsystemparameterService {
       enhanceNotesPrintOrder1: [0],
       enhanceNotesPrintOrder2: [0],
       enhanceNotesPrintOrder3: [0],
-      enhNoteTime: ['12.00'],
+      enhNoteTime: ['0.00'],
       odgrtwapiurl: [{ value: '', disabled: true }, Validators.required],
       odgrtwAuthToken: [{ value: '', disabled: true }, Validators.required],
       odgrcenable: [false],
