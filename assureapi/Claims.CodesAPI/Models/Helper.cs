@@ -125,7 +125,8 @@ namespace Claims.CodesAPI.Models
         /// <param name="total">The total.</param>
         /// <param name="configuration">The configuration.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
-        internal static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration)
+        internal static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize,
+                                                            IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
 
@@ -135,6 +136,7 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
             navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            navigationLinks.Item = hrefs;
             return navigationLinks;
         }
 
@@ -182,7 +184,7 @@ namespace Claims.CodesAPI.Models
         /// <param name="httpContext">httpContext.</param>
         /// <param name="configuration">configuration.</param>
         /// <returns>ListUsers.</returns>
-        internal static ListUsers FormatUsersResponse(List<UserList> users, IHttpContextAccessor httpContext, IConfiguration configuration)
+        internal static ListUsers FormatUsersResponse(List<UserList> users, IHttpContextAccessor httpContext, IConfiguration configuration, ref List<HrefLink> itmHref)
         {
             var request = httpContext.HttpContext;
             bool isHttps = request.Request.IsHttps;
@@ -194,6 +196,8 @@ namespace Claims.CodesAPI.Models
                 user.Options = new Options() { Links = new List<Link>() };
                 user.Options.Links.Add(
                     new Link() { Href = baseRequestUrl + "/" + user.Id, Method = "PATCH", Rel = "Update", Title = "Mark User Favorite Flag" });
+
+                itmHref.Add(new HrefLink() { Href = baseRequestUrl + "/" + user.Id });
             }
 
             ListUsers listUsers = new ListUsers();
