@@ -55,6 +55,9 @@ namespace Claims.UtilitiesAPI.Helpers
             objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCodeVA360, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCodeVA360, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.ClaimStatusCode360, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.AmaliReserveType, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.AmaliTransType, objCache);
+            objHelper.SetCodeInfo(generalSystemParameter.AmaliReserveSubType, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.EventTypeCode, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCode, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.EventStatusCode, objCache);
@@ -106,7 +109,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     while (objRdr.Read())
                     {
                         objBankAccount = new ExpandoObject() as IDictionary<string, object>;
-                        objBankAccount.name = objRdr.GetString("ACCOUNT_NAME");
+                        objBankAccount.label = objRdr.GetString("ACCOUNT_NAME");
                         objBankAccount.value = objRdr.GetInt32("ACCOUNT_ID");
                         lstBankAccount.Add(objBankAccount);
                     }
