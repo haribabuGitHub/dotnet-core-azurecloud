@@ -75,6 +75,11 @@
                       [parentFormGroup]="generalsettingForm">
                     </app-task-manager-section>
                   </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'generaldocumentsettingmodule'">
+                    <app-document-general-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                      [parentFormGroup]="generalsettingForm">
+                    </app-document-general-section>
+                  </ng-container>
                 </div>
               </div>
             </div>

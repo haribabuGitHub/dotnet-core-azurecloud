@@ -4,14 +4,13 @@ import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
 import { HttpParams } from '@angular/common/http';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { baseCodesPath, baseResourcePath, baseGridStatePath } from '../../../core/services/service-resource.constant';
 
 const CodeGridRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-  params: new HttpParams()
-    .set('gridId', 'codelookuptext1')
-    .set('start', '0')
+
 };
 
 const ResourceRequest: IRequest = {
@@ -39,25 +38,68 @@ export class DocumentGeneralSectionComponent implements OnInit {
   resourceRequest = ResourceRequest;
   gridCodeStateRequest = GridStateRequest;
   canvasDocumentModelRequest = CodeGridRequest;
+  isVisible = false;
+  label = '';
+  activateValue = false;
+  moduleName = '';
 
   constructor(private helper: GeneralsystemparameterService) {
     let url = '';
 
-    url = this.helper.getCodesPath(this.helper.CodeGridRequestURL);
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'));
     this.canvasDocumentModelRequest.url = url;
 
     url = '';
-    url = this.helper.getResourcePath(this.helper.ResourceRequestURL);
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
     this.resourceRequest.url = url;
 
     url = '';
-    url = this.helper.getCodesPath(
-      this.helper.CodeGridRequestURL.replace('{gridid}', 'codelookuptextnew'));
+    url = this.helper.getResourcePath(
+      this.helper.BaseGridStateURL.replace('{gridid}', 'codelookuptextnew'));
     this.gridCodeStateRequest.url = url;
-
   }
 
   ngOnInit() {
+    this.parentFormGroup.get('usePaperVisionInterface').valueChanges.subscribe((val) => {
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'usePaperVisionInterface';
+        this.label = this.resources.lblUsePaperVisionDocSys;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+      }
+    });
+
+    this.parentFormGroup.get('useMediaViewInterface').valueChanges.subscribe((val) => {
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useMediaViewInterface';
+        this.label = this.resources.lblUseMediaViewInf;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+      }
+    });
+  }
+
+  closeClick = (val: { [key: string]: string }) => {
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    if (val.isValidCode) {
+      this.parentFormGroup.get(this.moduleName).setValue(true);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+    } else {
+      this.parentFormGroup.get(this.moduleName).setValue(false);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+    }
+    this.moduleName = '';
+    this.label = '';
+    this.activateValue = false;
+    this.isVisible = false;
   }
 
 }

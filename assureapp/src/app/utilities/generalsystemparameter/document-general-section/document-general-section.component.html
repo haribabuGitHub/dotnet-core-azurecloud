@@ -23,7 +23,7 @@
       </assureclaims-common-label>
       <div>
         <assureclaims-common-code-lookup id="canvasDocumentType" arialabelledby="lbl_canvasDocumentType"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
+          [mode]="lookupMode.GRID" [label]="resources.lblCanvasDoctype" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="canvasDocumentModelRequest" [resourcerequest]="resourceRequest"
           [gridstaterequest]="gridCodeStateRequest" formControlName="canvasDocumentType">
         </assureclaims-common-code-lookup>
@@ -42,3 +42,5 @@
     </div>
   </div>
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>
