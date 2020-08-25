@@ -159,15 +159,6 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.BillingFlag && objSettings.UseBillingFlag != Conversion.ConvertBoolToInt(objGeneralSystemParameter.BillingFlag, userLogin.ClientId) && this.CheckActivationCode("BILLINGFLAG", objGeneralSystemParameter.BillingFlagActivationCode, userLogin))
-            {
-                objActivationCodeParams = new ActivationCodeParams();
-                objActivationCodeParams.ModuleName = "BILLINGFLAG";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.BillingFlagActivationCode;
-                objGeneralSystemParameter.BillingFlagActivationCode = string.Empty;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-
             if (objGeneralSystemParameter.UseIncidentCollection != 0 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_INCIDENT_DATA")) != objGeneralSystemParameter.UseIncidentCollection && this.CheckActivationCode("USEINCIDENTCOLLECTION", objGeneralSystemParameter.UseIncidentCollectionActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -415,9 +406,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "USEENHPOL":
                     methodName = "SystemParameterAdaptor.UseEnhPol";
-                    break;
-                case "BILLINGFLAG":
-                    methodName = "SystemParameterAdaptor.UsePolicyBilling";
                     break;
                 case "USEINCIDENTCOLLECTION":
                     methodName = "SystemParameterAdaptor.UseIncidentCollection";
