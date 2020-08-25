@@ -195,7 +195,7 @@ export class GeneralsystemparameterService {
       useDocumentSearchActivationCode: [''],
       useOutlook: [false],
       billingFlag: [{ value: false, disabled: true }],
-      billingFlagActivationCode: [''],
+      // billingFlagActivationCode: [''],
       enableVSS: [false],
       enableClaimActivityLog: [false],
       useScriptEditor: [false],
