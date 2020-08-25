@@ -54,7 +54,7 @@ export class GeneralsystemparameterService {
       // useAutoClaimReported: [false],
       rbAutoAssignClaimReported: [0],
       autoPopulateDpt: [false],
-      canvasDocumentType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }],
+      canvasDocumentType: [[{ shortCode: '', desc: '', id: 0 }]],
       defaultTime: [false],
       unitStat: [false],
       brS2FeeTbl: [false],
@@ -490,6 +490,7 @@ export class GeneralsystemparameterService {
   getsystemSectionList(resource) {
     const systemSectionList = List<any>([
       { name: 'claimsetting', title: resource.claimsetting },
+      { name: 'generaldocumentsettingmodule', title: resource.documentsettingmodule },
       { name: 'emailsetting', title: resource.emailsetting },
       { name: 'eventsetting', title: resource.eventsetting },
       { name: 'generalsetting', title: resource.generalsetting },
