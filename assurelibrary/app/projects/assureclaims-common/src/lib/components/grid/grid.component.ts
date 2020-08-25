@@ -27,7 +27,7 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 import * as XLSX from 'xlsx';
 import { BaseComponent } from '../basecomponent';
-import { delay } from 'rxjs/operators';
+import { delay, filter } from 'rxjs/operators';
 
 @Component({
   selector: 'assureclaims-common-grid',
@@ -270,7 +270,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       // tslint:disable-next-line: prefer-for-of
       const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       queryKeys.forEach((key) => {
-        let value = this.gridRequest.params.get(key);
+        let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
         if (value === undefined || value == null) {
           value = this.filterQuery.get(key);
         }
@@ -309,7 +309,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       queryKeys = [...queryKeys, ...filterQueryKeys];
       queryKeys.forEach((key) => {
         if (key.indexOf('_sort') < 0) {
-          let value = this.gridRequest.params.get(key);
+          let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
           if (value === undefined || value == null) {
             value = this.filterQuery.get(key);
           }
@@ -387,7 +387,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
           }
         }
         if (!isFilterKeyFound) {
-          let value = this.gridRequest.params.get(key);
+          let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
           if (value === undefined || value == null) {
             value = this.filterQuery.get(key);
           }
@@ -938,16 +938,23 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     let filterQuery = new HttpParams();
     // filterQuery = filterQuery.append('PageNumber', pageNumber);
     // filterQuery = filterQuery.append('start', pageNumber);
-    const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
 
+    let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+    const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
+    queryKeys = [...queryKeys, ...filterQueryKeys];
     queryKeys.forEach((key) => {
       if ((key as string !== 'start') && (key as string !== 'PageNumber')) {
-        const value = this.gridRequest.params.get(key);
-        filterQuery = filterQuery.append(key, value);
+        let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
+        if (value === undefined || value == null) {
+          value = this.filterQuery.get(key);
+        }
+        if (filterQuery.get(key) === null) {
+          filterQuery = filterQuery.append(key, value);
+        }
       }
     });
-    pageRequest.params = filterQuery;
-    this.gridUpdateRequestCall(pageRequest, pageRequest.params);
+    this.filterQuery = filterQuery;
+    this.gridUpdateRequestCall(pageRequest, filterQuery);
   }
 
   private calcStyle = (displayPanelV: boolean = true) => {

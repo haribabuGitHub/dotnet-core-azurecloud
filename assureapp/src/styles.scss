@@ -759,19 +759,24 @@ ul {
   padding: 0% 1.2% 0% 1.2% !important;
 }
 
-mark, .mark {
+mark,
+.mark {
   padding: 0.2em;
   background-color: #e3cd5b;
 }
 
-a{
+a {
   cursor: pointer;
 }
 
-.cursorDefault{
+.cursorDefault {
   cursor: default !important;
 }
 
 .mat-form-field-infix {
   padding-top: 0px !important;
+}
+
+.jstree-anchor {
+  background-color: #e7f4f9;
 }

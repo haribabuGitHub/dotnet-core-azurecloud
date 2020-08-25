@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import { ElementRef, OnInit, EventEmitter, AfterViewInit, TemplateRef, OnDestroy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
@@ -11,6 +12,7 @@ import { Helper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction } from '../../../models/startup/configuration.model';
 export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit {
+    private config;
     private lookupService;
     private commonServiceEvent;
     private gridService;
@@ -36,6 +38,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterV
     overrideModal: boolean;
     disabled: boolean;
     displayFn: (input: any) => '';
+    resultFormatfn: (input: any) => T;
     node: string;
     setSelectionResult: (input: any, result: any) => [{}];
     lookupGridEvent: (input: any) => boolean;
@@ -48,6 +51,9 @@ export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterV
     resultValue: any;
     isPanelOpen: boolean;
     isPanelOpenChange: EventEmitter<boolean>;
+    globalResource: {
+        [key: string]: string;
+    };
     visible: boolean;
     selectable: boolean;
     removable: boolean;
@@ -64,7 +70,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterV
     calcRight: any;
     calcBottom: any;
     showGrid: boolean;
-    constructor(lookupService: LookupService, commonServiceEvent: Helper, gridService: GridService);
+    constructor(config: ConfigurationsetupService, lookupService: LookupService, commonServiceEvent: Helper, gridService: GridService);
     templateRef: TemplateRef<any>;
     ngOnInit(): void;
     ngOnDestroy(): void;
@@ -82,6 +88,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnDestroy, AfterV
     panelOpen(): void;
     panelClose(): void;
     lookupDisplayFn: (item: T) => string;
+    resultLookupDisplayFn: (item: T) => "";
     rowSelection: () => void;
     calcGridWidth: () => void;
     private _filter;

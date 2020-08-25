@@ -79,6 +79,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
     displayFn: (code: any) => any;
+    resultFormatfn: (code: any) => ICodes;
     search: () => void;
     actionChange: (event: EAction) => void;
     resetSearch: () => void;
