@@ -88,7 +88,7 @@ export class InterceptorService implements HttpInterceptor {
             // tslint:disable-next-line: no-shadowed-variable
             ///const header: string = error.status + ': ' + error.statusText;
             try {
-              if (error.error != null && !error.error.hasOwnProperty('StatusText')) {
+              if (error.error != null && !error.error.hasOwnProperty('StatusText') && !error.error.hasOwnProperty('message')) {
                 const message = error.error.title === undefined ? error.error : error.error.title;
                 this._loaderService.hide();
                 this._logService.Error(message, '');
