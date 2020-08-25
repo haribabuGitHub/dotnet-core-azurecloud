@@ -20,4 +20,20 @@ export class EmailsectionComponent implements OnInit {
     return this.parentFormGroup.get('fileSizeLimitForOutlook');
   }
 
+  onChange = (name, value) => {
+    if (value !== '') {
+      value = parseInt(value);
+    }
+    if (name === 'fileSizeLimitForOutlook') {
+      if (value == '' || value < 1) {
+        this.parentFormGroup.get('fileSizeLimitForOutlook').setValue(1);
+      }
+      else if (value > 35) {
+        this.parentFormGroup.get('fileSizeLimitForOutlook').setValue(35);
+      }
+      else {
+        this.parentFormGroup.get('fileSizeLimitForOutlook').setValue(value);
+      }
+    }
+  }
 }

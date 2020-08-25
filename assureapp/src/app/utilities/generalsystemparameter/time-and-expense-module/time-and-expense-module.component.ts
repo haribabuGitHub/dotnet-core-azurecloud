@@ -1,6 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -13,12 +14,28 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
 
-  bankOptions: List<any>;
-  rateOrgLevel: List<any>;
+  bankOptions: any;
+  rateOrgLevel: any;
+  isVisible = false;
+  label = '';
+  activateValue = false;
+  moduleName = '';
 
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+    this.parentFormGroup.get('useTnE').valueChanges.subscribe((val) => {
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useTnE';
+        this.label = this.resources.lblTnEModule;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+      }
+    });
   }
 
 
@@ -31,6 +48,21 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges {
 
   onChange = () => {
 
+  }
+
+  closeClick = (val: { [key: string]: string }) => {
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    if (val.isValidCode) {
+      this.parentFormGroup.get(this.moduleName).setValue(true);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+    } else {
+      this.parentFormGroup.get(this.moduleName).setValue(false);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+    }
+    this.moduleName = '';
+    this.label = '';
+    this.activateValue = false;
+    this.isVisible = false;
   }
 
 }

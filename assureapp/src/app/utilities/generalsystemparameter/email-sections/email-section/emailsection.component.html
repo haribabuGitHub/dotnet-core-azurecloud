@@ -8,13 +8,12 @@
         </assureclaims-common-textinput>
       </div>
     </div>
-<!--
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblSizeLmt4OtlkMailFile"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number"  formControlName="fileSizeLimitForOutlook">
+        <assureclaims-common-textinput type="number" (onBlur)="onChange('fileSizeLimitForOutlook',this.parentFormGroup.get('fileSizeLimitForOutlook').value)"  formControlName="fileSizeLimitForOutlook" min="1" max="35">
         </assureclaims-common-textinput>
       </div>
-    </div> -->
+    </div>
   </div>
 </div>

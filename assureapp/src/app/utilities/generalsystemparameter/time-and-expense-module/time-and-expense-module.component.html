@@ -1,36 +1,38 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblTnEModule"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useTnE" [text]="resources.lblUseTnE"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useTnE">
+        <assureclaims-common-checkbox id="useTnE" arialabelledby="lbl_useTnE" labelPosition="after" (onChange)="onChange()" formControlName="useTnE">
         </assureclaims-common-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblBankAccount"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_bankAccount" [text]="resources.lblBankAccount"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" formControlName="bankAccount"
+        <assureclaims-common-dropdown id="bankAccount" arialabelledby="lbl_bankAccount" sizes="fitContent" margin="small" formControlName="bankAccount"
           [options]="bankOptions">
         </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblRateOrgLvl"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_rateOrgLvl" [text]="resources.lblRateOrgLvl"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" formControlName="rateOrgLvl"
+        <assureclaims-common-dropdown  id="rateOrgLvl" arialabelledby="lbl_rateOrgLvl" formControlName="rateOrgLvl" sizes="fitContent" margin="small"
           [options]="rateOrgLevel">
         </assureclaims-common-dropdown>
       </div>
     </div>
+  </div>
+  <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblShwAllTransTypes"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useAllTransTypes" [text]="resources.lblShwAllTransTypes"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown labelPosition="after" (onChange)="onChange()" formControlName="useAllTransTypes">
-        </assureclaims-common-dropdown>
+        <assureclaims-common-checkbox id="useAllTransTypes" arialabelledby="lbl_useAllTransTypes" labelPosition="after" (onChange)="onChange()" formControlName="useAllTransTypes">
+        </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>
