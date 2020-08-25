@@ -49,17 +49,9 @@ namespace Claims.CommonAPI
         public ConnectionStrings GetConnectionStrings()
         {
             StringValues headerClientId = string.Empty;
-            int host = default;
-            try
-            {
-                this.httpContextAccessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
-                host = int.Parse(RMCryptography.DecryptString(headerClientId));
-            }
-            catch (System.Exception)
-            {
-
-            }
-            var connectionStringSet = host != 0 ? mtConnectionStrings[host] : mtConnectionStrings.First().Value;
+            this.httpContextAccessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
+            int host = int.Parse(RMCryptography.DecryptString(headerClientId));
+            var connectionStringSet = mtConnectionStrings[host];
             if (connectionStringSet != null)
             {
                 connectionStrings = connectionStringSet;

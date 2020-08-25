@@ -2,7 +2,7 @@
   "profiles": {
     "Claims.CommonAPI": {
       "commandName": "Project",
-      "launchBrowser": true,
+      "launchBrowser": false,
       "launchUrl": "pages/1/resources",
       "applicationUrl": "http://localhost:5000",
       "environmentVariables": {
