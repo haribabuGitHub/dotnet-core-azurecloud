@@ -1,4 +1,5 @@
 ﻿using Claims.Models;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace Claims.UtilitiesAPI.Models
@@ -20,5 +21,14 @@ namespace Claims.UtilitiesAPI.Models
         /// The errors.
         /// </value>
         public List<APIMessage> Errors { get; set; }
+
+        /// <summary>
+        /// Gets or sets the errors.
+        /// </summary>
+        /// <value>
+        /// The errors.
+        /// </value>
+        [JsonProperty("_options")]
+        public Options Options { get; set; } = new Options();
     }
 }

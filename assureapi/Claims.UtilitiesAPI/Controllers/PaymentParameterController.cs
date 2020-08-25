@@ -10,7 +10,9 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
 
@@ -42,8 +44,10 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="configuration">AppSetting Configuration.</param>
         /// <param name="connectionStringProvider">ConnectionString List.</param>
         /// <param name="logger">Logger.</param>
-        public PaymentParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<PaymentParameterController> logger)
-            : base(configuration, connectionStringProvider)
+        /// <param name="hostingEnv">Hosting Env.</param>
+        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
+        public PaymentParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<PaymentParameterController> logger, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();

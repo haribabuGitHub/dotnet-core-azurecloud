@@ -6,6 +6,7 @@ namespace Claims.ResourceAPI.Controllers
     using System;
     using System.Collections.Generic;
     using System.Net.Http;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
@@ -304,9 +305,17 @@ namespace Claims.ResourceAPI.Controllers
         {
             bool success = default(bool);
             CommonFunctions.CacheTable cacheObject = new CommonFunctions.CacheTable(this.UserLogin.ClientId, this.configKeys);
+            CacheCommonFunctions cacheCommonFunctions = new CacheCommonFunctions(this.configKeys);
+
             if (cacheObject.ContainsKey(key))
             {
                 cacheObject.Remove(key);
+                success = true;
+            }
+
+            if (cacheCommonFunctions.CheckIfKeyExists(key, this.userLogin.ClientId))
+            {
+                cacheCommonFunctions.RemoveValueFromCache(key, this.userLogin.ClientId);
                 success = true;
             }
 

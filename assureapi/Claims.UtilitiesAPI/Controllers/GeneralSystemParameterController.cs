@@ -12,10 +12,13 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
@@ -49,8 +52,10 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="configuration">AppSetting keys.</param>
         /// <param name="connectionStringProvider">Connection string list.</param>
         /// <param name="logger">Logger.</param>
-        public GeneralSystemParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<GeneralSystemParameterController> logger)
-            : base(configuration, connectionStringProvider)
+        /// <param name="hostingEnv">Hosting Env.</param>
+        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
+        public GeneralSystemParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<GeneralSystemParameterController> logger, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
@@ -61,8 +66,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// Gets the general system parameter.
         /// </summary>
         /// <returns>The general system parameters.</returns>
-        [Route("")]
+        [Route("", Name = "generalsystemparameter_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetGeneralSystemParameter()
         {
             XElement xmlTemplate = null;
@@ -97,8 +103,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="generalSystemParameter">The general system parameter.</param>
         /// <returns>The saved general system parameter.</returns>
-        [Route("")]
+        [Route("", Name = "generalsystemparameter_edit")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
             XElement xmlTemplate = null;
