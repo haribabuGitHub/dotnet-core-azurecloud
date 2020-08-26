@@ -76,8 +76,8 @@ namespace Claims.CommonAPI.Handlers
         private Task HandleNotSuccessRequestAsync(HttpContext context, int code)
         {
             context.Response.ContentType = context.Request.ContentType;
-            string message = "Your request cannot be processed. Please contact a support.";
-            HttpStatusCode statusText = HttpStatusCode.InternalServerError;
+            string message = "Forbidden.";
+            HttpStatusCode statusText = HttpStatusCode.Forbidden;
 
             switch (code)
             {

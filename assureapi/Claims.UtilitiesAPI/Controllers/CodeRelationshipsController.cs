@@ -11,7 +11,9 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -36,8 +38,10 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="configuration">AppSetting Configuration.</param>
         /// <param name="connectionStringProvider">ConnectionString List.</param>
-        public CodeRelationshipsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
-            : base(configuration, connectionStringProvider)
+        /// <param name="hostingEnv">Hosting Env.</param>
+        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
+        public CodeRelationshipsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();

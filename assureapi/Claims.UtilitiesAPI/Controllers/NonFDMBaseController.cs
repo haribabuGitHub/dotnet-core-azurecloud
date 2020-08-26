@@ -17,9 +17,14 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.ActionConstraints;
+    using Microsoft.AspNetCore.Mvc.Controllers;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
 
@@ -28,6 +33,21 @@ namespace Claims.UtilitiesAPI.Controllers
     /// </summary>
     public abstract class NonFDMBaseController : ControllerBase
     {
+        /// <summary>
+        /// Lock Object.
+        /// </summary>
+        private static readonly object LockObject = new object();
+
+        /// <summary>
+        /// Action Descriptor CollectionProvider.
+        /// </summary>
+        private readonly IActionDescriptorCollectionProvider actionDescriptorProvider;
+
+        /// <summary>
+        /// Hosting Env.
+        /// </summary>
+        private readonly IWebHostEnvironment hostingEnv;
+
         /// <summary>
         /// The view model.
         /// </summary>
@@ -89,14 +109,23 @@ namespace Claims.UtilitiesAPI.Controllers
         private ConnectionStrings connectionStringKeys;
 
         /// <summary>
+        /// xDoc.
+        /// </summary>
+        private XDocument xDoc = null;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="NonFDMBaseController"/> class.
         /// </summary>
         /// <param name="configuration">Appsetting Keys.</param>
         /// <param name="connectionStringProvider">connectionString List.</param>
-        public NonFDMBaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="env">Hosting Env.</param>
+        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
+        public NonFDMBaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment env, IActionDescriptorCollectionProvider actionDescriptorProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.hostingEnv = env;
+            this.actionDescriptorProvider = actionDescriptorProvider;
         }
 
         /// <summary>
@@ -246,6 +275,28 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Gets the Security Permissions.
+        /// </summary>
+        /// <value>
+        /// The Security Permissions.
+        /// </value>
+        private XDocument SecurityPermissionsDoc
+        {
+            get
+            {
+                lock (LockObject)
+                {
+                    if (object.ReferenceEquals(this.xDoc, null))
+                    {
+                        this.xDoc = XDocument.Load(System.IO.Path.Combine(this.hostingEnv.ContentRootPath, "App_Data\\SecurityPermissions.xml"));
+                    }
+
+                    return this.xDoc;
+                }
+            }
+        }
+
+        /// <summary>
         /// Calls the CWS service.
         /// </summary>
         /// <param name="messageTemplate">The message template.</param>
@@ -346,6 +397,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 this.BindDataToControl(oMessageRespElement, viewModel);
             }
 
+            viewModel.Options = this.CreateAccessLinks();
             return true;
         }
 
@@ -1258,6 +1310,49 @@ namespace Claims.UtilitiesAPI.Controllers
             }
 
             return doc.OuterXml;
+        }
+
+        private Claims.UtilitiesAPI.Models.Options CreateAccessLinks()
+        {
+            Claims.UtilitiesAPI.Models.Options options = new Claims.UtilitiesAPI.Models.Options();
+            Link link = null;
+            List<Link> links = new List<Link>();
+            UtilitiesHelper utilityHelper = new UtilitiesHelper();
+            SysSettings settings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+
+            try
+            {
+                var permissionNodeName = utilityHelper.GetSecurityPrefix(this.ControllerContext.ActionDescriptor.ControllerName, this.RouteData, this.UserLogin);
+                var parentNode = this.SecurityPermissionsDoc.Descendants().Where(e => e.Attribute("funcid") != null && e.Name == permissionNodeName.ToLower()).Select(e => e);
+                var permissionNodes = parentNode.Descendants().Where(p => p.Name == "item").Select(q => q).ToDictionary(e => utilityHelper.Path(e), e => e.Attribute("funcid").Value);
+
+                foreach (KeyValuePair<string, string> entry in permissionNodes)
+                {
+                    if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
+                    {
+                        string httpVerb = this.actionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == this.ControllerContext.ActionDescriptor.ControllerName && p.AttributeRouteInfo.Name == entry.Key)
+                                     .Select(a => new
+                                     {
+                                         HttpMethods = string.Join(", ", a.ActionConstraints?.OfType<HttpMethodActionConstraint>().SingleOrDefault()?.HttpMethods ?? new string[] { "any" }),
+                                     }).FirstOrDefault()?.HttpMethods;
+                        if (!string.IsNullOrEmpty(httpVerb))
+                        {
+                            link = new Link();
+                            link.Href = this.Url.Link(entry.Key, null);
+                            link.Method = httpVerb;
+                            link.Rel = httpVerb == "GET" ? Enums.RelType.FETCH.ToString() : Enums.RelType.SAVE.ToString();
+                            links.Add(link);
+                        }
+                    }
+                }
+
+                options.Links = links;
+            }
+            catch (Exception)
+            {
+            }
+
+            return options;
         }
     }
 }

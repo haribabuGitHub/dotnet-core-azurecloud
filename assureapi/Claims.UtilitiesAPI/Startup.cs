@@ -1,6 +1,8 @@
 namespace Claims.UtilitiesAPI
 {
     using Claims.UtilitiesAPI.Handlers;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -36,6 +38,11 @@ namespace Claims.UtilitiesAPI
                     policy.AllowAnyHeader();
                 });
             });
+
+            // As always, handlers must be provided for the requirements of the authorization policies
+            services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
+            services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
+            services.AddHttpContextAccessor();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
