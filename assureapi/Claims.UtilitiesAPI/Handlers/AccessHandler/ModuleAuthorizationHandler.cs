@@ -357,7 +357,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             }
             catch (Exception)
             {
-                return false;
+                return true;
             }
             finally
             {
