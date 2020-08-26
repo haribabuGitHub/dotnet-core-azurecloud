@@ -270,5 +270,22 @@ namespace Claims.UtilitiesAPI.Controllers
                 return new ObjectResult(Globalization.GetString("ClaimDeletionUsers.NoPermission", this.UserLogin.ClientId, this.UserLogin.objUser.NlsCode.ToString())) { StatusCode = (int)System.Net.HttpStatusCode.Forbidden };
             }
         }
+
+        /// <summary>
+        /// Delete the groups/users.
+        /// </summary>
+        /// <param name="groupId">The groupId.</param>
+        /// <returns>bool value.</returns>
+        [HttpDelete]
+        [Route("groups/{groupId}/clear", Name = "ClearGroupCache")]
+        public IActionResult ClearGroupCache(int groupId)
+        {
+            string key = string.Format("FUNC_ID_{0}", groupId);
+            bool success = default(bool);
+            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configKeys, this.connectionStringKeys);
+            localCache.RemoveAnyKeyFromCache(key);
+            success = true;
+            return new OkObjectResult(success);
+        }
     }
 }
