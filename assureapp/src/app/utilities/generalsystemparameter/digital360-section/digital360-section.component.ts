@@ -109,11 +109,11 @@ export class Digital360SectionComponent implements OnInit {
   lookupType = ELookupType;
   eventTypeRequest = EventTypeRequest;
   eventStatusRequest = EventStatusRequest;
- policylobGCRequest = PolicylobGCRequest;
- policylobVARequest = PolicylobVARequest;
- claimTypeGCRequest = ClaimTypeGCRequest;
- claimTypeVARequest = ClaimTypeVARequest;
- claimStatusRequest = ClaimStatusRequest;
+  policylobGCRequest = PolicylobGCRequest;
+  policylobVARequest = PolicylobVARequest;
+  claimTypeGCRequest = ClaimTypeGCRequest;
+  claimTypeVARequest = ClaimTypeVARequest;
+  claimStatusRequest = ClaimStatusRequest;
 
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
@@ -134,14 +134,14 @@ export class Digital360SectionComponent implements OnInit {
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'EVENT_TYPE'));
     this.eventTypeRequest.url = url;
 
-   url = '';
+    url = '';
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'EVENT_STATUS'));
     this.eventStatusRequest.url = url;
 
     url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'))+ '?lob=241';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB')) + '?lob=241';
     this.policylobGCRequest.url = url;
 
     url = '';
@@ -173,7 +173,7 @@ export class Digital360SectionComponent implements OnInit {
       this.helper.BaseGridStateURL.replace('{gridid}', 'codelookuptextnew'));
     this.gridStateRequest.url = url;
 
-	url = '';
+    url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL);
     this.orghresourceRequest.url = url;
 
@@ -209,8 +209,7 @@ export class Digital360SectionComponent implements OnInit {
 
 
 
-    if(this.parentFormGroup.get('useDigital360').value)
-    {
+    if (this.parentFormGroup.get('useDigital360').value) {
 
       this.parentFormGroup.get('digital360Url').enable();
       this.parentFormGroup.get('digital360UserId').enable();
@@ -227,7 +226,7 @@ export class Digital360SectionComponent implements OnInit {
       this.parentFormGroup.get('claimStatusCode360').enable();
 
     }
-    else{
+    else {
 
 
       this.parentFormGroup.get('digital360Url').disable();
@@ -249,35 +248,35 @@ export class Digital360SectionComponent implements OnInit {
     this.parentFormGroup.get('useDigital360').valueChanges.subscribe((val) => {
       if (val) {
 
-      this.parentFormGroup.get('digital360Url').enable();
-      this.parentFormGroup.get('digital360UserId').enable();
-      this.parentFormGroup.get('digital360Password').enable();
-      this.parentFormGroup.get('digital360OrganizationId').enable();
-      this.parentFormGroup.get('digital360TemplateId').enable();
-      this.parentFormGroup.get('eventTypeCode360').enable();
-      this.parentFormGroup.get('eventStatusCode360').enable();
-      this.parentFormGroup.get('departmentCode360').enable();
-      this.parentFormGroup.get('policyLobCodeGC360').enable();
-      this.parentFormGroup.get('claimTypeCodeGC360').enable();
-      this.parentFormGroup.get('policyLobCodeVA360').enable();
-      this.parentFormGroup.get('claimTypeCodeVA360').enable();
-      this.parentFormGroup.get('claimStatusCode360').enable();
+        this.parentFormGroup.get('digital360Url').enable();
+        this.parentFormGroup.get('digital360UserId').enable();
+        this.parentFormGroup.get('digital360Password').enable();
+        this.parentFormGroup.get('digital360OrganizationId').enable();
+        this.parentFormGroup.get('digital360TemplateId').enable();
+        this.parentFormGroup.get('eventTypeCode360').enable();
+        this.parentFormGroup.get('eventStatusCode360').enable();
+        this.parentFormGroup.get('departmentCode360').enable();
+        this.parentFormGroup.get('policyLobCodeGC360').enable();
+        this.parentFormGroup.get('claimTypeCodeGC360').enable();
+        this.parentFormGroup.get('policyLobCodeVA360').enable();
+        this.parentFormGroup.get('claimTypeCodeVA360').enable();
+        this.parentFormGroup.get('claimStatusCode360').enable();
 
       } else {
 
-       this.parentFormGroup.get('digital360Url').disable();
-       this.parentFormGroup.get('digital360UserId').disable();
-       this.parentFormGroup.get('digital360Password').disable();
-       this.parentFormGroup.get('digital360OrganizationId').disable();
-       this.parentFormGroup.get('digital360TemplateId').disable();
-       this.parentFormGroup.get('eventTypeCode360').disable();
-       this.parentFormGroup.get('eventStatusCode360').disable();
-       this.parentFormGroup.get('departmentCode360').disable();
-       this.parentFormGroup.get('policyLobCodeGC360').disable();
-       this.parentFormGroup.get('claimTypeCodeGC360').disable();
-       this.parentFormGroup.get('policyLobCodeVA360').disable();
-       this.parentFormGroup.get('claimTypeCodeVA360').disable();
-       this.parentFormGroup.get('claimStatusCode360').disable();
+        this.parentFormGroup.get('digital360Url').disable();
+        this.parentFormGroup.get('digital360UserId').disable();
+        this.parentFormGroup.get('digital360Password').disable();
+        this.parentFormGroup.get('digital360OrganizationId').disable();
+        this.parentFormGroup.get('digital360TemplateId').disable();
+        this.parentFormGroup.get('eventTypeCode360').disable();
+        this.parentFormGroup.get('eventStatusCode360').disable();
+        this.parentFormGroup.get('departmentCode360').disable();
+        this.parentFormGroup.get('policyLobCodeGC360').disable();
+        this.parentFormGroup.get('claimTypeCodeGC360').disable();
+        this.parentFormGroup.get('policyLobCodeVA360').disable();
+        this.parentFormGroup.get('claimTypeCodeVA360').disable();
+        this.parentFormGroup.get('claimStatusCode360').disable();
 
       }
     });

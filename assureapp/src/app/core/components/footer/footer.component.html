@@ -1,3 +1,31 @@
-<!--
-<mat-toolbar class="footer">Footer</mat-toolbar> -->
-dsdsdsdsd
+<div class="top-bar footer">
+  <div class="container-fluid">
+    <div class="cs-top-left">
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons" role="img"
+            aria-hidden="true" style="line-height:1.6;">pie_chart</mat-icon>
+          <div class="cs-top-left-text" style="color: #776d6d !important;">{{currentDSN}}</div>
+        </div>
+      </div>
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in mdi mdi-webcam">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color
+          notranslate topBarIcons" role="img" aria-hidden="true" style="line-height:1.6;"> radio_button_checked
+          </mat-icon>
+          <div class="cs-top-left-text" style="color: #776d6d !important">{{currentView}}</div>
+        </div>
+      </div>
+    </div>
+    <div class="cs-top-right">
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in mdi mdi-source-branch">
+          <div class="cs-top-right-text" style="color: #776d6d !important">
+            {{config.configservice.Settings.buildVersion}}</div>
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons" role="img"
+            aria-hidden="true" style="line-height:1.6;"> merge_type </mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

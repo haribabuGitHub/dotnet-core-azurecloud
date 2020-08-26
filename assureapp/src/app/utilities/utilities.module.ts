@@ -71,6 +71,7 @@ import { FraudAnalyticsSuiteComponent } from './generalsystemparameter/fraud-ana
 import { TimeAndExpenseModuleComponent } from './generalsystemparameter/time-and-expense-module/time-and-expense-module.component';
 import { DocumentGeneralSectionComponent } from './generalsystemparameter/document-general-section/document-general-section.component';
 import {NgxMarkjsModule} from 'ngx-markjs';
+import { AmailSectionComponent } from './generalsystemparameter/amail-section/amail-section.component';
 
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
@@ -91,7 +92,8 @@ import {NgxMarkjsModule} from 'ngx-markjs';
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
-    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent
+    AmailSectionComponent,
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent, AmailSectionComponent
   ],
   imports: [
     CommonModule,

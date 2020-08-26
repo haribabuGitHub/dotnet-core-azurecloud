@@ -17,8 +17,7 @@ declare let $: any;
 export class HeaderComponent implements OnInit, OnDestroy {
   userZones: List<any>;
   useLoginName = '';
-  currentView = '';
-  currentDSN = '';
+
   showDefaultImage = false;
   userPhoto = '';
   selectedIndex = 1;
@@ -51,8 +50,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       }
     };
     this.useLoginName = this._localStorageService.get('setfullName');
-    this.currentView = this._localStorageService.get('currentView');
-    this.currentDSN = this._localStorageService.get('currentDSN');
+
     this.helper.getUserLogo().subscribe((response) => {
       if (response != null) {
         this.userPhoto = response;
