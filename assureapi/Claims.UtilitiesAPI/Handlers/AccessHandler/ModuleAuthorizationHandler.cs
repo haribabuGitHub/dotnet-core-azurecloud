@@ -6,7 +6,9 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
+    using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Linq;
@@ -174,7 +176,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                     throw new InvalidOperationException("Unable to retrieve current action descriptor.");
                 }
 
-                if (this.IsAuthorized(requirement.PermissionType, descriptor, accessTypeAttribute))
+                if (this.IsAuthorized(requirement.PermissionType, descriptor, accessTypeAttribute).Result)
                 {
                     context.Succeed(requirement);
                 }
@@ -183,7 +185,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             return Task.CompletedTask;
         }
 
-        private bool IsAuthorized(string accessLevel, ControllerActionDescriptor controllerActionDescriptor, ModuleAuthorizeAttribute accessTypeAttribute)
+        private async Task<bool> IsAuthorized(string accessLevel, ControllerActionDescriptor controllerActionDescriptor, ModuleAuthorizeAttribute accessTypeAttribute)
         {
             var sSecParam = string.Empty;
             string recordId = string.Empty;
@@ -277,9 +279,12 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                     recordId = this.requestParams.TryGetValue(accessTypeAttribute.RecordId, out recordId) ? recordId : string.Empty;
                     if (string.IsNullOrEmpty(tableName) && controllerActionDescriptor.Parameters.Count > 0 && this.httpContext.Request.Method != "GET" && this.httpContext.Request.Method != "DELETE")
                     {
+                        // read body before MVC action execution
+                        string bodyData = await this.ReadBodyAsString(this.httpContext.Request);
+
                         // get the tableName and recordId from Post/Put/Patch Request.
                         currentObj = Activator.CreateInstance(controllerActionDescriptor.Parameters[0].ParameterType);
-                        object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(string.Empty, currentObj.GetType());
+                        object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
                         tableName = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.TableName), null) ? objRequest.GetType().GetProperty(accessTypeAttribute.TableName).GetValue(objRequest) : string.Empty);
                         if (!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId), null))
                         {
@@ -366,6 +371,29 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 currentObj = null;
                 this.requestParams = null;
             }
+        }
+
+        private async Task<string> ReadBodyAsString(HttpRequest request)
+        {
+            string strRequestBody = string.Empty;
+
+            // IMPORTANT: Ensure the requestBody can be read multiple times.
+            HttpRequestRewindExtensions.EnableBuffering(request);
+
+            // IMPORTANT: Leave the body open so the next middleware can read it.
+            using (StreamReader reader = new StreamReader(
+                request.Body,
+                Encoding.UTF8,
+                detectEncodingFromByteOrderMarks: false,
+                leaveOpen: true))
+            {
+                strRequestBody = await reader.ReadToEndAsync();
+
+                // IMPORTANT: Reset the request body stream position so the next middleware can read it
+                request.Body.Position = 0;
+            }
+
+            return strRequestBody;
         }
 
         private string GetValidAccessLevel(string securityPrefix)

@@ -105,7 +105,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>The saved general system parameter.</returns>
         [Route("", Name = "generalsystemparameter_edit")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "edit")]
         public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
             XElement xmlTemplate = null;
