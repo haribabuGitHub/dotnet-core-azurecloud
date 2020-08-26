@@ -1,7 +1,79 @@
-
 .footer {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
+}
+
+
+.top-bar {
+  color: #555;
+  background-color: #f1f1f1;
+  border-bottom: 1px solid #e8e8e8;
+  line-height: 36px;
+  height: 32px;
+  z-index: 9999;
+}
+
+
+.cs-top-left {
+  float: left;
+  margin-bottom: -1px;
+}
+
+.cs-top-right {
+  float: right;
+  margin-bottom: -1px;
+}
+
+.cs-top-module:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.cs-module-social {
+  margin: 0;
+  padding: 0;
+  border: none;
+  z-index: 1;
+}
+
+.cs-top-module {
+  vertical-align: top;
+  display: inline-block;
+  position: relative;
+  padding: 0 2px;
+  margin-right: -1px;
+  font-size: 11px;
+  line-height: 35px;
+}
+
+cs-lang-top-modal ul li div,
+.cs-top-module {
+  font-size: 13px;
+  color: #d1b933;
+  font-weight: bold;
+}
+
+.cs-module-social .cs-in {
+  margin: 0;
+}
+
+.cs-module-social div {
+  display: inline-block;
+  font-size: 14px;
+  text-align: center;
+  vertical-align: top;
+  line-height: 36px;
+  padding: 0 6px;
+  position: relative;
+  padding-left: 0;
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.cs-top-module>div,
+.cs-top-module .cs-open-modal {
+  color: #d1b933;
+  display: inline-block;
 }

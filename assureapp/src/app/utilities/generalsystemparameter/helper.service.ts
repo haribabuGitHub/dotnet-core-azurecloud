@@ -353,6 +353,16 @@ export class GeneralsystemparameterService {
       useXybionDocumentSystem: [false],  //doubt
       useXybionDocumentSystemActivationCode: [''],  //doubt
       xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
+      amaliEnable: [false],
+      amaliClaimUrl: [{ value: '', disabled: true }, Validators.required],
+      amaliTokenUrl: [{ value: '', disabled: true }, Validators.required],
+      amaliUserName: [{ value: '', disabled: true }, Validators.required],
+      amaliPassword: [{ value: '', disabled: true }, Validators.required],
+      amaliBankAcc: [{ value: 0, disabled: true }, Validators.required],
+      amaliReserveType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      amaliTransType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      amaliReserveSubType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+
 
       xybionThirdPartIdentifier: [{ value: '', disabled: true }, Validators.required],
       noteTypeForMail: [''],
@@ -529,7 +539,7 @@ export class GeneralsystemparameterService {
       { name: 'ruleenginemodule', title: resource.ruleenginemodule },
       { name: 'scripteditormodule', title: resource.scripteditormodule },
       { name: 'tempaccessmodule', title: resource.tempaccessmodule },
-      { name: 'timeexpensemodule', title: resource.lblTnEModule},
+      { name: 'timeexpensemodule', title: resource.lblTnEModule },
       { name: 'tokenaccessmodule', title: resource.tokenaccessmodule },
       { name: 'vssmodule', title: resource.vssmodule }
     ]);
@@ -549,6 +559,7 @@ export class GeneralsystemparameterService {
   getThidPartySectionList(resource) {
 
     const thirdPartySectionList = List<any>([
+      { name: 'amalimodule', title: resource.amalimodule },
       { name: 'digital360module', title: resource.digital360module },
       { name: 'odgmodule', title: resource.odgmodule },
       { name: 'scopemodule', title: resource.scopemodule },
@@ -634,13 +645,19 @@ export class GeneralsystemparameterService {
     return this._reqResource.multiLingualResource(_request);
   }
 
-  save(setting): Observable<any> {
-    const _request: IRequest = {
+  save(setting, action): Observable<any> {
+    let request: IRequest = {
       url: 'GeneralSystemParameter/',
       methodtype: EMethod.POST,
       body: setting
     };
-    return this._reqResource.utilityResource(_request);
+    if (action && action.href !== '') {
+      request.url = action.href;
+      request.methodtype = EMethod[action.method as string];
+    }
+
+
+    return this._reqResource.utilityResource(request);
   }
 
   getUtilityPath(href: string): string {
@@ -743,6 +760,34 @@ export class GeneralsystemparameterService {
       isValidForm = false;
     }
 
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliClaimUrl.value === '') {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliTokenUrl.value === '') {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliUserName.value === '') {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliPassword.value === '') {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliBankAcc.value <= 0) {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliReserveType.value.id <= 0) {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
+    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliTransType.value.id <= 0) {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+      isValidForm = false;
+    }
 
     return isValidForm;
   }

@@ -422,7 +422,8 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         this.saveState();
         break;
       case Action.REFRESH:
-        this.gridRequestCall(this.gridRequest, this.gridRequest.params);
+        this.filterQuery = new HttpParams();
+        this.gridRequestCall(this.gridRequest, this.filterQuery);
         break;
       case Action.EXCEL:
         // const params = { processCellCallback: exportToColumn };

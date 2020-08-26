@@ -6,6 +6,7 @@ import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
 import { delay } from 'rxjs/operators';
+import { initialiseAgGridWithAngular1 } from 'ag-grid-community';
 
 enum Tab {
   system,
@@ -24,7 +25,7 @@ enum Tab {
 export class GeneralsystemparameterComponent implements OnInit {
   resources: any;
   isDivVisible = false;
-  toolbarList: any;
+  toolbarList: Array<any>;
   isformValid = true;
   isFormDataLoaded = false;
   systemSectionList: List<any>;
@@ -93,7 +94,7 @@ export class GeneralsystemparameterComponent implements OnInit {
       if (!isValidForm) {
         return false;
       }
-      this.helper.save(setting).subscribe((response) => {
+      this.helper.save(setting, action).subscribe((response) => {
 
         if (response !== undefined && response !== null &&
           response.errors !== undefined && (response.errors === null ||
@@ -110,7 +111,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'save', title: 'Save' }];
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
     this.globalSearchService.searchTerm.subscribe((newValue: string) => {
       this.searchTerm = newValue;
     });
@@ -121,8 +122,11 @@ export class GeneralsystemparameterComponent implements OnInit {
     });
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
-      if (response._links) {
-        this.toolbarList = response._links;
+      if (response._options && response._options.links) {
+        this.toolbarList = [];
+        response._options.links.array.forEach(link => {
+          this.toolbarList.push(link);
+        });
       }
       this.bindControl(response);
       this.isFormDataLoaded = true;

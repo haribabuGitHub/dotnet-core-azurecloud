@@ -198,7 +198,8 @@
                     </app-entity-cleanup-utility>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'timeexpensemodule'">
-                    <app-time-and-expense-module [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    <app-time-and-expense-module [onLoad]="isFormDataLoaded" [resources]="resources"
+                      [parentFormGroup]="generalsettingForm">
                     </app-time-and-expense-module>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">
@@ -297,6 +298,10 @@
                   <ng-container *ngIf="selectedSectionName === 'stratawaremodule'">
                     <app-strataware-section [resources]="resources" [parentFormGroup]="generalsettingForm">
                     </app-strataware-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'amalimodule'">
+                    <app-amail-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-amail-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'odgmodule'">
                     <app-odg-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-odg-section>

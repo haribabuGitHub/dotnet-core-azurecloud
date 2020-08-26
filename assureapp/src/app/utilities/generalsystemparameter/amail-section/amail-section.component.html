@@ -1,0 +1,105 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_amaliEnable" [text]="resources.lblEnblAmaliInf">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox id="amaliEnable" labelPosition="after" arialabelledby="lbl_amaliEnable"
+          formControlName="amaliEnable">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblAmlAddClmURL" id="lbl_amaliClaimUrl"
+        [required]="this.parentFormGroup.get('amaliClaimUrl').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="amaliClaimUrl" arialabelledby="lbl_amaliClaimUrl" labelPosition="after"
+          formControlName="amaliClaimUrl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_amaliTokenUrl" [text]="resources.lblAmlTokenURL"
+        [required]="this.parentFormGroup.get('amaliTokenUrl').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="amaliTokenUrl" arialabelledby="lbl_amaliTokenUrl" labelPosition="after"
+          formControlName="amaliTokenUrl">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_amaliUserName" [text]="resources.lblAmaliUser"
+        [required]="this.parentFormGroup.get('amaliUserName').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput type="text" id="amaliUserName" arialabelledby="lbl_amaliUserName"
+          labelPosition="after" formControlName="amaliUserName">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_amaliPassword" [text]="resources.lblAmaliPwd"
+        [required]="this.parentFormGroup.get('amaliPassword').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="amaliPassword" labelPosition="after" arialabelledby="lbl_amaliPassword"
+          formControlName="amaliPassword">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblAmlBnkAcc" id="lbl_amaliBankAcc"
+        [required]="this.parentFormGroup.get('amaliBankAcc').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown id="amaliBankAcc" labelPosition="after" [options]="amaliBankOption"
+          arialabelledby="lbl_amaliBankAcc" formControlName="amaliBankAcc">
+        </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblReserveTypeCodeAml" id="lbl_amaliReserveType"
+        [required]="this.parentFormGroup.get('amaliReserveType').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          id="amaliReserveType" arialabelledby="lbl_eventTypeCode360" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+          formControlName="amaliReserveType">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">ok,
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblEventStatus" id="lbl_amaliTransType"
+        [required]="this.parentFormGroup.get('amaliTransType').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-code-lookup id="amaliTransType" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          arialabelledby="lbl_amaliTransType" [lookuptype]="lookupType.SINGLE" [sourcerequest]="tranTypeRequest"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="amaliTransType">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources.lblAmlSubRsrvType" id="lbl_amaliReserveSubType"
+        [required]="this.parentFormGroup.get('amaliReserveSubType').value">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-code-lookup id="amaliReserveSubType" [mode]="lookupMode.GRID"
+          [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliReserveSubType" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="reserveSubTypeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="amaliTransType">
+        </assureclaims-common-code-lookup>
+      </div>
+    </div>
+  </div>
+
+</div>
