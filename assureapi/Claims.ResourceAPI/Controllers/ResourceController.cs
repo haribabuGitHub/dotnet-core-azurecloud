@@ -6,7 +6,6 @@ namespace Claims.ResourceAPI.Controllers
     using System;
     using System.Collections.Generic;
     using System.Net.Http;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Helpers;
