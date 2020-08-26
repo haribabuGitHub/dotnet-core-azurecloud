@@ -651,7 +651,7 @@ export class GeneralsystemparameterService {
       methodtype: EMethod.POST,
       body: setting
     };
-    if (action && action.href !== '') {
+    if (action && action.href && action.href !== '') {
       request.url = action.href;
       request.methodtype = EMethod[action.method as string];
     }
