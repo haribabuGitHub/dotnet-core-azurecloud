@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.AspNetCore.Http;
 using Ganss.XSS;
+using Claims.Models;
 
 namespace Claims.Common
 {
@@ -1223,6 +1224,16 @@ namespace Claims.Common
                 return route;
             return !string.IsNullOrEmpty(route) ? string.Format("{0}{1}", GetServerRequestScheme(configuration, isHttpsScheme), route.Replace("http", string.Empty)) : string.Empty;
         }
-
+        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration);
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            return navigationLinks;
+        }
     }
 }

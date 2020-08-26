@@ -5,7 +5,6 @@ namespace Claims.ResourceAPI.Models
 {
     using Claims.Models;
     using Newtonsoft.Json;
-    using Claims.Models;
 
     /// <summary>
     /// Resources model class.
@@ -36,7 +35,7 @@ namespace Claims.ResourceAPI.Models
         /// <value>
         /// The links.
         /// </value>
-        [JsonPropertyName("_links")]
+        [JsonProperty("_links")]
         public NavigationLinks Links { get; set; }
     }
 
@@ -60,7 +59,7 @@ namespace Claims.ResourceAPI.Models
         /// <value>
         /// The embedded.
         /// </value>
-        [JsonPropertyName("_embedded")]
+        [JsonProperty("_embedded")]
         public ResourcesList Embedded { get; set; }
 
         /// <summary>

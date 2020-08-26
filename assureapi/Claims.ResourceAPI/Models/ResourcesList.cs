@@ -24,6 +24,6 @@ namespace Claims.ResourceAPI.Models
         /// <value>
         /// The page resources.
         /// </value>
-        public Dictionary<string, string> PageResources { get; set; }
+        public dynamic PageResources { get; set; }
     }
 }

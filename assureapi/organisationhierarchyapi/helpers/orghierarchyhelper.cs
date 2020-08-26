@@ -5357,7 +5357,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Gets the navigation links.
+/// Gets the navigation links.
         /// </summary>
         /// <param name="requestParams">The request parameters.</param>
         /// <param name="start">The start.</param>

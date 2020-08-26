@@ -4,7 +4,9 @@
 namespace Claims.ResourceAPI.Controllers
 {
     using System;
+    using System.Collections;
     using System.Collections.Generic;
+    using System.Dynamic;
     using System.Linq;
     using System.Net.Http;
     using Claims.Common;
@@ -258,11 +260,24 @@ namespace Claims.ResourceAPI.Controllers
         [Route("resources")]
         public IActionResult GetOptionGlobalResources()
         {
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = CommonFunctions.GetQueryStrings(this.Request);
+            string start = string.Empty;
+            start = requestParams.TryGetValue("start", out start) ? start : "0";
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
-            link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps);
+            if (requestParams.Count > 0)
+            {
+                string queryStringData = CommonFunctions.PagingFromQueryString(requestParams, Convert.ToInt32(start));
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + queryStringData;
+            }
+            else
+            {
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + "?start=" + start;
+            }
+
             link.Title = "Load Global Resources data";
             links.Add(link);
             return new OkObjectResult(new { links = links, title = "Global Resources" });
@@ -277,25 +292,25 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pageid:int}/resources", Name = "PageResourcesByPageId")]
         public IActionResult GetResourceByPageId([FromRoute]int pageid)
         {
-                int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
-                string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
+            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
+            ResourceHelper helper = new ResourceHelper();
+            dynamic resources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            switch (format)
+            {
+                case "ux":
+                    {
+                        Resources pageResources = new Resources();
+                        pageResources.Embedded.PageResources = resources;
+                        return new OkObjectResult(pageResources);
+                    }
 
-                switch (format)
-                {
-                    case "ux":
-                        {
-                            Resources pageResources = new Resources();
-                            pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-            pageResources.Links = this.NoNavigationPage(this.configKeys, this.httpContextAccessor);
-                            return new OkObjectResult(pageResources);
-                        }
-
-                    default:
-                        {
-                            return new OkObjectResult(this.FormatResonse(pageid, start));
-                        }
-                }
+                default:
+                    {
+                        return new OkObjectResult(helper.FormatResourceResonse(resources, start, this.pageSize, this.Request, this.configKeys, this.httpContextAccessor));
+                    }
             }
+        }
 
         /// <summary>
         /// Gets the resource by page name.
@@ -306,25 +321,26 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pagename}/resources", Name = "PageResourcesByPageName")]
         public IActionResult GetResourceByPageName([FromRoute]string pagename)
         {
-            Resources pageResources = new Resources();
-                string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
+            ResourceHelper helper = new ResourceHelper();
+            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
             int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
-                switch (format)
-                {
-                    case "ux":
-                        {
-                            Resources pageResources = new Resources();
-                            pageResources.Embedded.PageResources = this.resource.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-            pageResources.Links = this.NoNavigationPage(this.configKeys, this.httpContextAccessor);
-                            return new OkObjectResult(pageResources);
-                        }
+            dynamic resources = this.resource.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            switch (format)
+            {
+                case "ux":
+                    {
+                        Resources pageResources = new Resources();
+                        pageResources.Embedded.PageResources = resources;
+                        return new OkObjectResult(pageResources);
+                    }
 
-                    default:
-                        {
-                            return new OkObjectResult(this.FormatResonse(pageId, start));
-                        }
-                }
+                default:
+                    {
+                        return new OkObjectResult(helper.FormatResourceResonse(resources, start, this.pageSize, this.Request, this.configKeys, this.httpContextAccessor));
+                    }
             }
+        }
 
         /// <summary>
         /// Gets the state of the grid.
@@ -346,10 +362,10 @@ namespace Claims.ResourceAPI.Controllers
         [Route("resources", Name = "GetGlobalResources")]
         public IActionResult GetGlobalResources()
         {
-            GlobalResourcesHalModel globalResourcesHalModel = new GlobalResourcesHalModel();
-            globalResourcesHalModel.Embedded.GlobalResources = this.resource.GetGlobalResources(this.configKeys, this.UserLogin, this.connectionStringKeys);
-            globalResourcesHalModel.Links = this.NoNavigationPage(this.configKeys, this.httpContextAccessor);
-            return new OkObjectResult(globalResourcesHalModel);
+            ResourceHelper helper = new ResourceHelper();
+            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
+            return new OkObjectResult(this.resource.GetGlobalResources(format, start, this.pageSize, this.Request, this.configKeys, this.httpContextAccessor, this.UserLogin, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -370,55 +386,6 @@ namespace Claims.ResourceAPI.Controllers
             }
 
             return new OkObjectResult(success);
-        }
-        
-	/// <summary>
-        /// Noes the navigation page.
-        /// </summary>
-        /// <returns></returns>
-        private NavigationLinks NoNavigationPage(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
-        {
-            NavigationLinks navigationLinks = new NavigationLinks();
-            var request = httpContextAccessor.HttpContext;
-            bool isHttps = request.Request.IsHttps;
-            var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
-            string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
-            navigationLinks.Self = new Self() { Href = baseRequestUrl };
-            return navigationLinks;
-        }
-        
-        /// <summary>
-        /// Formats the resonse.
-        /// </summary>
-        /// <param name="pageid">The pageid.</param>
-        /// <param name="start">The start.</param>
-        /// <returns>the object of HalResources model class.</returns>
-        private HalResources FormatResonse(int pageid, int start)
-        {
-            HalResources halResources = new HalResources();
-            if (pageid > 0)
-            {
-                Dictionary<string, string> requestParams = new Dictionary<string, string>();
-                requestParams = CommonFunctions.GetQueryStrings(this.Request);
-                Dictionary<string, string> pageResources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
-                halResources.Total = pageResources.Count;
-                halResources.Embedded.PageResources = pageResources.Skip(start * this.pageSize).Take(this.pageSize).ToDictionary(dict => dict.Key, dict => dict.Value);
-                halResources.CurrentPageNumber = start + 1;
-                halResources.Start = start;
-                halResources.Count = halResources.Embedded.PageResources.Count;
-                halResources.Links = SqlHelper.GetNavigationLinks(requestParams, start, this.pageSize, this.httpContextAccessor, halResources.Total, this.configKeys);
-            }
-            else
-            {
-                halResources.Total = 0;
-                halResources.Embedded.PageResources = new Dictionary<string, string>();
-                halResources.CurrentPageNumber = 1;
-                halResources.Start = start;
-                halResources.Count = 0;
-                halResources.Links = new NavigationLinks();
-            }
-
-            return halResources;
         }
     }
 }

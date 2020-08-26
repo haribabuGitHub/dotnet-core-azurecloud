@@ -5,6 +5,7 @@ namespace Claims.ResourceAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Dynamic;
     using System.Linq;
     using System.Text;
     using Claims.Common;
@@ -12,7 +13,6 @@ namespace Claims.ResourceAPI.Helpers
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.Security;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 
@@ -75,12 +75,13 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="userLogin">The user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
-        /// <returns>the dictionary value.</returns>
-        internal static List<ResourcesModel> GetGlobalResourcesByLanguage(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        /// <returns></returns>
+        internal static dynamic GetGlobalResourcesByLanguage(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            List<ResourcesModel> lstResourcesModel = new List<ResourcesModel>();
+            var globalResource = new ExpandoObject() as IDictionary<string, object>;
             string baseLanguageCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
             string showErrorCode = configKeys.GetValue<string>("ShowErrorCode");
+            ResourceHelper helper = new ResourceHelper();
             try
             {
                 string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", userLogin.objUser.NlsCode);
@@ -90,41 +91,38 @@ namespace Claims.ResourceAPI.Helpers
                     {
                         if (reader.GetInt32("RESOURCE_TYPE") == 0)
                         {
-                            lstResourcesModel.Add(
-                                new ResourcesModel()
-                                {
-                                    ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                    ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                    ResourceValue = reader.GetString("RESOURCE_VALUE"),
-                                });
+                            globalResource.Add(
+                               reader.GetString("RESOURCE_KEY"), new Resource()
+                               {
+                                   Description = reader.GetString("RESOURCE_VALUE"),
+                                   Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                               });
                         }
                         else
                         {
                             if (showErrorCode.ToUpper() == "TRUE")
                             {
-                                lstResourcesModel.Add(
-                                  new ResourcesModel()
+                                globalResource.Add(
+                                  reader.GetString("RESOURCE_KEY"), new Resource()
                                   {
-                                      ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                      ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                      ResourceValue = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                      Description = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                      Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                   });
                             }
                             else
                             {
-                                lstResourcesModel.Add(
-                                 new ResourcesModel()
-                                 {
-                                     ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                     ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                     ResourceValue = reader.GetString("RESOURCE_VALUE"),
-                                 });
+                                globalResource.Add(
+                                  reader.GetString("RESOURCE_KEY"), new Resource()
+                                  {
+                                      Description = reader.GetString("RESOURCE_VALUE"),
+                                      Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                  });
                             }
                         }
                     }
                 }
 
-                if (lstResourcesModel.Count == 0)
+                if (globalResource.Count == 0)
                 {
                     sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
                     using (DbReader reader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
@@ -133,34 +131,32 @@ namespace Claims.ResourceAPI.Helpers
                         {
                             if (reader.GetInt32("RESOURCE_TYPE") == 0)
                             {
-                                lstResourcesModel.Add(
-                               new ResourcesModel()
-                               {
-                                   ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                   ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                   ResourceValue = reader.GetString("RESOURCE_VALUE"),
-                               });
+                                globalResource.Add(
+                              reader.GetString("RESOURCE_KEY"), new Resource()
+                              {
+                                  Description = reader.GetString("RESOURCE_VALUE"),
+                                  Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                              });
                             }
                             else
                             {
                                 StringComparer strInvCmp = StringComparer.InvariantCultureIgnoreCase;
-                                lstResourcesModel.Add(
-                               new ResourcesModel()
-                               {
-                                   ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                   ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                   ResourceValue = strInvCmp.Equals(showErrorCode, "TRUE") ? AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE") : reader.GetString("RESOURCE_VALUE"),
-                               });
+                                globalResource.Add(
+                              reader.GetString("RESOURCE_KEY"), new Resource()
+                              {
+                                  Description = strInvCmp.Equals(showErrorCode, "TRUE") ? AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE") : reader.GetString("RESOURCE_VALUE"),
+                                  Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                              });
                             }
                         }
                     }
 
-                    return lstResourcesModel;
+                    return globalResource;
                 }
 
                 sSQL = string.Format("SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
                 int iCount = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, sSQL));
-                if (lstResourcesModel.Count != iCount)
+                if (globalResource.Count != iCount)
                 {
                     sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1})", baseLanguageCode, userLogin.objUser.NlsCode);
                     using (DbReader reader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sSQL))
@@ -169,23 +165,21 @@ namespace Claims.ResourceAPI.Helpers
                         {
                             if (reader.GetInt32("RESOURCE_TYPE") == 0)
                             {
-                                lstResourcesModel.Add(
-                              new ResourcesModel()
+                                globalResource.Add(
+                              reader.GetString("RESOURCE_KEY"), new Resource()
                               {
-                                  ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                  ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                  ResourceValue = reader.GetString("RESOURCE_VALUE"),
+                                  Description = reader.GetString("RESOURCE_VALUE"),
+                                  Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                               });
                             }
                             else
                             {
-                                lstResourcesModel.Add(
-                                     new ResourcesModel()
-                                     {
-                                         ResourceKey = reader.GetString("RESOURCE_KEY"),
-                                         ResourceType = reader.GetInt32("RESOURCE_TYPE").ToString(),
-                                         ResourceValue = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
-                                     });
+                                globalResource.Add(
+                                 reader.GetString("RESOURCE_KEY"), new Resource()
+                                 {
+                                     Description = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                     Type = helper.GetResourceType(ResourceHelper.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                 });
                             }
                         }
                     }
@@ -196,13 +190,13 @@ namespace Claims.ResourceAPI.Helpers
                 throw;
             }
 
-            return lstResourcesModel;
+            return globalResource;
         }
 
         /// <summary>
-        /// Append Error Code to the Resource Value
+        /// Appends the error code.
         /// </summary>
-        /// <param name="sKeyID"></param>
+        /// <param name="sKeyID">The s key identifier.</param>
         /// <returns></returns>
         private static string AppendErrorCode(string sKeyID)
         {
@@ -312,14 +306,14 @@ namespace Claims.ResourceAPI.Helpers
         }
 
         /// <summary>
-        /// Gets Resource values based on the resource key provided.
+        /// Gets the resource values.
         /// </summary>
-        /// <param name="objUserLogin">User Login instance.</param>
-        /// <param name="configKeys">Configuration keys.</param>
-        /// <param name="connectionStringKeys">Connection string keys.</param>
-        /// <param name="resourceKey">resource key to search.</param>
-        /// <param name="pageId">Page Id.</param>
-        /// <param name="pageName">Optional Page Name, used when Page Id is 0.</param>
+        /// <param name="objUserLogin">The object user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <param name="resourceKey">The resource key.</param>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="pageName">Name of the page.</param>
         /// <returns>Resource values for the corresponding resource key.</returns>
         public static Dictionary<string, string> GetResourceValues(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string resourceKey, int pageId, string pageName = "")
         {
@@ -435,18 +429,6 @@ namespace Claims.ResourceAPI.Helpers
             }
 
             return languageCodes;
-        }
-
-        public static NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration)
-        {
-            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration);
-            NavigationLinks navigationLinks = new NavigationLinks();
-            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
-            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
-            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
-            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
-            return navigationLinks;
         }
 
         /// <summary>
