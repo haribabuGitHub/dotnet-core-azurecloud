@@ -399,7 +399,8 @@ export class GeneralsystemparameterService {
       // tmUserId: [],
       autoPopulateClaimDateRptList: [],
       autoAssignAdjusterList: [],
-      errors: []
+      errors: [],
+      _options: []
     });
 
     return this.generalsettingForm;
@@ -657,7 +658,7 @@ export class GeneralsystemparameterService {
     }
 
 
-    return this._reqResource.utilityResource(request);
+    return this._reqResource.utilityResource(request, true);
   }
 
   getUtilityPath(href: string): string {

@@ -19,9 +19,11 @@ export class ResourceRequestService {
     return this.resourceRequest(request);
   }
 
-  utilityResource(request: IRequest): Observable<any> {
-    const server = this.getServer(ServiceRequest.UTITILTYSERVER, this.config.configservice);
-    request.url = server + '/' + request.url;
+  utilityResource(request: IRequest, allowOverideServer = false): Observable<any> {
+    if (!allowOverideServer) {
+      const server = this.getServer(ServiceRequest.UTITILTYSERVER, this.config.configservice);
+      request.url = server + '/' + request.url;
+    }
     return this.resourceRequest(request);
   }
 

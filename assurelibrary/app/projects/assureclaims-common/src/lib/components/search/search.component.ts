@@ -1,4 +1,7 @@
-import { Component, ElementRef, ViewChild, OnInit, AfterViewInit, Input, Output, OnChanges, SimpleChanges, EventEmitter, Renderer2 } from '@angular/core';
+import {
+  Component, ElementRef, ViewChild, OnInit, AfterViewInit,
+  Input, Output, OnChanges, SimpleChanges, EventEmitter, Renderer2
+} from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { FormControl } from '@angular/forms';
@@ -41,6 +44,7 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
   listenerHandler: any;
   allCriteriaList: Array<IFilter> = new Array<IFilter>();
   chipCount = 0;
+  // public removeAllFilter = this.removeAll;
 
   @ViewChild('filterInput', { static: false }) filterInput: ElementRef<HTMLInputElement>;
   @ViewChild('field', { read: ElementRef, static: false }) field: ElementRef;
@@ -160,25 +164,19 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   remove(filterCriteriaCol: IFilter): void {
-    const index = this.resultDisplay.indexOf(filterCriteriaCol);
-    const resultIndex = this.result.indexOf(filterCriteriaCol);
-    if (index >= 0) {
-
-      for (let i = 0; i < this.allCriteriaList.length; i++) {
-        if (this.allCriteriaList[i].field.toLowerCase() === filterCriteriaCol.field.toLowerCase()) {
-          this.allCriteriaList[i].hide = false;
-          break;
-        }
-      }
-
-      this.resultDisplay.splice(index, 1);
-      this.result.splice(resultIndex, 1);
-      this.searchEvent.emit(EAction.REMOVE);
-    }
+    this.remoevFilterOption(filterCriteriaCol);
     this.search();
     setTimeout(() => {
       this.calcStyle();
     }, 0);
+  }
+
+  removeAll() {
+    const allfilter: Array<IFilter> = [...this.resultDisplay];
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < allfilter.length; i++) {
+      this.remove(allfilter[i]);
+    }
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
@@ -202,6 +200,24 @@ export class SearchComponent implements OnInit, OnChanges, AfterViewInit {
     return this.allCriteriaList.filter(option => option.headerName.toLowerCase().indexOf(filterValue) === 0);
   }
 
+  private remoevFilterOption(filterCriteriaCol) {
+    const index = this.resultDisplay.indexOf(filterCriteriaCol);
+    const resultIndex = this.result.indexOf(filterCriteriaCol);
+    if (index >= 0) {
+
+      // tslint:disable-next-line: prefer-for-of
+      for (let i = 0; i < this.allCriteriaList.length; i++) {
+        if (this.allCriteriaList[i].field.toLowerCase() === filterCriteriaCol.field.toLowerCase()) {
+          this.allCriteriaList[i].hide = false;
+          break;
+        }
+      }
+
+      this.resultDisplay.splice(index, 1);
+      this.result.splice(resultIndex, 1);
+      this.searchEvent.emit(EAction.REMOVE);
+    }
+  }
   private calcStyle() {
     const chipElementList = (this.el.nativeElement as HTMLElement)
       .querySelectorAll('.mat-chip');

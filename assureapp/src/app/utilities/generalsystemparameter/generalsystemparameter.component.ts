@@ -124,7 +124,7 @@ export class GeneralsystemparameterComponent implements OnInit {
       this.helper.setFormBuilder(response);
       if (response._options && response._options.links) {
         this.toolbarList = [];
-        response._options.links.array.forEach(link => {
+        response._options.links.forEach(link => {
           this.toolbarList.push(link);
         });
       }

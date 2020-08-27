@@ -1,3 +1,4 @@
+import { SearchComponent } from './../search/search.component';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
@@ -37,6 +38,7 @@ import { delay, filter } from 'rxjs/operators';
 })
 export class GridComponent extends BaseComponent implements AfterViewInit, OnDestroy {
   @ViewChild('assuregrid', { read: ElementRef, static: false }) field: ElementRef;
+  @ViewChild('searchcomp', { static: false }) searchComp: SearchComponent;
 
   gridApi;
   gridColumnApi;
@@ -192,7 +194,9 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         this.label = (response[this.sharedParameter].label) ?
           response[this.sharedParameter].label : this.label;
       }
-      params.api.sizeColumnsToFit();
+      if (params.api && params.api.sizeColumnsToFit) {
+        params.api.sizeColumnsToFit();
+      }
       setTimeout(() => {
         params.api.resetRowHeights();
       }, 500);
@@ -221,7 +225,9 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   }
 
   onFirstDataRendered(params) {
-    params.api.sizeColumnsToFit();
+    if (params.api && params.api.sizeColumnsToFit) {
+      params.api.sizeColumnsToFit();
+    }
   }
   onSelectionChanged(event) {
     const row = event.api.getSelectedNodes();
@@ -422,6 +428,8 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         this.saveState();
         break;
       case Action.REFRESH:
+        this.gridApi.setSortModel(null);
+        this.searchComp.removeAll();
         this.filterQuery = new HttpParams();
         this.gridRequestCall(this.gridRequest, this.filterQuery);
         break;
@@ -923,12 +931,16 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     this.watcherSubscription = this.gridService.getData(gridRequest, filterQuery).subscribe((response) => {
       this.gridOptions.rowData = response._embedded[this.node];
       ///this.gridId = response.additionalParams['gridId'];
+      this.additionalParams.totalCount = response.total;
+      this.additionalParams.pageSize = response.count;
       this.links = response._links;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
       /// this.additionalParams = response.additionalParams;
       ///this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
       this.changeDetecorRef.markForCheck();
-      this.gridApi.api.sizeColumnsToFit();
+      if (this.gridApi.api && this.gridApi.api.sizeColumnsToFit) {
+        this.gridApi.api.sizeColumnsToFit();
+      }
       setTimeout(() => {
         this.gridApi.api.resetRowHeights();
       }, 500);
