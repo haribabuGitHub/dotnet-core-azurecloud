@@ -1,125 +1,129 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
-<div class="row">
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources?.lblDteStmpFreeTxt" id="lbl_dateStampText"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="dateStampText" arialabelledby="lbl_dateStampText"
-        formControlName="dateStampText">
-      </assureclaims-common-checkbox>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblDteStmpFreeTxt" id="lbl_dateStampText">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="dateStampText" arialabelledby="lbl_dateStampText"
+          formControlName="dateStampText">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblFrzFreeTxtEntrs" id="lbl_freezeFreeText">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="freezeFreeText" arialabelledby="lbl_freezeFreeText"
+          formControlName="freezeFreeText">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <assureclaims-common-label [text]="resources?.lblRvkEdtDtStmpArea" id="lbl_allowEditDateStamp">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="allowEditDateStamp"
+          arialabelledby="lbl_allowEditDateStamp" formControlName="allowEditDateStamp">
+        </assureclaims-common-checkbox>
+      </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources?.lblFrzFreeTxtEntrs" id="lbl_freezeFreeText"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="freezeFreeText" arialabelledby="lbl_freezeFreeText"
-        formControlName="freezeFreeText">
-      </assureclaims-common-checkbox>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblFrzEvtDesc" id="lbl_freezEventDesc"></assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox formControlName="freezEventDesc" labelPosition="after" id="freezEventDesc"
+          arialabelledby="lbl_freezEventDesc">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <assureclaims-common-label [text]="resources?.lblLocDesc" id="lbl_dateEventDesc"></assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="dateEventDesc" arialabelledby="lbl_dateEventDesc"
+          formControlName="dateEventDesc">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblFrzLocDesc" id="lbl_freezLocDesc"></assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="freezLocDesc" arialabelledby="lbl_freezLocDesc"
+          formControlName="freezLocDesc">
+        </assureclaims-common-checkbox>
+      </div>
     </div>
   </div>
-  <div class="col-md-4">
-    
-	  <assureclaims-common-label [text]="resources?.lblRvkEdtDtStmpArea" id="lbl_allowEditDateStamp"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	   id="allowEditDateStamp" arialabelledby="lbl_allowEditDateStamp"
-        formControlName="allowEditDateStamp">
-      </assureclaims-common-checkbox>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblUseLgcyCommnts" id="lbl_useLegacyComments">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="useLegacyComments"
+          arialabelledby="lbl_useLegacyComments" formControlName="useLegacyComments">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <assureclaims-common-label [text]="resources?.lblFrzSuppFreeTxt" id="lbl_freezeSuppFreeText">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="freezeSuppFreeText"
+          arialabelledby="lbl_freezeSuppFreeText" formControlName="freezeSuppFreeText">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblFrzPay2theOrdof" id="lbl_freezePayOrderFreeText">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="freezePayOrderFreeText"
+          arialabelledby="lbl_freezePayOrderFreeText" formControlName="freezePayOrderFreeText">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblShwDteStmpOnHTML" id="lbl_dateStampHTMLText">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="dateStampHTMLText"
+          arialabelledby="lbl_dateStampHTMLText" formControlName="dateStampHTMLText">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label [text]="resources?.lblSetMemoHght" id="lbl_memoHeight"></assureclaims-common-label>
+
+      <div style="display: flex;">
+        <assureclaims-common-textinput labelPosition="after" type="number"
+          (onBlur)="onChange('memoHeight',this.parentFormGroup.get('memoHeight').value)" id="memoHeight"
+          arialabelledby="lbl_memoHeight" min="1" max="800" formControlName="memoHeight">
+
+        </assureclaims-common-textinput>
+        <a (click)="openmemoPopup()">
+          <mat-icon>edit</mat-icon>
+        </a>
+        px
+      </div>
+
     </div>
   </div>
 </div>
-<div class="row">
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources?.lblFrzEvtDesc" id="lbl_freezEventDesc"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox formControlName="freezEventDesc"
-        labelPosition="after"
-	   id="freezEventDesc" arialabelledby="lbl_freezEventDesc">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-  <div class="col-md-4">
-   
-	  <assureclaims-common-label [text]="resources?.lblLocDesc" id="lbl_dateEventDesc"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="dateEventDesc" arialabelledby="lbl_dateEventDesc"
-        formControlName="dateEventDesc">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-  <div class="col-md-4">
-   <assureclaims-common-label [text]="resources?.lblFrzLocDesc" id="lbl_freezLocDesc"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="freezLocDesc" arialabelledby="lbl_freezLocDesc"
-        formControlName="freezLocDesc">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-</div>
-<div class="row">
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources?.lblUseLgcyCommnts" id="lbl_useLegacyComments"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="useLegacyComments" arialabelledby="lbl_useLegacyComments"
-        formControlName="useLegacyComments">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-  <div class="col-md-4">
-   
-	  <assureclaims-common-label [text]="resources?.lblFrzSuppFreeTxt" id="lbl_freezeSuppFreeText"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="freezeSuppFreeText" arialabelledby="lbl_freezeSuppFreeText"
-        formControlName="freezeSuppFreeText">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-  <div class="col-md-4">
-   <assureclaims-common-label [text]="resources?.lblFrzPay2theOrdof" id="lbl_freezePayOrderFreeText"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="freezePayOrderFreeText" arialabelledby="lbl_freezePayOrderFreeText"
-        formControlName="freezePayOrderFreeText">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-</div>
-<div class="row">
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources?.lblShwDteStmpOnHTML" id="lbl_dateStampHTMLText"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-checkbox labelPosition="after"
-	  id="dateStampHTMLText" arialabelledby="lbl_dateStampHTMLText"
-        formControlName="dateStampHTMLText">
-      </assureclaims-common-checkbox>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <assureclaims-common-label [text]="resources?.lblSetMemoHght" id="lbl_memoHeight"></assureclaims-common-label>
-            
-    <div>
-      <assureclaims-common-textinput labelPosition="after" type="number"
-	  (onBlur)="onChange('memoHeight',this.parentFormGroup.get('memoHeight').value)"
-	  id="memoHeight" arialabelledby="lbl_memoHeight" min="0" max="800"
-	  formControlName="memoHeight">
-      </assureclaims-common-textinput>
-    </div>
-  </div>
-</div>
-</div>
+<app-memoheight *ngIf="ismemoVisible" [label]="label" [memoheightval]="memoheightval" [value]="activateValue"
+  isCloseVisible="true" [name]="moduleName" (onClose)="closeClick($event)"></app-memoheight>

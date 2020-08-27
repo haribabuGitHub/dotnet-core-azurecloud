@@ -60,6 +60,8 @@ import { RecordlimitsectionComponent } from './generalsystemparameter/recordlimi
 import { EmployeegeneralSectionComponent } from './generalsystemparameter/employee-general-section/employeegeneral-section.component';
 import { OdgSectionComponent } from './generalsystemparameter/odg-section/odg-section.component';
 import { ActivationcodeComponent } from './activationcode/activationcode/activationcode.component';
+import { MemoheightComponent } from './memoheight/memoheight/memoheight.component';
+
 import { TaskManagerSectionComponent } from './generalsystemparameter/task-manager-section/task-manager-section.component';
 import { ClaimDeletionSectionComponent } from './generalsystemparameter/claim-deletion-section/claim-deletion-section.component';
 import { TokenAccessSectionComponent } from './generalsystemparameter/token-access-section/token-access-section.component';
@@ -71,6 +73,7 @@ import { FraudAnalyticsSuiteComponent } from './generalsystemparameter/fraud-ana
 import { TimeAndExpenseModuleComponent } from './generalsystemparameter/time-and-expense-module/time-and-expense-module.component';
 import { DocumentGeneralSectionComponent } from './generalsystemparameter/document-general-section/document-general-section.component';
 import {NgxMarkjsModule} from 'ngx-markjs';
+import { AmailSectionComponent } from './generalsystemparameter/amail-section/amail-section.component';
 
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
@@ -87,11 +90,12 @@ import {NgxMarkjsModule} from 'ngx-markjs';
     OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
-    ClueReportingSectionComponent, ActivationcodeComponent, TaskManagerSectionComponent,
+    ClueReportingSectionComponent, ActivationcodeComponent, MemoheightComponent,TaskManagerSectionComponent,
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
-    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent
+    AmailSectionComponent,
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent, AmailSectionComponent
   ],
   imports: [
     CommonModule,
