@@ -1,4 +1,3 @@
-
 <nav class="navbar fixed-top">
   <!-- <mat-toolbar class="header">Header</mat-toolbar> -->
   <div class="d-flex align-items-center navbar-left">
@@ -8,74 +7,31 @@
     </a>
   </div>
   <a class="navbar-logo cursorDefault">
-    <span class="logo d-xs-block"></span>
-    <span class="logo-mobile d-block d-xs-none"></span>
+    <span class="logo d-xs-none d-sm-none d-md-block"></span>
+    <!-- <span class="logo-mobile d-block d-xs-none"></span> -->
   </a>
-  <!-- <div class="navbar-right">
-    <div class="position-relative d-inline-block" style="float: left;">
-      <nav class="nav">
-        <ul class="nav-list nav-list--cleared">
-          <li class="nav-item active">
-
-            <a routerlinkactive="active" class="active nav-link" aria-label="Settings" title="" rel="" target="_self"
-            [routerLink]="['../home']">
-            <mat-icon class="mat-icon material-icons mat-icon-no-color">
-              admin_panel_settings
-            </mat-icon>  Settings <span class="nav-indicator"></span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-    </div>
-    <span class="name">{{useLoginName}}</span>
-    <div class="user d-inline-block">
-      <button class="btn btn-empty p-0" type="button">
-        <span>
-          <div *ngIf="!showDefaultImage" class="account-avatar">
-            <img [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
-          </div>
-          <div *ngIf="showDefaultImage" class="account-avatar">
-            <i class="material-icons mdi mdi-account nobordericon defaultImg" role="img" tabindex="0"></i>
-          </div>
-        </span>
-      </button>
-    </div>
-    <button class="btn btn-empty p-0" type="button" (click)="logout()">
-      <span>
-        <div class="account-avatar">
-          <mat-icon class="mat-icon material-icons mat-icon-no-color">
-            login
-          </mat-icon>
-        </div>
-
-      </span>
-    </button>
-  </div> -->
   <div class="navbar-right">
-    <div class="header-icons d-none d-sm-inline-block align-middle">
+    <div class="header-icons d-sm-inline-block align-middle">
       <div class="position-relative d-inline-block">
-	  <button class="header-icon btn btn-empty" type="button" aria-label="Utility Menu"
-	   [routerLink]="['/utilities']" matTooltip="Menu"
-          id="notificationButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <button class="header-icon btn btn-empty" type="button" aria-label="Utility Menu" [routerLink]="['/utilities']"
+          matTooltip="Menu" id="notificationButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
           <mat-icon _ngcontent-lae-c3="" class="mat-icon material-icons mat-icon-no-color admin-font notranslate"
             role="img" aria-hidden="true"> admin_panel_settings </mat-icon>
         </button></div>
     </div>
-    <div class="user d-none d-sm-inline-block"><button class="btn btn-empty p-0 cursorText" type="button" data-toggle="dropdown"
-        aria-haspopup="true" aria-expanded="false">  <span class="name">
-        {{useLoginName}}</span>
-      <span>
-        <img *ngIf="!showDefaultImage" [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
-        <i *ngIf="showDefaultImage" class="material-icons mdi mdi-account nobordericon defaultImg" role="img"
-          tabindex="0"></i>
-      </span></button></div>
+    <div class="user d-sm-inline-block"><button class="btn btn-empty p-0 cursorText" type="button"
+        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <span class="name">
+          {{useLoginName}}</span>
+        <span>
+          <img *ngIf="!showDefaultImage" [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
+          <i *ngIf="showDefaultImage" class="material-icons mdi mdi-account nobordericon defaultImg" role="img"
+            tabindex="0"></i>
+        </span></button></div>
     <div class="header-icons d-inline-block align-middle">
       <div class="position-relative d-sm-inline-block">
-	  <button class="header-icon btn btn-empty" type="button"
-(click)="logout()"
-  [matTooltip]="config.configservice.Resource.logout"
-          id="notificationButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <button class="header-icon btn btn-empty" type="button" (click)="logout()"
+          [matTooltip]="config.configservice.Resource.logout" id="notificationButton" data-toggle="dropdown"
+          aria-haspopup="true" aria-expanded="false">
           <mat-icon _ngcontent-lae-c3="" class="mat-icon material-icons mat-icon-no-color notranslate" role="img"
             aria-hidden="true"> login </mat-icon>
         </button></div>

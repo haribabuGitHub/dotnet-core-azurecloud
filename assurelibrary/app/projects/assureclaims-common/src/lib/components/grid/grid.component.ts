@@ -186,7 +186,12 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
       this.additionalParams.totalCount = response.total;
-      this.additionalParams.pageSize = response.count;
+      if (response._links !== null && response._links.self !== null &&
+        response._links.self._num !== undefined && response._links.self._num !== null) {
+        this.additionalParams.pageSize = response._links.self._num;
+      } else {
+        this.additionalParams.pageSize = response.count;
+      }
       this.links = response._links;
       //// this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
       this.changeDetecorRef.markForCheck();
@@ -380,7 +385,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       this.gridApi.onFilterChanged();
     } else if (this.allowServerSideFilter) {
       let filterQuery = new HttpParams();
-
       let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
       const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
       queryKeys = [...queryKeys, ...filterQueryKeys];
@@ -409,6 +413,10 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       }
       // this.gridRequest.params = filterQuery;
       this.filterQuery = filterQuery;
+      this.page = 1;
+      if (this.links.first && this.links.first.href !== null) {
+        this.gridRequest.url = this.links.first.href;
+      }
       this.gridUpdateRequestCall(this.gridRequest, filterQuery);
       this.searchCriteria = [...searchCriteria];
     }
@@ -431,6 +439,10 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         this.gridApi.setSortModel(null);
         this.searchComp.removeAll();
         this.filterQuery = new HttpParams();
+        this.page = 1;
+        if (this.links.first && this.links.first.href !== null) {
+          this.gridRequest.url = this.links.first.href;
+        }
         this.gridRequestCall(this.gridRequest, this.filterQuery);
         break;
       case Action.EXCEL:
@@ -932,7 +944,12 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       this.gridOptions.rowData = response._embedded[this.node];
       ///this.gridId = response.additionalParams['gridId'];
       this.additionalParams.totalCount = response.total;
-      this.additionalParams.pageSize = response.count;
+      if (response._links !== null && response._links.self !== null &&
+        response._links.self._num !== undefined && response._links.self._num !== null) {
+        this.additionalParams.pageSize = response._links.self._num;
+      } else {
+        this.additionalParams.pageSize = response.count;
+      }
       this.links = response._links;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
       /// this.additionalParams = response.additionalParams;

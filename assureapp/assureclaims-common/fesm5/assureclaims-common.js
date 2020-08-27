@@ -1177,6 +1177,8 @@ if (false) {
     /** @type {?} */
     IResponse.prototype.count;
     /** @type {?} */
+    IResponse.prototype.pageSize;
+    /** @type {?} */
     IResponse.prototype.currentPageNumber;
     /** @type {?} */
     IResponse.prototype.start;
@@ -2515,6 +2517,10 @@ var GridComponent = /** @class */ (function (_super) {
                 }
                 // this.gridRequest.params = filterQuery;
                 _this.filterQuery = filterQuery_1;
+                _this.page = 1;
+                if (_this.links.first && _this.links.first.href !== null) {
+                    _this.gridRequest.url = _this.links.first.href;
+                }
                 _this.gridUpdateRequestCall(_this.gridRequest, filterQuery_1);
                 _this.searchCriteria = __spread(searchCriteria);
             }
@@ -2546,6 +2552,10 @@ var GridComponent = /** @class */ (function (_super) {
                     _this.gridApi.setSortModel(null);
                     _this.searchComp.removeAll();
                     _this.filterQuery = new HttpParams();
+                    _this.page = 1;
+                    if (_this.links.first && _this.links.first.href !== null) {
+                        _this.gridRequest.url = _this.links.first.href;
+                    }
                     _this.gridRequestCall(_this.gridRequest, _this.filterQuery);
                     break;
                 case Action.EXCEL:
@@ -3088,7 +3098,13 @@ var GridComponent = /** @class */ (function (_super) {
                 _this.gridOptions.rowData = response._embedded[_this.node];
                 ///this.gridId = response.additionalParams['gridId'];
                 _this.additionalParams.totalCount = response.total;
-                _this.additionalParams.pageSize = response.count;
+                if (response._links !== null && response._links.self !== null &&
+                    response._links.self._num !== undefined && response._links.self._num !== null) {
+                    _this.additionalParams.pageSize = response._links.self._num;
+                }
+                else {
+                    _this.additionalParams.pageSize = response.count;
+                }
                 _this.links = response._links;
                 _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
                 /// this.additionalParams = response.additionalParams;
@@ -3305,7 +3321,13 @@ var GridComponent = /** @class */ (function (_super) {
             //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
             _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
             _this.additionalParams.totalCount = response.total;
-            _this.additionalParams.pageSize = response.count;
+            if (response._links !== null && response._links.self !== null &&
+                response._links.self._num !== undefined && response._links.self._num !== null) {
+                _this.additionalParams.pageSize = response._links.self._num;
+            }
+            else {
+                _this.additionalParams.pageSize = response.count;
+            }
             _this.links = response._links;
             //// this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
             _this.changeDetecorRef.markForCheck();
@@ -8279,7 +8301,6 @@ var CodeLookupComponent = /** @class */ (function (_super) {
      * @return {?}
      */
     function () {
-        debugger;
     };
     /**
      * @return {?}
@@ -8288,7 +8309,6 @@ var CodeLookupComponent = /** @class */ (function (_super) {
      * @return {?}
      */
     function () {
-        debugger;
     };
     /**
      * @param {?} val
@@ -9889,7 +9909,6 @@ var OrghlookupComponent = /** @class */ (function (_super) {
          * @return {?}
          */
         function (val) {
-            debugger;
             this.resultValue = val;
             this.resultChange.emit(this.resultValue);
             // this.registerOnChangeFn(this.resultValue);
@@ -10900,7 +10919,6 @@ var AssureCrudTableComponent = /** @class */ (function () {
      * @return {?}
      */
     function (rowData) {
-        debugger;
         // const dialogRef = this.dialog.open(DialogComponent, {
         //   width: rowData === 'add' ? '300px' : '250px',
         //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData

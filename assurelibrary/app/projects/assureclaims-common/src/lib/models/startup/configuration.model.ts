@@ -97,6 +97,7 @@ export interface IRequest {
 export interface IResponse {
   _embedded: Array<any>;
   count: number;
+  pageSize: number;
   currentPageNumber: number;
   start: number;
   total: number;

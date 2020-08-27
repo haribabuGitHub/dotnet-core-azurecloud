@@ -1,6 +1,7 @@
 ﻿// <copyright file="NavigationLinks.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
+using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace Claims.Models
@@ -78,6 +79,9 @@ namespace Claims.Models
         /// The href.
         /// </value>
         public string Href { get; set; }
+
+        [JsonProperty("_num")]
+        public int num { get; set; }
     }
 
     /// <summary>

@@ -11,7 +11,6 @@
   background: url(../../../../assets/images/dxclogo.png) no-repeat;
   background-position: center center;
   margin: 0 auto;
-  display: inline-block;
 }
 
 .logo-mobile {
@@ -240,11 +239,23 @@
     padding-left: .3rem;
     padding-right: .3rem;
   }
+  .navbar .navbar-right .user {
+    margin-right: 15px;
+    width: 150px;
+  }
+  .navbar .navbar-right {
+    display: flex;
+  }
 }
 
 @media (max-width: 767px) {
   .navbar .navbar-right .user {
     margin-right: 15px;
+    width: 150px;
+  }
+
+  .navbar .navbar-right {
+    display: flex;
   }
 }
 
@@ -266,11 +277,11 @@
   }
 }
 
-@media (max-width: 991px) {
-  .navbar .user .name {
-    display: none;
-  }
-}
+// @media (max-width: 991px) {
+//   .navbar .user .name {
+//     display: none;
+//   }
+// }
 
 @media (max-width: 767px) {
   .navbar .user img {
@@ -297,11 +308,11 @@
   }
 }
 
-@media (min-width: 320px) {
-  .d-xs-none {
-    display: none !important;
-  }
-}
+// @media (min-width: 320px) {
+//   .d-xs-none {
+//     display: none !important;
+//   }
+// }
 
 .topBarIcons {
   color: #d1b933;

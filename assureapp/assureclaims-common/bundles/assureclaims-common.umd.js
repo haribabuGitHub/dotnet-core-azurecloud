@@ -1155,6 +1155,8 @@
         /** @type {?} */
         IResponse.prototype.count;
         /** @type {?} */
+        IResponse.prototype.pageSize;
+        /** @type {?} */
         IResponse.prototype.currentPageNumber;
         /** @type {?} */
         IResponse.prototype.start;
@@ -2493,6 +2495,10 @@
                     }
                     // this.gridRequest.params = filterQuery;
                     _this.filterQuery = filterQuery_1;
+                    _this.page = 1;
+                    if (_this.links.first && _this.links.first.href !== null) {
+                        _this.gridRequest.url = _this.links.first.href;
+                    }
                     _this.gridUpdateRequestCall(_this.gridRequest, filterQuery_1);
                     _this.searchCriteria = tslib.__spread(searchCriteria);
                 }
@@ -2524,6 +2530,10 @@
                         _this.gridApi.setSortModel(null);
                         _this.searchComp.removeAll();
                         _this.filterQuery = new http.HttpParams();
+                        _this.page = 1;
+                        if (_this.links.first && _this.links.first.href !== null) {
+                            _this.gridRequest.url = _this.links.first.href;
+                        }
                         _this.gridRequestCall(_this.gridRequest, _this.filterQuery);
                         break;
                     case Action.EXCEL:
@@ -3066,7 +3076,13 @@
                     _this.gridOptions.rowData = response._embedded[_this.node];
                     ///this.gridId = response.additionalParams['gridId'];
                     _this.additionalParams.totalCount = response.total;
-                    _this.additionalParams.pageSize = response.count;
+                    if (response._links !== null && response._links.self !== null &&
+                        response._links.self._num !== undefined && response._links.self._num !== null) {
+                        _this.additionalParams.pageSize = response._links.self._num;
+                    }
+                    else {
+                        _this.additionalParams.pageSize = response.count;
+                    }
                     _this.links = response._links;
                     _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
                     /// this.additionalParams = response.additionalParams;
@@ -3283,7 +3299,13 @@
                 //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
                 _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
                 _this.additionalParams.totalCount = response.total;
-                _this.additionalParams.pageSize = response.count;
+                if (response._links !== null && response._links.self !== null &&
+                    response._links.self._num !== undefined && response._links.self._num !== null) {
+                    _this.additionalParams.pageSize = response._links.self._num;
+                }
+                else {
+                    _this.additionalParams.pageSize = response.count;
+                }
                 _this.links = response._links;
                 //// this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
                 _this.changeDetecorRef.markForCheck();
@@ -8257,7 +8279,6 @@
          * @return {?}
          */
         function () {
-            debugger;
         };
         /**
          * @return {?}
@@ -8266,7 +8287,6 @@
          * @return {?}
          */
         function () {
-            debugger;
         };
         /**
          * @param {?} val
@@ -9867,7 +9887,6 @@
              * @return {?}
              */
             function (val) {
-                debugger;
                 this.resultValue = val;
                 this.resultChange.emit(this.resultValue);
                 // this.registerOnChangeFn(this.resultValue);
@@ -10878,7 +10897,6 @@
          * @return {?}
          */
         function (rowData) {
-            debugger;
             // const dialogRef = this.dialog.open(DialogComponent, {
             //   width: rowData === 'add' ? '300px' : '250px',
             //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData

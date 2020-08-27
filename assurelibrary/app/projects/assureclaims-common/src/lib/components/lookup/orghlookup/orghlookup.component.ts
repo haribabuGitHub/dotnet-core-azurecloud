@@ -146,7 +146,6 @@ export class OrghlookupComponent extends BaseComponent
   }
 
   set result(val) {
-    debugger;
     this.resultValue = val;
     this.resultChange.emit(this.resultValue);
     // this.registerOnChangeFn(this.resultValue);
