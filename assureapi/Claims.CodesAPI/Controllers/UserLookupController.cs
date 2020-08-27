@@ -25,6 +25,7 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json.Schema;
+    using NJsonSchema;
 
     /// <summary>
     /// The UserLookupController.
@@ -35,7 +36,7 @@ namespace Claims.CodesAPI.Controllers
     {
         private readonly LinkGenerator linkGenerator;
         private readonly IHttpContextAccessor httpContextAccessor;
-        
+
         /// <summary>
         /// Gets or sets Request Scheme.
         /// </summary>
@@ -179,11 +180,11 @@ namespace Claims.CodesAPI.Controllers
                 UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
                 this.userGroups = userHelper;
                 var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
-
+                List<HrefLink> itmHref = new List<HrefLink>();
                 SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                 {
-                    Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys),
-                    Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
+                    Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys, ref itmHref),
+                    Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys, itmHref),
                     Total = objReturn.Total,
                     Count = objReturn.Total,
                     Start = 0,
@@ -326,6 +327,28 @@ namespace Claims.CodesAPI.Controllers
             links.Add(link);
 
             var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "System Groups" };
+            return this.Ok(myAnonymousType);
+        }
+
+        /// <summary>
+        /// MarkUserFavoriteOptions.
+        /// </summary>
+        /// <returns></returns>
+        [Route("users/{userId}", Name = "UpdateUserOptions")]
+        [HttpOptions]
+        public IActionResult MarkUserFavoriteOptions()
+        {
+            var schema1 = NJsonSchema.JsonSchema.FromType<UserFavoriteRequest>();
+            Link link = new Link();
+            List<Link> links = new List<Link>();
+            string[] requiredProp = { "IsFavorite" };
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("UpdateUserOptions", null), this.configKeys, this.isHttps);
+            link.Method = HttpMethod.Patch.Method;
+            link.Rel = "create";
+            var schemaPro = new { properties = schema1.ActualProperties, required = requiredProp };
+            link.Schema = schemaPro;
+            links.Add(link);
+            var myAnonymousType = new { links = links, properties = schema1.ActualProperties, title = "System Users" };
             return this.Ok(myAnonymousType);
         }
     }

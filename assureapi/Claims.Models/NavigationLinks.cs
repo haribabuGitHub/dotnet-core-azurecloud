@@ -1,6 +1,8 @@
 ﻿// <copyright file="NavigationLinks.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
+using System.Collections.Generic;
+
 namespace Claims.Models
 {
     /// <summary>
@@ -18,6 +20,7 @@ namespace Claims.Models
             this.Prev = new Prev();
             this.Next = new Next();
             this.Last = new Last();
+            this.Item = new List<HrefLink>();
         }
 
         /// <summary>
@@ -59,6 +62,8 @@ namespace Claims.Models
         /// The last.
         /// </value>
         public Last Last { get; set; }
+
+        public List<HrefLink> Item { get; set; }
     }
 
     /// <summary>
@@ -121,6 +126,20 @@ namespace Claims.Models
     /// Get set Last Page URL.
     /// </summary>
     public class Last
+    {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
+        public string Href { get; set; }
+    }
+
+    /// <summary>
+    /// HrefLink.
+    /// </summary>
+    public class HrefLink
     {
         /// <summary>
         /// Gets or sets the href.
