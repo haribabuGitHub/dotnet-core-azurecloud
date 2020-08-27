@@ -1131,6 +1131,8 @@ if (false) {
     /** @type {?} */
     IResponse.prototype.count;
     /** @type {?} */
+    IResponse.prototype.pageSize;
+    /** @type {?} */
     IResponse.prototype.currentPageNumber;
     /** @type {?} */
     IResponse.prototype.start;
@@ -2354,7 +2356,13 @@ class GridComponent extends BaseComponent {
                     }));
                 }
                 // this.gridRequest.params = filterQuery;
+                filterQuery = filterQuery.set('start', '0');
                 this.filterQuery = filterQuery;
+                this.page = 1;
+                // if (this.links.first && this.links.first.href !== null) {
+                //   this.gridRequest.url = this.links.first.href;
+                // }
+                this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
                 this.gridUpdateRequestCall(this.gridRequest, filterQuery);
                 this.searchCriteria = [...searchCriteria];
             }
@@ -2386,6 +2394,12 @@ class GridComponent extends BaseComponent {
                     this.gridApi.setSortModel(null);
                     this.searchComp.removeAll();
                     this.filterQuery = new HttpParams();
+                    this.filterQuery = this.filterQuery.set('start', '0');
+                    this.page = 1;
+                    // // if (this.links.first && this.links.first.href !== null) {
+                    // //   this.gridRequest.url = this.links.first.href;
+                    // // }
+                    this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
                     this.gridRequestCall(this.gridRequest, this.filterQuery);
                     break;
                 case Action.EXCEL:
@@ -2928,7 +2942,13 @@ class GridComponent extends BaseComponent {
                 this.gridOptions.rowData = response._embedded[this.node];
                 ///this.gridId = response.additionalParams['gridId'];
                 this.additionalParams.totalCount = response.total;
-                this.additionalParams.pageSize = response.count;
+                if (response._links !== null && response._links.self !== null &&
+                    response._links.self._num !== undefined && response._links.self._num !== null) {
+                    this.additionalParams.pageSize = response._links.self._num;
+                }
+                else {
+                    this.additionalParams.pageSize = response.count;
+                }
                 this.links = response._links;
                 this.gridOptions.api.setRowData(this.gridOptions.rowData);
                 /// this.additionalParams = response.additionalParams;
@@ -3122,7 +3142,13 @@ class GridComponent extends BaseComponent {
             //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
             this.gridOptions.api.setRowData(this.gridOptions.rowData);
             this.additionalParams.totalCount = response.total;
-            this.additionalParams.pageSize = response.count;
+            if (response._links !== null && response._links.self !== null &&
+                response._links.self._num !== undefined && response._links.self._num !== null) {
+                this.additionalParams.pageSize = response._links.self._num;
+            }
+            else {
+                this.additionalParams.pageSize = response.count;
+            }
             this.links = response._links;
             //// this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
             this.changeDetecorRef.markForCheck();
@@ -3722,6 +3748,34 @@ function isFirstColumn(params) {
     /** @type {?} */
     const thisIsFirstColumn = displayedColumns[0] === params.column;
     return thisIsFirstColumn;
+}
+/**
+ * @param {?} url
+ * @param {?} parameter
+ * @return {?}
+ */
+function removeURLParameter(url, parameter) {
+    //prefer to use l.search if you have a location/link object
+    /** @type {?} */
+    var urlparts = url.split('?');
+    if (urlparts.length >= 2) {
+        /** @type {?} */
+        var prefix = encodeURIComponent(parameter) + '=';
+        /** @type {?} */
+        var pars = urlparts[1].split(/[&;]/g);
+        //reverse iteration as may be destructive
+        for (var i = pars.length; i-- > 0;) {
+            //idiom for string.startsWith
+            if (pars[i].lastIndexOf(prefix, 0) !== -1) {
+                pars.splice(i, 1);
+            }
+        }
+        url = urlparts[0] + '?' + pars.join('&');
+        return url;
+    }
+    else {
+        return url;
+    }
 }
 
 /**
@@ -7742,13 +7796,11 @@ class CodeLookupComponent extends BaseComponent {
      * @return {?}
      */
     ngOnChange() {
-        debugger;
     }
     /**
      * @return {?}
      */
     ngOnInit() {
-        debugger;
     }
     /**
      * @param {?} val
@@ -9260,7 +9312,6 @@ class OrghlookupComponent extends BaseComponent {
      * @return {?}
      */
     set result(val) {
-        debugger;
         this.resultValue = val;
         this.resultChange.emit(this.resultValue);
         // this.registerOnChangeFn(this.resultValue);
@@ -10161,7 +10212,6 @@ class AssureCrudTableComponent {
      * @return {?}
      */
     openDialog(rowData) {
-        debugger;
         // const dialogRef = this.dialog.open(DialogComponent, {
         //   width: rowData === 'add' ? '300px' : '250px',
         //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData

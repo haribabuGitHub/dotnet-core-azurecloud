@@ -71,11 +71,9 @@ export class CodeLookupComponent extends BaseComponent implements
   }
 
   ngOnChange() {
-    debugger;
   }
 
   ngOnInit() {
-    debugger;
   }
 
   displayFn = (code: ICodes) => {

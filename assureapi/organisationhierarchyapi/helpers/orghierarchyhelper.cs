@@ -3126,18 +3126,18 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     nodeCatTableId = this.GetCodeTableId(p_nodeCategory);
                     DataTable table = p_objDtSet.Tables[0];
                     List<OrgHierarchyElement> rows = table.AsEnumerable().Select(row => new OrgHierarchyElement
-                        {
-                            Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
-                            LastName = Conversion.ConvertObjToStr(row["LastName"]),
-                            Text = string.Format("{0}{1}", string.IsNullOrEmpty(Conversion.ConvertObjToStr(row["ABBREVIATION"])) ? string.Empty : Conversion.ConvertObjToStr(row["ABBREVIATION"]) + " - ", Conversion.ConvertObjToStr(row["LastName"])),
-                            ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
-                            EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
-                            SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
-                            Code = this.GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
-                            Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
-                            Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
-                            Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
-                        }).ToList();
+                    {
+                        Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
+                        LastName = Conversion.ConvertObjToStr(row["LastName"]),
+                        Text = string.Format("{0}{1}", string.IsNullOrEmpty(Conversion.ConvertObjToStr(row["ABBREVIATION"])) ? string.Empty : Conversion.ConvertObjToStr(row["ABBREVIATION"]) + " - ", Conversion.ConvertObjToStr(row["LastName"])),
+                        ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
+                        EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
+                        SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
+                        Code = this.GetCode(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
+                        Level = this.GetLevel(Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId)),
+                        Children = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
+                        Embedded = new OrganisationHierarchyDataChildren() { Items = Conversion.ConvertObjToInt64(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
+                    }).ToList();
 
                     orghStructure.Embedded = new OrganizationHierarchy() { OrgHierarchy = rows.GenerateTree(c => c.Id, c => c.ParentId, nodeCatTableId, isLookup, allowedLevel, rootLoadToLevel, rootClientId, urlHelper, configKeys, format, isHttps) };
                     orghStructure.Selectedlevel = p_nodeCategory;
@@ -3268,7 +3268,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
-        internal OrganisationHierarchyTree OpenToThisLevel(IConfiguration configKeys, string format, long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string,object> sqlParameters, string sysDate, bool isHttps, long rootLoadToLevel = -1)
+        internal OrganisationHierarchyTree OpenToThisLevel(IConfiguration configKeys, string format, long iMax_Number_Item, string nodeCategory, long p_lLevel, string p_tableName, long p_lRowId, bool isLookup, string allowedLevel, IUrlHelper urlHelper, string sFilterKey, int clientId, Dictionary<string, object> sqlParameters, string sysDate, bool isHttps, long rootLoadToLevel = -1)
         {
             OrganisationHierarchyTree objOrg = null;
             DataSet objDataSet = null;
@@ -3319,7 +3319,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                objOrg = this.MakeJSON(configKeys, format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, isHttps,  rootLoadToLevel);
+                objOrg = this.MakeJSON(configKeys, format, objDataSet, this.sNodCat, p_sErrorMessage, isLookup, allowedLevel, urlHelper, isHttps, rootLoadToLevel);
                 objOrg.OrgLevelList = this.GetOrgLevelList(this.connectionString);
             }
             catch (Exception ex)
@@ -5136,7 +5136,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="httpcontextaccessor"></param>
         /// <param name="configuration"></param>
         /// <returns></returns>
-        internal NavigationLinks NoNavigationPage(IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
+        internal NavigationLinks NoNavigationPage(IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int pageSize = 0)
         {
             string self = string.Empty;
             try
@@ -5154,7 +5154,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self };
+            navigationLinks.Self = new Self() { Href = self, num = pageSize };
             return navigationLinks;
         }
 
@@ -5176,7 +5176,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self, num = pageSize };
             return navigationLinks;
         }
 

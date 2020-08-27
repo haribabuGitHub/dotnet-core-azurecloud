@@ -121,7 +121,6 @@ export class AssureCrudTableComponent implements OnInit {
   }
 
   openDialog(rowData: any): void {
-    debugger;
     // const dialogRef = this.dialog.open(DialogComponent, {
     //   width: rowData === 'add' ? '300px' : '250px',
     //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData

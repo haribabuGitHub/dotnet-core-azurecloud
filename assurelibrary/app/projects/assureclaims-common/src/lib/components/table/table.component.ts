@@ -101,7 +101,6 @@ export class TableComponent implements OnInit {
   }
 
   openDialog(rowData: any): void { //open a pop up for delete confirmation or add row form
-    debugger;
     // const dialogRef = this.dialog.open(DialogComponent, {
     //   width: rowData === 'add' ? '300px' : '250px',
     //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData
@@ -153,6 +152,5 @@ export class TableComponent implements OnInit {
     //   this.closeEdit('UI_notifications')
     //   this.notifier.notify(status, message);
     // }, 1000);
-    debugger;
   }
 }

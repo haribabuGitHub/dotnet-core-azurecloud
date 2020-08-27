@@ -61,7 +61,7 @@ namespace Claims.CodesAPI.Models
             }
             else
             {
-                objLookupCodeList.Links = NoNavigationPage(requestParams, httpcontextaccessor, configuration, start);
+                objLookupCodeList.Links = NoNavigationPage(requestParams, httpcontextaccessor, configuration, start, pageSize);
             }
 
             objLookupCodeList.Embedded = new CodesList();
@@ -135,7 +135,7 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self, num = pageSize };
             navigationLinks.Item = hrefs;
             return navigationLinks;
         }
@@ -147,8 +147,9 @@ namespace Claims.CodesAPI.Models
         /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="start">start.</param>
+        /// <param name="pageSize">pageSize.</param>
         /// <returns>PageNavigationLinks.</returns>
-        internal static NavigationLinks NoNavigationPage(Dictionary<string, string> requestParams,  IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int start)
+        internal static NavigationLinks NoNavigationPage(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int start, int pageSize = 0)
         {
             PageLinkBuilder paging = new PageLinkBuilder();
             var request = httpcontextaccessor.HttpContext;
@@ -161,7 +162,7 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self };
+            navigationLinks.Self = new Self() { Href = self, num = pageSize };
             return navigationLinks;
         }
 

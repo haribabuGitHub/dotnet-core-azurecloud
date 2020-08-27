@@ -1155,6 +1155,8 @@
         /** @type {?} */
         IResponse.prototype.count;
         /** @type {?} */
+        IResponse.prototype.pageSize;
+        /** @type {?} */
         IResponse.prototype.currentPageNumber;
         /** @type {?} */
         IResponse.prototype.start;
@@ -2492,7 +2494,13 @@
                         }));
                     }
                     // this.gridRequest.params = filterQuery;
+                    filterQuery_1 = filterQuery_1.set('start', '0');
                     _this.filterQuery = filterQuery_1;
+                    _this.page = 1;
+                    // if (this.links.first && this.links.first.href !== null) {
+                    //   this.gridRequest.url = this.links.first.href;
+                    // }
+                    _this.gridRequest.url = removeURLParameter(_this.gridRequest.url, 'start');
                     _this.gridUpdateRequestCall(_this.gridRequest, filterQuery_1);
                     _this.searchCriteria = tslib.__spread(searchCriteria);
                 }
@@ -2524,6 +2532,12 @@
                         _this.gridApi.setSortModel(null);
                         _this.searchComp.removeAll();
                         _this.filterQuery = new http.HttpParams();
+                        _this.filterQuery = _this.filterQuery.set('start', '0');
+                        _this.page = 1;
+                        // // if (this.links.first && this.links.first.href !== null) {
+                        // //   this.gridRequest.url = this.links.first.href;
+                        // // }
+                        _this.gridRequest.url = removeURLParameter(_this.gridRequest.url, 'start');
                         _this.gridRequestCall(_this.gridRequest, _this.filterQuery);
                         break;
                     case Action.EXCEL:
@@ -3066,7 +3080,13 @@
                     _this.gridOptions.rowData = response._embedded[_this.node];
                     ///this.gridId = response.additionalParams['gridId'];
                     _this.additionalParams.totalCount = response.total;
-                    _this.additionalParams.pageSize = response.count;
+                    if (response._links !== null && response._links.self !== null &&
+                        response._links.self._num !== undefined && response._links.self._num !== null) {
+                        _this.additionalParams.pageSize = response._links.self._num;
+                    }
+                    else {
+                        _this.additionalParams.pageSize = response.count;
+                    }
                     _this.links = response._links;
                     _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
                     /// this.additionalParams = response.additionalParams;
@@ -3283,7 +3303,13 @@
                 //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
                 _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
                 _this.additionalParams.totalCount = response.total;
-                _this.additionalParams.pageSize = response.count;
+                if (response._links !== null && response._links.self !== null &&
+                    response._links.self._num !== undefined && response._links.self._num !== null) {
+                    _this.additionalParams.pageSize = response._links.self._num;
+                }
+                else {
+                    _this.additionalParams.pageSize = response.count;
+                }
                 _this.links = response._links;
                 //// this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
                 _this.changeDetecorRef.markForCheck();
@@ -3930,6 +3956,34 @@
         /** @type {?} */
         var thisIsFirstColumn = displayedColumns[0] === params.column;
         return thisIsFirstColumn;
+    }
+    /**
+     * @param {?} url
+     * @param {?} parameter
+     * @return {?}
+     */
+    function removeURLParameter(url, parameter) {
+        //prefer to use l.search if you have a location/link object
+        /** @type {?} */
+        var urlparts = url.split('?');
+        if (urlparts.length >= 2) {
+            /** @type {?} */
+            var prefix = encodeURIComponent(parameter) + '=';
+            /** @type {?} */
+            var pars = urlparts[1].split(/[&;]/g);
+            //reverse iteration as may be destructive
+            for (var i = pars.length; i-- > 0;) {
+                //idiom for string.startsWith
+                if (pars[i].lastIndexOf(prefix, 0) !== -1) {
+                    pars.splice(i, 1);
+                }
+            }
+            url = urlparts[0] + '?' + pars.join('&');
+            return url;
+        }
+        else {
+            return url;
+        }
     }
 
     /**
@@ -8257,7 +8311,6 @@
          * @return {?}
          */
         function () {
-            debugger;
         };
         /**
          * @return {?}
@@ -8266,7 +8319,6 @@
          * @return {?}
          */
         function () {
-            debugger;
         };
         /**
          * @param {?} val
@@ -9867,7 +9919,6 @@
              * @return {?}
              */
             function (val) {
-                debugger;
                 this.resultValue = val;
                 this.resultChange.emit(this.resultValue);
                 // this.registerOnChangeFn(this.resultValue);
@@ -10878,7 +10929,6 @@
          * @return {?}
          */
         function (rowData) {
-            debugger;
             // const dialogRef = this.dialog.open(DialogComponent, {
             //   width: rowData === 'add' ? '300px' : '250px',
             //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData
