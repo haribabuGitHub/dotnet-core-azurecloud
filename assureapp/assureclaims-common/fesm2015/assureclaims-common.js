@@ -2356,11 +2356,13 @@ class GridComponent extends BaseComponent {
                     }));
                 }
                 // this.gridRequest.params = filterQuery;
+                filterQuery = filterQuery.set('start', '0');
                 this.filterQuery = filterQuery;
                 this.page = 1;
-                if (this.links.first && this.links.first.href !== null) {
-                    this.gridRequest.url = this.links.first.href;
-                }
+                // if (this.links.first && this.links.first.href !== null) {
+                //   this.gridRequest.url = this.links.first.href;
+                // }
+                this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
                 this.gridUpdateRequestCall(this.gridRequest, filterQuery);
                 this.searchCriteria = [...searchCriteria];
             }
@@ -2392,10 +2394,12 @@ class GridComponent extends BaseComponent {
                     this.gridApi.setSortModel(null);
                     this.searchComp.removeAll();
                     this.filterQuery = new HttpParams();
+                    this.filterQuery = this.filterQuery.set('start', '0');
                     this.page = 1;
-                    if (this.links.first && this.links.first.href !== null) {
-                        this.gridRequest.url = this.links.first.href;
-                    }
+                    // // if (this.links.first && this.links.first.href !== null) {
+                    // //   this.gridRequest.url = this.links.first.href;
+                    // // }
+                    this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
                     this.gridRequestCall(this.gridRequest, this.filterQuery);
                     break;
                 case Action.EXCEL:
@@ -3744,6 +3748,34 @@ function isFirstColumn(params) {
     /** @type {?} */
     const thisIsFirstColumn = displayedColumns[0] === params.column;
     return thisIsFirstColumn;
+}
+/**
+ * @param {?} url
+ * @param {?} parameter
+ * @return {?}
+ */
+function removeURLParameter(url, parameter) {
+    //prefer to use l.search if you have a location/link object
+    /** @type {?} */
+    var urlparts = url.split('?');
+    if (urlparts.length >= 2) {
+        /** @type {?} */
+        var prefix = encodeURIComponent(parameter) + '=';
+        /** @type {?} */
+        var pars = urlparts[1].split(/[&;]/g);
+        //reverse iteration as may be destructive
+        for (var i = pars.length; i-- > 0;) {
+            //idiom for string.startsWith
+            if (pars[i].lastIndexOf(prefix, 0) !== -1) {
+                pars.splice(i, 1);
+            }
+        }
+        url = urlparts[0] + '?' + pars.join('&');
+        return url;
+    }
+    else {
+        return url;
+    }
 }
 
 /**

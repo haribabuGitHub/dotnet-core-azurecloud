@@ -2494,11 +2494,13 @@
                         }));
                     }
                     // this.gridRequest.params = filterQuery;
+                    filterQuery_1 = filterQuery_1.set('start', '0');
                     _this.filterQuery = filterQuery_1;
                     _this.page = 1;
-                    if (_this.links.first && _this.links.first.href !== null) {
-                        _this.gridRequest.url = _this.links.first.href;
-                    }
+                    // if (this.links.first && this.links.first.href !== null) {
+                    //   this.gridRequest.url = this.links.first.href;
+                    // }
+                    _this.gridRequest.url = removeURLParameter(_this.gridRequest.url, 'start');
                     _this.gridUpdateRequestCall(_this.gridRequest, filterQuery_1);
                     _this.searchCriteria = tslib.__spread(searchCriteria);
                 }
@@ -2530,10 +2532,12 @@
                         _this.gridApi.setSortModel(null);
                         _this.searchComp.removeAll();
                         _this.filterQuery = new http.HttpParams();
+                        _this.filterQuery = _this.filterQuery.set('start', '0');
                         _this.page = 1;
-                        if (_this.links.first && _this.links.first.href !== null) {
-                            _this.gridRequest.url = _this.links.first.href;
-                        }
+                        // // if (this.links.first && this.links.first.href !== null) {
+                        // //   this.gridRequest.url = this.links.first.href;
+                        // // }
+                        _this.gridRequest.url = removeURLParameter(_this.gridRequest.url, 'start');
                         _this.gridRequestCall(_this.gridRequest, _this.filterQuery);
                         break;
                     case Action.EXCEL:
@@ -3952,6 +3956,34 @@
         /** @type {?} */
         var thisIsFirstColumn = displayedColumns[0] === params.column;
         return thisIsFirstColumn;
+    }
+    /**
+     * @param {?} url
+     * @param {?} parameter
+     * @return {?}
+     */
+    function removeURLParameter(url, parameter) {
+        //prefer to use l.search if you have a location/link object
+        /** @type {?} */
+        var urlparts = url.split('?');
+        if (urlparts.length >= 2) {
+            /** @type {?} */
+            var prefix = encodeURIComponent(parameter) + '=';
+            /** @type {?} */
+            var pars = urlparts[1].split(/[&;]/g);
+            //reverse iteration as may be destructive
+            for (var i = pars.length; i-- > 0;) {
+                //idiom for string.startsWith
+                if (pars[i].lastIndexOf(prefix, 0) !== -1) {
+                    pars.splice(i, 1);
+                }
+            }
+            url = urlparts[0] + '?' + pars.join('&');
+            return url;
+        }
+        else {
+            return url;
+        }
     }
 
     /**
