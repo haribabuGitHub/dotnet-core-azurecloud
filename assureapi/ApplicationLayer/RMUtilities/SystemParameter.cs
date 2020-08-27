@@ -1515,16 +1515,6 @@ namespace Claims.Application.RMUtilities
                         }
 
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseToken']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TOKEN'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         string sql = string.Empty;
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseTempAccess']");
                         if (objElm != null)
@@ -1568,6 +1558,23 @@ namespace Claims.Application.RMUtilities
                                     break;
                                 case "-2":
                                     objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TOKEN'"); // Lice
+                                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHit']");
+                                    if (objElm != null)
+                                    {
+                                        int hitCount = Conversion.ConvertStrToInteger(objElm.InnerText);
+                                        if (hitCount > 0 || hitCount == -1)
+                                        {
+                                            objElm.InnerText = "0";
+                                            string apiHitCount = this.UpdateApiHitCount(hitCount);
+                                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
+                                            if (objElm != null)
+                                            {
+                                                objElm.InnerText = apiHitCount;
+                                            }
+
+                                        }
+                                    }
+
                                     break;
                                 default:
                                     objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
@@ -3564,11 +3571,14 @@ namespace Claims.Application.RMUtilities
 
                 if ((sPwdKey == RMUTIL.GetSettingPasswdEncrypted(configKeys, connectionStrings, clientDsn, "SYSToken", ConnectString, m_iClientId, hitCount, licensedate) || IsUseMaster) && !IsInValidPasswd)
                 {
-                    UpdateApiHitCount(hitCount);
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = hitCount.ToString();
                 }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "00";
+                }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
@@ -4162,10 +4172,10 @@ namespace Claims.Application.RMUtilities
         }
 
         /// <summary>
-        /// Update Api Hit Count
+        /// Update Api Hit Count.
         /// </summary>
-        /// <param name="hitCount"></param>
-        private void UpdateApiHitCount(long hitCount)
+        /// <param name="hitCount">Hit Count.</param>
+        private string UpdateApiHitCount(long hitCount)
         {
             long hitCountTotal = hitCount;
             SysSettings sysSettings = null;
@@ -4206,6 +4216,7 @@ namespace Claims.Application.RMUtilities
                         sysSettings.AssignSystemSettings("TOKEN_API_HIT", count, true);
                     }
                 }
+                return Convert.ToString(hitCount) + ":" + Convert.ToString(hitCountTotal);
             }
             catch
             {
