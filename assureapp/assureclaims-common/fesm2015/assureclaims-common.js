@@ -1,18 +1,20 @@
 import { trigger, state, style, transition, animate, keyframes } from '@angular/animations';
-import { Component, Injectable, ɵɵdefineInjectable, ɵɵinject, Injector, INJECTOR, NgModule, EventEmitter, Input, Output, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef, Renderer2, forwardRef, HostBinding, ViewEncapsulation, ContentChild, TemplateRef, Inject, HostListener } from '@angular/core';
+import { Component, Injectable, ɵɵdefineInjectable, ɵɵinject, Injector, INJECTOR, NgModule, EventEmitter, Input, Output, ElementRef, Renderer2, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, forwardRef, HostBinding, ViewEncapsulation, ContentChild, TemplateRef, Inject, HostListener } from '@angular/core';
 import { Toast, ToastrService, ToastPackage, ToastrModule, ToastContainerModule } from 'ngx-toastr';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder } from '@angular/forms';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientModule, HTTP_INTERCEPTORS, HttpParams } from '@angular/common/http';
-import { tap, distinctUntilChanged, delay, startWith, map, finalize, debounceTime, switchMap, take } from 'rxjs/operators';
+import { tap, startWith, map, distinctUntilChanged, delay, finalize, debounceTime, switchMap, take } from 'rxjs/operators';
 import { Subject, BehaviorSubject, of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { CognitoUserPool, CognitoIdToken, CognitoAccessToken, CognitoUserSession, CognitoUser, CognitoRefreshToken } from 'amazon-cognito-identity-js';
 import { MdePopoverModule } from '@material-extended/mde';
 import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MatTableDataSource, MatDialog, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material';
+import { ENTER, COMMA } from '@angular/cdk/keycodes';
+import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { List, fromJS, Map } from 'immutable';
 import { saveAs } from 'file-saver';
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -20,8 +22,6 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { utils, write } from 'xlsx';
 import { AgGridModule } from 'ag-grid-angular';
 import { DxcPaginatorModule, DxcCheckboxModule, DXCInputTextModule, DxcButtonModule, DxcBoxModule, DXCSelectModule, DXCDialogModule, DxcSpinnerModule } from 'dxc-ngx-cdk';
-import { ENTER, COMMA } from '@angular/cdk/keycodes';
-import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { css } from 'emotion';
 import '@angular/material/select';
@@ -719,8 +719,11 @@ class InterceptorService {
                     catch (ex) {
                     }
                 }
-                if (error.status === 401 || error.status === 403) {
-                    this.router.navigateByUrl('/logout?status=' + error.status);
+                if (error.status === 401) {
+                    this.router.navigate(['/logout'], { queryParams: { status: error.status } });
+                }
+                else if (error.status === 403) {
+                    this.router.navigate(['/forbidden'], { queryParams: { status: error.status } });
                 }
             }
         })));
@@ -938,137 +941,6 @@ ButtonModule.decorators = [
                 exports: [ButtonComponent]
             },] }
 ];
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/size-detector.enum.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/** @enum {number} */
-const SCREEN_SIZE = {
-    XS: 0,
-    SM: 1,
-    MD: 2,
-    LG: 3,
-    XL: 4,
-};
-SCREEN_SIZE[SCREEN_SIZE.XS] = 'XS';
-SCREEN_SIZE[SCREEN_SIZE.SM] = 'SM';
-SCREEN_SIZE[SCREEN_SIZE.MD] = 'MD';
-SCREEN_SIZE[SCREEN_SIZE.LG] = 'LG';
-SCREEN_SIZE[SCREEN_SIZE.XL] = 'XL';
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/size-detector.service.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-class ResizeService {
-    constructor() {
-        this.resizeSubject = new BehaviorSubject(SCREEN_SIZE.MD);
-    }
-    /**
-     * @return {?}
-     */
-    get onResize$() {
-        return this.resizeSubject.asObservable().pipe(distinctUntilChanged());
-    }
-    /**
-     * @param {?} size
-     * @return {?}
-     */
-    onResize(size) {
-        this.resizeSubject.next(size);
-    }
-}
-ResizeService.decorators = [
-    { type: Injectable }
-];
-/** @nocollapse */
-ResizeService.ctorParameters = () => [];
-if (false) {
-    /**
-     * @type {?}
-     * @private
-     */
-    ResizeService.prototype.resizeSubject;
-}
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/grid/gridaction.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/** @enum {number} */
-const Action = {
-    SAVE: 0,
-    RESTORE: 1,
-    EXCEL: 2,
-    PDF: 3,
-    EDIT: 4,
-    VISIBILTY: 5,
-    REFRESH: 6,
-};
-Action[Action.SAVE] = 'SAVE';
-Action[Action.RESTORE] = 'RESTORE';
-Action[Action.EXCEL] = 'EXCEL';
-Action[Action.PDF] = 'PDF';
-Action[Action.EDIT] = 'EDIT';
-Action[Action.VISIBILTY] = 'VISIBILTY';
-Action[Action.REFRESH] = 'REFRESH';
-/** @type {?} */
-const gridaction = [
-    {
-        value: Action.SAVE,
-        iconName: 'save',
-        label: 'save',
-        hide: true
-    },
-    {
-        value: Action.EDIT,
-        iconName: 'create',
-        label: 'edit',
-        hide: true
-    },
-    {
-        value: Action.RESTORE,
-        iconName: 'restore',
-        label: 'Reload',
-        hide: true,
-        name: 'tltrefresh',
-    },
-    {
-        value: Action.VISIBILTY,
-        iconName: 'remove_red_eye',
-        label: 'hideshow',
-        hide: true
-    },
-    {
-        value: Action.PDF,
-        iconName: 'picture_as_pdf',
-        label: 'PDF',
-        hide: false,
-        name: 'lblpdf'
-    },
-    {
-        value: Action.EXCEL,
-        iconName: 'insert_drive_file',
-        label: 'Excel',
-        hide: false,
-        name: 'lblexcel'
-    },
-];
-/** @enum {number} */
-const PagingAction = {
-    First: 0,
-    Next: 1,
-    Prev: 2,
-    Last: 3,
-};
-PagingAction[PagingAction.First] = 'First';
-PagingAction[PagingAction.Next] = 'Next';
-PagingAction[PagingAction.Prev] = 'Prev';
-PagingAction[PagingAction.Last] = 'Last';
 
 /**
  * @fileoverview added by tsickle
@@ -1318,6 +1190,551 @@ if (false) {
     /** @type {?|undefined} */
     Button.prototype.disabled;
 }
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/search/search.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @record
+ */
+function IFilter() { }
+if (false) {
+    /** @type {?} */
+    IFilter.prototype.field;
+    /** @type {?} */
+    IFilter.prototype.headerName;
+    /** @type {?} */
+    IFilter.prototype.chipText;
+    /** @type {?} */
+    IFilter.prototype.hide;
+    /** @type {?|undefined} */
+    IFilter.prototype.filter;
+    /** @type {?|undefined} */
+    IFilter.prototype.type;
+    /** @type {?|undefined} */
+    IFilter.prototype.value;
+}
+class SearchComponent {
+    /**
+     * @param {?} el
+     * @param {?} renderer
+     */
+    constructor(el, renderer) {
+        // // this.filteredCriteriaList = this.searchCtrl.valueChanges.pipe(
+        // //   startWith(null),
+        // //   map((filterCriteriaCol: IFilter | null) => filterCriteriaCol ?
+        // //     this._filter(filterCriteriaCol) : this.allCriteriaList.slice()));
+        this.el = el;
+        this.renderer = renderer;
+        this.filterList = new Array();
+        this.opertaor = ':';
+        this.widthcontent = 0;
+        this.searchEvent = new EventEmitter();
+        this.resultSet = new EventEmitter();
+        this.visible = true;
+        this.selectable = true;
+        this.removable = true;
+        this.separatorKeysCodes = [ENTER, COMMA];
+        this.searchCtrl = new FormControl();
+        this.resultDisplay = [];
+        this.result = new Array();
+        this.allCriteriaList = new Array();
+        this.chipCount = 0;
+        this.onFocus = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        (event) => {
+            //// this.calcStyle();
+            this.searchEvent.emit(EAction.FOCUS);
+        });
+        this.onBlur = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        (event) => {
+            // const chipWrapper = (this.el.nativeElement)
+            //   .querySelector('.mat-chip-list-wrapper');
+            // if (chipWrapper) {
+            //   chipWrapper.style.height = '40px';
+            //   chipWrapper.style.overflow = 'hidden';
+            // }
+            this.searchEvent.emit(EAction.BLUR);
+        });
+        this.onBlur1 = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        (event) => {
+            this.searchEvent.emit(EAction.BLUR);
+        });
+        this.filteredCriteriaList = this.searchCtrl.valueChanges
+            .pipe(startWith(''), map((/**
+         * @param {?} value
+         * @return {?}
+         */
+        value => ((typeof value === 'string') || value === null) ? value : value.headerName)), map((/**
+         * @param {?} name
+         * @return {?}
+         */
+        name => name ? this._filter(name) : this.allCriteriaList.slice())));
+    }
+    /**
+     * @return {?}
+     */
+    ngAfterViewInit() {
+        setTimeout((/**
+         * @return {?}
+         */
+        () => {
+            /** @type {?} */
+            let el = this.field.nativeElement.querySelector('.mat-form-field-infix');
+            el.style.width = 'auto';
+            el.style['margin-left'] = '2%';
+            el = this.field.nativeElement.querySelector('input.mat-chip-input');
+            //// el.style.width = '800px';
+            el = this.field.nativeElement.querySelector('mat-form-field-flex');
+            if (el) {
+                el.style['background-color'] = '#23608a';
+                el.style['border-bottom'] = '2px solid white';
+            }
+        }));
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+    }
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    ngOnChanges(changes) {
+        if (changes.filterList && (!changes.filterList.firstChange && (changes.filterList.previousValue !== changes.filterList.currentValue))) {
+            this.allCriteriaList = changes.filterList.currentValue;
+            /** @type {?} */
+            const filteredArray = this.allCriteriaList.filter((/**
+             * @param {?} filterCol
+             * @return {?}
+             */
+            (filterCol) => {
+                return filterCol.filter === true;
+            }));
+            this.allCriteriaList = filteredArray;
+        }
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    add(event) {
+        /** @type {?} */
+        const input = event.input;
+        /** @type {?} */
+        const value = event.value;
+        if ((value || '').trim()) {
+            /** @type {?} */
+            const searchCriteria = value.split(':');
+            if (searchCriteria.length === 2) {
+                if (value.split(':')[1] === '') {
+                    return;
+                }
+                /** @type {?} */
+                const valueFilter = this.allCriteriaList
+                    .filter((/**
+                 * @param {?} option
+                 * @param {?} index
+                 * @return {?}
+                 */
+                (option, index) => option.headerName.toLowerCase()
+                    .indexOf(searchCriteria[0].toLowerCase().trim()) === 0));
+                if (valueFilter && valueFilter.length === 1) {
+                    valueFilter[0].hide = true;
+                    /** @type {?} */
+                    const resultSet = {
+                        field: valueFilter[0].field,
+                        chipText: value,
+                        headerName: valueFilter[0].headerName,
+                        value: searchCriteria[1].trim(),
+                        type: valueFilter[0].type,
+                        hide: false
+                    };
+                    this.result.push(resultSet);
+                    this.resultDisplay.push(resultSet);
+                    this.searchEvent.emit(EAction.ADD);
+                    this.search();
+                }
+            }
+        }
+        if (input) {
+            input.value = '';
+        }
+        this.searchCtrl.setValue('');
+        setTimeout((/**
+         * @return {?}
+         */
+        () => {
+            this.calcStyle();
+        }), 0);
+    }
+    /**
+     * @return {?}
+     */
+    search() {
+        this.resultSet.emit(this.result);
+    }
+    /**
+     * @param {?} filterCriteriaCol
+     * @return {?}
+     */
+    remove(filterCriteriaCol) {
+        this.remoevFilterOption(filterCriteriaCol);
+        this.search();
+        setTimeout((/**
+         * @return {?}
+         */
+        () => {
+            this.calcStyle();
+        }), 0);
+    }
+    /**
+     * @return {?}
+     */
+    removeAll() {
+        /** @type {?} */
+        const allfilter = [...this.resultDisplay];
+        // tslint:disable-next-line: prefer-for-of
+        for (let i = 0; i < allfilter.length; i++) {
+            this.remove(allfilter[i]);
+        }
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    selected(event) {
+        //// this.resultDisplay.push(event.option.viewValue);
+        /** @type {?} */
+        let val = event.option.viewValue;
+        val = val.replace(':', '');
+        val += ':';
+        this.filterInput.nativeElement.value = val;
+        this.searchEvent.emit(EAction.ADD);
+        this.searchCtrl.setValue(null);
+    }
+    /**
+     * @param {?} user
+     * @return {?}
+     */
+    displayFn(user) {
+        return user && user.headerName ? user.headerName : '';
+    }
+    /**
+     * @private
+     * @param {?} name
+     * @return {?}
+     */
+    _filter(name) {
+        /** @type {?} */
+        const filterValue = name.toLowerCase();
+        return this.allCriteriaList.filter((/**
+         * @param {?} option
+         * @return {?}
+         */
+        option => option.headerName.toLowerCase().indexOf(filterValue) === 0));
+    }
+    /**
+     * @private
+     * @param {?} filterCriteriaCol
+     * @return {?}
+     */
+    remoevFilterOption(filterCriteriaCol) {
+        /** @type {?} */
+        const index = this.resultDisplay.indexOf(filterCriteriaCol);
+        /** @type {?} */
+        const resultIndex = this.result.indexOf(filterCriteriaCol);
+        if (index >= 0) {
+            // tslint:disable-next-line: prefer-for-of
+            for (let i = 0; i < this.allCriteriaList.length; i++) {
+                if (this.allCriteriaList[i].field.toLowerCase() === filterCriteriaCol.field.toLowerCase()) {
+                    this.allCriteriaList[i].hide = false;
+                    break;
+                }
+            }
+            this.resultDisplay.splice(index, 1);
+            this.result.splice(resultIndex, 1);
+            this.searchEvent.emit(EAction.REMOVE);
+        }
+    }
+    /**
+     * @private
+     * @return {?}
+     */
+    calcStyle() {
+        /** @type {?} */
+        const chipElementList = ((/** @type {?} */ (this.el.nativeElement)))
+            .querySelectorAll('.mat-chip');
+        /** @type {?} */
+        let calcWidth = 0;
+        if (chipElementList) {
+            this.chipCount = 0;
+            // tslint:disable-next-line: prefer-for-of
+            for (let i = 0; i < chipElementList.length; i++) {
+                calcWidth += chipElementList[i].clientWidth;
+                if (calcWidth >= (this.widthcontent - 80)) {
+                    if (chipElementList.length === (i + 1) && calcWidth < (this.widthcontent - 80)) {
+                    }
+                    else {
+                        this.chipCount = chipElementList.length - i;
+                    }
+                    break;
+                }
+            }
+        }
+        if (calcWidth >= (this.widthcontent - 180)) {
+            /** @type {?} */
+            const chipWrapper = (this.el.nativeElement)
+                .querySelector('.mat-chip-list-wrapper');
+            if (chipWrapper) {
+                this.renderer.addClass(chipWrapper, 'content');
+                chipWrapper.style.height = '54px';
+                chipWrapper.style['overflow-y'] = 'auto';
+                // this.renderer.listen(chipWrapper, 'click', () => {
+                //   removewrapper(chipWrapper);
+                // });
+            }
+        }
+        else {
+            /** @type {?} */
+            const chipWrapper = (this.el.nativeElement)
+                .querySelector('.mat-chip-list-wrapper');
+            removewrapper(chipWrapper);
+        }
+    }
+}
+SearchComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'assureclaims-common-search',
+                template: "<mat-form-field class=\"example-chip-list chipdxc\" #field (blur)=\"onBlur1($event)\">\r\n  <mat-chip-list #chipList aria-label=\"Filter selection\">\r\n    <mat-chip *ngFor=\"let selectedFilter of resultDisplay\" class=\"chipfilter\" [selectable]=\"selectable\"\r\n      [removable]=\"removable\" (removed)=\"remove(selectedFilter)\">\r\n      {{selectedFilter.chipText}}\r\n      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n    </mat-chip>\r\n    <!-- <div *ngIf=\"chipCount > 0\" style=\"position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  line-height: 1; top: 12px;\">\r\n      <a target=\"_self\" id=\"gwt-debug-filterBox-Expand\" style=\"    color: #16b;\r\n      text-decoration: none;\">({{chipCount}})</a>\r\n    </div> -->\r\n    <!-- <div style=\"display: inline-flex;\">\r\n      <img matPrefix class=\"prefixElement\" src=\"../assets/images/search-white-18dp.svg\" (click)=\"search()\"\r\n        style=\"padding-left: 5px;\" />\r\n\r\n    </div> -->\r\n    <input class=\"searchcontainer\" (focus)=\"onFocus($event)\" (blur)=\"onBlur($event)\"\r\n      placeholder=\"{{resultDisplay.length > 0 ? 'Add more filter': 'Filter by column name....'}}\" #filterInput\r\n      [formControl]=\"searchCtrl\" [matAutocomplete]=\"auto\" [matChipInputFor]=\"chipList\"\r\n      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\" (matChipInputTokenEnd)=\"add($event)\">\r\n  </mat-chip-list>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event)\" [displayWith]=\"displayFn\">\r\n    <ng-container *ngFor=\"let filterCriteriaCol of filteredCriteriaList | async\">\r\n      <mat-option *ngIf=\"!filterCriteriaCol.hide\" [value]=\"filterCriteriaCol\">\r\n        {{filterCriteriaCol.headerName}}\r\n      </mat-option>\r\n    </ng-container>\r\n  </mat-autocomplete>\r\n</mat-form-field>\r\n",
+                styles: [".mat-form-field-infix{display:block;position:relative;-webkit-box-flex:1;flex:auto;min-width:0;width:100%}font{color:#fff}.searchcontainer{width:200px}@media (min-width:576px){.searchcontainer{width:200px}}@media (min-width:768px){.searchcontainer{width:400px}}@media (min-width:992px){.searchcontainer{width:700px}}mat-form-field::ng-deep .mat-form-field-infix{border-top:0!important}.chipfilter{margin-bottom:4%}.chipdxc{top:50%}"]
+            }] }
+];
+/** @nocollapse */
+SearchComponent.ctorParameters = () => [
+    { type: ElementRef },
+    { type: Renderer2 }
+];
+SearchComponent.propDecorators = {
+    filterList: [{ type: Input }],
+    opertaor: [{ type: Input }],
+    widthcontent: [{ type: Input }],
+    searchEvent: [{ type: Output }],
+    resultSet: [{ type: Output }],
+    filterInput: [{ type: ViewChild, args: ['filterInput', { static: false },] }],
+    field: [{ type: ViewChild, args: ['field', { read: ElementRef, static: false },] }],
+    matAutocomplete: [{ type: ViewChild, args: ['auto', { static: false },] }],
+    chiplist: [{ type: ViewChild, args: ['chipList', { read: ElementRef, static: false },] }]
+};
+if (false) {
+    /** @type {?} */
+    SearchComponent.prototype.filterList;
+    /** @type {?} */
+    SearchComponent.prototype.opertaor;
+    /** @type {?} */
+    SearchComponent.prototype.widthcontent;
+    /** @type {?} */
+    SearchComponent.prototype.searchEvent;
+    /** @type {?} */
+    SearchComponent.prototype.resultSet;
+    /** @type {?} */
+    SearchComponent.prototype.visible;
+    /** @type {?} */
+    SearchComponent.prototype.selectable;
+    /** @type {?} */
+    SearchComponent.prototype.removable;
+    /** @type {?} */
+    SearchComponent.prototype.separatorKeysCodes;
+    /** @type {?} */
+    SearchComponent.prototype.searchCtrl;
+    /** @type {?} */
+    SearchComponent.prototype.filteredCriteriaList;
+    /** @type {?} */
+    SearchComponent.prototype.resultDisplay;
+    /** @type {?} */
+    SearchComponent.prototype.result;
+    /** @type {?} */
+    SearchComponent.prototype.listenerHandler;
+    /** @type {?} */
+    SearchComponent.prototype.allCriteriaList;
+    /** @type {?} */
+    SearchComponent.prototype.chipCount;
+    /** @type {?} */
+    SearchComponent.prototype.filterInput;
+    /** @type {?} */
+    SearchComponent.prototype.field;
+    /** @type {?} */
+    SearchComponent.prototype.matAutocomplete;
+    /** @type {?} */
+    SearchComponent.prototype.chiplist;
+    /** @type {?} */
+    SearchComponent.prototype.onFocus;
+    /** @type {?} */
+    SearchComponent.prototype.onBlur;
+    /** @type {?} */
+    SearchComponent.prototype.onBlur1;
+    /**
+     * @type {?}
+     * @private
+     */
+    SearchComponent.prototype.el;
+    /**
+     * @type {?}
+     * @private
+     */
+    SearchComponent.prototype.renderer;
+}
+/**
+ * @param {?} chipWrapper
+ * @return {?}
+ */
+function removewrapper(chipWrapper) {
+    chipWrapper.style.height = '';
+    chipWrapper.style.overflow = '';
+    chipWrapper.removeAllListeners();
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/size-detector.enum.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @enum {number} */
+const SCREEN_SIZE = {
+    XS: 0,
+    SM: 1,
+    MD: 2,
+    LG: 3,
+    XL: 4,
+};
+SCREEN_SIZE[SCREEN_SIZE.XS] = 'XS';
+SCREEN_SIZE[SCREEN_SIZE.SM] = 'SM';
+SCREEN_SIZE[SCREEN_SIZE.MD] = 'MD';
+SCREEN_SIZE[SCREEN_SIZE.LG] = 'LG';
+SCREEN_SIZE[SCREEN_SIZE.XL] = 'XL';
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/size-detector.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ResizeService {
+    constructor() {
+        this.resizeSubject = new BehaviorSubject(SCREEN_SIZE.MD);
+    }
+    /**
+     * @return {?}
+     */
+    get onResize$() {
+        return this.resizeSubject.asObservable().pipe(distinctUntilChanged());
+    }
+    /**
+     * @param {?} size
+     * @return {?}
+     */
+    onResize(size) {
+        this.resizeSubject.next(size);
+    }
+}
+ResizeService.decorators = [
+    { type: Injectable }
+];
+/** @nocollapse */
+ResizeService.ctorParameters = () => [];
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    ResizeService.prototype.resizeSubject;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/grid/gridaction.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @enum {number} */
+const Action = {
+    SAVE: 0,
+    RESTORE: 1,
+    EXCEL: 2,
+    PDF: 3,
+    EDIT: 4,
+    VISIBILTY: 5,
+    REFRESH: 6,
+};
+Action[Action.SAVE] = 'SAVE';
+Action[Action.RESTORE] = 'RESTORE';
+Action[Action.EXCEL] = 'EXCEL';
+Action[Action.PDF] = 'PDF';
+Action[Action.EDIT] = 'EDIT';
+Action[Action.VISIBILTY] = 'VISIBILTY';
+Action[Action.REFRESH] = 'REFRESH';
+/** @type {?} */
+const gridaction = [
+    {
+        value: Action.SAVE,
+        iconName: 'save',
+        label: 'save',
+        hide: true
+    },
+    {
+        value: Action.EDIT,
+        iconName: 'create',
+        label: 'edit',
+        hide: true
+    },
+    {
+        value: Action.RESTORE,
+        iconName: 'restore',
+        label: 'Reload',
+        hide: true,
+        name: 'tltrefresh',
+    },
+    {
+        value: Action.VISIBILTY,
+        iconName: 'remove_red_eye',
+        label: 'hideshow',
+        hide: true
+    },
+    {
+        value: Action.PDF,
+        iconName: 'picture_as_pdf',
+        label: 'PDF',
+        hide: false,
+        name: 'lblpdf'
+    },
+    {
+        value: Action.EXCEL,
+        iconName: 'insert_drive_file',
+        label: 'Excel',
+        hide: false,
+        name: 'lblexcel'
+    },
+];
+/** @enum {number} */
+const PagingAction = {
+    First: 0,
+    Next: 1,
+    Prev: 2,
+    Last: 3,
+};
+PagingAction[PagingAction.First] = 'First';
+PagingAction[PagingAction.Next] = 'Next';
+PagingAction[PagingAction.Prev] = 'Prev';
+PagingAction[PagingAction.Last] = 'Last';
 
 /**
  * @fileoverview added by tsickle
@@ -1966,6 +2383,8 @@ class GridComponent extends BaseComponent {
                     this.saveState();
                     break;
                 case Action.REFRESH:
+                    this.gridApi.setSortModel(null);
+                    this.searchComp.removeAll();
                     this.filterQuery = new HttpParams();
                     this.gridRequestCall(this.gridRequest, this.filterQuery);
                     break;
@@ -2508,12 +2927,16 @@ class GridComponent extends BaseComponent {
             (response) => {
                 this.gridOptions.rowData = response._embedded[this.node];
                 ///this.gridId = response.additionalParams['gridId'];
+                this.additionalParams.totalCount = response.total;
+                this.additionalParams.pageSize = response.count;
                 this.links = response._links;
                 this.gridOptions.api.setRowData(this.gridOptions.rowData);
                 /// this.additionalParams = response.additionalParams;
                 ///this.commonServiceEvent.gridAdditonalParams(this.gridId, response.additionalParams);
                 this.changeDetecorRef.markForCheck();
-                this.gridApi.api.sizeColumnsToFit();
+                if (this.gridApi.api && this.gridApi.api.sizeColumnsToFit) {
+                    this.gridApi.api.sizeColumnsToFit();
+                }
                 setTimeout((/**
                  * @return {?}
                  */
@@ -2707,7 +3130,9 @@ class GridComponent extends BaseComponent {
                 this.label = (response[this.sharedParameter].label) ?
                     response[this.sharedParameter].label : this.label;
             }
-            params.api.sizeColumnsToFit();
+            if (params.api && params.api.sizeColumnsToFit) {
+                params.api.sizeColumnsToFit();
+            }
             setTimeout((/**
              * @return {?}
              */
@@ -2729,7 +3154,9 @@ class GridComponent extends BaseComponent {
      * @return {?}
      */
     onFirstDataRendered(params) {
-        params.api.sizeColumnsToFit();
+        if (params.api && params.api.sizeColumnsToFit) {
+            params.api.sizeColumnsToFit();
+        }
     }
     /**
      * @param {?} event
@@ -2978,7 +3405,7 @@ class GridComponent extends BaseComponent {
 GridComponent.decorators = [
     { type: Component, args: [{
                 selector: 'assureclaims-common-grid',
-                template: "<div class=\"row mb-4 grid-margin\">\r\n  <div class=\"col-12 mb-4\">\r\n    <div class=\"card\">\r\n      <div class=\"card-body grid-card-body\">\r\n        <div class=\"paginator-container\" #assuregrid>\r\n          <div className=\"test-case\" id=\"fillParent-size\" class=\"outer-div\">\r\n            <dxc-box size=\"fillParent\" margin=\"\" padding=\"\">\r\n              <div [style.width.px]=\"searchBoxWidth\">\r\n                <assureclaims-common-search [widthcontent]=\"searchBoxWidth\" [filterList]=\"gridOptions?.columnDefs\"\r\n                  (resultSet)=\"searchCall($event)\" (searchEvent)=\"searchChange($event)\">\r\n                </assureclaims-common-search>\r\n              </div>\r\n              <div [style.width.px]=\"paginatorWidth\">\r\n                <assureclaims-common-paginator *ngIf=\"allowPaging && displayPanel\"\r\n                  [totalItems]=\"additionalParams.totalCount\" [itemsPerPage]=\"additionalParams.pageSize\"\r\n                  [currentPage]=\"page\" (nextFunction)=\"pagingCall($event,  pagingAction.Next)\"\r\n                  (prevFunction)=\"pagingCall($event, pagingAction.Prev)\"\r\n                  (firstFunction)=\"pagingCall($event,  pagingAction.First)\"\r\n                  (lastFunction)=\"pagingCall($event,  pagingAction.Last)\" [paginationActions]=\"paginationActions\" style=\"display: flex;\r\n      /* width: 40%; */\r\n      margin-top: 7px;\r\n      margin-bottom: 5px;\r\n      margin-right: 0px;\r\n      margin-left: 0; float: right;\">\r\n                </assureclaims-common-paginator>\r\n\r\n              </div>\r\n\r\n              <div [hidden]=\"!displayPanel\" role=\"refresh\" [matTooltip]=\"globalResource.tltrefresh\" class=\"bar-icon\"\r\n                style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px; position: inherit;\">\r\n                <a target=\"_self\" (click)=\"gridActionChange(gridAction.REFRESH)\">\r\n                  <mat-icon class=\"mat-icon material-icons\">refresh</mat-icon>\r\n                </a>\r\n              </div>\r\n              <div [hidden]=\"!displayPanel\" role=\"setting\" class=\"bar-icon2\"\r\n                [matTooltip]=\"globalResource['uxmdimenu.gridconfig']\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px;position: inherit;\">\r\n                <a target=\"_self\" [matMenuTriggerFor]=\"gridaction\">\r\n                  <mat-icon class=\"mat-icon material-icons\">settings</mat-icon>\r\n                </a>\r\n                <mat-menu #gridaction=\"matMenu\">\r\n                  <ng-container *ngFor=\"let action of gridActionOptions\">\r\n                    <ng-template *ngIf=\"action.triggerFor;then showBlock; else notShowBlock\">\r\n                    </ng-template>\r\n                    <ng-template #showBlock>\r\n                      <dxc-select (valueChange)=\"visibilityChange($event)\" [(value)]=\"visibilitySelected\"\r\n                        multiple=\"true\" size=\"small\" label=\"\" [options]=\"columnVisibiltyOptions\"></dxc-select>\r\n                    </ng-template>\r\n                    <ng-template #notShowBlock>\r\n                      <span mat-menu-item (click)=\"gridActionChange(action.value)\" *ngIf=\"!action.hide\">\r\n                        <mat-icon aria-hidden=\"false\" aria-label=\"action.label\">{{action.iconName}}</mat-icon>\r\n                        <ng-container\r\n                          *ngIf=\"globalResource[action.name] && globalResource[action.name] !== ''; else noresource\">\r\n                          {{globalResource[action.name]}}\r\n                        </ng-container>\r\n                        <ng-template #noresource>\r\n                          {{action.label}}\r\n                        </ng-template>\r\n                      </span>\r\n                    </ng-template>\r\n                  </ng-container>\r\n                </mat-menu>\r\n              </div>\r\n              <div [hidden]=\"displayPanel\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      margin-top: 20px;position: inherit;\">\r\n                <span (click)=\"openPanel()\">\r\n                  <a target=\"_self\">\r\n                    <span class=\"material-icons\">\r\n                      keyboard_backspace\r\n                    </span>\r\n                  </a>\r\n                </span>\r\n              </div>\r\n            </dxc-box>\r\n          </div>\r\n          <ag-grid-angular #agGrid style=\"max-height: calc(100vh - 370px); min-height: 200px; height: 240px;\" id=\"myGrid\" \r\n\t\t  class=\"ag-theme-balham ag-grid\" [gridOptions]=\"gridOptions\"\r\n            (gridReady)=\"onGridReady($event)\" (columnResized)=\"onColumnResized($event)\"\r\n            (filterChanged)=\"onFilterChanged($event)\" (sortChanged)=\"onSortChanged($event)\"\r\n            (filterModified)=\"onFilterModified($event);\" [frameworkComponents]=\"frameworkComponents\"\r\n            [components]=\"components\" (selectionChanged)=\"onSelectionChanged($event)\" [rowSelection]=\"rowSelection\"\r\n            [suppressRowClickSelection]=\"true\" [defaultColDef]=\"defaultColDef\"\r\n            (firstDataRendered)=\"onFirstDataRendered($event)\" [floatingFilter]=\"false\">\r\n          </ag-grid-angular>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalVisibilityOpen\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"gridColumnModalVisibilityClose()\">\r\n  <h3 matSubheader>{{resource?.columndisplaylabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columndisplaysave\">\r\n    <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <dxc-checkbox [(checked)]=\"!column.hide\" [label]=\"column.headerName\" labelPosition=\"after\"\r\n        (checkedChange)=\"columnSelection(column)\">\r\n      </dxc-checkbox>\r\n      <mat-label>{{column.headerName}}</mat-label>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalOpen\" isCloseVisible=\"true\" (onCloseClick)=\"gridColumnModalClose()\">\r\n  <h3 matSubheader>{{resource?.columneditlabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columneditsave\">\r\n    <!-- <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a> -->\r\n    <assureclaims-common-button iconname=\"save\" (onclick)=\"saveState()\"></assureclaims-common-button>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <mat-form-field class=\"example-full-width\">\r\n        <mat-label>{{column.headerName}}</mat-label>\r\n        <input matInput placeholder=\"column.headerName\" [(ngModel)]=\"column.headerName\" (blur)=\"onHeaderChange(column)\">\r\n      </mat-form-field>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n",
+                template: "<div class=\"row mb-4 grid-margin\">\r\n  <div class=\"col-12 mb-4\">\r\n    <div class=\"card\">\r\n      <div class=\"card-body grid-card-body\">\r\n        <div class=\"paginator-container\" #assuregrid>\r\n          <div className=\"test-case\" id=\"fillParent-size\" class=\"outer-div\">\r\n            <dxc-box size=\"fillParent\" margin=\"\" padding=\"\">\r\n              <div [style.width.px]=\"searchBoxWidth\">\r\n                <assureclaims-common-search #searchcomp [widthcontent]=\"searchBoxWidth\" [filterList]=\"gridOptions?.columnDefs\"\r\n                  (resultSet)=\"searchCall($event)\" (searchEvent)=\"searchChange($event)\">\r\n                </assureclaims-common-search>\r\n              </div>\r\n              <div [style.width.px]=\"paginatorWidth\">\r\n                <assureclaims-common-paginator *ngIf=\"allowPaging && displayPanel\"\r\n                  [totalItems]=\"additionalParams.totalCount\" [itemsPerPage]=\"additionalParams.pageSize\"\r\n                  [currentPage]=\"page\" (nextFunction)=\"pagingCall($event,  pagingAction.Next)\"\r\n                  (prevFunction)=\"pagingCall($event, pagingAction.Prev)\"\r\n                  (firstFunction)=\"pagingCall($event,  pagingAction.First)\"\r\n                  (lastFunction)=\"pagingCall($event,  pagingAction.Last)\" [paginationActions]=\"paginationActions\" style=\"display: flex;\r\n      /* width: 40%; */\r\n      margin-top: 7px;\r\n      margin-bottom: 5px;\r\n      margin-right: 0px;\r\n      margin-left: 0; float: right;\">\r\n                </assureclaims-common-paginator>\r\n\r\n              </div>\r\n\r\n              <div [hidden]=\"!displayPanel\" role=\"refresh\" [matTooltip]=\"globalResource.tltrefresh\" class=\"bar-icon\"\r\n                style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px; position: inherit;\">\r\n                <a target=\"_self\" (click)=\"gridActionChange(gridAction.REFRESH)\">\r\n                  <mat-icon class=\"mat-icon material-icons\">refresh</mat-icon>\r\n                </a>\r\n              </div>\r\n              <div [hidden]=\"!displayPanel\" role=\"setting\" class=\"bar-icon2\"\r\n                [matTooltip]=\"globalResource['uxmdimenu.gridconfig']\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      right:0;\r\n      float: right;\r\n      margin-top: 20px;position: inherit;\">\r\n                <a target=\"_self\" [matMenuTriggerFor]=\"gridaction\">\r\n                  <mat-icon class=\"mat-icon material-icons\">settings</mat-icon>\r\n                </a>\r\n                <mat-menu #gridaction=\"matMenu\">\r\n                  <ng-container *ngFor=\"let action of gridActionOptions\">\r\n                    <ng-template *ngIf=\"action.triggerFor;then showBlock; else notShowBlock\">\r\n                    </ng-template>\r\n                    <ng-template #showBlock>\r\n                      <dxc-select (valueChange)=\"visibilityChange($event)\" [(value)]=\"visibilitySelected\"\r\n                        multiple=\"true\" size=\"small\" label=\"\" [options]=\"columnVisibiltyOptions\"></dxc-select>\r\n                    </ng-template>\r\n                    <ng-template #notShowBlock>\r\n                      <span mat-menu-item (click)=\"gridActionChange(action.value)\" *ngIf=\"!action.hide\">\r\n                        <mat-icon aria-hidden=\"false\" aria-label=\"action.label\">{{action.iconName}}</mat-icon>\r\n                        <ng-container\r\n                          *ngIf=\"globalResource[action.name] && globalResource[action.name] !== ''; else noresource\">\r\n                          {{globalResource[action.name]}}\r\n                        </ng-container>\r\n                        <ng-template #noresource>\r\n                          {{action.label}}\r\n                        </ng-template>\r\n                      </span>\r\n                    </ng-template>\r\n                  </ng-container>\r\n                </mat-menu>\r\n              </div>\r\n              <div [hidden]=\"displayPanel\" style=\"display: flex;\r\n      /* width: 5%; */\r\n      text-align: center;\r\n      margin-right: 15px;\r\n      margin-top: 20px;position: inherit;\">\r\n                <span (click)=\"openPanel()\">\r\n                  <a target=\"_self\">\r\n                    <span class=\"material-icons\">\r\n                      keyboard_backspace\r\n                    </span>\r\n                  </a>\r\n                </span>\r\n              </div>\r\n            </dxc-box>\r\n          </div>\r\n          <ag-grid-angular #agGrid style=\"max-height: calc(100vh - 370px); min-height: 200px; height: 240px;\" id=\"myGrid\"\r\n\t\t  class=\"ag-theme-balham ag-grid\" [gridOptions]=\"gridOptions\"\r\n            (gridReady)=\"onGridReady($event)\" (columnResized)=\"onColumnResized($event)\"\r\n            (filterChanged)=\"onFilterChanged($event)\" (sortChanged)=\"onSortChanged($event)\"\r\n            (filterModified)=\"onFilterModified($event);\" [frameworkComponents]=\"frameworkComponents\"\r\n            [components]=\"components\" (selectionChanged)=\"onSelectionChanged($event)\" [rowSelection]=\"rowSelection\"\r\n            [suppressRowClickSelection]=\"true\" [defaultColDef]=\"defaultColDef\"\r\n            (firstDataRendered)=\"onFirstDataRendered($event)\" [floatingFilter]=\"false\">\r\n          </ag-grid-angular>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalVisibilityOpen\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"gridColumnModalVisibilityClose()\">\r\n  <h3 matSubheader>{{resource?.columndisplaylabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columndisplaysave\">\r\n    <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <dxc-checkbox [(checked)]=\"!column.hide\" [label]=\"column.headerName\" labelPosition=\"after\"\r\n        (checkedChange)=\"columnSelection(column)\">\r\n      </dxc-checkbox>\r\n      <mat-label>{{column.headerName}}</mat-label>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n\r\n<dxc-dialog *ngIf=\"gridColumnModalOpen\" isCloseVisible=\"true\" (onCloseClick)=\"gridColumnModalClose()\">\r\n  <h3 matSubheader>{{resource?.columneditlabel}}</h3>\r\n  <mat-divider></mat-divider>\r\n  <span matTooltip=\"resource?.columneditsave\">\r\n    <!-- <a target=\"_self\" (click)=\"saveState()\">\r\n      <img matPrefix class=\"prefixElement image-icon\" src=\"../assets/images/save-black-36dp.svg\" />\r\n    </a> -->\r\n    <assureclaims-common-button iconname=\"save\" (onclick)=\"saveState()\"></assureclaims-common-button>\r\n  </span>\r\n  <mat-list>\r\n    <mat-list-item *ngFor=\"let column of gridOptions.columnDefs\">\r\n      <mat-icon matListIcon>class</mat-icon>\r\n      <mat-form-field class=\"example-full-width\">\r\n        <mat-label>{{column.headerName}}</mat-label>\r\n        <input matInput placeholder=\"column.headerName\" [(ngModel)]=\"column.headerName\" (blur)=\"onHeaderChange(column)\">\r\n      </mat-form-field>\r\n    </mat-list-item>\r\n  </mat-list>\r\n</dxc-dialog>\r\n",
                 changeDetection: ChangeDetectionStrategy.OnPush,
                 styles: [".outer-div{background-color:#fff!important}.box-height{height:50px}.search-box{background-color:#617888!important;margin:2px}.paginator{float:right;position:absolute;right:4%}.bar-icon{display:-webkit-box;display:flex;float:right;height:50px;position:absolute;right:4%;top:3%}.bar-icon2{display:-webkit-box;display:flex;float:right;height:50px;position:absolute;right:2%;top:3%}.image-icon{display:block;margin-left:18px}dxc-paginator::ng-deep .paginator-container{display:-webkit-box;display:flex;height:50px;background-color:#d1d9e0!important}dxc-paginator::ng-deep .paginator-container button:disabled{background-color:transparent!important;opacity:.3!important}dxc-paginator::ng-deep .labels-container{display:-webkit-box;display:flex;width:100%;-webkit-box-pack:end;justify-content:flex-end;-webkit-box-align:center;align-items:center;margin:0 40px 0 20px;font-size:12px}dxc-paginator::ng-deep .mat-flat-button{padding:8px;min-width:calc(100% - 22px);border-radius:4px;width:100%;line-height:14px;font-size:8px;font-weight:500;white-space:normal;letter-spacing:1px}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}.nameSearch{width:100%;font-size:13px;padding:7px 10px;-webkit-transition:.25s;transition:.25s;background:0 0;outline:initial!important;border-radius:15px;line-height:1;border:1px solid #8f8f8f;color:#3a3a3a;height:initial}.card{border:initial;background:#fff;border-radius:.75rem;box-shadow:0 1px 15px rgba(0,0,0,.04),0 1px 6px rgba(0,0,0,.04)}.buttonHover{background-color:rgba(60,64,67,.08);border-radius:50%;padding:8px;outline:0}.numbers{background-color:rgba(60,64,67,.08);border-radius:4px;height:36px;min-width:80px;outline:0}.grid-card-body{padding:0!important}.grid-margin{margin:0!important}"]
             }] }
@@ -2993,6 +3420,7 @@ GridComponent.ctorParameters = () => [
 ];
 GridComponent.propDecorators = {
     field: [{ type: ViewChild, args: ['assuregrid', { read: ElementRef, static: false },] }],
+    searchComp: [{ type: ViewChild, args: ['searchcomp', { static: false },] }],
     gridId: [{ type: Input, args: ['gridid',] }],
     gridRequest: [{ type: Input, args: ['gridrequest',] }],
     respourceAPI: [{ type: Input, args: ['resource',] }],
@@ -3013,6 +3441,8 @@ GridComponent.propDecorators = {
 if (false) {
     /** @type {?} */
     GridComponent.prototype.field;
+    /** @type {?} */
+    GridComponent.prototype.searchComp;
     /** @type {?} */
     GridComponent.prototype.gridApi;
     /** @type {?} */
@@ -3292,400 +3722,6 @@ function isFirstColumn(params) {
     /** @type {?} */
     const thisIsFirstColumn = displayedColumns[0] === params.column;
     return thisIsFirstColumn;
-}
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/search/search.component.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/**
- * @record
- */
-function IFilter() { }
-if (false) {
-    /** @type {?} */
-    IFilter.prototype.field;
-    /** @type {?} */
-    IFilter.prototype.headerName;
-    /** @type {?} */
-    IFilter.prototype.chipText;
-    /** @type {?} */
-    IFilter.prototype.hide;
-    /** @type {?|undefined} */
-    IFilter.prototype.filter;
-    /** @type {?|undefined} */
-    IFilter.prototype.type;
-    /** @type {?|undefined} */
-    IFilter.prototype.value;
-}
-class SearchComponent {
-    /**
-     * @param {?} el
-     * @param {?} renderer
-     */
-    constructor(el, renderer) {
-        // // this.filteredCriteriaList = this.searchCtrl.valueChanges.pipe(
-        // //   startWith(null),
-        // //   map((filterCriteriaCol: IFilter | null) => filterCriteriaCol ?
-        // //     this._filter(filterCriteriaCol) : this.allCriteriaList.slice()));
-        this.el = el;
-        this.renderer = renderer;
-        this.filterList = new Array();
-        this.opertaor = ':';
-        this.widthcontent = 0;
-        this.searchEvent = new EventEmitter();
-        this.resultSet = new EventEmitter();
-        this.visible = true;
-        this.selectable = true;
-        this.removable = true;
-        this.separatorKeysCodes = [ENTER, COMMA];
-        this.searchCtrl = new FormControl();
-        this.resultDisplay = [];
-        this.result = new Array();
-        this.allCriteriaList = new Array();
-        this.chipCount = 0;
-        this.onFocus = (/**
-         * @param {?} event
-         * @return {?}
-         */
-        (event) => {
-            //// this.calcStyle();
-            this.searchEvent.emit(EAction.FOCUS);
-        });
-        this.onBlur = (/**
-         * @param {?} event
-         * @return {?}
-         */
-        (event) => {
-            // const chipWrapper = (this.el.nativeElement)
-            //   .querySelector('.mat-chip-list-wrapper');
-            // if (chipWrapper) {
-            //   chipWrapper.style.height = '40px';
-            //   chipWrapper.style.overflow = 'hidden';
-            // }
-            this.searchEvent.emit(EAction.BLUR);
-        });
-        this.onBlur1 = (/**
-         * @param {?} event
-         * @return {?}
-         */
-        (event) => {
-            this.searchEvent.emit(EAction.BLUR);
-        });
-        this.filteredCriteriaList = this.searchCtrl.valueChanges
-            .pipe(startWith(''), map((/**
-         * @param {?} value
-         * @return {?}
-         */
-        value => ((typeof value === 'string') || value === null) ? value : value.headerName)), map((/**
-         * @param {?} name
-         * @return {?}
-         */
-        name => name ? this._filter(name) : this.allCriteriaList.slice())));
-    }
-    /**
-     * @return {?}
-     */
-    ngAfterViewInit() {
-        setTimeout((/**
-         * @return {?}
-         */
-        () => {
-            /** @type {?} */
-            let el = this.field.nativeElement.querySelector('.mat-form-field-infix');
-            el.style.width = 'auto';
-            el.style['margin-left'] = '2%';
-            el = this.field.nativeElement.querySelector('input.mat-chip-input');
-            //// el.style.width = '800px';
-            el = this.field.nativeElement.querySelector('mat-form-field-flex');
-            if (el) {
-                el.style['background-color'] = '#23608a';
-                el.style['border-bottom'] = '2px solid white';
-            }
-        }));
-    }
-    /**
-     * @return {?}
-     */
-    ngOnInit() {
-    }
-    /**
-     * @param {?} changes
-     * @return {?}
-     */
-    ngOnChanges(changes) {
-        if (changes.filterList && (!changes.filterList.firstChange && (changes.filterList.previousValue !== changes.filterList.currentValue))) {
-            this.allCriteriaList = changes.filterList.currentValue;
-            /** @type {?} */
-            const filteredArray = this.allCriteriaList.filter((/**
-             * @param {?} filterCol
-             * @return {?}
-             */
-            (filterCol) => {
-                return filterCol.filter === true;
-            }));
-            this.allCriteriaList = filteredArray;
-        }
-    }
-    /**
-     * @param {?} event
-     * @return {?}
-     */
-    add(event) {
-        /** @type {?} */
-        const input = event.input;
-        /** @type {?} */
-        const value = event.value;
-        if ((value || '').trim()) {
-            /** @type {?} */
-            const searchCriteria = value.split(':');
-            if (searchCriteria.length === 2) {
-                if (value.split(':')[1] === '') {
-                    return;
-                }
-                /** @type {?} */
-                const valueFilter = this.allCriteriaList
-                    .filter((/**
-                 * @param {?} option
-                 * @param {?} index
-                 * @return {?}
-                 */
-                (option, index) => option.headerName.toLowerCase()
-                    .indexOf(searchCriteria[0].toLowerCase().trim()) === 0));
-                if (valueFilter && valueFilter.length === 1) {
-                    valueFilter[0].hide = true;
-                    /** @type {?} */
-                    const resultSet = {
-                        field: valueFilter[0].field,
-                        chipText: value,
-                        headerName: valueFilter[0].headerName,
-                        value: searchCriteria[1].trim(),
-                        type: valueFilter[0].type,
-                        hide: false
-                    };
-                    this.result.push(resultSet);
-                    this.resultDisplay.push(resultSet);
-                    this.searchEvent.emit(EAction.ADD);
-                    this.search();
-                }
-            }
-        }
-        if (input) {
-            input.value = '';
-        }
-        this.searchCtrl.setValue('');
-        setTimeout((/**
-         * @return {?}
-         */
-        () => {
-            this.calcStyle();
-        }), 0);
-    }
-    /**
-     * @return {?}
-     */
-    search() {
-        this.resultSet.emit(this.result);
-    }
-    /**
-     * @param {?} filterCriteriaCol
-     * @return {?}
-     */
-    remove(filterCriteriaCol) {
-        /** @type {?} */
-        const index = this.resultDisplay.indexOf(filterCriteriaCol);
-        /** @type {?} */
-        const resultIndex = this.result.indexOf(filterCriteriaCol);
-        if (index >= 0) {
-            for (let i = 0; i < this.allCriteriaList.length; i++) {
-                if (this.allCriteriaList[i].field.toLowerCase() === filterCriteriaCol.field.toLowerCase()) {
-                    this.allCriteriaList[i].hide = false;
-                    break;
-                }
-            }
-            this.resultDisplay.splice(index, 1);
-            this.result.splice(resultIndex, 1);
-            this.searchEvent.emit(EAction.REMOVE);
-        }
-        this.search();
-        setTimeout((/**
-         * @return {?}
-         */
-        () => {
-            this.calcStyle();
-        }), 0);
-    }
-    /**
-     * @param {?} event
-     * @return {?}
-     */
-    selected(event) {
-        //// this.resultDisplay.push(event.option.viewValue);
-        /** @type {?} */
-        let val = event.option.viewValue;
-        val = val.replace(':', '');
-        val += ':';
-        this.filterInput.nativeElement.value = val;
-        this.searchEvent.emit(EAction.ADD);
-        this.searchCtrl.setValue(null);
-    }
-    /**
-     * @param {?} user
-     * @return {?}
-     */
-    displayFn(user) {
-        return user && user.headerName ? user.headerName : '';
-    }
-    /**
-     * @private
-     * @param {?} name
-     * @return {?}
-     */
-    _filter(name) {
-        /** @type {?} */
-        const filterValue = name.toLowerCase();
-        return this.allCriteriaList.filter((/**
-         * @param {?} option
-         * @return {?}
-         */
-        option => option.headerName.toLowerCase().indexOf(filterValue) === 0));
-    }
-    /**
-     * @private
-     * @return {?}
-     */
-    calcStyle() {
-        /** @type {?} */
-        const chipElementList = ((/** @type {?} */ (this.el.nativeElement)))
-            .querySelectorAll('.mat-chip');
-        /** @type {?} */
-        let calcWidth = 0;
-        if (chipElementList) {
-            this.chipCount = 0;
-            // tslint:disable-next-line: prefer-for-of
-            for (let i = 0; i < chipElementList.length; i++) {
-                calcWidth += chipElementList[i].clientWidth;
-                if (calcWidth >= (this.widthcontent - 80)) {
-                    if (chipElementList.length === (i + 1) && calcWidth < (this.widthcontent - 80)) {
-                    }
-                    else {
-                        this.chipCount = chipElementList.length - i;
-                    }
-                    break;
-                }
-            }
-        }
-        if (calcWidth >= (this.widthcontent - 180)) {
-            /** @type {?} */
-            const chipWrapper = (this.el.nativeElement)
-                .querySelector('.mat-chip-list-wrapper');
-            if (chipWrapper) {
-                this.renderer.addClass(chipWrapper, 'content');
-                chipWrapper.style.height = '54px';
-                chipWrapper.style['overflow-y'] = 'auto';
-                // this.renderer.listen(chipWrapper, 'click', () => {
-                //   removewrapper(chipWrapper);
-                // });
-            }
-        }
-        else {
-            /** @type {?} */
-            const chipWrapper = (this.el.nativeElement)
-                .querySelector('.mat-chip-list-wrapper');
-            removewrapper(chipWrapper);
-        }
-    }
-}
-SearchComponent.decorators = [
-    { type: Component, args: [{
-                selector: 'assureclaims-common-search',
-                template: "<mat-form-field class=\"example-chip-list chipdxc\" #field (blur)=\"onBlur1($event)\">\r\n  <mat-chip-list #chipList aria-label=\"Filter selection\">\r\n    <mat-chip *ngFor=\"let selectedFilter of resultDisplay\" class=\"chipfilter\" [selectable]=\"selectable\"\r\n      [removable]=\"removable\" (removed)=\"remove(selectedFilter)\">\r\n      {{selectedFilter.chipText}}\r\n      <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n    </mat-chip>\r\n    <!-- <div *ngIf=\"chipCount > 0\" style=\"position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  line-height: 1; top: 12px;\">\r\n      <a target=\"_self\" id=\"gwt-debug-filterBox-Expand\" style=\"    color: #16b;\r\n      text-decoration: none;\">({{chipCount}})</a>\r\n    </div> -->\r\n    <!-- <div style=\"display: inline-flex;\">\r\n      <img matPrefix class=\"prefixElement\" src=\"../assets/images/search-white-18dp.svg\" (click)=\"search()\"\r\n        style=\"padding-left: 5px;\" />\r\n\r\n    </div> -->\r\n    <input class=\"searchcontainer\" (focus)=\"onFocus($event)\" (blur)=\"onBlur($event)\"\r\n      placeholder=\"{{resultDisplay.length > 0 ? 'Add more filter': 'Filter by column name....'}}\" #filterInput\r\n      [formControl]=\"searchCtrl\" [matAutocomplete]=\"auto\" [matChipInputFor]=\"chipList\"\r\n      [matChipInputSeparatorKeyCodes]=\"separatorKeysCodes\" (matChipInputTokenEnd)=\"add($event)\">\r\n  </mat-chip-list>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (optionSelected)=\"selected($event)\" [displayWith]=\"displayFn\">\r\n    <ng-container *ngFor=\"let filterCriteriaCol of filteredCriteriaList | async\">\r\n      <mat-option *ngIf=\"!filterCriteriaCol.hide\" [value]=\"filterCriteriaCol\">\r\n        {{filterCriteriaCol.headerName}}\r\n      </mat-option>\r\n    </ng-container>\r\n  </mat-autocomplete>\r\n</mat-form-field>\r\n",
-                styles: [".mat-form-field-infix{display:block;position:relative;-webkit-box-flex:1;flex:auto;min-width:0;width:100%}font{color:#fff}.searchcontainer{width:200px}@media (min-width:576px){.searchcontainer{width:200px}}@media (min-width:768px){.searchcontainer{width:400px}}@media (min-width:992px){.searchcontainer{width:700px}}mat-form-field::ng-deep .mat-form-field-infix{border-top:0!important}.chipfilter{margin-bottom:4%}.chipdxc{top:50%}"]
-            }] }
-];
-/** @nocollapse */
-SearchComponent.ctorParameters = () => [
-    { type: ElementRef },
-    { type: Renderer2 }
-];
-SearchComponent.propDecorators = {
-    filterList: [{ type: Input }],
-    opertaor: [{ type: Input }],
-    widthcontent: [{ type: Input }],
-    searchEvent: [{ type: Output }],
-    resultSet: [{ type: Output }],
-    filterInput: [{ type: ViewChild, args: ['filterInput', { static: false },] }],
-    field: [{ type: ViewChild, args: ['field', { read: ElementRef, static: false },] }],
-    matAutocomplete: [{ type: ViewChild, args: ['auto', { static: false },] }],
-    chiplist: [{ type: ViewChild, args: ['chipList', { read: ElementRef, static: false },] }]
-};
-if (false) {
-    /** @type {?} */
-    SearchComponent.prototype.filterList;
-    /** @type {?} */
-    SearchComponent.prototype.opertaor;
-    /** @type {?} */
-    SearchComponent.prototype.widthcontent;
-    /** @type {?} */
-    SearchComponent.prototype.searchEvent;
-    /** @type {?} */
-    SearchComponent.prototype.resultSet;
-    /** @type {?} */
-    SearchComponent.prototype.visible;
-    /** @type {?} */
-    SearchComponent.prototype.selectable;
-    /** @type {?} */
-    SearchComponent.prototype.removable;
-    /** @type {?} */
-    SearchComponent.prototype.separatorKeysCodes;
-    /** @type {?} */
-    SearchComponent.prototype.searchCtrl;
-    /** @type {?} */
-    SearchComponent.prototype.filteredCriteriaList;
-    /** @type {?} */
-    SearchComponent.prototype.resultDisplay;
-    /** @type {?} */
-    SearchComponent.prototype.result;
-    /** @type {?} */
-    SearchComponent.prototype.listenerHandler;
-    /** @type {?} */
-    SearchComponent.prototype.allCriteriaList;
-    /** @type {?} */
-    SearchComponent.prototype.chipCount;
-    /** @type {?} */
-    SearchComponent.prototype.filterInput;
-    /** @type {?} */
-    SearchComponent.prototype.field;
-    /** @type {?} */
-    SearchComponent.prototype.matAutocomplete;
-    /** @type {?} */
-    SearchComponent.prototype.chiplist;
-    /** @type {?} */
-    SearchComponent.prototype.onFocus;
-    /** @type {?} */
-    SearchComponent.prototype.onBlur;
-    /** @type {?} */
-    SearchComponent.prototype.onBlur1;
-    /**
-     * @type {?}
-     * @private
-     */
-    SearchComponent.prototype.el;
-    /**
-     * @type {?}
-     * @private
-     */
-    SearchComponent.prototype.renderer;
-}
-/**
- * @param {?} chipWrapper
- * @return {?}
- */
-function removewrapper(chipWrapper) {
-    chipWrapper.style.height = '';
-    chipWrapper.style.overflow = '';
-    chipWrapper.removeAllListeners();
 }
 
 /**
@@ -11025,7 +11061,7 @@ class ToolbarComponent {
 ToolbarComponent.decorators = [
     { type: Component, args: [{
                 selector: 'assureclaims-common-toolbar',
-                template: "<ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n  <assureclaims-common-button [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n    [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n    [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n    [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\" [title]=\"btn.title\"\r\n    [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\"></assureclaims-common-button>\r\n</ng-container>\r\n",
+                template: "<ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n  <assureclaims-common-button *ngIf=\"\r\n  buttonMapping[btn.rel] !== undefined && buttonMapping[btn.rel] !==''\"\r\n    [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n    [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n    [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n    [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\" [title]=\"btn.title\"\r\n    [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\"></assureclaims-common-button>\r\n</ng-container>\r\n",
                 styles: [""]
             }] }
 ];

@@ -61,7 +61,7 @@ export class ErrorComponent implements OnInit {
   ngOnInit() {
     this.activatedRoute.queryParams.subscribe(params => {
       const userId = params['staus'];
-      console.log(userId);
     });
+
   }
 }

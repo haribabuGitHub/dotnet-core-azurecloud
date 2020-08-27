@@ -1,3 +1,4 @@
+import { SearchComponent } from './../search/search.component';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
@@ -21,6 +22,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     private config;
     private changeDetecorRef;
     field: ElementRef;
+    searchComp: SearchComponent;
     gridApi: any;
     gridColumnApi: any;
     page: number;

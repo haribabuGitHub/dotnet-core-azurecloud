@@ -7,6 +7,9 @@ const routes: Routes = [
     path: 'logout', component: ErrorComponent
   },
   {
+    path: 'forbidden', component: ErrorComponent
+  },
+  {
     path: 'utilities', loadChildren: () =>
       import('../utilities/utilities.module').then(m => m.UtilitiesModule)
   }];

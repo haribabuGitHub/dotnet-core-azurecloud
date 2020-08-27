@@ -46,8 +46,10 @@ export declare class SearchComponent implements OnInit, OnChanges, AfterViewInit
     add(event: MatChipInputEvent): void;
     search(): void;
     remove(filterCriteriaCol: IFilter): void;
+    removeAll(): void;
     selected(event: MatAutocompleteSelectedEvent): void;
     displayFn(user: IFilter): string;
     private _filter;
+    private remoevFilterOption;
     private calcStyle;
 }

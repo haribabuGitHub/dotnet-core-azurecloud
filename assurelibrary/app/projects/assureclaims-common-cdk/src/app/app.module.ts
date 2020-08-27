@@ -1,3 +1,4 @@
+import { CookieService } from 'ngx-cookie-service';
 import { GridDemoComponent } from './grid-demo/grid-demo.component';
 import { ResizeService } from './../../../assureclaims-common/src/lib/components/size-detector.service';
 import { SizeDetectorComponent } from './../../../assureclaims-common/src/lib/components/size-detector/size-detector.component';
@@ -11,6 +12,7 @@ import { AppComponent } from './app.component';
 import { LabelModule } from './../../../assureclaims-common/src/lib/components/label/label.module';
 import { MatTabsModule, MatInputModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatSelectModule } from '@angular/material';
 import { AssureclaimsCommonModule } from './../../../assureclaims-common/src/lib/assureclaims-common.module';
+import { LocalStorageModule } from 'angular-2-local-storage';
 @NgModule({
    declarations: [
       AppComponent,
@@ -32,9 +34,13 @@ import { AssureclaimsCommonModule } from './../../../assureclaims-common/src/lib
       AssureclaimsCommonModule.forRoot(),
       LabelModule,
       LookupModule,
-      GridModule
+      GridModule,
+      LocalStorageModule.forRoot({
+        prefix: 'rma.csc.com',
+        storageType: 'localStorage'
+      })
    ],
-   providers: [ResizeService],
+   providers: [ResizeService, CookieService],
    bootstrap: [
       AppComponent
    ]

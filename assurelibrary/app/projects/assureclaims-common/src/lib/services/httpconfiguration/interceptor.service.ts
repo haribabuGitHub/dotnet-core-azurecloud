@@ -94,18 +94,22 @@ export class InterceptorService implements HttpInterceptor {
                 this._logService.Error(message, '');
               }
               else {
-                
+
                 this._loaderService.hide();
-               
-                
+
+
               }
 
             }
             catch (ex) {
             }
           }
-          if (error.status === 401 || error.status === 403) {
-            this.router.navigateByUrl('/logout?status=' + error.status);
+          if (error.status === 401) {
+            this.router.navigate
+              (['/logout'], { queryParams: { status: error.status } });
+          } else if (error.status === 403) {
+            this.router.navigate
+              (['/forbidden'], { queryParams: { status: error.status } });
           }
         }
       })
