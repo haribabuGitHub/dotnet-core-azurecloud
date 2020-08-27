@@ -677,6 +677,32 @@ export class GeneralsystemparameterService {
     return this._reqResource.createEnitiyPath(href);
   }
 
+  CalculateEnhNotesTime(formgroup: FormGroup) {
+    let daysduration = '';
+    if (formgroup.get('enhNoteTime').value != null && formgroup.get('txtDaysnHours').value != null) {
+
+      if (formgroup.get('enhNoteTime').value >= 24) {
+        let noOfDays = Math.floor(formgroup.get('enhNoteTime').value / 24);
+        let noOfHours = Math.floor(formgroup.get('enhNoteTime').value % 24);
+
+        let daysduration = noOfDays + " day" + (noOfDays > 1 ? "s" : " ") + (noOfHours > 0 ? (" " + noOfHours + " hour" + (noOfHours > 1 ? "s" : " ")) : " ");
+        formgroup.get('txtDaysnHours').setValue(daysduration);
+
+      }
+      else {
+        let daysduration = formgroup.get('enhNoteTime').value + " hour" + (formgroup.get('enhNoteTime').value > 1 ? "s" : " ");
+        formgroup.get('txtDaysnHours').setValue(daysduration);
+      }
+
+
+    }
+
+  }
+
+
+
+
+
   validateform(formgroup: FormGroup, resources: { [key: string]: string }): boolean {
     let isValidForm = true;
     if (formgroup.controls.autoPopulateDpt.value && formgroup.controls.autoFillDpteid.value.id <= 0) {
