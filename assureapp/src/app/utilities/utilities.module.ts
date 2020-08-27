@@ -60,8 +60,6 @@ import { RecordlimitsectionComponent } from './generalsystemparameter/recordlimi
 import { EmployeegeneralSectionComponent } from './generalsystemparameter/employee-general-section/employeegeneral-section.component';
 import { OdgSectionComponent } from './generalsystemparameter/odg-section/odg-section.component';
 import { ActivationcodeComponent } from './activationcode/activationcode/activationcode.component';
-import { MemoheightComponent } from './memoheight/memoheight/memoheight.component';
-
 import { TaskManagerSectionComponent } from './generalsystemparameter/task-manager-section/task-manager-section.component';
 import { ClaimDeletionSectionComponent } from './generalsystemparameter/claim-deletion-section/claim-deletion-section.component';
 import { TokenAccessSectionComponent } from './generalsystemparameter/token-access-section/token-access-section.component';
@@ -90,7 +88,7 @@ import { AmailSectionComponent } from './generalsystemparameter/amail-section/am
     OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
-    ClueReportingSectionComponent, ActivationcodeComponent, MemoheightComponent,TaskManagerSectionComponent,
+    ClueReportingSectionComponent, ActivationcodeComponent, TaskManagerSectionComponent,
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
     TokenAccessSectionComponent,
