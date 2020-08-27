@@ -30,7 +30,7 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_policySearchCount" [text]="resources.lblFetchRcrdPolicySrch"></assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number" labelPosition="after" id="policySearchCount" arialabelledby="lbl_policySearchCount"
+        <assureclaims-common-textinput type="number" (onBlur)="onChange('policySearchCount',this.parentFormGroup.get('policySearchCount').value)" min="1" max="999" labelPosition="after" id="policySearchCount" arialabelledby="lbl_policySearchCount"
           formControlName="policySearchCount">
         </assureclaims-common-textinput>
       </div>

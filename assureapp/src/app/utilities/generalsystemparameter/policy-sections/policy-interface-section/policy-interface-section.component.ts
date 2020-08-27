@@ -109,6 +109,23 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     });
   }
 
+  onChange = (name, value) => {
+    if (value !== '') {
+      value = parseInt(value);
+    }
+    if (name === 'policySearchCount') {
+      if (value == '' || value < 1) {
+        this.parentFormGroup.get('policySearchCount').setValue(1);
+      }
+      else if (value > 999) {
+        this.parentFormGroup.get('policySearchCount').setValue(999);
+      }
+      else {
+        this.parentFormGroup.get('policySearchCount').setValue(value);
+      }
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.getPolicySearchOptions = this.helper.policySearchOptions;
