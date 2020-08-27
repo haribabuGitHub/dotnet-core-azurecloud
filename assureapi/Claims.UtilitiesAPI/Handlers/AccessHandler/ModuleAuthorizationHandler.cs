@@ -106,7 +106,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
         {
             get
             {
-                return this.httpContext.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
+                return this.configKeys.GetValue<bool>("CloudDeployed") ? (this.httpContext.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
             }
         }
 
