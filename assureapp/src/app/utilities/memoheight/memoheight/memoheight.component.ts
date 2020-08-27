@@ -41,7 +41,7 @@ export class MemoheightComponent implements OnInit {
     });
 	
 	 this.helper.getResource().subscribe((response) => {
-     debugger;
+    
       this.resources = response._embedded.pageResources;
     });
 	
