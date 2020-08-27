@@ -129,7 +129,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
         //this.parentFormGroup.get('txtDaysnHours').setValue(value + 'hours');
       }
 
-      //this.CalculateEnhNotesTime();
+
       this.helper.CalculateEnhNotesTime(this.parentFormGroup);
 
     }
@@ -152,32 +152,6 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
 
   }
-
-  CalculateEnhNotesTime() {
-    let daysduration = '';
-    if (this.parentFormGroup.get('enhNoteTime').value != null && this.parentFormGroup.get('txtDaysnHours').value != null) {
-
-      if (this.parentFormGroup.get('enhNoteTime').value >= 24) {
-        let noOfDays = Math.floor(this.parentFormGroup.get('enhNoteTime').value / 24);
-        let noOfHours = Math.floor(this.parentFormGroup.get('enhNoteTime').value % 24);
-
-        let daysduration = noOfDays + " day" + (noOfDays > 1 ? "s" : " ") + (noOfHours > 0 ? (" " + noOfHours + " hour" + (noOfHours > 1 ? "s" : " ")) : " ");
-        this.parentFormGroup.get('txtDaysnHours').setValue(daysduration);
-
-      }
-      else {
-        let daysduration = this.parentFormGroup.get('enhNoteTime').value + " hour" + (this.parentFormGroup.get('enhNoteTime').value > 1 ? "s" : " ");
-        this.parentFormGroup.get('txtDaysnHours').setValue(daysduration);
-      }
-
-
-    }
-
-
-
-
-  }
-
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
