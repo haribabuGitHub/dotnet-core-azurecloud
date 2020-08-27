@@ -10,6 +10,9 @@
         <assureclaims-common-dropdown sizes="fitContent" id="useTempAccess" arialabelledby="lbl_useTempAccess" margin="small" [options]="licenceOptions"
           formControlName="useTempAccess"></assureclaims-common-dropdown>
       </div>
+      <div *ngIf= "tempAccessMode === -1" class="font-styling">
+        Ending {{parentFormGroup.get('tempAccessEval').value}}
+      </div>
     </div>
   </div>
   </div>

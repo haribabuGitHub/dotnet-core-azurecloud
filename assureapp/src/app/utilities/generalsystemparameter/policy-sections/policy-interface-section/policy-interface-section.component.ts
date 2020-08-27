@@ -14,6 +14,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
+  isConfirmation = false;
 
   constructor(private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
@@ -92,7 +93,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     });
 
     this.parentFormGroup.get('allowPolicySearch').valueChanges.subscribe((val) => {
-      if (val) {
+      if (val && this.isConfirmation == false) {
         const options = {
           title: this.resources.allowPolicySearchHeadingMessage,
           message: this.resources.allowPolicySearchMessage,
@@ -102,10 +103,12 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.confirmationDialogService.confirm(options);
         this.confirmationDialogService.confirmed().subscribe(confirmed => {
           if (confirmed) {
+            this.isConfirmation = true;
             this.parentFormGroup.get('allowPolicySearch').setValue(true);
           }
         });
       }
+    this.isConfirmation = false;
     });
   }
 
