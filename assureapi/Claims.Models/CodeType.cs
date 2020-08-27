@@ -8,6 +8,10 @@ namespace Claims.Models
     public class CodeType
     {
         [DataMember]
+        public int AutoID { get; set; }
+
+
+        [DataMember]
         public string ShortCode
         {
             get;
@@ -32,7 +36,7 @@ namespace Claims.Models
             set;
         }
         [DataMember]
-        public string ParentCode
+        public string ParentShortCode
         {
             get;
             set;
@@ -43,6 +47,15 @@ namespace Claims.Models
             get;
             set;
         }
+
+        [DataMember]
+        public string Parent
+        {
+            get;
+            set;
+        }
+
+        
     }
 
     public class PolicyCodeType : CodeType

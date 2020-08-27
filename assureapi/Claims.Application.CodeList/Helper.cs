@@ -8,6 +8,8 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Settings;
+using System.Linq;
+using System.Reflection;
 
 namespace Claims.Application.CodeList
 {
@@ -616,7 +618,7 @@ namespace Claims.Application.CodeList
                                               string p_sSortColumn, string p_sSortOrder, LocalCache p_ObjCache,
                                               bool p_bShowCodesInMultiplePages, int MAX_CODES_PER_PAGE, int iPolSystemId, bool bIsMobileAdjuster,
                                               bool m_bIsSecurityDatabase, bool CodesTable, Dictionary<string, object> sqlParameters, IConfiguration configuration,
-                                              ConnectionStrings connectionStrings)
+                                              ConnectionStrings connectionStrings, string parentCodefilter, bool bOracleCaseInSensitive)
         {
 
             int iStart = 0;
@@ -633,6 +635,7 @@ namespace Claims.Application.CodeList
             DataColumn column = null;
             DataColumn columnDesc = null;
             DbConnection p_ObjConn = null;
+            long pageCount = 0;
             try
             {
                 if (p_ObjCache == null)
@@ -751,14 +754,26 @@ namespace Claims.Application.CodeList
                 }
                 else
                 {
-                    lPageCount = lRecordCount / MAX_CODES_PER_PAGE;
-                    if ((lRecordCount % MAX_CODES_PER_PAGE) != 0)
-                        lPageCount += 1;
+                    if (p_sTableName.ToLower() == "states")
+                    {
+                        if ((!string.IsNullOrEmpty(p_sSortColumn) && p_sSortColumn.ToLower() != "country_id") || string.IsNullOrEmpty(p_sSortColumn))
+                        {
 
-                    if (p_lPageNumber == 1)
-                        lStartAt = 1;
-                    else
-                        lStartAt = ((p_lPageNumber - 1) * MAX_CODES_PER_PAGE) + 1;
+                            if (string.IsNullOrEmpty(parentCodefilter))
+                            {
+                                lStartAt = GetPageSize(p_lPageNumber, MAX_CODES_PER_PAGE, lRecordCount, out pageCount);
+                                lPageCount = pageCount;
+                            }
+                        }
+                    }
+                    else if ((!string.IsNullOrEmpty(p_sSortColumn) && p_sSortColumn.ToLower() != "short_code1") || string.IsNullOrEmpty(p_sSortColumn))
+                    {
+                        if (string.IsNullOrEmpty(parentCodefilter))
+                        {
+                            lStartAt = GetPageSize(p_lPageNumber, MAX_CODES_PER_PAGE, lRecordCount, out pageCount);
+                            lPageCount = pageCount;
+                        }
+                    }
                 }
                 lCounter = 0;
                 string sCodeId = string.Empty;
@@ -881,7 +896,13 @@ namespace Claims.Application.CodeList
                             sCodeDesc = sCodeDesc.Replace((char)34, ' ');
                             dtCodes.Rows[i][1] = sCodeDesc;
                         }
-                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                        if ((!string.IsNullOrEmpty(p_sSortColumn) && p_sSortColumn.ToLower() != "country_id") || string.IsNullOrEmpty(p_sSortColumn))
+                        {
+                            if (string.IsNullOrEmpty(parentCodefilter))
+                            {
+                                SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                            }
+                        }
                         int codeCountry = 0;
                         for (int i = 0; i < dtCodes.Rows.Count; i++)
                         {
@@ -893,7 +914,7 @@ namespace Claims.Application.CodeList
                             sParentCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
                             tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                             tmpcode.Desc = sCodeDesc;
-                            tmpcode.ParentCode = sParentCode.ToString();
+                            tmpcode.ParentShortCode = sParentCode.ToString();
                             codeCountry = p_ObjCache.GetCodeId(sParentCode, "COUNTRY");
                             tmpcode.parentDesc = p_ObjCache.GetCodeDesc(codeCountry);
                             oReserveStatus = DbFactory.ExecuteScalar(m_sConnectionString, "SELECT RES_STATUS_CODE FROM RESERVE_CURRENT WHERE CLAIM_ID=" + iClaimid + " AND RESERVE_TYPE_CODE=" + p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
@@ -903,8 +924,44 @@ namespace Claims.Application.CodeList
                                 sShortCodeStatus = p_ObjCache.GetShortCode(Conversion.ConvertObjToInt(oReserveStatus, m_iClientId));
 
                             }
+                            tmpcode.Parent = tmpcode.ParentShortCode + " " + tmpcode.parentDesc;
                             tmpcode.ShortCode = sShortCode;
                             retCodes.Codes.Add(tmpcode);
+                        }
+                        if ((!string.IsNullOrEmpty(parentCodefilter)) || (!string.IsNullOrEmpty(p_sSortColumn) && p_sSortColumn.ToLower() == "country_id"))
+                        {
+                            if (!string.IsNullOrEmpty(parentCodefilter))
+                            {
+                                if (bOracleCaseInSensitive)
+                                {
+                                    retCodes.Codes = retCodes.Codes.Where(x => x.Parent.IndexOf(parentCodefilter, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                                }
+                                else
+                                {
+                                    retCodes.Codes = retCodes.Codes.Where(x => x.Parent.Contains(parentCodefilter)).ToList();
+                                }
+                            }
+                            lStartAt = GetPageSize(p_lPageNumber, MAX_CODES_PER_PAGE, retCodes.Codes.Count, out pageCount);
+                            lPageCount = pageCount;
+                            lRecordCount = retCodes.Codes.Count;
+                            dtCodes = ToDataTable(retCodes.Codes);
+                            if(!string.IsNullOrEmpty(p_sSortColumn))
+                            {
+                                switch (p_sSortColumn.ToLower())
+                                {
+                                    case "state_id":
+                                        p_sSortColumn = "ShortCode";
+                                        break;
+                                    case "statename":
+                                        p_sSortColumn = "Desc";
+                                        break;
+                                    case "country_id":
+                                        p_sSortColumn = "Parent";
+                                        break;
+                                }
+                            }
+                            SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                            retCodes.Codes = ToListof<CodeType>(dtCodes);
                         }
                         break;
                     case "coverage_group":
@@ -935,9 +992,10 @@ namespace Claims.Application.CodeList
                             sParentCode = sParentCode.Replace((char)34, ' ');
                             tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                             tmpcode.Desc = sCodeDesc;
-                            tmpcode.ParentCode = sParentCode;
+                            tmpcode.ParentShortCode = sParentCode;
                             tmpcode.parentDesc = p_ObjCache.GetCodeDesc(p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                             tmpcode.ShortCode = sShortCode;
+                            tmpcode.Parent = sParentCode + " " + tmpcode.parentDesc;
                             retCodes.Codes.Add(tmpcode);
                         }
                         for (int i = 0; i < dtCodes.Rows.Count; i++)
@@ -945,8 +1003,16 @@ namespace Claims.Application.CodeList
                             sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
                             sCodeDesc = sCodeDesc.Replace((char)34, ' ');
                             dtCodes.Rows[i][1] = sCodeDesc;
+
                         }
-                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+
+                        if ((!string.IsNullOrEmpty(p_sSortColumn) && p_sSortColumn.ToLower() != "short_code1") || string.IsNullOrEmpty(p_sSortColumn))
+                        {
+                            if (string.IsNullOrEmpty(parentCodefilter))
+                            {
+                               SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                            }
+                        }
                         for (int i = 0; i < dtCodes.Rows.Count; i++)
                         {
                             dynamic tmpcode = new CodeType();
@@ -980,10 +1046,46 @@ namespace Claims.Application.CodeList
                             {
                                 tmpcode.RelatedCodeId = p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId));
                             }
-                            tmpcode.ParentCode = sParentCode;
+                            tmpcode.ParentShortCode = sParentCode;
                             tmpcode.parentDesc = p_ObjCache.GetCodeDesc(p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                             tmpcode.ShortCode = sShortCode;
+                            tmpcode.Parent = sParentCode + " " + tmpcode.parentDesc;
                             retCodes.Codes.Add(tmpcode);
+                        }
+                        if ((!string.IsNullOrEmpty(parentCodefilter)) || (!string.IsNullOrEmpty(p_sSortColumn) && p_sSortColumn.ToLower() == "short_code1") )
+                        {
+                            if (!string.IsNullOrEmpty(parentCodefilter))
+                            {
+                                if (bOracleCaseInSensitive)
+                                {
+                                    retCodes.Codes = retCodes.Codes.Where(x => x.Parent.IndexOf(parentCodefilter, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                                }
+                                else
+                                {
+                                    retCodes.Codes = retCodes.Codes.Where(x => x.Parent.Contains(parentCodefilter)).ToList();
+                                }
+                            }
+                            lStartAt = GetPageSize(p_lPageNumber, MAX_CODES_PER_PAGE, retCodes.Codes.Count, out pageCount);
+                            lPageCount = pageCount;
+                            lRecordCount = retCodes.Codes.Count;
+                            dtCodes = ToDataTable(retCodes.Codes);
+                            if (!string.IsNullOrEmpty(p_sSortColumn))
+                            {
+                                switch (p_sSortColumn.ToLower())
+                                {
+                                    case "short_code":
+                                        p_sSortColumn = "ShortCode";
+                                        break;
+                                    case "code_desc":
+                                        p_sSortColumn = "Desc";
+                                        break;
+                                    case "short_code1":
+                                        p_sSortColumn = "Parent";
+                                        break;
+                                }
+                            }
+                            SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
+                            retCodes.Codes = ToListof<CodeType>(dtCodes);
                         }
                         break;
                 }
@@ -1323,7 +1425,7 @@ namespace Claims.Application.CodeList
                 }
                 else
                 {
-                    sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence +  " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
                 }
             }
             else
@@ -1345,7 +1447,7 @@ namespace Claims.Application.CodeList
                     {
                         if (sysSettings.SearchCodeDescription == 0)
                         {
-                            sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence +  " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                            sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
                         }
                         else
                         {
@@ -1405,5 +1507,70 @@ namespace Claims.Application.CodeList
 
         }
 
+        private long GetPageSize(long p_lPageNumber, long MAX_CODES_PER_PAGE, long lRecordCount, out long pageCount)
+        {
+            long lStartAt = 0;
+            long lPageCount = lRecordCount / MAX_CODES_PER_PAGE;
+            if ((lRecordCount % MAX_CODES_PER_PAGE) != 0)
+                lPageCount += 1;
+
+            if (p_lPageNumber == 1)
+                lStartAt = 1;
+            else
+                lStartAt = ((p_lPageNumber - 1) * MAX_CODES_PER_PAGE) + 1;
+
+            pageCount = lPageCount;
+            return lStartAt;
+        }
+
+        private DataTable ToDataTable<T>(List<T> items)
+        {
+            DataTable dataTable = new DataTable(typeof(T).Name);
+            //Get all the properties by using reflection   
+            PropertyInfo[] Props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            foreach (PropertyInfo prop in Props)
+            {
+                //Setting column names as Property names  
+                dataTable.Columns.Add(prop.Name);
+            }
+            foreach (T item in items)
+            {
+                var values = new object[Props.Length];
+                for (int i = 0; i < Props.Length; i++)
+                {
+
+                    values[i] = Props[i].GetValue(item, null);
+                }
+                dataTable.Rows.Add(values);
+            }
+
+            return dataTable;
+        }
+
+        private static List<T> ToListof<T>(DataTable table) where T : new()
+        {
+            List<T> list = new List<T>();
+            var typeProperties = typeof(T).GetProperties().Select(propertyInfo => new
+            {
+                PropertyInfo = propertyInfo,
+                Type = Nullable.GetUnderlyingType(propertyInfo.PropertyType) ?? propertyInfo.PropertyType
+            }).ToList();
+
+            foreach (var row in table.Rows.Cast<DataRow>())
+            {
+                T obj = new T();
+                foreach (var typeProperty in typeProperties)
+                {
+                    object value = row[typeProperty.PropertyInfo.Name];
+                    object safeValue = value == null || DBNull.Value.Equals(value)
+                        ? null
+                        : Convert.ChangeType(value, typeProperty.Type);
+
+                    typeProperty.PropertyInfo.SetValue(obj, safeValue, null);
+                }
+                list.Add(obj);
+            }
+            return list;
+        }
     }
 }

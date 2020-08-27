@@ -22,7 +22,6 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Newtonsoft.Json.Schema;
 
     /// <summary>
     /// The Codes Controller.
@@ -192,10 +191,9 @@ namespace Claims.CodesAPI.Controllers
 
                 int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
                 int start = (FilterHelper.GetQueryString(this.Request, "start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "start")) : 0) + 1;
-
                 objLookupCodeList = new LookupCodeList();
 
-                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys)
+                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys, pageSize)
                 {
                     userid = this.UserLogin.UserId,
                     OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,
@@ -217,7 +215,7 @@ namespace Claims.CodesAPI.Controllers
                 }
 
                 this.codesListManager = objCodeList;
-                FilterHelper.SortingParam(p_objRequest);
+                FilterHelper.SortingParam(p_objRequest, p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                 {
                     FilterHelper.OracleCaseInsensitiveString(p_objRequest, this.UserLogin, this.sysSettings.OracleCaseIns);
@@ -235,7 +233,7 @@ namespace Claims.CodesAPI.Controllers
                     Helper.NoRecord(objLookupCodeList, start, pageSize);
                 }
 
-                return await Task.Run(() => Ok(objLookupCodeList));
+                return await Task.Run(() => this.Ok(objLookupCodeList));
             }
             finally
             {
@@ -269,9 +267,7 @@ namespace Claims.CodesAPI.Controllers
 
             Link link = new Link();
             List<Link> links = new List<Link>();
-            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
-            var schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
-            link.Schema = jsonSchemaGenerator.Generate(typeof(CodeTypeRequest));
+            var schema = NJsonSchema.JsonSchema.FromType<CodeTypeRequest>();
             object routeValues = null;
             routeValues = new { codetablename = tableName };
             int start = FilterHelper.GetQueryString(this.Request, "start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "start")) : 0;
@@ -284,14 +280,15 @@ namespace Claims.CodesAPI.Controllers
             }
             else
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys, this.isHttps) + "?start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys, this.isHttps);
             }
 
+            link.Schema = schema;
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
             links.Add(link);
 
-            var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "ClaimsCodes" };
+            var myAnonymousType = new { links = links, properties = schema.ActualProperties, title = "ClaimsCodes" };
             return this.Ok(myAnonymousType);
         }
     }

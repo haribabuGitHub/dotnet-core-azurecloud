@@ -25,13 +25,13 @@ namespace Claims.Application.CodeList.CodesManager
         {
             // default constructor is needed to inject dependency
         }
-        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration _configuration, ConnectionStrings connStrings)
+        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration _configuration, ConnectionStrings connStrings, int maxRecordOnPage)
         {
             connectionStrings = connStrings;
             m_sConnectionString = oLogin.objRiskmasterDatabase.ConnectionString;
             m_iClientId = p_iClientId;
             m_userLogin = oLogin;
-            MAX_CODES_PER_PAGE = GetMaxRecordsonPage();
+            MAX_CODES_PER_PAGE = maxRecordOnPage;
             m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
             configuration = _configuration;
             m_sLanguageCode = oLogin.objUser.NlsCode.ToString();
@@ -449,8 +449,8 @@ namespace Claims.Application.CodeList.CodesManager
                         else
                             sLimitsSQL = string.Empty;
 
-
                         sSQL.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC, C2.SHORT_CODE");
+
                         sSQL.Append(" FROM CODES_TEXT,GLOSSARY,CODES FULL OUTER JOIN CODES C2 ON CODES.RELATED_CODE_ID = C2.CODE_ID");
                         sSQL.Append(" WHERE GLOSSARY.SYSTEM_TABLE_NAME='" + p_sTableName.ToUpper() + "'");
                         sSQL.Append(" AND GLOSSARY.TABLE_ID=CODES.TABLE_ID");
@@ -1929,6 +1929,7 @@ namespace Claims.Application.CodeList.CodesManager
                     if (helper.IsMultiLingual(this.configuration))
                     {
                         sSQL = Helper.PrepareMultilingualQuery(sSQL.ToString(), p_sTableName, m_sLanguageCode, this.configuration);
+                        sqlParameters.Add("p_sTableName", p_sTableName);
                     }
                 }
 
@@ -1936,7 +1937,7 @@ namespace Claims.Application.CodeList.CodesManager
                                                     p_objRequest.TriggerDate, p_objRequest.FormName, p_objRequest.ShowCheckBox, p_objRequest.SortColumn, p_objRequest.SortOrder,
                                                      objCache, bShowCodesInMultiplePages, MAX_CODES_PER_PAGE, iPolSystemId,
                                                     bIsMobileAdjuster, m_bIsSecurityDatabase, this.CodesTable, sqlParameters, this.configuration,
-                                                    this.connectionStrings);
+                                                    this.connectionStrings, p_objRequest.ParentCode, bOracleCaseInSensitive);
 
                 sqlParameters.Clear();
             }
