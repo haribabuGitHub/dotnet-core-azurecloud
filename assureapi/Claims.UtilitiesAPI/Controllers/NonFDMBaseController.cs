@@ -21,6 +21,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.ActionConstraints;
     using Microsoft.AspNetCore.Mvc.Controllers;
@@ -33,6 +34,11 @@ namespace Claims.UtilitiesAPI.Controllers
     /// </summary>
     public abstract class NonFDMBaseController : ControllerBase
     {
+        /// <summary>
+        /// Gets or sets Request Scheme.
+        /// </summary>
+        private readonly bool isHttps = false;
+
         /// <summary>
         /// Lock Object.
         /// </summary>
@@ -120,12 +126,19 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="connectionStringProvider">connectionString List.</param>
         /// <param name="env">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        public NonFDMBaseController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment env, IActionDescriptorCollectionProvider actionDescriptorProvider)
+        /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        public NonFDMBaseController(
+            IConfiguration configuration,
+            IConnectionStringProvider connectionStringProvider,
+            IWebHostEnvironment env,
+            IActionDescriptorCollectionProvider actionDescriptorProvider,
+            IHttpContextAccessor httpContextAccessor)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.hostingEnv = env;
             this.actionDescriptorProvider = actionDescriptorProvider;
+            this.isHttps = httpContextAccessor.HttpContext.Request.IsHttps;
         }
 
         /// <summary>
@@ -1338,7 +1351,7 @@ namespace Claims.UtilitiesAPI.Controllers
                         if (!string.IsNullOrEmpty(httpVerb))
                         {
                             link = new Link();
-                            link.Href = this.Url.Link(entry.Key, null);
+                            link.Href = CommonFunctions.FormatHref(this.Url.Link(entry.Key, null), this.configKeys, this.isHttps);
                             link.Method = httpVerb;
                             link.Rel = httpVerb == "GET" ? Enums.RelType.FETCH.ToString() : Enums.RelType.SAVE.ToString();
                             links.Add(link);
