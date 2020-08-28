@@ -33,6 +33,7 @@ namespace Claims.UtilitiesAPI.Helpers
         internal List<ActivationCodeParams> PreSaveValidation(GeneralSystemParameter objGeneralSystemParameter, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            objSettings.SaveSystemSettings();
             objGeneralSystemParameter.PSOEventIdList = new List<int>();
             foreach (Codes code in objGeneralSystemParameter.PSOEventTypes)
             {
@@ -159,7 +160,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.UseIncidentCollection != 0 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_INCIDENT_DATA")) != objGeneralSystemParameter.UseIncidentCollection && this.CheckActivationCode("USEINCIDENTCOLLECTION", objGeneralSystemParameter.UseIncidentCollectionActivationCode, userLogin))
+            if (objGeneralSystemParameter.UseIncidentCollection == -2 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_INCIDENT_DATA")) != objGeneralSystemParameter.UseIncidentCollection && this.CheckActivationCode("USEINCIDENTCOLLECTION", objGeneralSystemParameter.UseIncidentCollectionActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEINCIDENTCOLLECTION";
@@ -222,7 +223,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.UseToken != 0 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TOKEN")) != objGeneralSystemParameter.UseToken && this.CheckActivationCode("USETOKEN", objGeneralSystemParameter.UseTokenActivationCode, userLogin))
+            if (objGeneralSystemParameter.UseToken == -2 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TOKEN")) != objGeneralSystemParameter.UseToken && this.CheckActivationCode("USETOKEN", objGeneralSystemParameter.UseTokenActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETOKEN";
@@ -231,7 +232,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-            if (objGeneralSystemParameter.UseTempAccess != 0 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TEMP_ACCESS_LINK")) != objGeneralSystemParameter.UseTempAccess && this.CheckActivationCode("USETEMPACCESS", objGeneralSystemParameter.UseTempAccessActivationCode, userLogin))
+            if (objGeneralSystemParameter.UseTempAccess == -2 && Conversion.ConvertStrToInteger(objSettings.RetrieveSystemSettings("USE_TEMP_ACCESS_LINK")) != objGeneralSystemParameter.UseTempAccess && this.CheckActivationCode("USETEMPACCESS", objGeneralSystemParameter.UseTempAccessActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USETEMPACCESS";

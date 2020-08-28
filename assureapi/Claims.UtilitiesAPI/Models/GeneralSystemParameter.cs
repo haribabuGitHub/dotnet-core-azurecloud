@@ -864,6 +864,15 @@ namespace Claims.UtilitiesAPI.Models
         public string TokenApiHitCount { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [TokenApiHit].
+        /// </summary>
+        /// <value>
+        ///   The Token Hit Count.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='TokenApiHit']")]
+        public int TokenApiHit { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [Mode Token ApiHit].
         /// </summary>
         /// <value>
