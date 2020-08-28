@@ -1,11 +1,11 @@
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { MemoHeightService } from './../memoheight.service';
+//import { MemoHeightService } from './../memoheight.service';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 
 
 interface IMemoHeight {
-  
+  // memoresources:{ [key: string]: string };
   memoheightval: any;
 
 }
@@ -13,24 +13,24 @@ interface IMemoHeight {
 @Component({
   selector: 'app-memoheight',
   templateUrl: './memoheight.component.html',
-  styleUrls: ['./memoheight.component.scss'],
-  providers: [MemoHeightService]
+  styleUrls: ['./memoheight.component.scss']
+
 })
 export class MemoheightComponent implements OnInit {
-  resources: any;
+  //resources: any;
+  @Input() memoresources: { [key: string]: string };
   @Input() isCloseVisible: true;
-  
   @Input() memoheightval: any;
   memoheightCss: any;
   @Output() onClose: EventEmitter<IMemoHeight>;
   public memoHeightForm: FormGroup;
 
-  
-  memoHeight: IMemoHeight = {memoheightval: 1 };
+
+  memoHeight: IMemoHeight = { memoheightval: 1 };
   loadSpinner = false;
 
- 
-  constructor(private helper: MemoHeightService, private fb: FormBuilder) {
+
+  constructor(private fb: FormBuilder) {
     this.onClose = new EventEmitter<IMemoHeight>();
   }
 
@@ -39,16 +39,8 @@ export class MemoheightComponent implements OnInit {
       memoHeightvalue: [1]
 
     });
-	
-	 this.helper.getResource().subscribe((response) => {
-    
-      this.resources = response._embedded.pageResources;
-    });
-	
+
     this.memoHeight.memoheightval = this.memoheightval;
-    //let height =  this.parentFormGroup.get('memoHeight').value;
-
-
     this.memoHeightForm.get('memoHeightvalue').setValue(this.memoHeight.memoheightval);
 
     this.memoheightCss = this.memoHeightForm.get('memoHeightvalue').value + 'px';

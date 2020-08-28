@@ -13,6 +13,7 @@ export class FreeTextSectionComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
   ismemoVisible = false;
   memoheightval = '';
+  memoresources = {};
   orghLevel: any;
   constructor(private helper: GeneralsystemparameterService) { }
 
@@ -44,13 +45,14 @@ export class FreeTextSectionComponent implements OnInit, OnChanges {
 
   openmemoPopup = () => {
     this.ismemoVisible = true;
+    this.memoresources = this.resources;
     this.memoheightval = this.parentFormGroup.get('memoHeight').value;
-    
+
   };
 
   closeClick = (val: { [key: string]: string }) => {
     this.parentFormGroup.get('memoHeight').setValue(val.memoheightval);
-    
+
     this.ismemoVisible = false;
   }
 
