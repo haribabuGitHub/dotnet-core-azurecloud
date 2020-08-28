@@ -3,9 +3,7 @@
 // </copyright>
 namespace Claims.ResourceAPI.Helpers
 {
-    using System.Collections;
     using System.Collections.Generic;
-    using System.Dynamic;
     using System.Linq;
     using Claims.Common;
     using Claims.Models;
@@ -19,79 +17,6 @@ namespace Claims.ResourceAPI.Helpers
     public class ResourceHelper
     {
         /// <summary>
-        /// Local ResourceType enum.
-        /// </summary>
-        public enum LocalResourceType
-        {
-            /// <summary>
-            /// The labels.
-            /// </summary>
-            Lables = 0,
-
-            /// <summary>
-            /// The alertmessage.
-            /// </summary>
-            AlertMessages = 1,
-
-            /// <summary>
-            /// The toolbar.
-            /// </summary>
-            Tooltips = 2,
-
-            /// <summary>
-            /// The buttons.
-            /// </summary>
-            Buttons = 4,
-
-            /// <summary>
-            /// The dropdown.
-            /// </summary>
-            Dropdown = 13,
-        }
-
-        /// <summary>
-        /// Global ResourceType enum.
-        /// </summary>
-        public enum GlobalResourceType
-        {
-            /// <summary>
-            /// The inlinemessage.
-            /// </summary>
-            InlineMessages = 0,
-
-            /// <summary>
-            /// The alertmessage.
-            /// </summary>
-            AlertMessages = 1,
-
-            /// <summary>
-            /// The errormessage.
-            /// </summary>
-            ErrorMessages = 3,
-
-            /// <summary>
-            /// The toolbartooltip.
-            /// </summary>
-            ToolbarTooltip = 4,
-        }
-
-        /// <summary>
-        /// ResourceType ENUM.
-        /// </summary>
-        public enum ResType
-        {
-            /// <summary>
-            /// The inlinemessage.
-            /// </summary>
-            LOCAL = 0,
-
-            /// <summary>
-            /// The alertmessage.
-            /// </summary>
-            GLOBAL = 1,
-        }
-
-        /// <summary>
         /// Formats the resonse.
         /// </summary>
         /// <param name="pageResources">The page resources.</param>
@@ -101,23 +26,22 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="configuration">The configuration.</param>
         /// <param name="httpContextAccessor">The HTTP context accessor.</param>
         /// <returns>the object of HalResources model class.</returns>
-        internal HalResources FormatResourceResonse(dynamic pageResources, int start, int pageSize, HttpRequest request, IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        internal HalResources FormatResourceResonse(Dictionary<string, object> pageResources, int start, int pageSize, HttpRequest request, IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
         {
-            var resource = ((IEnumerable)pageResources).Cast<object>().ToList();
             HalResources halResources = new HalResources();
-            if (resource.Count > 0)
+            if (pageResources.Count > 0)
             {
-                var resourcePerPage = new ExpandoObject() as IDictionary<string, object>;
-                halResources.Total = resource.Count;
-                var resourceData = ((IEnumerable)pageResources).Cast<object>().Skip(start * pageSize).Take(pageSize).ToList();
+                Dictionary<string, object> resourcePerPage = new Dictionary<string, object>();
+                halResources.Total = pageResources.Count;
+                var resourceData = pageResources.Skip(start * pageSize).Take(pageSize).ToList();
 
                 resourceData.ForEach(keyValue =>
                 {
                     resourcePerPage.Add(
-                         ((KeyValuePair<string, object>)keyValue).Key, new Resource()
+                         keyValue.Key, new Resource()
                          {
-                             Description = ((Resource)((KeyValuePair<string, object>)keyValue).Value).Description,
-                             Type = ((Resource)((KeyValuePair<string, object>)keyValue).Value).Type,
+                             Description = ((Resource)keyValue.Value).Description,
+                             Type = ((Resource)keyValue.Value).Type,
                          });
                 });
 
@@ -130,7 +54,7 @@ namespace Claims.ResourceAPI.Helpers
             else
             {
                 halResources.Total = 0;
-                halResources.Embedded.PageResources = new Dictionary<string, string>();
+                halResources.Embedded.PageResources = new Dictionary<string, object>();
                 halResources.CurrentPageNumber = 1;
                 halResources.Start = start;
                 halResources.Count = 0;
@@ -138,86 +62,6 @@ namespace Claims.ResourceAPI.Helpers
             }
 
             return halResources;
-        }
-
-        /// <summary>
-        /// Gets the type of the resource.
-        /// </summary>
-        /// <param name="resourceType">Type of the resource.</param>
-        /// <param name="type">The type.</param>
-        /// <returns>the string value.</returns>
-        internal string GetResourceType(string resourceType, string type)
-        {
-            string resourceTypeText = string.Empty;
-
-            switch (resourceType.ToUpper())
-            {
-                case "LOCAL":
-                    {
-                        switch (type)
-                        {
-                            case "0":
-                                {
-                                    return LocalResourceType.Lables.ToString();
-                                }
-
-                            case "1":
-                                {
-                                    return LocalResourceType.AlertMessages.ToString();
-                                }
-
-                            case "2":
-                                {
-                                    return LocalResourceType.Tooltips.ToString();
-                                }
-
-                            case "4":
-                                {
-                                    return LocalResourceType.Buttons.ToString();
-                                }
-
-                            case "13":
-                                {
-                                    return LocalResourceType.Dropdown.ToString();
-                                }
-
-                            default:
-                                {
-                                    return type;
-                                }
-                        }
-                    }
-
-                    break;
-                case "GLOBAL":
-                    {
-                        switch (type)
-                        {
-                            case "0":
-                                {
-                                    return GlobalResourceType.InlineMessages.ToString();
-                                }
-                            case "1":
-                                {
-                                    return GlobalResourceType.AlertMessages.ToString();
-                                }
-                            case "3":
-                                {
-                                    return GlobalResourceType.ErrorMessages.ToString();
-                                }
-                            case "4":
-                                {
-                                    return GlobalResourceType.ToolbarTooltip.ToString();
-                                }
-                            default:
-                                {
-                                    return type;
-                                }
-                        }
-                    }
-            }
-
-            return resourceTypeText;
         }
 
         /// <summary>

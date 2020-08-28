@@ -200,7 +200,7 @@ namespace Claims.ResourceAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = CommonFunctions.GetQueryStrings(this.Request);
             string start = string.Empty;
-            start = requestParams.TryGetValue("start", out start) ? start : "0";
+            start = requestParams.TryGetValue("_start", out start) ? start : "0";
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
@@ -212,7 +212,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             else
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageId", new { pageid = pageid }), this.configKeys, this.isHttps) + "?start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageId", new { pageid = pageid }), this.configKeys, this.isHttps) + "?_start=" + start;
             }
 
             link.Title = "Load Resources data";
@@ -232,7 +232,7 @@ namespace Claims.ResourceAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = CommonFunctions.GetQueryStrings(this.Request);
             string start = string.Empty;
-            start = requestParams.TryGetValue("start", out start) ? start : "0";
+            start = requestParams.TryGetValue("_start", out start) ? start : "0";
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
@@ -244,7 +244,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             else
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys, this.isHttps) + "?start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("PageResourcesByPageName", new { pagename = pagename }), this.configKeys, this.isHttps) + "?_start=" + start;
             }
 
             link.Title = "Load Resources data";
@@ -263,7 +263,7 @@ namespace Claims.ResourceAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = CommonFunctions.GetQueryStrings(this.Request);
             string start = string.Empty;
-            start = requestParams.TryGetValue("start", out start) ? start : "0";
+            start = requestParams.TryGetValue("_start", out start) ? start : "0";
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
@@ -275,7 +275,7 @@ namespace Claims.ResourceAPI.Controllers
             }
             else
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + "?start=" + start;
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("GetGlobalResources", null), this.configKeys, this.isHttps) + "?_start=" + start;
             }
 
             link.Title = "Load Global Resources data";
@@ -292,13 +292,14 @@ namespace Claims.ResourceAPI.Controllers
         [Route("pages/{pageid:int}/resources", Name = "PageResourcesByPageId")]
         public IActionResult GetResourceByPageId([FromRoute]int pageid)
         {
-            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            int numberPerPage = this.Request.Query.TryGetValue("_num", out StringValues number) ? Convert.ToInt32(number) : this.pageSize;
+            int start = this.Request.Query.TryGetValue("_start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
             string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
             ResourceHelper helper = new ResourceHelper();
-            dynamic resources = this.resource.GetResourcesForPage(pageid, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            Dictionary<string, object> resources = this.resource.GetLocalResourcesForPage(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys, pageid, string.Empty, this.LanguageCode);
             switch (format)
             {
-                case "ux":
+                case "all":
                     {
                         Resources pageResources = new Resources();
                         pageResources.Embedded.PageResources = resources;
@@ -307,7 +308,7 @@ namespace Claims.ResourceAPI.Controllers
 
                 default:
                     {
-                        return new OkObjectResult(helper.FormatResourceResonse(resources, start, this.pageSize, this.Request, this.configKeys, this.httpContextAccessor));
+                        return new OkObjectResult(helper.FormatResourceResonse(resources, start, numberPerPage, this.Request, this.configKeys, this.httpContextAccessor));
                     }
             }
         }
@@ -322,13 +323,14 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetResourceByPageName([FromRoute]string pagename)
         {
             ResourceHelper helper = new ResourceHelper();
-            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            int numberPerPage = this.Request.Query.TryGetValue("_num", out StringValues number) ? Convert.ToInt32(number) : this.pageSize;
+            int start = this.Request.Query.TryGetValue("_start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
             string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
             int pageId = CommonFunctions.GetPageId(this.connectionStringKeys.ViewDataSource, pagename, this.ClientId);
-            dynamic resources = this.resource.GetResourcesForPage(pageId, string.Empty, this.LanguageCode, this.ClientId, this.configKeys, this.connectionStringKeys);
+            Dictionary<string, object> resources = this.resource.GetLocalResourcesForPage(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys, pageId, string.Empty, this.LanguageCode);
             switch (format)
             {
-                case "ux":
+                case "all":
                     {
                         Resources pageResources = new Resources();
                         pageResources.Embedded.PageResources = resources;
@@ -337,7 +339,7 @@ namespace Claims.ResourceAPI.Controllers
 
                 default:
                     {
-                        return new OkObjectResult(helper.FormatResourceResonse(resources, start, this.pageSize, this.Request, this.configKeys, this.httpContextAccessor));
+                        return new OkObjectResult(helper.FormatResourceResonse(resources, start, numberPerPage, this.Request, this.configKeys, this.httpContextAccessor));
                     }
             }
         }
@@ -363,13 +365,14 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetGlobalResources()
         {
             ResourceHelper helper = new ResourceHelper();
-            int start = this.Request.Query.TryGetValue("start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            int numberPerPage = this.Request.Query.TryGetValue("_num", out StringValues number) ? Convert.ToInt32(number) : this.pageSize;
+            int start = this.Request.Query.TryGetValue("_start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
             string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
-            return new OkObjectResult(this.resource.GetGlobalResources(format, start, this.pageSize, this.Request, this.configKeys, this.httpContextAccessor, this.UserLogin, this.connectionStringKeys));
+            return new OkObjectResult(this.resource.GetGlobalResources(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.configKeys, format, start, numberPerPage, this.Request, this.httpContextAccessor, this.UserLogin, this.connectionStringKeys));
         }
 
         /// <summary>
-        /// Deletes the resources.
+        /// Delete the resources.
         /// </summary>
         /// <param name="key">The key.</param>
         /// <returns>bool value.</returns>
@@ -378,13 +381,9 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult DeleteResources(string key)
         {
             bool success = default(bool);
-            CommonFunctions.CacheTable cacheObject = new CommonFunctions.CacheTable(this.UserLogin.ClientId, this.configKeys);
-            if (cacheObject.ContainsKey(key))
-            {
-                cacheObject.Remove(key);
-                success = true;
-            }
-
+            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configKeys, this.connectionStringKeys);
+            localCache.RemoveAnyKeyFromCache(key);
+            success = true;
             return new OkObjectResult(success);
         }
     }

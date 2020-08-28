@@ -11,6 +11,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using System.Linq;
 
 namespace Claims.Common
 {
@@ -20,6 +21,25 @@ namespace Claims.Common
     /// </summary>
     public class LocalCache : IDisposable
     {
+        /// <summary>
+        /// The populate dictionary.
+        /// </summary>
+        private Action<string, string, Dictionary<string, string>> populateDictionary = (key, value, dictionary) => { dictionary.Add(key, value); };
+
+        /// <summary>
+        /// The format resource key.
+        /// </summary>
+        private Func<int, int, string, string> formatResourceKey = (pageId, reseorceType, resourceKey) => { return string.Format("{0}|^|{1}|^|{2}", pageId, reseorceType, resourceKey); };
+
+        /// <summary>
+        /// The s data separator/
+        /// </summary>
+        private string[] sDataSeparator = { "|^|" };
+
+        /// <summary>
+        /// The append error code.
+        /// </summary>
+        private Func<int, string> appendErrorCode = keyId => keyId.Equals(default(int)) ? string.Empty : string.Format("rmA-{0}", keyId);
         private bool isDisposed = false;
         protected CacheTable m_Cache = null;
         protected DynCacheTable m_DynCache = null;        
@@ -214,8 +234,80 @@ namespace Claims.Common
             }
         }
         #endregion CacheTable and DynCacheTable Property
-
+        
         #region Public Functions
+
+        /// <summary>
+        /// Gets the resources for page based on PageId.
+        /// </summary>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="pageName">The Page Name.</param>
+        /// <param name="userLanguageCode">The user language code.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <param name="configKeys">AppSetting Keys.</param>
+        /// <param name="connectionStringKeys">Connnection StringKeys.</param>
+        /// <returns>dictionary value.</returns>
+        public Dictionary<string, object> GetLocalResourcesByPage(string sKey, int pageId, string pageName, string userLanguageCode)
+        {
+            Dictionary<string, object> localResource = new Dictionary<string, object>();
+
+            Dictionary<string, string> resourcesValuesFromDB;
+            if (m_Cache.ContainsKey(sKey))
+            {
+                resourcesValuesFromDB = m_Cache.RetriveValue<Dictionary<string, string>>(sKey);
+                SetResourceData(pageId, localResource, resourcesValuesFromDB);
+            }
+            else
+            {
+                Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+                string sBaseLangCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+                string sSQL;
+                if (pageId > 0)
+                {
+                    sSQL = "SELECT PAGE_ID, LOCAL_RESOURCE_ID, RESOURCE_KEY, RESOURCE_VALUE, RESOURCE_TYPE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE PAGE_ID = ~PAGEID~ AND (LANGUAGE_ID = ~USERLANGUAGECODE~ OR LANGUAGE_ID = ~BASELANGUAGECODE~)";
+                    sqlParameters.Add("PAGEID", pageId);
+                    sqlParameters.Add("USERLANGUAGECODE", userLanguageCode);
+                    sqlParameters.Add("BASELANGUAGECODE", sBaseLangCode);
+                }
+                else
+                {
+                    sSQL = "SELECT PAGE_ID, LOCAL_RESOURCE_ID, RESOURCE_KEY, RESOURCE_VALUE, RESOURCE_TYPE, LANGUAGE_ID FROM LOCAL_RESOURCE WHERE PAGE_NAME = ~PAGENAME~ AND (LANGUAGE_ID = ~USERLANGUAGECODE~ OR LANGUAGE_ID = ~BASELANGUAGECODE~)";
+                    sqlParameters.Add("PAGENAME", pageName);
+                    sqlParameters.Add("USERLANGUAGECODE", userLanguageCode);
+                    sqlParameters.Add("BASELANGUAGECODE", sBaseLangCode);
+                }
+
+                resourcesValuesFromDB = PopulateUserLanguageDictionary(pageId, userLanguageCode, sSQL, sqlParameters, m_iClientId, localConfig, connectionStrings);
+                m_Cache.Add(sKey, resourcesValuesFromDB);
+                SetResourceData(pageId, localResource, resourcesValuesFromDB);
+            }
+
+            return localResource;
+        }
+
+        /// <summary>
+        /// Gets the global resources.
+        /// </summary>
+        /// <param name="key">The key.</param>
+        /// <param name="languageCode">The language code.</param>
+        /// <returns></returns>
+        public Dictionary<string, object> GetGlobalResources(string key, int languageCode)
+        {
+            Dictionary<string, object> globalResource = new Dictionary<string, object>();
+
+            if (m_Cache.ContainsKey(key))
+            {
+                globalResource = m_Cache.RetriveValue<Dictionary<string, object>>(key);
+            }
+            else
+            {
+                globalResource = GetGlobalResourcesByLanguage(languageCode);
+                m_Cache.Add(key, globalResource);
+            }
+
+            return globalResource;
+        }
+
         public void Clear(int p_iClientId, IConfiguration configJson)
         {
             m_Cache = new CacheTable(this.DbConnectionString, p_iClientId, configJson);
@@ -2885,6 +2977,7 @@ namespace Claims.Common
         #endregion Public Functions
 
         #region Private functions
+
         /// <summary>
         /// Get Base Connection String through pattern matching
         /// </summary>
@@ -2899,7 +2992,334 @@ namespace Claims.Common
             string strMatchValue = regExMatch.Groups[GROUP_NAME].Value;
             return strMatchValue;
         }
-        #endregion
 
+        /// <summary>
+        /// Populates the user language dictionary.
+        /// </summary>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="userLanguageCode">The user language code.</param>
+        /// <param name="sqlQuery">The SQL query.</param>
+        /// <param name="sqlParameters">The SQL parameters.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns></returns>
+        private Dictionary<string, string> PopulateUserLanguageDictionary(int pageId, string userLanguageCode, string sqlQuery, Dictionary<string, object> sqlParameters, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            Dictionary<string, string> languageCodes = new Dictionary<string, string>();
+            Dictionary<string, string> baseLanguageCodes = new Dictionary<string, string>();
+            string sBaseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string isShowErrorCode = configKeys.GetValue<string>("ShowErrorCode");
+            string resourceKey = string.Empty;
+            string resourceValue = string.Empty;
+            bool success = default(bool);
+            string viewConnectionString = string.Empty;
+            try
+            {
+                viewConnectionString = connectionStringKeys.ViewDataSource;
+                using (DbReader reader = DbFactory.ExecuteReader(viewConnectionString, sqlQuery, sqlParameters))
+                {
+                    while (reader.Read())
+                    {
+                        if (pageId.Equals(default(int)))
+                        {
+                            pageId = reader.GetInt("PAGE_ID");
+                        }
+
+                        resourceKey = formatResourceKey(pageId, reader.GetInt("RESOURCE_TYPE"), reader.GetString("RESOURCE_KEY"));
+                        resourceValue = reader.GetInt("RESOURCE_TYPE").Equals(1) ?
+                            string.Format("{0}:{1}", appendErrorCode(reader.GetInt("LOCAL_RESOURCE_ID")), reader.GetString("RESOURCE_VALUE")) :
+                            reader.GetString("RESOURCE_VALUE");
+                        if (isShowErrorCode.ToUpper() != "TRUE")
+                        {
+                            if (resourceValue.StartsWith("rmA-"))
+                            {
+                                resourceValue = resourceValue.Substring(resourceValue.IndexOf(":") + 1);
+                            }
+                        }
+
+                        populateDictionary(resourceKey, resourceValue, reader.GetInt("LANGUAGE_ID").Equals(Conversion.CastToType<int>(userLanguageCode, out success)) ? languageCodes : baseLanguageCodes);
+                    }
+                }
+
+                if (pageId.Equals(63))
+                {
+                    string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE,LANGUAGE_ID FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY IN ('AlreadyOpenedZone','sevenTabAlreadyOpened','threeTabAlreadyOpened')", userLanguageCode);
+
+                    using (DbReader reader = DbFactory.GetDbReader(viewConnectionString, sSQL))
+                    {
+                        while (reader.Read())
+                        {
+                            resourceKey = formatResourceKey(pageId, reader.GetInt("RESOURCE_TYPE"), reader.GetString("RESOURCE_KEY"));
+                            if (isShowErrorCode.ToUpper() == "TRUE")
+                            {
+                                resourceValue = string.Format("{0}:{1}", appendErrorCode(reader.GetInt("GLOBAL_RESOURCE_ID")), reader.GetString("RESOURCE_VALUE"));
+                            }
+                            else
+                            {
+                                resourceValue = reader.GetString("RESOURCE_VALUE");
+                            }
+
+                            populateDictionary(resourceKey, resourceValue, reader.GetInt("LANGUAGE_ID").Equals(Conversion.CastToType<int>(userLanguageCode, out success)) ? languageCodes : baseLanguageCodes);
+                        }
+                    }
+                }
+
+                baseLanguageCodes.ToList().FindAll(x => !languageCodes.ContainsKey(x.Key)).ForEach(keyPair => { languageCodes.Add(keyPair.Key, keyPair.Value); });
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+            return languageCodes;
+        }
+
+        /// <summary>
+        /// Gets the global resources by language.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns></returns>
+        private Dictionary<string, object> GetGlobalResourcesByLanguage(int languageCode)
+        {
+            Dictionary<string, object> globalResource = new Dictionary<string, object>();
+            string baseLanguageCode = localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|').First();
+            string showErrorCode = localConfig.GetValue<string>("ShowErrorCode");
+            try
+            {
+                string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", languageCode);
+                using (DbReader reader = DbFactory.GetDbReader(connectionStrings.ViewDataSource, sSQL))
+                {
+                    while (reader.Read())
+                    {
+                        if (reader.GetInt32("RESOURCE_TYPE") == 0)
+                        {
+                            globalResource.Add(
+                               reader.GetString("RESOURCE_KEY"), new Resource()
+                               {
+                                   Description = reader.GetString("RESOURCE_VALUE"),
+                                   Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                               });
+                        }
+                        else
+                        {
+                            if (showErrorCode.ToUpper() == "TRUE")
+                            {
+                                globalResource.Add(
+                                  reader.GetString("RESOURCE_KEY"), new Resource()
+                                  {
+                                      Description = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                      Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                  });
+                            }
+                            else
+                            {
+                                globalResource.Add(
+                                  reader.GetString("RESOURCE_KEY"), new Resource()
+                                  {
+                                      Description = reader.GetString("RESOURCE_VALUE"),
+                                      Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                  });
+                            }
+                        }
+                    }
+                }
+
+                if (globalResource.Count == 0)
+                {
+                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
+                    using (DbReader reader = DbFactory.GetDbReader(connectionStrings.ViewDataSource, sSQL))
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.GetInt32("RESOURCE_TYPE") == 0)
+                            {
+                                globalResource.Add(
+                              reader.GetString("RESOURCE_KEY"), new Resource()
+                              {
+                                  Description = reader.GetString("RESOURCE_VALUE"),
+                                  Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                              });
+                            }
+                            else
+                            {
+                                StringComparer strInvCmp = StringComparer.InvariantCultureIgnoreCase;
+                                globalResource.Add(
+                              reader.GetString("RESOURCE_KEY"), new Resource()
+                              {
+                                  Description = strInvCmp.Equals(showErrorCode, "TRUE") ? AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE") : reader.GetString("RESOURCE_VALUE"),
+                                  Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                              });
+                            }
+                        }
+                    }
+
+                    return globalResource;
+                }
+
+                sSQL = string.Format("SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
+                int iCount = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStrings.ViewDataSource, sSQL));
+                if (globalResource.Count != iCount)
+                {
+                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1})", baseLanguageCode, languageCode);
+                    using (DbReader reader = DbFactory.GetDbReader(connectionStrings.ViewDataSource, sSQL))
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader.GetInt32("RESOURCE_TYPE") == 0)
+                            {
+                                globalResource.Add(
+                              reader.GetString("RESOURCE_KEY"), new Resource()
+                              {
+                                  Description = reader.GetString("RESOURCE_VALUE"),
+                                  Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                              });
+                            }
+                            else
+                            {
+                                globalResource.Add(
+                                 reader.GetString("RESOURCE_KEY"), new Resource()
+                                 {
+                                     Description = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                     Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                 });
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return globalResource;
+        }
+
+        /// <summary>
+        /// Appends the error code.
+        /// </summary>
+        /// <param name="sKeyID">The s key identifier.</param>
+        /// <returns></returns>
+        private string AppendErrorCode(string sKeyID)
+        {
+            if (string.IsNullOrEmpty(sKeyID))
+            {
+                return string.Empty;
+            }
+            else
+            {
+                sKeyID = "rmA-" + sKeyID;
+                return sKeyID;
+            }
+        }
+
+        /// <summary>
+        /// Sets the resource data.
+        /// </summary>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="localResource">The local resource.</param>
+        /// <param name="resourcesValuesFromDB">The resources values from database.</param>
+        private void SetResourceData(int pageId, Dictionary<string, object> localResource, Dictionary<string, string> resourcesValuesFromDB)
+        {
+            Dictionary<string, string> resCacheByKeyPage = resourcesValuesFromDB.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string).ToDictionary(dict => dict.Key, dict => dict.Value);
+            if (resCacheByKeyPage != null && resCacheByKeyPage.Count > 0)
+            {
+                resCacheByKeyPage.ToList().ForEach(keyValue =>
+                {
+                    localResource.Add(
+                        !string.IsNullOrEmpty(keyValue.Key) && keyValue.Key.Split(this.sDataSeparator, StringSplitOptions.RemoveEmptyEntries).Length > 1
+                        ? keyValue.Key.Split(this.sDataSeparator, StringSplitOptions.RemoveEmptyEntries)[2] : keyValue.Key, new Resource()
+                        {
+                            Description = keyValue.Value,
+                            Type = this.GetResourceType(Enums.ResType.LOCAL.ToString(), keyValue.Key.Split(this.sDataSeparator, StringSplitOptions.RemoveEmptyEntries)[1]),
+                        });
+                });
+            }
+        }
+
+        /// <summary>
+        /// Gets the type of the resource.
+        /// </summary>
+        /// <param name="resourceType">Type of the resource.</param>
+        /// <param name="type">The type.</param>
+        /// <returns>the string value.</returns>
+        private string GetResourceType(string resourceType, string type)
+        {
+            string resourceTypeText = string.Empty;
+
+            switch (resourceType.ToUpper())
+            {
+                case "LOCAL":
+                    {
+                        switch (type)
+                        {
+                            case "0":
+                                {
+                                    return Enums.LocalResourceType.Lables.ToString();
+                                }
+
+                            case "1":
+                                {
+                                    return Enums.LocalResourceType.AlertMessages.ToString();
+                                }
+
+                            case "2":
+                                {
+                                    return Enums.LocalResourceType.Tooltips.ToString();
+                                }
+
+                            case "4":
+                                {
+                                    return Enums.LocalResourceType.Buttons.ToString();
+                                }
+
+                            case "13":
+                                {
+                                    return Enums.LocalResourceType.Dropdown.ToString();
+                                }
+
+                            default:
+                                {
+                                    return type;
+                                }
+                        }
+                    }
+
+                    break;
+                case "GLOBAL":
+                    {
+                        switch (type)
+                        {
+                            case "0":
+                                {
+                                    return Enums.GlobalResourceType.InlineMessages.ToString();
+                                }
+                            case "1":
+                                {
+                                    return Enums.GlobalResourceType.AlertMessages.ToString();
+                                }
+                            case "3":
+                                {
+                                    return Enums.GlobalResourceType.ErrorMessages.ToString();
+                                }
+                            case "4":
+                                {
+                                    return Enums.GlobalResourceType.ToolbarTooltip.ToString();
+                                }
+                            default:
+                                {
+                                    return type;
+                                }
+                        }
+                    }
+            }
+
+            return resourceTypeText;
+        }
+
+        #endregion
     }
 }

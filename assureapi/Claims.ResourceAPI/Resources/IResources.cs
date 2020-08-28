@@ -4,6 +4,7 @@
 namespace Claims.ResourceAPI.Resources
 {
     using System.Collections.Generic;
+    using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.Security;
@@ -18,14 +19,13 @@ namespace Claims.ResourceAPI.Resources
         /// <summary>
         /// Gets the resources for page.
         /// </summary>
+        /// <param name="localCache">The local cache.</param>
         /// <param name="pageId">The page identifier.</param>
         /// <param name="pageName">Name of the page.</param>
         /// <param name="userLanguageCode">The user language code.</param>
         /// <param name="clientId">The client identifier.</param>
-        /// <param name="configKeys">The configuration keys.</param>
-        /// <param name="connectionStringKeys">The connection string keys.</param>
-        /// <returns>the dictionary value.</returns>
-        public dynamic GetResourcesForPage(int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+        /// <returns></returns>
+        public Dictionary<string, object> GetLocalResourcesForPage(string connectionString, int clientId, IConfiguration configuration, ConnectionStrings connectionStringProvider, int pageId, string pageName, string userLanguageCode);
 
         /// <summary>
         /// Gets the state of the grid.
@@ -49,6 +49,6 @@ namespace Claims.ResourceAPI.Resources
         /// <param name="userLogin">The user login.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <returns>the object of GlobalResourcesHalModel class.</returns>
-        public GlobalResources GetGlobalResources(string format, int start, int pageSize, HttpRequest request, IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys);
+        public GlobalResources GetGlobalResources(string connectionString, IConfiguration configuration, string format, int start, int pageSize, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys);
     }
 }

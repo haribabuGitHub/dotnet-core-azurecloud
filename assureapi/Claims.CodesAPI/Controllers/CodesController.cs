@@ -49,24 +49,25 @@ namespace Claims.CodesAPI.Controllers
         }
 
         /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
+        /// <summary>
         /// Gets the userlogin.
         /// </summary>
         /// <value>
         /// The user login.
         /// </value>
-        public UserLogin UserLogin
-        {
+        public UserLogin UserLogin{
             get
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
                     this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
-
                 return this.userLogin;
-            }
-        }
-
+                }
+                }
         /// <summary>
         /// Gets clientid.
         /// </summary>

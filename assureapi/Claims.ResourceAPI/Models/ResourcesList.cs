@@ -15,7 +15,7 @@ namespace Claims.ResourceAPI.Models
         /// </summary>
         public ResourcesList()
         {
-            this.PageResources = new Dictionary<string, string>();
+            this.PageResources = new Dictionary<string, object>();
         }
 
         /// <summary>
@@ -24,6 +24,6 @@ namespace Claims.ResourceAPI.Models
         /// <value>
         /// The page resources.
         /// </value>
-        public dynamic PageResources { get; set; }
+        public Dictionary<string, object> PageResources { get; set; }
     }
 }

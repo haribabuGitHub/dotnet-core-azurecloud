@@ -1,7 +1,7 @@
 ﻿// <copyright file="Resource.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.ResourceAPI.Models
+namespace Claims.Models
 {
     /// <summary>
     /// Resource model class.

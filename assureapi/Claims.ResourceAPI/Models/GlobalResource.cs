@@ -3,6 +3,8 @@
 // </copyright>
 namespace Claims.ResourceAPI.Models
 {
+    using System.Collections.Generic;
+
     /// <summary>
     /// GlobalResource model class.
     /// </summary>
@@ -14,6 +16,6 @@ namespace Claims.ResourceAPI.Models
         /// <value>
         /// The global resources.
         /// </value>
-        public dynamic GlobalResources { get; set; }
+        public Dictionary<string, object> GlobalResources { get; set; }
     }
 }
