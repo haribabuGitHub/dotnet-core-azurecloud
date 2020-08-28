@@ -43,6 +43,11 @@
         /// </summary>
         public string ParentCode { get; set; }
 
+       /// <summary>
+        /// Parent.
+        /// </summary>
+       public string Parent { get; set; }
+
 
     }
 
