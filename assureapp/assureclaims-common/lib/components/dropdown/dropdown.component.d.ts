@@ -23,6 +23,7 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     label: string;
     margin: any;
     size: string;
+    arialabelledby: string;
     onChange: EventEmitter<any>;
     renderedValue: string | string[];
     onSelect: (val: any) => void;

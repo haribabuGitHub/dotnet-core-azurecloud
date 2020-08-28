@@ -24,6 +24,7 @@ export declare class DxcSelectComponent implements OnChanges {
     label: string;
     margin: any;
     size: string;
+    arialabelledby: string;
     onChange: EventEmitter<any>;
     renderedValue: any;
     iconsToShow: string[];
