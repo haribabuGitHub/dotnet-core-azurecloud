@@ -58,7 +58,7 @@ export class AppInitializer {
             ea089/pUH3xO6P6PXFH1pq3tituSAHYT6jlLCn8ELh59OxNmT8wwLeABoUq3dx9CVPEK3YcXUWGWZFM0cWtdUo9UuhpxrJzIQkOy2nJeKzjCqBFZKcFIjgR59rSTXs=`,
         HELPLINK: '',
         REQUIRED: RequiredFormat.BORDER,
-        ButtonIcon: { "save": "save" },
+        ButtonIcon: { "save": "save", "SAVE": "save" },
         Settings: {},
         Resource: {}
       });
