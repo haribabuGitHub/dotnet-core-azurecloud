@@ -19,6 +19,7 @@ export class ActivationcodeComponent implements OnInit {
   @Input() name: string;
   @Input() isCloseVisible: true;
   @Input() value: false;
+  @Input('notetext') noteText = '';
   @Output() onClose: EventEmitter<IActivateCode>;
   public licenceActivationForm: FormGroup;
 

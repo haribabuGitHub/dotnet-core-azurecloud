@@ -32,6 +32,7 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     resultChange: EventEmitter<IUsers | Array<IUsers>>;
     result: any;
     resultValue: any;
+    lookupTypeValues: typeof ELookupType;
     selectedIndex: number;
     selectedTab: EUserLookupOptions;
     allowMyUsers: boolean;

@@ -59,6 +59,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   }
 
   resultValue;
+  lookupTypeValues = ELookupType;
   selectedIndex: number = 0;
   selectedTab: EUserLookupOptions;
   allowMyUsers: boolean = false;

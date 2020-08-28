@@ -1,6 +1,6 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'assureclaims-common';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
@@ -36,10 +36,10 @@ const GridStateRequest: IRequest = {
   templateUrl: './amail-section.component.html',
   styleUrls: ['./amail-section.component.scss']
 })
-export class AmailSectionComponent implements OnInit {
+export class AmailSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
-
+  @Input() onLoad: boolean;
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -53,9 +53,7 @@ export class AmailSectionComponent implements OnInit {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-
     let url = '';
-
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
     this.reserveTypeRequest.url = url;
 
@@ -123,6 +121,12 @@ export class AmailSectionComponent implements OnInit {
         this.parentFormGroup.get('amaliReserveSubType').disable();
       }
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.amaliBankOption = this.helper.bankAccountOption;
+    }
   }
 
 }

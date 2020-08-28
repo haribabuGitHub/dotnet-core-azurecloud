@@ -5,6 +5,7 @@ export declare class ButtonComponent implements OnInit {
     title: string;
     position: string;
     disabled: boolean;
+    border: boolean;
     onclick: EventEmitter<any>;
     constructor();
     ngOnInit(): void;

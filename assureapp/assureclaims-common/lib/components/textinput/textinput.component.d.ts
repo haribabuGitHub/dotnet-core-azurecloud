@@ -14,6 +14,8 @@ export declare class TextinputComponent implements OnInit, ControlValueAccessor 
     min: number;
     maxLength: number;
     minLength: number;
+    toolTip: string;
+    toolTipPosition: string;
     max: number;
     label: string;
     assistiveText: string;

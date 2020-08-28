@@ -4,16 +4,17 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_strataWare" [text]="resources.lblUseStrataWare"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="strataWare" labelPosition="after"
-        arialabelledby="lbl_strataWare" formControlName="strataWare">
+        <assureclaims-common-checkbox id="strataWare" labelPosition="after" arialabelledby="lbl_strataWare"
+          formControlName="strataWare">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enableSingleuser" [text]="resources.lblUseSnglUse4StrataWare"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_enableSingleuser" [text]="resources.lblUseSnglUse4StrataWare">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="enableSingleuser" labelPosition="after"
-        arialabelledby="lbl_enableSingleuser" formControlName="enableSingleuser">
+        <assureclaims-common-checkbox id="enableSingleuser" labelPosition="after" arialabelledby="lbl_enableSingleuser"
+          formControlName="enableSingleuser">
         </assureclaims-common-checkbox>
 
 
@@ -22,34 +23,43 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_StratawareUserName" [text]="resources.lblUser"></assureclaims-common-label>
       <div>
-      
+        <!--
 
-        <assureclaims-common-user-lookup
+        <assureclaims-common-user-lookup [label]="resources.lblUser"
         [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]"
          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
          id="StratawareUserName" arialabelledby="lbl_StratawareUserName"
         [lookuptype]="lookupType.SINGLE" [usergridrequest]="userGridRequest"
-        [usergridstaterequest]="userGridStateRequest" 
+        [usergridstaterequest]="userGridStateRequest"  [groupgridstaterequest]="groupGridStateRequest"
         [resourcerequest]="resourceRequest" formControlName="stratawareUserName">
-      </assureclaims-common-user-lookup>
-
+      </assureclaims-common-user-lookup> -->
+        <assureclaims-common-user-lookup [label]="resources.lblUser"
+          [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]" id="stratawareUserName"
+          arialabelledby="lbl_StratawareUserName" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest"
+          [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest"
+          [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="stratawareUserName">
+        </assureclaims-common-user-lookup>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_stratawareConsumerUrl" [text]="resources.lblCnsumrSrvcURL"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_stratawareConsumerUrl" [text]="resources.lblCnsumrSrvcURL">
+      </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="stratawareConsumerUrl" labelPosition="after"
-        arialabelledby="lbl_stratawareConsumerUrl" formControlName="stratawareConsumerUrl">
+          arialabelledby="lbl_stratawareConsumerUrl" formControlName="stratawareConsumerUrl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_stratwareServiceUrl" [text]="resources.lblSrvcProviderURL"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_stratwareServiceUrl" [text]="resources.lblSrvcProviderURL">
+      </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="stratwareServiceUrl" labelPosition="after"
-        arialabelledby="lbl_stratwareServiceUrl" formControlName="stratwareServiceUrl">
+          arialabelledby="lbl_stratwareServiceUrl" formControlName="stratwareServiceUrl">
         </assureclaims-common-textinput>
       </div>
     </div>

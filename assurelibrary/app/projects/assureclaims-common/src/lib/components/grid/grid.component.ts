@@ -1025,7 +1025,7 @@ function SimpleCellRenderer(params) {
   const eButton = eDiv.querySelectorAll('.btn-simple')[0];
 
   eButton.addEventListener('click', () => {
-    params.context.componentParent.gridEventCall(params.colDef, params.data, 'click')
+    params.context.componentParent.gridEventCall(params.colDef, params.data, 'click');
   });
 
   return eDiv;
