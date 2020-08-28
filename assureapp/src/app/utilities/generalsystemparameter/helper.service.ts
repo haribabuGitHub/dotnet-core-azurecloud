@@ -306,12 +306,12 @@ export class GeneralsystemparameterService {
       useTempAccess: [0],
       useTempAccessActivationCode: [''], //doubt
       privacySettingsText: [''], //doubt
-      enableSingleuser: [false], //doubt
-      stratawareUserName: [[{}]], //doubt
-      stratawareUserID: [0], //doubt
-      useEntityRole: [false], //dout
+      enableSingleuser: [{ value: false, disabled: true }],
+      stratawareUserName: [[{}]],
+      stratawareUserID: [0],
+      useEntityRole: [false],
       stratawareConsumerUrl: [''],
-      stratwareServiceUrl: [''], //doubt
+      stratwareServiceUrl: [''],
 
       //execSummaryinOfflineMode: [false],
       //fasLocationFileList: [],
@@ -361,9 +361,7 @@ export class GeneralsystemparameterService {
       amaliBankAcc: [{ value: 0, disabled: true }, Validators.required],
       amaliReserveType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       amaliTransType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      amaliReserveSubType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-
-
+      amaliReserveSubType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }],
       xybionThirdPartIdentifier: [{ value: '', disabled: true }, Validators.required],
       noteTypeForMail: [''],
       useInsuredClaimDept: [false],
@@ -569,14 +567,6 @@ export class GeneralsystemparameterService {
       { name: 'xybionsettingmodule', title: resource.xybionsettingmodule },
     ]);
     return thirdPartySectionList;
-  }
-
-  getxybionOptionList() {
-    const xybionBankOptions = List<any>([{ label: 'ew', value: 5 }, { label: 'ICIC', value: 3 },
-    { label: 'MKEFTBankAcc', value: 4 },
-    { label: 'new bank Dec19', value: 7 },
-    { label: 'yer', value: 6 }])
-    return xybionBankOptions;
   }
 
   get licenceOptions() {

@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TextinputComponent } from './textinput.component';
 import {  DXCInputTextModule } from 'dxc-ngx-cdk';
-import { MatInputModule, MatCheckboxModule } from '@angular/material';
+import { MatInputModule, MatCheckboxModule, MatTooltipModule } from '@angular/material';
 
 
 @NgModule({
@@ -13,6 +13,7 @@ import { MatInputModule, MatCheckboxModule } from '@angular/material';
     CommonModule,
     ReactiveFormsModule,
     MatInputModule,
+    MatTooltipModule,
     MatCheckboxModule,
     DXCInputTextModule,
     ButtonModule

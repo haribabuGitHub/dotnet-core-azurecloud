@@ -168,7 +168,7 @@
         </mat-tab>
         <mat-tab style="height: 100vh" [attr.aria-label]="resources?.lblTabAssureModule">
           <ng-template mat-tab-label>
-            <mat-icon style="margin-right: 10px;">policy</mat-icon>{{resources?.lblTabAssureModule}}
+            <mat-icon style="margin-right: 10px;">foundation</mat-icon>{{resources?.lblTabAssureModule}}
             <a target="_self" (click)="changedisplay()">
               <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
                 ` </mat-icon>
@@ -300,7 +300,8 @@
                     </app-strataware-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'amalimodule'">
-                    <app-amail-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    <app-amail-section [resources]="resources" [parentFormGroup]="generalsettingForm"
+                      [onLoad]="isFormDataLoaded">
                     </app-amail-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'odgmodule'">

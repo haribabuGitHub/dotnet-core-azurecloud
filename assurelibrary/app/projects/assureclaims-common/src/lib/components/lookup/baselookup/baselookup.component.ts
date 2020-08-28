@@ -157,6 +157,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
       case EventType.CLICK:
         // this.setResult(ev.data);
         this.result = ev.data;
+        this.lookupDisplayFn(this.result);
         this.lookupEvent.emit(Action.ADD);
         this.isPanelOpen = !this.isPanelOpen;
         break;
@@ -332,9 +333,9 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
             this.lookupDisplayFn(element);
           });
         }
-      }
-      else {
+      } else {
         this.resultValue = updatedElement;
+        this.lookupDisplayFn(this.resultValue);
       }
     }
     else {

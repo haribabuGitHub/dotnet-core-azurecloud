@@ -32,6 +32,8 @@ export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterVi
     min: number;
     margin: any;
     size: string;
+    toolTip: string;
+    toolTipPosition: string;
     arialabelledby: string;
     onClickSuffix: EventEmitter<any>;
     onClickPrefix: EventEmitter<any>;

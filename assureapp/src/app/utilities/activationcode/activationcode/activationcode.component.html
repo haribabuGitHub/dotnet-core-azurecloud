@@ -39,6 +39,9 @@
             </mat-spinner> -->
           </div>
         </div>
+        <div class="row alert alert-info" *ngIf="noteText !== ''">
+          <p>{{noteText}}</p>
+        </div>
       </div>
     </form>
   </div>

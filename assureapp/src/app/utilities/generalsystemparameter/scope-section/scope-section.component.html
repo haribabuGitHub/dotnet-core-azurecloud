@@ -1,82 +1,74 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-     
+
       <assureclaims-common-label id="lbl_useScope" [text]="resources.lblUseScope">
-	  </assureclaims-common-label>
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="useScope" labelPosition="after" 
-        arialabelledby="lbl_useScope" formControlName="useScope">
+        <assureclaims-common-checkbox id="useScope" labelPosition="after" arialabelledby="lbl_useScope"
+          formControlName="useScope">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-     
       <assureclaims-common-label id="lbl_scopeUrl" [text]="resources.lblScopeUrl"
-      [required]="this.parentFormGroup.get('useScope').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('useScope').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="scopeUrl" labelPosition="after" 
-        arialabelledby="lbl_scopeUrl" formControlName="scopeUrl">
+        <assureclaims-common-textinput id="scopeUrl" labelPosition="after" arialabelledby="lbl_scopeUrl"
+          formControlName="scopeUrl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-     
+
       <assureclaims-common-label id="lbl_eventTypeCode" [text]="resources.lblEventType"
-      [required]="this.parentFormGroup.get('useScope').value">
-    </assureclaims-common-label>
-      
+        [required]="this.parentFormGroup.get('useScope').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup id="eventTypeCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_eventTypeCode" 
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeCodeRequest" [gridstaterequest]="gridStateRequest"
-      [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
+        <assureclaims-common-code-lookup id="eventTypeCode" [label]="resources.lblEventType" [mode]="lookupMode.GRID"
+          [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_eventTypeCode" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="eventTypeCodeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblEventStatus" id="lbl_eventStatusCode"
-      [required]="this.parentFormGroup.get('useScope').value">
-    </assureclaims-common-label>
-      
+        [required]="this.parentFormGroup.get('useScope').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup id="eventStatusCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-          arialabelledby="lbl_eventStatusCode" 
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventStatusCodeRequest" [gridstaterequest]="gridStateRequest"
-      [resourcerequest]="resourceRequest"
-          formControlName="eventStatusCode">
+        <assureclaims-common-code-lookup id="eventStatusCode" [label]="resources.lblEventStatus"
+          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_eventStatusCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventStatusCodeRequest"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="eventStatusCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-     
       <assureclaims-common-label [text]="resources.lblDepartment" id="lbl_departmentCode"
-      [required]="this.parentFormGroup.get('useScope').value">
-    </assureclaims-common-label>
-      
+        [required]="this.parentFormGroup.get('useScope').value">
+      </assureclaims-common-label>
       <div>
-       <assureclaims-common-orghlookup id="departmentCode" arialabelledby="lbl_departmentCode"
-        [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE"
-        [topnode]="topNode" formControlName="departmentCode" [resourcerequest]="orghResource">
-      </assureclaims-common-orghlookup>
+        <assureclaims-common-orghlookup id="departmentCode" [label]="resources.lblDepartment"
+          arialabelledby="lbl_departmentCode" [label]="resources?.lblDepartment" [treerequest]="treeSourceRequest"
+          [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
+          formControlName="departmentCode" [resourcerequest]="orghResource">
+        </assureclaims-common-orghlookup>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-     
-
-      <assureclaims-common-label [text]="resources.lblCreateClaim"
-      id="lbl_createClaim">
-    </assureclaims-common-label>
+      <assureclaims-common-label [text]="resources.lblCreateClaim" id="lbl_createClaim">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="createClaim" labelPosition="after" 
-        arialabelledby="lbl_createClaim" formControlName="createClaim">
+        <assureclaims-common-checkbox id="createClaim" labelPosition="after" arialabelledby="lbl_createClaim"
+          formControlName="createClaim">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -84,53 +76,49 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblClaimLob" id="lbl_claimLob"
-      [required]="this.parentFormGroup.get('createClaim').value">
-    </assureclaims-common-label>
-      
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </assureclaims-common-label>
       <div>
-      
-        <assureclaims-common-dropdown id="claimLob" arialabelledby="lbl_claimLob" sizes="fitContent"
-          margin="small" [options]="claimLobListOption" formControlName="claimLob">
+        <assureclaims-common-dropdown id="claimLob" arialabelledby="lbl_claimLob" sizes="fitContent" margin="small"
+          [options]="claimLobListOption" formControlName="claimLob">
         </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblPolicyLobCode" id="lbl_policyLobCode"
-      [required]="this.parentFormGroup.get('createClaim').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup id="policyLobCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_policyLobCode" 
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobCodeRequest" [gridstaterequest]="gridStateRequest"
-      [resourcerequest]="resourceRequest" formControlName="policyLobCode">
+        <assureclaims-common-code-lookup id="policyLobCode" [label]="resources.lblPolicyLobCode"
+          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobCodeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="policyLobCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
     <div class="col-md-4">
-     
       <assureclaims-common-label [text]="resources.lblClaimTypeCode" id="lbl_claimTypeCode"
-      [required]="this.parentFormGroup.get('createClaim').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup id="claimTypeCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_claimTypeCode" 
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeCodeRequest" [gridstaterequest]="gridStateRequest"
-        [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
+        <assureclaims-common-code-lookup id="claimTypeCode" [label]="resources.lblClaimTypeCode"
+          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimTypeCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeCodeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-     
       <assureclaims-common-label [text]="resources.lblClaimStatus" id="lbl_claimStatusCode"
-      [required]="this.parentFormGroup.get('createClaim').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup id="claimStatusCode" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
-        arialabelledby="lbl_claimStatusCode" 
-        [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusCodeRequest" [gridstaterequest]="gridStateRequest"
-        [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        <assureclaims-common-code-lookup id="claimStatusCode" [label]="resources.lblClaimStatus"
+          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimStatusCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusCodeRequest"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
         </assureclaims-common-code-lookup>
       </div>
     </div>

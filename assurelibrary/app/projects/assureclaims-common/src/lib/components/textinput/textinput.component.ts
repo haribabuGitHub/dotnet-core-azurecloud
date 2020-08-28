@@ -35,6 +35,8 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Input() public min: number;
   @Input() public maxLength: number;
   @Input() public minLength: number;
+  @Input('tooltip') public toolTip = '';
+  @Input('tooltipposition') public toolTipPosition = 'below';
   @Input() public max: number;
   @Input() public label: string;
   @Input() public assistiveText: string;

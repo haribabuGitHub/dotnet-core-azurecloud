@@ -11,6 +11,7 @@ export class ButtonComponent implements OnInit {
   @Input() title = '';
   @Input() position = 'below';
   @Input() disabled = false;
+  @Input() border = true;
   @Output() onclick = new EventEmitter();
   constructor() { }
 

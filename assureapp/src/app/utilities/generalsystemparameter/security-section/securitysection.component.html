@@ -5,7 +5,7 @@
       <assureclaims-common-label id="lbl_useBrokerBES" [text]="resources.lblBrokerFirm"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" id="useBrokerBES" arialabelledby="lbl_useBrokerBES"
-		formControlName="useBrokerBES">
+          formControlName="useBrokerBES">
         </assureclaims-common-checkbox>
       </div>
     </div>
@@ -13,21 +13,23 @@
       <assureclaims-common-label id="lbl_useSSO" [text]="resources.lblUseSingleSignOn"></assureclaims-common-label>
       <div>
         <assureclaims-common-checkbox labelPosition="after" id="useSSO" arialabelledby="lbl_useSSO"
-		formControlName="useSSO">
+          formControlName="useSSO">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label  id="lbl_privacySettingsText" [text]="resources.lblJurisImplSSN"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_privacySettingsText" [text]="resources.lblJurisImplSSN">
+      </assureclaims-common-label>
 
       <div>
-        <assureclaims-common-textinput labelPosition="after" id="privacySettingsText" arialabelledby="lbl_privacySettingsText"
-		formControlName="privacySettingsText">
+        <assureclaims-common-textinput labelPosition="after" id="privacySettingsText"
+          [tooltip]="resources.tltjurisdictions" arialabelledby="lbl_privacySettingsText"
+          formControlName="privacySettingsText">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
-  
+
 </div>
-<app-activationcode *ngIf="isVisible" [label]="resources.lblUseSingleSignOn" [value]="ssoValue" name="useSSO" isCloseVisible="true"
-  (onClose)="closeClick($event)"></app-activationcode>
+<app-activationcode *ngIf="isVisible" [label]="resources.lblUseSingleSignOn" [value]="ssoValue" name="useSSO"
+  isCloseVisible="true" (onClose)="closeClick($event)"></app-activationcode>

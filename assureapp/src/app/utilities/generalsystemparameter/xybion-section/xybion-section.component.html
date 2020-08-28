@@ -2,22 +2,23 @@
 
   <div class="row">
     <div class="col-md-12">
-      <assureclaims-common-label id="lbl_xybionMBREnable" [text]="resources.lblXybionMBREnable"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_xybionMBREnable" [text]="resources.lblXybionMBREnable">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox  id="xybionMBREnable" labelPosition="after" 
-        arialabelledby="lbl_xybionMBREnable" formControlName="xybionMBREnable">
+        <assureclaims-common-checkbox id="xybionMBREnable" labelPosition="after" arialabelledby="lbl_xybionMBREnable"
+          formControlName="xybionMBREnable">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-6">
-     <assureclaims-common-label [text]="resources.lblXybionMBRBankAcc" id="lbl_xybionMBRBankAccXyb"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+      <assureclaims-common-label [text]="resources.lblXybionMBRBankAcc" id="lbl_xybionMBRBankAccXyb"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown id="xybionMBRBankAccXyb" labelPosition="after"  [options]="xybionBankOptions"
-        arialabelledby="lbl_xybionMBRBankAccXyb"  formControlName="xybionMBRBankAccXyb">
+        <assureclaims-common-dropdown id="xybionMBRBankAccXyb" labelPosition="after" [options]="xybionBankOptions"
+          arialabelledby="lbl_xybionMBRBankAccXyb" formControlName="xybionMBRBankAccXyb">
         </assureclaims-common-dropdown>
       </div>
     </div>
@@ -26,31 +27,31 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblXybionMBRURL" id="lbl_xybionMBRURL"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionMBRURL" 
-        arialabelledby="lbl_xybionMBRURL" formControlName="xybionMBRURL"></assureclaims-common-textinput>
+        <assureclaims-common-textinput id="xybionMBRURL" arialabelledby="lbl_xybionMBRURL"
+          formControlName="xybionMBRURL"></assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-     
+
       <assureclaims-common-label [text]="resources.lblXybionMBRUserName" id="lbl_xybionMBRUserName"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionMBRUserName" 
-        arialabelledby="lbl_xybionMBRUserName"  formControlName="xybionMBRUserName"></assureclaims-common-textinput>
+        <assureclaims-common-textinput id="xybionMBRUserName" arialabelledby="lbl_xybionMBRUserName"
+          formControlName="xybionMBRUserName"></assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      
+
       <assureclaims-common-label [text]="resources.lblXybionMBRPassword" id="lbl_xybionMBRPassword"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="password" id="xybionMBRPassword" 
-        arialabelledby="lbl_xybionMBRPassword" formControlName="xybionMBRPassword">
+        <assureclaims-common-textinput type="password" id="xybionMBRPassword" arialabelledby="lbl_xybionMBRPassword"
+          formControlName="xybionMBRPassword">
 
         </assureclaims-common-textinput>
       </div>
@@ -58,81 +59,80 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-     
+
       <assureclaims-common-label [text]="resources.lblXybionMBRDownloadStatus" id="lbl_xybionMBRDownloadStatus"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionMBRDownloadStatus" 
-        arialabelledby="lbl_xybionMBRDownloadStatus" formControlName="xybionMBRDownloadStatus">
+        <assureclaims-common-textinput id="xybionMBRDownloadStatus" arialabelledby="lbl_xybionMBRDownloadStatus"
+          formControlName="xybionMBRDownloadStatus">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-     <assureclaims-common-label [text]="resources.lblXybionMBRUploadStatus" id="lbl_xybionMBRUploadStatus"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+      <assureclaims-common-label [text]="resources.lblXybionMBRUploadStatus" id="lbl_xybionMBRUploadStatus"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionMBRUploadStatus" 
-        arialabelledby="lbl_xybionMBRUploadStatus" formControlName="xybionMBRUploadStatus">
+        <assureclaims-common-textinput id="xybionMBRUploadStatus" arialabelledby="lbl_xybionMBRUploadStatus"
+          formControlName="xybionMBRUploadStatus">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblXybionTPIName" id="lbl_xybionTPIName"
-      [required]="this.parentFormGroup.get('xybionMBREnable').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionTPIName" 
-        arialabelledby="lbl_xybionTPIName" formControlName="xybionTPIName">
+        <assureclaims-common-textinput id="xybionTPIName" arialabelledby="lbl_xybionTPIName"
+          formControlName="xybionTPIName">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-12">
-     
-      <assureclaims-common-label [text]="resources.lblUseXybionDocInf" 
-      id="lbl_useXybionDocumentSystem">
-    </assureclaims-common-label>
+
+      <assureclaims-common-label [text]="resources.lblUseXybionDocInf" id="lbl_useXybionDocumentSystem">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox id="useXybionDocumentSystem" labelPosition="after" 
-        arialabelledby="lbl_useXybionDocumentSystem" formControlName="useXybionDocumentSystem">
+        <assureclaims-common-checkbox id="useXybionDocumentSystem" labelPosition="after"
+          arialabelledby="lbl_useXybionDocumentSystem" formControlName="useXybionDocumentSystem">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-     <assureclaims-common-label id="lbl_xybionDocumentBaseUrl" [text]="resources.lblXybionDocBaseUrl"
-      [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
-    </assureclaims-common-label>
-      
+      <assureclaims-common-label id="lbl_xybionDocumentBaseUrl" [text]="resources.lblXybionDocBaseUrl"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </assureclaims-common-label>
+
       <div>
-        <assureclaims-common-textinput id="xybionDocumentBaseUrl"
-        arialabelledby="lbl_xybionDocumentBaseUrl" formControlName="xybionDocumentBaseUrl">
+        <assureclaims-common-textinput id="xybionDocumentBaseUrl" arialabelledby="lbl_xybionDocumentBaseUrl"
+          formControlName="xybionDocumentBaseUrl">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-     <assureclaims-common-label id="lbl_xybionDocumentUserName" [text]="resources.lblXybionDocUserName"
-      [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
-    </assureclaims-common-label>
-     
+      <assureclaims-common-label id="lbl_xybionDocumentUserName" [text]="resources.lblXybionDocUserName"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </assureclaims-common-label>
+
       <div>
-        <assureclaims-common-textinput  id="xybionDocumentUserName"
-        arialabelledby="lbl_xybionDocumentUserName" formControlName="xybionDocumentUserName">
+        <assureclaims-common-textinput id="xybionDocumentUserName" arialabelledby="lbl_xybionDocumentUserName"
+          formControlName="xybionDocumentUserName">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-     <assureclaims-common-label id="lbl_xybionDocumentPassword" [text]="resources.lblXybionDocPwd"
-      [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
-    </assureclaims-common-label>
-     
+      <assureclaims-common-label id="lbl_xybionDocumentPassword" [text]="resources.lblXybionDocPwd"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </assureclaims-common-label>
+
       <div>
-        <assureclaims-common-textinput type="password" id="xybionDocumentPassword" 
-        arialabelledby="lbl_xybionDocumentPassword" formControlName="xybionDocumentPassword">
+        <assureclaims-common-textinput type="password" id="xybionDocumentPassword"
+          arialabelledby="lbl_xybionDocumentPassword" formControlName="xybionDocumentPassword">
         </assureclaims-common-textinput>
       </div>
     </div>
@@ -140,37 +140,37 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_xybionDocumentQuery" [text]="resources.lblXybionDocQueryId"
-      [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
-    </assureclaims-common-label>
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionDocumentQuery" 
-        arialabelledby="lbl_xybionDocumentQuery" formControlName="xybionDocumentQuery">
+        <assureclaims-common-textinput id="xybionDocumentQuery" arialabelledby="lbl_xybionDocumentQuery"
+          formControlName="xybionDocumentQuery">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-     
-        <assureclaims-common-label id="lbl_xybionDocumentRootFolder" [text]="resources.lblXybionDocRootFolder"
-      [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
-    </assureclaims-common-label>
+
+      <assureclaims-common-label id="lbl_xybionDocumentRootFolder" [text]="resources.lblXybionDocRootFolder"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionDocumentRootFolder" 
-        arialabelledby="lbl_xybionDocumentRootFolder" formControlName="xybionDocumentRootFolder">
+        <assureclaims-common-textinput id="xybionDocumentRootFolder" arialabelledby="lbl_xybionDocumentRootFolder"
+          formControlName="xybionDocumentRootFolder">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-    
-        <assureclaims-common-label id="lbl_xybionThirdPartIdentifier" [text]="resources.lblXybionThirdPartIdentifier"
-      [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
-    </assureclaims-common-label>
+
+      <assureclaims-common-label id="lbl_xybionThirdPartIdentifier" [text]="resources.lblXybionThirdPartIdentifier"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput id="xybionThirdPartIdentifier" 
-        arialabelledby="lbl_xybionThirdPartIdentifier" formControlName="xybionThirdPartIdentifier">
+        <assureclaims-common-textinput id="xybionThirdPartIdentifier" arialabelledby="lbl_xybionThirdPartIdentifier"
+          formControlName="xybionThirdPartIdentifier">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
-  (onClose)="closeClick($event)"></app-activationcode>
+  (onClose)="closeClick($event)" [notetext]="noteText"></app-activationcode>
