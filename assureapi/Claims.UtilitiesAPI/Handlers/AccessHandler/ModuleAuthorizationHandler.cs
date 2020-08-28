@@ -15,6 +15,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
     using Ganss.XSS;
@@ -105,7 +106,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
         {
             get
             {
-                return this.httpContext.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(value) : default(int);
+                return this.configKeys.GetValue<bool>("CloudDeployed") ? (this.httpContext.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
             }
         }
 
