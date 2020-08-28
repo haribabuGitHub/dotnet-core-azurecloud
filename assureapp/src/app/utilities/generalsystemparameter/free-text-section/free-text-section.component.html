@@ -110,16 +110,17 @@
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources?.lblSetMemoHght" id="lbl_memoHeight"></assureclaims-common-label>
 
-      <div style="display: flex;">
+      <div class="displayrow">
         <assureclaims-common-textinput labelPosition="after" type="number"
           (onBlur)="onChange('memoHeight',this.parentFormGroup.get('memoHeight').value)" id="memoHeight"
           arialabelledby="lbl_memoHeight" min="1" max="800" formControlName="memoHeight">
 
         </assureclaims-common-textinput>
         <a (click)="openmemoPopup()">
-          <mat-icon>edit</mat-icon>
+          <mat-icon class="previewMemoHeight"  matTooltip="{{resources.priviewHeightLabel}}">edit</mat-icon>
+         
         </a>
-        px
+        <div class="previewMemoHeight" >px</div>
       </div>
 
     </div>
