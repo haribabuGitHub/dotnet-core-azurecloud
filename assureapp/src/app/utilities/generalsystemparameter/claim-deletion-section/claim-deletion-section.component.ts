@@ -30,7 +30,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
       this.availableUsers = response.availableUserGroups;
     });
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
-      if (val && this.isConfirmation == false) {
+      if (val && !this.isConfirmation) {
         const options = {
           title: this.resources.useClaimDelToolHeadingMessage,
           message: this.resources.useClaimDelToolMessage,

@@ -11,7 +11,7 @@
           formControlName="useTempAccess"></assureclaims-common-dropdown>
       </div>
       <div *ngIf= "tempAccessMode === -1" class="font-styling">
-        Ending {{parentFormGroup.get('tempAccessEval').value}}
+        {{resources.lblEnding}}  {{parentFormGroup.get('tempAccessEval').value}}
       </div>
     </div>
   </div>

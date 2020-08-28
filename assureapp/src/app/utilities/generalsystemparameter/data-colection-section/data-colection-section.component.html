@@ -9,7 +9,7 @@
         </assureclaims-common-dropdown>
       </div>
       <div *ngIf= "useIncidentCollection === -1" class="font-styling">
-        Ending {{parentFormGroup.get('incidentEvalDate').value}}
+        {{resources.lblEnding}} {{parentFormGroup.get('incidentEvalDate').value}}
       </div>
     </div>
     <div class="col-md-4">

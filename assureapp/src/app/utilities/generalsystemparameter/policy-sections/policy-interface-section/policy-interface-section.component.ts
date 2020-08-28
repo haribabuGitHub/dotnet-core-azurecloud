@@ -93,7 +93,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     });
 
     this.parentFormGroup.get('allowPolicySearch').valueChanges.subscribe((val) => {
-      if (val && this.isConfirmation == false) {
+      if (val && !this.isConfirmation) {
         const options = {
           title: this.resources.allowPolicySearchHeadingMessage,
           message: this.resources.allowPolicySearchMessage,
