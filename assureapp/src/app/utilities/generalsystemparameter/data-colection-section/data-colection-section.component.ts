@@ -19,7 +19,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
   label = '';
   activateValue = false;
   moduleName = '';
-  useIncidentCollection = '';
+  useIncidentCollection = 0;
 
   constructor(private helper: GeneralsystemparameterService) { }
 
