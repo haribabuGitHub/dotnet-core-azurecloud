@@ -19,6 +19,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
   activateValue = false;
   moduleName = '';
   availableUsers: List<any>;
+  isConfirmation = false;
 
   constructor(private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
@@ -29,7 +30,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
       this.availableUsers = response.availableUserGroups;
     });
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
-      if (val) {
+      if (val && !this.isConfirmation) {
         const options = {
           title: this.resources.useClaimDelToolHeadingMessage,
           message: this.resources.useClaimDelToolMessage,
@@ -39,12 +40,11 @@ export class ClaimDeletionSectionComponent implements OnInit {
         this.confirmationDialogService.confirm(options);
         this.confirmationDialogService.confirmed().subscribe(confirmed => {
           if (confirmed) {
-
             this.isVisible = true;
             this.activateValue = true;
             this.moduleName = 'useClaimDelTool';
             this.label = this.resources.lblUseClaimDelTool;
-
+            this.isConfirmation = true;
           }
           else {
             this.isVisible = false;
@@ -53,6 +53,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
           }
         });
       }
+      this.isConfirmation = false;
     });
   }
 

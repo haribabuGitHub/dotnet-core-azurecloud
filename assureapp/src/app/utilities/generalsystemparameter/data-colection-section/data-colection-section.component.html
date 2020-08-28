@@ -8,6 +8,9 @@
           sizes="fitContent" margin="small" [options]="licenceOptions" formControlName="useIncidentCollection">
         </assureclaims-common-dropdown>
       </div>
+      <div *ngIf= "useIncidentCollection === -1" class="font-styling">
+        {{resources.lblEnding}} {{parentFormGroup.get('incidentEvalDate').value}}
+      </div>
     </div>
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useDataCollectionTemplates" [text]="resources?.lblUseDataCollTemplate">
