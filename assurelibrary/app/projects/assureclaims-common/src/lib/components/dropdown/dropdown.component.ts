@@ -45,7 +45,7 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   @Input() public label: string;
   @Input() public margin: any;
   @Input() public size: string = "fillParent";
-
+  @Input() public arialabelledby = '';
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
 
   renderedValue: string | string[];

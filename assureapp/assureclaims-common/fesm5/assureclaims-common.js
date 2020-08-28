@@ -6549,6 +6549,7 @@ var DropdownComponent = /** @class */ (function () {
         this.required = false;
         this.iconPosition = "before";
         this.size = "fillParent";
+        this.arialabelledby = '';
         this.onChange = new EventEmitter();
         this.onSelect = (/**
          * @param {?} val
@@ -6659,7 +6660,7 @@ var DropdownComponent = /** @class */ (function () {
     DropdownComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-dropdown',
-                    template: "<!-- <mat-form-field>\r\n  option {{options[0].label}} value {{options[0].value}}\r\n  <mat-label>{{ label }}</mat-label>\r\n  <mat-select disableOptionCentering [panelClass]=\"\r\n      onlyHasIcons && !multiple\r\n        ? 'dxc-panel-select-class panel-icons'\r\n        : !onlyHasIcons && multiple\r\n        ? 'dxc-panel-select-class multiple'\r\n        : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'\r\n    \" (selectionChange)=\"valueChanged($event)\" [disableRipple]=\"disableRipple\" [required]=\"required\"\r\n     [multiple]=\"multiple\" [value]=\"renderedValue\">\r\n    <mat-option *ngFor=\"let option of options\" [value]=\"option.value\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\">\r\n      {{ option.label }}\r\n    </mat-option>\r\n  </mat-select>\r\n  <input type=\"hidden\" name=\"name\" value=\"{{renderedValue}}\" />\r\n</mat-form-field> -->\r\n<dxc-select [options]=\"options\" [disabled]=\"disabled\" [value]=\"value\"\r\n [multiple]=\"multiple\" [required]=\"required\" [size]=\"size\" (onChange)=\"valueChanged($event)\">\r\n</dxc-select>\r\n\r\n<!-- <dxc-select label=\"Uncontrolled\" [options]=\"optionsWithIconAndLabels\" size=\"medium\" margin=\"xsmall\"></dxc-select> -->\r\n",
+                    template: "<!-- <mat-form-field>\r\n  option {{options[0].label}} value {{options[0].value}}\r\n  <mat-label>{{ label }}</mat-label>\r\n  <mat-select disableOptionCentering [panelClass]=\"\r\n      onlyHasIcons && !multiple\r\n        ? 'dxc-panel-select-class panel-icons'\r\n        : !onlyHasIcons && multiple\r\n        ? 'dxc-panel-select-class multiple'\r\n        : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'\r\n    \" (selectionChange)=\"valueChanged($event)\" [disableRipple]=\"disableRipple\" [required]=\"required\"\r\n     [multiple]=\"multiple\" [value]=\"renderedValue\">\r\n    <mat-option *ngFor=\"let option of options\" [value]=\"option.value\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\">\r\n      {{ option.label }}\r\n    </mat-option>\r\n  </mat-select>\r\n  <input type=\"hidden\" name=\"name\" value=\"{{renderedValue}}\" />\r\n</mat-form-field> -->\r\n<dxc-select [options]=\"options\" [disabled]=\"disabled\" [value]=\"value\" [arialabelledby]=\"arialabelledby\"\r\n [multiple]=\"multiple\" [required]=\"required\" [size]=\"size\" (onChange)=\"valueChanged($event)\">\r\n</dxc-select>\r\n\r\n<!-- <dxc-select label=\"Uncontrolled\" [options]=\"optionsWithIconAndLabels\" size=\"medium\" margin=\"xsmall\"></dxc-select> -->\r\n",
                     providers: [{
                             provide: NG_VALUE_ACCESSOR,
                             useExisting: forwardRef((/**
@@ -6690,6 +6691,7 @@ var DropdownComponent = /** @class */ (function () {
         label: [{ type: Input }],
         margin: [{ type: Input }],
         size: [{ type: Input }],
+        arialabelledby: [{ type: Input }],
         onChange: [{ type: Output }],
         _dxcSelect: [{ type: ViewChild, args: ['dxcSelect', { static: false },] }]
     };
@@ -6728,6 +6730,8 @@ if (false) {
     DropdownComponent.prototype.margin;
     /** @type {?} */
     DropdownComponent.prototype.size;
+    /** @type {?} */
+    DropdownComponent.prototype.arialabelledby;
     /** @type {?} */
     DropdownComponent.prototype.onChange;
     /** @type {?} */
