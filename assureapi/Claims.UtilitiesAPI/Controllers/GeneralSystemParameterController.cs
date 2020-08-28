@@ -17,6 +17,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
@@ -54,8 +55,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="logger">Logger.</param>
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        public GeneralSystemParameterController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, ILogger<GeneralSystemParameterController> logger, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider)
+        /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        public GeneralSystemParameterController(
+            IConfiguration configuration,
+            IConnectionStringProvider connectionStringProvider,
+            ILogger<GeneralSystemParameterController> logger,
+            IWebHostEnvironment hostingEnv,
+            IActionDescriptorCollectionProvider actionDescriptorProvider,
+            IHttpContextAccessor httpContextAccessor)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
