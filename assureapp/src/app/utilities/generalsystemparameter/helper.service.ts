@@ -331,7 +331,7 @@ export class GeneralsystemparameterService {
       p2Login: [''],//doubt
       p2Pass: [''], //doubt
       enableFAS: [false],
-      fileLocationSelection: [''], //doubt
+      fileLocationSelection: [''],
       sharedLocation: [''],// doubt
       fasServer: [''],// doubt
       fasUserId: [''], //doubt
@@ -347,8 +347,8 @@ export class GeneralsystemparameterService {
       useProgressNotesUsingOutlookActivationCode: [''],//doubt
       useEntityCleanUp: [false],//doubt
       useEntityCleanUpActivationCode: [''],//doubt
-      fasSystem: [0],//doubt
-      fasSystemActivationCode: [''], //doubt:[''],
+      fasSystem: [0],
+      fasSystemActivationCode: [''],
       fasSystemList: [],//doubt
       xybionTPIName: [{ value: '', disabled: true }, Validators.required], //doubt
       useXybionDocumentSystem: [false],  //doubt
@@ -527,13 +527,16 @@ export class GeneralsystemparameterService {
       { name: 'billingmodule', title: resource.billingmodule },
       { name: 'brsmodule', title: resource.brsmodule },
       { name: 'claimdeletion', title: resource.claimdeletion },
+      { name: 'claimdesktop', title: resource.claimdesktop },
       { name: 'cluereportingmodule', title: resource.cluereportingmodule },
       { name: 'datacollectionsetting', title: resource.datacollectionsetting },
       { name: 'documentsettingmodule', title: resource.documentsettingmodule },
       { name: 'emailsettingmodule', title: resource.emailsettingmodule },
       { name: 'entitycleanuputility', title: resource.entitycleanuputility },
       { name: 'evaluationmode', title: resource.evaluationmode },
+      { name: 'fraudanalytics', title: resource.fraudanalytics },
       { name: 'lobsettingmodule', title: resource.lobsettingmodule },
+      { name: 'medicalmgtmodule', title: resource.medicalmgtmodule },
       { name: 'ofacmodule', title: resource.ofacmodule },
       { name: 'polciyinterfcemodule', title: resource.polciyinterfcemodule },
       { name: 'ruleenginemodule', title: resource.ruleenginemodule },
@@ -743,7 +746,40 @@ export class GeneralsystemparameterService {
       this.messageService.Error(resources.selectclaimStatusCode360);
       isValidForm = false;
     }
-    //Scope
+
+    if (!formgroup.controls.useDigital360.value) {
+      formgroup.controls.digital360Url.setValue('');
+      formgroup.controls.digital360UserId.setValue('');
+      formgroup.controls.digital360Password.setValue('');
+      formgroup.controls.digital360OrganizationId.setValue('');
+      formgroup.controls.digital360TemplateId.setValue('');
+      formgroup.controls.eventTypeCode360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.eventStatusCode360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.departmentCode360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.policyLobCodeGC360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimTypeCodeGC360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.policyLobCodeVA360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimTypeCodeVA360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimStatusCode360.setValue({ id: 0, shortCode: '', desc: '' });
+    }
+
+    if (!formgroup.controls.odgrtwEnable.value) {
+      formgroup.controls.odgrmturl.setValue('');
+      formgroup.controls.odgmtUserName.setValue('');
+      formgroup.controls.odgmtPwd.setValue('');
+    }
+    if (!formgroup.controls.odgrtwEnable.value &&
+      !formgroup.controls.odgRiskScoreEnable.value) {
+      formgroup.controls.odgrtwapiurl.setValue('');
+      formgroup.controls.odgrtwAuthToken.setValue('');
+    }
+
+    if (!formgroup.controls.odgrcenable.value) {
+      formgroup.controls.odgrcapiurl.setValue('');
+      formgroup.controls.odgrcauthtoken.setValue('');
+    }
+
+
     if (formgroup.controls.useScope.value && formgroup.controls.eventTypeCode.value.id <= 0) {
       this.messageService.Error(resources.selecteventTypeCode);
       isValidForm = false;

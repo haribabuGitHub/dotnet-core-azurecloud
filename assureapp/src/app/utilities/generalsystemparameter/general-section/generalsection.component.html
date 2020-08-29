@@ -1,39 +1,54 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label  id="lbl_searchCodeDescription" [text]="resources.lblSrchShtCodeNDesc"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_searchCodeDescription" [text]="resources.lblSrchShtCodeNDesc">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="searchCodeDescription" arialabelledby="lbl_searchCodeDescription"
-		formControlName="searchCodeDescription">
+        <assureclaims-common-checkbox labelPosition="after" id="searchCodeDescription"
+          arialabelledby="lbl_searchCodeDescription" formControlName="searchCodeDescription">
         </assureclaims-common-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_typeaheadLengthEnitity" [text]="resources.lblLkupTypAhdEntity"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_typeaheadLengthEnitity" [text]="resources.lblLkupTypAhdEntity">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number"  id="typeaheadLengthEnitity" arialabelledby="lbl_typeaheadLengthEnitity"
-        (onBlur)="onChange('typeaheadLengthEnitity',this.parentFormGroup.get('typeaheadLengthEnitity').value)" 
-         formControlName="typeaheadLengthEnitity" min="1" max="2147483647">
+        <assureclaims-common-textinput type="number" id="typeaheadLengthEnitity"
+          arialabelledby="lbl_typeaheadLengthEnitity"
+          (onBlur)="onChange('typeaheadLengthEnitity',this.parentFormGroup.get('typeaheadLengthEnitity').value)"
+          formControlName="typeaheadLengthEnitity" min="1" max="2147483647">
         </assureclaims-common-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_typeaheadLengthOthers" [text]="resources.lblLkupTypAhdOthers"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_typeaheadLengthOthers" [text]="resources.lblLkupTypAhdOthers">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-textinput type="number" id="typeaheadLengthOthers" arialabelledby="lbl_typeaheadLengthOthers"
-        (onBlur)="onChange('typeaheadLengthOthers',this.parentFormGroup.get('typeaheadLengthOthers').value)" 
-        formControlName="typeaheadLengthOthers" min="1" max="2147483647">
+        <assureclaims-common-textinput type="number" id="typeaheadLengthOthers"
+          arialabelledby="lbl_typeaheadLengthOthers"
+          (onBlur)="onChange('typeaheadLengthOthers',this.parentFormGroup.get('typeaheadLengthOthers').value)"
+          formControlName="typeaheadLengthOthers" min="1" max="2147483647">
         </assureclaims-common-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label  id="lbl_finHis" [text]="resources.lblFinancialHistEvalDate"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_finHis" [text]="resources.lblFinancialHistEvalDate">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="finHistoryEvalListOption"
-        id="finHis" arialabelledby="lbl_finHis"  formControlName="finHis">
+        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="finHistoryEvalListOption" id="finHis"
+          arialabelledby="lbl_finHis" formControlName="finHis">
         </assureclaims-common-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_oracleCaseIns" [text]="resources.lblOrclCaseInsense">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox labelPosition="after" id="oracleCaseIns" arialabelledby="lbl_oracleCaseIns"
+          formControlName="oracleCaseIns">
+        </assureclaims-common-checkbox>
       </div>
     </div>
   </div>

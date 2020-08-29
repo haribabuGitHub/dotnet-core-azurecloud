@@ -1,3 +1,4 @@
+import { ClaimdesktopSectionComponent } from './generalsystemparameter/claimdesktop-section/claimdesktop-section.component';
 import { IsRequired } from './../core/validators/validation';
 import { ModalFormComponent } from './../core/components/modal-form.component';
 import { MenuComponent } from './../core/components/menu/menu.component';
@@ -72,7 +73,7 @@ import { EntityCleanupUtilityComponent } from './generalsystemparameter/entity-c
 import { FraudAnalyticsSuiteComponent } from './generalsystemparameter/fraud-analytics-suite/fraud-analytics-suite.component';
 import { TimeAndExpenseModuleComponent } from './generalsystemparameter/time-and-expense-module/time-and-expense-module.component';
 import { DocumentGeneralSectionComponent } from './generalsystemparameter/document-general-section/document-general-section.component';
-import {NgxMarkjsModule} from 'ngx-markjs';
+import { NgxMarkjsModule } from 'ngx-markjs';
 import { AmailSectionComponent } from './generalsystemparameter/amail-section/amail-section.component';
 
 @NgModule({
@@ -90,9 +91,10 @@ import { AmailSectionComponent } from './generalsystemparameter/amail-section/am
     OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
-    ClueReportingSectionComponent, ActivationcodeComponent, MemoheightComponent,TaskManagerSectionComponent,
+    ClueReportingSectionComponent, ActivationcodeComponent, MemoheightComponent, TaskManagerSectionComponent,
     ShowErrorsComponent,
     ClaimDeletionSectionComponent,
+    ClaimdesktopSectionComponent,
     TokenAccessSectionComponent,
     AmailSectionComponent,
     MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent, AmailSectionComponent

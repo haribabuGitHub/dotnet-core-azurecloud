@@ -189,6 +189,14 @@
                   <ng-container *ngIf="selectedSectionName === 'brsmodule'">
                     <app-brs-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-brs-section>
                   </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'fraudanalytics'">
+                    <app-fraud-analytics-suite [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-fraud-analytics-suite>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'medicalmgtmodule'">
+                    <app-medical-management-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-medical-management-section>
+                  </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
                     <app-clue-reporting-section [resources]="resources" [parentFormGroup]="generalsettingForm">
                     </app-clue-reporting-section>
@@ -238,6 +246,10 @@
                   <ng-container *ngIf="selectedSectionName === 'claimdeletion'">
                     <app-claim-deletion-section [resources]="resources" [parentFormGroup]="generalsettingForm">
                     </app-claim-deletion-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'claimdesktop'">
+                    <app-claimdesktop-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-claimdesktop-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'vssmodule'">
                     <app-vss-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-vss-section>

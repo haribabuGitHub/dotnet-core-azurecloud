@@ -88,7 +88,6 @@ const GridStateRequest: IRequest = {
 export class Digital360SectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
-  policyLobVARequest: IRequest;
   allowMultipleSelection = true;
   topNode = [{
     name: 'Organization Hierarchy',
@@ -141,13 +140,21 @@ export class Digital360SectionComponent implements OnInit {
 
     url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB')) + '?lob=241';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
     this.policylobGCRequest.url = url;
+    let params = new HttpParams();
+    params = params.append('lob', '241');
+    this.policylobGCRequest.params = new HttpParams();
+    this.policylobGCRequest.params = params;
 
     url = '';
-
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB')) + '?lob=242';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
     this.policylobVARequest.url = url;
+    params = new HttpParams();
+    params = params.append('lob', '242');
+    this.policylobVARequest.params = new HttpParams();
+    this.policylobVARequest.params = params;
+
 
     url = '';
 
@@ -196,11 +203,10 @@ export class Digital360SectionComponent implements OnInit {
     this.treeSourceRequest.url = url;
 
 
-    let params = new HttpParams();
-    params = params.append('format', 'tree');
+    params = new HttpParams();
+    params = params.append('format', 'ux');
     params = params.append('defaultlevel', 'DT');
     params = params.append('isfromlookup', 'true');
-    params = params.append('effdatefilter', '0');
     this.treeSourceRequest.params = new HttpParams();
     this.treeSourceRequest.params = params;
   }

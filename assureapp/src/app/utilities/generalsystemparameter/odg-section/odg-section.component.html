@@ -84,11 +84,17 @@
         </assureclaims-common-checkbox>
       </div>
     </div>
+  </div>
+  <div class="row">
+    <div class="row alert alert-info" *ngIf="parentFormGroup.get('odgrcenable').value">
+      <p>{{resources.lblMapMedRsrv}}</p>
+    </div>
+  </div>
+  <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_odgrcapiurl" [text]="resources.lblODGRCAPIURL"
         [required]="this.parentFormGroup.get('odgrcenable').value">
       </assureclaims-common-label>
-
       <div>
         <assureclaims-common-textinput id="odgrcapiurl" labelPosition="after" arialabelledby="lbl_odgrcapiurl"
           formControlName="odgrcapiurl">
@@ -96,36 +102,27 @@
       </div>
     </div>
     <div class="col-md-4">
-
       <assureclaims-common-label id="lbl_odgrcauthtoken" [text]="resources.lblODGRCAUTHTOKEN"
         [required]="this.parentFormGroup.get('odgrcenable').value">
       </assureclaims-common-label>
-
       <div>
         <assureclaims-common-textinput id="odgrcauthtoken" labelPosition="after" arialabelledby="lbl_odgrcauthtoken"
           formControlName="odgrcauthtoken">
         </assureclaims-common-textinput>
       </div>
     </div>
-
   </div>
   <div class="row">
     <div class="col-md-4">
-
       <assureclaims-common-label id="lbl_odgInterfaceName" [text]="resources.lblODGInterfaceName">
       </assureclaims-common-label>
-
       <div>
-
         <assureclaims-common-textinput id="odgInterfaceName" labelPosition="after" arialabelledby="lbl_odgInterfaceName"
           formControlName="odgInterfaceName">
         </assureclaims-common-textinput>
       </div>
     </div>
-
-
   </div>
-
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
   (onClose)="closeClick($event)"></app-activationcode>

@@ -1,0 +1,27 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+
+      <assureclaims-common-label [text]="resources.lblUseCDTIntegration" id="lbl_useCDTIntegration"
+        id="lbl_useCDTIntegration">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-checkbox id="useCDTIntegration" labelPosition="after" aria-label="lbl_useCDTIntegration"
+          formControlName="useCDTIntegration">
+        </assureclaims-common-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <assureclaims-common-label [text]="resources.lblCDTIntegrationURL" id="lbl_cdtIntegrationURL"
+        [required]="this.parentFormGroup.get('useCDTIntegration').value">
+      </assureclaims-common-label>
+
+      <div>
+        <assureclaims-common-textinput id="cdtIntegrationURL" formControlName="cdtIntegrationURL"
+          arialabelledby="lbl_cdtIntegrationURL"></assureclaims-common-textinput>
+      </div>
+    </div>
+
+  </div>
+</div>

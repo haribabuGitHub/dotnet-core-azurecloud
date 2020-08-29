@@ -72,7 +72,6 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.hideSection = !this.hideSection;
   }
   submit = (action) => {
-    const setting = this.generalsettingForm.getRawValue();
     if (this.generalsettingForm.dirty) {
 
       if (this.generalsettingForm.invalid) {
@@ -94,6 +93,7 @@ export class GeneralsystemparameterComponent implements OnInit {
       if (!isValidForm) {
         return false;
       }
+      const setting = this.generalsettingForm.getRawValue();
       this.helper.save(setting, action).subscribe((response) => {
 
         if (response !== undefined && response !== null &&
@@ -142,7 +142,7 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.claimLobListOption = response.claimLobList;
     this.helper.fasSystemOption = response.fasSystemList;
     this.helper.bankAccountOption = response.bankAccountList;
-    this.helper.fasFileLocationOption = response.fasFileLocationOptionList;
+    this.helper.fasFileLocationOption = response.fasFileLocationList;
     this.helper.jurisInPolicyTrackingOption = response.jurisInPolicyTrackingList;
     this.helper.policySearchOptions = response.searchExternalPolicyList;
     this.helper.taskEmailNotificationOption = response.taskManagerEmailList;

@@ -106,7 +106,7 @@ export class ScopeSectionComponent implements OnInit {
   claimLobListOption: any;
   treeSourceRequest = TreeSourceRequest;
   canvasDocumentModelRequest = CodeGridRequest;
-  
+
   orghresourceRequest = ResourceRequest;
   orghResource: IRequest;
   gridCodeStateRequest = GridStateRequest;
@@ -121,7 +121,7 @@ export class ScopeSectionComponent implements OnInit {
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'EVENT_TYPE'));
     this.eventTypeCodeRequest.url = url;
 
-   url = '';
+    url = '';
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'EVENT_STATUS'));
     this.eventStatusCodeRequest.url = url;
@@ -141,7 +141,7 @@ export class ScopeSectionComponent implements OnInit {
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CLAIM_STATUS'));
     this.claimStatusCodeRequest.url = url;
 
-    
+
     url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
     this.resourceRequest.url = url;
@@ -174,36 +174,32 @@ export class ScopeSectionComponent implements OnInit {
       this.helper.TreeRequestURL);
     this.treeSourceRequest.url = url;
 
-
     let params = new HttpParams();
-    params = params.append('format', 'tree');
+    params = params.append('format', 'ux');
     params = params.append('defaultlevel', 'DT');
     params = params.append('isfromlookup', 'true');
-    params = params.append('effdatefilter', '0');
     this.treeSourceRequest.params = new HttpParams();
     this.treeSourceRequest.params = params;
 
-   }
+  }
 
   ngOnInit() {
 
-   
 
-    if(this.parentFormGroup.get('useScope').value)
-    {
-      
-     // this.parentFormGroup.get('enableSingleuser').enable();
-     this.parentFormGroup.get('scopeUrl').enable();
-     this.parentFormGroup.get('eventTypeCode').enable();
-     this.parentFormGroup.get('eventStatusCode').enable();
-     this.parentFormGroup.get('departmentCode').enable();
-     this.parentFormGroup.get('createClaim').enable();
+
+    if (this.parentFormGroup.get('useScope').value) {
+
+      // this.parentFormGroup.get('enableSingleuser').enable();
+      this.parentFormGroup.get('scopeUrl').enable();
+      this.parentFormGroup.get('eventTypeCode').enable();
+      this.parentFormGroup.get('eventStatusCode').enable();
+      this.parentFormGroup.get('departmentCode').enable();
+      this.parentFormGroup.get('createClaim').enable();
 
 
     }
 
-    else 
-    {
+    else {
       this.parentFormGroup.get('scopeUrl').disable();
       this.parentFormGroup.get('eventTypeCode').disable();
       this.parentFormGroup.get('eventStatusCode').disable();
@@ -213,7 +209,7 @@ export class ScopeSectionComponent implements OnInit {
       this.parentFormGroup.get('policyLobCode').disable();
       this.parentFormGroup.get('claimTypeCode').disable();
       this.parentFormGroup.get('claimStatusCode').disable();
-      
+
 
 
     }
@@ -222,37 +218,35 @@ export class ScopeSectionComponent implements OnInit {
       if (val) {
         //this.parentFormGroup.get('stratawareUserName').enable();
         this.parentFormGroup.get('scopeUrl').enable();
-     this.parentFormGroup.get('eventTypeCode').enable();
-     this.parentFormGroup.get('eventStatusCode').enable();
-     this.parentFormGroup.get('departmentCode').enable();
-     this.parentFormGroup.get('createClaim').enable();
+        this.parentFormGroup.get('eventTypeCode').enable();
+        this.parentFormGroup.get('eventStatusCode').enable();
+        this.parentFormGroup.get('departmentCode').enable();
+        this.parentFormGroup.get('createClaim').enable();
       }
-      else{
+      else {
         this.parentFormGroup.get('scopeUrl').disable();
-      this.parentFormGroup.get('eventTypeCode').disable();
-      this.parentFormGroup.get('eventStatusCode').disable();
-      this.parentFormGroup.get('departmentCode').disable();
-      this.parentFormGroup.get('createClaim').setValue(false);
-      this.parentFormGroup.get('createClaim').disable();
-      this.parentFormGroup.get('claimLob').disable();
-      this.parentFormGroup.get('policyLobCode').disable();
-      this.parentFormGroup.get('claimTypeCode').disable();
-      this.parentFormGroup.get('claimStatusCode').disable();
+        this.parentFormGroup.get('eventTypeCode').disable();
+        this.parentFormGroup.get('eventStatusCode').disable();
+        this.parentFormGroup.get('departmentCode').disable();
+        this.parentFormGroup.get('createClaim').setValue(false);
+        this.parentFormGroup.get('createClaim').disable();
+        this.parentFormGroup.get('claimLob').disable();
+        this.parentFormGroup.get('policyLobCode').disable();
+        this.parentFormGroup.get('claimTypeCode').disable();
+        this.parentFormGroup.get('claimStatusCode').disable();
         //this.parentFormGroup.get('stratawareUserName').disable();
       }
     });
 
 
-    if(this.parentFormGroup.get('createClaim').value)
-    {
+    if (this.parentFormGroup.get('createClaim').value) {
       this.parentFormGroup.get('claimLob').enable();
-        this.parentFormGroup.get('policyLobCode').enable();
-        this.parentFormGroup.get('claimTypeCode').enable();
-        this.parentFormGroup.get('claimStatusCode').enable();
+      this.parentFormGroup.get('policyLobCode').enable();
+      this.parentFormGroup.get('claimTypeCode').enable();
+      this.parentFormGroup.get('claimStatusCode').enable();
     }
 
-    else 
-    {
+    else {
 
       this.parentFormGroup.get('claimLob').disable();
       this.parentFormGroup.get('policyLobCode').disable();
@@ -267,11 +261,11 @@ export class ScopeSectionComponent implements OnInit {
         this.parentFormGroup.get('claimTypeCode').enable();
         this.parentFormGroup.get('claimStatusCode').enable();
       }
-      else{
+      else {
         this.parentFormGroup.get('claimLob').disable();
-      this.parentFormGroup.get('policyLobCode').disable();
-      this.parentFormGroup.get('claimTypeCode').disable();
-      this.parentFormGroup.get('claimStatusCode').disable();
+        this.parentFormGroup.get('policyLobCode').disable();
+        this.parentFormGroup.get('claimTypeCode').disable();
+        this.parentFormGroup.get('claimStatusCode').disable();
 
 
       }
@@ -283,12 +277,11 @@ export class ScopeSectionComponent implements OnInit {
       this.claimLobListOption = this.helper.claimLobListOption;
       this.orghLevel = this.helper.orghLevelOptions;
     }
-    else
-    {
+    else {
       this.claimLobListOption = this.helper.claimLobListOption;
-      
+
 
     }
   }
- 
+
 }
