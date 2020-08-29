@@ -28,7 +28,7 @@
 
             if (configuration.GetValue<bool>("CloudDeployed"))
             {
-                services.AddScoped<IConnectionStringProvider, MTConnectionStringProvider>();
+                services.AddSingleton<IConnectionStringProvider, MTConnectionStringProvider>();
             }
             else
             {

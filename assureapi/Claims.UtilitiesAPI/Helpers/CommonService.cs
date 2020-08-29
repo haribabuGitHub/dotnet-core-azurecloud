@@ -9,6 +9,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Xml;
+using System.Linq;
 
 namespace Claims.UtilitiesAPI.Helpers
 {
@@ -44,13 +45,8 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 if (m_AdaptorCache.Count == 0)
                 {
-                    List<ClaimsAdaptor> adaptorList = new List<ClaimsAdaptor>();
-                    configJson.GetSection("ClaimsAdaptor").Bind(adaptorList);
-
                     List<ClaimsAdaptor> lstRMExtensibilityAdaptors = new List<ClaimsAdaptor>();
                     configJson.GetSection("ClaimsExtensibilityAdaptors").Bind(lstRMExtensibilityAdaptors);
-
-                    BuildAdaptorCache(adaptorList, false);
                     BuildAdaptorCache(lstRMExtensibilityAdaptors, true);
                 }
 
@@ -71,7 +67,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="rmAdapters">collection of RMAdapter Elements</param>
         /// <param name="IsExtensibility">boolean indicating whether or not the adapters
         /// collection are Extensibility adapters</param>
-        private static void BuildAdaptorCache(List<ClaimsAdaptor> rmAdaptersList, bool IsExtensibility)
+        private static void BuildAdaptorCache(List<ClaimsAdaptor> rmAdaptersList, bool isExtensibility)
         {
             ClaimsAdaptor adaptor;
             foreach (var x in rmAdaptersList)
@@ -82,18 +78,10 @@ namespace Claims.UtilitiesAPI.Helpers
                 adaptor.Class = x.Class;
                 adaptor.Method = x.Method;
                 adaptor.BypassSecurity = x.BypassSecurity;
-
-                if (IsExtensibility)
-                {
-                    if (m_AdaptorCache.Contains(adaptor.Name))
-                    {
-                        m_AdaptorCache.Remove(adaptor.Name);
-                    }
-                }
-
                 m_AdaptorCache.Add(adaptor.Name, adaptor);
             }
         }
+
         public string ProcessRequest(string xmlRequest)
         {
             XmlDocument xmlDocRequest = new XmlDocument();
@@ -165,20 +153,24 @@ namespace Claims.UtilitiesAPI.Helpers
                 return formatOutputXML(null, false, systemErrors);
             }
 
-            if (!m_AdaptorCache.Contains(functionName))
+            ClaimsAdaptor adaptor = default;
+
+            if (m_AdaptorCache.Contains(functionName))
             {
-                systemErrors.Add("Riskmaster.WebService.Common.AdaptorLookupFailed",
-                    Globalization.GetString("Riskmaster.WebService.Common.AdaptorLookupFailed", iClientId),
-                    BusinessAdaptorErrorType.SystemError);
-
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
-                return formatOutputXML(null, false, systemErrors);
+                adaptor = m_AdaptorCache.Cast<ClaimsAdaptor>().FirstOrDefault(x => x.Name.Equals(functionName));
+            }
+            else
+            {
+                adaptor = new ClaimsAdaptor();
+                adaptor.Name = functionName;
+                adaptor.Assembly = "Claims.BusinessAdaptor.RMUtilities.dll";
+                adaptor.Class = $"Claims.BusinessAdaptor.RMUtilities.{functionName.Split('.').First()}";
+                adaptor.Method = functionName.Split('.').Last();
+                adaptor.BypassSecurity = false;
             }
 
-            ClaimsAdaptor adaptor = (ClaimsAdaptor)m_AdaptorCache[functionName];
             BusinessAdaptorErrors errOut = null;
-            Object obj = null;
+            object obj = null;
 
             try
             {
@@ -188,9 +180,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     systemErrors.Add("Riskmaster.WebService.Common.ErrorLoadingAssembly",
                         Globalization.GetString("Riskmaster.WebService.Common.ErrorLoadingAssembly", iClientId),
                         BusinessAdaptorErrorType.SystemError);
-
-                    //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
                     return formatOutputXML(null, false, systemErrors);
                 }
 
@@ -201,7 +190,6 @@ namespace Claims.UtilitiesAPI.Helpers
                         Globalization.GetString("Riskmaster.WebService.Common.ClassNotFound", iClientId),
                         BusinessAdaptorErrorType.SystemError);
 
-                    //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
 
                     return formatOutputXML(null, false, systemErrors);
                 }
@@ -213,7 +201,6 @@ namespace Claims.UtilitiesAPI.Helpers
                         Globalization.GetString("Riskmaster.WebService.Common.CreateInstanceFailed", iClientId),
                         BusinessAdaptorErrorType.SystemError);
 
-                    //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
 
                     return formatOutputXML(null, false, systemErrors);
                 }
@@ -225,9 +212,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     BusinessAdaptorErrorType.SystemError);
 
                 systemErrors.Add(e, BusinessAdaptorErrorType.SystemError);
-
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
                 return formatOutputXML(null, false, systemErrors);
             }
 
@@ -238,7 +222,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 if (pBusAdaptor != null && m_userLogin != null)
                 {
-                        pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
+                    pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
                 }
             }
             else
@@ -262,8 +246,6 @@ namespace Claims.UtilitiesAPI.Helpers
                         Globalization.GetString("Riskmaster.WebService.Common.CannotCreateDelegate", iClientId),
                         BusinessAdaptorErrorType.SystemError);
 
-                    //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
                     return formatOutputXML(null, false, systemErrors);
                 }
             }
@@ -274,8 +256,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     BusinessAdaptorErrorType.SystemError);
 
                 systemErrors.Add(e, BusinessAdaptorErrorType.SystemError);
-
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
 
                 return formatOutputXML(null, false, systemErrors);
             }
@@ -293,9 +273,6 @@ namespace Claims.UtilitiesAPI.Helpers
             catch (Exception e)
             {
                 systemErrors.Add(e, BusinessAdaptorErrorType.SystemError);
-
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
                 return formatOutputXML(null, false, systemErrors);
             }
 
@@ -309,13 +286,8 @@ namespace Claims.UtilitiesAPI.Helpers
                     Globalization.GetString("Riskmaster.WebService.Common.ErrorFormattingResultEnvelope", iClientId),
                     BusinessAdaptorErrorType.SystemError);
                 systemErrors.Add(e, BusinessAdaptorErrorType.SystemError);
-
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
                 return formatOutputXML(null, false, systemErrors);
             }
-
-            //ServiceLogger.LogErrors(functionName, errOut, iClientId);
 
             return xmlOutEnvelope;
         }
