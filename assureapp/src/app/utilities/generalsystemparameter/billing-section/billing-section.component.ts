@@ -13,7 +13,16 @@ export class BillingSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-  }
+    if(this.parentFormGroup.get('isEnhancedPolicy').value !== undefined && 
+    this.parentFormGroup.get('isEnhancedPolicy').value == -1)
+    {
+      this.parentFormGroup.get('billingFlag').enable();
+    }
+    else
+    {
+      this.parentFormGroup.get('billingFlag').disable();
+      this.parentFormGroup.get('billingFlag').setValue(false);
 
-  
+    }
+  }
 }

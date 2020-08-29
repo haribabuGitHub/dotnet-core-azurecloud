@@ -328,6 +328,8 @@ export class GeneralsystemparameterService {
       // useMediaViewInterface: [false],
       // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
+      isMulticurrency:[0],
+      isEnhancedPolicy:[0],
       p2Login: [''],//doubt
       p2Pass: [''], //doubt
       enableFAS: [false],

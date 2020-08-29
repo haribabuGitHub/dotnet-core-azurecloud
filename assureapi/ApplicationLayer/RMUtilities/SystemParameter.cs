@@ -398,6 +398,7 @@ namespace Claims.Application.RMUtilities
             string sValues = string.Empty;
             int iLevelCount = 0;
             SysSettings objSysSetting = null;
+            ColLobSettings objLobSettings = null;
             string smtpUserName = string.Empty;
             string smtpPassword = string.Empty;
             try
@@ -1161,6 +1162,23 @@ namespace Claims.Application.RMUtilities
                     if (objElm != null)
                     {
                         objElm.InnerText = modeTokenApiHit;
+                    }
+
+                    objElm = null;
+                    objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsMulticurrency']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = Convert.ToString(objSysSetting.UseMultiCurrency);
+                    }
+
+                    objElm = null;
+                    objLobSettings = new ColLobSettings(ConnectString, m_iClientId);
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsEnhancedPolicy']");
+                    if (objElm != null)
+                    {
+                        bool isEnhancedPolicyEnabled = objLobSettings[241].UseEnhPolFlag == -1 || objLobSettings[242].UseEnhPolFlag == -1 || objLobSettings[243].UseEnhPolFlag == -1 || objLobSettings[845].UseEnhPolFlag == -1 || objLobSettings[844].UseEnhPolFlag == -1 || objLobSettings[847].UseEnhPolFlag == -1 || objLobSettings[846].UseEnhPolFlag == -1;
+                        objElm.InnerText = Convert.ToString(isEnhancedPolicyEnabled);
                     }
 
                     objElm = null;
