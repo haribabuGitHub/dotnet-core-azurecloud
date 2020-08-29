@@ -16,12 +16,24 @@ export class BrsSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    if((this.parentFormGroup.get('xybionMBREnable').value !== undefined && 
+    this.parentFormGroup.get('xybionMBREnable').value == true) || (this.parentFormGroup.get('isMulticurrency').value !== undefined && 
+    this.parentFormGroup.get('isMulticurrency').value == -1))
+    {
+      this.parentFormGroup.get('useBRS').disable();
+      this.parentFormGroup.get('useBRS').setValue(false);
+    }
+    else
+    {
+      this.parentFormGroup.get('useBRS').enable();
+    }
+
     this.parentFormGroup.get('useBRS').valueChanges.subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useBRS';
-        this.label = this.resources.useBRS;
+        this.label = this.resources.lblUseBRS;
       } else {
         this.isVisible = false;
         this.activateValue = false;

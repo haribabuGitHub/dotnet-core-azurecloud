@@ -2705,6 +2705,24 @@ namespace Claims.UtilitiesAPI.Models
         public bool RMXLSSEnable { get; set; }
 
         /// <summary>
+        /// Gets or sets the isMulticurrency.
+        /// </summary>
+        /// <value>
+        /// The isMulticurrency.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IsMulticurrency']")]
+        public int IsMulticurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the isEnhancedPolicy.
+        /// </summary>
+        /// <value>
+        /// The isEnhancedPolicy.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IsEnhancedPolicy']")]
+        public int IsEnhancedPolicy { get; set; }
+
+        /// <summary>
         /// Gets or sets the LanguageFormatList.
         /// </summary>
         /// <value>
