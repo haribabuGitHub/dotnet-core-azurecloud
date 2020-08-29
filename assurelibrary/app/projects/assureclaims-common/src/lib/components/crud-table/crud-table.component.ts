@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
 import { IRequest } from './../../models/startup/configuration.model';
@@ -63,7 +64,11 @@ export class AssureCrudTableComponent implements OnInit {
   expandedElement = null;
   loaded = false;
   dataSource = new MatTableDataSource(null);
-  constructor(private fb: FormBuilder, public dialog: MatDialog, private helper: CrudTableService, private messageService: MessageService) {
+  globalResource: { [key: string]: string };
+
+  constructor(private fb: FormBuilder, public dialog: MatDialog,
+    private helper: CrudTableService, private messageService: MessageService,
+    private config: ConfigurationsetupService) {
   }
 
   ngOnInit() {
@@ -72,6 +77,12 @@ export class AssureCrudTableComponent implements OnInit {
     this.dataSource.data = [];
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.bindOptions();
+    this.globalResource = this.config.configservice.Resource;
+  }
+
+
+  reload = () => {
     this.bindOptions();
   }
 
@@ -166,6 +177,17 @@ export class AssureCrudTableComponent implements OnInit {
 
   addRow = () => {
     if (this.isAddRequired) {
+      let isNewrecordFound = false;
+      for (let i = 0; i < this.dataSource.data.length; i++) {
+        if (this.dataSource.data[i][this.uniqueIdentifier] <= 0) {
+          isNewrecordFound = true;
+          break;
+        }
+      }
+
+      if (isNewrecordFound) {
+        return;
+      }
 
       const cols = [this.uniqueIdentifier, ...this.displayedColumns, ...this.editableFields];
       let newRow = {};
@@ -235,6 +257,19 @@ export class AssureCrudTableComponent implements OnInit {
   closeExpandRow = (row) => {
     this.expandedElement = null;
     this.crudOpertaionForm = this.fb.group({});
+    if (!this.isEditRequired) {
+      let dataDef = [...this.dataSource.data];
+      const rowId = row[this.uniqueIdentifier];
+      let index = -1;
+      for (let i = 0; i < dataDef.length; i++) {
+        if (dataDef[i][this.uniqueIdentifier] === rowId) {
+          index = i;
+          break;
+        }
+      }
+      dataDef.splice(index, 1);
+      this.dataSource.data = [...dataDef];
+    }
   }
 
   expandRow = (row) => {

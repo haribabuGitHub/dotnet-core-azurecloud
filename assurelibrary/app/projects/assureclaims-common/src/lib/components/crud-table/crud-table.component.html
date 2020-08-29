@@ -9,7 +9,10 @@
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
     <th mat-header-cell *matHeaderCellDef mat-sort-header> {{resource[column]}}
       <div id="addRowDv" class="row-create" *ngIf="isAddRequired && last">
-        <assureclaims-common-button iconname="add" (onclick)="addRow()"></assureclaims-common-button>
+        <assureclaims-common-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
+        </assureclaims-common-button>
+        <assureclaims-common-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
+        </assureclaims-common-button>
       </div>
     </th>
     <td mat-cell *matCellDef="let element; let j = index" class="cell-position">
@@ -19,8 +22,9 @@
           <div class="example-button-container button-margin" *ngIf="isEditRequired">
             <assureclaims-common-button iconname="create" (onclick)="expandRow(element)"></assureclaims-common-button>
           </div>
-          <div class="example-button-container"  *ngIf="isDeleteRequired">
-            <assureclaims-common-button iconname="delete" (onclick)="deleteRow(element)"></assureclaims-common-button>
+          <div class="example-button-container" *ngIf="isDeleteRequired && element[uniqueIdentifier]>0">
+            <assureclaims-common-button iconname="delete" [title]="globalResource.deleteTitle"
+              (onclick)="deleteRow(element)"></assureclaims-common-button>
           </div>
         </div>
       </div>
@@ -36,9 +40,11 @@
         <form [formGroup]="crudOpertaionForm" (ngSubmit)="rowsave(element)" class="form-width">
           <div class="group-button">
             <div>
-              <assureclaims-common-button iconname="save" (onclick)="rowsave(element)"></assureclaims-common-button>
+              <assureclaims-common-button iconname="save" [title]="globalResource.save" (onclick)="rowsave(element)">
+              </assureclaims-common-button>
             </div>
-            <a href="javascript:void(0);" class="close-icon" (click)="closeExpandRow(element)">
+            <a href="javascript:void(0);" [matTooltip]="globalResource.close" class="close-icon"
+              (click)="closeExpandRow(element)">
               <span class="closeIcon ng-star-inserted"><svg height="24" viewBox="0 0 24 24" width="24"
                   xmlns="http://www.w3.org/2000/svg">
                   <path
@@ -52,8 +58,7 @@
             <ng-container *ngFor="let editField of editableFields">
               <div class="col-md-4">
                 <assureclaims-common-label [text]="resource[editField]"></assureclaims-common-label>
-                <assureclaims-common-textinput formControlName="{{editField}}" aria-disabled="true"
-                  size="fillParent"
+                <assureclaims-common-textinput formControlName="{{editField}}" aria-disabled="true" size="fillParent"
                   [className]="crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'">
                 </assureclaims-common-textinput>
                 <show-errors [control]="crudOpertaionForm.controls[editField]"></show-errors>
@@ -100,5 +105,6 @@
   </tr> -->
 
 </table>
-<mat-paginator [pageSizeOptions]="paginationOptions" showFirstLastButtons *ngIf="allowpagination && loaded"></mat-paginator>
+<mat-paginator [pageSizeOptions]="paginationOptions" showFirstLastButtons *ngIf="allowpagination && loaded">
+</mat-paginator>
 <!-- <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator> -->
