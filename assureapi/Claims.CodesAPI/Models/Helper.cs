@@ -124,6 +124,7 @@ namespace Claims.CodesAPI.Models
         /// <param name="httpcontextaccessor">The httpcontextaccessor.</param>
         /// <param name="total">The total.</param>
         /// <param name="configuration">The configuration.</param>
+        /// <param name="hrefs">The hrefs.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
         internal static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize,
                                                             IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
@@ -136,6 +137,28 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
             navigationLinks.Self = new Self() { Href = linkBuilder.Self, num = pageSize };
+            navigationLinks.Item = hrefs;
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// GetNavigationLinksLastFirst.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="hrefs">hrefs.</param>
+        /// <returns>NavigationLinks.</returns>
+        internal static NavigationLinks GetNavigationLinksLastFirst(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, List<HrefLink> hrefs = null)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams,  httpcontextaccessor, configuration);
+
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
             navigationLinks.Item = hrefs;
             return navigationLinks;
         }
@@ -177,7 +200,7 @@ namespace Claims.CodesAPI.Models
             bool isHttps = request.Request.IsHttps;
             var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
-            string self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, paging.PagingFromQueryString(requestParams, start));
+            string self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, paging.PagingFromQueryString(requestParams, start, pageSize));
             NavigationItems navigationLinks = new NavigationItems();
             navigationLinks.First = new First() { Href = string.Empty };
             navigationLinks.Last = new Last() { Href = string.Empty };
@@ -190,7 +213,7 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// Format Group Response.
         /// </summary>
-        /// <param name="groups">groups</param>
+        /// <param name="groups">groups.</param>
         /// <returns>GroupsList.</returns>
         internal static GroupsList FormatGroupResponse(List<Group> groups)
         {
@@ -202,7 +225,7 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// FormatUsersResponse.
         /// </summary>
-        /// <param name="users">users,</param>
+        /// <param name="users">users.</param>
         /// <param name="httpContext">httpContext.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="itmHref">itmHref.</param>

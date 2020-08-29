@@ -24,15 +24,15 @@ namespace Claims.CodesAPI.UserGroupList
     /// </summary>
     public class UsersGroups : IUsersGroups
     {
-        protected UserLogin m_userLogin;
+        private readonly UserLogin userLogin;
+        private int dedTransType = 0;
         private IConfiguration configuration;
         private ConnectionStrings connectionStrings;
-        Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-        private string m_sConnectionString = string.Empty;
-        private int m_iClientId = 0;
-        public int DedTransType = 0;
-        public bool DedTransTrue = false;
-        private bool m_bIsOracle = false;
+        private Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+        private string connectionString = string.Empty;
+        private int clientId = 0;
+        private bool dedTransTrue = false;
+        private bool isOracle = false;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UsersGroups"/> class.
@@ -53,10 +53,10 @@ namespace Claims.CodesAPI.UserGroupList
         public UsersGroups(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings)
         {
             this.connectionStrings = connStrings;
-            this.m_sConnectionString = oLogin.objRiskmasterDatabase.ConnectionString;
-            this.m_iClientId = p_iClientId;
-            this.m_userLogin = oLogin;
-            this.m_bIsOracle = DbFactory.IsOracleDatabase(this.m_sConnectionString);
+            this.connectionString = oLogin.objRiskmasterDatabase.ConnectionString;
+            this.clientId = p_iClientId;
+            this.userLogin = oLogin;
+            this.isOracle = DbFactory.IsOracleDatabase(this.connectionString);
             this.configuration = configuration;
         }
 
@@ -132,7 +132,7 @@ namespace Claims.CodesAPI.UserGroupList
                 {
                     tmpUserId = " " + objUserLogin.UserId + " ";
                     userGroupsHelper = new UserGroupsHelper();
-                    isAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", string.Empty, objUserLogin.objRiskmasterDatabase.ConnectionString), this.m_iClientId);
+                    isAllowGlobalPeek = Conversion.ConvertLongToBool(userGroupsHelper.GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", string.Empty, objUserLogin.objRiskmasterDatabase.ConnectionString), this.clientId);
                     sbSql = new StringBuilder();
                     sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
                     sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
@@ -143,7 +143,7 @@ namespace Claims.CodesAPI.UserGroupList
 
                     if (!isAllowGlobalPeek)
                     {
-                        subordinatesLoginNameForLoggedInUser = CommonFunctions.GetSubForLoggedInUser(secDSN, objUserLogin.UserId.ToString(), this.m_iClientId, objUserLogin.objRiskmasterDatabase.DataSourceId);
+                        subordinatesLoginNameForLoggedInUser = CommonFunctions.GetSubForLoggedInUser(secDSN, objUserLogin.UserId.ToString(), this.clientId, objUserLogin.objRiskmasterDatabase.DataSourceId);
                         sbSql.AppendFormat(" AND USER_DETAILS_TABLE.LOGIN_NAME IN ('{0}')", subordinatesLoginNameForLoggedInUser.Replace(",", "','"));
                     }
                 }
@@ -284,7 +284,7 @@ namespace Claims.CodesAPI.UserGroupList
                 {
                     dictParams.Clear();
                     sSql = string.Empty;
-                    iRecordId = Utilities.GetNextUID(objUserLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", this.m_iClientId);
+                    iRecordId = Utilities.GetNextUID(objUserLogin.objRiskmasterDatabase.ConnectionString, "CUSTOM_USER_LIST", this.clientId);
                     sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
                     dictParams.Add("CUST_USR_ROWID", iRecordId.ToString());
                     dictParams.Add("USER_ID", objUserLogin.UserId);
@@ -345,7 +345,7 @@ namespace Claims.CodesAPI.UserGroupList
                                 name = firstName;
                             }
 
-                            int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.m_iClientId);
+                            int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
                             objSystemUser.Id = sUserID;
                             objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                                                        .Select(x => int.Parse(x.Trim()))
@@ -397,7 +397,7 @@ namespace Claims.CodesAPI.UserGroupList
                                 name = firstName;
                             }
 
-                            int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.m_iClientId);
+                            int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
                             objSystemUser.Id = sUserID;
                             objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                                                        .Select(x => int.Parse(x.Trim()))
@@ -498,7 +498,7 @@ namespace Claims.CodesAPI.UserGroupList
         /// <summary>
         /// GetGroupList.
         /// </summary>
-        /// <param name="p_objRequest">p_objRequest</param>
+        /// <param name="p_objRequest">p_objRequest.</param>
         /// <param name="requestParams">requestParams.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
         /// <returns>SystemGroupList.</returns>

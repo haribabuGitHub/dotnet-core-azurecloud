@@ -12,7 +12,7 @@ namespace Claims.CodesAPI.Models
     /// <summary>
     /// System Users.
     /// </summary>
-    /// <typeparam name="T">T</typeparam>
+    /// <typeparam name="T">T.</typeparam>
     public class SystemUsers<T> : PagingProperties
     {
         /// <summary>
@@ -21,7 +21,6 @@ namespace Claims.CodesAPI.Models
         [JsonProperty("_embedded")]
         public T Embedded { get; set; }
     }
-
     /// <summary>
     /// System Users.
     /// </summary>

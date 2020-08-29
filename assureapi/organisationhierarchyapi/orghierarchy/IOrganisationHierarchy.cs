@@ -94,7 +94,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="sortOrder">The sort order.</param>
         /// <param name="objFilterData">The object filter data.</param>
         /// <returns></returns>
-        public Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, SysSettings systemSettings, bool isOracleDatabase, string nodeCat, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData);
+        public Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, SysSettings systemSettings, bool isOracleDatabase, string nodeCat, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData, int pageSize);
 
         /// <summary>
         /// Gets the org hierarchy search data.

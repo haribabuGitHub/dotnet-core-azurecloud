@@ -498,7 +498,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="sortOrder">the sort order.</param>
         /// <param name="objFilterData">the objFilterData.</param>
         /// <returns>the object of OrgHierarchyList.</returns>
-        public async Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, SysSettings systemSettings, bool isOracleDatabase, string nodeCat, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData)
+        public async Task<OrgHierarchyList> GetOrgHierarchyGridView(IConfiguration configJson, ConnectionStrings connectionStringKeys, LocalCache objCache, SysSettings systemSettings, bool isOracleDatabase, string nodeCat, string p_sLookUp, string cityName, long stateId, string zipCode, long recordId, int start, int sortOrder, Dictionary<string, string> objFilterData, int pageSize)
         {
             bool isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
             string connectionString = this.userLogin.objRiskmasterDatabase.ConnectionString;
@@ -527,8 +527,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 cityName = cityName.Replace("'", "''");
                 zipCode = zipCode.Replace("'", "''");
                 string currentDate = DateTime.Now.ToString("MM/dd/yyyy");
-                startIndex = (start * 10) + 1;
-                endIndex = (start + 1) * 10;
+                startIndex = (start * pageSize) + 1;
+                endIndex = (start + 1) * pageSize;
 
                 if (isOracleDatabase)
                 {

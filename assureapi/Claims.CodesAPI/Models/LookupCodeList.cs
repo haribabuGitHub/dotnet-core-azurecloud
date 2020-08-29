@@ -33,7 +33,6 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
-
         [JsonProperty("_embedded")]
         public CodesList Embedded { get; set; }
 

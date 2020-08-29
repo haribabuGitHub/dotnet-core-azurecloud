@@ -13,7 +13,6 @@ namespace Claims.CodesAPI.Controllers
     using Claims.CodesAPI.Models;
     using Claims.CodesAPI.UserGroupList;
     using Claims.Common;
-    using Claims.Db;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -24,8 +23,6 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Newtonsoft.Json.Schema;
-    using NJsonSchema;
 
     /// <summary>
     /// The UserLookupController.
@@ -34,7 +31,99 @@ namespace Claims.CodesAPI.Controllers
     [ApiController]
     public class UserLookupController : ControllerBase
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="UserLookupController"/> class.
+        /// The User Lookup Controller.
+        /// </summary>
+        /// <param name="userGroups">userGroups.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        /// <param name="generator">generator.</param>
+        /// <param name="httpContextAccessor">httpContextAccessor.</param>
+        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
+        {
+            this.userGroups = userGroups;
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.linkGenerator = generator;
+            this.httpContextAccessor = httpContextAccessor;
+            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+        }
+
+        /// <summary>
+        /// Gets the userlogin.
+        /// </summary>
+        /// <value>
+        /// The user login.
+        /// </value>
+        public UserLogin UserLogin
+        {
+            get
+            {
+                if (object.ReferenceEquals(this.userLogin, null))
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                }
+
+                return this.userLogin;
+            }
+        }
+
+        /// <summary>
+        /// Gets clientId.
+        /// </summary>
+        protected virtual int ClientId
+        {
+            get
+            {
+                if (!this.clientId.HasValue)
+                {
+                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                }
+
+                return this.clientId.Value;
+            }
+        }
+
+        /// <summary>
+        /// Gets userName.
+        /// </summary>
+        protected virtual string UserName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.userName))
+                {
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.userName;
+            }
+        }
+
+        /// <summary>
+        /// Gets dSNName.
+        /// </summary>
+        protected virtual string DSNName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.dsnName))
+                {
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.dsnName;
+            }
+        }
+
         private readonly LinkGenerator linkGenerator;
+
+        /// <summary>
+        /// The httpContextAccessor.
+        /// </summary>
         private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
@@ -43,10 +132,11 @@ namespace Claims.CodesAPI.Controllers
         private readonly bool isHttps = false;
         private IUsersGroups userGroups;
         private IConfiguration configKeys;
+
         /// <summary>
         /// Connection String Keys.
         /// </summary>
-        private ConnectionStrings ConnectionStringKeys;
+        private ConnectionStrings connectionStringKeys;
         private SysSettings sysSettings = null;
         private int? clientId;
         private UserLogin userLogin = null;
@@ -63,102 +153,20 @@ namespace Claims.CodesAPI.Controllers
 
         private string SecurityConnectionString
         {
-            get => this.ConnectionStringKeys.RMXSecurity;
+            get => this.connectionStringKeys.RMXSecurity;
         }
 
         private string ViewConnectionString
         {
-            get => this.ConnectionStringKeys.ViewDataSource;
+            get => this.connectionStringKeys.ViewDataSource;
         }
 
         private string SessionConnectionString
         {
             get
             {
-                return this.ConnectionStringKeys.SessionDataSource;
+                return this.connectionStringKeys.SessionDataSource;
             }
-        }
-
-        protected virtual int ClientId
-        {
-            get
-            {
-                if (!this.clientId.HasValue)
-                {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
-                }
-
-                return this.clientId.Value;
-            }
-        }
-
-        protected virtual string UserName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(userName))
-                {
-                    this.Request.Headers.TryGetValue("userName", out StringValues value);
-                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
-
-                return this.userName;
-            }
-        }
-
-        /// <summary>
-        /// Get ClientId
-        /// </summary>
-        protected virtual string DSNName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(dsnName))
-                {
-                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
-                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
-
-                return this.dsnName;
-            }
-        }
-
-        /// <summary>
-        /// Gets the user login.
-        /// </summary>
-        /// <value>
-        /// The user login.
-        /// </value>
-        public UserLogin UserLogin
-        {
-            get
-            {
-                if (object.ReferenceEquals(this.userLogin, null))
-                {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.ConnectionStringKeys);
-                }
-
-                return this.userLogin;
-            }
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="UserLookupController"/> class.
-        /// The User Lookup Controller.
-        /// </summary>
-        /// <param name="userGroups">userGroups.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        /// <param name="generator">generator.</param>
-        /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
-        {
-            this.userGroups = userGroups;
-            this.configKeys = configuration;
-            this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.linkGenerator = generator;
-            this.httpContextAccessor = httpContextAccessor;
-            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
         }
 
         /// <summary>
@@ -177,14 +185,14 @@ namespace Claims.CodesAPI.Controllers
             callerNode = p_objRequest.Caller;
             if (callerNode == null)
             {
-                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys);
                 this.userGroups = userHelper;
                 var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
                 List<HrefLink> itmHref = new List<HrefLink>();
                 SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                 {
                     Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys, ref itmHref),
-                    Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys, itmHref),
+                    Links = Helper.GetNavigationLinksLastFirst(requestParams, this.httpContextAccessor, this.configKeys, itmHref),
                     Total = objReturn.Total,
                     Count = objReturn.Total,
                     Start = 0,
@@ -212,14 +220,14 @@ namespace Claims.CodesAPI.Controllers
             callerNode = p_objRequest.Caller;
             if (callerNode == null)
             {
-                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys);
                 this.userGroups = userHelper;
                 var objReturn = this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
 
                 SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                 {
                     Embedded = Helper.FormatGroupResponse(objReturn.List),
-                    Links = Helper.GetNavigationLinks(requestParams, 0, objReturn.Total, this.httpContextAccessor, objReturn.Total, this.configKeys),
+                    Links = Helper.GetNavigationLinksLastFirst(requestParams,this.httpContextAccessor, this.configKeys),
                     Total = objReturn.Total,
                     Count = objReturn.Total,
                     Start = 0,
@@ -245,9 +253,9 @@ namespace Claims.CodesAPI.Controllers
                 UserId = Conversion.ConvertStrToInteger(this.Request.RouteValues["userId"].ToString()),
                 IsFavorite = userFavoriteRequest.IsFavorite == true ? "true" : "false",
             };
-            UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
+            UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys);
             this.userGroups = userHelper;
-            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
             bool isSuccess = this.userGroups.SetUserFavoriteFlag(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = FilterHelper.GetQueryStrings(this.Request);
@@ -283,14 +291,13 @@ namespace Claims.CodesAPI.Controllers
 
             Link link = new Link();
             List<Link> links = new List<Link>();
-            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
-            var schema = jsonSchemaGenerator.Generate(typeof(SystemUserRequestParams));
-            link.Schema = jsonSchemaGenerator.Generate(typeof(SystemUserRequestParams));
+            var schema = NJsonSchema.JsonSchema.FromType<SystemUserRequestParams>();
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
+
             if (requestParams.Count >= 1)
             {
-                qs = paging.PagingFromQueryString(requestParams, 0);
+                qs = paging.PagingFromQueryString(requestParams, 0, 0);
                 link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps) + qs;
             }
             else
@@ -298,11 +305,12 @@ namespace Claims.CodesAPI.Controllers
                 link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps);
             }
 
+            link.Schema = schema;
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
             links.Add(link);
 
-            var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "System Users" };
+            var myAnonymousType = new { links = links, properties = schema.ActualProperties, title = "System Users" };
             return this.Ok(myAnonymousType);
         }
 
@@ -319,36 +327,35 @@ namespace Claims.CodesAPI.Controllers
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             SystemUserRequest p_objRequest = new SystemUserRequest();
             p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
-
             Link link = new Link();
             List<Link> links = new List<Link>();
-            JsonSchemaGenerator jsonSchemaGenerator = new JsonSchemaGenerator();
-            var schema = jsonSchemaGenerator.Generate(typeof(SystemGroupsRequestParams));
-            link.Schema = jsonSchemaGenerator.Generate(typeof(SystemGroupsRequestParams));
+            var schema = NJsonSchema.JsonSchema.FromType<SystemGroupsRequestParams>();
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
+
             if (requestParams.Count >= 1)
             {
-                qs = paging.PagingFromQueryString(requestParams, 0);
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, isHttps) + qs;
+                qs = paging.PagingFromQueryString(requestParams, 0, 1);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, this.isHttps) + qs;
             }
             else
             {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, isHttps);
+                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, this.isHttps);
             }
 
+            link.Schema = schema;
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";
             links.Add(link);
 
-            var myAnonymousType = new { links = links, properties = schema.Type.Value, title = "System Groups" };
+            var myAnonymousType = new { links = links, properties = schema.ActualProperties, title = "System Groups" };
             return this.Ok(myAnonymousType);
         }
 
         /// <summary>
         /// MarkUserFavoriteOptions.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>IActionResult.</returns>
         [Route("users/{userId}", Name = "UpdateUserOptions")]
         [HttpOptions]
         public IActionResult MarkUserFavoriteOptions()

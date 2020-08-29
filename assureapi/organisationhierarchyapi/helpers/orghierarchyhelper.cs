@@ -499,7 +499,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="start">The start.</param>
         /// <param name="configuration">The configuration.</param>
         /// <returns></returns>
-        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start, IConfiguration configuration)
+        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start, IConfiguration configuration, int pageSize)
         {
             ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
@@ -511,7 +511,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             if (orgHierarchyList.List.Count > 0)
             {
-                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total, configuration);
+                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
             }
             else
             {

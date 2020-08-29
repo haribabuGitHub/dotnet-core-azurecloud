@@ -60,7 +60,7 @@ namespace Claims.CodesAPI.Helpers
         internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].Last().ToString() : objHtmlSanitizer.Sanitize(request.Query[v].Last().ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -93,6 +93,7 @@ namespace Claims.CodesAPI.Helpers
                 sShortCode = "G.SYSTEM_TABLE_NAME";
                 sDesc = "GT.TABLE_NAME";
             }
+
             if (isStateTable)
             {
                 sShortCode = "STATE_ID";
@@ -170,7 +171,7 @@ namespace Claims.CodesAPI.Helpers
         /// </summary>
         /// <param name="request">request.</param>
         /// <param name="key">key.</param>
-        /// <returns>string</returns>
+        /// <returns>string.</returns>
         internal static string GetQueryString(HttpRequest request, string key)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
@@ -186,21 +187,22 @@ namespace Claims.CodesAPI.Helpers
                 return string.Empty;
             }
 
-            return objHtmlSanitizer.Sanitize(match.Value);
+            return objHtmlSanitizer.Sanitize(match.Value.Last());
         }
 
         /// <summary>
         /// SortingParam.
         /// </summary>
         /// <param name="codeTypeRequestParam">codeTypeRequestParam.</param>
+        /// <param name="isStateTable">isStateTable.</param>
         internal static void SortingParam(CodeTypeRequestParam codeTypeRequestParam, bool isStateTable)
         {
-            if (!string.IsNullOrWhiteSpace(codeTypeRequestParam._Sort))
+            if (!string.IsNullOrWhiteSpace(codeTypeRequestParam.Sort))
             {
                 //// sort=Name [asc] ==> sort=-Name   [desc];
-                if (codeTypeRequestParam._Sort.StartsWith('-') )
+                if (codeTypeRequestParam.Sort.StartsWith('-'))
                 {
-                    string sortColumn = codeTypeRequestParam._Sort.Substring(1);
+                    string sortColumn = codeTypeRequestParam.Sort.Substring(1);
                     if (!isStateTable)
                     {
                         switch (sortColumn.ToLower())
@@ -236,7 +238,7 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    string sortColumn = codeTypeRequestParam._Sort;
+                    string sortColumn = codeTypeRequestParam.Sort;
                     if (!isStateTable)
                     {
                         switch (sortColumn.ToLower())

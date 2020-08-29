@@ -258,6 +258,18 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// The zipcode.
         /// </value>
         public string zipcode { get; set; }
+
+        /// <summary>
+        /// Gets or sets Num.
+        /// </summary>
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        /// <summary>
+        /// Gets or sets Start.
+        /// </summary>
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 
     /// <summary>
@@ -303,4 +315,5 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </value>
         public Sort Sort { get; set; }
     }
+     
 }

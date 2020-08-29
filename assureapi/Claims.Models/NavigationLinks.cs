@@ -32,6 +32,40 @@ namespace Claims.Models
         /// </value>
         public Self Self { get; set; }
 
+
+        public bool ShouldSerializeFirst()
+        {
+            return !string.IsNullOrEmpty(this.First.Href);
+        }
+
+        public bool ShouldSerializePrev()
+        {
+            return !string.IsNullOrEmpty(this.Prev.Href);
+        }
+
+        public bool ShouldSerializeNext()
+        {
+            return !string.IsNullOrEmpty(this.Next.Href);
+        }
+
+
+        public bool ShouldSerializeLast()
+        {
+            return !string.IsNullOrEmpty(this.Last.Href);
+        }
+
+        public bool ShouldSerializeItem()
+        {
+            if (ReferenceEquals(this.Item, null) || this.Item.Count <= 0)
+            {
+                return false;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
         /// <summary>
         /// Gets or sets the first.
         /// </summary>
@@ -96,6 +130,7 @@ namespace Claims.Models
         /// The href.
         /// </value>
         public string Href { get; set; }
+         
     }
 
     /// <summary>
