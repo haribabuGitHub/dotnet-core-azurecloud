@@ -17,14 +17,16 @@ namespace Claims.ResourceAPI.Resources
     public interface IResources
     {
         /// <summary>
-        /// Gets the resources for page.
+        /// Gets the local resources for page.
         /// </summary>
-        /// <param name="localCache">The local cache.</param>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="clientId">The client identifier.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="connectionStringProvider">The connection string provider.</param>
         /// <param name="pageId">The page identifier.</param>
         /// <param name="pageName">Name of the page.</param>
         /// <param name="userLanguageCode">The user language code.</param>
-        /// <param name="clientId">The client identifier.</param>
-        /// <returns></returns>
+        /// <returns>the dictionary value.</returns>
         public Dictionary<string, object> GetLocalResourcesForPage(string connectionString, int clientId, IConfiguration configuration, ConnectionStrings connectionStringProvider, int pageId, string pageName, string userLanguageCode);
 
         /// <summary>
@@ -40,11 +42,12 @@ namespace Claims.ResourceAPI.Resources
         /// <summary>
         /// Gets the global resources.
         /// </summary>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="configuration">The configuration.</param>
         /// <param name="format">The format.</param>
         /// <param name="start">The start.</param>
         /// <param name="pageSize">Size of the page.</param>
         /// <param name="request">The request.</param>
-        /// <param name="configKeys">The configuration keys.</param>
         /// <param name="httpContextAccessor">The HTTP context accessor.</param>
         /// <param name="userLogin">The user login.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>

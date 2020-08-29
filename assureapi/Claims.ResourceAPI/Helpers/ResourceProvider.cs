@@ -42,10 +42,8 @@ namespace Claims.ResourceAPI.Helpers
         {
             using (LocalCache localCache = new LocalCache(connectionString, clientId, configuration, connectionStrings))
             {
-                Dictionary<string, object> localResource = null;
                 string sKey = string.Format("local_{0}_{1}_{2}", pageId, clientId, userLanguageCode);
-                localResource = localCache.GetLocalResourcesByPage(sKey, pageId, pageName, userLanguageCode);
-                return localResource;
+                return localCache.GetLocalResourcesByPage(sKey, pageId, pageName, userLanguageCode);
             }
         }
 
