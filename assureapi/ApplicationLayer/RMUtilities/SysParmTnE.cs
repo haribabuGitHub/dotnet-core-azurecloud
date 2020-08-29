@@ -61,7 +61,7 @@ namespace Claims.Application.RMUtilities
 
         #region System Parameter Modules Names
         private const string USE_MASTER_KEY = "USEMASTER";
-        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "bin/umFile.txt";
+        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "umFile.txt";
         bool IsUseMaster = false;
         #endregion
 
