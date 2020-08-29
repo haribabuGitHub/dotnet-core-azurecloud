@@ -9,7 +9,7 @@
       </div>
     </div>
   </div>
-  <div class="row" *ngIf="parentFormGroup.get('useDigital360').value">
+  <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_fasSystem" [text]="resources.lblFASSystem"></assureclaims-common-label>
       <div>
@@ -30,7 +30,7 @@
     </div>
   </div>
 
-  <div class="row" *ngIf="parentFormGroup.get('useDigital360').value">
+  <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4" *ngIf="isFTPLocation">
       <assureclaims-common-label id="lbl_fasServer" [text]="resources.lblFASServer">
       </assureclaims-common-label>
@@ -57,7 +57,7 @@
       </div>
     </div>
   </div>
-  <div class="row" *ngIf="parentFormGroup.get('useDigital360').value">
+  <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4" *ngIf="isFTPLocation">
       <assureclaims-common-label id="lbl_fasFolder" [text]="resources.lblFASFolder">
       </assureclaims-common-label>

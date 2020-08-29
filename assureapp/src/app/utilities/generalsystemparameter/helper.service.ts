@@ -794,6 +794,29 @@ export class GeneralsystemparameterService {
       isValidForm = false;
     }
 
+    if (!formgroup.controls.useScope.value) {
+      formgroup.controls.scopeUrl.setValue('');
+      formgroup.controls.eventTypeCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.eventStatusCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.departmentCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.createClaim.setValue(false);
+      formgroup.controls.claimLob.setValue(0);
+      formgroup.controls.policyLobCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimTypeCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimStatusCode.setValue({ id: 0, shortCode: '', desc: '' });
+    }
+
+    if (!formgroup.controls.claimLob.value) {
+      formgroup.controls.policyLobCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimTypeCode.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.claimStatusCode.setValue({ id: 0, shortCode: '', desc: '' });
+    }
+
+    if (!formgroup.controls.rmxVPEnable.value) {
+      formgroup.controls.vpapiurl.setValue('');
+      formgroup.controls.vpAuthToken.setValue('');
+    }
+
     if (formgroup.controls.createClaim.value && formgroup.controls.claimLob.value == 0) {
       this.messageService.Error(resources.selectclaimLob);
       isValidForm = false;
