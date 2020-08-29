@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
 import { IRequest } from './../../models/startup/configuration.model';
@@ -9,6 +10,7 @@ export declare class AssureCrudTableComponent implements OnInit {
     dialog: MatDialog;
     private helper;
     private messageService;
+    private config;
     data: any;
     columns: any;
     editableColumns: any;
@@ -49,8 +51,12 @@ export declare class AssureCrudTableComponent implements OnInit {
     expandedElement: any;
     loaded: boolean;
     dataSource: MatTableDataSource<unknown>;
-    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService);
+    globalResource: {
+        [key: string]: string;
+    };
+    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, config: ConfigurationsetupService);
     ngOnInit(): void;
+    reload: () => void;
     applyFilter(filterValue: string): void;
     setDataSourceAttributes: () => void;
     openEdit(rowData: any, i: number): void;

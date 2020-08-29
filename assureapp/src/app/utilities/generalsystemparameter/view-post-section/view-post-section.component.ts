@@ -57,7 +57,7 @@ export class ViewPostSectionComponent implements OnInit {
     tpaSystemName: 'TPA System Name',
     tpaName: 'TPA Name',
     Actions: 'Actions'
-  }
+  };
 
   private dataLoaded: boolean;
   private tableData: any;
@@ -80,13 +80,12 @@ export class ViewPostSectionComponent implements OnInit {
     this.dataLoaded = true;
 
 
-    if(this.parentFormGroup.get('rmxVPEnable').value)
-    {
+    if (this.parentFormGroup.get('rmxVPEnable').value) {
       this.parentFormGroup.get('vpapiurl').enable();
       this.parentFormGroup.get('vpAuthToken').enable();
 
     }
-    else{
+    else {
       this.parentFormGroup.get('vpapiurl').disable();
       this.parentFormGroup.get('vpAuthToken').disable();
 
@@ -98,8 +97,7 @@ export class ViewPostSectionComponent implements OnInit {
       if (val) {
         this.parentFormGroup.get('vpapiurl').enable();
         this.parentFormGroup.get('vpAuthToken').enable();
-      }
-      else{
+      } else {
         this.parentFormGroup.get('vpapiurl').disable();
         this.parentFormGroup.get('vpAuthToken').disable();
 

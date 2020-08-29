@@ -9,6 +9,9 @@ export declare class ToolbarComponent implements OnInit {
     buttonMapping: {
         [key: string]: string;
     };
+    resources: {
+        [key: string]: string;
+    };
     constructor(configService: ConfigurationsetupService);
     ngOnInit(): void;
     onClick: (event: Button) => void;
