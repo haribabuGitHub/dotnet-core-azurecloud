@@ -485,8 +485,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         internal Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() :
-                objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].Last().ToString() :
+                objHtmlSanitizer.Sanitize(request.Query[v].Last().ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>

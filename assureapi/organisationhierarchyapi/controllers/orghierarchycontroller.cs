@@ -353,9 +353,13 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             string cityName = this.Request.Query.TryGetValue("cityname", out StringValues cityname) ? Convert.ToString(cityname) : string.Empty;
             string searchLookUp = this.Request.Query.TryGetValue("lookupstring", out StringValues sLookup) ? Convert.ToString(sLookup) : string.Empty;
             string zipCode = this.Request.Query.TryGetValue("zipcode", out StringValues zipcode) ? Convert.ToString(zipcode) : string.Empty;
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            OrganisationHierarchyTree objOrganizationHierarchy = new OrganisationHierarchyTree();
+            OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(this.UserLogin);
+            requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
 
-            int pageSize = this.Request.Query.TryGetValue("_num", out StringValues num) ? Convert.ToInt32(num) : 10;
-            int start = this.Request.Query.TryGetValue("_start", out StringValues pageStart) ? Convert.ToInt32(pageStart) : 0;
+            int pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : 10;
+            int start = requestParams.ContainsKey("_start") == true ? Convert.ToInt32(requestParams["_start"]) : 0;
             if (start == 0)
             {
                 start = 0;
@@ -367,10 +371,6 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
             string treeNode = this.Request.Query.TryGetValue("treenode", out StringValues treenode) ? Convert.ToString(treenode) : string.Empty;
             long nodeId = this.Request.Query.TryGetValue("nodeid", out StringValues nodeid) ? Convert.ToInt64(nodeid) : 0;
-            OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(this.UserLogin);
-            OrganisationHierarchyTree objOrganizationHierarchy = new OrganisationHierarchyTree();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
             this.organisationHierarchy = organisationHierarchy;
             switch (format)
             {
