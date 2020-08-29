@@ -183,6 +183,11 @@ assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field
   padding-bottom: 1.05em !important;
 }
 
+assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper .mat-form-field-flex .mat-form-field-infix {
+  border-top: .2rem;
+}
+
+
 .mat-form-field-appearance-legacy .mat-form-field-infix {
   padding: 0;
 }
@@ -236,23 +241,21 @@ assureclaims-common-baselookup .mat-form-field-appearance-legacy .mat-form-field
 .outermodalpadding {
   padding: 15px;
 }
-.base-lookup-grid_height .ag-height
-{
-height: calc(100vh - 370px) !Important;
+
+.base-lookup-grid_height .ag-height {
+  height: calc(100vh - 370px) !Important;
 }
 
 .base-lookup-dialog {
-padding: 10px 7px 3px 7px;
-    position: inherit;
+  padding: 10px 7px 3px 7px;
+  position: inherit;
 
 }
-.base-lookup-dialog .modal-header 
-{
-padding: 0px !Important;
+
+.base-lookup-dialog .modal-header {
+  padding: 0px !Important;
 }
 
-.baselookup-modal-body
-
-{
-padding: 0px !Important;
+.baselookup-modal-body {
+  padding: 0px !Important;
 }
