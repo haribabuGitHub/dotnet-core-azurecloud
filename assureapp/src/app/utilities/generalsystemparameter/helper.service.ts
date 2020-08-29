@@ -530,7 +530,7 @@ export class GeneralsystemparameterService {
       { name: 'claimdesktop', title: resource.claimdesktop },
       { name: 'cluereportingmodule', title: resource.cluereportingmodule },
       { name: 'datacollectionsetting', title: resource.datacollectionsetting },
-      { name: 'documentsettingmodule', title: resource.documentsettingmodule },
+      { name: 'documentsettingmodule', title: resource.documentsearchsettingmodule },
       { name: 'emailsettingmodule', title: resource.emailsettingmodule },
       { name: 'entitycleanuputility', title: resource.entitycleanuputility },
       { name: 'evaluationmode', title: resource.evaluationmode },
