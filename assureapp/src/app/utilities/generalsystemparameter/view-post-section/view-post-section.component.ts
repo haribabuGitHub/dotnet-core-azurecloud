@@ -92,27 +92,7 @@ export class ViewPostSectionComponent implements OnInit {
 
     }
 
-    if(this.parentFormGroup.get('useCDTIntegration').value)
-    {
-      this.parentFormGroup.get('cdtIntegrationURL').enable();
-      
-    }
-    else{
-      this.parentFormGroup.get('cdtIntegrationURL').disable();
-      
 
-    }
-
-    this.parentFormGroup.get('useCDTIntegration').valueChanges.subscribe((val) => {
-      if (val) {
-        this.parentFormGroup.get('cdtIntegrationURL').enable();
-      }
-      else{
-        this.parentFormGroup.get('cdtIntegrationURL').disable();
-
-      }
-
-    });
 
     this.parentFormGroup.get('rmxVPEnable').valueChanges.subscribe((val) => {
       if (val) {

@@ -1,30 +1,81 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUseFAS"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_enableFAS" [text]="resources.lblUseFAS"></assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" formControlName="enableFAS">
+        <assureclaims-common-checkbox id="enableFAS" arialabelledby="lbl_enableFAS" labelPosition="after"
+          formControlName="enableFAS">
         </assureclaims-common-checkbox>
       </div>
     </div>
   </div>
-  <div class="row">
+  <div class="row" *ngIf="parentFormGroup.get('useDigital360').value">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblFASSystem"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_fasSystem" [text]="resources.lblFASSystem"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="fasSystemList"
-          formControlName="rbAutoAssignAdj">
+        <assureclaims-common-dropdown id="fasSystem" arialabelledby="lbl_fasSystem" sizes="fitContent" margin="small"
+          [options]="fasSystemList" formControlName="fasSystem" (onChange)="onChange($event, 'fasSystem')">
         </assureclaims-common-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblFASXmlFileLoc"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_fileLocationSelection" [text]="resources.lblFASXmlFileLoc">
+      </assureclaims-common-label>
       <div>
-        <!-- <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="assignAdjusterOption"
-          formControlName="rbAutoAssignAdj">
-        </assureclaims-common-dropdown> -->
+        <assureclaims-common-dropdown id="fileLocationSelection" arialabelledby="lbl_fileLocationSelection"
+          sizes="fitContent" margin="small" [options]="fasFileLocationList" formControlName="fileLocationSelection"
+          (onChange)="onChange($event, 'fileLocationSelection')">
+        </assureclaims-common-dropdown>
       </div>
     </div>
   </div>
 
+  <div class="row" *ngIf="parentFormGroup.get('useDigital360').value">
+    <div class="col-md-4" *ngIf="isFTPLocation">
+      <assureclaims-common-label id="lbl_fasServer" [text]="resources.lblFASServer">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="fasServer" arialabelledby="lbl_fasServer" formControlName="fasServer">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4" *ngIf="isFTPLocation">
+      <assureclaims-common-label id="lbl_fasUserId" [text]="resources.lblFASUserId">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="fasUserId" arialabelledby="lbl_fasUserId" formControlName="fasUserId">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4" *ngIf="isFTPLocation">
+      <assureclaims-common-label id="lbl_fasPassword" [text]="resources.lblLkupTypAhdOthers">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="fasPassword" type="password" arialabelledby="lbl_fasPassword"
+          formControlName="fasPassword">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="parentFormGroup.get('useDigital360').value">
+    <div class="col-md-4" *ngIf="isFTPLocation">
+      <assureclaims-common-label id="lbl_fasFolder" [text]="resources.lblFASFolder">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="fasFolder" arialabelledby="lbl_fasFolder" formControlName="fasFolder">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+    <div class="col-md-4" *ngIf="isSharedLocation">
+      <assureclaims-common-label id="lbl_sharedLocation" [text]="resources.lblFASSharedLoc">
+      </assureclaims-common-label>
+      <div>
+        <assureclaims-common-textinput id="sharedLocation" arialabelledby="lbl_sharedLocation"
+          formControlName="sharedLocation">
+        </assureclaims-common-textinput>
+      </div>
+    </div>
+  </div>
 </div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)" [notetext]="noteText"></app-activationcode>

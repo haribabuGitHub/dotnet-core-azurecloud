@@ -1,10 +1,11 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblUseMedMgmt"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useMedicalManagement" [text]="resources.lblUseMedMgmt">
+      </assureclaims-common-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  formControlName="useToken">
+        <assureclaims-common-checkbox id="useMedicalManagement" arialabelledby="lbl_useMedicalManagement"
+          labelPosition="after" formControlName="useMedicalManagement">
         </assureclaims-common-checkbox>
       </div>
     </div>

@@ -441,6 +441,13 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         this.gridApi.setSortModel(null);
         this.searchComp.removeAll();
         this.filterQuery = new HttpParams();
+        const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+        if (queryKeys.length > 0) {
+          queryKeys.forEach(key => {
+            let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
+            this.filterQuery = this.filterQuery.set(key, value);
+          });
+        }
         this.filterQuery = this.filterQuery.set('start', '0');
 
         this.page = 1;

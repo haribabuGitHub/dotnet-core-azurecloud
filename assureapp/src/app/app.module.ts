@@ -22,7 +22,7 @@ export function startupServiceFactory(startupService: AppInitializer) {
 @NgModule({
   // entryComponents:[ MessageToast],
   declarations: [
-    AppComponent,
+    AppComponent
   ],
   imports: [
     BrowserModule,

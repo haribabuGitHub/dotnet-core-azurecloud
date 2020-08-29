@@ -136,12 +136,18 @@
         [required]="this.parentFormGroup.get('useDigital360').value">
       </assureclaims-common-label>
       <div>
-        <assureclaims-common-code-lookup id="policyLobCodeVA360" [mode]="lookupMode.GRID"
+        <assureclaims-common-code-lookup id="policyLobCodeVA360"
+        [label]="resources.lblPolicyLobCodeVA360"
+          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCodeGC360"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="policylobVARequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="policyLobCodeVA360">
+        </assureclaims-common-code-lookup>
+        <!-- <assureclaims-common-code-lookup id="policyLobCodeVA360" [mode]="lookupMode.GRID"
           [gridmode]="GridModeValues.MODAl" [label]="resources.lblPolicyLobCodeVA360"
           arialabelledby="lbl_policyLobCodeVA360" [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobVARequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
           formControlName="policyLobCodeVA360">
-        </assureclaims-common-code-lookup>
+        </assureclaims-common-code-lookup> -->
       </div>
     </div>
     <div class="col-md-4">
