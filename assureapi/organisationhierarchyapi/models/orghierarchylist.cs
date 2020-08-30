@@ -203,7 +203,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <value>
         /// The searchlookup.
         /// </value>
-        public string searchlookup { get; set; }
+        public string lookupstring { get; set; }
 
         /// <summary>
         /// Gets or sets the zipcode.
@@ -249,7 +249,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// <value>
         /// The searchlookup.
         /// </value>
-        public string searchlookup { get; set; }
+        public string lookupstring { get; set; }
 
         /// <summary>
         /// Gets or sets the zipcode.

@@ -319,7 +319,7 @@ export class OrghlookupComponent extends BaseComponent
       params = params.append('searchlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
       params = params.append('cityname', this.orghCity);
       params = params.append('zipcode', this.orghZipCode);
-      params = params.append('searchlookup', this.textSearch);
+      params = params.append('lookupstring', this.textSearch);
       params = params.append('stateid', (this.state !== undefined && this.state.id >= 0) ?
         this.state.id.toString() : '0');
       //Start Not required while search
