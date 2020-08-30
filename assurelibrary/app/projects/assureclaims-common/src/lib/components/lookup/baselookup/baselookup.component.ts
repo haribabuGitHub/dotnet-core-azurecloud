@@ -307,7 +307,7 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
     else
       request = Object.assign({}, this.codeRequest);
     if (val) {
-      request.params = (!request.params) ? new HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
+      request.params = (!request.params) ? new HttpParams().set("lookupstring", val) : request.params.append("lookupstring", val);
     }
     this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
     return this.lookupService.getData(request)
