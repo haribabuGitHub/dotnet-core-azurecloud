@@ -2044,6 +2044,6 @@
   <wordmergesetup funcid="10"></wordmergesetup>
   <generalsystemparameter funcid="410000">
 	<item id="view" funcid="410001" />
-	<item id="edit" funcid="410002" />
+	<item id="update" funcid="410002" />
   </generalsystemparameter>
 </rm>
