@@ -261,7 +261,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEDOCUMENTSEARCH";
                 objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDocumentSearchActivationCode;
-                objGeneralSystemParameter.UseMedicalManagementActivationCode = string.Empty;
+                objGeneralSystemParameter.UseDocumentSearchActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
