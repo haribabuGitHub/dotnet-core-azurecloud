@@ -115,24 +115,15 @@ export class NotesSectionComponent implements OnInit, OnChanges {
       value = parseInt(value);
     }
     if (name === 'enhNoteTime') {
-      if (value === '' || value === 0) {
-        this.parentFormGroup.get(name).setValue('0');
-
-      }
-	  
-      else if (value > 1000 || value < 0) {
-        this.parentFormGroup.get(name).setValue('0');
-       // this.parentFormGroup.get('txtDaysnHours').setValue(0);
-
-      }
-      else {
-
-        this.parentFormGroup.get(name).setValue(Math.round(value * 100) / 100);
-        
-      }
-
+    if (value === '' || value > 1000 || value <= 0) {
+    this.parentFormGroup.get(name).setValue(0);
+    }
+    else 
+	{
+    this.parentFormGroup.get(name).setValue(Math.round(value * 100) / 100);
+    }
       
-      this.helper.CalculateEnhNotesTime(this.parentFormGroup);
+	this.helper.CalculateEnhNotesTime(this.parentFormGroup);
 
     }
 

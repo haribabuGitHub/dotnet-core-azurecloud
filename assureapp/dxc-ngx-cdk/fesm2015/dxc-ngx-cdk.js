@@ -2494,7 +2494,7 @@ class DxcTextInputComponent {
             this.isDark = false;
         }
         this.isDisabled = this.disabled;
-        this.renderedValue = this.value || "";
+        this.renderedValue = this.value;
         this.label = this.label || "";
         this.matcher.setInvalid(this.invalid);
         /** @type {?} */
