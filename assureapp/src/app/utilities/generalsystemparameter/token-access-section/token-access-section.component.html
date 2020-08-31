@@ -3,11 +3,10 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useToken" [text]="resources.lblUseToken"></assureclaims-common-label>
-     
-        <div class="font-styling">
-          Remaining {{parentFormGroup.get('tokenApiHitCount').value.split(':')[0]}} of
-          {{parentFormGroup.get('tokenApiHitCount').value.split(':')[1]}}
-        </div>
+        <span class="font-styling labelspanposition">
+          ({{resources.lblRemaining}} {{parentFormGroup.get('tokenApiHitCount').value.split(':')[0]}} of
+          {{parentFormGroup.get('tokenApiHitCount').value.split(':')[1]}})
+        </span>
           <div>
            <assureclaims-common-dropdown sizes="fitContent" id="useToken" arialabelledby="lbl_useToken" margin="small" [options]="licenceOptions"
           formControlName="useToken"></assureclaims-common-dropdown>
