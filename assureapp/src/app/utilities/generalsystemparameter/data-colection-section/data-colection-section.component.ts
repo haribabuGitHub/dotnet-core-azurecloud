@@ -25,16 +25,32 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.useIncidentCollection = this.parentFormGroup.get('useIncidentCollection').value;
+
+    if (this.parentFormGroup.get('useIncidentCollection').value !== undefined &&
+      (this.parentFormGroup.get('useIncidentCollection').value == -1 || this.parentFormGroup.get('useIncidentCollection').value == -2)) {
+      this.parentFormGroup.get('useDataCollectionTemplates').enable();
+    }
+    else {
+      this.parentFormGroup.get('useDataCollectionTemplates').disable();
+    }
+
     this.parentFormGroup.get('useIncidentCollection').valueChanges.subscribe((val) => {
       if (val == -2) {
+       this.parentFormGroup.get('useDataCollectionTemplates').enable();
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useIncidentCollection';
         this.label = this.resources.lblUseDataColl;
-      } else {
+      }
+      else if(val == -1)
+      {
+        this.parentFormGroup.get('useDataCollectionTemplates').enable();
+      }
+       else {
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
+        this.parentFormGroup.get('useDataCollectionTemplates').disable();
       }
     });
 
