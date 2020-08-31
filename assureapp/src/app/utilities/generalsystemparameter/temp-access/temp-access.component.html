@@ -3,7 +3,7 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useTempAccess" [text]="resources.lblUseTempAccess"></assureclaims-common-label>
       <span *ngIf= "tempAccessMode === -2" class="font-styling label-span-position">
-        ({{resources.lblRemaining}} {{parentFormGroup.get('tempAccessCount').value.split(':')[0]}} of
+        ({{resources.lblRemaining}} {{parentFormGroup.get('tempAccessCount').value.split(':')[0]}} {{resources.lblOf}}
         {{parentFormGroup.get('tempAccessCount').value.split(':')[1]}})
       </span>
       <div>

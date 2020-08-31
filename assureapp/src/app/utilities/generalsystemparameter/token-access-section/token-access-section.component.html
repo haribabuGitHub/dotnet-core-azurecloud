@@ -4,7 +4,7 @@
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useToken" [text]="resources.lblUseToken"></assureclaims-common-label>
         <span class="font-styling label-span-position">
-          ({{resources.lblRemaining}} {{parentFormGroup.get('tokenApiHitCount').value.split(':')[0]}} of
+          ({{resources.lblRemaining}} {{parentFormGroup.get('tokenApiHitCount').value.split(':')[0]}} {{resources.lblOf}}
           {{parentFormGroup.get('tokenApiHitCount').value.split(':')[1]}})
         </span>
           <div>
