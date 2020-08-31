@@ -2457,7 +2457,7 @@ class DxcTextInputComponent {
      * @return {?}
      */
     ngOnInit() {
-        this.renderedValue = this.value || "";
+        this.renderedValue = this.value;
         this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
         this.bindAutocompleteOptions();
         this.autocompleteFunction("");
@@ -2494,7 +2494,7 @@ class DxcTextInputComponent {
             this.isDark = false;
         }
         this.isDisabled = this.disabled;
-        this.renderedValue = this.value || "";
+        this.renderedValue = this.value;
         this.label = this.label || "";
         this.matcher.setInvalid(this.invalid);
         /** @type {?} */

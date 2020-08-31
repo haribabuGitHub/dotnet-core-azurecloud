@@ -60,6 +60,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+	  
 
     if (this.parentFormGroup.get('useProgressNotesUsingOutlook').value) {
       this.parentFormGroup.get('noteTypeForMail').enable();
@@ -114,23 +115,15 @@ export class NotesSectionComponent implements OnInit, OnChanges {
       value = parseInt(value);
     }
     if (name === 'enhNoteTime') {
-      if (value == '') {
-        this.parentFormGroup.get(name).setValue(0.00);
-
-      }
-      else if (value > 1000 || value < 0) {
-        this.parentFormGroup.get(name).setValue(0.00);
-        this.parentFormGroup.get('txtDaysnHours').setValue(0.00);
-
-      }
-      else {
-
-        this.parentFormGroup.get(name).setValue(Math.round(value * 100) / 100);
-        //this.parentFormGroup.get('txtDaysnHours').setValue(value + 'hours');
-      }
-
-
-      this.helper.CalculateEnhNotesTime(this.parentFormGroup);
+    if (value === '' || value > 1000 || value <= 0) {
+    this.parentFormGroup.get(name).setValue(0);
+    }
+    else 
+	{
+    this.parentFormGroup.get(name).setValue(Math.round(value * 100) / 100);
+    }
+      
+	this.helper.CalculateEnhNotesTime(this.parentFormGroup);
 
     }
 

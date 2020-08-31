@@ -43,6 +43,7 @@
       <assureclaims-common-label id="lbl_enhNoteTime" [text]="resources?.lblHrs4EnchNotes">
       </assureclaims-common-label>
       <div>
+	  
         <assureclaims-common-textinput type="number"
           (onBlur)="onChange('enhNoteTime',this.parentFormGroup.get('enhNoteTime').value)" id="enhNoteTime"
           arialabelledby="lbl_enhNoteTime" min="0" max="1000" formControlName="enhNoteTime">
