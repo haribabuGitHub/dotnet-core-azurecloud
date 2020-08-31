@@ -93,7 +93,7 @@ export class OdgSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'odgrcenable';
-        this.label = this.resources.lblODGRTWEnable;
+        this.label = this.resources.lblODGRCENABLE;
         this.parentFormGroup.get('odgrcapiurl').enable();
         this.parentFormGroup.get('odgrcauthtoken').enable();
       } else {
