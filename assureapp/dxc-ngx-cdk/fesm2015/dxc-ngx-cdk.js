@@ -2457,7 +2457,7 @@ class DxcTextInputComponent {
      * @return {?}
      */
     ngOnInit() {
-        this.renderedValue = this.value || "";
+        this.renderedValue = this.value;
         this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
         this.bindAutocompleteOptions();
         this.autocompleteFunction("");

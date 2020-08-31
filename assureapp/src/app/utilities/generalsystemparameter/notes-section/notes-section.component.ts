@@ -61,11 +61,6 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
   ngOnInit() {
 	  
-	  if(this.parentFormGroup.get('enhNoteTime').value === 0 )
-	  {
-		  
-		  this.parentFormGroup.get('enhNoteTime').setValue('0');
-	  }
 
     if (this.parentFormGroup.get('useProgressNotesUsingOutlook').value) {
       this.parentFormGroup.get('noteTypeForMail').enable();
