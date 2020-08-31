@@ -42,7 +42,6 @@
             IConnectionStringProvider connectionStringProvider = services.BuildServiceProvider().GetService<IConnectionStringProvider>();
             ConnectionStrings connectionStrings = connectionStringProvider.GetConnectionStrings();
             CustomJwtFormat customJwtFormat = new CustomJwtFormat(default(int), configuration, connectionStrings);
-            Log.Information($"Security Connection: { connectionStrings.RMXSecurity}");
             services.AddAuthentication(x =>
             {
                 x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
