@@ -790,3 +790,12 @@ a {
   width: 100%;
   padding-left: 5px;
 }
+
+.border-bottom-timepicker {
+  position: relative;
+  bottom: 19px;
+}
+
+.ngx-timepicker{
+  border-bottom: 1px solid rgba(0,0,0) !important;
+}
