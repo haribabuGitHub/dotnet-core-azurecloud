@@ -61,6 +61,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         Id = c.Id,
                         LastName = c.LastName,
+                        Abbreviation = c.Abbreviation,
                         Text = c.Text,
                         ParentId = c.ParentId,
                         EntityTableId = c.EntityTableId,
@@ -83,6 +84,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         Id = c.Id,
                         LastName = c.LastName,
+                        Abbreviation = c.Abbreviation,
                         Text = c.Text,
                         ParentId = c.ParentId,
                         EntityTableId = c.EntityTableId,
@@ -145,6 +147,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     Id = c.Id,
                     LastName = c.LastName,
+                    Abbreviation = c.Abbreviation,
                     Text = c.Text,
                     ParentId = c.ParentId,
                     EntityTableId = c.EntityTableId,

@@ -3130,6 +3130,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
                         LastName = Conversion.ConvertObjToStr(row["LastName"]),
                         Text = string.Format("{0}{1}", string.IsNullOrEmpty(Conversion.ConvertObjToStr(row["ABBREVIATION"])) ? string.Empty : Conversion.ConvertObjToStr(row["ABBREVIATION"]) + " - ", Conversion.ConvertObjToStr(row["LastName"])),
+                        Abbreviation = string.IsNullOrEmpty(Conversion.ConvertObjToStr(row["ABBREVIATION"])) ? string.Empty : Conversion.ConvertObjToStr(row["ABBREVIATION"]),
                         ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
                         SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
@@ -3203,6 +3204,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
                         LastName = Conversion.ConvertObjToStr(row["LastName"]),
+                        Abbreviation = string.IsNullOrEmpty(Conversion.ConvertObjToStr(row["ABBREVIATION"])) ? string.Empty : Conversion.ConvertObjToStr(row["ABBREVIATION"]),
                         Text = string.Format("{0}{1}", string.IsNullOrEmpty(Conversion.ConvertObjToStr(row["ABBREVIATION"])) ? string.Empty : Conversion.ConvertObjToStr(row["ABBREVIATION"]) + " - ", Conversion.ConvertObjToStr(row["LastName"])),
                         ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
@@ -3986,6 +3988,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                             OrgHierarchyElement objDepartment = new OrgHierarchyElement();
                                             objDepartment.Text = (oDbReader["DT_NAME"].ToString() != string.Empty && oDbReader["DT_NAME"].ToString() != null) ?
                                                                       oDbReader["DT_AB"].ToString() + "-" + oDbReader["DT_NAME"].ToString() : NOENTITY;
+                                            objFacility.LastName = string.IsNullOrEmpty(oDbReader["DT_NAME"].ToString()) ? string.Empty : oDbReader["DT_NAME"].ToString();
+                                            objFacility.Abbreviation = string.IsNullOrEmpty(oDbReader["DT_AB"].ToString()) ? string.Empty : oDbReader["DT_AB"].ToString();
                                             objDepartment.Code = "DT";
                                             objDepartment.Id = Conversion.ConvertObjToInt64(oDbReader["DTID"].ToString(), this.clientId);
                                             objDepartment.Embedded.Items = null;
@@ -4186,6 +4190,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objFacility.Text = !string.IsNullOrEmpty(oDbReader["F_NAME"].ToString()) ?
                                           oDbReader["F_AB"].ToString() + "-" + oDbReader["F_NAME"].ToString() : NOENTITY;
+                objFacility.LastName = string.IsNullOrEmpty(oDbReader["F_NAME"].ToString()) ? string.Empty : oDbReader["F_NAME"].ToString();
+                objFacility.Abbreviation = string.IsNullOrEmpty(oDbReader["F_AB"].ToString()) ? string.Empty : oDbReader["F_AB"].ToString();
                 objFacility.Id = Conversion.ConvertObjToInt64(oDbReader["FID"], clientId);
                 objFacility.Code = "F";
                 objFacility.Embedded.Items = new List<OrgHierarchyElement>();
@@ -4228,6 +4234,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objLocation.Text = !string.IsNullOrEmpty(oDbReader["L_NAME"].ToString()) ?
                                           oDbReader["L_AB"].ToString() + "-" + oDbReader["L_NAME"].ToString() : NOENTITY;
+                objLocation.LastName = string.IsNullOrEmpty(oDbReader["L_NAME"].ToString()) ? string.Empty : oDbReader["L_NAME"].ToString();
+                objLocation.Abbreviation = string.IsNullOrEmpty(oDbReader["L_AB"].ToString()) ? string.Empty : oDbReader["L_AB"].ToString();
                 objLocation.Code = "L";
                 objLocation.Id = Conversion.ConvertObjToInt64(oDbReader["LID"], clientId);
                 objLocation.Embedded.Items = new List<OrgHierarchyElement>();
@@ -4270,6 +4278,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objDivision.Text = !string.IsNullOrEmpty(oDbReader["D_NAME"].ToString()) ?
                                           oDbReader["D_AB"].ToString() + "-" + oDbReader["D_NAME"].ToString() : NOENTITY;
+                objDivision.LastName = string.IsNullOrEmpty(oDbReader["D_NAME"].ToString()) ? string.Empty : oDbReader["D_NAME"].ToString();
+                objDivision.Abbreviation = string.IsNullOrEmpty(oDbReader["D_AB"].ToString()) ? string.Empty : oDbReader["D_AB"].ToString();
                 objDivision.Code = "D";
                 objDivision.Id = Conversion.ConvertObjToInt64(oDbReader["DID"], clientId);
                 objDivision.Embedded.Items = new List<OrgHierarchyElement>();
@@ -4312,6 +4322,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objRegion.Text = !string.IsNullOrEmpty(oDbReader["R_NAME"].ToString()) ?
                                           oDbReader["R_AB"].ToString() + "-" + oDbReader["R_NAME"].ToString() : NOENTITY;
+                objRegion.LastName = string.IsNullOrEmpty(oDbReader["R_NAME"].ToString()) ? string.Empty : oDbReader["R_NAME"].ToString();
+                objRegion.Abbreviation = string.IsNullOrEmpty(oDbReader["R_AB"].ToString()) ? string.Empty : oDbReader["R_AB"].ToString();
                 objRegion.Code = "R";
                 objRegion.Id = Conversion.ConvertObjToInt64(oDbReader["RID"], clientId);
                 objRegion.Embedded.Items = new List<OrgHierarchyElement>();
@@ -4354,6 +4366,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objOperation.Text = !string.IsNullOrEmpty(oDbReader["O_NAME"].ToString()) ?
                                           oDbReader["O_AB"].ToString() + "-" + oDbReader["O_NAME"].ToString() : NOENTITY;
+
+                objOperation.LastName = string.IsNullOrEmpty(oDbReader["O_NAME"].ToString()) ? string.Empty : oDbReader["O_NAME"].ToString();
+                objOperation.Abbreviation = string.IsNullOrEmpty(oDbReader["O_AB"].ToString()) ? string.Empty : oDbReader["O_AB"].ToString();
                 objOperation.Code = "O";
                 objOperation.Id = Conversion.ConvertObjToInt64(oDbReader["OID"], clientId);
                 objOperation.State = new NodeState();
@@ -4394,6 +4409,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 objCompany.Text = !string.IsNullOrEmpty(oDbReader["CO_NAME"].ToString()) ?
                                           oDbReader["CO_AB"].ToString() + "-" + oDbReader["CO_NAME"].ToString() : NOENTITY;
+                objCompany.LastName = string.IsNullOrEmpty(oDbReader["CO_NAME"].ToString()) ? string.Empty : oDbReader["CO_NAME"].ToString();
+                objCompany.Abbreviation = string.IsNullOrEmpty(oDbReader["CO_AB"].ToString()) ? string.Empty : oDbReader["CO_AB"].ToString();
                 objCompany.Code = "CO";
                 objCompany.Id = Conversion.ConvertObjToInt64(oDbReader["COID"], clientId);
                 objCompany.State = new NodeState();
@@ -4474,6 +4491,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                 sClientName = oDbReader["C_NAME"].ToString();
                 objClient.Text = !string.IsNullOrEmpty(sClientName) ? oDbReader["C_AB"].ToString() + "-" + sClientName : NOENTITY;
+                objClient.LastName = string.IsNullOrEmpty(sClientName) ? string.Empty : sClientName;
+                objClient.Abbreviation = string.IsNullOrEmpty(oDbReader["C_AB"].ToString()) ? string.Empty : oDbReader["C_AB"].ToString();
                 objClient.Code = this.GetCode("CLIENT");
                 objClient.Id = lClientId;
                 objClient.State = new NodeState();
