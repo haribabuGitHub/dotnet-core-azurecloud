@@ -26,7 +26,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.useIncidentCollection = this.parentFormGroup.get('useIncidentCollection').value;
 
-    if (this.parentFormGroup.get('useIncidentCollection').value !== undefined &&
+    if (this.parentFormGroup.get('useIncidentCollection').value &&
       (this.parentFormGroup.get('useIncidentCollection').value == -1 || this.parentFormGroup.get('useIncidentCollection').value == -2)) {
       this.parentFormGroup.get('useDataCollectionTemplates').enable();
     }
