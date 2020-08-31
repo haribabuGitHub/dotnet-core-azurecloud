@@ -388,15 +388,6 @@ export class OrghlookupComponent extends BaseComponent
         const treeResponse = this.treeData;
         const defaultlevelCode = treeResponse['selectedlevel'];
         this.errorText = treeResponse['errorText'];
-
-        // tslint:disable-next-line: prefer-for-of
-        for (let i = 0; i < this.orghLevel.length; i++) {
-          const l = this.orghLevel[i];
-          if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
-            //this.defaultOrghLevel = l.value;
-            break;
-          }
-        }
         break;
       default:
         break;
@@ -428,7 +419,6 @@ export class OrghlookupComponent extends BaseComponent
               .set('allowedlevel', allowedLevelValue)
               .set('isfromlookup', 'true')
               .set('effdatefilter', 'false');
-            //this.treeRequest.params.set('defaultlevel', this.orghLevel[i].shortCode);
             this.reloadTree = true;
             this.orghCity = '';
             this.orghZipCode = '';
@@ -467,7 +457,7 @@ export class OrghlookupComponent extends BaseComponent
     params = params.append('format', 'ux');
 
     if (isSwitch) {
-      this.getViewSwichSearchParams(params);
+      this.getViewSwitchSearchParams(params);
     }
 
     // tslint:disable-next-line: prefer-for-of
@@ -501,7 +491,7 @@ export class OrghlookupComponent extends BaseComponent
     params = params.set('format', 'list');
 
     if (isSwitch) {
-      this.getViewSwichSearchParams(params);
+      this.getViewSwitchSearchParams(params);
     }
     if (params.has('defaultlevel'))
       params = params.delete('defaultlevel');
@@ -578,7 +568,7 @@ export class OrghlookupComponent extends BaseComponent
     }
   }
 
-  getViewSwichSearchParams = (params) => {
+  getViewSwitchSearchParams = (params) => {
     params = params.append('searchlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
     params = params.append('cityname', this.orghCity);
     params = params.append('zipcode', this.orghZipCode);
