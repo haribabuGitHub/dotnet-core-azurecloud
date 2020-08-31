@@ -618,7 +618,7 @@ namespace Claims.Application.CodeList
                                               string p_sSortColumn, string p_sSortOrder, LocalCache p_ObjCache,
                                               bool p_bShowCodesInMultiplePages, int MAX_CODES_PER_PAGE, int iPolSystemId, bool bIsMobileAdjuster,
                                               bool m_bIsSecurityDatabase, bool CodesTable, Dictionary<string, object> sqlParameters, IConfiguration configuration,
-                                              ConnectionStrings connectionStrings, string parentCodefilter, bool bOracleCaseInSensitive)
+                                              ConnectionStrings connectionStrings, string parentCodefilter, bool bOracleCaseInSensitive, bool isOracleDb)
         {
 
             int iStart = 0;
@@ -932,7 +932,7 @@ namespace Claims.Application.CodeList
                         {
                             if (!string.IsNullOrEmpty(parentCodefilter))
                             {
-                                if (bOracleCaseInSensitive)
+                                if (bOracleCaseInSensitive || !isOracleDb)
                                 {
                                     retCodes.Codes = retCodes.Codes.Where(x => x.Parent.IndexOf(parentCodefilter, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
                                 }
@@ -1056,7 +1056,7 @@ namespace Claims.Application.CodeList
                         {
                             if (!string.IsNullOrEmpty(parentCodefilter))
                             {
-                                if (bOracleCaseInSensitive)
+                                if (bOracleCaseInSensitive || !isOracleDb)
                                 {
                                     retCodes.Codes = retCodes.Codes.Where(x => x.Parent.IndexOf(parentCodefilter, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
                                 }

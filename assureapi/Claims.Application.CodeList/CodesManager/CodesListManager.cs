@@ -1937,7 +1937,7 @@ namespace Claims.Application.CodeList.CodesManager
                                                     p_objRequest.TriggerDate, p_objRequest.FormName, p_objRequest.ShowCheckBox, p_objRequest.SortColumn, p_objRequest.SortOrder,
                                                      objCache, bShowCodesInMultiplePages, MAX_CODES_PER_PAGE, iPolSystemId,
                                                     bIsMobileAdjuster, m_bIsSecurityDatabase, this.CodesTable, sqlParameters, this.configuration,
-                                                    this.connectionStrings, p_objRequest.Parent, bOracleCaseInSensitive);
+                                                    this.connectionStrings, p_objRequest.Parent, bOracleCaseInSensitive, m_bIsOracle);
 
                 sqlParameters.Clear();
             }
