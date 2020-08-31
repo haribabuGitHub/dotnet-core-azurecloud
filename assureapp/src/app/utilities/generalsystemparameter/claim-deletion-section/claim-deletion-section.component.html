@@ -9,18 +9,42 @@
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources?.lblClmDelToolUsers"></assureclaims-common-label>
+      <assureclaims-common-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers"></assureclaims-common-label>
       <div>
-        <assureclaims-common-dropdown [multiple]="true" id="selectedUsers" arialabelledby="lbl_selectedUsers"
-        sizes="fitContent" margin="small" [options]="availableUsers" formControlName="selectedUserss">
-      </assureclaims-common-dropdown>
+        <a matTooltip="{{resources.selectUserstt}}" [class.disabled]="disabled" (click)="openClaimDeletionUsersPopup()"><mat-icon>more_horiz</mat-icon></a>
       </div>
     </div>
   </div>
 </div>
-
-
-
+<assureclaims-common-dialog #activationdialog *ngIf="usersPopupisVisible"
+  isCloseVisible="true" (onCloseClick)="usersPopupisVisible = !usersPopupisVisible">
+  <div class="modal-content" style="position: inherit;">
+    <div class="modal-header">
+      <assureclaims-common-label [text]="resources?.lblClmDelToolUsers"></assureclaims-common-label>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="row">
+      <div class="col-md-12">
+        <a (click)="saveClaimDeletionUsers()" tabindex="0">
+          <span class="material-icons btnValidate" matTooltip="{{resources.savett}}">
+            check_circle_outline
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="row">
+       <div class="col-md-4">
+      <assureclaims-common-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers"></assureclaims-common-label>
+      <div>
+        <assureclaims-common-dropdown [multiple]="true" id="selectedUserList" arialabelledby="lbl_selectedUserList"
+        sizes="fitContent" margin="small" [options]="availableUsers" formControlName="selectedUsers">
+      </assureclaims-common-dropdown>
+      </div>
+    </div>
+    </div>
+  </div>
+</assureclaims-common-dialog>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
 [name]="moduleName"
 (onClose)="closeClick($event)"></app-activationcode>

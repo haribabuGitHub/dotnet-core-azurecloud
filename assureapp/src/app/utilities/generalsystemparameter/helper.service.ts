@@ -35,6 +35,7 @@ export class GeneralsystemparameterService {
   private orghLevelOptionsList = List<any>();
   private finHistoryEvalList = List<any>();
   private bankAccountOptionList = List<any>();
+  private claimDeletionUsers = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -497,6 +498,13 @@ export class GeneralsystemparameterService {
   }
   set AutoPopulateClaimDateRptOption(val: List<any>) {
     this.autoPoulateOptions = val;
+  }
+
+  get ClaimDeletionToolUsers() {
+    return this.claimDeletionUsers;
+  }
+  set ClaimDeletionToolUsers(val: List<any>) {
+    this.claimDeletionUsers = val;
   }
 
   getsystemSectionList(resource) {
