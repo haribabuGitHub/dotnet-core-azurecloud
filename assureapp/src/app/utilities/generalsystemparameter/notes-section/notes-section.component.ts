@@ -127,7 +127,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 	  
       else if (value > 1000 || value < 0) {
         this.parentFormGroup.get(name).setValue('0');
-        this.parentFormGroup.get('txtDaysnHours').setValue(0);
+       // this.parentFormGroup.get('txtDaysnHours').setValue(0);
 
       }
       else {
