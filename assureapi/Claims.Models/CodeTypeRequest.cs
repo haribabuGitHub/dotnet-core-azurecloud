@@ -41,14 +41,7 @@
         /// <summary>
         /// ParentCode.
         /// </summary>
-        public string ParentCode { get; set; }
-
-       /// <summary>
-        /// Parent.
-        /// </summary>
-       public string Parent { get; set; }
-
-
+        public string Parent { get; set; }
     }
 
     public class CodeTypeRequestParam : CodeTypeRequest
