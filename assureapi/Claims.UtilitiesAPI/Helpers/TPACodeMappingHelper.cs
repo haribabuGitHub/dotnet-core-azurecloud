@@ -417,7 +417,18 @@ namespace Claims.UtilitiesAPI.Helpers
                                 dictParams.Add("RMXTableId", iRMXTableId);
                                 dictParams.Add("TableId", iPSTableId);
                                 dictParams.Add("TPAid", iTPAid);
-                                sSQLInsert = "INSERT INTO TPI_MAP_TABLES(RMX_TABLE_ID,TPI_TABLE_ID,TPI_SYSTEM_ID) VALUES (~RMXTableId~,~TableId~,~TPAid~)";
+                                if (DbFactory.GetDatabaseType(userLogin.objRiskmasterDatabase.ConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
+                                {
+                                    sSQL = "SELECT SEQ_PK_TPI_MAP_TABLES.NEXTVAL FROM DUAL";
+                                    iRowId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSQL), userLogin.ClientId);
+                                    dictParams.Add("TPAMAPID", iRowId);
+                                    sSQLInsert = "INSERT INTO TPI_MAP_TABLES(RMX_TABLE_ID,TPI_TABLE_ID,TPI_SYSTEM_ID, TPI_MAP_ROW_ID) VALUES  (~RMXTableId~,~TableId~,~TPAid~, ~TPAMAPID~)";
+                                }
+                                else
+                                {
+                                    sSQLInsert = "INSERT INTO TPI_MAP_TABLES(RMX_TABLE_ID,TPI_TABLE_ID,TPI_SYSTEM_ID) VALUES (~RMXTableId~,~TableId~,~TPAid~)";
+                                }
+
                                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sSQLInsert, dictParams);
                             }
                         }
