@@ -30,5 +30,14 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [JsonProperty("_options")]
         public Options Options { get; set; } = new Options();
+
+        /// <summary>
+        /// ShouldSerialize method for Options property.
+        /// </summary>
+        /// <returns>True if Serialize.</returns>
+        public virtual bool ShouldSerializeOptions()
+        {
+            return true;
+        }
     }
 }

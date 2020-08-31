@@ -50,5 +50,14 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='Value']")]
         public string ActivationValue { get; set; }
 
+        /// <summary>
+        /// ShouldSerialize method for Options property.
+        /// </summary>
+        /// <returns>True if Serialize.</returns>
+        public override bool ShouldSerializeOptions()
+        {
+            return false;
+        }
+
     }
 }
