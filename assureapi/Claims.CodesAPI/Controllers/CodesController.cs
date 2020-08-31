@@ -208,8 +208,17 @@ namespace Claims.CodesAPI.Controllers
                 }
                 else
                 {
-                    start = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
+                    if (pageSize == 1)
+                    {
+                        int startPage = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start"));
+                        start = startPage - 1;
+                    }
+                    else
+                    {
+                        start = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
+                    }
                 }
+
                 objLookupCodeList = new LookupCodeList();
 
                 objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize)
