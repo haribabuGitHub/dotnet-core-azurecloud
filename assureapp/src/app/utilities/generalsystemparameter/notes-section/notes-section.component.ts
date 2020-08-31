@@ -112,7 +112,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   onChange = (name, value) => {
 
     if (value !== '') {
-      value = parseInt(value);
+     value =  parseFloat(value).toFixed(2);
     }
     if (name === 'enhNoteTime') {
     if (value === '' || value > 1000 || value <= 0) {
