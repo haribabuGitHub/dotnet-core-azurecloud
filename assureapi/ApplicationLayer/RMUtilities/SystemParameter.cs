@@ -1165,14 +1165,6 @@ namespace Claims.Application.RMUtilities
                     }
 
                     objElm = null;
-                    objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsMulticurrency']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = Convert.ToString(objSysSetting.UseMultiCurrency);
-                    }
-
-                    objElm = null;
                     objLobSettings = new ColLobSettings(ConnectString, m_iClientId);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsEnhancedPolicy']");
                     if (objElm != null)
@@ -1265,6 +1257,14 @@ namespace Claims.Application.RMUtilities
                         elem.InnerText = "True";
                     }
                     p_objXmlDocument.ChildNodes[0].AppendChild(elem);
+
+
+                    objElm = null;
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsMulticurrency']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = Convert.ToString(objSysSetting.UseMultiCurrency);
+                    }
                 }
 
                 return XMLDoc;
