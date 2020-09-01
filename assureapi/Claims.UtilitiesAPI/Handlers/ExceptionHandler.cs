@@ -11,7 +11,6 @@ namespace Claims.UtilitiesAPI.Handlers
     using System.IO;
     using System.Net;
     using System.Text;
-    using System.Text.Json;
     using System.Threading.Tasks;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -19,6 +18,9 @@ namespace Claims.UtilitiesAPI.Handlers
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
+    using TextJsonFormatter = System.Text.Json;
 
     /// <summary>
     /// Custom Exception Handler.
@@ -59,7 +61,7 @@ namespace Claims.UtilitiesAPI.Handlers
                 if (statusCodes.Contains(context.Response.StatusCode))
                 {
                     var body = await this.FormatResponse(context.Response);
-                    await this.HandleNotSuccessRequestAsync(context, context.Response.StatusCode);
+                    await this.HandleNotSuccessRequestAsync(context, context.Response.StatusCode, body);
                 }
             }
             catch (System.Exception ex)
@@ -73,11 +75,12 @@ namespace Claims.UtilitiesAPI.Handlers
             }
         }
 
-        private Task HandleNotSuccessRequestAsync(HttpContext context, int code)
+        private Task HandleNotSuccessRequestAsync(HttpContext context, int code, string body)
         {
+            Type type;
             context.Response.ContentType = context.Request.ContentType;
-            string message = "Your request cannot be processed. Please contact a support.";
-            HttpStatusCode statusText = HttpStatusCode.InternalServerError;
+            string message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.";
+            HttpStatusCode statusText = HttpStatusCode.Forbidden;
 
             switch (code)
             {
@@ -95,9 +98,37 @@ namespace Claims.UtilitiesAPI.Handlers
                     break;
             }
 
+            string bodyText;
+            try
+            {
+                JContainer.Parse(body);
+                bodyText = body;
+            }
+            catch (Exception)
+            {
+                bodyText = JsonConvert.SerializeObject(body);
+            }
+
+            dynamic bodyContent = JsonConvert.DeserializeObject<dynamic>(bodyText);
+            type = bodyContent?.GetType();
+
+            APIMessage apiResponse;
+            if (type.Equals(typeof(Newtonsoft.Json.Linq.JObject)))
+            {
+                apiResponse = JsonConvert.DeserializeObject<APIMessage>(bodyText);
+            }
+            else
+            {
+                apiResponse = new APIMessage { Message = message, Type = MessageType.ERROR };
+            }
+
+            apiResponse.StatusCode = (int)code;
+            apiResponse.StatusText = statusText.ToString();
+            apiResponse.Message = string.IsNullOrEmpty(apiResponse.Message) ? message : apiResponse.Message;
+
             context.Response.StatusCode = (int)code;
-            this.logger.LogError(message);
-            return context.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { StatusCode = (int)code, Message = message, StatusText = statusText.ToString(), Type = MessageType.ERROR }));
+            this.logger.LogError(apiResponse.Message);
+            return context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(apiResponse));
         }
 
         private Task HandleExceptionAsync(HttpContext context, Exception exception)
@@ -141,11 +172,11 @@ namespace Claims.UtilitiesAPI.Handlers
             context.Response.StatusCode = (int)status;
             if (this.env.IsDevelopment())
             {
-                return context.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { StatusCode = (int)status, Message = message, StatusText = status.ToString(), Type = MessageType.ERROR, ExceptionInfo = exceptionInfo, StackTrace = exception.StackTrace }), Encoding.UTF8);
+                return context.Response.WriteAsync(TextJsonFormatter.JsonSerializer.Serialize(new APIMessage { StatusCode = (int)status, Message = message, StatusText = status.ToString(), Type = MessageType.ERROR, ExceptionInfo = exceptionInfo, StackTrace = exception.StackTrace }), Encoding.UTF8);
             }
             else
             {
-                return context.Response.WriteAsync(JsonSerializer.Serialize(new ProdAPIMessage { StatusCode = (int)status, Message = message, StatusText = status.ToString() }), Encoding.UTF8);
+                return context.Response.WriteAsync(TextJsonFormatter.JsonSerializer.Serialize(new ProdAPIMessage { StatusCode = (int)status, Message = message, StatusText = status.ToString() }), Encoding.UTF8);
             }
         }
 
