@@ -2723,6 +2723,15 @@ namespace Claims.UtilitiesAPI.Models
         public int IsEnhancedPolicy { get; set; }
 
         /// <summary>
+        /// Gets or sets the IsFinancialkeyPolicyType.
+        /// </summary>
+        /// <value>
+        /// The IsFinancialkeyPolicyType.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IsFinancialkeyPolicyType']")]
+        public bool IsFinancialkeyPolicyType { get; set; }
+
+        /// <summary>
         /// Gets or sets the LanguageFormatList.
         /// </summary>
         /// <value>
