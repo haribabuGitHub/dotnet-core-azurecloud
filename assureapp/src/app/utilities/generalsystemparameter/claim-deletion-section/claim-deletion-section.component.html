@@ -26,11 +26,8 @@
   <div class="modal-body">
     <div class="row">
       <div class="col-md-12">
-        <a (click)="saveClaimDeletionUsers()" tabindex="0">
-          <span class="material-icons btnValidate" matTooltip="{{resources.savett}}">
-            check_circle_outline
-          </span>
-        </a>
+        <assureclaims-common-button iconname="check_circle_outline" matTooltip="{{resources.savett}}" 
+        tabindex="0" (click)="saveClaimDeletionUsers()"></assureclaims-common-button>
       </div>
     </div>
     <div class="row">
