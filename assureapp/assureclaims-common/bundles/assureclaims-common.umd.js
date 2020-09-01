@@ -7924,7 +7924,7 @@
             else
                 request = Object.assign({}, this.codeRequest);
             if (val) {
-                request.params = (!request.params) ? new http.HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
+                request.params = (!request.params) ? new http.HttpParams().set("lookupstring", val) : request.params.append("lookupstring", val);
             }
             this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
             return this.lookupService.getData(request)
@@ -9632,7 +9632,7 @@
                     params = params.append('searchlevel', getNodeLevelName(_this.orghLevel, _this.orghLevelSearch, 'level').shortCode);
                     params = params.append('cityname', _this.orghCity);
                     params = params.append('zipcode', _this.orghZipCode);
-                    params = params.append('searchlookup', _this.textSearch);
+                    params = params.append('lookupstring', _this.textSearch);
                     params = params.append('stateid', (_this.state !== undefined && _this.state.id >= 0) ?
                         _this.state.id.toString() : '0');
                     //Start Not required while search
@@ -10417,7 +10417,7 @@
         TimepickerComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'assureclaims-common-timepicker',
-                        template: "<div class=\"mat-form-field-infix\">\r\n  <ngx-timepicker-field [format]=\"format\" [defaultTime]=\"defaultTime\" [disabled]=\"disabled\"\r\n  (timeChanged)=\"timeChanged($event)\"></ngx-timepicker-field>\r\n</div>\r\n",
+                        template: "<div class=\"mat-form-field-infix border-bottom-timepicker\">\r\n  <ngx-timepicker-field [format]=\"format\" [defaultTime]=\"defaultTime\" [disabled]=\"disabled\"\r\n  (timeChanged)=\"timeChanged($event)\"></ngx-timepicker-field>\r\n</div>\r\n",
                         providers: [{
                                 provide: forms.NG_VALUE_ACCESSOR,
                                 useExisting: core.forwardRef((/**
