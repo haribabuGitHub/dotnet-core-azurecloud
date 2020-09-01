@@ -23,9 +23,9 @@
             this.configuration = configuration;
         }
 
-        private void LoadConnectionStrings()
+        private void LoadConnectionStrings(int clientId)
         {
-            if (!object.ReferenceEquals(mtConnectionStrings, null))
+            if (!object.ReferenceEquals(mtConnectionStrings, null) && mtConnectionStrings.ContainsKey(clientId))
             {
                 return;
             }
@@ -57,9 +57,9 @@
         public ConnectionStrings GetConnectionStrings()
         {
             StringValues headerClientId = string.Empty;
-            LoadConnectionStrings();
             this.httpContextAccessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
             int host = int.Parse(RMCryptography.DecryptString(headerClientId));
+            LoadConnectionStrings(host);
             var connectionStringSet = mtConnectionStrings[host];
             if (connectionStringSet != null)
             {
