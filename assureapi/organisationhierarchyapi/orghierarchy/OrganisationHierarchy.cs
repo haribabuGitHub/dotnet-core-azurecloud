@@ -572,6 +572,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(reader["ENTITY_TABLE_ID"]));
                             objChild.Abbreviation = reader.GetString("ABBREVIATION");
                             objChild.Name = reader.GetString("ABBREVIATION") + " - " + reader.GetString("LAST_NAME");
+                            objChild.LastName = reader.GetString("LAST_NAME");
                             objChild.Address1 = Convert.ToString(reader["ADDR1"]);
                             objChild.Address2 = Convert.ToString(reader["ADDR2"]);
                             objChild.City = Convert.ToString(reader["CITY"]);

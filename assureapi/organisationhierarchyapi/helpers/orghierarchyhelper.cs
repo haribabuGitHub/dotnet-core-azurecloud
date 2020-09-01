@@ -4526,6 +4526,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["CID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["C_ETBL"]));
             objChild.Abbreviation = oDbReader["C_AB"].ToString();
+            objChild.LastName = oDbReader["C_NAME"].ToString();
             objChild.Name = oDbReader["C_AB"].ToString() + " - " + oDbReader["C_NAME"].ToString();
             objChild.Address1 = oDbReader["C_ADDR1"].ToString();
             objChild.Address2 = oDbReader["C_ADDR2"].ToString();
@@ -4559,6 +4560,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["COID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["CO_ETBL"]));
             objChild.Abbreviation = oDbReader["CO_AB"].ToString();
+            objChild.LastName = oDbReader["CO_NAME"].ToString();
             objChild.Name = oDbReader["CO_AB"].ToString() + " - " + oDbReader["CO_NAME"].ToString();
             objChild.Address1 = oDbReader["CO_ADDR1"].ToString();
             objChild.Address2 = oDbReader["CO_ADDR2"].ToString();
@@ -4592,6 +4594,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["OID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["O_ETBL"]));
             objChild.Abbreviation = oDbReader["O_AB"].ToString();
+            objChild.LastName = oDbReader["O_NAME"].ToString();
             objChild.Name = oDbReader["O_AB"].ToString() + " - " + oDbReader["O_NAME"].ToString();
             objChild.Address1 = oDbReader["O_ADDR1"].ToString();
             objChild.Address2 = oDbReader["O_ADDR2"].ToString();
@@ -4625,6 +4628,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["RID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["R_ETBL"]));
             objChild.Abbreviation = oDbReader["R_AB"].ToString();
+            objChild.LastName = oDbReader["R_NAME"].ToString();
             objChild.Name = oDbReader["R_AB"].ToString() + " - " + oDbReader["R_NAME"].ToString();
             objChild.Address1 = oDbReader["R_ADDR1"].ToString();
             objChild.Address2 = oDbReader["R_ADDR2"].ToString();
@@ -4658,6 +4662,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["DID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["D_ETBL"]));
             objChild.Abbreviation = oDbReader["D_AB"].ToString();
+            objChild.LastName = oDbReader["D_NAME"].ToString();
             objChild.Name = oDbReader["D_AB"].ToString() + " - " + oDbReader["D_NAME"].ToString();
             objChild.Address1 = oDbReader["D_ADDR1"].ToString();
             objChild.Address2 = oDbReader["D_ADDR2"].ToString();
@@ -4692,6 +4697,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["LID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["L_ETBL"]));
             objChild.Abbreviation = oDbReader["L_AB"].ToString();
+            objChild.LastName = oDbReader["L_NAME"].ToString();
             objChild.Name = oDbReader["L_AB"].ToString() + " - " + oDbReader["L_NAME"].ToString();
             objChild.Address1 = oDbReader["L_ADDR1"].ToString();
             objChild.Address2 = oDbReader["L_ADDR2"].ToString();
@@ -4727,6 +4733,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["FID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["F_ETBL"]));
             objChild.Abbreviation = oDbReader["F_AB"].ToString();
+            objChild.LastName = oDbReader["F_NAME"].ToString();
             objChild.Name = oDbReader["F_AB"].ToString() + " - " + oDbReader["F_NAME"].ToString();
             objChild.Address1 = oDbReader["F_ADDR1"].ToString();
             objChild.Address2 = oDbReader["F_ADDR2"].ToString();
@@ -4762,6 +4769,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objChild.Entityid = oDbReader["DTID"].ToString();
             objChild.Level = objCache.GetUserTableName(Convert.ToInt64(oDbReader["DT_ETBL"]));
             objChild.Abbreviation = oDbReader["DT_AB"].ToString();
+            objChild.LastName = oDbReader["DT_NAME"].ToString();
             objChild.Name = oDbReader["DT_AB"].ToString() + " - " + oDbReader["DT_NAME"].ToString();
             objChild.Address1 = oDbReader["DT_ADDR1"].ToString();
             objChild.Address2 = oDbReader["DT_ADDR2"].ToString();
