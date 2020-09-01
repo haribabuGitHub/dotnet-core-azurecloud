@@ -1,3 +1,4 @@
+import { ConfirmationDialogService } from './../confirmation-dialog/confirmation-dialog.service';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
@@ -10,6 +11,7 @@ export declare class AssureCrudTableComponent implements OnInit {
     dialog: MatDialog;
     private helper;
     private messageService;
+    private confirmationDialogService;
     private config;
     data: any;
     columns: any;
@@ -54,7 +56,7 @@ export declare class AssureCrudTableComponent implements OnInit {
     globalResource: {
         [key: string]: string;
     };
-    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, config: ConfigurationsetupService);
+    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService);
     ngOnInit(): void;
     reload: () => void;
     applyFilter(filterValue: string): void;

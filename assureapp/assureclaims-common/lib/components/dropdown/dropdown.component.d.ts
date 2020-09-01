@@ -9,7 +9,7 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     onlyHasIcons: boolean;
     theme: string;
     multiple: boolean;
-    value: string | string[];
+    value: any;
     options: {
         label?: string;
         value: any;
@@ -25,7 +25,7 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     size: string;
     arialabelledby: string;
     onChange: EventEmitter<any>;
-    renderedValue: string | string[];
+    renderedValue: any;
     onSelect: (val: any) => void;
     onTouched: () => void;
     iconsToShow: string[];
@@ -46,4 +46,5 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
     setDisabledState(boolV: any): void;
+    compareWithFn(item1: any, item2: any): boolean;
 }

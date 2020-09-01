@@ -10,12 +10,20 @@ import { Component, OnInit } from '@angular/core';
 export class FooterComponent implements OnInit {
   currentView = '';
   currentDSN = '';
+  arialLabelDSN = '';
+  arialLabelView = '';
+  arialLabelVer = '';
   constructor(private _localStorageService: LocalStorageService,
     public config: ConfigurationsetupService) { }
 
   ngOnInit() {
     this.currentView = this._localStorageService.get('currentView');
     this.currentDSN = this._localStorageService.get('currentDSN');
+    this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
+    this.arialLabelDSN = this.config.configservice.Settings.dsn + '  ' + this.currentDSN;
+    if (this.config.configservice.Settings.buildversion && this.config.configservice.Settings.buildversion !== '') {
+      this.arialLabelVer = this.config.configservice.Settings.buildversion + '  ' + this.config.configservice.Settings.buildVersion;
+    }
   }
 
 }

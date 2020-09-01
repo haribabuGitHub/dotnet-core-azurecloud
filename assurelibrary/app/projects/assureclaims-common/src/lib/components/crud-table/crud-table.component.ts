@@ -1,3 +1,4 @@
+import { ConfirmationDialogService } from './../confirmation-dialog/confirmation-dialog.service';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
@@ -68,6 +69,7 @@ export class AssureCrudTableComponent implements OnInit {
 
   constructor(private fb: FormBuilder, public dialog: MatDialog,
     private helper: CrudTableService, private messageService: MessageService,
+    private confirmationDialogService: ConfirmationDialogService,
     private config: ConfigurationsetupService) {
   }
 
@@ -215,12 +217,23 @@ export class AssureCrudTableComponent implements OnInit {
     }
   }
   deleteRow = (row) => {
-    const index = this.dataSource.data.indexOf(row);
-    this.dataSource.data.splice(index, 1);
-    const data = this.dataSource.data;
-    this.dataSource.data = [...data];
-    this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((response) => {
-      this.messageService.Success(this.resource.deleteSuccess);
+    const options = {
+      title: this.config.configservice.Resource.deleteTitle,
+      message: this.config.configservice.Resource.confirmDeleteMsg,
+      cancelText: this.config.configservice.Resource.cancelButtonText,
+      confirmText: this.config.configservice.Resource.confirmTitle
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        const index = this.dataSource.data.indexOf(row);
+        this.dataSource.data.splice(index, 1);
+        const data = this.dataSource.data;
+        this.dataSource.data = [...data];
+        this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((response) => {
+          this.messageService.Success(this.resource.deleteSuccess);
+        });
+      }
     });
   }
 
