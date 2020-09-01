@@ -106,7 +106,7 @@ export class InterceptorService implements HttpInterceptor {
               (['/logout'], { queryParams: { status: error.status } });
           } else if (error.status === 403) {
             this.router.navigate
-              (['/forbidden'], { queryParams: { status: error.status } });
+              (['/forbidden'], { queryParams: { status: error.status, message : error.error.Message } });
           }
         }
       })
