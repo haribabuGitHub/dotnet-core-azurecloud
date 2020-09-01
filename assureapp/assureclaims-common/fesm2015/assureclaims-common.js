@@ -7430,7 +7430,7 @@ class BaselookupComponent {
         else
             request = Object.assign({}, this.codeRequest);
         if (val) {
-            request.params = (!request.params) ? new HttpParams().set("LookupString", val) : request.params.append("LookupString", val);
+            request.params = (!request.params) ? new HttpParams().set("lookupstring", val) : request.params.append("lookupstring", val);
         }
         this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
         return this.lookupService.getData(request)
@@ -9031,7 +9031,7 @@ class OrghlookupComponent extends BaseComponent {
                 params = params.append('searchlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
                 params = params.append('cityname', this.orghCity);
                 params = params.append('zipcode', this.orghZipCode);
-                params = params.append('searchlookup', this.textSearch);
+                params = params.append('lookupstring', this.textSearch);
                 params = params.append('stateid', (this.state !== undefined && this.state.id >= 0) ?
                     this.state.id.toString() : '0');
                 //Start Not required while search
@@ -9758,7 +9758,7 @@ class TimepickerComponent {
 TimepickerComponent.decorators = [
     { type: Component, args: [{
                 selector: 'assureclaims-common-timepicker',
-                template: "<div class=\"mat-form-field-infix\">\r\n  <ngx-timepicker-field [format]=\"format\" [defaultTime]=\"defaultTime\" [disabled]=\"disabled\"\r\n  (timeChanged)=\"timeChanged($event)\"></ngx-timepicker-field>\r\n</div>\r\n",
+                template: "<div class=\"mat-form-field-infix border-bottom-timepicker\">\r\n  <ngx-timepicker-field [format]=\"format\" [defaultTime]=\"defaultTime\" [disabled]=\"disabled\"\r\n  (timeChanged)=\"timeChanged($event)\"></ngx-timepicker-field>\r\n</div>\r\n",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**

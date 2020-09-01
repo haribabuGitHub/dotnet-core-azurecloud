@@ -1,0 +1,55 @@
+import { ElementRef, OnInit, AfterViewInit, OnChanges, SimpleChanges, EventEmitter, Renderer2 } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { MatAutocompleteSelectedEvent, MatAutocomplete } from '@angular/material/autocomplete';
+import { MatChipInputEvent } from '@angular/material/chips';
+import { Observable } from 'rxjs';
+import { EAction } from '../../models/startup/configuration.model';
+export interface IFilter {
+    field: string;
+    headerName: string;
+    chipText: string;
+    hide: boolean;
+    filter?: boolean;
+    type?: string;
+    value?: string;
+}
+export declare class SearchComponent implements OnInit, OnChanges, AfterViewInit {
+    private el;
+    private renderer;
+    filterList: Array<IFilter>;
+    opertaor: string;
+    widthcontent: number;
+    searchEvent: EventEmitter<EAction>;
+    resultSet: EventEmitter<Array<IFilter>>;
+    visible: boolean;
+    selectable: boolean;
+    removable: boolean;
+    separatorKeysCodes: number[];
+    searchCtrl: FormControl;
+    filteredCriteriaList: Observable<Array<IFilter>>;
+    resultDisplay: Array<IFilter>;
+    result: Array<IFilter>;
+    listenerHandler: any;
+    allCriteriaList: Array<IFilter>;
+    chipCount: number;
+    filterInput: ElementRef<HTMLInputElement>;
+    field: ElementRef;
+    matAutocomplete: MatAutocomplete;
+    chiplist: ElementRef;
+    constructor(el: ElementRef, renderer: Renderer2);
+    ngAfterViewInit(): void;
+    ngOnInit(): void;
+    ngOnChanges(changes: SimpleChanges): void;
+    onFocus: (event: any) => void;
+    onBlur: (event: any) => void;
+    onBlur1: (event: any) => void;
+    add(event: MatChipInputEvent): void;
+    search(): void;
+    remove(filterCriteriaCol: IFilter): void;
+    removeAll(): void;
+    selected(event: MatAutocompleteSelectedEvent): void;
+    displayFn(user: IFilter): string;
+    private _filter;
+    private remoevFilterOption;
+    private calcStyle;
+}
