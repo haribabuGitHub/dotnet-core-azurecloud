@@ -12,7 +12,7 @@
   <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label [text]="resources.lblODGRTWAPIURL" id="lbl_odgrtwapiurl"
-        [required]="this.parentFormGroup.get('odgrtwEnable').value">
+        [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
       </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="odgrtwapiurl" labelPosition="after" arialabelledby="lbl_odgrtwapiurl"
@@ -22,7 +22,7 @@
     </div>
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_odgrtwAuthToken" [text]="resources.lblODGRTWAuthToken"
-        [required]="this.parentFormGroup.get('odgrtwEnable').value">
+        [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
       </assureclaims-common-label>
       <div>
         <assureclaims-common-textinput id="odgrtwAuthToken" labelPosition="after" arialabelledby="lbl_odgrtwAuthToken"
