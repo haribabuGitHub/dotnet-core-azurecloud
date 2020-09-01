@@ -1,4 +1,4 @@
-import { FormGroup } from '@angular/forms';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
@@ -22,18 +22,25 @@ export class ClaimDeletionSectionComponent implements OnInit {
   availableUsers: List<any>;
   isConfirmation = false;
   usersPopupisVisible = false;
-  disabled=false;
-  
-  constructor(private helper: GeneralsystemparameterService,
+  disabled = false;
+  public claimDeletionActivationForm: FormGroup;
+
+  constructor(
+    private fb: FormBuilder,
+    private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
     public config: ConfigurationsetupService) { }
 
   ngOnInit() {
+    this.claimDeletionActivationForm = this.fb.group({
+      selectedUserList: [],
+      availableUserGroups: []
+    });
+
     if (this.parentFormGroup.get('useClaimDelTool').value &&
-      this.parentFormGroup.get('useClaimDelTool').value == true) {
+      this.parentFormGroup.get('useClaimDelTool').value === true) {
       this.disabled = false;
-    }
-    else {
+    } else {
       this.disabled = true;
     }
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
@@ -53,8 +60,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
             this.moduleName = 'useClaimDelTool';
             this.label = this.resources.lblUseClaimDelTool;
             this.isConfirmation = true;
-          }
-          else {
+          } else {
             this.isVisible = false;
             this.activateValue = false;
             this.moduleName = '';
@@ -69,14 +75,17 @@ export class ClaimDeletionSectionComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.availableUsers = this.helper.ClaimDeletionToolUsers;
     }
   }
 
   openClaimDeletionUsersPopup = () => {
-    this.usersPopupisVisible = true;
-   
-  };
+    this.helper.getClaimDeletionUsers().subscribe((response) => {
+      this.claimDeletionActivationForm.setValue(response);
+      this.helper.ClaimDeletionToolUsers = response.availableUserGroups;
+      this.availableUsers = this.helper.ClaimDeletionToolUsers;
+      this.usersPopupisVisible = true;
+    });
+  }
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
@@ -91,6 +100,10 @@ export class ClaimDeletionSectionComponent implements OnInit {
     this.label = '';
     this.activateValue = false;
     this.isVisible = false;
+  }
+
+  saveClaimDeletionUsers = () => {
+
   }
 
 }

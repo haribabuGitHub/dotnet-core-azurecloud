@@ -1,23 +1,14 @@
-<!-- <mat-form-field>
-  option {{options[0].label}} value {{options[0].value}}
-  <mat-label>{{ label }}</mat-label>
-  <mat-select disableOptionCentering [panelClass]="
-      onlyHasIcons && !multiple
-        ? 'dxc-panel-select-class panel-icons'
-        : !onlyHasIcons && multiple
-        ? 'dxc-panel-select-class multiple'
-        : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'
-    " (selectionChange)="valueChanged($event)" [disableRipple]="disableRipple" [required]="required"
-     [multiple]="multiple" [value]="renderedValue">
-    <mat-option *ngFor="let option of options" [value]="option.value"
+<dxc-select *ngIf="!multiple" role="combobox" [options]="options" [disabled]="disabled" [value]="value"
+  [arialabelledby]="arialabelledby" [multiple]="multiple" [required]="required" [size]="size"
+  (onChange)="valueChanged($event)">
+</dxc-select>
+<mat-form-field appearance="fill" *ngIf="multiple">
+  <mat-select [disabled]="disabled" (selectionChange)="valueChanged($event)" [aria-labelledby]="arialabelledby"
+    [compareWith]="compareWithFn" multiple [value]="value">
+    <mat-option theme role="option" *ngFor="let option of options; index as i" [disabled]="disabled" [value]="option"
       [ngClass]="iconPosition === 'after' ? 'icon-after' : 'icon-before'">
-      {{ option.label }}
+      <img *ngIf="option.iconSrc" src="{{ option.iconSrc }}" />
+      <span *ngIf="option.label">{{ option.label }}</span>
     </mat-option>
   </mat-select>
-  <input type="hidden" name="name" value="{{renderedValue}}" />
-</mat-form-field> -->
-<dxc-select role="combobox" [options]="options" [disabled]="disabled" [value]="value" [arialabelledby]="arialabelledby"
- [multiple]="multiple" [required]="required" [size]="size" (onChange)="valueChanged($event)">
-</dxc-select>
-
-<!-- <dxc-select label="Uncontrolled" [options]="optionsWithIconAndLabels" size="medium" margin="xsmall"></dxc-select> -->
+</mat-form-field>
