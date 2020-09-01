@@ -967,6 +967,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     {
                         Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
                         LastName = Conversion.ConvertObjToStr(row["LastName"]),
+                        Abbreviation = Conversion.ConvertObjToStr(row["ABBREVIATION"]),
                         Text = Conversion.ConvertObjToStr(row["DISPLAY"]),
                         ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
                         EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),

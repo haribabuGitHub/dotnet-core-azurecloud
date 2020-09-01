@@ -74,6 +74,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public string Text { get; set; }
 
         /// <summary>
+        /// Gets or sets the abbreviation.
+        /// </summary>
+        /// <value>
+        /// The text.
+        /// </value>
+        public string Abbreviation { get; set; }
+
+        /// <summary>
         /// Gets or sets the code.
         /// </summary>
         /// <value>

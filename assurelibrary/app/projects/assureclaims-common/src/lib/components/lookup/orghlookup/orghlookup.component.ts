@@ -117,7 +117,7 @@ export class OrghlookupComponent extends BaseComponent
           if (val !== undefined && val.id >= 0) {
             targetValue.id = val.id;
             targetValue.desc = val.lastName;
-            targetValue.shortCode = val.code;
+            targetValue.shortCode = val.abbreviation;
           }
           this.currentSelectedNode = val.id <= 0 ? undefined : val;
           this.showSelected(targetValue, true);
