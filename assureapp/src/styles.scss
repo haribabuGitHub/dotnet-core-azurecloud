@@ -882,3 +882,10 @@ a {
 .ngx-timepicker-control--active:after{
   background-color: rgba(0,0,0) !important;
 }
+
+.tpa-closeicon-border
+{
+border: 1px solid rgba(34,36,38,.15);
+    border-radius: .4rem;
+    height: 40px;
+}
