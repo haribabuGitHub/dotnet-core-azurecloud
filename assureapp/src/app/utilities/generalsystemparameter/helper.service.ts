@@ -510,7 +510,8 @@ export class GeneralsystemparameterService {
       { name: 'securitysetting', title: resource.securitysetting },
       { name: 'policysection', title: resource.policysection },
       { name: 'pagelimit', title: resource.pagelimit },
-      { name: 'taskmanagersetting', title: resource.taskmanagersetting }
+      { name: 'taskmanagersetting', title: resource.taskmanagersetting },
+      { name: 'tpaimportsetting', title: resource.lblTPAImport }
     ]);
     return systemSectionList;
   }

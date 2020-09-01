@@ -11,6 +11,7 @@ import { ScopeSectionComponent } from './generalsystemparameter/scope-section/sc
 import { Digital360SectionComponent } from './generalsystemparameter/digital360-section/digital360-section.component';
 import { StratawareSectionComponent } from './generalsystemparameter/strataware-section/strataware-section.component';
 import { ViewPostSectionComponent } from './generalsystemparameter/view-post-section/view-post-section.component';
+import { TpaImportSectionComponent } from './generalsystemparameter/tpa-import-section/tpa-import-section.component';
 import { ImageRightSectionComponent } from './generalsystemparameter/image-right-section/image-right-section.component';
 import { OfacSectionComponent } from './generalsystemparameter/ofac-section/ofac-section.component';
 import { PolicyInterfaceSectionComponent } from
@@ -88,7 +89,7 @@ import { AmailSectionComponent } from './generalsystemparameter/amail-section/am
     ClueReportingSectionComponent, LobSectionComponent, DataColectionSectionComponent,
     EmailModuleSectionComponent, BillingSectionComponent, VssSectionComponent, ActivityLogSectionComponent,
     ScriptEditorSectionComponent, RuleEngineSectionComponent, PolicyInterfaceSectionComponent,
-    OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,
+    OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,TpaImportSectionComponent,
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
     ClueReportingSectionComponent, ActivationcodeComponent, MemoheightComponent, TaskManagerSectionComponent,
