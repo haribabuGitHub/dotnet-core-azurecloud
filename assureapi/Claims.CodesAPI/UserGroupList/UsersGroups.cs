@@ -9,8 +9,10 @@ namespace Claims.CodesAPI.UserGroupList
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Linq.Expressions;
     using System.Text;
     using Claims.Application.CodeList.Helpers;
+    using Claims.CodesAPI.Helpers;
     using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Db;
@@ -24,6 +26,7 @@ namespace Claims.CodesAPI.UserGroupList
     /// </summary>
     public class UsersGroups : IUsersGroups
     {
+        public int maxRecordPerPage = 1;
         private readonly UserLogin userLogin;
         private int dedTransType = 0;
         private IConfiguration configuration;
@@ -50,12 +53,14 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="oLogin">oLogin.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connStrings">connStrings.</param>
-        public UsersGroups(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings)
+        /// <param name="maxRecordOnPage">maxRecordOnPage.</param>
+        public UsersGroups(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings, int maxRecordOnPage)
         {
             this.connectionStrings = connStrings;
             this.connectionString = oLogin.objRiskmasterDatabase.ConnectionString;
             this.clientId = p_iClientId;
             this.userLogin = oLogin;
+            this.maxRecordPerPage = maxRecordOnPage;
             this.isOracle = DbFactory.IsOracleDatabase(this.connectionString);
             this.configuration = configuration;
         }
@@ -66,8 +71,9 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="p_objRequest">p_objRequest.</param>
         /// <param name="requestParams">requestParams.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
+        /// <param name="start">start.</param>
         /// <returns>SystemUserList.</returns>
-        public SystemUserList<List<UserList>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
+        public SystemUserList<List<UserList>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin, int start)
         {
             string objTempNode = null;
             StringBuilder sbSql = null;
@@ -468,6 +474,11 @@ namespace Claims.CodesAPI.UserGroupList
                         (objSystemUserList.List as List<UserList>).Add(sUser);
                     }
                 }
+                long pageCount = 0;
+                if (!string.IsNullOrEmpty(p_objRequest.Sort))
+                {
+                    objSystemUserList.List = ExtensionMethodsHelper.OrderByField(objSystemUserList.List.AsQueryable(), p_objRequest.Sort, p_objRequest.AscSortOrder).ToList();
+                }
 
                 if (p_objRequest.UserId > 0)
                 {
@@ -475,6 +486,9 @@ namespace Claims.CodesAPI.UserGroupList
                 }
 
                 objSystemUserList.Total = (objSystemUserList.List as List<UserList>).Count;
+                int startat = userGroupsHelper.GetPageSize(start, this.maxRecordPerPage, objSystemUserList.List.Count(), out pageCount);
+                objSystemUserList.List = objSystemUserList.List.Skip(startat).Take(this.maxRecordPerPage).ToList();
+                objSystemUserList.Count = objSystemUserList.List.Count;
             }
             catch (Exception ex)
             {
@@ -501,8 +515,9 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="p_objRequest">p_objRequest.</param>
         /// <param name="requestParams">requestParams.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
+        /// <param name="start">start.</param>
         /// <returns>SystemGroupList.</returns>
-        public SystemUserList<List<Group>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin)
+        public SystemUserList<List<Group>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin, int start)
         {
             LocalCache objCache = null;
             string secDSN = this.connectionStrings.RMXSecurity.ToString();
@@ -656,7 +671,16 @@ namespace Claims.CodesAPI.UserGroupList
                     }
                 }
 
-                objSystemUserList.Total = objSystemUserList.List.Count;
+                long pageCount = 0;
+                if (!string.IsNullOrEmpty(p_objRequest.Sort))
+                {
+                    objSystemUserList.List = ExtensionMethodsHelper.OrderByField(objSystemUserList.List.AsQueryable(), p_objRequest.Sort, p_objRequest.AscSortOrder).ToList();
+                }
+
+                objSystemUserList.Total = (objSystemUserList.List as List<Group>).Count;
+                int startat = userGroupsHelper.GetPageSize(start, this.maxRecordPerPage, objSystemUserList.List.Count(), out pageCount);
+                objSystemUserList.List = objSystemUserList.List.Skip(startat).Take(this.maxRecordPerPage).ToList();
+                objSystemUserList.Count = objSystemUserList.List.Count;
             }
             catch (Exception ex)
             {

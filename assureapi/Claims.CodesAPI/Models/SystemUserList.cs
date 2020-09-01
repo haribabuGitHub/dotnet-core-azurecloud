@@ -26,6 +26,11 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets the Total Records.
         /// </summary>
         public int Total { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Page Records.
+        /// </summary>
+        public int Count { get; set; }
     }
 
     /// <summary>
@@ -183,6 +188,16 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets the Group Name string.
         /// </summary>
         public string GroupName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Sort.
+        /// </summary>
+        public string Sort { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or set AscSortOrder.
+        /// </summary>
+        public bool AscSortOrder { get; set; }
     }
 
     /// <summary>
@@ -249,6 +264,18 @@ namespace Claims.CodesAPI.Models
         /// The UserType.
         /// </value>
         public string UserType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Sort.
+        /// </summary>
+        [JsonProperty("_sort")]
+        public string Sort { get; set; }
+
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 
     /// <summary>
@@ -261,5 +288,17 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets the Group Name string.
         /// </summary>
         public string GroupName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Sort.
+        /// </summary>
+        [JsonProperty("_sort")]
+        public string Sort { get; set; }
+
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 }

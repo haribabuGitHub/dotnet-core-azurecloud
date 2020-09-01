@@ -20,6 +20,7 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.RazorPages;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
@@ -183,20 +184,52 @@ namespace Claims.CodesAPI.Controllers
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
             callerNode = p_objRequest.Caller;
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
+            if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
+            {
+                pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
+            }
+
+            int start = 0;
+            if (FilterHelper.GetQueryString(this.Request, "_start") == string.Empty)
+            {
+                start = (FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start"));
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
+                }
+            }
+
             if (callerNode == null)
             {
-                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys);
+                if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_sort")))
+                {
+                    string sortColumn = FilterHelper.GetQueryString(this.Request, "_sort");
+                    FilterHelper.GetSortingOrder(sortColumn, p_objRequest);
+                }
+
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize);
                 this.userGroups = userHelper;
-                var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
+                var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin, start);
                 List<HrefLink> itmHref = new List<HrefLink>();
+                start--;
                 SystemUsers<ListUsers> systemUsers = new SystemUsers<ListUsers>()
                 {
                     Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys, ref itmHref),
-                    Links = Helper.GetNavigationLinksLastFirst(requestParams, this.httpContextAccessor, this.configKeys, itmHref),
+                    Links = Helper.GetNavigationLinks(requestParams, start, pageSize, this.httpContextAccessor, objReturn.Total, this.configKeys, itmHref),
                     Total = objReturn.Total,
-                    Count = objReturn.Total,
-                    Start = 0,
-                    CurrentPageNumber = 1,
+                    Count = objReturn.Count,
+                    Start = start++,
+                    CurrentPageNumber = start,
                 };
                 return await Task.Run(() => this.Ok(systemUsers));
             }
@@ -218,20 +251,51 @@ namespace Claims.CodesAPI.Controllers
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
             callerNode = p_objRequest.Caller;
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
+            if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
+            {
+                pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
+            }
+
+            int start = 0;
+            if (FilterHelper.GetQueryString(this.Request, "_start") == string.Empty)
+            {
+                start = (FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start"));
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
+                }
+            }
+
             if (callerNode == null)
             {
-                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys);
-                this.userGroups = userHelper;
-                var objReturn = this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin);
+                if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_sort")))
+                {
+                    string sortColumn = FilterHelper.GetQueryString(this.Request, "_sort");
+                    FilterHelper.GetSortingOrder(sortColumn, p_objRequest);
+                }
 
+                UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize);
+                this.userGroups = userHelper;
+                var objReturn = this.userGroups.GetGroupList(p_objRequest, requestParams, this.UserLogin, start);
+                start--;
                 SystemUsers<GroupsList> systemUsers = new SystemUsers<GroupsList>()
                 {
                     Embedded = Helper.FormatGroupResponse(objReturn.List),
-                    Links = Helper.GetNavigationLinksLastFirst(requestParams,this.httpContextAccessor, this.configKeys),
+                    Links = Helper.GetNavigationLinks(requestParams, start, pageSize, this.httpContextAccessor, objReturn.Total, this.configKeys),
                     Total = objReturn.Total,
-                    Count = objReturn.Total,
-                    Start = 0,
-                    CurrentPageNumber = 1,
+                    Count = objReturn.Count,
+                    Start = start++,
+                    CurrentPageNumber = start,
                 };
                 return await Task.Run(() => this.Ok(systemUsers));
             }
@@ -248,12 +312,14 @@ namespace Claims.CodesAPI.Controllers
         [HttpPatch]
         public IActionResult MarkUserFavorite([FromBody] UserFavoriteRequest userFavoriteRequest)
         {
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
             SystemUserRequest p_objRequest = new SystemUserRequest()
             {
                 UserId = Conversion.ConvertStrToInteger(this.Request.RouteValues["userId"].ToString()),
                 IsFavorite = userFavoriteRequest.IsFavorite == true ? "true" : "false",
             };
-            UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize);
             this.userGroups = userHelper;
             this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
             bool isSuccess = this.userGroups.SetUserFavoriteFlag(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
@@ -285,25 +351,31 @@ namespace Claims.CodesAPI.Controllers
         {
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            bool isCount = requestParams.ContainsKey("_count");
             requestParams = FilterHelper.GetQueryStrings(this.Request);
+            if (isCount)
+            {
+                requestParams.Remove("_count");
+            }
+
             SystemUserRequest p_objRequest = new SystemUserRequest();
             p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
-
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<SystemUserRequestParams>();
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
+            int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
+            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
+            if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
+            {
+                pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
+            }
 
-            if (requestParams.Count >= 1)
-            {
-                qs = paging.PagingFromQueryString(requestParams, 0, 0);
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps) + qs;
-            }
-            else
-            {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps);
-            }
+            start = start == 0 ? 0 : start / pageSize;
+            qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemUsers", null), this.configKeys, this.isHttps) + qs;
 
             link.Schema = schema;
             link.Method = HttpMethod.Get.Method;
@@ -324,25 +396,32 @@ namespace Claims.CodesAPI.Controllers
         {
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            bool isCount = requestParams.ContainsKey("_count");
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            if (isCount)
+            {
+                requestParams.Remove("_count");
+            }
+
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             SystemUserRequest p_objRequest = new SystemUserRequest();
             p_objRequest = FilterHelper.DictionaryToObject<SystemUserRequest>(requestParams);
+            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<SystemGroupsRequestParams>();
             PageLinkBuilder paging = new PageLinkBuilder();
             string qs = string.Empty;
-
-            if (requestParams.Count >= 1)
+            int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
+            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
+            if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
             {
-                qs = paging.PagingFromQueryString(requestParams, 0, 1);
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, this.isHttps) + qs;
-            }
-            else
-            {
-                link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, this.isHttps);
+                pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
             }
 
+            start = start == 0 ? 0 : start / pageSize;
+            qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            link.Href = CommonFunctions.FormatHref(this.Url.Link("SystemGroups", null), this.configKeys, this.isHttps) + qs;
             link.Schema = schema;
             link.Method = HttpMethod.Get.Method;
             link.Rel = "fetch";

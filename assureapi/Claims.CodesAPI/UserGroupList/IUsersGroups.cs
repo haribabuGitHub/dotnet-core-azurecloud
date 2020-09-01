@@ -21,8 +21,9 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="p_objRequest">p_objRequest.</param>
         /// <param name="requestParams">requestParams.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
+        /// <param name="start">start.</param>
         /// <returns>SystemUserList.</returns>
-        public SystemUserList<List<UserList>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin);
+        public SystemUserList<List<UserList>> GetUserList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin, int start);
 
         /// <summary>
         /// GetGroupList.
@@ -30,8 +31,9 @@ namespace Claims.CodesAPI.UserGroupList
         /// <param name="p_objRequest">p_objRequest</param>
         /// <param name="requestParams">requestParams.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
+        /// <param name="start">start.</param>
         /// <returns>SystemGroupList.</returns>
-        public SystemUserList<List<Group>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin);
+        public SystemUserList<List<Group>> GetGroupList(SystemUserRequest p_objRequest, Dictionary<string, string> requestParams, UserLogin objUserLogin, int start);
 
         /// <summary>
         /// SetUserFavourate.

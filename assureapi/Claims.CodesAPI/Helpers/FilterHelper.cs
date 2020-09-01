@@ -10,6 +10,7 @@ namespace Claims.CodesAPI.Helpers
     using System.Linq;
     using System.Net;
     using System.Reflection;
+    using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -290,6 +291,36 @@ namespace Claims.CodesAPI.Helpers
             bool isOracle = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE);
             bool bOracleCaseInSensitive = isOracle && ((oracleCaseIns == 1 || oracleCaseIns == -1) ? true : false);
             codeTypeRequestParam.LookupString = bOracleCaseInSensitive ? WebUtility.HtmlDecode(codeTypeRequestParam.LookupString).ToUpper() : WebUtility.HtmlDecode(codeTypeRequestParam.LookupString);
+        }
+
+        /// <summary>
+        /// GetSorting.
+        /// </summary>
+        /// <param name="sortString">sortString.</param>
+        /// <param name="p_objRequest">p_objRequest.</param>
+        internal static void GetSortingOrder(string sortString, SystemUserRequest p_objRequest)
+        {
+            p_objRequest.AscSortOrder = true;
+            bool isOrderByAsc = sortString.StartsWith("-") ? false : true;
+            if (!isOrderByAsc)
+            {
+                p_objRequest.Sort = sortString.Substring(1);
+                p_objRequest.AscSortOrder = false;
+            }
+            else
+            {
+                p_objRequest.Sort = sortString;
+            }
+
+            switch (p_objRequest.Sort.ToLower())
+            {
+                case "groupname":
+                    p_objRequest.Sort = "name";
+                    break;
+                case "usertype":
+                    p_objRequest.Sort = "groupname";
+                    break;
+            }
         }
     }
 }
