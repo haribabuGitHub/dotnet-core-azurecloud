@@ -99,7 +99,7 @@ export class Digital360SectionComponent implements OnInit {
     id: -20000,
     level: '1',
     children: [],
-    icon: 'material-icons mdi mdi-file-tree icontree',
+    icon: 'material-icons orghtree-icon icontree',
     state: { opened: true, disabled: true }
   }];
 
