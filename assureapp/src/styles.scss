@@ -882,3 +882,7 @@ a {
 .ngx-timepicker-control--active:after{
   background-color: rgba(0,0,0) !important;
 }
+
+.modal-position{
+  position: inherit;
+}

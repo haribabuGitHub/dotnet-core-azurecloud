@@ -17,8 +17,18 @@ export class EntityCleanupUtilityComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    if (this.parentFormGroup.get('useEntityCleanUp').value &&
+      this.parentFormGroup.get('useEntityCleanUp').value == true) {
+      this.parentFormGroup.get('changePayeeName').enable();
+    }
+    else {
+      this.parentFormGroup.get('changePayeeName').disable();
+      this.parentFormGroup.get('changePayeeName').setValue(false);
+    }
+
     this.parentFormGroup.get('useEntityCleanUp').valueChanges.subscribe((val) => {
       if (val) {
+        this.parentFormGroup.get('changePayeeName').enable();
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useEntityCleanUp';
@@ -27,6 +37,8 @@ export class EntityCleanupUtilityComponent implements OnInit {
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
+        this.parentFormGroup.get('changePayeeName').disable();
+        this.parentFormGroup.get('changePayeeName').setValue(false);
       }
     });
   }

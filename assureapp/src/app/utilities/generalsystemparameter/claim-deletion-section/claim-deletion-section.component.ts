@@ -1,5 +1,5 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
 import { ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
@@ -14,21 +14,28 @@ export class ClaimDeletionSectionComponent implements OnInit {
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
+  @Input() onLoad: boolean;
   isVisible = false;
   label = '';
   activateValue = false;
   moduleName = '';
   availableUsers: List<any>;
   isConfirmation = false;
-
+  usersPopupisVisible = false;
+  disabled=false;
+  
   constructor(private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
     public config: ConfigurationsetupService) { }
 
   ngOnInit() {
-    this.helper.getClaimDeletionUsers().subscribe((response) => {
-      this.availableUsers = response.availableUserGroups;
-    });
+    if (this.parentFormGroup.get('useClaimDelTool').value &&
+      this.parentFormGroup.get('useClaimDelTool').value == true) {
+      this.disabled = false;
+    }
+    else {
+      this.disabled = true;
+    }
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
       if (val && !this.isConfirmation) {
         const options = {
@@ -40,6 +47,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
         this.confirmationDialogService.confirm(options);
         this.confirmationDialogService.confirmed().subscribe(confirmed => {
           if (confirmed) {
+            this.disabled = false;
             this.isVisible = true;
             this.activateValue = true;
             this.moduleName = 'useClaimDelTool';
@@ -50,12 +58,25 @@ export class ClaimDeletionSectionComponent implements OnInit {
             this.isVisible = false;
             this.activateValue = false;
             this.moduleName = '';
+            this.disabled = true;
           }
         });
       }
       this.isConfirmation = false;
+      this.disabled = true;
     });
   }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.availableUsers = this.helper.ClaimDeletionToolUsers;
+    }
+  }
+
+  openClaimDeletionUsersPopup = () => {
+    this.usersPopupisVisible = true;
+   
+  };
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
