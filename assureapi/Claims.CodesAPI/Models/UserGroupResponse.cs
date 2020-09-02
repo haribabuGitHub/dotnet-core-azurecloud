@@ -66,7 +66,7 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets Links.
         /// </summary>
         [JsonProperty("_links")]
-        public NavigationLinks Links { get; set; }
+        public NavigationItems Links { get; set; }
     }
 
     /// <summary>

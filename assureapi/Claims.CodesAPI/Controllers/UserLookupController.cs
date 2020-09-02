@@ -252,12 +252,17 @@ namespace Claims.CodesAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             p_objRequest.IsFavorite = string.Empty;
+            var request = this.httpContextAccessor.HttpContext;
+            bool isHttps = request.Request.IsHttps;
+            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
+            var scheme = CommonFunctions.GetServerRequestScheme(this.configKeys, isHttps);
+            string baseUserRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), "/users?_num=" + pageSize);
             var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
             List<HrefLink> itmHref = new List<HrefLink>();
             SystemUser<ListUsers> systemUsers = new SystemUser<ListUsers>()
             {
                 Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys, ref itmHref, true),
-                Links = Helper.NoNavigationPage(requestParams, this.httpContextAccessor, this.configKeys, 0, 1),
+                Links = Helper.SpecificNavigationPage(requestParams, this.httpContextAccessor, this.configKeys, 0, baseUserRequestUrl, 1),
             };
             return this.Ok(systemUsers);
         }
@@ -354,7 +359,7 @@ namespace Claims.CodesAPI.Controllers
             string[] requiredProp = { "IsFavorite" };
             link.Href = CommonFunctions.FormatHref(this.Url.Link("UpdateUserOptions", null), this.configKeys, this.isHttps);
             link.Method = HttpMethod.Patch.Method;
-            link.Rel = "create";
+            link.Rel = "patch";
             var schemaPro = new { properties = schema1.ActualProperties, required = requiredProp };
             link.Schema = schemaPro;
             links.Add(link);
