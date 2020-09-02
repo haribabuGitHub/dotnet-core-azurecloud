@@ -6,7 +6,6 @@ import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
 import { delay } from 'rxjs/operators';
-import { initialiseAgGridWithAngular1 } from 'ag-grid-community';
 
 enum Tab {
   system,
@@ -111,7 +110,8 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save'}];
+
     this.globalSearchService.searchTerm.subscribe((newValue: string) => {
       this.searchTerm = newValue;
     });

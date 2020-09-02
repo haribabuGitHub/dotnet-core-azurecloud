@@ -244,7 +244,7 @@
                     </app-billing-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'claimdeletion'">
-                    <app-claim-deletion-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    <app-claim-deletion-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
                     </app-claim-deletion-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'claimdesktop'">

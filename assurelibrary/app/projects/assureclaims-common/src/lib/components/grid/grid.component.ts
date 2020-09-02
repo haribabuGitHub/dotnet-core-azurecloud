@@ -782,7 +782,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         });
       }
     });
-    headers = headers.slice(0, 10);
+    headers = headers.slice(0, 11);
     return headers;
   }
 
@@ -859,9 +859,11 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     };
 
     ////if (grid.options.exporterPdfFooter) {
-    docDefinition.footer = {
-      text: 'currentPage.toString() + pageCount.toString()',
-      style: 'footerStyle'
+    docDefinition.footer = function (currentPage, pageCount) {
+      return {
+        text: currentPage.toString() + ' of ' + pageCount.toString(),
+        style: 'footerStyle'
+      };
     };
     //// }
 

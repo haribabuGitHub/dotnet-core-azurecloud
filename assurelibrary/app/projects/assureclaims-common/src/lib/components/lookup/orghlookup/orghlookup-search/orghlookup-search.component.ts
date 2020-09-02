@@ -187,6 +187,7 @@ export class OrghlookupSearchComponent implements OnInit {
         break;
       case 'defaultorghlevel':
         this.defaultOrghLevel = value;
+        this.orghLevelSearch = value;
         this.searchClick.emit(SEARCHEVENT.DEFAULTLEVEl);
         break;
       default:

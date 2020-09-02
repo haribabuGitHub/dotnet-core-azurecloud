@@ -323,11 +323,17 @@ export class OrghlookupComponent extends BaseComponent
       params = params.append('stateid', (this.state !== undefined && this.state.id >= 0) ?
         this.state.id.toString() : '0');
       //Start Not required while search
-      for (let i = 0; i < this.orghLevel.length; i++) {
-        if (this.defaultOrghLevel === this.orghLevel[i].value) {
-          params = params.set('defaultlevel', this.orghLevel[i].shortCode);
-          break;
+      if (this.currentView === View.TREE) {
+        for (let i = 0; i < this.orghLevel.length; i++) {
+          if (this.defaultOrghLevel === this.orghLevel[i].value) {
+            params = params.set('defaultlevel', this.orghLevel[i].shortCode);
+            break;
+          }
         }
+      } else {
+        if (params.has('defaultlevel'))
+          params = params.delete('defaultlevel');
+        params = params.append('defaultlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
       }
       params = params.append('allowedlevel', 'DT');
       for (let i = 0; i < this.orghLevel.length; i++) {
@@ -343,11 +349,19 @@ export class OrghlookupComponent extends BaseComponent
         params = params.append('nodeid', this.currentSelectedNode.id.toString());
       }
       this.treeRequest.params = params;
-      this.reloadTree = true;
-      setTimeout(() => {
-        this.reloadTree = false;
-      });
-      this.treeresult = undefined;
+      if (this.currentView === View.TREE) {
+        this.reloadTree = true;
+        setTimeout(() => {
+          this.reloadTree = false;
+        });
+        this.treeresult = undefined;
+      }
+      else {
+        this.currentView = undefined;
+        setTimeout(() => {
+          this.currentView = View.GRID
+        });
+      }
       this.sidenav.close();
     } else {
       this.sidenav.open();
@@ -374,15 +388,6 @@ export class OrghlookupComponent extends BaseComponent
         const treeResponse = this.treeData;
         const defaultlevelCode = treeResponse['selectedlevel'];
         this.errorText = treeResponse['errorText'];
-
-        // tslint:disable-next-line: prefer-for-of
-        for (let i = 0; i < this.orghLevel.length; i++) {
-          const l = this.orghLevel[i];
-          if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
-            this.defaultOrghLevel = l.value;
-            break;
-          }
-        }
         break;
       default:
         break;
@@ -407,8 +412,18 @@ export class OrghlookupComponent extends BaseComponent
         for (let i = 0; i < this.orghLevel.length; i++) {
           const currentLevel = this.orghLevel[i].value;
           if (currentLevel === this.defaultOrghLevel) {
-            this.treeRequest.params = this.treeRequest.params.set('defaultlevel', this.orghLevel[i].shortCode);
+            let allowedLevelValue = this.treeRequest.params.has('allowedlevel') ? this.treeRequest.params.get('allowedlevel') : 'DT';
+            this.treeRequest.params = new HttpParams()
+              .set('defaultlevel', this.orghLevel[i].shortCode)
+              .set('format', this.currentView === View.TREE ? 'ux' : 'list')
+              .set('allowedlevel', allowedLevelValue)
+              .set('isfromlookup', 'true')
+              .set('effdatefilter', 'false');
             this.reloadTree = true;
+            this.orghCity = '';
+            this.orghZipCode = '';
+            this.textSearch = '';
+            this.state = { id: 0, shortCode: '', desc: '' };
             setTimeout(() => {
               this.reloadTree = false;
             });
@@ -434,12 +449,16 @@ export class OrghlookupComponent extends BaseComponent
     this.treeresult = undefined;
   }
 
-  treeView = () => {
+  treeView = (isSwitch: boolean = false) => {
     this.currentView = View.TREE;
     this.defaultOrghLevelDisabled = false;
     this.searchSpecificBranchDisabled = false;
     let params = new HttpParams();
     params = params.append('format', 'ux');
+
+    if (isSwitch) {
+      this.getViewSwitchSearchParams(params);
+    }
 
     // tslint:disable-next-line: prefer-for-of
     for (let i = 0; i < this.orghLevel.length; i++) {
@@ -464,19 +483,19 @@ export class OrghlookupComponent extends BaseComponent
     this.treeresult = undefined;
   }
 
-  gridView = () => {
+  gridView = (isSwitch: boolean = false) => {
     this.currentView = View.GRID;
     this.defaultOrghLevelDisabled = true;
     this.searchSpecificBranchDisabled = true;
     let params = new HttpParams();
     params = params.set('format', 'list');
-    // tslint:disable-next-line: prefer-for-of
-    for (let i = 0; i < this.orghLevel.length; i++) {
-      if (this.defaultOrghLevel === this.orghLevel[i].value) {
-        params = params.set('defaultlevel', this.orghLevel[i].shortCode);
-        break;
-      }
+
+    if (isSwitch) {
+      this.getViewSwitchSearchParams(params);
     }
+    if (params.has('defaultlevel'))
+      params = params.delete('defaultlevel');
+    params = params.append('defaultlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
 
     // tslint:disable-next-line: prefer-for-of
     for (let i = 0; i < this.orghLevel.length; i++) {
@@ -546,6 +565,19 @@ export class OrghlookupComponent extends BaseComponent
         }
       }
 
+    }
+  }
+
+  getViewSwitchSearchParams = (params) => {
+    params = params.append('searchlevel', getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').shortCode);
+    params = params.append('cityname', this.orghCity);
+    params = params.append('zipcode', this.orghZipCode);
+    params = params.append('lookupstring', this.textSearch);
+    params = params.append('stateid', (this.state !== undefined && this.state.id >= 0) ?
+      this.state.id.toString() : '0');
+    if (this.currentSelectedNode && this.currentView === View.TREE) {
+      params = params.append('treenode', this.currentSelectedNode.code);
+      params = params.append('nodeid', this.currentSelectedNode.id.toString());
     }
   }
 }

@@ -13,7 +13,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { CognitoUserPool, CognitoIdToken, CognitoAccessToken, CognitoUserSession, CognitoUser, CognitoRefreshToken } from 'amazon-cognito-identity-js';
 import { MdePopoverModule } from '@material-extended/mde';
-import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MatTableDataSource, MatDialog, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material';
+import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatTableDataSource, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
 import { ENTER, COMMA } from '@angular/cdk/keycodes';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { List, fromJS, Map } from 'immutable';
@@ -2881,7 +2881,7 @@ var GridComponent = /** @class */ (function (_super) {
                     });
                 }
             }));
-            headers = headers.slice(0, 10);
+            headers = headers.slice(0, 11);
             return headers;
         });
         _this.getData = (/**
@@ -2983,10 +2983,17 @@ var GridComponent = /** @class */ (function (_super) {
                 style: 'headerStyle'
             };
             ////if (grid.options.exporterPdfFooter) {
-            docDefinition.footer = {
-                text: 'currentPage.toString() + pageCount.toString()',
-                style: 'footerStyle'
-            };
+            docDefinition.footer = (/**
+             * @param {?} currentPage
+             * @param {?} pageCount
+             * @return {?}
+             */
+            function (currentPage, pageCount) {
+                return {
+                    text: currentPage.toString() + ' of ' + pageCount.toString(),
+                    style: 'footerStyle'
+                };
+            });
             //// }
             ////  docDefinition = () => {
             docDefinition.styles.footerStyle = {
@@ -6600,7 +6607,12 @@ var DropdownComponent = /** @class */ (function () {
      * @return {?}
      */
     function () {
-        this.renderedValue = this.value || '';
+        if (this.multiple) {
+            this.renderedValue = this.value || [];
+        }
+        else {
+            this.renderedValue = this.value || '';
+        }
     };
     /**
      * @param {?} changes
@@ -6670,10 +6682,23 @@ var DropdownComponent = /** @class */ (function () {
     function (boolV) {
         this.disabled = boolV;
     };
+    /**
+     * @param {?} item1
+     * @param {?} item2
+     * @return {?}
+     */
+    DropdownComponent.prototype.compareWithFn = /**
+     * @param {?} item1
+     * @param {?} item2
+     * @return {?}
+     */
+    function (item1, item2) {
+        return item1 && item2 ? item1.value === item2.value : item1 === item2;
+    };
     DropdownComponent.decorators = [
         { type: Component, args: [{
                     selector: 'assureclaims-common-dropdown',
-                    template: "<!-- <mat-form-field>\r\n  option {{options[0].label}} value {{options[0].value}}\r\n  <mat-label>{{ label }}</mat-label>\r\n  <mat-select disableOptionCentering [panelClass]=\"\r\n      onlyHasIcons && !multiple\r\n        ? 'dxc-panel-select-class panel-icons'\r\n        : !onlyHasIcons && multiple\r\n        ? 'dxc-panel-select-class multiple'\r\n        : onlyHasIcons && multiple ? 'dxc-panel-select-class panel-icons multiple' : 'dxc-panel-select-class'\r\n    \" (selectionChange)=\"valueChanged($event)\" [disableRipple]=\"disableRipple\" [required]=\"required\"\r\n     [multiple]=\"multiple\" [value]=\"renderedValue\">\r\n    <mat-option *ngFor=\"let option of options\" [value]=\"option.value\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\">\r\n      {{ option.label }}\r\n    </mat-option>\r\n  </mat-select>\r\n  <input type=\"hidden\" name=\"name\" value=\"{{renderedValue}}\" />\r\n</mat-form-field> -->\r\n<dxc-select role=\"combobox\" [options]=\"options\" [disabled]=\"disabled\" [value]=\"value\" [arialabelledby]=\"arialabelledby\"\r\n [multiple]=\"multiple\" [required]=\"required\" [size]=\"size\" (onChange)=\"valueChanged($event)\">\r\n</dxc-select>\r\n\r\n<!-- <dxc-select label=\"Uncontrolled\" [options]=\"optionsWithIconAndLabels\" size=\"medium\" margin=\"xsmall\"></dxc-select> -->\r\n",
+                    template: "<dxc-select *ngIf=\"!multiple\" role=\"combobox\" [options]=\"options\" [disabled]=\"disabled\" [value]=\"value\"\r\n  [arialabelledby]=\"arialabelledby\" [multiple]=\"multiple\" [required]=\"required\" [size]=\"size\"\r\n  (onChange)=\"valueChanged($event)\">\r\n</dxc-select>\r\n<mat-form-field appearance=\"fill\" *ngIf=\"multiple\">\r\n  <mat-select [disabled]=\"disabled\" (selectionChange)=\"valueChanged($event)\" [aria-labelledby]=\"arialabelledby\"\r\n    [compareWith]=\"compareWithFn\" multiple [value]=\"value\">\r\n    <mat-option theme role=\"option\" *ngFor=\"let option of options; index as i\" [disabled]=\"disabled\" [value]=\"option\"\r\n      [ngClass]=\"iconPosition === 'after' ? 'icon-after' : 'icon-before'\">\r\n      <img *ngIf=\"option.iconSrc\" src=\"{{ option.iconSrc }}\" />\r\n      <span *ngIf=\"option.label\">{{ option.label }}</span>\r\n    </mat-option>\r\n  </mat-select>\r\n</mat-form-field>\r\n",
                     providers: [{
                             provide: NG_VALUE_ACCESSOR,
                             useExisting: forwardRef((/**
@@ -9938,7 +9963,7 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                         if (val !== undefined && val.id >= 0) {
                             targetValue.id = val.id;
                             targetValue.desc = val.lastName;
-                            targetValue.shortCode = val.code;
+                            targetValue.shortCode = val.abbreviation;
                         }
                         this.currentSelectedNode = val.id <= 0 ? undefined : val;
                         this.showSelected(targetValue, true);
@@ -10598,6 +10623,159 @@ if (false) {
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/components/confirmation-dialog/confirmation-dialog.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @record
+ */
+function DialogData() { }
+if (false) {
+    /** @type {?} */
+    DialogData.prototype.cancelText;
+    /** @type {?} */
+    DialogData.prototype.confirmText;
+    /** @type {?} */
+    DialogData.prototype.message;
+    /** @type {?} */
+    DialogData.prototype.title;
+}
+var ConfirmationDialogComponent = /** @class */ (function () {
+    function ConfirmationDialogComponent(data, mdDialogRef) {
+        this.data = data;
+        this.mdDialogRef = mdDialogRef;
+    }
+    /**
+     * @return {?}
+     */
+    ConfirmationDialogComponent.prototype.cancel = /**
+     * @return {?}
+     */
+    function () {
+        this.close(false);
+    };
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    ConfirmationDialogComponent.prototype.close = /**
+     * @param {?} value
+     * @return {?}
+     */
+    function (value) {
+        this.mdDialogRef.close(value);
+    };
+    /**
+     * @return {?}
+     */
+    ConfirmationDialogComponent.prototype.confirm = /**
+     * @return {?}
+     */
+    function () {
+        this.close(true);
+    };
+    /**
+     * @return {?}
+     */
+    ConfirmationDialogComponent.prototype.onEsc = /**
+     * @return {?}
+     */
+    function () {
+        this.close(false);
+    };
+    ConfirmationDialogComponent.decorators = [
+        { type: Component, args: [{
+                    selector: 'assureclaims-common-confirmation-dialog',
+                    template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<hr/>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Cancel\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" matTooltip=\"Confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
+                    styles: [".btn-confirm{background-color:#145388;color:#fff}"]
+                }] }
+    ];
+    /** @nocollapse */
+    ConfirmationDialogComponent.ctorParameters = function () { return [
+        { type: undefined, decorators: [{ type: Inject, args: [MAT_DIALOG_DATA,] }] },
+        { type: MatDialogRef }
+    ]; };
+    ConfirmationDialogComponent.propDecorators = {
+        onEsc: [{ type: HostListener, args: ["keydown.esc",] }]
+    };
+    return ConfirmationDialogComponent;
+}());
+if (false) {
+    /** @type {?} */
+    ConfirmationDialogComponent.prototype.data;
+    /**
+     * @type {?}
+     * @private
+     */
+    ConfirmationDialogComponent.prototype.mdDialogRef;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/confirmation-dialog/confirmation-dialog.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var ConfirmationDialogService = /** @class */ (function () {
+    function ConfirmationDialogService(dialog) {
+        this.dialog = dialog;
+    }
+    /**
+     * @param {?} options
+     * @return {?}
+     */
+    ConfirmationDialogService.prototype.confirm = /**
+     * @param {?} options
+     * @return {?}
+     */
+    function (options) {
+        this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+            data: {
+                title: options.title,
+                message: options.message,
+                cancelText: options.cancelText,
+                confirmText: options.confirmText
+            }
+        });
+    };
+    /**
+     * @return {?}
+     */
+    ConfirmationDialogService.prototype.confirmed = /**
+     * @return {?}
+     */
+    function () {
+        return this.dialogRef.afterClosed().pipe(take(1), map((/**
+         * @param {?} res
+         * @return {?}
+         */
+        function (res) {
+            return res;
+        })));
+    };
+    ConfirmationDialogService.decorators = [
+        { type: Injectable, args: [{
+                    providedIn: 'root'
+                },] }
+    ];
+    /** @nocollapse */
+    ConfirmationDialogService.ctorParameters = function () { return [
+        { type: MatDialog }
+    ]; };
+    /** @nocollapse */ ConfirmationDialogService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ConfirmationDialogService_Factory() { return new ConfirmationDialogService(ɵɵinject(MatDialog$1)); }, token: ConfirmationDialogService, providedIn: "root" });
+    return ConfirmationDialogService;
+}());
+if (false) {
+    /** @type {?} */
+    ConfirmationDialogService.prototype.dialogRef;
+    /**
+     * @type {?}
+     * @private
+     */
+    ConfirmationDialogService.prototype.dialog;
+}
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: lib/services/crud-table/crud-table.service.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -10700,12 +10878,13 @@ if (false) {
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 var AssureCrudTableComponent = /** @class */ (function () {
-    function AssureCrudTableComponent(fb, dialog, helper, messageService, config) {
+    function AssureCrudTableComponent(fb, dialog, helper, messageService, confirmationDialogService, config) {
         var _this = this;
         this.fb = fb;
         this.dialog = dialog;
         this.helper = helper;
         this.messageService = messageService;
+        this.confirmationDialogService = confirmationDialogService;
         this.config = config;
         this.allowpagination = false;
         this.allowserverSideRequest = false;
@@ -10786,17 +10965,33 @@ var AssureCrudTableComponent = /** @class */ (function () {
          */
         function (row) {
             /** @type {?} */
-            var index = _this.dataSource.data.indexOf(row);
-            _this.dataSource.data.splice(index, 1);
-            /** @type {?} */
-            var data = _this.dataSource.data;
-            _this.dataSource.data = __spread(data);
-            _this.helper.deleteData(_this.deleteRequest, _this.uniqueIdentifier, row).subscribe((/**
-             * @param {?} response
+            var options = {
+                title: _this.config.configservice.Resource.deleteTitle,
+                message: _this.config.configservice.Resource.confirmDeleteMsg,
+                cancelText: _this.config.configservice.Resource.cancelButtonText,
+                confirmText: _this.config.configservice.Resource.confirmTitle
+            };
+            _this.confirmationDialogService.confirm(options);
+            _this.confirmationDialogService.confirmed().subscribe((/**
+             * @param {?} confirmed
              * @return {?}
              */
-            function (response) {
-                _this.messageService.Success(_this.resource.deleteSuccess);
+            function (confirmed) {
+                if (confirmed) {
+                    /** @type {?} */
+                    var index = _this.dataSource.data.indexOf(row);
+                    _this.dataSource.data.splice(index, 1);
+                    /** @type {?} */
+                    var data = _this.dataSource.data;
+                    _this.dataSource.data = __spread(data);
+                    _this.helper.deleteData(_this.deleteRequest, _this.uniqueIdentifier, row).subscribe((/**
+                     * @param {?} response
+                     * @return {?}
+                     */
+                    function (response) {
+                        _this.messageService.Success(_this.resource.deleteSuccess);
+                    }));
+                }
             }));
         });
         this.rowsave = (/**
@@ -11112,6 +11307,7 @@ var AssureCrudTableComponent = /** @class */ (function () {
         { type: MatDialog },
         { type: CrudTableService },
         { type: MessageService },
+        { type: ConfirmationDialogService },
         { type: ConfigurationsetupService }
     ]; };
     AssureCrudTableComponent.propDecorators = {
@@ -11259,6 +11455,11 @@ if (false) {
      * @type {?}
      * @private
      */
+    AssureCrudTableComponent.prototype.confirmationDialogService;
+    /**
+     * @type {?}
+     * @private
+     */
     AssureCrudTableComponent.prototype.config;
 }
 
@@ -11299,159 +11500,6 @@ var CrudTableModule = /** @class */ (function () {
     ];
     return CrudTableModule;
 }());
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/confirmation-dialog/confirmation-dialog.component.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/**
- * @record
- */
-function DialogData() { }
-if (false) {
-    /** @type {?} */
-    DialogData.prototype.cancelText;
-    /** @type {?} */
-    DialogData.prototype.confirmText;
-    /** @type {?} */
-    DialogData.prototype.message;
-    /** @type {?} */
-    DialogData.prototype.title;
-}
-var ConfirmationDialogComponent = /** @class */ (function () {
-    function ConfirmationDialogComponent(data, mdDialogRef) {
-        this.data = data;
-        this.mdDialogRef = mdDialogRef;
-    }
-    /**
-     * @return {?}
-     */
-    ConfirmationDialogComponent.prototype.cancel = /**
-     * @return {?}
-     */
-    function () {
-        this.close(false);
-    };
-    /**
-     * @param {?} value
-     * @return {?}
-     */
-    ConfirmationDialogComponent.prototype.close = /**
-     * @param {?} value
-     * @return {?}
-     */
-    function (value) {
-        this.mdDialogRef.close(value);
-    };
-    /**
-     * @return {?}
-     */
-    ConfirmationDialogComponent.prototype.confirm = /**
-     * @return {?}
-     */
-    function () {
-        this.close(true);
-    };
-    /**
-     * @return {?}
-     */
-    ConfirmationDialogComponent.prototype.onEsc = /**
-     * @return {?}
-     */
-    function () {
-        this.close(false);
-    };
-    ConfirmationDialogComponent.decorators = [
-        { type: Component, args: [{
-                    selector: 'assureclaims-common-confirmation-dialog',
-                    template: "<div class=\"header\">\r\n  <h1 mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<hr/>\r\n<div mat-dialog-content>\r\n  <p class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Cancel\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" matTooltip=\"Confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
-                    styles: [".btn-confirm{background-color:#145388;color:#fff}"]
-                }] }
-    ];
-    /** @nocollapse */
-    ConfirmationDialogComponent.ctorParameters = function () { return [
-        { type: undefined, decorators: [{ type: Inject, args: [MAT_DIALOG_DATA,] }] },
-        { type: MatDialogRef }
-    ]; };
-    ConfirmationDialogComponent.propDecorators = {
-        onEsc: [{ type: HostListener, args: ["keydown.esc",] }]
-    };
-    return ConfirmationDialogComponent;
-}());
-if (false) {
-    /** @type {?} */
-    ConfirmationDialogComponent.prototype.data;
-    /**
-     * @type {?}
-     * @private
-     */
-    ConfirmationDialogComponent.prototype.mdDialogRef;
-}
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/confirmation-dialog/confirmation-dialog.service.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-var ConfirmationDialogService = /** @class */ (function () {
-    function ConfirmationDialogService(dialog) {
-        this.dialog = dialog;
-    }
-    /**
-     * @param {?} options
-     * @return {?}
-     */
-    ConfirmationDialogService.prototype.confirm = /**
-     * @param {?} options
-     * @return {?}
-     */
-    function (options) {
-        this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-            data: {
-                title: options.title,
-                message: options.message,
-                cancelText: options.cancelText,
-                confirmText: options.confirmText
-            }
-        });
-    };
-    /**
-     * @return {?}
-     */
-    ConfirmationDialogService.prototype.confirmed = /**
-     * @return {?}
-     */
-    function () {
-        return this.dialogRef.afterClosed().pipe(take(1), map((/**
-         * @param {?} res
-         * @return {?}
-         */
-        function (res) {
-            return res;
-        })));
-    };
-    ConfirmationDialogService.decorators = [
-        { type: Injectable, args: [{
-                    providedIn: 'root'
-                },] }
-    ];
-    /** @nocollapse */
-    ConfirmationDialogService.ctorParameters = function () { return [
-        { type: MatDialog }
-    ]; };
-    /** @nocollapse */ ConfirmationDialogService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ConfirmationDialogService_Factory() { return new ConfirmationDialogService(ɵɵinject(MatDialog$1)); }, token: ConfirmationDialogService, providedIn: "root" });
-    return ConfirmationDialogService;
-}());
-if (false) {
-    /** @type {?} */
-    ConfirmationDialogService.prototype.dialogRef;
-    /**
-     * @type {?}
-     * @private
-     */
-    ConfirmationDialogService.prototype.dialog;
-}
 
 /**
  * @fileoverview added by tsickle

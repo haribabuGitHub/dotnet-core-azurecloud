@@ -35,7 +35,7 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
 
   @Input() public theme: string = "light";
   @Input() public multiple: boolean;
-  @Input() public value: string | string[];
+  @Input() public value: any;
   @Input() public options: { label?: string; value: any; iconSrc?: string }[];
   @Input() public disableRipple: boolean = false;
   @Input() public disabled: boolean = false;
@@ -48,7 +48,7 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   @Input() public arialabelledby = '';
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
 
-  renderedValue: string | string[];
+  renderedValue: any;
   onSelect = (val) => { this.value = val; };
   onTouched = () => { };
 
@@ -78,7 +78,12 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   constructor() { }
 
   public ngOnInit(): void {
-    this.renderedValue = this.value || '';
+    if (this.multiple) {
+      this.renderedValue = this.value || [];
+    } else {
+      this.renderedValue = this.value || '';
+    }
+
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
@@ -105,6 +110,10 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
 
   setDisabledState(boolV): void {
     this.disabled = boolV;
+  }
+
+  compareWithFn(item1, item2) {
+    return item1 && item2 ? item1.value === item2.value : item1 === item2;
   }
 
 }

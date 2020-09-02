@@ -21,10 +21,10 @@
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left">
           <assureclaims-common-button iconname="account_tree" matTooltip="{{resource?.tttreeview}}"
-            (onclick)="treeView()">
+            (onclick)="treeView(true)">
           </assureclaims-common-button>
           <assureclaims-common-button iconname="view_module" matTooltip="{{resource?.ttgridview}}"
-            (onclick)="gridView()">
+            (onclick)="gridView(true)">
           </assureclaims-common-button>
         </span>
       </div>
@@ -60,10 +60,10 @@
             <label class="spanNode">{{currentLevel}}</label>
             <label class="spanNode" style="color: red; float:right;">{{errorText}}</label>
           </div>
-          <assureclaims-common-org-tree *ngIf="currentView === ViewType.TREE" [treerequest]="treeRequest"
+          <assureclaims-common-org-tree *ngIf="currentView != null && currentView === ViewType.TREE" [treerequest]="treeRequest"
             [allowmultipleselection]="allowMultipleSelection" (action)="actionChange($event)" [topnode]="topNode"
             [(result)]="treeresult" [reload]="reloadTree" [(treeData)]="treeData"></assureclaims-common-org-tree>
-          <assureclaims-common-grid *ngIf="currentView === ViewType.GRID" [gridid]="id" [paging]="true"
+          <assureclaims-common-grid *ngIf="currentView != null && currentView === ViewType.GRID" [gridid]="id" [paging]="true"
             [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)" [allowrowselection]="false"
             rowselection="0" node="orgHierarchy" [gridrequest]="treeRequest" [gridstaterequest]="gridStateRequest"
             serversidefilter="false">

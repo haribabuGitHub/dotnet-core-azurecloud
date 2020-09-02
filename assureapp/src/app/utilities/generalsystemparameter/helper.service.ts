@@ -35,6 +35,7 @@ export class GeneralsystemparameterService {
   private orghLevelOptionsList = List<any>();
   private finHistoryEvalList = List<any>();
   private bankAccountOptionList = List<any>();
+  private claimDeletionUsers = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -328,8 +329,8 @@ export class GeneralsystemparameterService {
       // useMediaViewInterface: [false],
       // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
-      isMulticurrency:[0],
-      isEnhancedPolicy:[0],
+      isMulticurrency: [0],
+      isEnhancedPolicy: [0],
       p2Login: [''],//doubt
       p2Pass: [''], //doubt
       enableFAS: [false],
@@ -497,6 +498,13 @@ export class GeneralsystemparameterService {
   }
   set AutoPopulateClaimDateRptOption(val: List<any>) {
     this.autoPoulateOptions = val;
+  }
+
+  get ClaimDeletionToolUsers() {
+    return this.claimDeletionUsers;
+  }
+  set ClaimDeletionToolUsers(val: List<any>) {
+    this.claimDeletionUsers = val;
   }
 
   getsystemSectionList(resource) {
@@ -684,20 +692,12 @@ export class GeneralsystemparameterService {
         let daysduration = noOfDays + " day" + (noOfDays > 1 ? "s" : " ") + (noOfHours > 0 ? (" " + noOfHours + " hour" + (noOfHours > 1 ? "s" : " ")) : " ");
         formgroup.get('txtDaysnHours').setValue(daysduration);
 
-      }
-      else {
+      } else {
         let daysduration = formgroup.get('enhNoteTime').value + " hour" + (formgroup.get('enhNoteTime').value > 1 ? "s" : " ");
         formgroup.get('txtDaysnHours').setValue(daysduration);
       }
-
-
     }
-
   }
-
-
-
-
 
   validateform(formgroup: FormGroup, resources: { [key: string]: string }): boolean {
     let isValidForm = true;
