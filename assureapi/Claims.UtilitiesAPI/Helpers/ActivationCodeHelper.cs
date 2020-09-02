@@ -488,7 +488,7 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             if (string.IsNullOrEmpty(activationCode))
             {
-                throw new Exception(key + " - " + Globalization.GetString("SystemParameter.IncorrectActivationCode", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
+                throw new Exception(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()), key));
             }
             else
             {

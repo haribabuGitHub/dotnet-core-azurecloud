@@ -161,6 +161,7 @@ namespace Claims.Application.RMUtilities
                     else
                     {
                         objNode.InnerText = "0";
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Time and Expense";
                     }
                 }
                 return p_objXmlDoc;

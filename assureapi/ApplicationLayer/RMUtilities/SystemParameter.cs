@@ -2550,11 +2550,16 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCM", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Case Management";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2592,11 +2597,16 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSSE", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Script Editor";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2635,11 +2645,16 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCDT", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Claim Deletion Tool";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2676,11 +2691,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCC", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Carrier Claims";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2717,11 +2738,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSBRS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Bill Review System";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2757,11 +2784,39 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYS" + sLOB, ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    switch (sLOB)
+                    {
+                        case "GC":
+                                p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "General Claim";
+                            break;
+                        case "DI":
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Non-occupational Claim";
+                            break;
+                        case "PC":
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Property Claim";
+                            break;
+                        case "VA":
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Vehicle Accident Claim";
+                            break;
+                        case "WC":
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Worker's Compensation Claim";
+                            break;
+                        case "HC":
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Health Claim";
+                            break;
+                        case "LC":
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Life Claim";
+                            break;
+                    }
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2803,11 +2858,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSEP", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Enhanced Policy";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2883,11 +2944,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSEP", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Policy Billing";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -2990,6 +3057,8 @@ namespace Claims.Application.RMUtilities
                 {
                     // wrong licence key
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Data Collection Templates";
+
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
@@ -3070,6 +3139,8 @@ namespace Claims.Application.RMUtilities
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Incident Collection";
+
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
@@ -3120,6 +3191,8 @@ namespace Claims.Application.RMUtilities
                 {
                     // wrong password
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "PaperVision Interface";
+
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
@@ -3170,6 +3243,8 @@ namespace Claims.Application.RMUtilities
                 {
                     // wrong password
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "MCM Interface";
+
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
@@ -3208,11 +3283,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSPSORS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "PSO Reporting";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3483,11 +3564,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSSSO", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Single Sign On";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3524,11 +3611,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSRE", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Rule Engine";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3602,7 +3695,8 @@ namespace Claims.Application.RMUtilities
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "00";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Token";
+
                 }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
@@ -3664,13 +3758,15 @@ namespace Claims.Application.RMUtilities
                     parms.Add("evaluationDays", evaluationDay);
                     DbFactory.ExecuteNonQuery(ConnectString, sQL, parms);
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = evalDays;
                 }
                 else
                 {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "extendevaluationmode";
+
                 }
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
-                p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = evalDays;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3738,7 +3834,11 @@ namespace Claims.Application.RMUtilities
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                 }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Temporaray Link Access";
+
+                }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
@@ -3778,11 +3878,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSMM", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Medical Management";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3817,11 +3923,17 @@ namespace Claims.Application.RMUtilities
                 }
                 if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
                     IsUseMaster = true;
-                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYXDI", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster) p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYXDI", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Assure Claims Xybion Interface";
+                }
+                
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3858,11 +3970,16 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSDS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Document Search";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3893,11 +4010,17 @@ namespace Claims.Application.RMUtilities
                 }
                 if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
                     IsUseMaster = true;
-                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSECU", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster) p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSECU", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Entity CleanUp";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3935,11 +4058,17 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSODGMTG", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "ODG license";
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -3975,11 +4104,16 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSODGRTW", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "ODG license";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -4017,9 +4151,14 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSXYBMBR", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Xybion MBR license";
+                }
 
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
                 return p_objXmlDoc;
@@ -4033,8 +4172,6 @@ namespace Claims.Application.RMUtilities
                 objNode = null;
             }
         }
-       
-
 
         /// <summary>
         /// ODG Reserve Calculator Licensing
@@ -4060,11 +4197,16 @@ namespace Claims.Application.RMUtilities
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSODGRC", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "ODG license";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -4093,11 +4235,16 @@ namespace Claims.Application.RMUtilities
                 if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY) && File.Exists(umFilepath))
                     IsUseMaster = true;
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSIBMFAS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
                 else
+                {
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "IBM FCII FAS System";
+                }
 
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
@@ -4140,12 +4287,17 @@ namespace Claims.Application.RMUtilities
                 objSuccessNode = p_objXmlDoc.SelectSingleNode("//control[@name='Success']");
                 if (objSuccessNode != null)
                 {
-                    if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSPROGOUT", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster) 
+                    if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSPROGOUT", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                    {
                         p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    }
                     else
+                    {
                         p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Enhanced Notes using Outlook";
+                    }
                 }
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
