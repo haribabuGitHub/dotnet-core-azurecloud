@@ -45,6 +45,14 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public string Level { get; set; }
 
         /// <summary>
+        /// Gets or sets the last name.
+        /// </summary>
+        /// <value>
+        /// The last name.
+        /// </value>
+        public string LastName { get; set; }
+
+        /// <summary>
         /// Gets or sets the Address1.
         /// </summary>
         /// <value>
