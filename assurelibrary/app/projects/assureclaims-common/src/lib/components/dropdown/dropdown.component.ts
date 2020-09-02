@@ -90,9 +90,19 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   }
 
   public valueChanged($event: any): void {
-    this.value = $event;
-    this.onChange.emit($event);
-    this.onSelect($event);
+       if(this.multiple)
+       {
+        $event = $event.value;
+        this.value = $event;
+        this.onChange.emit($event);
+        this.onSelect($event);
+       }
+       else
+       {
+        this.value = $event;
+        this.onChange.emit($event);
+        this.onSelect($event);
+       }
   }
 
   writeValue(val: any): void {
@@ -113,7 +123,7 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   }
 
   compareWithFn(item1, item2) {
-    return item1 && item2 ? item1.value === item2.value : item1 === item2;
+    return item1 && item2 ? (item1.value === item2.value && item1.type === item2.type) : item1 === item2;
   }
 
 }

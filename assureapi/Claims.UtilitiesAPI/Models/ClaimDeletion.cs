@@ -19,6 +19,34 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Selected Users.
         /// </value>
-        public List<UserGroup> SelectedUserList { get; set; }
+        public List<ClaimDeletionUserGroups> SelectedUserList { get; set; }
+    }
+
+    public class ClaimDeletionUserGroups
+    {
+        /// <summary>
+        /// Gets or sets the value.
+        /// </summary>
+        /// <value>
+        /// The value.
+        /// </value>
+        public int Value { get; set; }
+
+        /// <summary>
+        /// Gets or sets the label
+        /// </summary>
+        /// <value>
+        /// The label
+        /// </value>
+        public string Label { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type.
+        /// </summary>
+        /// <value>
+        /// The type
+        /// </value>
+        public string Type { get; set; }
+
     }
 }

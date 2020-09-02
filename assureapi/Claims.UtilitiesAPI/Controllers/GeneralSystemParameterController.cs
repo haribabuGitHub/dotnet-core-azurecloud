@@ -238,7 +238,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>True if user list saved successfully.</returns>
         [Route("claimdeletionusers")]
         [HttpPost]
-        public IActionResult UpdateClaimDeletionUsers([FromBody]List<UserGroup> claimDeletionUser)
+        public IActionResult UpdateClaimDeletionUsers([FromBody]List<ClaimDeletionUserGroups> claimDeletionUser)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
             return new OkObjectResult(objTPAHelper.SaveUser(claimDeletionUser, this.UserLogin));

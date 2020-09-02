@@ -637,10 +637,11 @@ export class GeneralsystemparameterService {
     return this._reqResource.utilityResource(_request);
   }
 
-  saveClaimDeletionUsers(): Observable<any> {
+  saveClaimDeletionUsers(selectedUsers): Observable<any> {
     const _request: IRequest = {
       url: 'GeneralSystemParameter/claimdeletionusers/',
-      methodtype: EMethod.POST
+      methodtype: EMethod.POST,
+      body: selectedUsers
     };
     return this._reqResource.utilityResource(_request);
   }
