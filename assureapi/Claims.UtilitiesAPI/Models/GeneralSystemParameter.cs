@@ -2480,6 +2480,14 @@ namespace Claims.UtilitiesAPI.Models
         public string TxtDaysnHours { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether this instance is oracle database.
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if this instance is oracle database; otherwise, <c>false</c>.
+        /// </value>
+        public bool IsOracleDataBase { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [EnhNoteEditRight].
         /// </summary>
         /// <value>

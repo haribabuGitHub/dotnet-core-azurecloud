@@ -13,13 +13,19 @@ export class GeneralsectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
   finHistoryEvalListOption: List<any>;
+  isVisible = false;
   constructor(private helper: GeneralsystemparameterService) { }
 
 
   ngOnInit() {
     this.finHistoryEvalListOption = this.helper.finHistoryEvalListOption;
+    if(this.parentFormGroup.get('isOracleDataBase').value) {
+      this.isVisible = true;
+    } else {
+      this.isVisible = false;
+    }
   }
-  
+ 
     onChange = (name, value) => {
 		   if(value !== '')
   {
