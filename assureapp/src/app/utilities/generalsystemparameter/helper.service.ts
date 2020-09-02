@@ -403,7 +403,8 @@ export class GeneralsystemparameterService {
       autoAssignAdjusterList: [],
       errors: [],
       _options: [],
-      isFinancialkeyPolicyType:[false]
+      isFinancialkeyPolicyType: [false],
+      isOracleDataBase: [false]
     });
 
     return this.generalsettingForm;

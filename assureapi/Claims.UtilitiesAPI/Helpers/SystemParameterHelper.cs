@@ -42,7 +42,7 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             generalSystemParameter.TxtDaysnHours = (generalSystemParameter.EnhNoteTime > 0) ? generalSystemParameter.EnhNoteTime + " hours" : generalSystemParameter.EnhNoteTime + " hour";
-
+            generalSystemParameter.IsOracleDataBase = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE) ? true : false;
             objHelper.SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
             objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
             objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
