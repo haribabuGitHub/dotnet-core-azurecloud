@@ -9,6 +9,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
     using System.IO;
     using System.Linq;
     using System.Text;
+    using System.Text.Json;
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Linq;
@@ -202,7 +203,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 string controllerName = controllerActionDescriptor.ControllerName.ToLower();
                 string actionName = controllerActionDescriptor.ActionName.ToLower();
                 this.oSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-                string funcName;
+                string funcName = string.Empty;
                 string sFuncId;
 
                 if (string.IsNullOrEmpty(accessTypeAttribute.TableName))
@@ -237,16 +238,19 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
 
                     if (controllerName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
                     {
+                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
                         return false;
                     }
 
                     if (utilityHelper.GetSecuritySettings(controllerName, this.oSettings))
                     {
+                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
                         return false;
                     }
 
                     if (controllerName.Equals("userprivilegessetup", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.UPSAccess)
                     {
+                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
                         return false;
                     }
 
@@ -256,6 +260,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                     }
                     else
                     {
+                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
                         return false;
                     }
                 }
@@ -358,6 +363,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 }
                 else
                 {
+                    await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
                     return false;
                 }
             }

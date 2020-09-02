@@ -57,10 +57,13 @@ const ResourceOrgRequest: IRequest = {
 })
 export class ErrorComponent implements OnInit {
   forbiddenError = '';
+  errorMessage = '';
   constructor(private activatedRoute: ActivatedRoute) { }
+
   ngOnInit() {
     this.activatedRoute.queryParams.subscribe(params => {
       const userId = params['staus'];
+      this.errorMessage = params['message'];
     });
 
   }
