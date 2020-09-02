@@ -1,14 +1,14 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useTempAccess" [text]="resources.lblUseTempAccess"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_useTempAccess" [text]="resources.lblUseTempAccess"></dxc-claims-label>
       <span *ngIf= "tempAccessMode === -2" class="font-styling label-span-position">
         ({{resources.lblRemaining}} {{parentFormGroup.get('tempAccessCount').value.split(':')[0]}} {{resources.lblOf}}
         {{parentFormGroup.get('tempAccessCount').value.split(':')[1]}})
       </span>
       <div>
-        <assureclaims-common-dropdown sizes="fitContent" id="useTempAccess" arialabelledby="lbl_useTempAccess" margin="small" [options]="licenceOptions"
-          formControlName="useTempAccess"></assureclaims-common-dropdown>
+        <dxc-claims-dropdown sizes="fitContent" id="useTempAccess" arialabelledby="lbl_useTempAccess" margin="small" [options]="licenceOptions"
+          formControlName="useTempAccess"></dxc-claims-dropdown>
       </div>
       <div *ngIf= "tempAccessMode === -1" class="font-styling">
         {{resources.lblEnding}}  {{parentFormGroup.get('tempAccessEval').value}}

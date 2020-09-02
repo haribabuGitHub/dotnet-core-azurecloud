@@ -1,103 +1,103 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_amaliEnable" [text]="resources.lblEnblAmaliInf">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_amaliEnable" [text]="resources.lblEnblAmaliInf">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="amaliEnable" labelPosition="after" arialabelledby="lbl_amaliEnable"
+        <dxc-claims-checkbox id="amaliEnable" labelPosition="after" arialabelledby="lbl_amaliEnable"
           formControlName="amaliEnable">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblAmlAddClmURL" id="lbl_amaliClaimUrl"
+      <dxc-claims-label [text]="resources.lblAmlAddClmURL" id="lbl_amaliClaimUrl"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="amaliClaimUrl" arialabelledby="lbl_amaliClaimUrl" labelPosition="after"
+        <dxc-claims-textinput id="amaliClaimUrl" arialabelledby="lbl_amaliClaimUrl" labelPosition="after"
           formControlName="amaliClaimUrl">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_amaliTokenUrl" [text]="resources.lblAmlTokenURL"
+      <dxc-claims-label id="lbl_amaliTokenUrl" [text]="resources.lblAmlTokenURL"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="amaliTokenUrl" arialabelledby="lbl_amaliTokenUrl" labelPosition="after"
+        <dxc-claims-textinput id="amaliTokenUrl" arialabelledby="lbl_amaliTokenUrl" labelPosition="after"
           formControlName="amaliTokenUrl">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_amaliUserName" [text]="resources.lblAmaliUser"
+      <dxc-claims-label id="lbl_amaliUserName" [text]="resources.lblAmaliUser"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput type="text" id="amaliUserName" arialabelledby="lbl_amaliUserName"
+        <dxc-claims-textinput type="text" id="amaliUserName" arialabelledby="lbl_amaliUserName"
           labelPosition="after" formControlName="amaliUserName">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_amaliPassword" [text]="resources.lblAmaliPwd"
+      <dxc-claims-label id="lbl_amaliPassword" [text]="resources.lblAmaliPwd"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="amaliPassword" type="password" [allowVisibility]="true" class="displayrow"
+        <dxc-claims-textinput id="amaliPassword" type="password" [allowVisibility]="true" class="displayrow"
           labelPosition="after" arialabelledby="lbl_amaliPassword" formControlName="amaliPassword">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblAmlBnkAcc" id="lbl_amaliBankAcc"
+      <dxc-claims-label [text]="resources.lblAmlBnkAcc" id="lbl_amaliBankAcc"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown id="amaliBankAcc" labelPosition="after" [options]="amaliBankOption"
+        <dxc-claims-dropdown id="amaliBankAcc" labelPosition="after" [options]="amaliBankOption"
           arialabelledby="lbl_amaliBankAcc" formControlName="amaliBankAcc">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblReserveTypeCodeAml" id="lbl_amaliReserveType"
+      <dxc-claims-label [text]="resources.lblReserveTypeCodeAml" id="lbl_amaliReserveType"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [label]="resources.lblReserveTypeCodeAml"
+        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [label]="resources.lblReserveTypeCodeAml"
           [gridmode]="GridModeValues.MODAl" id="amaliReserveType" arialabelledby="lbl_eventTypeCode360"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliReserveType">
-        </assureclaims-common-code-lookup>
+        </dxc-claims-code-lookup>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblTransTypeCodeAml" id="lbl_amaliTransType"
+      <dxc-claims-label [text]="resources.lblTransTypeCodeAml" id="lbl_amaliTransType"
         [required]="this.parentFormGroup.get('amaliEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-code-lookup id="amaliTransType" [label]="resources.lblTransTypeCodeAml"
+        <dxc-claims-code-lookup id="amaliTransType" [label]="resources.lblTransTypeCodeAml"
           [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliTransType"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="transTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliTransType">
-        </assureclaims-common-code-lookup>
+        </dxc-claims-code-lookup>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblAmlSubRsrvType" id="lbl_amaliReserveSubType">
-      </assureclaims-common-label>
+      <dxc-claims-label [text]="resources.lblAmlSubRsrvType" id="lbl_amaliReserveSubType">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-code-lookup id="amaliReserveSubType" [label]="resources.lblAmlSubRsrvType"
+        <dxc-claims-code-lookup id="amaliReserveSubType" [label]="resources.lblAmlSubRsrvType"
           [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliReserveSubType"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="reserveSubTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliReserveSubType">
-        </assureclaims-common-code-lookup>
+        </dxc-claims-code-lookup>
       </div>
     </div>
   </div>

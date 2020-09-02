@@ -1,8 +1,8 @@
-<assureclaims-common-dialog #activationdialog [isCloseVisible]="isCloseVisible"
+<dxc-claims-dialog #activationdialog [isCloseVisible]="isCloseVisible"
   (onCloseClick)="closeActivationDialog()">
   <div class="modal-content" style="position: inherit;">
     <div class="modal-header">
-      <assureclaims-common-label [text]="'Activation Code -'+ label"></assureclaims-common-label>
+      <dxc-claims-label [text]="'Activation Code -'+ label"></dxc-claims-label>
     </div>
     <form [formGroup]="licenceActivationForm">
       <div class="modal-body">
@@ -17,16 +17,16 @@
         </div>
         <div class="row">
           <div class="col-md-12">
-            <assureclaims-common-label [text]="label" required="true"></assureclaims-common-label>
+            <dxc-claims-label [text]="label" required="true"></dxc-claims-label>
           </div>
         </div>
         <div class="row">
           <div class="col-md-11">
             <div>
-              <assureclaims-common-textinput type="password" formControlName="activationCodeVal"
+              <dxc-claims-textinput type="password" formControlName="activationCodeVal"
                 assistiveText="Hint: Insert licence key to use this feature." class="displayrow" size="fillParent"
                 [className]="activationCodeCtrl.errors?.required ? 'displayrow classinavlid' : 'displayrow classvalid'">
-              </assureclaims-common-textinput>
+              </dxc-claims-textinput>
               <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>
           </div>
@@ -45,4 +45,4 @@
       </div>
     </form>
   </div>
-</assureclaims-common-dialog>
+</dxc-claims-dialog>

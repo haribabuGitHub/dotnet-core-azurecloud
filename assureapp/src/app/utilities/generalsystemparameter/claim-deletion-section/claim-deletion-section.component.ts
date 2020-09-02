@@ -2,7 +2,7 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
-import { MessageService,ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
+import { MessageService,ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { List } from 'immutable';
 
 @Component({

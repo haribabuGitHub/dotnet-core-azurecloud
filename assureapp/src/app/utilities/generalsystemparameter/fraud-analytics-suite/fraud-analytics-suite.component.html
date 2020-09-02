@@ -1,78 +1,78 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enableFAS" [text]="resources.lblUseFAS"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_enableFAS" [text]="resources.lblUseFAS"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="enableFAS" arialabelledby="lbl_enableFAS" labelPosition="after"
+        <dxc-claims-checkbox id="enableFAS" arialabelledby="lbl_enableFAS" labelPosition="after"
           formControlName="enableFAS">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_fasSystem" [text]="resources.lblFASSystem"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_fasSystem" [text]="resources.lblFASSystem"></dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown id="fasSystem" arialabelledby="lbl_fasSystem" sizes="fitContent" margin="small"
+        <dxc-claims-dropdown id="fasSystem" arialabelledby="lbl_fasSystem" sizes="fitContent" margin="small"
           [options]="fasSystemList" formControlName="fasSystem" (onChange)="onChange($event, 'fasSystem')">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_fileLocationSelection" [text]="resources.lblFASXmlFileLoc">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_fileLocationSelection" [text]="resources.lblFASXmlFileLoc">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown id="fileLocationSelection" arialabelledby="lbl_fileLocationSelection"
+        <dxc-claims-dropdown id="fileLocationSelection" arialabelledby="lbl_fileLocationSelection"
           sizes="fitContent" margin="small" [options]="fasFileLocationList" formControlName="fileLocationSelection"
           (onChange)="onChange($event, 'fileLocationSelection')">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
   </div>
 
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <assureclaims-common-label id="lbl_fasServer" [text]="resources.lblFASServer">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_fasServer" [text]="resources.lblFASServer">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="fasServer" arialabelledby="lbl_fasServer" formControlName="fasServer">
-        </assureclaims-common-textinput>
+        <dxc-claims-textinput id="fasServer" arialabelledby="lbl_fasServer" formControlName="fasServer">
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <assureclaims-common-label id="lbl_fasUserId" [text]="resources.lblFASUserId">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_fasUserId" [text]="resources.lblFASUserId">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="fasUserId" arialabelledby="lbl_fasUserId" formControlName="fasUserId">
-        </assureclaims-common-textinput>
+        <dxc-claims-textinput id="fasUserId" arialabelledby="lbl_fasUserId" formControlName="fasUserId">
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <assureclaims-common-label id="lbl_fasPassword" [text]="resources.lblFASPwd">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_fasPassword" [text]="resources.lblFASPwd">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="fasPassword" type="password" arialabelledby="lbl_fasPassword"
+        <dxc-claims-textinput id="fasPassword" type="password" arialabelledby="lbl_fasPassword"
           formControlName="fasPassword">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <assureclaims-common-label id="lbl_fasFolder" [text]="resources.lblFASFolder">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_fasFolder" [text]="resources.lblFASFolder">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="fasFolder" arialabelledby="lbl_fasFolder" formControlName="fasFolder">
-        </assureclaims-common-textinput>
+        <dxc-claims-textinput id="fasFolder" arialabelledby="lbl_fasFolder" formControlName="fasFolder">
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4" *ngIf="isSharedLocation">
-      <assureclaims-common-label id="lbl_sharedLocation" [text]="resources.lblFASSharedLoc">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_sharedLocation" [text]="resources.lblFASSharedLoc">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="sharedLocation" arialabelledby="lbl_sharedLocation"
+        <dxc-claims-textinput id="sharedLocation" arialabelledby="lbl_sharedLocation"
           formControlName="sharedLocation">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>

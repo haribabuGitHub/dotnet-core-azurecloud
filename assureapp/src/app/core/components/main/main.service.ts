@@ -1,5 +1,5 @@
 import { ResourceRequestService } from './../../services/service-request.service';
-import { IRequest, EMethod } from 'assureclaims-common';
+import { IRequest, EMethod } from 'dxc-claims-lib';
 import { Injectable } from '@angular/core';
 
 @Injectable({

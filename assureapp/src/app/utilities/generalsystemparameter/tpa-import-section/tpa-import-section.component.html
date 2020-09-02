@@ -2,13 +2,13 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_vpAuthToken" [text]="resources.lblUseTPAImport" id="lbl_useTPA">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_vpAuthToken" [text]="resources.lblUseTPAImport" id="lbl_useTPA">
+      </dxc-claims-label>
 
       <div>
-        <assureclaims-common-checkbox id="useTPA" labelPosition="after" arialabelledby="lbl_useTPA"
+        <dxc-claims-checkbox id="useTPA" labelPosition="after" arialabelledby="lbl_useTPA"
           formControlName="useTPA">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
 
@@ -16,17 +16,17 @@
   <div class="row">
     <div class="col-md-12" *ngIf="this.parentFormGroup.get('useTPA').value">
 
-      <assureclaims-common-label [text]="resources.lblAvailableTPA">
-      </assureclaims-common-label>
+      <dxc-claims-label [text]="resources.lblAvailableTPA">
+      </dxc-claims-label>
 
       <div>
-        <assureclaims-common-crud-table [columns]="['tpaSystemName','tpaName']"
+        <dxc-claims-crud-table [columns]="['tpaSystemName','tpaName']"
           [editableColumns]="['tpaSystemName', 'tpaName']" [dateColumns]="[]" isAddRequired="true"
           [sourceRequest]="tpaReq" [createRequest]="tpaCreateReq" [deleteRequest]="tpadeleteRequest"
           allowserverSideRequest="true" [pageSizeOptions]="[5,6,9,12,20,50,100]" [searchable]="true" [notification]=""
           [maxChar]="23" uniqueIdentifier="tpaId" [isDeleteRequired]="true" [requiredField]="['tpaSystemName']" [resource]="message"
           allowpagination="true">
-        </assureclaims-common-crud-table>
+        </dxc-claims-crud-table>
       </div>
     </div>
   </div>

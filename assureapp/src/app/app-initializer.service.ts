@@ -2,7 +2,7 @@ import { LocalStorageService } from 'angular-2-local-storage';
 import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ConfigurationsetupService, RequiredFormat } from 'assureclaims-common';
+import { ConfigurationsetupService, RequiredFormat } from 'dxc-claims-lib';
 import { forkJoin } from 'rxjs';
 
 @Injectable({

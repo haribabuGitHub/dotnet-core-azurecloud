@@ -1,52 +1,52 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useClaimDelTool" [text]="resources.lblUseClaimDelTool">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_useClaimDelTool" [text]="resources.lblUseClaimDelTool">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="useClaimDelTool" arialabelledby="lbl_useClaimDelTool" labelPosition="after"
+        <dxc-claims-checkbox id="useClaimDelTool" arialabelledby="lbl_useClaimDelTool" labelPosition="after"
           formControlName="useClaimDelTool">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-button iconname="more_horiz" matTooltip="{{resources.selectUserstt}}"
-          [class.disabled]="disabled" (click)="openClaimDeletionUsersPopup()"></assureclaims-common-button>
+        <dxc-claims-button iconname="more_horiz" matTooltip="{{resources.selectUserstt}}"
+          [class.disabled]="disabled" (click)="openClaimDeletionUsersPopup()"></dxc-claims-button>
       </div>
     </div>
   </div>
 </div>
-<assureclaims-common-dialog #activationdialog *ngIf="usersPopupisVisible" isCloseVisible="true"
+<dxc-claims-dialog #activationdialog *ngIf="usersPopupisVisible" isCloseVisible="true"
   (onCloseClick)="usersPopupisVisible = !usersPopupisVisible">
   <div class="modal-content modal-position">
     <div class="modal-header">
-      <assureclaims-common-label [text]="resources?.lblClmDelToolUsers"></assureclaims-common-label>
+      <dxc-claims-label [text]="resources?.lblClmDelToolUsers"></dxc-claims-label>
     </div>
   </div>
   <form [formGroup]="claimDeletionActivationForm">
     <div class="modal-body">
       <div class="row">
         <div class="col-md-12">
-          <assureclaims-common-button iconname="check_circle_outline" matTooltip="{{resources.savett}}" tabindex="0"
-            (click)="saveClaimDeletionUsers()"></assureclaims-common-button>
+          <dxc-claims-button iconname="check_circle_outline" matTooltip="{{resources.savett}}" tabindex="0"
+            (click)="saveClaimDeletionUsers()"></dxc-claims-button>
         </div>
       </div>
       <div class="row">
         <div class="col-md-4">
-          <assureclaims-common-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers">
-          </assureclaims-common-label>
+          <dxc-claims-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers">
+          </dxc-claims-label>
           <div>
-            <assureclaims-common-dropdown [multiple]="true" id="selectedUserList" arialabelledby="lbl_selectedUserList"
+            <dxc-claims-dropdown [multiple]="true" id="selectedUserList" arialabelledby="lbl_selectedUserList"
               sizes="fitContent" margin="small" [options]="availableUsers" formControlName="selectedUserList">
-            </assureclaims-common-dropdown>
+            </dxc-claims-dropdown>
           </div>
         </div>
       </div>
     </div>
   </form>
-</assureclaims-common-dialog>
+</dxc-claims-dialog>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
   (onClose)="closeClick($event)"></app-activationcode>

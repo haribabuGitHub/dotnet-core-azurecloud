@@ -1,158 +1,158 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_attchDiaryVis" [text]="resources?.lblAttDiariesGblVisible">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_attchDiaryVis" [text]="resources?.lblAttDiariesGblVisible">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="attchDiaryVis" arialabelledby="lbl_attchDiaryVis" labelPosition="after"
+        <dxc-claims-checkbox id="attchDiaryVis" arialabelledby="lbl_attchDiaryVis" labelPosition="after"
           formControlName="attchDiaryVis">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_deleteAllClaimDiaries" [text]="resources?.lblDltDiary4ClsdClm">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_deleteAllClaimDiaries" [text]="resources?.lblDltDiary4ClsdClm">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="deleteAllClaimDiaries" arialabelledby="lbl_deleteAllClaimDiaries"
+        <dxc-claims-checkbox id="deleteAllClaimDiaries" arialabelledby="lbl_deleteAllClaimDiaries"
           labelPosition="after" formControlName="deleteAllClaimDiaries">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_allowDiaryPeek" [text]="resources?.lblAllowGblPeek">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_allowDiaryPeek" [text]="resources?.lblAllowGblPeek">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="allowDiaryPeek" arialabelledby="lbl_allowDiaryPeek" labelPosition="after"
+        <dxc-claims-checkbox id="allowDiaryPeek" arialabelledby="lbl_allowDiaryPeek" labelPosition="after"
           formControlName="allowDiaryPeek">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_diaryOrgLvl" [text]="resources?.lblLvlOrgHrchyDiary">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_diaryOrgLvl" [text]="resources?.lblLvlOrgHrchyDiary">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown id="diaryOrgLvl" arialabelledby="lbl_diaryOrgLvl" formControlName="diaryOrgLvl"
+        <dxc-claims-dropdown id="diaryOrgLvl" arialabelledby="lbl_diaryOrgLvl" formControlName="diaryOrgLvl"
           [options]="orghLevel">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_autoLaunchDiary" [text]="resources?.lblAutoLaunchDiary">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_autoLaunchDiary" [text]="resources?.lblAutoLaunchDiary">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="autoLaunchDiary" arialabelledby="lbl_autoLaunchDiary" labelPosition="after"
+        <dxc-claims-checkbox id="autoLaunchDiary" arialabelledby="lbl_autoLaunchDiary" labelPosition="after"
           formControlName="autoLaunchDiary">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_allowTaskDescriptionFilter" [text]="resources?.lblAllowTaskDesc">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_allowTaskDescriptionFilter" [text]="resources?.lblAllowTaskDesc">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="allowTaskDescriptionFilter" arialabelledby="lbl_allowTaskDescriptionFilter"
+        <dxc-claims-checkbox id="allowTaskDescriptionFilter" arialabelledby="lbl_allowTaskDescriptionFilter"
           labelPosition="after" formControlName="allowTaskDescriptionFilter">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_defAssignedTo" [text]="resources?.lblDfltAssignDiary">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_defAssignedTo" [text]="resources?.lblDfltAssignDiary">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="defAssignedTo" arialabelledby="lbl_defAssignedTo" labelPosition="after"
+        <dxc-claims-checkbox id="defAssignedTo" arialabelledby="lbl_defAssignedTo" labelPosition="after"
           formControlName="defAssignedTo">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label  id="lbl_freezeDiaryCompletionDate" [text]="resources?.lblFrzDiaryCompDate"></assureclaims-common-label>
+      <dxc-claims-label  id="lbl_freezeDiaryCompletionDate" [text]="resources?.lblFrzDiaryCompDate"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="freezeDiaryCompletionDate" arialabelledby="lbl_freezeDiaryCompletionDate"
+        <dxc-claims-checkbox id="freezeDiaryCompletionDate" arialabelledby="lbl_freezeDiaryCompletionDate"
           labelPosition="after" formControlName="freezeDiaryCompletionDate">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_adjAssignmentAutoDiary" [text]="resources?.lblAdjAssgnAutoDiary">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_adjAssignmentAutoDiary" [text]="resources?.lblAdjAssgnAutoDiary">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="adjAssignmentAutoDiary" arialabelledby="lbl_adjAssignmentAutoDiary"
+        <dxc-claims-checkbox id="adjAssignmentAutoDiary" arialabelledby="lbl_adjAssignmentAutoDiary"
           labelPosition="after" formControlName="adjAssignmentAutoDiary">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_currentDateForDiaries" [text]="resources?.lblCurrDate4CompltDiary">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_currentDateForDiaries" [text]="resources?.lblCurrDate4CompltDiary">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="currentDateForDiaries" arialabelledby="lbl_currentDateForDiaries"
+        <dxc-claims-checkbox id="currentDateForDiaries" arialabelledby="lbl_currentDateForDiaries"
           labelPosition="after" formControlName="currentDateForDiaries">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_notifyAssignerOfCompletion" [text]="resources?.lblNotifyTskAssgner">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_notifyAssignerOfCompletion" [text]="resources?.lblNotifyTskAssgner">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="notifyAssignerOfCompletion" arialabelledby="lbl_notifyAssignerOfCompletion"
+        <dxc-claims-checkbox id="notifyAssignerOfCompletion" arialabelledby="lbl_notifyAssignerOfCompletion"
           labelPosition="after" formControlName="notifyAssignerOfCompletion">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_adjAssignAutoDiaryClm" [text]="resources?.lblAdjAssgnAutoDryClm">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_adjAssignAutoDiaryClm" [text]="resources?.lblAdjAssgnAutoDryClm">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="adjAssignAutoDiaryClm" arialabelledby="lbl_adjAssignAutoDiaryClm"
+        <dxc-claims-checkbox id="adjAssignAutoDiaryClm" arialabelledby="lbl_adjAssignAutoDiaryClm"
           labelPosition="after" formControlName="adjAssignAutoDiaryClm">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
 
   </div>
   <!-- <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_execSummaryinOfflineMode" [text]="resources.lblExeSummInOfflineMode">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_execSummaryinOfflineMode" [text]="resources.lblExeSummInOfflineMode">
+      </dxc-claims-label>
       <div>
 
-        <assureclaims-common-checkbox id="execSummaryinOfflineMode" arialabelledby="lbl_execSummaryinOfflineMode"
+        <dxc-claims-checkbox id="execSummaryinOfflineMode" arialabelledby="lbl_execSummaryinOfflineMode"
           labelPosition="after" formControlName="execSummaryinOfflineMode">
 
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblExeSummTrnsSplitThrshld"></assureclaims-common-label>
+      <dxc-claims-label [text]="resources.lblExeSummTrnsSplitThrshld"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="execSummaryinOfflineMode" arialabelledby="lbl_execSummaryinOfflineMode"
+        <dxc-claims-textinput id="execSummaryinOfflineMode" arialabelledby="lbl_execSummaryinOfflineMode"
           labelPosition="after" formControlName="execSummarySplitThreshold">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_execSummaryNotesThreshold" [text]="resources.lblExeSummNotesThrshld">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_execSummaryNotesThreshold" [text]="resources.lblExeSummNotesThrshld">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="execSummaryNotesThreshold" arialabelledby="lbl_execSummaryNotesThreshold"
+        <dxc-claims-textinput id="execSummaryNotesThreshold" arialabelledby="lbl_execSummaryNotesThreshold"
           labelPosition="after" formControlName="execSummaryNotesThreshold">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div> -->
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_restrictRequiredDiary" [text]="resources?.lblRstrctReqDiaries">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_restrictRequiredDiary" [text]="resources?.lblRstrctReqDiaries">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="restrictRequiredDiary" arialabelledby="lbl_restrictRequiredDiary"
+        <dxc-claims-checkbox id="restrictRequiredDiary" arialabelledby="lbl_restrictRequiredDiary"
           labelPosition="after" formControlName="restrictRequiredDiary">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>

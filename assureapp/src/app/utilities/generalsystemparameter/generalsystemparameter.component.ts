@@ -1,6 +1,6 @@
 import { RouteNavigationService } from './../../core/services/route-navigation.service';
 import { GlobalSearchService } from './../../core/services/global-search.service';
-import { MessageService, ResizeService, ConfigurationsetupService } from 'assureclaims-common';
+import { MessageService, ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
@@ -72,7 +72,6 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = (action) => {
     if (this.generalsettingForm.dirty) {
-
       if (this.generalsettingForm.invalid) {
         Object.keys(this.generalsettingForm.controls).forEach((key) => {
           if (this.generalsettingForm.controls[key].status !== 'VALID' && this.generalsettingForm.controls[key].errors != null) {
@@ -110,7 +109,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save'}];
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
 
     this.globalSearchService.searchTerm.subscribe((newValue: string) => {
       this.searchTerm = newValue;

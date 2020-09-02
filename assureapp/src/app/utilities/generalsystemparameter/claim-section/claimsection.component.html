@@ -1,105 +1,105 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-4">
-            <assureclaims-common-label [text]="resources?.lblAutoSelPolicy" id="lbl_autoSelectPolicy"></assureclaims-common-label>
+            <dxc-claims-label [text]="resources?.lblAutoSelPolicy" id="lbl_autoSelectPolicy"></dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="autoSelectPolicy" arialabelledby="lbl_autoSelectPolicy" labelPosition="after" (onChange)="onChange()" formControlName="autoSelectPolicy">
-                </assureclaims-common-checkbox>
-                <!-- <assureclaims-common-textinput labelPosition="after"
+                <dxc-claims-checkbox id="autoSelectPolicy" arialabelledby="lbl_autoSelectPolicy" labelPosition="after" (onChange)="onChange()" formControlName="autoSelectPolicy">
+                </dxc-claims-checkbox>
+                <!-- <dxc-claims-textinput labelPosition="after"
         formControlName="digital360Url">
-      </assureclaims-common-textinput> -->
+      </dxc-claims-textinput> -->
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_addAdjAsPI" [text]="resources?.lblAddAdjAsPI"></assureclaims-common-label>
+            <dxc-claims-label id="lbl_addAdjAsPI" [text]="resources?.lblAddAdjAsPI"></dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="addAdjAsPI" arialabelledby="lbl_addAdjAsPI" labelPosition="after" (onChange)="onChange()" formControlName="addAdjAsPI">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="addAdjAsPI" arialabelledby="lbl_addAdjAsPI" labelPosition="after" (onChange)="onChange()" formControlName="addAdjAsPI">
+                </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_useClaimantName" [text]="resources?.lblDsplyClmantName">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_useClaimantName" [text]="resources?.lblDsplyClmantName">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="useClaimantName" arialabelledby="lbl_useClaimantName" labelPosition="after" (onChange)="onChange()" formControlName="useClaimantName">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="useClaimantName" arialabelledby="lbl_useClaimantName" labelPosition="after" (onChange)="onChange()" formControlName="useClaimantName">
+                </dxc-claims-checkbox>
             </div>
         </div>
     </div>
     <div class="row">
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_addClaimantPI" [text]="resources?.lblAddClmantAsPI">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_addClaimantPI" [text]="resources?.lblAddClmantAsPI">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="addClaimantPI" arialabelledby="lbl_addClaimantPI" labelPosition="after" (onChange)="onChange()" formControlName="addClaimantPI">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="addClaimantPI" arialabelledby="lbl_addClaimantPI" labelPosition="after" (onChange)="onChange()" formControlName="addClaimantPI">
+                </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_autoPopulateDpt" [text]="resources?.lblAutoPopDept">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_autoPopulateDpt" [text]="resources?.lblAutoPopDept">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="autoPopulateDpt" arialabelledby="lbl_autoPopulateDpt" labelPosition="after" (onChange)="onChange()" formControlName="autoPopulateDpt">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="autoPopulateDpt" arialabelledby="lbl_autoPopulateDpt" labelPosition="after" (onChange)="onChange()" formControlName="autoPopulateDpt">
+                </dxc-claims-checkbox>
             </div>
         </div>
 
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_autoFillDpteid" [text]="resources?.lblDept4AutoPopulate" [required]="this.parentFormGroup.get('autoPopulateDpt').value">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_autoFillDpteid" [text]="resources?.lblDept4AutoPopulate" [required]="this.parentFormGroup.get('autoPopulateDpt').value">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-orghlookup id="autoFillDpteid" arialabelledby="lbl_autoFillDpteid" [label]="resources?.lblDept4AutoPopulate" [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
+                <dxc-claims-orghlookup id="autoFillDpteid" arialabelledby="lbl_autoFillDpteid" [label]="resources?.lblDept4AutoPopulate" [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
                     formControlName="autoFillDpteid" [resourcerequest]="orghResource">
-                </assureclaims-common-orghlookup>
+                </dxc-claims-orghlookup>
 
             </div>
         </div>
     </div>
     <div class="row">
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_brS2FeeTbl" [text]="resources?.lblBRS2FeeTab"></assureclaims-common-label>
+            <dxc-claims-label id="lbl_brS2FeeTbl" [text]="resources?.lblBRS2FeeTab"></dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="brS2FeeTbl" arialabelledby="lbl_brS2FeeTbl" labelPosition="after" (onChange)="onChange()" formControlName="brS2FeeTbl">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="brS2FeeTbl" arialabelledby="lbl_brS2FeeTbl" labelPosition="after" (onChange)="onChange()" formControlName="brS2FeeTbl">
+                </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_useFlWCMaxRate" [text]="resources?.lblUseFLWCMaxRt">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_useFlWCMaxRate" [text]="resources?.lblUseFLWCMaxRt">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="useFlWCMaxRate" arialabelledby="lbl_useFlWCMaxRate" labelPosition="after" (onChange)="onChange()" formControlName="useFlWCMaxRate">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="useFlWCMaxRate" arialabelledby="lbl_useFlWCMaxRate" labelPosition="after" (onChange)="onChange()" formControlName="useFlWCMaxRate">
+                </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_autoFROIACORDFlag" [text]="resources?.lblAutoFroiAcord">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_autoFROIACORDFlag" [text]="resources?.lblAutoFroiAcord">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="autoFROIACORDFlag" arialabelledby="lbl_autoFROIACORDFlag" labelPosition="after" (onChange)="onChange()" formControlName="autoFROIACORDFlag">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="autoFROIACORDFlag" arialabelledby="lbl_autoFROIACORDFlag" labelPosition="after" (onChange)="onChange()" formControlName="autoFROIACORDFlag">
+                </dxc-claims-checkbox>
             </div>
         </div>
     </div>
     <div class="row">
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_defaultDept" [text]="resources?.lblDefEmpDept"></assureclaims-common-label>
+            <dxc-claims-label id="lbl_defaultDept" [text]="resources?.lblDefEmpDept"></dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="defaultDept" arialabelledby="lbl_defaultDept" labelPosition="after" (onChange)="onChange()" formControlName="defaultDept">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="defaultDept" arialabelledby="lbl_defaultDept" labelPosition="after" (onChange)="onChange()" formControlName="defaultDept">
+                </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_unitStat" [text]="resources?.lblUseUnitStat"></assureclaims-common-label>
+            <dxc-claims-label id="lbl_unitStat" [text]="resources?.lblUseUnitStat"></dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="unitStat" arialabelledby="lbl_unitStat" labelPosition="after" (onChange)="onChange()" formControlName="unitStat">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="unitStat" arialabelledby="lbl_unitStat" labelPosition="after" (onChange)="onChange()" formControlName="unitStat">
+                </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_defaultTime" [text]="resources?.lblDefTime"></assureclaims-common-label>
+            <dxc-claims-label id="lbl_defaultTime" [text]="resources?.lblDefTime"></dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="defaultTime" arialabelledby="lbl_defaultTime" labelPosition="after" (onChange)="onChange()" formControlName="defaultTime">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="defaultTime" arialabelledby="lbl_defaultTime" labelPosition="after" (onChange)="onChange()" formControlName="defaultTime">
+                </dxc-claims-checkbox>
             </div>
         </div>
 
@@ -107,56 +107,56 @@
     <div class="row">
 
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_rbAutoAssignClaimReported" [text]="resources?.lblAutoPopClmDteRep">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_rbAutoAssignClaimReported" [text]="resources?.lblAutoPopClmDteRep">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-dropdown id="rbAutoAssignClaimReported" arialabelledby="lbl_rbAutoAssignClaimReported" sizes="fitContent" margin="small" [options]="autoPopulateClaimDateRptOption" formControlName="rbAutoAssignClaimReported">
-                </assureclaims-common-dropdown>
+                <dxc-claims-dropdown id="rbAutoAssignClaimReported" arialabelledby="lbl_rbAutoAssignClaimReported" sizes="fitContent" margin="small" [options]="autoPopulateClaimDateRptOption" formControlName="rbAutoAssignClaimReported">
+                </dxc-claims-dropdown>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_rbAutoAssignAdj" [text]="resources?.lblAutoAssgnAdj">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_rbAutoAssignAdj" [text]="resources?.lblAutoAssgnAdj">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-dropdown id="rbAutoAssignAdj" arialabelledby="lbl_rbAutoAssignAdj" sizes="fitContent" margin="small" [options]="assignAdjusterOption" formControlName="rbAutoAssignAdj">
-                </assureclaims-common-dropdown>
+                <dxc-claims-dropdown id="rbAutoAssignAdj" arialabelledby="lbl_rbAutoAssignAdj" sizes="fitContent" margin="small" [options]="assignAdjusterOption" formControlName="rbAutoAssignAdj">
+                </dxc-claims-dropdown>
             </div>
         </div>
     </div>
     <div class="row">
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_claimantProcFlag" [text]="resources?.lblUseClmtProcessg">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_claimantProcFlag" [text]="resources?.lblUseClmtProcessg">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after" formControlName="claimantProcFlag">
-                </assureclaims-common-checkbox>
+                <dxc-claims-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after" formControlName="claimantProcFlag">
+                </dxc-claims-checkbox>
             </div>
         </div>
 
     </div>
     <div class="row">
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_cpUrl" [text]="resources?.lblClaimantProcessingURL">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_cpUrl" [text]="resources?.lblClaimantProcessingURL">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-textinput id="cpUrl" arialabelledby="lbl_cpUrl" formControlName="cpUrl">
-                </assureclaims-common-textinput>
+                <dxc-claims-textinput id="cpUrl" arialabelledby="lbl_cpUrl" formControlName="cpUrl">
+                </dxc-claims-textinput>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_cpUserID" [text]="resources?.lblClaimantProcessingUID">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_cpUserID" [text]="resources?.lblClaimantProcessingUID">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-textinput id="cpUserID" arialabelledby="lbl_cpUserID" formControlName="cpUserID">
-                </assureclaims-common-textinput>
+                <dxc-claims-textinput id="cpUserID" arialabelledby="lbl_cpUserID" formControlName="cpUserID">
+                </dxc-claims-textinput>
             </div>
         </div>
         <div class="col-md-4">
-            <assureclaims-common-label id="lbl_cpPass" [text]="resources?.lblClaimantProcessingPassword">
-            </assureclaims-common-label>
+            <dxc-claims-label id="lbl_cpPass" [text]="resources?.lblClaimantProcessingPassword">
+            </dxc-claims-label>
             <div>
-                <assureclaims-common-textinput id="cpPass" type="password" arialabelledby="lbl_cpPass" formControlName="cpPass">
-                </assureclaims-common-textinput>
+                <dxc-claims-textinput id="cpPass" type="password" arialabelledby="lbl_cpPass" formControlName="cpPass">
+                </dxc-claims-textinput>
             </div>
         </div>
     </div>

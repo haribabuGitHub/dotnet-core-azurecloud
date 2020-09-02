@@ -4,7 +4,7 @@ import { List } from 'immutable';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, MessageService, ConfigurationsetupService } from 'assureclaims-common';
+import { IRequest, EMethod, MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
 
 import { ValidatePhone } from '../../core/validators/validation';
 const utilitiesResourcePageId = 574;
@@ -618,7 +618,7 @@ export class GeneralsystemparameterService {
   }
 
   setFormBuilder(value) {
-    this.generalsettingForm.setValue(value);
+    this.generalsettingForm.patchValue(value);
   }
 
   getSettings(): Observable<any> {

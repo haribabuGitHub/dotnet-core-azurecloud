@@ -1,35 +1,35 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useTnE" [text]="resources.lblUseTnE"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_useTnE" [text]="resources.lblUseTnE"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="useTnE" arialabelledby="lbl_useTnE" labelPosition="after" (onChange)="onChange()" formControlName="useTnE">
-        </assureclaims-common-checkbox>
+        <dxc-claims-checkbox id="useTnE" arialabelledby="lbl_useTnE" labelPosition="after" (onChange)="onChange()" formControlName="useTnE">
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_bankAccount" [text]="resources.lblBankAccount"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_bankAccount" [text]="resources.lblBankAccount"></dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown id="bankAccount" arialabelledby="lbl_bankAccount" sizes="fitContent" margin="small" formControlName="bankAccount"
+        <dxc-claims-dropdown id="bankAccount" arialabelledby="lbl_bankAccount" sizes="fitContent" margin="small" formControlName="bankAccount"
           [options]="bankOptions">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_rateOrgLvl" [text]="resources.lblRateOrgLvl"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_rateOrgLvl" [text]="resources.lblRateOrgLvl"></dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown  id="rateOrgLvl" arialabelledby="lbl_rateOrgLvl" formControlName="rateOrgLvl" sizes="fitContent" margin="small"
+        <dxc-claims-dropdown  id="rateOrgLvl" arialabelledby="lbl_rateOrgLvl" formControlName="rateOrgLvl" sizes="fitContent" margin="small"
           [options]="rateOrgLevel">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useAllTransTypes" [text]="resources.lblShwAllTransTypes"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_useAllTransTypes" [text]="resources.lblShwAllTransTypes"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="useAllTransTypes" arialabelledby="lbl_useAllTransTypes" labelPosition="after" (onChange)="onChange()" formControlName="useAllTransTypes">
-        </assureclaims-common-checkbox>
+        <dxc-claims-checkbox id="useAllTransTypes" arialabelledby="lbl_useAllTransTypes" labelPosition="after" (onChange)="onChange()" formControlName="useAllTransTypes">
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>

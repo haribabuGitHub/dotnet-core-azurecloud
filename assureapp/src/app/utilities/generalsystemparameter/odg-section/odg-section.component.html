@@ -1,87 +1,87 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_odgrtwEnable" [text]="resources.lblODGRTWEnable"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_odgrtwEnable" [text]="resources.lblODGRTWEnable"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="odgrtwEnable" labelPosition="after" arialabelledby="lbl_odgrtwEnable"
+        <dxc-claims-checkbox id="odgrtwEnable" labelPosition="after" arialabelledby="lbl_odgrtwEnable"
           formControlName="odgrtwEnable">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblODGRTWAPIURL" id="lbl_odgrtwapiurl"
+      <dxc-claims-label [text]="resources.lblODGRTWAPIURL" id="lbl_odgrtwapiurl"
         [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgrtwapiurl" labelPosition="after" arialabelledby="lbl_odgrtwapiurl"
+        <dxc-claims-textinput id="odgrtwapiurl" labelPosition="after" arialabelledby="lbl_odgrtwapiurl"
           formControlName="odgrtwapiurl">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_odgrtwAuthToken" [text]="resources.lblODGRTWAuthToken"
+      <dxc-claims-label id="lbl_odgrtwAuthToken" [text]="resources.lblODGRTWAuthToken"
         [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgrtwAuthToken" labelPosition="after" arialabelledby="lbl_odgrtwAuthToken"
+        <dxc-claims-textinput id="odgrtwAuthToken" labelPosition="after" arialabelledby="lbl_odgrtwAuthToken"
           formControlName="odgrtwAuthToken">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblODGMTGuidelinesEnable" id="lbl_odgRiskScoreEnable">
-      </assureclaims-common-label>
+      <dxc-claims-label [text]="resources.lblODGMTGuidelinesEnable" id="lbl_odgRiskScoreEnable">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="odgRiskScoreEnable" labelPosition="after"
+        <dxc-claims-checkbox id="odgRiskScoreEnable" labelPosition="after"
           arialabelledby="lbl_odgRiskScoreEnable" formControlName="odgRiskScoreEnable">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblODGRMTURL" id="lbl_odgrmturl"
+      <dxc-claims-label [text]="resources.lblODGRMTURL" id="lbl_odgrmturl"
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgrmturl" labelPosition="after" arialabelledby="lbl_odgrmturl"
+        <dxc-claims-textinput id="odgrmturl" labelPosition="after" arialabelledby="lbl_odgrmturl"
           formControlName="odgrmturl">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_odgmtUserName" [text]="resources.lblODGMTUserName"
+      <dxc-claims-label id="lbl_odgmtUserName" [text]="resources.lblODGMTUserName"
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgmtUserName" labelPosition="after" arialabelledby="lbl_odgmtUserName"
+        <dxc-claims-textinput id="odgmtUserName" labelPosition="after" arialabelledby="lbl_odgmtUserName"
           formControlName="odgmtUserName">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblODGMTPwd" id="lbl_odgmtPwd"
+      <dxc-claims-label [text]="resources.lblODGMTPwd" id="lbl_odgmtPwd"
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput type="password" [allowVisibility]="true" id="odgmtPwd" labelPosition="after"
+        <dxc-claims-textinput type="password" [allowVisibility]="true" id="odgmtPwd" labelPosition="after"
           arialabelledby="lbl_odgmtPwd" class="displayrow" formControlName="odgmtPwd">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_odgrcenable" [text]="resources.lblODGRCENABLE"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_odgrcenable" [text]="resources.lblODGRCENABLE"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="odgrcenable" labelPosition="after" arialabelledby="lbl_odgrcenable"
+        <dxc-claims-checkbox id="odgrcenable" labelPosition="after" arialabelledby="lbl_odgrcenable"
           formControlName="odgrcenable">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
@@ -92,34 +92,34 @@
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_odgrcapiurl" [text]="resources.lblODGRCAPIURL"
+      <dxc-claims-label id="lbl_odgrcapiurl" [text]="resources.lblODGRCAPIURL"
         [required]="this.parentFormGroup.get('odgrcenable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgrcapiurl" labelPosition="after" arialabelledby="lbl_odgrcapiurl"
+        <dxc-claims-textinput id="odgrcapiurl" labelPosition="after" arialabelledby="lbl_odgrcapiurl"
           formControlName="odgrcapiurl">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_odgrcauthtoken" [text]="resources.lblODGRCAUTHTOKEN"
+      <dxc-claims-label id="lbl_odgrcauthtoken" [text]="resources.lblODGRCAUTHTOKEN"
         [required]="this.parentFormGroup.get('odgrcenable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgrcauthtoken" labelPosition="after" arialabelledby="lbl_odgrcauthtoken"
+        <dxc-claims-textinput id="odgrcauthtoken" labelPosition="after" arialabelledby="lbl_odgrcauthtoken"
           formControlName="odgrcauthtoken">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_odgInterfaceName" [text]="resources.lblODGInterfaceName">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_odgInterfaceName" [text]="resources.lblODGInterfaceName">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="odgInterfaceName" labelPosition="after" arialabelledby="lbl_odgInterfaceName"
+        <dxc-claims-textinput id="odgInterfaceName" labelPosition="after" arialabelledby="lbl_odgInterfaceName"
           formControlName="odgInterfaceName">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>

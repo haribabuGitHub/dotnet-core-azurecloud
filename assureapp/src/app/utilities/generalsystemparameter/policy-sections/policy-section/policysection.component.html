@@ -2,65 +2,65 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label  id="lbl_usePolicyLOBFilter" [text]="resources.lblFltrPolicyOnLOB"></assureclaims-common-label>
+      <dxc-claims-label  id="lbl_usePolicyLOBFilter" [text]="resources.lblFltrPolicyOnLOB"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after"  id="usePolicyLOBFilter" arialabelledby="lbl_usePolicyLOBFilter"
+        <dxc-claims-checkbox labelPosition="after"  id="usePolicyLOBFilter" arialabelledby="lbl_usePolicyLOBFilter"
 		formControlName="usePolicyLOBFilter">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
      
-	  <assureclaims-common-label  id="lbl_useInsuredClaimDept" [text]="resources.lblEnblInsureDept"></assureclaims-common-label>
+	  <dxc-claims-label  id="lbl_useInsuredClaimDept" [text]="resources.lblEnblInsureDept"></dxc-claims-label>
       
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="useInsuredClaimDept" arialabelledby="lbl_useInsuredClaimDept"
+        <dxc-claims-checkbox labelPosition="after" id="useInsuredClaimDept" arialabelledby="lbl_useInsuredClaimDept"
 		formControlName="useInsuredClaimDept">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_showJurisdiction" [text]="resources.lblShowJurisinPolicyTrackg"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_showJurisdiction" [text]="resources.lblShowJurisinPolicyTrackg"></dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="showJurisPolicyTracking"
+        <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="showJurisPolicyTracking"
          id="showJurisdiction" arialabelledby="lbl_showJurisdiction" formControlName="state">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_multipleInsurer" [text]="resources.lblMultiInsurers"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_multipleInsurer" [text]="resources.lblMultiInsurers"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="multipleInsurer" arialabelledby="lbl_multipleInsurer"
+        <dxc-claims-checkbox labelPosition="after" id="multipleInsurer" arialabelledby="lbl_multipleInsurer"
 		formControlName="multipleInsurer">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_multipleReInsurer" [text]="resources.lblMultiReInsurers"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_multipleReInsurer" [text]="resources.lblMultiReInsurers"></dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="multipleReInsurer" arialabelledby="lbl_multipleReInsurer"
+        <dxc-claims-checkbox labelPosition="after" id="multipleReInsurer" arialabelledby="lbl_multipleReInsurer"
 		formControlName="multipleReInsurer">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_maxDiscTier" [text]="resources?.lblMaxDiscntTiers4StateNLOB"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_maxDiscTier" [text]="resources?.lblMaxDiscntTiers4StateNLOB"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput type="number" labelPosition="after" id="maxDiscTier" arialabelledby="lbl_maxDiscTier"
+        <dxc-claims-textinput type="number" labelPosition="after" id="maxDiscTier" arialabelledby="lbl_maxDiscTier"
         (onBlur)="onChange('maxDiscTier',this.parentFormGroup.get('maxDiscTier').value)"  formControlName="maxDiscTier" min="1" max="2147483647">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_maxDiscounts"  [text]="resources?.lblMaxDiscntAssocitd4StateNLOB"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_maxDiscounts"  [text]="resources?.lblMaxDiscntAssocitd4StateNLOB"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput type="number" id="maxDiscounts" arialabelledby="lbl_maxDiscounts" labelPosition="after"
+        <dxc-claims-textinput type="number" id="maxDiscounts" arialabelledby="lbl_maxDiscounts" labelPosition="after"
         (onBlur)="onChange('maxDiscounts',this.parentFormGroup.get('maxDiscounts').value)"  formControlName="maxDiscounts" min="1"  max="2147483647">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>

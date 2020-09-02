@@ -1,6 +1,6 @@
 import { LocalStorageService } from 'angular-2-local-storage';
 import { ResourceRequestService } from './../../services/service-request.service';
-import { IRequest, EMethod } from 'assureclaims-common';
+import { IRequest, EMethod } from 'dxc-claims-lib';
 import { of, Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 

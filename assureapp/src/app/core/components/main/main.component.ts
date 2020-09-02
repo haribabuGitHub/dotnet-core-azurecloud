@@ -1,7 +1,7 @@
 import { MainService } from './main.service';
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
-import { ResizeService, SCREEN_SIZE, ConfigurationsetupService } from 'assureclaims-common';
+import { ResizeService, SCREEN_SIZE, ConfigurationsetupService } from 'dxc-claims-lib';
 import { MatSidenav } from '@angular/material';
 import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';

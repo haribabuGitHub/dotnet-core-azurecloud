@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
-import { ConfirmationDialogService,ConfigurationsetupService } from 'assureclaims-common';
+import { ConfirmationDialogService,ConfigurationsetupService } from 'dxc-claims-lib';
 
 
 @Component({
@@ -21,7 +21,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     public config:ConfigurationsetupService) { }
 
   ngOnInit() {
-    if(this.parentFormGroup.get('usePolicyInterface').value !== undefined && 
+    if(this.parentFormGroup.get('usePolicyInterface').value !== undefined &&
     this.parentFormGroup.get('usePolicyInterface').value == true)
     {
       this.parentFormGroup.get('allowPolicySearch').enable();

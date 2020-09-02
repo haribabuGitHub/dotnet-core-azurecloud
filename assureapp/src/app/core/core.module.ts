@@ -10,7 +10,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule, MatTooltipModule } from '@angular/material';
 import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule,
   SizeDetectorModule,
-  ResizeService } from 'assureclaims-common';
+  ResizeService } from 'dxc-claims-lib';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';

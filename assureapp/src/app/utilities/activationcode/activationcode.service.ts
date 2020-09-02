@@ -1,7 +1,6 @@
-import { Method } from 'ag-grid-community/dist/lib/widgets/componentAnnotations';
 import { ResourceRequestService } from './../../core/services/service-request.service';
 import { Observable } from 'rxjs';
-import { HttpcallService, ConfigurationsetupService, IRequest, EMethod } from 'assureclaims-common';
+import { HttpcallService, ConfigurationsetupService, IRequest, EMethod } from 'dxc-claims-lib';
 import { Injectable } from '@angular/core';
 
 @Injectable()

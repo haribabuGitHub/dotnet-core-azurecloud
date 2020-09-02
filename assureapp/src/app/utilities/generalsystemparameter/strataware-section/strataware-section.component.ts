@@ -1,6 +1,6 @@
 import { HttpParams } from '@angular/common/http';
 import { List } from 'immutable';
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions, ConfigurationsetupService } from 'assureclaims-common';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions, ConfigurationsetupService } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';

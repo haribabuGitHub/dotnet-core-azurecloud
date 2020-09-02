@@ -8,7 +8,8 @@ import { LocalStorageModule } from 'angular-2-local-storage';
 import { APP_BASE_HREF, Location } from '@angular/common';
 import { CookieService } from 'ngx-cookie-service';
 
-import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast } from 'assureclaims-common';
+import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast }
+  from 'dxc-claims-lib';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';

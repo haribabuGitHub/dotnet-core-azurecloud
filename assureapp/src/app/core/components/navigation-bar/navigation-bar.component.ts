@@ -1,7 +1,7 @@
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
 import { GlobalSearchService } from './../../services/global-search.service';
-import { ConfirmationDialogService, ConfigurationsetupService, MessageService } from 'assureclaims-common';
+import { ConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-claims-lib';
 import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
 import { Component, OnInit, SkipSelf, Input, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
 import { Location } from '@angular/common';

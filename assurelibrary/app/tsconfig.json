@@ -19,11 +19,11 @@
       "dom"
     ],
     "paths": {
-      "assureclaims-common": [
-        "dist/assureclaims-common"
+      "dxc-claims-lib": [
+        "dist/dxc-claims-lib"
       ],
-      "assureclaims-common/*": [
-        "dist/assureclaims-common/*"
+      "dxc-claims-lib/*": [
+        "dist/dxc-claims-lib/*"
       ]
     }
   },

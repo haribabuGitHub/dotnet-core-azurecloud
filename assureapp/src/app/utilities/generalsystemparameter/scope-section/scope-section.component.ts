@@ -1,4 +1,4 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'assureclaims-common';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { HttpParams } from '@angular/common/http';

@@ -2,119 +2,119 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_codeList" [text]="resources.lblCodeList"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_codeList" [text]="resources.lblCodeList"></dxc-claims-label>
 
       <div>
-        <assureclaims-common-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
+        <dxc-claims-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
          (onBlur)="onChange('codeList',this.parentFormGroup.get('codeList').value)" formControlName="codeList" min="10" max="10000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_resultEnhNot" [text]="resources.lblEnhancedNotes"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_resultEnhNot" [text]="resources.lblEnhancedNotes"></dxc-claims-label>
 
       <div>
-        <assureclaims-common-textinput id="resultEnhNot" arialabelledby="lbl_resultEnhNot" type="number"
+        <dxc-claims-textinput id="resultEnhNot" arialabelledby="lbl_resultEnhNot" type="number"
         (onBlur)="onChange('resultEnhNot',this.parentFormGroup.get('resultEnhNot').value)"  formControlName="resultEnhNot" min="10" max="100">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_resultLkpUp" [text]="resources.lblSrchRsltnLkups"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_resultLkpUp" [text]="resources.lblSrchRsltnLkups"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="resultLkpUp" arialabelledby="lbl_resultLkpUp" type="number"
+        <dxc-claims-textinput id="resultLkpUp" arialabelledby="lbl_resultLkpUp" type="number"
         (onBlur)="onChange('resultLkpUp',this.parentFormGroup.get('resultLkpUp').value)"  formControlName="resultLkpUp" min="10" max="10000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_resultQuickLkpUp" [text]="resources.lblQuickLkUps"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_resultQuickLkpUp" [text]="resources.lblQuickLkUps"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="resultQuickLkpUp" arialabelledby="lbl_resultQuickLkpUp" type="number"
+        <dxc-claims-textinput id="resultQuickLkpUp" arialabelledby="lbl_resultQuickLkpUp" type="number"
         (onBlur)="onChange('resultQuickLkpUp',this.parentFormGroup.get('resultQuickLkpUp').value)" formControlName="resultQuickLkpUp" min="10" max="10000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_resultPayeeCheckReview" [text]="resources.lblPayeeChkReview">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_resultPayeeCheckReview" [text]="resources.lblPayeeChkReview">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="resultPayeeCheckReview" arialabelledby="lbl_resultPayeeCheckReview"
+        <dxc-claims-textinput id="resultPayeeCheckReview" arialabelledby="lbl_resultPayeeCheckReview"
         (onBlur)="onChange('resultPayeeCheckReview',this.parentFormGroup.get('resultPayeeCheckReview').value)"  type="number" formControlName="resultPayeeCheckReview" min="10" max="150">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_docList" [text]="resources.lblDocAttachList"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_docList" [text]="resources.lblDocAttachList"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="docList" arialabelledby="lbl_docList" type="number"
+        <dxc-claims-textinput id="docList" arialabelledby="lbl_docList" type="number"
         (onBlur)="onChange('docList',this.parentFormGroup.get('docList').value)"  formControlName="docList" min="10" max="1000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
 
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_paymentHistory" [text]="resources.lblPaymentHistLmt">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_paymentHistory" [text]="resources.lblPaymentHistLmt">
+      </dxc-claims-label>
 
       <div>
-        <assureclaims-common-textinput id="paymentHistory" arialabelledby="lbl_paymentHistory" type="number"
+        <dxc-claims-textinput id="paymentHistory" arialabelledby="lbl_paymentHistory" type="number"
         (onBlur)="onChange('paymentHistory',this.parentFormGroup.get('paymentHistory').value)"  formControlName="paymentHistory" min="10" max="10000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_diaryList" [text]="resources.lblDiaryList"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_diaryList" [text]="resources.lblDiaryList"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="diaryList" arialabelledby="lbl_diaryList" type="number" type="number"
+        <dxc-claims-textinput id="diaryList" arialabelledby="lbl_diaryList" type="number" type="number"
         (onBlur)="onChange('diaryList',this.parentFormGroup.get('diaryList').value)"  formControlName="diaryList" min="10" max="10000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_recentAttachmentsConversation" [text]="resources.lblRcntConvAttachLmt">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_recentAttachmentsConversation" [text]="resources.lblRcntConvAttachLmt">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="recentAttachmentsConversation"
+        <dxc-claims-textinput id="recentAttachmentsConversation"
           arialabelledby="lbl_recentAttachmentsConversation" type="number"
          (onBlur)="onChange('recentAttachmentsConversation',this.parentFormGroup.get('recentAttachmentsConversation').value)" formControlName="recentAttachmentsConversation" min="1" max="5">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_recentEvents" [text]="resources.lblRecentEvtsLmt"></assureclaims-common-label>
+      <dxc-claims-label id="lbl_recentEvents" [text]="resources.lblRecentEvtsLmt"></dxc-claims-label>
 
       <div>
-        <assureclaims-common-textinput id="recentEvents" arialabelledby="lbl_recentEvents" type="number"
+        <dxc-claims-textinput id="recentEvents" arialabelledby="lbl_recentEvents" type="number"
         (onBlur)="onChange('recentEvents',this.parentFormGroup.get('recentEvents').value)"  formControlName="recentEvents" min="10" max="50">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_adjusterTransfer" [text]="resources.lblAdjTransfer">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_adjusterTransfer" [text]="resources.lblAdjTransfer">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="adjusterTransfer" arialabelledby="lbl_adjusterTransfer" type="number"
+        <dxc-claims-textinput id="adjusterTransfer" arialabelledby="lbl_adjusterTransfer" type="number"
         (onBlur)="onChange('adjusterTransfer',this.parentFormGroup.get('adjusterTransfer').value)"  formControlName="adjusterTransfer" min="10" max="10000">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_recentNotesConversation" [text]="resources.lblRcntConvEnchNoteLmt">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_recentNotesConversation" [text]="resources.lblRcntConvEnchNoteLmt">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="recentNotesConversation" arialabelledby="lbl_recentNotesConversation"
+        <dxc-claims-textinput id="recentNotesConversation" arialabelledby="lbl_recentNotesConversation"
         (onBlur)="onChange('recentNotesConversation',this.parentFormGroup.get('recentNotesConversation').value)"  type="number" formControlName="recentNotesConversation" min="1" max="5">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>

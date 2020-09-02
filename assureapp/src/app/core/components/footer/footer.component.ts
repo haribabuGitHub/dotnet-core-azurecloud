@@ -1,4 +1,4 @@
-import { ConfigurationsetupService } from 'assureclaims-common';
+import { ConfigurationsetupService } from 'dxc-claims-lib';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { Component, OnInit } from '@angular/core';
 
