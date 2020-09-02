@@ -3720,12 +3720,12 @@ namespace Claims.Application.RMUtilities
         /// <returns></returns>
         public XmlDocument UseExtendEvaluationMode(XmlDocument p_objXmlDoc, string clientDsn)
         {
-            string sPwd = "", sPwdKey = "";
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
             bool inValidPasswd = false;
             string password = string.Empty;
             string evalDays = string.Empty;
             XmlNode objNode = null;
-            Dictionary<string, object> parms = default(Dictionary<string, object>);
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
@@ -3752,11 +3752,9 @@ namespace Claims.Application.RMUtilities
                 }
                 if ((sPwdKey == RMUTIL.GetEncryptedEvaluationModeLicense(clientDsn, "SYSEXTEVAL", ConnectString, m_iClientId, evalDays, configKeys, connectionStrings) || IsUseMaster) && !inValidPasswd)
                 {
-                    string sQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ~evaluationDays~  WHERE PARM_NAME = 'EVAL_EXPIRATION_TIME'";
-                    parms = new Dictionary<string, object>();
+                    SysSettings sysSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                     string evaluationDay = RMCryptography.EncryptString(evalDays);
-                    parms.Add("evaluationDays", evaluationDay);
-                    DbFactory.ExecuteNonQuery(ConnectString, sQL, parms);
+                    sysSettings.AssignSystemSettings("EVAL_EXPIRATION_TIME", evaluationDay, false);
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
                     p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = evalDays;
                 }
