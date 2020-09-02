@@ -37,14 +37,12 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-4">
+      <assureclaims-common-label id="lbl_searchExternalPolicy" [text]="resources.lblsearchExternalPolicy"></assureclaims-common-label>
       <assureclaims-common-dropdown sizes="fitContent" margin="small" [options]="getPolicySearchOptions"
       formControlName="searchExternalPolicy">
     </assureclaims-common-dropdown>
     </div>
-  </div>
-
-  <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_useCodeMapping" [text]="resources.lblUseCodeMapping"></assureclaims-common-label>
       <div>
@@ -59,6 +57,8 @@
         </assureclaims-common-checkbox>
       </div>
     </div>
+  </div>
+  <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_showMediaViewButton" [text]="resources.lblShwMediaViewBtn"></assureclaims-common-label>
       <div>
@@ -67,8 +67,6 @@
         </assureclaims-common-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_openPointPolicy" [text]="resources.lblOpnExtPolicyInPoint"></assureclaims-common-label>
       <div>
@@ -83,6 +81,8 @@
         </assureclaims-common-checkbox>
       </div>
     </div>
+  </div>
+  <div class="row">
     <div class="col-md-4">
       <assureclaims-common-label id="lbl_enableTPAAccess" [text]="resources.lblEnableTPAAccess"></assureclaims-common-label>
       <div>
