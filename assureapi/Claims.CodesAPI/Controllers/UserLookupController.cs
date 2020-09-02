@@ -327,10 +327,9 @@ namespace Claims.CodesAPI.Controllers
             p_objRequest.IsFavorite = string.Empty;
             var request = this.httpContextAccessor.HttpContext;
             bool isHttps = request.Request.IsHttps;
-            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
             var scheme = CommonFunctions.GetServerRequestScheme(this.configKeys, isHttps);
             string baseUserRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), "/users?_num=" + pageSize);
-            var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
+            var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin, 0);
             List<HrefLink> itmHref = new List<HrefLink>();
             SystemUser<ListUsers> systemUsers = new SystemUser<ListUsers>()
             {
