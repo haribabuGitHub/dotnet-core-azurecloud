@@ -5,7 +5,7 @@ namespace Claims.CommonAPI
     using Microsoft.Extensions.Hosting;
     using Serilog;
     using System;
-
+    using Steeltoe.Management.Endpoint;
     public class Program
     {
         public static void Main(string[] args)
@@ -39,6 +39,6 @@ namespace Claims.CommonAPI
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();
-                });
+                }).AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
     }
 }
