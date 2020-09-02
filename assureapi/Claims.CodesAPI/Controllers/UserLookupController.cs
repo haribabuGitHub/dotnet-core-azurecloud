@@ -20,7 +20,6 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.RazorPages;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
@@ -351,8 +350,8 @@ namespace Claims.CodesAPI.Controllers
         {
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            bool isCount = requestParams.ContainsKey("_count");
             requestParams = FilterHelper.GetQueryStrings(this.Request);
+            bool isCount = requestParams.ContainsKey("_count");
             if (isCount)
             {
                 requestParams.Remove("_count");
@@ -396,8 +395,8 @@ namespace Claims.CodesAPI.Controllers
         {
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            bool isCount = requestParams.ContainsKey("_count");
             requestParams = FilterHelper.GetQueryStrings(this.Request);
+            bool isCount = requestParams.ContainsKey("_count");
             if (isCount)
             {
                 requestParams.Remove("_count");
