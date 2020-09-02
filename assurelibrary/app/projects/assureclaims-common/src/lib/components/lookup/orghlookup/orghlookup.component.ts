@@ -109,7 +109,16 @@ export class OrghlookupComponent extends BaseComponent
     if (val !== undefined) {
       this.treeResultValue = val;
       if (val !== undefined) {
-        this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
+		  
+		if((val.name !== 'Organization Hierarchy') || (val.lastname !== '3102016_PT21')){
+			this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
+		}
+
+            else
+         {
+			 this.currentLevel = this.resource.nonodeselect;
+		 }	
+        
       }
       switch (this.lookupType) {
         case ELookupType.SINGLE:

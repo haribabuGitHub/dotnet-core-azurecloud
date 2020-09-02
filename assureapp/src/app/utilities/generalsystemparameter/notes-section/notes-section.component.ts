@@ -111,10 +111,11 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
   onChange = (name, value) => {
 
-    if (value !== '') {
+    
+    if (name === 'enhNoteTime') {
+	if (value !== '') {
      value =  parseFloat(value).toFixed(2);
     }
-    if (name === 'enhNoteTime') {
     if (value === '' || value > 1000 || value <= 0) {
     this.parentFormGroup.get(name).setValue(0);
     }
@@ -128,6 +129,9 @@ export class NotesSectionComponent implements OnInit, OnChanges {
     }
 
     if (name == 'enhancedNotesThreshold') {
+		if (value !== '') {
+        value =  parseInt(value);
+    }
 
       if (value === '' || value < 1) {
         this.parentFormGroup.get(name).setValue(1);
