@@ -978,7 +978,7 @@ class DxcBoxComponent {
       display: ${inputs.display};
       border-radius: 4px;
       overflow: hidden;
-  
+
       ${this.utils.getBoxShadow(inputs.shadowDepth)}
       ${this.utils.getMargins(inputs.margin)}
       ${this.utils.getPaddings(inputs.padding)}
@@ -2457,7 +2457,7 @@ class DxcTextInputComponent {
      * @return {?}
      */
     ngOnInit() {
-        this.renderedValue = this.value || "";
+        this.renderedValue = this.value;
         this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
         this.bindAutocompleteOptions();
         this.autocompleteFunction("");
@@ -2494,7 +2494,7 @@ class DxcTextInputComponent {
             this.isDark = false;
         }
         this.isDisabled = this.disabled;
-        this.renderedValue = this.value || "";
+        this.renderedValue = this.value;
         this.label = this.label || "";
         this.matcher.setInvalid(this.invalid);
         /** @type {?} */
@@ -4397,12 +4397,12 @@ class DxcTableComponent {
         return css `
       div#divTable{
         ${this.utils.getMargins(inputs.margin)}
-      }  
+      }
 
       table {
         border-collapse: collapse;
         width: 100%;
-      
+
         & tr {
           border-bottom: 1px solid var(--lightGrey, #D9D9D9);
         }
@@ -5258,6 +5258,10 @@ class DxcSelectComponent {
         //   $event.source.writeValue(this.renderedValue);
         //   $event.value = this.renderedValue;
         // }
+        if (this.value === undefined || this.value === null) {
+            this.renderedValue = $event.value;
+            this.getIconAndLabelByValue(this.renderedValue);
+        }
         this.renderedValue = $event.value;
         this.value = $event.value;
         this.onChange.emit($event.value);
@@ -5663,7 +5667,7 @@ class DxcSliderComponent {
      * @return {?}
      */
     getMinLabelContainerClass() {
-        return css `    
+        return css `
       font-size: 16px;
       margin-right: 15px;
     `;
@@ -5673,7 +5677,7 @@ class DxcSliderComponent {
      * @return {?}
      */
     getMaxLabelContainerClass(inputs) {
-        return css `    
+        return css `
       font-size: 16px;
       margin-left: ${inputs.step === 1 ? "15px" : "20px"};
     `;
@@ -7615,7 +7619,6 @@ class DxcTabbedSectionComponent {
         this.stickAtPx = 0;
         this.disableTabsRipple = false;
     }
-    ;
     ;
     /**
      * @return {?}
