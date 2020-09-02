@@ -19,10 +19,17 @@ export class FooterComponent implements OnInit {
   ngOnInit() {
     this.currentView = this._localStorageService.get('currentView');
     this.currentDSN = this._localStorageService.get('currentDSN');
-    this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
-    this.arialLabelDSN = this.config.configservice.Settings.dsn + '  ' + this.currentDSN;
-    if (this.config.configservice.Settings.buildversion && this.config.configservice.Settings.buildversion !== '') {
-      this.arialLabelVer = this.config.configservice.Settings.buildversion + '  ' + this.config.configservice.Settings.buildVersion;
+
+    if (this.config.configservice.Settings.viewname) {
+      this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
+    } else {
+      this.arialLabelView = 'View Name  ' + this.currentView;
+    }
+
+    if (this.config.configservice.Settings.viewname) {
+      this.arialLabelDSN = this.config.configservice.Settings.dsn + '  ' + this.currentDSN;
+    } else {
+      this.arialLabelDSN = 'Current Data Source Name  ' + this.currentDSN;
     }
   }
 
