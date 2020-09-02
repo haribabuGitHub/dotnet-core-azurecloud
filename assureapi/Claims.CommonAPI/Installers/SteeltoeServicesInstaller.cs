@@ -11,6 +11,7 @@ namespace Claims.CommonAPI.Installers
     {
         public void InstallServices(IServiceCollection services, IConfiguration configuration)
         {
+            //@psarin2 This may not do anything as of now. This is for future
             services.AddDistributedTracing(configuration);
         }
     }
