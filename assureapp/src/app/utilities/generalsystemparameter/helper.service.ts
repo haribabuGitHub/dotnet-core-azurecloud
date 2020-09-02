@@ -402,7 +402,8 @@ export class GeneralsystemparameterService {
       autoPopulateClaimDateRptList: [],
       autoAssignAdjusterList: [],
       errors: [],
-      _options: []
+      _options: [],
+      isFinancialkeyPolicyType:[false]
     });
 
     return this.generalsettingForm;

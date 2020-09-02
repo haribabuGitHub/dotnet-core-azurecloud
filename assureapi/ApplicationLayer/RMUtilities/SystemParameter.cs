@@ -1265,6 +1265,13 @@ namespace Claims.Application.RMUtilities
                     {
                         objElm.InnerText = Convert.ToString(objSysSetting.UseMultiCurrency);
                     }
+
+                    objElm = null;
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsFinancialkeyPolicyType']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = Convert.ToString(objSysSetting.FilterfinancialkeywithPolicyLOB);
+                    }
                 }
 
                 return XMLDoc;

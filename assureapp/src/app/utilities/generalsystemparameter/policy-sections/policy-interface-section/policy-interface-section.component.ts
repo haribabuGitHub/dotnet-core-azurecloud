@@ -58,6 +58,15 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('enableTPAAccess').setValue(false);
     }
 
+    if(this.parentFormGroup.get('isFinancialkeyPolicyType').value && this.parentFormGroup.get('usePolicyInterface').value){
+      this.parentFormGroup.get('allowPolicySearch').enable();
+    }
+    else
+    {
+      this.parentFormGroup.get('allowPolicySearch').disable();
+      this.parentFormGroup.get('allowPolicySearch').setValue(false);
+    }
+
     this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('allowPolicySearch').enable();
