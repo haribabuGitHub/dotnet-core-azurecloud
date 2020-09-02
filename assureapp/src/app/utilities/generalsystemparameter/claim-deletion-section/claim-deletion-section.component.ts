@@ -2,7 +2,7 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
-import { ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
+import { MessageService,ConfirmationDialogService, ConfigurationsetupService } from 'assureclaims-common';
 import { List } from 'immutable';
 
 @Component({
@@ -29,7 +29,8 @@ export class ClaimDeletionSectionComponent implements OnInit {
     private fb: FormBuilder,
     private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
-    public config: ConfigurationsetupService) { }
+    public config: ConfigurationsetupService,
+    private messageService:MessageService) { }
 
   ngOnInit() {
     this.claimDeletionActivationForm = this.fb.group({
@@ -103,6 +104,12 @@ export class ClaimDeletionSectionComponent implements OnInit {
   }
 
   saveClaimDeletionUsers = () => {
+    const selectedUsers = this.claimDeletionActivationForm.get('selectedUserList').value;
+    this.helper.saveClaimDeletionUsers(selectedUsers).subscribe((response) => {
+      if (response) {
+        this.messageService.Success(this.resources.savedsuccessfully);
+      }
+    });
 
   }
 
