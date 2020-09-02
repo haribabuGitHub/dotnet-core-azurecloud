@@ -469,6 +469,11 @@ namespace Claims.CodesAPI.UserGroupList
                     }
                 }
 
+                if (p_objRequest.UserId > 0)
+                {
+                    objSystemUserList.List = objSystemUserList.List.Where(x => x.Id == p_objRequest.UserId).ToList();
+                }
+
                 objSystemUserList.Total = (objSystemUserList.List as List<UserList>).Count;
             }
             catch (Exception ex)

@@ -5,20 +5,32 @@
 
 namespace Claims.CodesAPI.Models
 {
+    using System.Collections.Generic;
     using Claims.Models;
     using Newtonsoft.Json;
-    using System.Collections.Generic;
 
     /// <summary>
     /// System Users.
     /// </summary>
     /// <typeparam name="T">T</typeparam>
-    public class SystemUsers<T> : UserGroupResponse
+    public class SystemUsers<T> : PagingProperties
     {
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
+        [JsonProperty("_embedded")]
+        public T Embedded { get; set; }
+    }
 
+    /// <summary>
+    /// System Users.
+    /// </summary>
+    /// <typeparam name="T">T</typeparam>
+    public class SystemUser<T> : UserGroupResponse
+    {
+        /// <summary>
+        /// Gets or sets Embedded.
+        /// </summary>
         [JsonProperty("_embedded")]
         public T Embedded { get; set; }
     }
@@ -51,6 +63,18 @@ namespace Claims.CodesAPI.Models
     public class UserGroupResponse
     {
         /// <summary>
+        /// Gets or sets Links.
+        /// </summary>
+        [JsonProperty("_links")]
+        public NavigationItems Links { get; set; }
+    }
+
+    /// <summary>
+    /// PagingProperties.
+    /// </summary>
+    public class PagingProperties : UserGroupResponse
+    {
+        /// <summary>
         /// Gets or sets the Count.
         /// </summary>
         /// <value>
@@ -75,11 +99,5 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets the Current Page Number.
         /// </summary>
         public int CurrentPageNumber { get; set; }
-
-        /// <summary>
-        /// Gets or sets Links.
-        /// </summary>
-        [JsonProperty("_links")]
-        public NavigationLinks Links { get; set; }
     }
 }
