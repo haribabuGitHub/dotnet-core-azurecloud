@@ -70,6 +70,11 @@ export class ClaimDeletionSectionComponent implements OnInit {
         });
       }
       this.isConfirmation = false;
+      if(this.parentFormGroup.get('useClaimDelTool').value)
+      {
+        this.disabled = false;
+      }
+      else
       this.disabled = true;
     });
   }
