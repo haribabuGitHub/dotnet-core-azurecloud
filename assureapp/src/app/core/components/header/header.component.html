@@ -31,7 +31,7 @@
       <div class="position-relative d-sm-inline-block">
         <button class="header-icon btn btn-empty" type="button" (click)="logout()"
           [matTooltip]="config.configservice.Resource.logout" id="notificationButton" data-toggle="dropdown"
-          aria-haspopup="true" aria-expanded="false">
+          [attr.aria-label]="config.configservice.Resource.logout" aria-haspopup="true" aria-expanded="false">
           <mat-icon _ngcontent-lae-c3="" class="mat-icon material-icons mat-icon-no-color notranslate" role="img"
             aria-hidden="true"> login </mat-icon>
         </button></div>

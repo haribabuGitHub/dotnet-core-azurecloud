@@ -2465,7 +2465,7 @@
          * @return {?}
          */
         function () {
-            this.renderedValue = this.value || "";
+            this.renderedValue = this.value;
             this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
             this.bindAutocompleteOptions();
             this.autocompleteFunction("");
@@ -2513,7 +2513,7 @@
                 this.isDark = false;
             }
             this.isDisabled = this.disabled;
-            this.renderedValue = this.value || "";
+            this.renderedValue = this.value;
             this.label = this.label || "";
             this.matcher.setInvalid(this.invalid);
             /** @type {?} */
@@ -4905,6 +4905,10 @@
             //   $event.source.writeValue(this.renderedValue);
             //   $event.value = this.renderedValue;
             // }
+            if (this.value === undefined || this.value === null) {
+                this.renderedValue = $event.value;
+                this.getIconAndLabelByValue(this.renderedValue);
+            }
             this.renderedValue = $event.value;
             this.value = $event.value;
             this.onChange.emit($event.value);

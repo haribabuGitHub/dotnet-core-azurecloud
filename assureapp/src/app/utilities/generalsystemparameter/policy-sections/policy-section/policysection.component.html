@@ -10,9 +10,9 @@
       </div>
     </div>
     <div class="col-md-4">
-     
+
 	  <dxc-claims-label  id="lbl_useInsuredClaimDept" [text]="resources.lblEnblInsureDept"></dxc-claims-label>
-      
+
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useInsuredClaimDept" arialabelledby="lbl_useInsuredClaimDept"
 		formControlName="useInsuredClaimDept">
@@ -58,7 +58,7 @@
     <div class="col-md-4">
       <dxc-claims-label id="lbl_maxDiscounts"  [text]="resources?.lblMaxDiscntAssocitd4StateNLOB"></dxc-claims-label>
       <div>
-        <dxc-claims-textinput type="number" id="maxDiscounts" arialabelledby="lbl_maxDiscounts" labelPosition="after"
+        <dxc-claims-textinput type="number" id="maxDiscounts" arialabelledby="lbl_maxDiscounts"
         (onBlur)="onChange('maxDiscounts',this.parentFormGroup.get('maxDiscounts').value)"  formControlName="maxDiscounts" min="1"  max="2147483647">
         </dxc-claims-textinput>
       </div>
