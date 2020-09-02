@@ -2,7 +2,7 @@ import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ConfirmationDialogService, MessageService, ConfigurationsetupService } from 'assureclaims-common';
+import { ConfirmationDialogService, MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';

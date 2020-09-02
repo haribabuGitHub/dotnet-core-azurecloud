@@ -1,7 +1,7 @@
-<assureclaims-common-dialog  [isCloseVisible]="isCloseVisible" (onCloseClick)="closememoDialog()">
+<dxc-claims-dialog  [isCloseVisible]="isCloseVisible" (onCloseClick)="closememoDialog()">
   <div class="modal-content" style="position: inherit;">
     <div class="modal-header">
-      <assureclaims-common-label [text]="memoresources.lblSetMemoHght"></assureclaims-common-label>
+      <dxc-claims-label [text]="memoresources.lblSetMemoHght"></dxc-claims-label>
     
     </div>
     <form [formGroup]="memoHeightForm">
@@ -10,15 +10,15 @@
 
         <div class="row">
           <div class="col-md-4">
-            <assureclaims-common-label [text]="memoresources.heightLabel" id="lbl_memoHeightvalue"></assureclaims-common-label>
+            <dxc-claims-label [text]="memoresources.heightLabel" id="lbl_memoHeightvalue"></dxc-claims-label>
 
             <div class="memoHeightinput">
 
-              <assureclaims-common-textinput type="number"
+              <dxc-claims-textinput type="number"
                 (onBlur)="onChange('memoHeightvalue',this.memoHeightForm.get('memoHeightvalue').value)" id="memoHeightvalue"
                 arialabelledby="lbl_memoHeightvalue" min="1" max="800" formControlName="memoHeightvalue">
 
-              </assureclaims-common-textinput>
+              </dxc-claims-textinput>
               <div class="memoPreviewtext">px</div>
             </div>
 
@@ -26,7 +26,7 @@
 
 
           <div class="col-md-4">
-            <assureclaims-common-label [text]="memoresources.priviewHeightLabel" id="lbl_memoheightText"></assureclaims-common-label>
+            <dxc-claims-label [text]="memoresources.priviewHeightLabel" id="lbl_memoheightText"></dxc-claims-label>
 
             <div>
               <div id="preview" [ngStyle]="{ 'height': memoheightCss}" class="memoHeightpreview"></div>
@@ -39,4 +39,4 @@
       </div>
     </form>
   </div>
-</assureclaims-common-dialog>
+</dxc-claims-dialog>

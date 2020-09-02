@@ -1,9 +1,7 @@
-import { IConfig } from './../../../../assureclaims-common/lib/models/startup/configuration.model.d';
+import { IConfig } from './../../../../dxc-claims-lib/lib/models/startup/configuration.model.d';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { HttpcallService, ConfigurationsetupService, IRequest, EMethod, ServiceRequest } from 'assureclaims-common';
-// import { ServiceRequest } from '../../core/services/service-request.enum';
-import { Method } from 'ag-grid-community/dist/lib/widgets/componentAnnotations';
+import { HttpcallService, ConfigurationsetupService, IRequest, EMethod, ServiceRequest } from 'dxc-claims-lib';
 
 @Injectable({
   providedIn: 'root'

@@ -1,5 +1,5 @@
 import { GeneralsystemparameterService } from './../helper.service';
-import { IRequest, EMethod } from 'assureclaims-common';
+import { IRequest, EMethod } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 import { tpacodemappingURL, tpacodemappingdeleteURL } from 'src/app/core/services/service-resource.constant';

@@ -2,7 +2,7 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'assureclaims-common';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode } from 'dxc-claims-lib';
 import { HttpParams } from '@angular/common/http';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { baseCodesPath, baseResourcePath, baseGridStatePath } from '../../../core/services/service-resource.constant';

@@ -2,9 +2,9 @@ import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions } from 'assureclaims-common';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions } from 'dxc-claims-lib';
 import { HttpParams } from '@angular/common/http';
-import { ConfigurationsetupService } from 'assureclaims-common';
+import { ConfigurationsetupService } from 'dxc-claims-lib';
 import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
 import { LocalStorageService } from 'angular-2-local-storage';
 

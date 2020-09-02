@@ -43,7 +43,7 @@ import {
   ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
   ConfirmationDialogModule,
   ToolbarModule
-} from 'assureclaims-common';
+} from 'dxc-claims-lib';
 import { ThemeService } from 'dxc-ngx-cdk';
 
 import { UtilitiesRoutingModule } from './utilities-routing.module';

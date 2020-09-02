@@ -1,47 +1,47 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblEnblViewpostInf" id="lbl_rmxVPEnable">
-      </assureclaims-common-label>
+      <dxc-claims-label [text]="resources.lblEnblViewpostInf" id="lbl_rmxVPEnable">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox id="rmxVPEnable" labelPosition="after" arialabelledby="lbl_rmxVPEnable"
+        <dxc-claims-checkbox id="rmxVPEnable" labelPosition="after" arialabelledby="lbl_rmxVPEnable"
           formControlName="rmxVPEnable">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-6">
-      <assureclaims-common-label id="lbl_vpapiurl" [text]="resources.lblVPAPIURL"
+      <dxc-claims-label id="lbl_vpapiurl" [text]="resources.lblVPAPIURL"
         [required]="this.parentFormGroup.get('rmxVPEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput id="vpapiurl" labelPosition="after" arialabelledby="lbl_vpapiurl"
+        <dxc-claims-textinput id="vpapiurl" labelPosition="after" arialabelledby="lbl_vpapiurl"
           formControlName="vpapiurl">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-6">
-      <assureclaims-common-label id="lbl_vpAuthToken" [text]="resources.lblVPAuthToken"
+      <dxc-claims-label id="lbl_vpAuthToken" [text]="resources.lblVPAuthToken"
         [required]="this.parentFormGroup.get('rmxVPEnable').value">
-      </assureclaims-common-label>
+      </dxc-claims-label>
 
       <div>
-        <assureclaims-common-textinput id="vpAuthToken" labelPosition="after" arialabelledby="lbl_vpAuthToken"
+        <dxc-claims-textinput id="vpAuthToken" labelPosition="after" arialabelledby="lbl_vpAuthToken"
           formControlName="vpAuthToken">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_vpAuthToken" [text]="resources.lblUseTPAImport" id="lbl_useTPA">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_vpAuthToken" [text]="resources.lblUseTPAImport" id="lbl_useTPA">
+      </dxc-claims-label>
 
       <div>
-        <assureclaims-common-checkbox id="useTPA" labelPosition="after" arialabelledby="lbl_useTPA"
+        <dxc-claims-checkbox id="useTPA" labelPosition="after" arialabelledby="lbl_useTPA"
           formControlName="useTPA">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
 

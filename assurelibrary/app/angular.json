@@ -3,11 +3,11 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "assureclaims-common": {
+    "dxc-claims-lib": {
       "projectType": "library",
-      "root": "projects/assureclaims-common",
-      "sourceRoot": "projects/assureclaims-common/src",
-      "prefix": "assureclaims-common",
+      "root": "projects/dxc-claims-lib",
+      "sourceRoot": "projects/dxc-claims-lib/src",
+      "prefix": "dxc-claims",
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
@@ -17,25 +17,25 @@
         "build": {
           "builder": "@angular-devkit/build-ng-packagr:build",
           "options": {
-            "tsConfig": "projects/assureclaims-common/tsconfig.lib.json",
-            "project": "projects/assureclaims-common/ng-package.json"
+            "tsConfig": "projects/dxc-claims-lib/tsconfig.lib.json",
+            "project": "projects/dxc-claims-lib/ng-package.json"
 
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "projects/assureclaims-common/src/test.ts",
-            "tsConfig": "projects/assureclaims-common/tsconfig.spec.json",
-            "karmaConfig": "projects/assureclaims-common/karma.conf.js"
+            "main": "projects/dxc-claims-lib/src/test.ts",
+            "tsConfig": "projects/dxc-claims-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/dxc-claims-lib/karma.conf.js"
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "projects/assureclaims-common/tsconfig.lib.json",
-              "projects/assureclaims-common/tsconfig.spec.json"
+              "projects/dxc-claims-lib/tsconfig.lib.json",
+              "projects/dxc-claims-lib/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**"
@@ -44,33 +44,33 @@
         }
       }
     },
-    "assureclaims-common-cdk": {
+    "dxc-claims-cdk": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
         }
       },
-      "root": "projects/assureclaims-common-cdk",
-      "sourceRoot": "projects/assureclaims-common-cdk/src",
+      "root": "projects/dxc-claims-cdk",
+      "sourceRoot": "projects/dxc-claims-cdk/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/assureclaims-common-cdk",
-            "index": "projects/assureclaims-common-cdk/src/index.html",
-            "main": "projects/assureclaims-common-cdk/src/main.ts",
-            "polyfills": "projects/assureclaims-common-cdk/src/polyfills.ts",
-            "tsConfig": "projects/assureclaims-common-cdk/tsconfig.app.json",
+            "outputPath": "dist/dxc-claims-cdk",
+            "index": "projects/dxc-claims-cdk/src/index.html",
+            "main": "projects/dxc-claims-cdk/src/main.ts",
+            "polyfills": "projects/dxc-claims-cdk/src/polyfills.ts",
+            "tsConfig": "projects/dxc-claims-cdk/tsconfig.app.json",
             "aot": false,
             "assets": [
-              "projects/assureclaims-common-cdk/src/favicon.ico",
-              "projects/assureclaims-common-cdk/src/assets"
+              "projects/dxc-claims-cdk/src/favicon.ico",
+              "projects/dxc-claims-cdk/src/assets"
             ],
             "styles": [
               "./node_modules/bootstrap/dist/css/bootstrap.css",
-              "projects/assureclaims-common-cdk/src/styles.scss"
+              "projects/dxc-claims-cdk/src/styles.scss"
             ],
             "scripts": ["../app/node_modules/jquery/dist/jquery.min.js",
               "./node_modules/bootstrap/dist/js/bootstrap.js"
@@ -79,8 +79,8 @@
           "configurations": {
             "production": {
               "fileReplacements": [{
-                "replace": "projects/assureclaims-common-cdk/src/environments/environment.ts",
-                "with": "projects/assureclaims-common-cdk/src/environments/environment.prod.ts"
+                "replace": "projects/dxc-claims-cdk/src/environments/environment.ts",
+                "with": "projects/dxc-claims-cdk/src/environments/environment.prod.ts"
               }],
               "optimization": true,
               "outputHashing": "all",
@@ -108,33 +108,33 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "assureclaims-common-cdk:build"
+            "browserTarget": "dxc-claims-cdk:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "assureclaims-common-cdk:build:production"
+              "browserTarget": "dxc-claims-cdk:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "assureclaims-common-cdk:build"
+            "browserTarget": "dxc-claims-cdk:build"
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "projects/assureclaims-common-cdk/src/test.ts",
-            "polyfills": "projects/assureclaims-common-cdk/src/polyfills.ts",
-            "tsConfig": "projects/assureclaims-common-cdk/tsconfig.spec.json",
-            "karmaConfig": "projects/assureclaims-common-cdk/karma.conf.js",
+            "main": "projects/dxc-claims-cdk/src/test.ts",
+            "polyfills": "projects/dxc-claims-cdk/src/polyfills.ts",
+            "tsConfig": "projects/dxc-claims-cdk/tsconfig.spec.json",
+            "karmaConfig": "projects/dxc-claims-cdk/karma.conf.js",
             "assets": [
-              "projects/assureclaims-common-cdk/src/favicon.ico",
-              "projects/assureclaims-common-cdk/src/assets"
+              "projects/dxc-claims-cdk/src/favicon.ico",
+              "projects/dxc-claims-cdk/src/assets"
             ],
             "styles": [
-              "projects/assureclaims-common-cdk/src/styles.scss"
+              "projects/dxc-claims-cdk/src/styles.scss"
             ],
             "scripts": []
           }
@@ -143,9 +143,9 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "projects/assureclaims-common-cdk/tsconfig.app.json",
-              "projects/assureclaims-common-cdk/tsconfig.spec.json",
-              "projects/assureclaims-common-cdk/e2e/tsconfig.json"
+              "projects/dxc-claims-cdk/tsconfig.app.json",
+              "projects/dxc-claims-cdk/tsconfig.spec.json",
+              "projects/dxc-claims-cdk/e2e/tsconfig.json"
             ],
             "exclude": [
               "**/node_modules/**"
@@ -155,17 +155,17 @@
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "projects/assureclaims-common-cdk/e2e/protractor.conf.js",
-            "devServerTarget": "assureclaims-common-cdk:serve"
+            "protractorConfig": "projects/dxc-claims-cdk/e2e/protractor.conf.js",
+            "devServerTarget": "dxc-claims-cdk:serve"
           },
           "configurations": {
             "production": {
-              "devServerTarget": "assureclaims-common-cdk:serve:production"
+              "devServerTarget": "dxc-claims-cdk:serve:production"
             }
           }
         }
       }
     }
   },
-  "defaultProject": "assureclaims-common"
+  "defaultProject": "dxc-claims-lib"
 }

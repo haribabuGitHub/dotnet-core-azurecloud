@@ -2,152 +2,152 @@
 
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_freezeExistingNotes" [text]="resources?.lblFrzExistgNote">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_freezeExistingNotes" [text]="resources?.lblFrzExistgNote">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="freezeExistingNotes"
+        <dxc-claims-checkbox labelPosition="after" id="freezeExistingNotes"
           arialabelledby="lbl_freezeExistingNotes" formControlName="freezeExistingNotes">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enhanceNotesPrintOrder1" [text]="resources?.lblSortFirst">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhanceNotesPrintOrder1" [text]="resources?.lblSortFirst">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder1"
+        <dxc-claims-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder1"
           arialabelledby="lbl_enhanceNotesPrintOrder1" formControlName="enhanceNotesPrintOrder1">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enhanceNotesPrintOrder2" [text]="resources?.lblSortScnd">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhanceNotesPrintOrder2" [text]="resources?.lblSortScnd">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder2"
+        <dxc-claims-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder2"
           arialabelledby="lbl_enhanceNotesPrintOrder2" formControlName="enhanceNotesPrintOrder2">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enhanceNotesPrintOrder3" [text]="resources?.lblSortThird">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhanceNotesPrintOrder3" [text]="resources?.lblSortThird">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder3"
+        <dxc-claims-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder3"
           arialabelledby="lbl_enhanceNotesPrintOrder3" formControlName="enhanceNotesPrintOrder3">
-        </assureclaims-common-dropdown>
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enhNoteTime" [text]="resources?.lblHrs4EnchNotes">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhNoteTime" [text]="resources?.lblHrs4EnchNotes">
+      </dxc-claims-label>
       <div>
 	  
-        <assureclaims-common-textinput type="number"
+        <dxc-claims-textinput type="number"
           (onBlur)="onChange('enhNoteTime',this.parentFormGroup.get('enhNoteTime').value)" id="enhNoteTime"
           arialabelledby="lbl_enhNoteTime" min="0" max="1000" formControlName="enhNoteTime">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
      
-        <assureclaims-common-label id="lbl_txtDaysnHours" [text]="">
-        </assureclaims-common-label>
+        <dxc-claims-label id="lbl_txtDaysnHours" [text]="">
+        </dxc-claims-label>
    
       <div class="inputhoursDisabled">
-        <assureclaims-common-textinput readOnly="true" id="txtDaysnHours" arialabelledby="lbl_txtDaysnHours"
+        <dxc-claims-textinput readOnly="true" id="txtDaysnHours" arialabelledby="lbl_txtDaysnHours"
           formControlName="txtDaysnHours">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enhNoteEditRight" [text]="resources?.lblGiveEditRights">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhNoteEditRight" [text]="resources?.lblGiveEditRights">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="enhNoteEditRight" arialabelledby="lbl_enhNoteEditRight"
+        <dxc-claims-checkbox labelPosition="after" id="enhNoteEditRight" arialabelledby="lbl_enhNoteEditRight"
           formControlName="enhNoteEditRight">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_enhNotePolicyInClaim" [text]="resources?.lblShwPolicyEnchNote">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhNotePolicyInClaim" [text]="resources?.lblShwPolicyEnchNote">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="enhNotePolicyInClaim"
+        <dxc-claims-checkbox labelPosition="after" id="enhNotePolicyInClaim"
           arialabelledby="lbl_enhNotePolicyInClaim" formControlName="enhNotePolicyInClaim">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_allowNotesAtClaimant" [text]="resources?.lblAllowNotesClmntLvl">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_allowNotesAtClaimant" [text]="resources?.lblAllowNotesClmntLvl">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="allowNotesAtClaimant"
+        <dxc-claims-checkbox labelPosition="after" id="allowNotesAtClaimant"
           arialabelledby="lbl_allowNotesAtClaimant" formControlName="allowNotesAtClaimant">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_allowEditingOfEnhNotesPdfReport" [text]="resources?.lblAllowEditExpPdf">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_allowEditingOfEnhNotesPdfReport" [text]="resources?.lblAllowEditExpPdf">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="allowEditingOfEnhNotesPdfReport"
+        <dxc-claims-checkbox labelPosition="after" id="allowEditingOfEnhNotesPdfReport"
           arialabelledby="lbl_allowEditingOfEnhNotesPdfReport" formControlName="allowEditingOfEnhNotesPdfReport">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-4">
 
-      <assureclaims-common-label id="lbl_enhNotesPDFReportEditingPassword" [text]="resources?.lblPwd4EdtExpPdf">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhNotesPDFReportEditingPassword" [text]="resources?.lblPwd4EdtExpPdf">
+      </dxc-claims-label>
       <div>
 
 
-        <assureclaims-common-textinput type="password" id="enhNotesPDFReportEditingPassword"
+        <dxc-claims-textinput type="password" id="enhNotesPDFReportEditingPassword"
           arialabelledby="lbl_enhNotesPDFReportEditingPassword" labelPosition="after"
           formControlName="enhNotesPDFReportEditingPassword">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_enhancedNotesThreshold" [text]="resources.lblEnhcdNotesThrshld">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_enhancedNotesThreshold" [text]="resources.lblEnhcdNotesThrshld">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-textinput labelPosition="after" type="number" id="enhancedNotesThreshold"
+        <dxc-claims-textinput labelPosition="after" type="number" id="enhancedNotesThreshold"
           arialabelledby="lbl_enhancedNotesThreshold"
           (onBlur)="onChange('enhancedNotesThreshold',this.parentFormGroup.get('enhancedNotesThreshold').value)"
           formControlName="enhancedNotesThreshold" min="1" max="2147483647">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_useProgressNotesUsingOutlook" [text]="resources.lblEnhancdNoteUsingOutlk">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_useProgressNotesUsingOutlook" [text]="resources.lblEnhancdNoteUsingOutlk">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-checkbox labelPosition="after" id="useProgressNotesUsingOutlook"
+        <dxc-claims-checkbox labelPosition="after" id="useProgressNotesUsingOutlook"
           arialabelledby="lbl_useProgressNotesUsingOutlook" formControlName="useProgressNotesUsingOutlook">
-        </assureclaims-common-checkbox>
+        </dxc-claims-checkbox>
       </div>
     </div>
 
     <div class="col-md-4">
-      <assureclaims-common-label id="lbl_noteTypeForMail" [text]="resources.lblNoteType4Mail">
-      </assureclaims-common-label>
+      <dxc-claims-label id="lbl_noteTypeForMail" [text]="resources.lblNoteType4Mail">
+      </dxc-claims-label>
       <div>
-        <assureclaims-common-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" id="noteTypeForMail"
+        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" id="noteTypeForMail"
           arialabelledby="lbl_noteTypeForMail" [lookuptype]="lookupType.SINGLE" [sourcerequest]="noteTypeRequest" [label]="resources.lblNoteType4Mail"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="noteTypeForMail">
-        </assureclaims-common-code-lookup>
+        </dxc-claims-code-lookup>
 		
       </div>
     </div>

@@ -1,18 +1,18 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <assureclaims-common-label  id="lbl_smtpSvr" [text]="resources?.lblSMTPMailSrvr"></assureclaims-common-label>
+      <dxc-claims-label  id="lbl_smtpSvr" [text]="resources?.lblSMTPMailSrvr"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput type="text" id="smtpSvr" arialabelledby="lbl_smtpSvr"
+        <dxc-claims-textinput type="text" id="smtpSvr" arialabelledby="lbl_smtpSvr"
 		formControlName="smtpSvr">
-        </assureclaims-common-textinput>
+        </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-4">
-      <assureclaims-common-label [text]="resources.lblSizeLmt4OtlkMailFile"></assureclaims-common-label>
+      <dxc-claims-label [text]="resources.lblSizeLmt4OtlkMailFile"></dxc-claims-label>
       <div>
-        <assureclaims-common-textinput type="number" (onBlur)="onChange('fileSizeLimitForOutlook',this.parentFormGroup.get('fileSizeLimitForOutlook').value)"  formControlName="fileSizeLimitForOutlook" min="1" max="35">
-        </assureclaims-common-textinput>
+        <dxc-claims-textinput type="number" (onBlur)="onChange('fileSizeLimitForOutlook',this.parentFormGroup.get('fileSizeLimitForOutlook').value)"  formControlName="fileSizeLimitForOutlook" min="1" max="35">
+        </dxc-claims-textinput>
       </div>
     </div>
   </div>

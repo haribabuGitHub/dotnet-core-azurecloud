@@ -14,7 +14,7 @@ export interface Fruit {
 }
 
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode }
-  from 'assureclaims-common';
+  from 'dxc-claims-lib';
 import { List } from 'immutable';
 
 const EventTypeRequest: IRequest = {

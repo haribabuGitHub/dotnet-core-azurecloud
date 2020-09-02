@@ -1,4 +1,4 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'assureclaims-common';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
@@ -60,7 +60,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-	  
+
 
     if (this.parentFormGroup.get('useProgressNotesUsingOutlook').value) {
       this.parentFormGroup.get('noteTypeForMail').enable();
@@ -111,7 +111,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
   onChange = (name, value) => {
 
-    
+
     if (name === 'enhNoteTime') {
 	if (value !== '') {
      value =  parseFloat(value).toFixed(2);
@@ -119,11 +119,11 @@ export class NotesSectionComponent implements OnInit, OnChanges {
     if (value === '' || value > 1000 || value <= 0) {
     this.parentFormGroup.get(name).setValue(0);
     }
-    else 
+    else
 	{
     this.parentFormGroup.get(name).setValue(Math.round(value * 100) / 100);
     }
-      
+
 	this.helper.CalculateEnhNotesTime(this.parentFormGroup);
 
     }
