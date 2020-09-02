@@ -184,8 +184,10 @@ namespace Claims.CodesAPI.Models
         /// <param name="users">users,</param>
         /// <param name="httpContext">httpContext.</param>
         /// <param name="configuration">configuration.</param>
+        /// <param name="itmHref">itmHref.</param>
+        /// <param name="isfavorite">isfavorite.</param>
         /// <returns>ListUsers.</returns>
-        internal static ListUsers FormatUsersResponse(List<UserList> users, IHttpContextAccessor httpContext, IConfiguration configuration, ref List<HrefLink> itmHref)
+        internal static ListUsers FormatUsersResponse(List<UserList> users, IHttpContextAccessor httpContext, IConfiguration configuration, ref List<HrefLink> itmHref, bool isfavorite = false)
         {
             var request = httpContext.HttpContext;
             bool isHttps = request.Request.IsHttps;
@@ -195,10 +197,18 @@ namespace Claims.CodesAPI.Models
             foreach (var user in users)
             {
                 user.Options = new Options() { Links = new List<Link>() };
-                user.Options.Links.Add(
+                if (!isfavorite)
+                {
+                    user.Options.Links.Add(
                     new Link() { Href = baseRequestUrl + "/" + user.Id, Method = "PATCH", Rel = "Update", Title = "Mark User Favorite Flag" });
-
-                itmHref.Add(new HrefLink() { Href = baseRequestUrl + "/" + user.Id });
+                    itmHref.Add(new HrefLink() { Href = baseRequestUrl + "/" + user.Id });
+                }
+                else
+                {
+                    user.Options.Links.Add(
+                    new Link() { Href = baseRequestUrl , Method = "PATCH", Rel = "Update", Title = "Mark User Favorite Flag" });
+                    itmHref.Add(new HrefLink() { Href = baseRequestUrl });
+                }
             }
 
             ListUsers listUsers = new ListUsers();

@@ -248,8 +248,18 @@ namespace Claims.CodesAPI.Controllers
             UsersGroups userHelper = new UsersGroups(this.ClientId, this.UserLogin, this.configKeys, this.ConnectionStringKeys);
             this.userGroups = userHelper;
             this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.ConnectionStringKeys);
-            bool objReturn = this.userGroups.SetUserFavoriteFlag(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
-            return this.Ok(objReturn);
+            bool isSuccess = this.userGroups.SetUserFavoriteFlag(this.UserLogin, this.sysSettings, p_objRequest, this.ClientId);
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            requestParams = FilterHelper.GetQueryStrings(this.Request);
+            p_objRequest.IsFavorite = string.Empty;
+            var objReturn = this.userGroups.GetUserList(p_objRequest, requestParams, this.UserLogin);
+            List<HrefLink> itmHref = new List<HrefLink>();
+            SystemUser<ListUsers> systemUsers = new SystemUser<ListUsers>()
+            {
+                Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys, ref itmHref, true),
+                Links = Helper.NoNavigationPage(requestParams, this.httpContextAccessor, this.configKeys, 0, 1),
+            };
+            return this.Ok(systemUsers);
         }
 
         /// <summary>

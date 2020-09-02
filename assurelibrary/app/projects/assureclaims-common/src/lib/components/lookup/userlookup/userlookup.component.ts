@@ -173,9 +173,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
               this.lookupService.updateFavoriteUser(request).subscribe((response) => {
                 if (this.selectedTab == EUserLookupOptions.MyUsers) {
                   this.baseLookup.showGrid = false;
-                  if (response == true) {
-                    returnValue = false;
-                  }
+                  returnValue = false;
                   setTimeout(() => { this.baseLookup.showGrid = true }, 100);
                 }
               });
