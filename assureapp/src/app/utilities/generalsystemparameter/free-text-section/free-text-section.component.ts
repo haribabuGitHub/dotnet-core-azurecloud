@@ -47,11 +47,16 @@ export class FreeTextSectionComponent implements OnInit, OnChanges {
     this.ismemoVisible = true;
     this.memoresources = this.resources;
     this.memoheightval = this.parentFormGroup.get('memoHeight').value;
-    this.parentFormGroup.get('memoHeight').markAsDirty();
-    this.parentFormGroup.markAsDirty();
+
   };
 
   closeClick = (val: { [key: string]: string }) => {
+  if(this.parentFormGroup.get('memoHeight').value !== val.memoheightval){
+  this.parentFormGroup.get('memoHeight').markAsDirty();
+  this.parentFormGroup.markAsDirty();
+
+  }
+
     this.parentFormGroup.get('memoHeight').setValue(val.memoheightval);
 
     this.ismemoVisible = false;
