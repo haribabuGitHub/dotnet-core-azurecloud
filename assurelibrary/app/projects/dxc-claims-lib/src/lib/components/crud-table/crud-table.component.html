@@ -57,6 +57,7 @@
           <div class="row col-md-12">
             <ng-container *ngFor="let editField of editableFields">
               <div class="col-md-4">
+			  <span *ngIf="this.requiredField.includes(editField)" class="mandatory-Field">*</span>
                 <dxc-claims-label [text]="resource[editField]"></dxc-claims-label>
                 <dxc-claims-textinput formControlName="{{editField}}" aria-disabled="true" size="fillParent"
                   [className]="crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'">
