@@ -869,7 +869,17 @@ namespace Claims.Application.RMUtilities
                         else
                             objElm.InnerText = "";
                     }
-
+                    /// RMA-78412 mahmed37 starts
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClientProgram']");
+                    if (objElm != null)
+                    {
+                        if (iDbData == -1)
+                            objElm.InnerText = "True";
+                        else
+                            objElm.InnerText = "";
+                    }
+                    /// RMA-78412 mahmed37 starts
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PSO_REP_FLAG'"), out blnSuccess);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                     if (objElm != null)
@@ -1877,6 +1887,15 @@ namespace Claims.Application.RMUtilities
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
                         }
 
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClientProgram']");
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
+                            else
+                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
+                        }
+
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                         if (objElm != null)
                         {
@@ -2602,6 +2621,48 @@ namespace Claims.Application.RMUtilities
             }
         }
 
+        /// <summary>
+        /// RMA-78412 mahmed37 starts
+        /// Checks for the Use Client Program Password
+        /// </summary>
+        /// <param name="p_objXmlDoc">Xml Document with data to save</param>
+        public XmlDocument UseClientProgram(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = "", sPwdKey = "";
+
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = objNode.InnerText;
+                    sPwd = RMCryptography.EncryptString(sPwd);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath))
+                {
+                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                        IsUseMaster = true;
+                }
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCPROG", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                else
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseClientProgram.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+        /// RMA-78412 mahmed37 ends
         /// <summary>
         /// Claim Deletion Tool Licensing
         /// Prateek Narula

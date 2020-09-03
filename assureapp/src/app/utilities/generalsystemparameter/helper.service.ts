@@ -200,6 +200,8 @@ export class GeneralsystemparameterService {
       enableClaimActivityLog: [false],
       useScriptEditor: [false],
       useScriptEditorActivationCode: [''],
+      useClientProgram: [false],
+      useClientProgramActivationCode: [''],
       useRuleEngine: [false],
       useRuleEngineActivationCode: [''],
       xybionMBREnable: [false],
@@ -546,7 +548,8 @@ export class GeneralsystemparameterService {
       { name: 'tempaccessmodule', title: resource.tempaccessmodule },
       { name: 'timeexpensemodule', title: resource.lblTnEModule },
       { name: 'tokenaccessmodule', title: resource.tokenaccessmodule },
-      { name: 'vssmodule', title: resource.vssmodule }
+      { name: 'vssmodule', title: resource.vssmodule },
+      { name: 'clientprogrammodule', title: resource.clientprogrammodule }
     ]);
     return assureClaimModuleSectionList;
   }
