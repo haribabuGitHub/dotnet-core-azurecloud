@@ -4,7 +4,7 @@ import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms'
 import { MessageService } from './../../services/toaster/message.service';
 import { IRequest } from './../../models/startup/configuration.model';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { MatPaginator, MatTableDataSource, MatDialog, MAT_DIALOG_DATA, MatSort } from '@angular/material';
+import { MatPaginator, MatTableDataSource, MatDialog, MAT_DIALOG_DATA } from '@angular/material';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
 
@@ -46,8 +46,7 @@ export class AssureCrudTableComponent implements OnInit {
   @Output() action = new EventEmitter<any>();
 
   @ViewChild(MatPaginator, { read: ElementRef, static: false }) paginator: MatPaginator;
-  @ViewChild(MatSort, { read: ElementRef, static: false }) sort: MatSort;
-
+ 
 
 
   public crudOpertaionForm: FormGroup;
@@ -78,7 +77,7 @@ export class AssureCrudTableComponent implements OnInit {
     this.maxCharsInColumn = this.maxChar; // maximum charatcters in a column
     this.dataSource.data = [];
     this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    
     this.bindOptions();
     this.globalResource = this.config.configservice.Resource;
   }
@@ -94,7 +93,7 @@ export class AssureCrudTableComponent implements OnInit {
   }
 
   setDataSourceAttributes = () => {
-    this.dataSource.sort = this.sort;
+   
   }
 
   openEdit(rowData: any, i: number) {

@@ -5,10 +5,10 @@
 <!--  Add row -->
 
 <!-- Table -->
-<table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8" multiTemplateDataRows>
+<table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
-    <th mat-header-cell *matHeaderCellDef mat-sort-header> {{resource[column]}}
-      <div id="addRowDv" class="row-create" *ngIf="isAddRequired && last">
+    <th mat-header-cell *matHeaderCellDef > {{resource[column]}}
+      <div id="addRowDv" class="row-create table-icons" *ngIf="isAddRequired && last">
         <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
         </dxc-claims-button>
         <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">

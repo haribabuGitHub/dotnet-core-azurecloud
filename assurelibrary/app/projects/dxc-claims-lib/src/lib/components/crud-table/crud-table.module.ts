@@ -10,7 +10,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatDialogModule,
   MatButtonModule, MatIconModule, MatGridListModule,
-  MatSortModule, MatCardModule, MatTooltipModule, MatDatepickerModule, MatNativeDateModule
+   MatCardModule, MatTooltipModule, MatDatepickerModule, MatNativeDateModule
 } from '@angular/material';
 
 @NgModule({
@@ -18,7 +18,7 @@ import {
   imports: [
     CommonModule, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatDialogModule,
     MatButtonModule, MatIconModule,
-    MatGridListModule, MatSortModule, MatCardModule, MatTooltipModule, MatDatepickerModule, MatNativeDateModule,
+    MatGridListModule, MatCardModule, MatTooltipModule, MatDatepickerModule, MatNativeDateModule,
     FormsModule,
     ReactiveFormsModule,
     ButtonModule,
