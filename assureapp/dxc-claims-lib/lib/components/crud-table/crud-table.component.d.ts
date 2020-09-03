@@ -4,7 +4,7 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
 import { IRequest } from './../../models/startup/configuration.model';
 import { OnInit, EventEmitter } from '@angular/core';
-import { MatPaginator, MatTableDataSource, MatDialog, MatSort } from '@angular/material';
+import { MatPaginator, MatTableDataSource, MatDialog } from '@angular/material';
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
 export declare class AssureCrudTableComponent implements OnInit {
     private fb;
@@ -37,7 +37,6 @@ export declare class AssureCrudTableComponent implements OnInit {
     };
     action: EventEmitter<any>;
     paginator: MatPaginator;
-    sort: MatSort;
     crudOpertaionForm: FormGroup;
     displayedColumns: string[];
     editableFields: any[];
