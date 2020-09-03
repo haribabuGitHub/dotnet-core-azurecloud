@@ -133,9 +133,9 @@ export class NotesSectionComponent implements OnInit, OnChanges {
         value =  parseInt(value);
     }
 
-      if (value === '' || value < 1) {
-        this.parentFormGroup.get(name).setValue(1);
-      }
+      if (value === '' || value <= 0) {
+        this.parentFormGroup.get(name).setValue(0);
+	  }
 
       else if (value > 2147483647) {
 
