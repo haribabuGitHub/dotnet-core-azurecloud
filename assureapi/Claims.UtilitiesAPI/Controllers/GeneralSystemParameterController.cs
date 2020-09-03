@@ -128,7 +128,14 @@ namespace Claims.UtilitiesAPI.Controllers
                 this.CallCWS(methodToCalll, xmlTemplate, out sreturnValue, true, true, activationCodeParams);
                 if (!activationCodeParams.IsValidCode)
                 {
-                    throw new Exception(activationCodeParams.ModuleName + " - " + Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
+                    if (activationCodeParams.ActivationValue == "extendevaluationmode")
+                    {
+                        throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode.ExtendEvalDays", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
+                    }
+                    else
+                    {
+                        throw new Exception(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()), activationCodeParams.ActivationValue));
+                    }
                 }
             }
 
@@ -163,7 +170,14 @@ namespace Claims.UtilitiesAPI.Controllers
 
             if (!objActivationCodeParams.IsValidCode)
             {
-                throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
+                if (objActivationCodeParams.ModuleName.ToLower() == "extendevaluationmode")
+                {
+                    throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode.ExtendEvalDays", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
+                }
+                else
+                {
+                    throw new Exception(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()), objActivationCodeParams.ActivationValue));
+                }
             }
 
             return new OkObjectResult(objActivationCodeParams);

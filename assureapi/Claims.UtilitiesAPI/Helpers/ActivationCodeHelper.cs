@@ -34,12 +34,6 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
 
-            // wipeing out Cache.
-            objSettings.SaveSystemSettings();
-
-            // Reloading system settings again from database.
-            objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
-
             objGeneralSystemParameter.PSOEventIdList = new List<int>();
             foreach (Codes code in objGeneralSystemParameter.PSOEventTypes)
             {
@@ -488,7 +482,7 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             if (string.IsNullOrEmpty(activationCode))
             {
-                throw new Exception(key + " - " + Globalization.GetString("SystemParameter.IncorrectActivationCode", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
+                throw new Exception(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()), key));
             }
             else
             {
