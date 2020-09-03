@@ -283,20 +283,6 @@ namespace Claims.UtilitiesAPI.Models
         public string UseScriptEditorActivationCode { get; set; }
 
         /// <summary>
-        /// Gets or sets the use client program.
-        /// </summary>
-        /// <value>
-        /// The use client program.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='UseClientProgram']")]
-        public bool UseClientProgram { get; set; }
-
-        /// <summary>
-        /// Activation code to enable client program setting
-        /// </summary>
-        public string UseClientProgramActivationCode { get; set; }
-
-        /// <summary>
         /// Gets or sets the use broker bes.
         /// </summary>
         /// <value>

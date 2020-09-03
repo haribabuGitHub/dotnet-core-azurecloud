@@ -141,16 +141,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objGeneralSystemParameter.UseScriptEditorActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
-            /// RMA-78412 mahmed37 starts
-            if (objGeneralSystemParameter.UseClientProgram && this.GetDBSetting("USE_CLIENT_PROGRAM", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) != objGeneralSystemParameter.UseClientProgram && this.CheckActivationCode("USECLIENTPROGRAM", objGeneralSystemParameter.UseClientProgramActivationCode, userLogin))
-            {
-                objActivationCodeParams = new ActivationCodeParams();
-                objActivationCodeParams.ModuleName = "USECLIENTPROGRAM";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseClientProgramActivationCode;
-                objGeneralSystemParameter.UseClientProgramActivationCode = string.Empty;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-            /// RMA-78412 mahmed37 ends
+
             if (objGeneralSystemParameter.UseClaimDelTool && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_CLAIM_DEL_TOOL")) != objGeneralSystemParameter.UseClaimDelTool && this.CheckActivationCode("USECLAIMDELTOOL", objGeneralSystemParameter.UseClaimDelToolActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -404,9 +395,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "USESCRIPTEDITOR":
                     methodName = "SystemParameterAdaptor.UseScriptEditor";
-                    break;
-                case "USECLIENTPROGRAM":
-                    methodName = "SystemParameterAdaptor.UseClientProgram";
                     break;
                 case "USECLAIMDELTOOL":
                     methodName = "SystemParameterAdaptor.UseClaimDelTool";
