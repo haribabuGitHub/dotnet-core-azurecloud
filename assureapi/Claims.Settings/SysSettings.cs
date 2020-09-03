@@ -1738,6 +1738,7 @@ namespace Claims.Settings
 
         private int iBaseCurrCode;
         private bool m_bUseScriptEditor;
+        private bool m_bUseClientProgram;
 
 
         private int m_iMaxDiscTier;
@@ -6138,7 +6139,19 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
-
+        /// RMA-78412 mahmed37 starts
+        public bool UseClientProgram
+        {
+            get
+            {
+                m_bUseClientProgram = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_CLIENT_PROGRAM"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bUseClientProgram;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+        /// RMA-78412 mahmed37 ends.
         public bool UsePSOReportingSys
         {
             get

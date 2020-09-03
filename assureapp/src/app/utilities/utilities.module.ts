@@ -19,6 +19,7 @@ import { PolicyInterfaceSectionComponent } from
 import { RuleEngineSectionComponent } from './generalsystemparameter/rule-engine-section/rule-engine-section.component';
 import { ActivityLogSectionComponent } from './generalsystemparameter/activity-log-section/activity-log-section.component';
 import { VssSectionComponent } from './generalsystemparameter/vss-section/vss-section.component';
+import { ClientProgramSectionComponent } from './generalsystemparameter/client-program-section/client-program-section.component';
 import { BillingSectionComponent } from './generalsystemparameter/billing-section/billing-section.component';
 import { EmailModuleSectionComponent } from './generalsystemparameter/email-sections/email-module-section/email-module-section.component';
 import { DataColectionSectionComponent } from './generalsystemparameter/data-colection-section/data-colection-section.component';
@@ -77,6 +78,7 @@ import { DocumentGeneralSectionComponent } from './generalsystemparameter/docume
 import { NgxMarkjsModule } from 'ngx-markjs';
 import { AmailSectionComponent } from './generalsystemparameter/amail-section/amail-section.component';
 
+
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
     ListComponent, ClaimsectionComponent,
@@ -98,7 +100,7 @@ import { AmailSectionComponent } from './generalsystemparameter/amail-section/am
     ClaimdesktopSectionComponent,
     TokenAccessSectionComponent,
     AmailSectionComponent,
-    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent, AmailSectionComponent
+    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent, AmailSectionComponent, ClientProgramSectionComponent
   ],
   imports: [
     CommonModule,
