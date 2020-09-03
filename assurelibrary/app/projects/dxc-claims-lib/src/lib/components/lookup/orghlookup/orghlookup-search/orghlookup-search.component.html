@@ -65,7 +65,7 @@
       <div class="form-group col-md-3">
         <dxc-claims-label [text]="resource?.lblState"></dxc-claims-label>
         <div>
-          <dxc-claims-code-lookup [mode]="lookupModeType.GRID" [gridmode]="GridModeValues.MODAl"
+          <dxc-claims-code-lookup [mode]="lookupModeType.GRID" [label]="resource?.lblState" [gridmode]="GridModeValues.MODAl"
             [lookuptype]="lookupType.SINGLE" [(result)]="state" [gridstaterequest]="gridStateRequest"
             [sourcerequest]="stateCodeRequest" [resourcerequest]="resourceRequest"></dxc-claims-code-lookup>
         </div>
