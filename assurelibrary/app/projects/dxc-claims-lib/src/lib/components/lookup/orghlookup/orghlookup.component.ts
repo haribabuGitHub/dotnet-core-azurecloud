@@ -84,7 +84,7 @@ export class OrghlookupComponent extends BaseComponent
   @Input('id') id: string;
   @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
   @Input('allowmultipleselection') allowMultipleSelection = this.lookupType === ELookupType.SINGLE ? false : true;
-
+  @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('mode') mode: Mode = Mode.GRID;
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('key') key: string;
@@ -309,10 +309,10 @@ export class OrghlookupComponent extends BaseComponent
       result.id = code.id;
       result.shortCode = code.shortCode;
       result.desc = code.desc;
-    } else if (code && code.name) {
+    } else if (code && code.lastName) {
       result.id = parseInt(code.entityid);
       result.shortCode = code.abbreviation;
-      result.desc = code.name;
+      result.desc = code.lastName;
     } else {
       result = code;
     }

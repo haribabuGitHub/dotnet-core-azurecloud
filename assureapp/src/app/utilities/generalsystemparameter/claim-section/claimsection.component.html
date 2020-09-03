@@ -48,7 +48,7 @@
             <dxc-claims-label id="lbl_autoFillDpteid" [text]="resources?.lblDept4AutoPopulate" [required]="this.parentFormGroup.get('autoPopulateDpt').value">
             </dxc-claims-label>
             <div>
-                <dxc-claims-orghlookup id="autoFillDpteid" arialabelledby="lbl_autoFillDpteid" [label]="resources?.lblDept4AutoPopulate" [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
+                <dxc-claims-orghlookup id="autoFillDpteid" [removeiconarialabel]="resources.lblRemoveBtn" arialabelledby="lbl_autoFillDpteid" [label]="resources?.lblDept4AutoPopulate" [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
                     formControlName="autoFillDpteid" [resourcerequest]="orghResource">
                 </dxc-claims-orghlookup>
 

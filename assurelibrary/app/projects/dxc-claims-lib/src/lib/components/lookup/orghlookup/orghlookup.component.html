@@ -1,7 +1,7 @@
 <dxc-claims-baselookup [id]="gridId" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)"
   [customtoolbar]="true" [defaulttoolbar]="false" [custompanel]="true" [mode]="mode" [label]="label" [key]="key"
   [required]="required" [(result)]="result" [gridmode]="gridMode" [sourcerequest]="lisRequest" [overridemodal]="true"
-  [resourcerequest]="resourceRequest" [displayfn]="displayFn" [resultformatfn]="resultFormatfn" node="orgHierarchy"
+  [resourcerequest]="resourceRequest" [displayfn]="displayFn" [removeiconarialabel]="removeiconarialabel" [resultformatfn]="resultFormatfn" node="orgHierarchy"
   [disabled]="disabled" #appFoo>
 </dxc-claims-baselookup>
 <dxc-claims-dialog #activationdialog *ngIf="isPanelOpen1" isCloseVisible="true"

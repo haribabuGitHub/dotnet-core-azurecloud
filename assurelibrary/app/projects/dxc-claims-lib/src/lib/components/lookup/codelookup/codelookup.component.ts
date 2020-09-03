@@ -30,6 +30,7 @@ export class CodeLookupComponent extends BaseComponent implements
   @Input('mode') mode: Mode = Mode.SELECT;
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('label') label: string;
+  @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;

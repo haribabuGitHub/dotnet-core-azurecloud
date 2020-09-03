@@ -68,7 +68,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [label]="resources.lblReserveTypeCodeAml"
+        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [label]="resources.lblReserveTypeCodeAml"
           [gridmode]="GridModeValues.MODAl" id="amaliReserveType" arialabelledby="lbl_eventTypeCode360"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliReserveType">
@@ -83,7 +83,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="amaliTransType" [label]="resources.lblTransTypeCodeAml"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliTransType"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliTransType"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="transTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliTransType">
         </dxc-claims-code-lookup>
@@ -94,7 +94,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="amaliReserveSubType" [label]="resources.lblAmlSubRsrvType"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliReserveSubType"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliReserveSubType"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="reserveSubTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliReserveSubType">
         </dxc-claims-code-lookup>

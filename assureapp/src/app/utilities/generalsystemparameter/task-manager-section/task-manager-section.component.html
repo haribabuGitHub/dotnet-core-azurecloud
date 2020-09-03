@@ -25,7 +25,7 @@
 
             <dxc-claims-label id="lbl_tmEmailUsersList" [text]="resources.lblUsers2SendMail"></dxc-claims-label>
             <div>
-                <dxc-claims-user-lookup [label]="resources.lblUsers2SendMail" [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]" id="tmEmailUsersList" arialabelledby="lbl_tmEmailUsersList" [mode]="lookupMode.GRID"
+                <dxc-claims-user-lookup [label]="resources.lblUsers2SendMail" [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]" id="tmEmailUsersList" arialabelledby="lbl_tmEmailUsersList" [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" 
                     [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.MULTI" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest" [usergridstaterequest]="userGridStateRequest"
                     [groupgridstaterequest]="groupGridStateRequest" [resourcerequest]="resourceRequest" formControlName="tmEmailUsersList">
                 </dxc-claims-user-lookup>
