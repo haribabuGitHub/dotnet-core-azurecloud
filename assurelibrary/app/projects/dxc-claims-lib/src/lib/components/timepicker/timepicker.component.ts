@@ -15,10 +15,12 @@ import { parseHTML } from 'jquery';
 export class TimepickerComponent implements OnInit, ControlValueAccessor {
   @Input() disabled = false;
   @Output() defaultTimeChange = new EventEmitter<string>();
+  @Input() arialabel = "";
+  @Input() iconarialabel = "";
   @Input() format = 24;
 
-  @Input() min = 24;
-  @Input() max = 24;
+  @Input() min:string = '00:00';
+  @Input() max:string = "23:59";
 
   @Input()
   get defaultTime() {
@@ -59,6 +61,10 @@ export class TimepickerComponent implements OnInit, ControlValueAccessor {
 
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
+  }
+
+  setDisabledState(value): void {
+    this.disabled = value;
   }
 
 
