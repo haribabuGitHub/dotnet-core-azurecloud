@@ -15,7 +15,7 @@
           </div>
         </div>
       </div>
-      <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)">
+      <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)" dynamicHeight>
         <mat-tab name="claims" [attr.aria-label]="resources?.lblTabSysSettings">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
@@ -36,7 +36,7 @@
               </div>
             </div>
             <div class="col-12 col-xl-9 mb-4">
-              <div class="card h-100">
+              <div class="card assureClaim-sys-Navigation">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'claimsetting'">
                     <app-claimsection [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -183,13 +183,13 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100">
+              <div class="card assureClaim-Navigation">
                 <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
                   (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
             <div class="col-12 col-xl-9 mb-4">
-              <div class="card h-100">
+              <div class="card assureClaim-Navigation" >
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'brsmodule'">
                     <app-brs-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-brs-section>

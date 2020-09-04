@@ -4,6 +4,7 @@
 }
 
 ::ng-deep.mat-tab-body {
+  max-height: calc(100vh - 225px);
   height: 100vh !important;
   top: 0;
   left: 0;
@@ -14,7 +15,12 @@
   overflow: hidden;
   flex-basis: 100%;
 }
-
+.mat-tab-body-content{
+  max-height: inherit;
+}
+.card-body{
+  max-height: inherit;
+}
 // .mat-raised-button {
 //   box-sizing: border-box;
 //   position: relative;
@@ -119,5 +125,15 @@
   display: inline-block !important;
   line-height: 0 !important;
 }
-
+::-webkit-scrollbar {
+  width: 5px;
+}
+.assureClaim-Navigation {
+  height: calc(100% - 250px); 
+  overflow-x: auto;
+}
+.assureClaim-sys-Navigation {
+  height: calc(100% - 80px); 
+  overflow-x: auto;
+}
 
