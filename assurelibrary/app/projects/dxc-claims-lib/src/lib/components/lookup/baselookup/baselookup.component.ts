@@ -41,6 +41,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('mode') mode: Mode = Mode.SELECT;
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('label') label: string;
+  @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('key') key: string;
   @Input('required') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;
@@ -59,6 +60,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('gridstaterequest') gridStateRequest: IRequest;
   @Input('enablequicklookup') enableQuickLookup: boolean = true;
   @Input('quicklookuprequest') quickLookupRequest: IRequest;
+
 
 
   @Output()

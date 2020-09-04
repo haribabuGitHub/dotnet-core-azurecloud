@@ -71,7 +71,7 @@
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl"
           id="eventTypeCode360" arialabelledby="lbl_eventTypeCode360" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="eventTypeRequest" [label]="resources.lblEventType" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="eventTypeCode360">
@@ -85,7 +85,7 @@
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup id="eventStatusCode360" [mode]="lookupMode.GRID"
+        <dxc-claims-code-lookup id="eventStatusCode360" [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn"
           [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_eventStatusCode360" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="eventStatusRequest" [label]="resources.lblEventStatus" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="eventStatusCode360">
@@ -97,7 +97,7 @@
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-orghlookup id="departmentCode360" arialabelledby="lbl_departmentCode360"
+        <dxc-claims-orghlookup id="departmentCode360" [removeiconarialabel]="resources.lblRemoveBtn" arialabelledby="lbl_departmentCode360"
           [treerequest]="treeSourceRequest" [label]="resources.lblDepartment" [gridStateRequest]="gridOrghStateRequest"
           [lookuptype]="lookupType.SINGLE" [topnode]="topNode" formControlName="departmentCode360"
           [resourcerequest]="orghResource">
@@ -110,7 +110,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="policyLobCodeGC360" [label]="resources.lblPolicyLobCodeGC360"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCodeGC360"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCodeGC360"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="policylobGCRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="policyLobCodeGC360">
         </dxc-claims-code-lookup>
@@ -123,7 +123,7 @@
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup id="claimTypeCodeGC360" [mode]="lookupMode.GRID"
+        <dxc-claims-code-lookup id="claimTypeCodeGC360" [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn"
           [gridmode]="GridModeValues.MODAl" [label]="resources.lblClaimTypeCodeGC360"
           arialabelledby="lbl_claimTypeCodeGC360" [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeGCRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
@@ -138,7 +138,7 @@
       <div>
         <dxc-claims-code-lookup id="policyLobCodeVA360"
         [label]="resources.lblPolicyLobCodeVA360"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCodeGC360"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCodeGC360"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="policylobVARequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="policyLobCodeVA360">
         </dxc-claims-code-lookup>
@@ -156,7 +156,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="claimTypeCodeVA360" [label]="resources.lblClaimTypeCodeVA360"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimTypeCodeVA360"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimTypeCodeVA360"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeVARequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="claimTypeCodeVA360">
         </dxc-claims-code-lookup>
@@ -170,7 +170,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="claimStatusCode360" [label]="resources.lblClaimStatus"
-          [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimStatusCode360"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimStatusCode360"
           [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="claimStatusCode360">
         </dxc-claims-code-lookup>

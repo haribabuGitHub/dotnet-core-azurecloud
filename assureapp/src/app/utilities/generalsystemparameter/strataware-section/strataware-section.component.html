@@ -35,7 +35,7 @@
       </dxc-claims-user-lookup> -->
         <dxc-claims-user-lookup [label]="resources.lblUser"
           [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]" id="stratawareUserName"
-          arialabelledby="lbl_StratawareUserName" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+          arialabelledby="lbl_StratawareUserName" [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn"  [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.SINGLE" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest"
           [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest"
           [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"

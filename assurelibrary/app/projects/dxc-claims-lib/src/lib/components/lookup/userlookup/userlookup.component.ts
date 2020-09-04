@@ -34,6 +34,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   @Input('mode') mode: Mode = Mode.GRID;
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('label') label: string;
+  @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
   @Input('myusergridrequest') myUserGridRequest: IRequest;
