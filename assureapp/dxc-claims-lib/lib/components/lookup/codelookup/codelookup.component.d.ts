@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import { EAction } from './../../../models/startup/configuration.model';
 import { OnInit, EventEmitter, OnDestroy } from '@angular/core';
 import { IRequest } from '../../../models/startup/configuration.model';
@@ -7,6 +8,7 @@ import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor } from '@angular/forms';
 export declare class CodeLookupComponent extends BaseComponent implements ControlValueAccessor, OnInit, OnDestroy {
+    private config;
     resultValue: ICodes | Array<ICodes>;
     appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
     id: string;
@@ -21,12 +23,13 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     gridStateRequest: IRequest;
     resourceRequest: IRequest;
     disabled: false;
+    typeAheadLength: number;
     resultChange: EventEmitter<ICodes | Array<ICodes>>;
     result: ICodes | ICodes[];
     isPanelOpen: boolean;
     registerOnChangeFn: (val: any) => void;
     registerOnTouchFn: () => void;
-    constructor();
+    constructor(config: ConfigurationsetupService);
     ngOnChange(): void;
     ngOnInit(): void;
     displayFn: (code: ICodes) => string;

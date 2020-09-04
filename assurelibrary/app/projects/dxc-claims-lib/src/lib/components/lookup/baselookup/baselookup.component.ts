@@ -60,7 +60,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('gridstaterequest') gridStateRequest: IRequest;
   @Input('enablequicklookup') enableQuickLookup: boolean = true;
   @Input('quicklookuprequest') quickLookupRequest: IRequest;
-
+  @Input('typeaheadlength') typeAheadLength = 0;
 
 
   @Output()
@@ -394,7 +394,9 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
         distinctUntilChanged(),
         switchMap((value) => {
           if (value !== null && value !== '') {
-            return this._filter(value);
+            if (value.length >= this.typeAheadLength) {
+              return this._filter(value);
+            }
           } else {
             return new Observable<T[]>();
           }

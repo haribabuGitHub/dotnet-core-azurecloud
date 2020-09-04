@@ -46,6 +46,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     gridStateRequest: IRequest;
     enableQuickLookup: boolean;
     quickLookupRequest: IRequest;
+    typeAheadLength: number;
     resultChange: EventEmitter<T | Array<T>>;
     lookupEvent: EventEmitter<EAction>;
     result: any;

@@ -1,3 +1,4 @@
+import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import { EAction } from './../../../models/startup/configuration.model';
 import { Component, ElementRef, ViewChild, OnInit, Input, Output, EventEmitter, forwardRef, OnDestroy } from '@angular/core';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
@@ -37,7 +38,7 @@ export class CodeLookupComponent extends BaseComponent implements
   @Input('gridstaterequest') gridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
   @Input('disabled') disabled: false;
-
+  @Input('typeaheadlength') typeAheadLength = 0;
   @Output()
   resultChange: EventEmitter<ICodes | Array<ICodes>> = new EventEmitter<ICodes | Array<ICodes>>();
 
@@ -59,22 +60,17 @@ export class CodeLookupComponent extends BaseComponent implements
   registerOnChangeFn = (val) => { this.result = val; };
   registerOnTouchFn = () => { };
 
-  constructor() {
+  constructor(private config: ConfigurationsetupService) {
     super();
-    console.log('this.type', this.lookupType);
-    // setTimeout(() => {
-    //   this.result = {
-    //     id: 22,
-    //     shortCode: 'new',
-    //     desc: 'New Code'
-    //   };
-    // }, 20000);
   }
 
   ngOnChange() {
   }
 
   ngOnInit() {
+    if (this.config.configservice.Settings && this.config.configservice.Settings.typeaheadOthers) {
+      this.typeAheadLength = parseInt(this.config.configservice.Settings.typeaheadOthers);
+    }
   }
 
   displayFn = (code: ICodes) => {
