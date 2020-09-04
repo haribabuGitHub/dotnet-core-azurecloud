@@ -393,8 +393,10 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
         debounceTime(400),
         distinctUntilChanged(),
         switchMap((value) => {
-          if (value !== null) {
-            return this._filter(value || '');
+          if (value !== null && value !== '') {
+            return this._filter(value);
+          } else {
+            return new Observable<T[]>();
           }
         }),
         finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
