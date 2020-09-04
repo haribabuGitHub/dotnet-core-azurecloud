@@ -2,7 +2,7 @@ import { ButtonComponent } from './../../button/button.component';
 import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
 import {
   Component, ElementRef, ViewChild, OnInit, Input, Output,
-  EventEmitter, AfterViewInit, ViewEncapsulation, ContentChild, TemplateRef, OnDestroy
+  EventEmitter, AfterViewInit, ViewEncapsulation, ContentChild, TemplateRef, OnDestroy, OnChanges
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
@@ -27,7 +27,7 @@ import { Action as GridAction } from '../../grid/gridaction';
   styleUrls: ['./baselookup.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit {
+export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @ViewChild('searchInput', { read: ElementRef, static: false }) searchInput: ElementRef<HTMLInputElement>;
   @ViewChild('searchInput', { read: MatAutocompleteTrigger, static: false }) searchInputAutoTrigger;
   @ViewChild('input', { static: false }) searchInput2: MatAutocompleteTrigger;
@@ -114,7 +114,24 @@ export class BaselookupComponent<T> implements OnInit, OnDestroy, AfterViewInit 
       this.removable = false;
     }
     this.configureFilteredOptions();
+    if (this.lookupCtrl !== null) {
+      if (this.disabled) {
+        this.lookupCtrl.disable();
+      } else {
+        this.lookupCtrl.enable();
+      }
+    }
     this.lookupEvent.emit(Action.ONLOAD);
+  }
+
+  ngOnChanges() {
+    if (this.lookupCtrl !== null) {
+      if (this.disabled) {
+        this.lookupCtrl.disable();
+      } else {
+        this.lookupCtrl.enable();
+      }
+    }
   }
 
   ngOnDestroy() {

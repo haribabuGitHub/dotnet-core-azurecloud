@@ -46,7 +46,7 @@
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
       <input [name]="id" [class.disabled]="disabled" matInput *ngIf="displayValue ===''" focus="true"
         placeholder="Search...." #searchInput [formControl]="lookupCtrl" class="mat-input-element"
-        #input="matAutocompleteTrigger" [matAutocomplete]="auto">
+        #input="matAutocompleteTrigger" [matAutocomplete]="auto" [disabled]="disabled">
       <!-- <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
         float: right;
         position: absolute;">
@@ -71,7 +71,7 @@
 <ng-template #estimateTemplate>
   <input [name]="id" matInput [class.disabled]="disabled" *ngIf="!hideTemplateBox" focus="true" placeholder="Search...."
     #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto"
-    class="mat-input-element" />
+    class="mat-input-element" [disabled]="disabled" />
   <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
       float: right;
       position: absolute;">
@@ -103,7 +103,7 @@
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
       <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
         <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search...." #searchInput
-          [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
+          [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
 
         <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="open($event)" style="right: 0;
         width: 9%;
@@ -127,7 +127,7 @@
 <ng-template #estimateMultiTemplate>
   <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
     <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search...." #searchInput
-      [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element">
+      [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
     <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">
       <span class="material-icons" style="line-height: 1.5">
         expand_more

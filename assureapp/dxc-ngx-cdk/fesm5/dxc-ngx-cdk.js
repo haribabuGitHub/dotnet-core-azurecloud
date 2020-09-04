@@ -6,7 +6,7 @@ import { css } from 'emotion';
 import { coerceBooleanProperty, coerceNumberProperty, coerceArray } from '@angular/cdk/coercion';
 import { MatExpansionModule, MatIconModule, MatSnackBarModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatInputModule, MatTooltipModule, MatFormFieldModule, MatAutocompleteModule, MatDatepickerModule, DateAdapter, MAT_DATE_LOCALE, MAT_DATE_FORMATS, MatMenuModule, MatToolbarModule, MatProgressBarModule, MatRadioModule, MatSelectModule, MatSliderModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTab, MatTabGroup, MatTabsModule, MatButtonToggleModule } from '@angular/material';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, FormControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import * as momentImported from 'moment';
 import '@angular/material/datepicker';
 import { MdePopoverTrigger, MdePopoverModule } from '@material-extended/mde';
@@ -2204,7 +2204,8 @@ var templateObject_1$7, templateObject_2$6;
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 var DxcTextInputComponent = /** @class */ (function () {
-    function DxcTextInputComponent(utils, ref) {
+    function DxcTextInputComponent(fb, utils, ref) {
+        this.fb = fb;
         this.utils = utils;
         this.ref = ref;
         this.isLight = true;
@@ -2251,7 +2252,7 @@ var DxcTextInputComponent = /** @class */ (function () {
             margin: null,
             size: "medium"
         });
-        this.formControl = new FormControl();
+        this.formControl = null;
         this.matcher = new InvalidStateMatcher();
     }
     /**
@@ -2265,6 +2266,10 @@ var DxcTextInputComponent = /** @class */ (function () {
         this.className = "" + this.getDynamicStyle(this.defaultInputs.getValue());
         this.bindAutocompleteOptions();
         this.autocompleteFunction("");
+        this.formControl = new FormControl({ value: this.value, disabled: this.disabled });
+        // this.form = this.fb.group({
+        //   formControl: new FormControl({ value: '', disabled: this.disabled })
+        // });
     };
     /**
      * @private
@@ -2312,6 +2317,14 @@ var DxcTextInputComponent = /** @class */ (function () {
         this.renderedValue = this.value;
         this.label = this.label || "";
         this.matcher.setInvalid(this.invalid);
+        if (this.formControl !== null) {
+            if (this.disabled) {
+                this.formControl.disable();
+            }
+            else {
+                this.formControl.enable();
+            }
+        }
         /** @type {?} */
         var inputs = Object.keys(changes).reduce((/**
          * @param {?} result
@@ -2519,7 +2532,7 @@ var DxcTextInputComponent = /** @class */ (function () {
     DxcTextInputComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-input-text",
-                    template: "<mat-form-field [class.invalid]=\"invalid\" [class.disabled]=\"disabled\" appearance=\"standard\">\r\n  <span matPrefix (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefix && !prefixIconSrc\">\r\n    {{ prefix }}</span>\r\n  <img matPrefix (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\" />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n  <input matInput #dxcSingleInput [value]=\"renderedValue\" (input)=\"onChanged($event)\" (blur)=\"onBlurHandle($event)\"\r\n    (click)=\"onClickHandle($event)\" [required]=\"required\" [name]=\"name\" [type]=\"type\" [errorStateMatcher]=\"matcher\"\r\n    [placeholder]=\"placeholder\" [formControl]=\"formControl\" [attr.aria-label]=\"label\"\r\n    [attr.aria-labelledby]=\"arialabelledby\" [attr.minLength]=\"minLength\" [attr.min]=\"min\" [matTooltip]=\"toolTip\"\r\n    [matTooltipPosition]=\"toolTipPosition\" [attr.max]=\"max\" [attr.maxLength]=\"maxLength\" />\r\n  <span matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\"\r\n    *ngIf=\"suffix && !suffixIconSrc\">{{ suffix }}</span>\r\n  <img matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\" *ngIf=\"suffixIconSrc\"\r\n    src=\"{{ suffixIconSrc }}\" />\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n\r\n<mat-autocomplete [class]=\"dxcAutocompleteMenu\" #auto=\"matAutocomplete\">\r\n  <ng-container *ngIf=\"!loading.getValue()\">\r\n    <mat-option (click)=\"onClickOption(option)\" *ngFor=\"let option of options\" [value]=\"option\">{{ option }}\r\n    </mat-option>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"loading.getValue()\">\r\n    <mat-option disabled=true>Searching... </mat-option>\r\n  </ng-container>\r\n</mat-autocomplete>\r\n",
+                    template: "\r\n<!-- <mat-form-field class=\"example-form-field\">\r\n  <input matInput type=\"text\"\r\n  [disabled]=\"disabled\" [formControl]=\"formControl\">\r\n</mat-form-field> -->\r\n<mat-form-field [class.invalid]=\"invalid\" [class.disabled]=\"disabled\" appearance=\"standard\"><span matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefix && !prefixIconSrc\">\r\n    {{ prefix }}</span><img matPrefix (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\" />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label><input matInput #dxcSingleInput [value]=\"renderedValue\"\r\n    (input)=\"onChanged($event)\" (blur)=\"onBlurHandle($event)\" (click)=\"onClickHandle($event)\" [required]=\"required\"\r\n    [name]=\"name\" [type]=\"type\" [errorStateMatcher]=\"matcher\" [placeholder]=\"placeholder\" [disabled]=\"disabled\" [formControl]=\"formControl\"\r\n    [attr.aria-label]=\"label\" [attr.aria-labelledby]=\"arialabelledby\" [attr.minLength]=\"minLength\" [attr.min]=\"min\"\r\n    [matTooltip]=\"toolTip\" [matTooltipPosition]=\"toolTipPosition\" [attr.max]=\"max\" [attr.maxLength]=\"maxLength\" /><span\r\n    matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\" *ngIf=\"suffix &&\r\n    !suffixIconSrc\">{{ suffix }}</span><img matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\" src=\"{{ suffixIconSrc }}\" />\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n<mat-autocomplete [class]=\"dxcAutocompleteMenu\" #auto=\"matAutocomplete\">\r\n  <ng-container *ngIf=\"!loading.getValue()\">\r\n    <mat-option (click)=\"onClickOption(option)\" *ngFor=\"let option of options\" [value]=\"option\">{{ option }}\r\n    </mat-option>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"loading.getValue()\">\r\n    <mat-option disabled=true>Searching... </mat-option>\r\n  </ng-container>\r\n</mat-autocomplete>\r\n",
                     changeDetection: ChangeDetectionStrategy.OnPush,
                     providers: [CssUtils],
                     styles: [":host.dxc-light .mat-form-field.disabled{pointer-events:none}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-hint{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep.mat-focused .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light ::ng-deep .mat-form-field-underline{background-color:var(--black,#000)}:host.dxc-light ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty){color:var(--black,#000)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-hint{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-underline{background-color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--darkGrey,#666)}:host.dxc-light ::ng-deep .mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed,#d0011b)}", ":host.dxc-dark .mat-hint,:host.dxc-dark mat-form-field,:host.dxc-dark mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input{caret-color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-focused .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-hint{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-ripple,:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-underline{background-color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-prefix span,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-suffix span{color:var(--yellow,#ffed00)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-ripple{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled{pointer-events:none}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-hint,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep input{color:var(--darkGrey,#666)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-ripple,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-underline{background-color:var(--darkGrey,#666)}:host.dxc-dark ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--lightRed,#ff6161)}"]
@@ -2527,6 +2540,7 @@ var DxcTextInputComponent = /** @class */ (function () {
     ];
     /** @nocollapse */
     DxcTextInputComponent.ctorParameters = function () { return [
+        { type: FormBuilder },
         { type: CssUtils },
         { type: ChangeDetectorRef }
     ]; };
@@ -2661,6 +2675,13 @@ if (false) {
     DxcTextInputComponent.prototype.formControl;
     /** @type {?} */
     DxcTextInputComponent.prototype.matcher;
+    /** @type {?} */
+    DxcTextInputComponent.prototype.form;
+    /**
+     * @type {?}
+     * @private
+     */
+    DxcTextInputComponent.prototype.fb;
     /**
      * @type {?}
      * @private

@@ -1,3 +1,4 @@
+
 <dxc-input-text id="cl_{{id}}" [name]="'cl_'+id" [arialabelledby]="arialabelledby" label=""
   [assistiveText]="assistiveText" [suffixIconSrc]="suffixIconSrc" [suffix]="suffix" [prefix]="prefix"
   [prefixIconSrc]="prefixIconSrc" [(value)]="value" [size]="'fillParent'" [type]="type" (onChange)="onChanges($event)"
@@ -6,7 +7,7 @@
   [maxLength]="maxLength" [minLength]="minLength" [min]="min" [max]="max">
 </dxc-input-text>
 <dxc-claims-button *ngIf="allowVisibility" [border]="false" [iconname]="visibleIconName"
-  (onclick)="changeVisible()">
+  (onclick)="changeVisible()" [disabled]="disabled">
 </dxc-claims-button>
 <!-- <mat-form-field [class.disabled]="disabled" appearance="standard">
       <span
