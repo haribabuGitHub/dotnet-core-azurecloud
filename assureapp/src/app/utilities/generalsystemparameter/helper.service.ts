@@ -369,7 +369,7 @@ export class GeneralsystemparameterService {
       amaliTransType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       amaliReserveSubType: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }],
       xybionThirdPartIdentifier: [{ value: '', disabled: true }, Validators.required],
-      noteTypeForMail: [''],
+      noteTypeForMail: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
       useInsuredClaimDept: [false],
       useSSO: [false],
       useSSOActivationCode: [''],
@@ -717,6 +717,12 @@ export class GeneralsystemparameterService {
       this.messageService.Error(resources.msgselectUserFormailNotification);
       isValidForm = false;
     }
+	
+    if (formgroup.controls.useProgressNotesUsingOutlook.value && formgroup.controls.noteTypeForMail.value.id <= 0) {
+      this.messageService.Error(resources.msgnoteTypeForMail);
+      isValidForm = false;
+    }
+	
     //digital360
     if (formgroup.controls.useDigital360.value && formgroup.controls.eventTypeCode360.value.id <= 0) {
       this.messageService.Error(resources.selecteventTypeCode360);
@@ -801,6 +807,11 @@ export class GeneralsystemparameterService {
     if (formgroup.controls.useScope.value && formgroup.controls.departmentCode.value.id <= 0) {
       this.messageService.Error(resources.selectdepartmentCode);
       isValidForm = false;
+    }
+
+    if (!formgroup.controls.useProgressNotesUsingOutlook.value) {
+
+      formgroup.controls.noteTypeForMail.setValue({ id: 0, shortCode: '', desc: '' });
     }
 
     if (!formgroup.controls.useScope.value) {
