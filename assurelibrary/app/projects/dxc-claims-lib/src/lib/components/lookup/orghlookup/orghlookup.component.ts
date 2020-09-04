@@ -525,7 +525,7 @@ export class OrghlookupComponent extends BaseComponent
     switch (ev.eventtype) {
       case EventType.CLICK:
 
-        if (this.defaultOrghLevel === this.allowedlevel) {
+        if (this.defaultOrghLevel === this.allowedlevel || (getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').value === this.allowedlevel && this.currentView === View.GRID) ) {
           switch (this.lookupType) {
             case ELookupType.SINGLE:
               const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
