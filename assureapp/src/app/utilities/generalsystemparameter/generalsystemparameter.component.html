@@ -36,7 +36,7 @@
               </div>
             </div>
             <div class="col-12 col-xl-9 mb-4">
-              <div class="card assureClaim-sys-Navigation">
+              <div class="card sys-content-section">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'claimsetting'">
                     <app-claimsection [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -183,13 +183,13 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card assureClaim-Navigation">
+              <div class="card claims-content-section">
                 <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
                   (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
             <div class="col-12 col-xl-9 mb-4">
-              <div class="card assureClaim-Navigation" >
+              <div class="card claims-content-section" >
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'brsmodule'">
                     <app-brs-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-brs-section>
