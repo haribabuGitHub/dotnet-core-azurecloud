@@ -13,7 +13,7 @@
     </div>
   </ng-container>
   <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
-    <mat-chip-list #chipList [attr.aria-label]="label" [disabled]="true">
+    <mat-chip-list #chipList [attr.aria-label]="label" [disabled]="disabled">
       <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'"
         [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable"
         (removed)="remove(result)" (mouseenter)="chipmouseEnter()" (focus)="chipmouseEnter()" (mouseleave)="chipmouseLeave()">
