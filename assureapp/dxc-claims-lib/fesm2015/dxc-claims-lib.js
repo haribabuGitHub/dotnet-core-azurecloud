@@ -7156,6 +7156,7 @@ class BaselookupComponent {
         this.disabled = false;
         this.node = '';
         this.enableQuickLookup = true;
+        this.typeAheadLength = 0;
         this.resultChange = new EventEmitter();
         this.lookupEvent = new EventEmitter();
         this.isPanelOpen = false;
@@ -7582,7 +7583,9 @@ class BaselookupComponent {
              */
             (value) => {
                 if (value !== null && value !== '') {
-                    return this._filter(value);
+                    if (value.length >= this.typeAheadLength) {
+                        return this._filter(value);
+                    }
                 }
                 else {
                     return new Observable();
@@ -7640,6 +7643,7 @@ BaselookupComponent.propDecorators = {
     gridStateRequest: [{ type: Input, args: ['gridstaterequest',] }],
     enableQuickLookup: [{ type: Input, args: ['enablequicklookup',] }],
     quickLookupRequest: [{ type: Input, args: ['quicklookuprequest',] }],
+    typeAheadLength: [{ type: Input, args: ['typeaheadlength',] }],
     resultChange: [{ type: Output }],
     lookupEvent: [{ type: Output }],
     result: [{ type: Input }],
@@ -7708,6 +7712,8 @@ if (false) {
     BaselookupComponent.prototype.enableQuickLookup;
     /** @type {?} */
     BaselookupComponent.prototype.quickLookupRequest;
+    /** @type {?} */
+    BaselookupComponent.prototype.typeAheadLength;
     /** @type {?} */
     BaselookupComponent.prototype.resultChange;
     /** @type {?} */
@@ -7804,11 +7810,16 @@ if (false) {
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 class CodeLookupComponent extends BaseComponent {
-    constructor() {
+    /**
+     * @param {?} config
+     */
+    constructor(config) {
         super();
+        this.config = config;
         this.lookupType = ELookupType.SINGLE;
         this.mode = Mode.SELECT;
         this.gridMode = GridMode.MODAl;
+        this.typeAheadLength = 0;
         this.resultChange = new EventEmitter();
         this.isPanelOpen = false;
         this.registerOnChangeFn = (/**
@@ -7855,14 +7866,6 @@ class CodeLookupComponent extends BaseComponent {
                     break;
             }
         });
-        console.log('this.type', this.lookupType);
-        // setTimeout(() => {
-        //   this.result = {
-        //     id: 22,
-        //     shortCode: 'new',
-        //     desc: 'New Code'
-        //   };
-        // }, 20000);
     }
     /**
      * @return {?}
@@ -7888,6 +7891,9 @@ class CodeLookupComponent extends BaseComponent {
      * @return {?}
      */
     ngOnInit() {
+        if (this.config.configservice.Settings && this.config.configservice.Settings.typeaheadOthers) {
+            this.typeAheadLength = parseInt(this.config.configservice.Settings.typeaheadOthers);
+        }
     }
     /**
      * @param {?} val
@@ -7927,7 +7933,7 @@ class CodeLookupComponent extends BaseComponent {
 CodeLookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-code-lookup',
-                template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\" [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\"\r\n    (lookupEvent)=\"lookupEvent($event)\" [gridstaterequest]=\"gridStateRequest\" [removeiconarialabel]=\"removeiconarialabel\" [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>",
+                template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\"\r\n  [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [typeaheadlength]=\"typeAheadLength\" [gridstaterequest]=\"gridStateRequest\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -7940,7 +7946,9 @@ CodeLookupComponent.decorators = [
             }] }
 ];
 /** @nocollapse */
-CodeLookupComponent.ctorParameters = () => [];
+CodeLookupComponent.ctorParameters = () => [
+    { type: ConfigurationsetupService }
+];
 CodeLookupComponent.propDecorators = {
     appFoo: [{ type: ViewChild, args: ['appFoo', { static: false },] }],
     id: [{ type: Input, args: ['id',] }],
@@ -7955,6 +7963,7 @@ CodeLookupComponent.propDecorators = {
     gridStateRequest: [{ type: Input, args: ['gridstaterequest',] }],
     resourceRequest: [{ type: Input, args: ['resourcerequest',] }],
     disabled: [{ type: Input, args: ['disabled',] }],
+    typeAheadLength: [{ type: Input, args: ['typeaheadlength',] }],
     resultChange: [{ type: Output }],
     result: [{ type: Input }]
 };
@@ -7988,6 +7997,8 @@ if (false) {
     /** @type {?} */
     CodeLookupComponent.prototype.disabled;
     /** @type {?} */
+    CodeLookupComponent.prototype.typeAheadLength;
+    /** @type {?} */
     CodeLookupComponent.prototype.resultChange;
     /** @type {?} */
     CodeLookupComponent.prototype.isPanelOpen;
@@ -7999,6 +8010,11 @@ if (false) {
     CodeLookupComponent.prototype.displayFn;
     /** @type {?} */
     CodeLookupComponent.prototype.lookupEvent;
+    /**
+     * @type {?}
+     * @private
+     */
+    CodeLookupComponent.prototype.config;
 }
 
 /**

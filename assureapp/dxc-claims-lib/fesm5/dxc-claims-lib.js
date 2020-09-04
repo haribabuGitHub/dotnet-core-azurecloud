@@ -7639,6 +7639,7 @@ var BaselookupComponent = /** @class */ (function () {
         this.disabled = false;
         this.node = '';
         this.enableQuickLookup = true;
+        this.typeAheadLength = 0;
         this.resultChange = new EventEmitter();
         this.lookupEvent = new EventEmitter();
         this.isPanelOpen = false;
@@ -8117,7 +8118,9 @@ var BaselookupComponent = /** @class */ (function () {
              */
             function (value) {
                 if (value !== null && value !== '') {
-                    return _this._filter(value);
+                    if (value.length >= _this.typeAheadLength) {
+                        return _this._filter(value);
+                    }
                 }
                 else {
                     return new Observable();
@@ -8174,6 +8177,7 @@ var BaselookupComponent = /** @class */ (function () {
         gridStateRequest: [{ type: Input, args: ['gridstaterequest',] }],
         enableQuickLookup: [{ type: Input, args: ['enablequicklookup',] }],
         quickLookupRequest: [{ type: Input, args: ['quicklookuprequest',] }],
+        typeAheadLength: [{ type: Input, args: ['typeaheadlength',] }],
         resultChange: [{ type: Output }],
         lookupEvent: [{ type: Output }],
         result: [{ type: Input }],
@@ -8244,6 +8248,8 @@ if (false) {
     BaselookupComponent.prototype.enableQuickLookup;
     /** @type {?} */
     BaselookupComponent.prototype.quickLookupRequest;
+    /** @type {?} */
+    BaselookupComponent.prototype.typeAheadLength;
     /** @type {?} */
     BaselookupComponent.prototype.resultChange;
     /** @type {?} */
@@ -8341,11 +8347,13 @@ if (false) {
  */
 var CodeLookupComponent = /** @class */ (function (_super) {
     __extends(CodeLookupComponent, _super);
-    function CodeLookupComponent() {
+    function CodeLookupComponent(config) {
         var _this = _super.call(this) || this;
+        _this.config = config;
         _this.lookupType = ELookupType.SINGLE;
         _this.mode = Mode.SELECT;
         _this.gridMode = GridMode.MODAl;
+        _this.typeAheadLength = 0;
         _this.resultChange = new EventEmitter();
         _this.isPanelOpen = false;
         _this.registerOnChangeFn = (/**
@@ -8392,15 +8400,7 @@ var CodeLookupComponent = /** @class */ (function (_super) {
                     break;
             }
         });
-        console.log('this.type', _this.lookupType);
         return _this;
-        // setTimeout(() => {
-        //   this.result = {
-        //     id: 22,
-        //     shortCode: 'new',
-        //     desc: 'New Code'
-        //   };
-        // }, 20000);
     }
     Object.defineProperty(CodeLookupComponent.prototype, "result", {
         get: /**
@@ -8436,6 +8436,9 @@ var CodeLookupComponent = /** @class */ (function (_super) {
      * @return {?}
      */
     function () {
+        if (this.config.configservice.Settings && this.config.configservice.Settings.typeaheadOthers) {
+            this.typeAheadLength = parseInt(this.config.configservice.Settings.typeaheadOthers);
+        }
     };
     /**
      * @param {?} val
@@ -8493,7 +8496,7 @@ var CodeLookupComponent = /** @class */ (function (_super) {
     CodeLookupComponent.decorators = [
         { type: Component, args: [{
                     selector: 'dxc-claims-code-lookup',
-                    template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\" [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\"\r\n    (lookupEvent)=\"lookupEvent($event)\" [gridstaterequest]=\"gridStateRequest\" [removeiconarialabel]=\"removeiconarialabel\" [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>",
+                    template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\"\r\n  [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [typeaheadlength]=\"typeAheadLength\" [gridstaterequest]=\"gridStateRequest\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n",
                     providers: [{
                             provide: NG_VALUE_ACCESSOR,
                             useExisting: forwardRef((/**
@@ -8506,7 +8509,9 @@ var CodeLookupComponent = /** @class */ (function (_super) {
                 }] }
     ];
     /** @nocollapse */
-    CodeLookupComponent.ctorParameters = function () { return []; };
+    CodeLookupComponent.ctorParameters = function () { return [
+        { type: ConfigurationsetupService }
+    ]; };
     CodeLookupComponent.propDecorators = {
         appFoo: [{ type: ViewChild, args: ['appFoo', { static: false },] }],
         id: [{ type: Input, args: ['id',] }],
@@ -8521,6 +8526,7 @@ var CodeLookupComponent = /** @class */ (function (_super) {
         gridStateRequest: [{ type: Input, args: ['gridstaterequest',] }],
         resourceRequest: [{ type: Input, args: ['resourcerequest',] }],
         disabled: [{ type: Input, args: ['disabled',] }],
+        typeAheadLength: [{ type: Input, args: ['typeaheadlength',] }],
         resultChange: [{ type: Output }],
         result: [{ type: Input }]
     };
@@ -8556,6 +8562,8 @@ if (false) {
     /** @type {?} */
     CodeLookupComponent.prototype.disabled;
     /** @type {?} */
+    CodeLookupComponent.prototype.typeAheadLength;
+    /** @type {?} */
     CodeLookupComponent.prototype.resultChange;
     /** @type {?} */
     CodeLookupComponent.prototype.isPanelOpen;
@@ -8567,6 +8575,11 @@ if (false) {
     CodeLookupComponent.prototype.displayFn;
     /** @type {?} */
     CodeLookupComponent.prototype.lookupEvent;
+    /**
+     * @type {?}
+     * @private
+     */
+    CodeLookupComponent.prototype.config;
 }
 
 /**
