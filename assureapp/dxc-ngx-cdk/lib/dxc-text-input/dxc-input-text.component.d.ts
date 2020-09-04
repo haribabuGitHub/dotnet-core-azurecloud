@@ -3,8 +3,9 @@ import { ErrorStateMatcher } from "@angular/material";
 import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../utils";
 import { ElementRef, OnInit, AfterViewChecked, ChangeDetectorRef } from "@angular/core";
-import { FormControl } from "@angular/forms";
+import { FormGroup, FormBuilder } from "@angular/forms";
 export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterViewChecked {
+    private fb;
     private utils;
     private ref;
     className: any;
@@ -55,9 +56,10 @@ export declare class DxcTextInputComponent implements OnInit, OnChanges, AfterVi
         fillParent: string;
     };
     defaultInputs: BehaviorSubject<any>;
-    formControl: FormControl;
+    formControl: any;
     matcher: InvalidStateMatcher;
-    constructor(utils: CssUtils, ref: ChangeDetectorRef);
+    form: FormGroup;
+    constructor(fb: FormBuilder, utils: CssUtils, ref: ChangeDetectorRef);
     ngOnInit(): void;
     private bindAutocompleteOptions;
     ngAfterViewChecked(): void;
