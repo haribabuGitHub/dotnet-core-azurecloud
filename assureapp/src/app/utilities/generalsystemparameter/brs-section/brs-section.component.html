@@ -3,7 +3,9 @@
     <div class="col-md-4">
       <dxc-claims-label id="lbl_useBRS" [text]="resources.lblUseBRS"></dxc-claims-label>
       <div>
-        <dxc-claims-checkbox labelPosition="after" formControlName="useBRS">
+        <dxc-claims-checkbox labelPosition="after"
+        id="useBRS" arialabelledby="lbl_useBRS"
+		formControlName="useBRS">
         </dxc-claims-checkbox>
       </div>
     </div>
