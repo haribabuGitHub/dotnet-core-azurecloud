@@ -474,6 +474,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingURL,0,Claimant Processing Web Service URL,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingUID,0,User ID,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingPassword,0,Password,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClock,0,Clock,,,csc,,)]
 
 ;apawar25 END 
 
