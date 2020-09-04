@@ -14,6 +14,7 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     mode: Mode;
     gridMode: GridMode;
     label: string;
+    removeiconarialabel: string;
     key: string;
     required: boolean;
     codeRequest: IRequest;

@@ -18,6 +18,7 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     mode: Mode;
     gridMode: GridMode;
     label: string;
+    removeiconarialabel: string;
     key: string;
     required: boolean;
     myUserGridRequest: IRequest;

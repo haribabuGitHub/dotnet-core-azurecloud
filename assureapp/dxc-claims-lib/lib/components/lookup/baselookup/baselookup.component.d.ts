@@ -27,6 +27,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     mode: Mode;
     gridMode: GridMode;
     label: string;
+    removeiconarialabel: string;
     key: string;
     required: boolean;
     codeRequest: IRequest;
