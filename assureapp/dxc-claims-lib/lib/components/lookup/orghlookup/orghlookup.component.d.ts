@@ -23,6 +23,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     id: string;
     lookupType: ELookupType;
     allowMultipleSelection: boolean;
+    removeiconarialabel: string;
     mode: Mode;
     gridMode: GridMode;
     key: string;

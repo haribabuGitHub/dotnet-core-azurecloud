@@ -3,9 +3,11 @@ import { OnInit, EventEmitter } from '@angular/core';
 export declare class TimepickerComponent implements OnInit, ControlValueAccessor {
     disabled: boolean;
     defaultTimeChange: EventEmitter<string>;
+    arialabel: string;
+    iconarialabel: string;
     format: number;
-    min: number;
-    max: number;
+    min: string;
+    max: string;
     defaultTime: string;
     userTime: string;
     value: string;
@@ -17,6 +19,7 @@ export declare class TimepickerComponent implements OnInit, ControlValueAccessor
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
+    setDisabledState(value: any): void;
     private convertTimeToControlFormat;
     private convertTimeToUserFormat;
 }
