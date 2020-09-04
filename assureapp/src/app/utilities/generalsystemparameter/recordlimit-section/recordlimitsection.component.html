@@ -1,9 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
     <div class="col-md-4">
       <dxc-claims-label id="lbl_codeList" [text]="resources.lblCodeList"></dxc-claims-label>
-
       <div>
         <dxc-claims-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
          (onBlur)="onChange('codeList',this.parentFormGroup.get('codeList').value)" formControlName="codeList" min="10" max="10000">
