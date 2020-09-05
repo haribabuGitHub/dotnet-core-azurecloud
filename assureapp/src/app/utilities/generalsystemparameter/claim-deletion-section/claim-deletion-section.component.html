@@ -13,8 +13,8 @@
       <dxc-claims-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers">
       </dxc-claims-label>
       <div>
-        <dxc-claims-button iconname="more_horiz" matTooltip="{{resources.selectUserstt}}"
-          [class.disabled]="disabled" (click)="openClaimDeletionUsersPopup()"></dxc-claims-button>
+        <dxc-claims-button iconname="more_horiz" matTooltip="{{resources.selectUserstt}}" [class.disabled]="disabled"
+          (click)="openClaimDeletionUsersPopup()"></dxc-claims-button>
       </div>
     </div>
   </div>
@@ -35,13 +35,23 @@
         </div>
       </div>
       <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-6">
           <dxc-claims-label id="lbl_useClaimDelTool" [text]="resources?.lblClmDelToolUsers">
           </dxc-claims-label>
           <div>
-            <dxc-claims-dropdown [multiple]="true" id="selectedUserList" arialabelledby="lbl_selectedUserList"
-              sizes="fitContent" margin="small" [options]="availableUsers" formControlName="selectedUserList">
-            </dxc-claims-dropdown>
+            <!-- <dxc-claims-dropdown [multiple]="true" id="selectedUserList" arialabelledby="lbl_selectedUserList"
+              sizes="fitContent" margin="smal0l" [options]="availableUsers" formControlName="selectedUserList">
+            </dxc-claims-dropdown> -->
+            <dxc-claims-user-lookup [label]="resources.lblUsers2SendMail"
+              [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
+              id="selectedUserList" arialabelledby="lbl_selectedUserList" [mode]="lookupMode.GRID"
+              [removeiconarialabel]="resources.lblRemoveBtn" [gridmode]="GridModeValues.MODAl"
+              [lookuptype]="lookupType.MULTI" [myusergridrequest]="myUserGridRequest"
+              [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest"
+              [lookupresourcerequest]="lookupResourceRequest" [usergridstaterequest]="userGridStateRequest"
+              [groupgridstaterequest]="groupGridStateRequest" [resourcerequest]="resourceRequest"
+              formControlName="selectedUserList">
+            </dxc-claims-user-lookup>
           </div>
         </div>
       </div>
@@ -49,4 +59,4 @@
   </form>
 </dxc-claims-dialog>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
-  (onClose)="closeClick($event)"></app-activationcode>
+  (onClose)="closeClick($event)" [notetext]="noteText"></app-activationcode>
