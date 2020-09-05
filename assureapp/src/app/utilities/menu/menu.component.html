@@ -3,7 +3,7 @@
     <mat-card class="card">
       <div class="row">
         <div class="col-md-10">
-          <span class="list-item-heading mb-1 truncate">
+          <span class="list-item-heading mb-1 truncate" id="menu-item-1-header">
             General System Parameter Setup
           </span>
           <div class="mb-2 mt-2 text-muted text-small"><span>
@@ -12,11 +12,11 @@
         </div>
         <div class="col-md-2">
           <div class="example-button-container truncate-item">
-            <button aria-label="Example icon button with a home icon"
+            <button aria-label="Example icon button with a home icon" tabindex="-1"
               class="rounded-circle img-thumbnail truncate-icon cursorDefault">
               <mat-icon class="mat-icon-clr">settings_applications</mat-icon>
             </button>
-            <a href="#" class="nav-link nav-link-rp" [routerLinkActive]="['active']"
+            <a href="#" class="nav-link nav-link-rp" [routerLinkActive]="['active']" role="button" aria-labelledby="menu-item-1-header"
               [routerLink]="['../utilities/systemparameter']">
               <div class="row mat-icon-postion">
                 <mat-icon class="mat-icon material-icons mat-icon-no-color mat-icon-arrow">
