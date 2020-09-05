@@ -46,7 +46,7 @@ export class AssureCrudTableComponent implements OnInit {
   @Output() action = new EventEmitter<any>();
 
   @ViewChild(MatPaginator, { read: ElementRef, static: false }) paginator: MatPaginator;
- 
+
 
 
   public crudOpertaionForm: FormGroup;
@@ -77,7 +77,7 @@ export class AssureCrudTableComponent implements OnInit {
     this.maxCharsInColumn = this.maxChar; // maximum charatcters in a column
     this.dataSource.data = [];
     this.dataSource.paginator = this.paginator;
-    
+
     this.bindOptions();
     this.globalResource = this.config.configservice.Resource;
   }
@@ -93,7 +93,7 @@ export class AssureCrudTableComponent implements OnInit {
   }
 
   setDataSourceAttributes = () => {
-   
+
   }
 
   openEdit(rowData: any, i: number) {
@@ -242,23 +242,20 @@ export class AssureCrudTableComponent implements OnInit {
     }
     const Id = row[this.uniqueIdentifier];
     this.helper.saveData(this.createRequest, this.crudOpertaionForm.getRawValue()).subscribe((response) => {
-      // const data = this.dataSource.data.forEach((rowloop) => {
-      //   if (rowloop[this.uniqueIdentifier] === Id) {
-      //     rowloop = response;
-      //   }
-      // });
-      let j = 0;
-      for (let i = 0; i < this.dataSource.data.length; i++) {
-        if (this.dataSource.data[i][this.uniqueIdentifier] === Id) {
-          this.dataSource.data[i] = response;
-          j = i;
+      if (response && response.errors.length === 0) {
+        let j = 0;
+        for (let i = 0; i < this.dataSource.data.length; i++) {
+          if (this.dataSource.data[i][this.uniqueIdentifier] === Id) {
+            this.dataSource.data[i] = response;
+            j = i;
+          }
         }
-      }
 
-      const data = this.dataSource.data;
-      data[j] = response;
-      this.dataSource.data = [...data];
-      this.messageService.Success(this.resource.saveSuccess);
+        const data = this.dataSource.data;
+        data[j] = response;
+        this.dataSource.data = [...data];
+        this.messageService.Success(this.resource.saveSuccess);
+      }
     });
   }
   // UI toast notifications
