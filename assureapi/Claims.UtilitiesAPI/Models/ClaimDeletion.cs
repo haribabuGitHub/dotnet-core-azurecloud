@@ -19,7 +19,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         /// The Selected Users.
         /// </value>
-        public List<ClaimDeletionUserGroups> SelectedUserList { get; set; }
+        public List<UserGroup> SelectedUserList { get; set; }
     }
 
     public class ClaimDeletionUserGroups

@@ -165,7 +165,7 @@ namespace Claims.UtilitiesAPI.Helpers
             Hashtable objHashForms = null;
             Hashtable objHashUsers = null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            ClaimDeletionUserGroups objUserGroup;
+            UserGroup objUserGroup;
 
             try
             {
@@ -173,7 +173,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objHashUsers = new Hashtable();
                 sql = "SELECT * FROM USER_GROUPS ORDER BY GROUP_NAME";
                 objClaimDeletion.AvailableUserGroups = new List<IDictionary<string, object>>();
-                objClaimDeletion.SelectedUserList = new List<ClaimDeletionUserGroups>();
+                objClaimDeletion.SelectedUserList = new List<UserGroup>();
 
                 using (objReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, sql))
                 {
@@ -221,19 +221,19 @@ namespace Claims.UtilitiesAPI.Helpers
                         while (objReader.Read())
                         {
                             objItem = new ExpandoObject() as IDictionary<string, object>;
-                            objUserGroup = new ClaimDeletionUserGroups();
-                            objUserGroup.Value = objReader.GetInt32("MEMBER_ID");
+                            objUserGroup = new UserGroup();
+                            objUserGroup.Id = objReader.GetInt32("MEMBER_ID");
 
                             if (objReader.GetBoolean("ISGROUP"))
                             {
                                 objUserGroup.Type = "Group";
                                 if (objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()))
                                 {
-                                    objUserGroup.Label = objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString();
+                                    objUserGroup.Name = objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString();
                                 }
                                 else
                                 {
-                                    objUserGroup.Label = string.Empty;
+                                    objUserGroup.Name = string.Empty;
                                 }
                             }
                             else
@@ -241,11 +241,11 @@ namespace Claims.UtilitiesAPI.Helpers
                                 objUserGroup.Type = "User";
                                 if (objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()))
                                 {
-                                    objUserGroup.Label = objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString();
+                                    objUserGroup.Name = objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString();
                                 }
                                 else
                                 {
-                                    objUserGroup.Label = string.Empty;
+                                    objUserGroup.Name = string.Empty;
                                 }
                             }
 
@@ -284,7 +284,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="claimDeletionUser">claimDeletion user instance.</param>
         /// <param name="userLogin">userLogin instance.</param>
         /// <returns>True if deleted.</returns>
-        internal bool SaveUser(List<ClaimDeletionUserGroups> claimDeletionUser, UserLogin userLogin)
+        internal bool SaveUser(List<UserGroup> claimDeletionUser, UserLogin userLogin)
         {
             string sql = string.Empty;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -295,12 +295,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 sql = "DELETE FROM CLAIMS_DEL_USERS WHERE  DATA_SOURCE_ID = ~DSNID~";
                 DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams);
 
-                foreach (ClaimDeletionUserGroups user in claimDeletionUser)
+                foreach (UserGroup user in claimDeletionUser)
                 {
-                    if (user.Value > 0)
+                    if (user.Id > 0)
                     {
                         dictParams.Clear();
-                        dictParams.Add("MEMBERID", user.Value.ToString());
+                        dictParams.Add("MEMBERID", user.Id.ToString());
                         dictParams.Add("DSNID", userLogin.DatabaseId);
                         if (user.Type == "Group")
                         {

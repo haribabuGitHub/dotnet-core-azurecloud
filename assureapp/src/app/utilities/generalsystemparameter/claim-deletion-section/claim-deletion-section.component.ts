@@ -1,9 +1,56 @@
+import { HttpParams } from '@angular/common/http';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
-import { MessageService,ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { baseUsersPath, baseGroupsPath, baseGridStatePath } from '../../../core/services/service-resource.constant';
+import {
+  IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions,
+  MessageService, ConfirmationDialogService, ConfigurationsetupService
+} from 'dxc-claims-lib';
 import { List } from 'immutable';
+
+
+const UserGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  //params: new HttpParams()
+  // .set('loginName', 'dxc')
+  // .set('start', '0')
+};
+
+const MyUserGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const GroupGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  /* params: new HttpParams()
+     .set('loginName', 'dxc')
+     .set('start', '0') */
+};
+
+const UserGridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+};
+
+const GroupGridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+};
+
+const LookupResourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const resourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
 
 @Component({
   selector: 'app-claim-deletion-section',
@@ -23,6 +70,19 @@ export class ClaimDeletionSectionComponent implements OnInit {
   isConfirmation = false;
   usersPopupisVisible = false;
   disabled = false;
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  userGridRequest = UserGridRequest;
+  myUserGridRequest = MyUserGridRequest;
+  groupGridRequest = GroupGridRequest;
+  userGridStateRequest = UserGridStateRequest;
+  lookupResourceRequest = LookupResourceRequest;
+  groupGridStateRequest = GroupGridStateRequest;
+  lookupType = ELookupType;
+  userLookupOptions = EUserLookupOptions;
+  resourceRequest = resourceRequest;
+  noteText = '';
+
   public claimDeletionActivationForm: FormGroup;
 
   constructor(
@@ -30,7 +90,42 @@ export class ClaimDeletionSectionComponent implements OnInit {
     private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
     public config: ConfigurationsetupService,
-    private messageService:MessageService) { }
+    private messageService: MessageService) {
+    let url = '';
+
+    url = this.helper.getCodesPath(baseUsersPath);
+    this.userGridRequest.url = url;
+    this.userGridRequest.params = new HttpParams()
+      .set('start', '0');
+
+    url = this.helper.getCodesPath(baseUsersPath);
+    this.myUserGridRequest.url = url;
+    this.myUserGridRequest.params = new HttpParams()
+      .set('start', '0')
+      .set('view', 'myuser');
+
+    url = '';
+    url = this.helper.getCodesPath(baseGroupsPath);
+    this.groupGridRequest.url = url;
+    this.groupGridRequest.params = new HttpParams()
+      .set('start', '0');
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'userlookupmultitextnew'));
+    this.userGridStateRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.BaseGridStateURL.replace('{gridid}', 'grouplookupmultitextnew'));
+    this.groupGridStateRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
+    this.resourceRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '559'));
+    this.lookupResourceRequest.url = url;
+  }
 
   ngOnInit() {
     this.claimDeletionActivationForm = this.fb.group({
@@ -45,37 +140,25 @@ export class ClaimDeletionSectionComponent implements OnInit {
       this.disabled = true;
     }
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
-      if (val && !this.isConfirmation) {
-        const options = {
-          title: this.resources.useClaimDelToolHeadingMessage,
-          message: this.resources.useClaimDelToolMessage,
-          cancelText: this.config.configservice.Resource.cancelButtonText,
-          confirmText: this.config.configservice.Resource.okayButtonText
-        };
-        this.confirmationDialogService.confirm(options);
-        this.confirmationDialogService.confirmed().subscribe(confirmed => {
-          if (confirmed) {
-            this.disabled = false;
-            this.isVisible = true;
-            this.activateValue = true;
-            this.moduleName = 'useClaimDelTool';
-            this.label = this.resources.lblUseClaimDelTool;
-            this.isConfirmation = true;
-          } else {
-            this.isVisible = false;
-            this.activateValue = false;
-            this.moduleName = '';
-            this.disabled = true;
-          }
-        });
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useClaimDelTool';
+        this.label = this.resources.lblUseClaimDelTool;
+        this.isConfirmation = true;
+        this.noteText = this.resources.useClaimDelToolMessage;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+        this.label = this.resources.lblUseClaimDelTool;
+        this.isConfirmation = true;
+        this.noteText = '';
       }
-      this.isConfirmation = false;
-      if(this.parentFormGroup.get('useClaimDelTool').value)
-      {
+      if (this.parentFormGroup.get('useClaimDelTool').value) {
         this.disabled = false;
-      }
-      else
-      this.disabled = true;
+      } else
+        this.disabled = true;
     });
   }
 
@@ -113,9 +196,9 @@ export class ClaimDeletionSectionComponent implements OnInit {
     this.helper.saveClaimDeletionUsers(selectedUsers).subscribe((response) => {
       if (response) {
         this.messageService.Success(this.resources.savedsuccessfully);
+        this.usersPopupisVisible = false;
       }
     });
-
   }
 
 }
