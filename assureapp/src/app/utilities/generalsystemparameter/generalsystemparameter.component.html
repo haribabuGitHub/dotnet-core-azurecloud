@@ -1,8 +1,8 @@
 <modal-form>
-  <form aria-describedby="header1" [formGroup]="generalsettingForm">
-    <div style="padding: 1.2em;" class="content_wrapper container-fluid" [markjsHighlight]="searchTerm"
+  <form aria-describedby="header1" [formGroup]="generalsettingForm" style="height: 100%;">
+    <div style="padding: 1.2em;" class="content_wrapper container-fluid" style="margin: 0px;padding: 0px;height: 100%;" [markjsHighlight]="searchTerm"
       [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
-      <div class="row">
+      <div class="row" style="margin:0px;">
         <div id="header1" tabindex="" class="col-md-11 iconPostionLft" role="heading"
           [attr.aria-label]="resources?.lblGenSysHeading">
           <h5>{{resources?.lblGenSysHeading}}</h5>
@@ -15,7 +15,7 @@
           </div>
         </div>
       </div>
-      <mat-tab-group animationDuration="900ms" (selectedTabChange)="tabSelection($event)" dynamicHeight>
+      <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)" >
         <mat-tab name="claims" [attr.aria-label]="resources?.lblTabSysSettings">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
@@ -26,17 +26,17 @@
 
             </a>
           </ng-template>
-          <div class="card-body card-body-display">
-            <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100">
+              <div class="card h-100 card-body-padding">
                 <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList"
                   [currentselection]="systemSectionList[0]" (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
-            <div class="col-12 col-xl-9 mb-4">
-              <div class="card sys-content-section">
+            <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+              <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'claimsetting'">
                     <app-claimsection [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -99,17 +99,17 @@
               </mat-icon>
             </a>
           </ng-template>
-          <div class="card-body card-body-display">
-            <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100">
+              <div class="card h-100 card-body-padding">
                 <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList"
                   (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
-            <div class="col-12 col-xl-9 mb-4">
-              <div class="card h-100">
+            <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+              <div class="card h-100 card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'empgeneralsetting'">
                     <app-employeegeneral-section [resources]="resources" [parentFormGroup]="generalsettingForm">
@@ -137,17 +137,17 @@
                 ` </mat-icon>
             </a>
           </ng-template>
-          <div class="card-body card-body-display">
-            <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100">
+              <div class="card h-100 card-body-padding">
                 <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList"
                   (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
-            <div class="col-12 col-xl-9 mb-4">
-              <div class="card h-100">
+            <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+              <div class="card h-100 card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'diarySetting'">
                     <app-diary-section [onLoad]="isFormDataLoaded" [resources]="resources"
@@ -179,17 +179,17 @@
                 ` </mat-icon>
             </a>
           </ng-template>
-          <div class="card-body card-body-display">
-            <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card claims-content-section">
+              <div class="card claims-content-section card-body-padding">
                 <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
                   (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
-            <div class="col-12 col-xl-9 mb-4">
-              <div class="card claims-content-section" >
+            <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+              <div class="card claims-content-section card-content-align" >
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'brsmodule'">
                     <app-brs-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-brs-section>
@@ -295,17 +295,17 @@
                 ` </mat-icon>
             </a>
           </ng-template>
-          <div class="card-body card-body-display">
-            <div class="col-md-3 col-sm-12 col-xs-12 mb-4" [class.device-section]="hideSection"
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100">
+              <div class="card h-100 card-body-padding">
                 <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"
                   [currentselection]="thirdPartySectionList.get(0)" (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
-            <div class="col-12 col-xl-9 mb-4">
-              <div class="card h-100">
+            <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+              <div class="card h-100 card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'imagerightmodule'">
                     <app-image-right-section [resources]="resources" [parentFormGroup]="generalsettingForm">

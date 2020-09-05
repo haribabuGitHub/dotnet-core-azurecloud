@@ -3,13 +3,15 @@
 <app-error *ngIf="error"></app-error>
 <app-header *ngIf="!error"></app-header>
 <mat-sidenav-container *ngIf="!error" class="sidecontainer">
-  <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
+  <mat-sidenav style="display: inline-block;  height: 100%;  visibility: visible;  transform: none;  visibility: visible;padding: 10px;" #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
     <app-sidenav></app-sidenav>
   </mat-sidenav>
 
 
-  <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content">
-    <app-navigation-bar></app-navigation-bar>
+  <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content mat-main-content">
+    <app-navigation-bar style="  max-height: 55px;height: 55px;
+    display: inline-block;
+    width: 100%;"></app-navigation-bar>
 
     <!-- <div style="   color: black;
   background: white;  display: flex;
@@ -40,7 +42,7 @@
       </div>
 
     </div> -->
-    <div style="position:relative;padding:0px;">
+    <div style="position:relative;padding:0px;height: calc(100% - 55px);">
       <router-outlet></router-outlet>
     </div>
   </mat-sidenav-content>

@@ -1,9 +1,10 @@
-.sidecontainer {
-  position: absolute;
-  top: 55px;
+.sidecontainer {  
   bottom: 0;
   left: 0;
   right: 0;
+  height: calc(100vh - 85px);
+  max-height: calc(100vh - 85px);
+  overflow: hidden;
 }
 
 .sidenav {
@@ -130,7 +131,10 @@
   margin-bottom: 4%;
   margin-top: 0%;
 }
-
+.mat-main-content{
+  height: 100%;
+    padding: 10px;
+}
 /*
 .example-footer {
   position: fixed;
