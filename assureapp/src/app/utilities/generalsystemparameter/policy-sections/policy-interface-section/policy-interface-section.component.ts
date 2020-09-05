@@ -4,7 +4,6 @@ import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/cor
 import { pairwise, startWith } from 'rxjs/operators'
 import { Subscription} from 'rxjs'
 import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
-import { EventEmitter } from 'protractor';
 
 
 @Component({
