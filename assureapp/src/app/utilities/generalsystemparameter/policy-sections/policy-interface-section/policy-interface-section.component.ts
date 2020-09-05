@@ -1,7 +1,10 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
-import { ConfirmationDialogService,ConfigurationsetupService } from 'dxc-claims-lib';
+import { pairwise, startWith } from 'rxjs/operators'
+import { Subscription} from 'rxjs'
+import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { EventEmitter } from 'protractor';
 
 
 @Component({
@@ -15,15 +18,15 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
   isConfirmation = false;
+  allowPolicySearchSubscription:Subscription;
 
   constructor(private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
-    public config:ConfigurationsetupService) { }
+    public config: ConfigurationsetupService) { }
 
   ngOnInit() {
-    if(this.parentFormGroup.get('usePolicyInterface').value !== undefined &&
-    this.parentFormGroup.get('usePolicyInterface').value == true)
-    {
+    if (this.parentFormGroup.get('usePolicyInterface').value !== undefined &&
+      this.parentFormGroup.get('usePolicyInterface').value == true) {
       this.parentFormGroup.get('allowPolicySearch').enable();
       this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
       this.parentFormGroup.get('useHCLOB').enable();
@@ -58,24 +61,22 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('enableTPAAccess').setValue(false);
     }
 
-    if(this.parentFormGroup.get('isFinancialkeyPolicyType').value && this.parentFormGroup.get('usePolicyInterface').value){
+    if (this.parentFormGroup.get('isFinancialkeyPolicyType').value && this.parentFormGroup.get('usePolicyInterface').value) {
       this.parentFormGroup.get('allowPolicySearch').enable();
     }
-    else
-    {
+    else {
       this.parentFormGroup.get('allowPolicySearch').disable();
       this.parentFormGroup.get('allowPolicySearch').setValue(false);
     }
 
     this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
-        if(this.parentFormGroup.get('isFinancialkeyPolicyType').value){
+        if(this.parentFormGroup.get('isFinancialkeyPolicyType').value) {
           this.parentFormGroup.get('allowPolicySearch').enable();
         } else {
           this.parentFormGroup.get('allowPolicySearch').disable();
           this.parentFormGroup.get('allowPolicySearch').setValue(false);
         }
-        
         this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
         // this.parentFormGroup.get('fnolReserve').enable();
         this.parentFormGroup.get('policySearchCount').enable();
@@ -106,25 +107,26 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
 
       }
     });
-
-    this.parentFormGroup.get('allowPolicySearch').valueChanges.subscribe((val) => {
-      if (val && !this.isConfirmation) {
-        const options = {
-          title: this.resources.allowPolicySearchHeadingMessage,
-          message: this.resources.allowPolicySearchMessage,
-          cancelText: this.config.configservice.Resource.cancelButtonText,
-          confirmText: this.config.configservice.Resource.okayButtonText
-        };
-        this.confirmationDialogService.confirm(options);
-        this.confirmationDialogService.confirmed().subscribe(confirmed => {
-          if (confirmed) {
-            this.isConfirmation = true;
-            this.parentFormGroup.get('allowPolicySearch').setValue(true);
-          }
-        });
-      }
-    this.isConfirmation = false;
-    });
+    
+    this.allowPolicySearchSubscription = this.parentFormGroup.get('allowPolicySearch')
+      .valueChanges
+      .pipe(startWith(null), pairwise())
+      .subscribe(([prev, next]: [any, any]) => {
+        if (prev === false && next === true) {
+          const options = {
+            title: this.resources.allowPolicySearchHeadingMessage,
+            message: this.resources.allowPolicySearchMessage,
+            cancelText: this.config.configservice.Resource.cancelButtonText,
+            confirmText: this.config.configservice.Resource.okayButtonText
+          };
+          this.confirmationDialogService.confirm(options);
+          this.confirmationDialogService.confirmed().subscribe(confirmed => {
+            if (!confirmed) {
+              this.parentFormGroup.get('allowPolicySearch').setValue(false);
+            }
+          });
+        }
+      });
   }
 
   onChange = (name, value) => {
@@ -149,5 +151,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.getPolicySearchOptions = this.helper.policySearchOptions;
     }
   }
-
+  ngOnDestroy() {
+    this.allowPolicySearchSubscription.unsubscribe();
+  }
 }
