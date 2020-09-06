@@ -1,5 +1,4 @@
-<dxc-claims-dialog #activationdialog [isCloseVisible]="isCloseVisible"
-  (onCloseClick)="closeActivationDialog()">
+<dxc-claims-dialog #activationdialog [isCloseVisible]="isCloseVisible" (onCloseClick)="closeActivationDialog()">
   <div class="modal-content" style="position: inherit;">
     <div class="modal-header">
       <dxc-claims-label [text]="'Activation Code -'+ label"></dxc-claims-label>
@@ -8,11 +7,8 @@
       <div class="modal-body">
         <div class="row">
           <div class="col-md-12">
-            <a (click)="activationCodeBlurEvent($event)" disabled="licenceActivationForm.invalid">
-              <span class="material-icons btnValidate" matTooltip="Validate">
-                check_circle_outline
-              </span>
-            </a>
+            <dxc-claims-button iconname="check_circle_outline" matTooltip="Validate" tabindex="0"
+              disabled="licenceActivationForm.invalid" (click)="activationCodeBlurEvent($event)"></dxc-claims-button>
           </div>
         </div>
         <div class="row">
