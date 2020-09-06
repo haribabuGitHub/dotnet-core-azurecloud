@@ -60,31 +60,7 @@ export class DocumentGeneralSectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.parentFormGroup.get('usePaperVisionInterface').valueChanges.subscribe((val) => {
-      if (val) {
-        this.isVisible = true;
-        this.activateValue = true;
-        this.moduleName = 'usePaperVisionInterface';
-        this.label = this.resources.lblUsePaperVisionDocSys;
-      } else {
-        this.isVisible = false;
-        this.activateValue = false;
-        this.moduleName = '';
-      }
-    });
 
-    this.parentFormGroup.get('useMediaViewInterface').valueChanges.subscribe((val) => {
-      if (val) {
-        this.isVisible = true;
-        this.activateValue = true;
-        this.moduleName = 'useMediaViewInterface';
-        this.label = this.resources.lblUseMediaViewInf;
-      } else {
-        this.isVisible = false;
-        this.activateValue = false;
-        this.moduleName = '';
-      }
-    });
   }
 
   closeClick = (val: { [key: string]: string }) => {
