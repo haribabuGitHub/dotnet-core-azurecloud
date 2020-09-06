@@ -718,7 +718,7 @@ export class GeneralsystemparameterService {
       isValidForm = false;
     }
 	
-    if (formgroup.controls.useProgressNotesUsingOutlook.value && formgroup.controls.noteTypeForMail.value.id <= 0) {
+    if (formgroup.controls.useProgressNotesUsingOutlook.value && (formgroup.controls.noteTypeForMail.value.id == undefined || formgroup.controls.noteTypeForMail.value.id <= 0)) {
       this.messageService.Error(resources.msgnoteTypeForMail);
       isValidForm = false;
     }
