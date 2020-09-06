@@ -94,7 +94,9 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     resultLookupDisplayFn: (item: T) => "";
     rowSelection: () => void;
     calcGridWidth: () => void;
+    private _clearFilter;
     private _filter;
     private setResult;
+    private filterFn;
     private configureFilteredOptions;
 }

@@ -8,7 +8,7 @@ import { FormControl } from '@angular/forms';
 import { COMMA, ENTER, T } from '@angular/cdk/keycodes';
 import { MatAutocompleteSelectedEvent, MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatChipInputEvent } from '@angular/material/chips';
-import { Observable, of } from 'rxjs';
+import { Observable, of, observable } from 'rxjs';
 import { map, startWith, debounceTime, distinctUntilChanged, switchMap, filter, catchError, finalize } from 'rxjs/operators';
 import { LookupService } from '../../../services/lookup/lookup.service';
 import { EventType, RowSelectionType, IEventResponse } from '../../../models/grid/grid.model';
@@ -314,6 +314,13 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
     }, 0);
   }
 
+  private _clearFilter(): Observable<T[]> {
+    let list: any = [];
+    return list.filter(option => {
+      return this.displayFn(option);
+    });
+  }
+
   private _filter(val: string): Observable<T[]> {
 
     // Add Querystring parms for Auto-complete
@@ -384,25 +391,36 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
     }
   }
 
+  private filterFn = this.lookupCtrl.valueChanges.pipe(
+    debounceTime(400),
+    distinctUntilChanged(),
+    switchMap((value) => {
+      if (value !== null && value !== '') {
+        if (value.length >= this.typeAheadLength) {
+          return this._filter(value);
+        } else {
+          this.filteredOptions = new Observable<T[]>();
+          setTimeout(() => {
+            this.filteredOptions = this.filterFn;
+          });
+        }
+      } else {
+        this.filteredOptions = new Observable<T[]>();
+        setTimeout(() => {
+          this.filteredOptions = this.filterFn;
+        });
+      }
+    }),
+    finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
+  );
+
+
   private configureFilteredOptions() {
 
     if (this.mode === Mode.SELECT) {
       this.filteredOptions = this._filter('');
     } else {
-      this.filteredOptions = this.lookupCtrl.valueChanges.pipe(
-        debounceTime(400),
-        distinctUntilChanged(),
-        switchMap((value) => {
-          if (value !== null && value !== '') {
-            if (value.length >= this.typeAheadLength) {
-              return this._filter(value);
-            }
-          } else {
-            return new Observable<T[]>();
-          }
-        }),
-        finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
-      );
+      this.filteredOptions = this.filterFn;
     }
   }
 
