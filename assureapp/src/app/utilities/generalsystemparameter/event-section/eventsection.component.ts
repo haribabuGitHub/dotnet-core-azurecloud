@@ -47,7 +47,7 @@ export class EventsectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) {
     let url = '';
 
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'EVENT_TYPE'));
     this.eventTypeRequest.url = url;
 
     url = '';
