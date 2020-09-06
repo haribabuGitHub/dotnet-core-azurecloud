@@ -6,8 +6,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder } from '@angular/forms';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientModule, HTTP_INTERCEPTORS, HttpParams } from '@angular/common/http';
-import { tap, startWith, map, distinctUntilChanged, delay, finalize, debounceTime, switchMap, take } from 'rxjs/operators';
-import { Subject, BehaviorSubject, of, Observable } from 'rxjs';
+import { tap, startWith, map, distinctUntilChanged, delay, debounceTime, switchMap, finalize, take } from 'rxjs/operators';
+import { Subject, BehaviorSubject, Observable, of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { CognitoUserPool, CognitoIdToken, CognitoAccessToken, CognitoUserSession, CognitoUser, CognitoRefreshToken } from 'amazon-cognito-identity-js';
@@ -7308,6 +7308,38 @@ class BaselookupComponent {
                 }
             }), 0);
         });
+        this.filterFn = this.lookupCtrl.valueChanges.pipe(debounceTime(400), distinctUntilChanged(), switchMap((/**
+         * @param {?} value
+         * @return {?}
+         */
+        (value) => {
+            if (value !== null && value !== '') {
+                if (value.length >= this.typeAheadLength) {
+                    return this._filter(value);
+                }
+                else {
+                    this.filteredOptions = new Observable();
+                    setTimeout((/**
+                     * @return {?}
+                     */
+                    () => {
+                        this.filteredOptions = this.filterFn;
+                    }));
+                }
+            }
+            else {
+                this.filteredOptions = new Observable();
+                setTimeout((/**
+                 * @return {?}
+                 */
+                () => {
+                    this.filteredOptions = this.filterFn;
+                }));
+            }
+        })), finalize((/**
+         * @return {?}
+         */
+        () => { this.lookupEvent.emit(EAction.ONREADY); })));
         console.log('this.type', this.lookupType);
     }
     /**
@@ -7462,6 +7494,21 @@ class BaselookupComponent {
     }
     /**
      * @private
+     * @return {?}
+     */
+    _clearFilter() {
+        /** @type {?} */
+        let list = [];
+        return list.filter((/**
+         * @param {?} option
+         * @return {?}
+         */
+        option => {
+            return this.displayFn(option);
+        }));
+    }
+    /**
+     * @private
      * @param {?} val
      * @return {?}
      */
@@ -7577,23 +7624,7 @@ class BaselookupComponent {
             this.filteredOptions = this._filter('');
         }
         else {
-            this.filteredOptions = this.lookupCtrl.valueChanges.pipe(debounceTime(400), distinctUntilChanged(), switchMap((/**
-             * @param {?} value
-             * @return {?}
-             */
-            (value) => {
-                if (value !== null && value !== '') {
-                    if (value.length >= this.typeAheadLength) {
-                        return this._filter(value);
-                    }
-                }
-                else {
-                    return new Observable();
-                }
-            })), finalize((/**
-             * @return {?}
-             */
-            () => { this.lookupEvent.emit(EAction.ONREADY); })));
+            this.filteredOptions = this.filterFn;
         }
     }
 }
@@ -7782,6 +7813,11 @@ if (false) {
     BaselookupComponent.prototype.rowSelection;
     /** @type {?} */
     BaselookupComponent.prototype.calcGridWidth;
+    /**
+     * @type {?}
+     * @private
+     */
+    BaselookupComponent.prototype.filterFn;
     /**
      * @type {?}
      * @private
