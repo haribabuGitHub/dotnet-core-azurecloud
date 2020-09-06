@@ -2199,6 +2199,7 @@
                 enableServerSideSorting: false,
                 enableServerSideFilter: false,
                 floatingFilter: true,
+                accentedSort: true,
                 rowHeight: 35,
                 context: {
                     componentParent: option
