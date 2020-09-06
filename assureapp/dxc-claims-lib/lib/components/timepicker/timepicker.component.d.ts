@@ -11,6 +11,7 @@ export declare class TimepickerComponent implements OnInit, ControlValueAccessor
     defaultTime: string;
     userTime: string;
     value: string;
+    _format: number;
     onTouched: () => void;
     onChangeRegister: (val: any) => void;
     constructor();
