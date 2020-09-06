@@ -40,7 +40,7 @@
         <form [formGroup]="crudOpertaionForm" (ngSubmit)="rowsave(element)" class="form-width">
           <div class="group-button">
             <div>
-              <dxc-claims-button iconname="save" [title]="globalResource.save" (onclick)="rowsave(element)">
+              <dxc-claims-button iconname="save" [title]="globalResource.save" (onclick)="rowsave(element)" class="save-icon-align">
               </dxc-claims-button>
             </div>
             <a href="javascript:void(0);" [matTooltip]="globalResource.close" class="tpa-closeicon-border icon-dxc icon-dxc-border icon-primary close-icon"
