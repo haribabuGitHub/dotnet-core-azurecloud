@@ -538,15 +538,17 @@ export class GeneralsystemparameterService {
 
   getclaimModuleSectionList(resource) {
     const assureClaimModuleSectionList = List<any>([
+      { name: 'brsmodule', title: resource.brsmodule },
       { name: 'activitylogmodule', title: resource.activitylogmodule },
       { name: 'billingmodule', title: resource.billingmodule },
-      { name: 'brsmodule', title: resource.brsmodule },
+      { name: 'casemgt', title: resource.casemgtsection },
+      { name: 'papervision', title: resource.papervision },
+      { name: 'mediainterface', title: resource.mediainterface },
       { name: 'claimdeletion', title: resource.claimdeletion },
       { name: 'claimdesktop', title: resource.claimdesktop },
       { name: 'cluereportingmodule', title: resource.cluereportingmodule },
       { name: 'datacollectionsetting', title: resource.datacollectionsetting },
       { name: 'documentsettingmodule', title: resource.documentsearchsettingmodule },
-      { name: 'emailsettingmodule', title: resource.emailsettingmodule },
       { name: 'entitycleanuputility', title: resource.entitycleanuputility },
       { name: 'evaluationmode', title: resource.evaluationmode },
       { name: 'fraudanalytics', title: resource.fraudanalytics },
@@ -567,16 +569,15 @@ export class GeneralsystemparameterService {
 
   getdDiaryTextSectionList(resource) {
     const diaryTextSectionList = List<any>([
+      { name: 'adjtextsetting', title: resource.adjtextsetting },
       { name: 'diarySetting', title: resource.diarySetting },
       { name: 'freetextSetting', title: resource.freetextSetting },
-      { name: 'adjtextsetting', title: resource.adjtextsetting },
       { name: 'noteSetting', title: resource.noteSetting }]);
     return diaryTextSectionList;
   }
 
 
   getThidPartySectionList(resource) {
-
     const thirdPartySectionList = List<any>([
       { name: 'amalimodule', title: resource.amalimodule },
       { name: 'digital360module', title: resource.digital360module },
@@ -722,7 +723,7 @@ export class GeneralsystemparameterService {
       this.messageService.Error(resources.msgnoteTypeForMail);
       isValidForm = false;
     }
-	
+
     //digital360
     if (formgroup.controls.useDigital360.value && formgroup.controls.eventTypeCode360.value.id <= 0) {
       this.messageService.Error(resources.selecteventTypeCode360);

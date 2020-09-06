@@ -1,7 +1,7 @@
 <modal-form>
   <form aria-describedby="header1" [formGroup]="generalsettingForm" style="height: 100%;">
-    <div style="padding: 1.2em;" class="content_wrapper container-fluid" style="margin: 0px;padding: 0px;height: 100%;" [markjsHighlight]="searchTerm"
-      [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div style="padding: 1.2em;" class="content_wrapper container-fluid" style="margin: 0px;padding: 0px;height: 100%;"
+      [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
       <div class="row" style="margin:0px;">
         <div id="header1" tabindex="" class="col-md-11 iconPostionLft" role="heading"
           [attr.aria-label]="resources?.lblGenSysHeading">
@@ -15,7 +15,7 @@
           </div>
         </div>
       </div>
-      <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)" >
+      <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)">
         <mat-tab name="claims" [attr.aria-label]="resources?.lblTabSysSettings">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
@@ -80,7 +80,7 @@
                       [parentFormGroup]="generalsettingForm">
                     </app-document-general-section>
                   </ng-container>
-				   <ng-container *ngIf="selectedSectionName === 'tpaimportsetting'">
+                  <ng-container *ngIf="selectedSectionName === 'tpaimportsetting'">
                     <app-tpa-import-section [onLoad]="isFormDataLoaded" [resources]="resources"
                       [parentFormGroup]="generalsettingForm">
                     </app-tpa-import-section>
@@ -189,13 +189,26 @@
               </div>
             </div>
             <div class="col-12 col-xl-9 mb-4 card-body-right-content">
-              <div class="card claims-content-section card-content-align" >
+              <div class="card claims-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'brsmodule'">
                     <app-brs-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-brs-section>
                   </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'casemgt'">
+                    <app-casemanagement-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-casemanagement-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'papervision'">
+                    <app-papervision-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-papervision-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'mediainterface'">
+                    <app-mediainterface-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-mediainterface-section>
+                  </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'fraudanalytics'">
-                    <app-fraud-analytics-suite [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    <app-fraud-analytics-suite [onLoad]="isFormDataLoaded" [resources]="resources"
+                      [parentFormGroup]="generalsettingForm">
                     </app-fraud-analytics-suite>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'medicalmgtmodule'">
@@ -249,7 +262,8 @@
                     </app-billing-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'claimdeletion'">
-                    <app-claim-deletion-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    <app-claim-deletion-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                      [parentFormGroup]="generalsettingForm">
                     </app-claim-deletion-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'claimdesktop'">
@@ -280,7 +294,8 @@
                     <app-ofac-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-ofac-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'clientprogrammodule'">
-                    <app-client-program-section [resources]="resources" [parentFormGroup]="generalsettingForm"></app-client-program-section>
+                    <app-client-program-section [resources]="resources" [parentFormGroup]="generalsettingForm">
+                    </app-client-program-section>
                   </ng-container>
                 </div>
               </div>

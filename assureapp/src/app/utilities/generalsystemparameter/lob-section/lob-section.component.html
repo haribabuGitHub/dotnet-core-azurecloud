@@ -1,13 +1,5 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
-    <div class="col-md-4">
-      <dxc-claims-label id="lbl_useCaseMgmt" [text]="resources.lblUseCaseMgmt"></dxc-claims-label>
-      <div>
-        <dxc-claims-checkbox labelPosition="after" id="useCaseMgmt" arialabelledby="lbl_useCaseMgmt" formControlName="useCaseMgmt">
-        </dxc-claims-checkbox>
-      </div>
-    </div>
     <div class="col-md-4">
       <dxc-claims-label id="lbl_useGCLOB" [text]="resources.lblUseGC"></dxc-claims-label>
       <div>
@@ -19,6 +11,13 @@
       <dxc-claims-label id="lbl_useDILOB" [text]="resources.lblUseNonOcc"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useDILOB" arialabelledby="lbl_useDILOB" formControlName="useDILOB">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_useLCLOB" [text]="resources.lblUseLF"></dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="useLCLOB" arialabelledby="lbl_useLCLOB" formControlName="useLCLOB">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -51,13 +50,6 @@
       <dxc-claims-label id="lbl_useHCLOB" [text]="resources.lblUseHC"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useHCLOB" arialabelledby="lbl_useHCLOB" formControlName="useHCLOB">
-        </dxc-claims-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <dxc-claims-label id="lbl_useLCLOB" [text]="resources.lblUseLF"></dxc-claims-label>
-      <div>
-        <dxc-claims-checkbox labelPosition="after" id="useLCLOB" arialabelledby="lbl_useLCLOB" formControlName="useLCLOB">
         </dxc-claims-checkbox>
       </div>
     </div>

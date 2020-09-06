@@ -1,3 +1,4 @@
+import { SortByPipe } from './../core/pipes/sort.pipe';
 import { ClaimdesktopSectionComponent } from './generalsystemparameter/claimdesktop-section/claimdesktop-section.component';
 import { IsRequired } from './../core/validators/validation';
 import { ModalFormComponent } from './../core/components/modal-form.component';
@@ -77,6 +78,9 @@ import { DocumentGeneralSectionComponent } from './generalsystemparameter/docume
 import { NgxMarkjsModule } from 'ngx-markjs';
 import { AmailSectionComponent } from './generalsystemparameter/amail-section/amail-section.component';
 import { ClientProgramSectionComponent } from './generalsystemparameter/client-program-section/client-program-section.component';
+import { CasemanagementSectionComponent } from './generalsystemparameter/casemanagement-section/casemanagement-section.component';
+import { PapervisionSectionComponent } from './generalsystemparameter/papervision-section/papervision-section.component';
+import { MediainterfaceSectionComponent } from './generalsystemparameter/mediainterface-section/mediainterface-section.component';
 
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
@@ -90,7 +94,7 @@ import { ClientProgramSectionComponent } from './generalsystemparameter/client-p
     ClueReportingSectionComponent, LobSectionComponent, DataColectionSectionComponent,
     EmailModuleSectionComponent, BillingSectionComponent, VssSectionComponent, ActivityLogSectionComponent,
     ScriptEditorSectionComponent, RuleEngineSectionComponent, PolicyInterfaceSectionComponent,
-    OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent,TpaImportSectionComponent,
+    OfacSectionComponent, ImageRightSectionComponent, ViewPostSectionComponent, TpaImportSectionComponent,
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent,
     ClueReportingSectionComponent, ActivationcodeComponent, MemoheightComponent, TaskManagerSectionComponent,
@@ -99,7 +103,13 @@ import { ClientProgramSectionComponent } from './generalsystemparameter/client-p
     ClaimdesktopSectionComponent,
     TokenAccessSectionComponent,
     AmailSectionComponent,
-    MedicalManagementSectionComponent, UtilityMenuComponent, MenuComponent, IsRequired, TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent, FraudAnalyticsSuiteComponent, TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent, AmailSectionComponent, ClientProgramSectionComponent
+    MedicalManagementSectionComponent,
+    UtilityMenuComponent, MenuComponent, IsRequired,
+    TempAccessComponent, EvaluationDurationComponent,
+    EntityCleanupUtilityComponent,
+    FraudAnalyticsSuiteComponent,
+    TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent,
+    AmailSectionComponent, ClientProgramSectionComponent, SortByPipe, CasemanagementSectionComponent, PapervisionSectionComponent, MediainterfaceSectionComponent
   ],
   imports: [
     CommonModule,

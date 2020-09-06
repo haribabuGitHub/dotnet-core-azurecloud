@@ -1,36 +1,17 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <dxc-claims-label id="lbl_usePaperVisionInterface" [text]="resources?.lblUsePaperVisionDocSys">
-      </dxc-claims-label>
-      <div>
-        <dxc-claims-checkbox id="usePaperVisionInterface" arialabelledby="lbl_usePaperVisionInterface"
-          labelPosition="after" formControlName="usePaperVisionInterface">
-        </dxc-claims-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <dxc-claims-label id="lbl_useMediaViewInterface" [text]="resources?.lblUseMediaViewInf">
-      </dxc-claims-label>
-      <div>
-        <dxc-claims-checkbox id="useMediaViewInterface" arialabelledby="lbl_useMediaViewInterface"
-          labelPosition="after" formControlName="useMediaViewInterface">
-        </dxc-claims-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
       <dxc-claims-label id="lbl_canvasDocumentType" [text]="resources?.lblCanvasDoctype">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup id="canvasDocumentType" arialabelledby="lbl_canvasDocumentType"
-          [mode]="lookupMode.GRID" [removeiconarialabel]="resources.lblRemoveBtn" [label]="resources.lblCanvasDoctype" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
+        <dxc-claims-code-lookup id="canvasDocumentType" arialabelledby="lbl_canvasDocumentType" [mode]="lookupMode.GRID"
+          [removeiconarialabel]="resources.lblRemoveBtn" [label]="resources.lblCanvasDoctype"
+          [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="canvasDocumentModelRequest" [resourcerequest]="resourceRequest"
           [gridstaterequest]="gridCodeStateRequest" formControlName="canvasDocumentType">
         </dxc-claims-code-lookup>
       </div>
     </div>
-  </div>
-  <div class="row">
     <div class="col-md-4">
       <dxc-claims-label id="lbl_claimLetterFlag" [text]="resources?.lblAckClmLetter">
       </dxc-claims-label>

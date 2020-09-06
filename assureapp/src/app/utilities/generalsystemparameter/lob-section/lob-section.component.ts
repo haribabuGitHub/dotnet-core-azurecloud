@@ -16,28 +16,14 @@ export class LobSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    if(this.parentFormGroup.get('usePolicyInterface').value !== undefined && 
-    this.parentFormGroup.get('usePolicyInterface').value == true)
-    {
+    if (this.parentFormGroup.get('usePolicyInterface').value !== undefined &&
+      this.parentFormGroup.get('usePolicyInterface').value == true) {
       this.parentFormGroup.get('useHCLOB').enable();
-    }
-    else
-    {
+    } else {
       this.parentFormGroup.get('useHCLOB').disable();
       this.parentFormGroup.get('useHCLOB').setValue(false);
     }
-    this.parentFormGroup.get('useCaseMgmt').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) {
-        this.isVisible = true;
-        this.activateValue = true;
-        this.moduleName = 'useCaseMgmt';
-        this.label = this.resources.lblUseCaseMgmt;
-      } else {
-        this.isVisible = false;
-        this.activateValue = false;
-        this.moduleName = '';
-      }
-    });
+
     this.parentFormGroup.get('useGCLOB').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.isVisible = true;
