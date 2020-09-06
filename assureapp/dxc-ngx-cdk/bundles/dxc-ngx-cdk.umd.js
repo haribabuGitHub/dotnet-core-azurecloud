@@ -2559,11 +2559,13 @@
             }
             this.onChange.emit($event.target.value);
             // this.autocompleteFunction($event.target.value);
-            if (this.value === undefined || this.value === null) {
-                this.renderedValue = $event.target.value;
-            }
-            else {
-                $event.target.value = this.renderedValue;
+            if (this.type !== 'number') {
+                if (this.value === undefined || this.value === null) {
+                    this.renderedValue = $event.target.value;
+                }
+                else {
+                    $event.target.value = this.renderedValue;
+                }
             }
         };
         /**
@@ -2957,7 +2959,14 @@
         function (event) {
             /** @type {?} */
             var initalValue = this._el.nativeElement.value;
-            this._el.nativeElement.value = initalValue.replace(/[^0-9]*/g, '');
+            /** @type {?} */
+            var isAllowDecimal = this._el.nativeElement.getAttribute('allowdecimalvalue');
+            if (isAllowDecimal !== null && !isAllowDecimal) {
+                this._el.nativeElement.value = initalValue.replace(/[^0-9]*/g, '');
+            }
+            else {
+                this._el.nativeElement.value = initalValue.replace(/[^0-9\.]/g, '');
+            }
             if (initalValue !== this._el.nativeElement.value) {
                 event.stopPropagation();
             }
