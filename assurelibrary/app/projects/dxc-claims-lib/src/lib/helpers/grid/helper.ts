@@ -34,7 +34,7 @@ export class Helper {
     return Immutable.fromJS(this.gridSelectedRows);
   }
 
-  clearGridSelectedRow(){
+  clearGridSelectedRow() {
     this.gridSelectedRows = Immutable.List([]);
   }
 
@@ -62,6 +62,7 @@ export class Helper {
       enableServerSideSorting: false,
       enableServerSideFilter: false,
       floatingFilter: true,
+      accentedSort: true,
       rowHeight: 35,
       context: {
         componentParent: option
