@@ -18,6 +18,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
   isConfirmation = false;
   allowPolicySearchSubscription:Subscription;
+  usePolicyInterfaceSubscription:Subscription;
 
   constructor(private helper: GeneralsystemparameterService,
     private confirmationDialogService: ConfirmationDialogService,
@@ -68,7 +69,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('allowPolicySearch').setValue(false);
     }
 
-    this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
+    this.usePolicyInterfaceSubscription = this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         if(this.parentFormGroup.get('isFinancialkeyPolicyType').value) {
           this.parentFormGroup.get('allowPolicySearch').enable();
@@ -111,7 +112,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       .valueChanges
       .pipe(startWith(null), pairwise())
       .subscribe(([prev, next]: [any, any]) => {
-        if (prev === false && next === true) {
+        if (!prev && next === true) {
           const options = {
             title: this.resources.allowPolicySearchHeadingMessage,
             message: this.resources.allowPolicySearchMessage,
@@ -152,5 +153,6 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   }
   ngOnDestroy() {
     this.allowPolicySearchSubscription.unsubscribe();
+    this.usePolicyInterfaceSubscription.unsubscribe();
   }
 }
