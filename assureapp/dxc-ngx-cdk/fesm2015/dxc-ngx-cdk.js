@@ -2536,7 +2536,7 @@ class DxcTextInputComponent {
             this.selectionEnd = $event.target.selectionEnd;
         }
         this.onChange.emit($event.target.value);
-        this.autocompleteFunction($event.target.value);
+        // this.autocompleteFunction($event.target.value);
         if (this.value === undefined || this.value === null) {
             this.renderedValue = $event.target.value;
         }
@@ -2743,7 +2743,7 @@ class DxcTextInputComponent {
 DxcTextInputComponent.decorators = [
     { type: Component, args: [{
                 selector: "dxc-input-text",
-                template: "\r\n<!-- <mat-form-field class=\"example-form-field\">\r\n  <input matInput type=\"text\"\r\n  [disabled]=\"disabled\" [formControl]=\"formControl\">\r\n</mat-form-field> -->\r\n<mat-form-field [class.invalid]=\"invalid\" [class.disabled]=\"disabled\" appearance=\"standard\"><span matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefix && !prefixIconSrc\">\r\n    {{ prefix }}</span><img matPrefix (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\" />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label><input matInput #dxcSingleInput [value]=\"renderedValue\"\r\n    (input)=\"onChanged($event)\" (blur)=\"onBlurHandle($event)\" (click)=\"onClickHandle($event)\" [required]=\"required\"\r\n    [name]=\"name\" [type]=\"type\" [errorStateMatcher]=\"matcher\" [placeholder]=\"placeholder\" [disabled]=\"disabled\" [formControl]=\"formControl\"\r\n    [attr.aria-label]=\"label\" [attr.aria-labelledby]=\"arialabelledby\" [attr.minLength]=\"minLength\" [attr.min]=\"min\"\r\n    [matTooltip]=\"toolTip\" [matTooltipPosition]=\"toolTipPosition\" [attr.max]=\"max\" [attr.maxLength]=\"maxLength\" /><span\r\n    matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\" *ngIf=\"suffix &&\r\n    !suffixIconSrc\">{{ suffix }}</span><img matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\" src=\"{{ suffixIconSrc }}\" />\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n<mat-autocomplete [class]=\"dxcAutocompleteMenu\" #auto=\"matAutocomplete\">\r\n  <ng-container *ngIf=\"!loading.getValue()\">\r\n    <mat-option (click)=\"onClickOption(option)\" *ngFor=\"let option of options\" [value]=\"option\">{{ option }}\r\n    </mat-option>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"loading.getValue()\">\r\n    <mat-option disabled=true>Searching... </mat-option>\r\n  </ng-container>\r\n</mat-autocomplete>\r\n",
+                template: "<mat-form-field [class.invalid]=\"invalid\" [class.disabled]=\"disabled\" appearance=\"standard\"><span matPrefix\r\n    (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefix && !prefixIconSrc\">\r\n    {{ prefix }}</span><img matPrefix (click)=\"onClickPrefixHandler($event)\" class=\"prefixElement\" *ngIf=\"prefixIconSrc\"\r\n    src=\"{{ prefixIconSrc }}\" />\r\n  <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n  <input matInput #dxcSingleInput [value]=\"renderedValue\" *ngIf=\"type === 'number'\" (input)=\"onChanged($event)\"\r\n    (blur)=\"onBlurHandle($event)\" (click)=\"onClickHandle($event)\" [required]=\"required\" [name]=\"name\" type=\"text\"\r\n    [errorStateMatcher]=\"matcher\" [placeholder]=\"placeholder\" [disabled]=\"disabled\" [formControl]=\"formControl\"\r\n    [attr.aria-label]=\"label\" [attr.aria-labelledby]=\"arialabelledby\" [attr.minLength]=\"minLength\" [attr.min]=\"min\"\r\n    [matTooltip]=\"toolTip\" step=\"any\" [matTooltipPosition]=\"toolTipPosition\" [attr.max]=\"max\"\r\n    [attr.maxLength]=\"maxLength\" numbersOnly />\r\n  <input matInput #dxcSingleInput [value]=\"renderedValue\" *ngIf=\"type !== 'number'\" (input)=\"onChanged($event)\"\r\n    (blur)=\"onBlurHandle($event)\" (click)=\"onClickHandle($event)\" [required]=\"required\" [name]=\"name\" [type]=\"type\"\r\n    [errorStateMatcher]=\"matcher\" [placeholder]=\"placeholder\" [disabled]=\"disabled\" [formControl]=\"formControl\"\r\n    [attr.aria-label]=\"label\" [attr.aria-labelledby]=\"arialabelledby\" [attr.minLength]=\"minLength\" [attr.min]=\"min\"\r\n    [matTooltip]=\"toolTip\" step=\"any\" [matTooltipPosition]=\"toolTipPosition\" [attr.max]=\"max\"\r\n    [attr.maxLength]=\"maxLength\" /><span matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\" *ngIf=\"suffix &&\r\n    !suffixIconSrc\">{{ suffix }}</span><img matSuffix (click)=\"onClickSuffixHandler($event)\" class=\"suffixElement\"\r\n    *ngIf=\"suffixIconSrc\" src=\"{{ suffixIconSrc }}\" />\r\n\r\n  <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n</mat-form-field>\r\n<mat-autocomplete [class]=\"dxcAutocompleteMenu\" #auto=\"matAutocomplete\">\r\n  <ng-container *ngIf=\"!loading.getValue()\">\r\n    <mat-option (click)=\"onClickOption(option)\" *ngFor=\"let option of options\" [value]=\"option\">{{ option }}\r\n    </mat-option>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"loading.getValue()\">\r\n    <mat-option disabled=true>Searching... </mat-option>\r\n  </ng-container>\r\n</mat-autocomplete>\r\n",
                 changeDetection: ChangeDetectionStrategy.OnPush,
                 providers: [CssUtils],
                 styles: [":host.dxc-light .mat-form-field.disabled{pointer-events:none}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-hint{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep.mat-focused .mat-form-field-empty mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light .mat-form-field.disabled ::ng-deep .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-light ::ng-deep .mat-form-field-underline{background-color:var(--black,#000)}:host.dxc-light ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty){color:var(--black,#000)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-hint{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-underline{background-color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--darkGrey,#666)}:host.dxc-light ::ng-deep .mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--darkRed,#d0011b)}:host.dxc-light ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--darkRed,#d0011b)}", ":host.dxc-dark .mat-hint,:host.dxc-dark mat-form-field,:host.dxc-dark mat-label{color:var(--lightGrey,#d9d9d9)}:host.dxc-dark input{caret-color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-focused .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep label.mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-hint{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-ripple,:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-underline{background-color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-empty mat-label{color:var(--white,#fff)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid.mat-focused .mat-form-field-empty mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark ::ng-deep .mat-form-field.mat-form-field-invalid .mat-form-field-label:not(.mat-form-field-empty) mat-label{color:var(--lightRed,#ff6161)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-prefix span,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-suffix span{color:var(--yellow,#ffed00)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-ripple{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid) ::ng-deep .mat-form-field-underline{background-color:var(--white,#fff)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled{pointer-events:none}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-hint,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep input{color:var(--darkGrey,#666)}:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-ripple,:host.dxc-dark .mat-form-field:not(.mat-form-field-invalid).disabled ::ng-deep .mat-form-field-underline{background-color:var(--darkGrey,#666)}:host.dxc-dark ::ng-deep .mat-form-field-label-wrapper .mat-form-field-label span{color:var(--lightRed,#ff6161)}"]
@@ -2930,6 +2930,51 @@ if (false) {
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/dxc-text-input/number-only.directive.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class NumberDirective {
+    /**
+     * @param {?} _el
+     */
+    constructor(_el) {
+        this._el = _el;
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    onInputChange(event) {
+        /** @type {?} */
+        const initalValue = this._el.nativeElement.value;
+        this._el.nativeElement.value = initalValue.replace(/[^0-9]*/g, '');
+        if (initalValue !== this._el.nativeElement.value) {
+            event.stopPropagation();
+        }
+    }
+}
+NumberDirective.decorators = [
+    { type: Directive, args: [{
+                selector: 'input[numbersOnly]'
+            },] }
+];
+/** @nocollapse */
+NumberDirective.ctorParameters = () => [
+    { type: ElementRef }
+];
+NumberDirective.propDecorators = {
+    onInputChange: [{ type: HostListener, args: ['input', ['$event'],] }]
+};
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    NumberDirective.prototype._el;
+}
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: lib/dxc-text-input/dxc-input-text.module.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -2937,7 +2982,9 @@ class DXCInputTextModule {
 }
 DXCInputTextModule.decorators = [
     { type: NgModule, args: [{
-                declarations: [DxcTextInputComponent],
+                declarations: [DxcTextInputComponent,
+                    NumberDirective
+                ],
                 imports: [
                     CommonModule,
                     ReactiveFormsModule,
@@ -7642,7 +7689,7 @@ class DxcTabbedSectionComponent {
         this.disableTabsRipple = false;
     }
     ;
-    
+    ;
     /**
      * @return {?}
      */
@@ -11168,5 +11215,5 @@ DxcResultsetTableModule.decorators = [
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 
-export { BaseRowDef, CDK_ROW_TEMPLATE, CDK_TABLE_TEMPLATE, DXCAlertModule, DXCDialogModule, DXCDropdownModule, DXCFooterModule, DXCHeaderModule, DXCInputTextModule, DXCSelectModule, DXCToggleModule, DXCUploadModule, DataRowOutlet, DxcAccordionComponent, DxcAccordionModule, DxcAlertComponent, DxcBoxComponent, DxcBoxModule, DxcButtonComponent, DxcButtonModule, DxcCardComponent, DxcCardModule, DxcCellDef, DxcCellOutlet, DxcCheckboxComponent, DxcCheckboxModule, DxcColumnDef, DxcDateComponent, DxcDateModule, DxcDialogComponent, DxcDropdownComponent, DxcFooterComponent, DxcHeaderComponent, DxcHeaderRowComponent, DxcHeadingComponent, DxcHeadingModule, DxcLinkComponent, DxcLinkModule, DxcPaginatorComponent, DxcPaginatorModule, DxcProgressbarComponent, DxcProgressbarModule, DxcRadioComponent, DxcRadioModule, DxcResultTable, DxcResultsetTableModule, DxcRowComponent, DxcRowDef, DxcSelectComponent, DxcSideNavModule, DxcSidenavComponent, DxcSidenavContentComponent, DxcSidenavMenuComponent, DxcSliderComponent, DxcSliderModule, DxcSpinnerComponent, DxcSpinnerModule, DxcSwitchComponent, DxcSwitchModule, DxcTabbedSectionComponent, DxcTabbedSectionModule, DxcTableComponent, DxcTableModule, DxcTabsComponent, DxcTabsModule, DxcTagComponent, DxcTagModule, DxcTextInputComponent, DxcToggleComponent, DxcUploadComponent, DxcWizardComponent, DxcWizardModule, HeaderOutlet, ScrollSpyModule, TableDataSource, ThemeModule, ThemeService, ScrollSpyDirective as ɵa, ThemeDirective as ɵb, CssUtils as ɵc, DxcTabComponent as ɵd, DxcDragAndDropComponent as ɵe, DxcFilePreviewComponent as ɵf, DxcFilesPreviewComponent as ɵg, DxcUploadButtonsComponent as ɵh, DxcFilesToUploadComponent as ɵi, DxcTransactionsComponent as ɵj, DxcTransactionComponent as ɵk, DxcStepComponent as ɵl, DXC_RESULTSET_TABLE as ɵm, PaginationService as ɵn, SortService as ɵo, Ordering as ɵp };
+export { BaseRowDef, CDK_ROW_TEMPLATE, CDK_TABLE_TEMPLATE, DXCAlertModule, DXCDialogModule, DXCDropdownModule, DXCFooterModule, DXCHeaderModule, DXCInputTextModule, DXCSelectModule, DXCToggleModule, DXCUploadModule, DataRowOutlet, DxcAccordionComponent, DxcAccordionModule, DxcAlertComponent, DxcBoxComponent, DxcBoxModule, DxcButtonComponent, DxcButtonModule, DxcCardComponent, DxcCardModule, DxcCellDef, DxcCellOutlet, DxcCheckboxComponent, DxcCheckboxModule, DxcColumnDef, DxcDateComponent, DxcDateModule, DxcDialogComponent, DxcDropdownComponent, DxcFooterComponent, DxcHeaderComponent, DxcHeaderRowComponent, DxcHeadingComponent, DxcHeadingModule, DxcLinkComponent, DxcLinkModule, DxcPaginatorComponent, DxcPaginatorModule, DxcProgressbarComponent, DxcProgressbarModule, DxcRadioComponent, DxcRadioModule, DxcResultTable, DxcResultsetTableModule, DxcRowComponent, DxcRowDef, DxcSelectComponent, DxcSideNavModule, DxcSidenavComponent, DxcSidenavContentComponent, DxcSidenavMenuComponent, DxcSliderComponent, DxcSliderModule, DxcSpinnerComponent, DxcSpinnerModule, DxcSwitchComponent, DxcSwitchModule, DxcTabbedSectionComponent, DxcTabbedSectionModule, DxcTableComponent, DxcTableModule, DxcTabsComponent, DxcTabsModule, DxcTagComponent, DxcTagModule, DxcTextInputComponent, DxcToggleComponent, DxcUploadComponent, DxcWizardComponent, DxcWizardModule, HeaderOutlet, ScrollSpyModule, TableDataSource, ThemeModule, ThemeService, ScrollSpyDirective as ɵa, ThemeDirective as ɵb, CssUtils as ɵc, NumberDirective as ɵd, DxcTabComponent as ɵe, DxcDragAndDropComponent as ɵf, DxcFilePreviewComponent as ɵg, DxcFilesPreviewComponent as ɵh, DxcUploadButtonsComponent as ɵi, DxcFilesToUploadComponent as ɵj, DxcTransactionsComponent as ɵk, DxcTransactionComponent as ɵl, DxcStepComponent as ɵm, DXC_RESULTSET_TABLE as ɵn, PaginationService as ɵo, SortService as ɵp, Ordering as ɵq };
 //# sourceMappingURL=dxc-ngx-cdk.js.map
