@@ -17,10 +17,21 @@ export class TimepickerComponent implements OnInit, ControlValueAccessor {
   @Output() defaultTimeChange = new EventEmitter<string>();
   @Input() arialabel = "";
   @Input() iconarialabel = "";
-  @Input() format = 24;
+  @Input()
+  get format() {
+    return this._format;
+  };
+  set format(val) {
+    if (val && parseInt(val.toString()) === parseInt(val.toString())) {
+      this._format = parseInt(val.toString());
+    }
+    else {
+      this._format = 24;
+    }
+  };
 
-  @Input() min:string = '00:00';
-  @Input() max:string = "23:59";
+  @Input() min: string = '00:00';
+  @Input() max: string = "23:59";
 
   @Input()
   get defaultTime() {
@@ -34,7 +45,7 @@ export class TimepickerComponent implements OnInit, ControlValueAccessor {
 
   userTime: string = '';
   value: string = "";
-
+  _format: number = 12;
   public onTouched: () => void = () => { };
   onChangeRegister = (val) => {
 
@@ -45,7 +56,7 @@ export class TimepickerComponent implements OnInit, ControlValueAccessor {
   ngOnInit() {
   }
 
-  timeChanged = (val: string) => {   
+  timeChanged = (val: string) => {
     this.defaultTime = this.convertTimeToUserFormat(val);
     this.onChangeRegister(this.defaultTime);
     this.defaultTimeChange.emit(val);

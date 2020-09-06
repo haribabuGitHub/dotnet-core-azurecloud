@@ -10482,11 +10482,11 @@
             this.defaultTimeChange = new core.EventEmitter();
             this.arialabel = "";
             this.iconarialabel = "";
-            this.format = 24;
             this.min = '00:00';
             this.max = "23:59";
             this.userTime = '';
             this.value = "";
+            this._format = 12;
             this.onTouched = (/**
              * @return {?}
              */
@@ -10507,6 +10507,30 @@
                 _this.defaultTimeChange.emit(val);
             });
         }
+        Object.defineProperty(TimepickerComponent.prototype, "format", {
+            get: /**
+             * @return {?}
+             */
+            function () {
+                return this._format;
+            },
+            set: /**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) {
+                if (val && parseInt(val.toString()) === parseInt(val.toString())) {
+                    this._format = parseInt(val.toString());
+                }
+                else {
+                    this._format = 24;
+                }
+            },
+            enumerable: true,
+            configurable: true
+        });
+        ;
+        ;
         Object.defineProperty(TimepickerComponent.prototype, "defaultTime", {
             get: /**
              * @return {?}
@@ -10672,8 +10696,6 @@
         /** @type {?} */
         TimepickerComponent.prototype.iconarialabel;
         /** @type {?} */
-        TimepickerComponent.prototype.format;
-        /** @type {?} */
         TimepickerComponent.prototype.min;
         /** @type {?} */
         TimepickerComponent.prototype.max;
@@ -10682,11 +10704,15 @@
         /** @type {?} */
         TimepickerComponent.prototype.value;
         /** @type {?} */
+        TimepickerComponent.prototype._format;
+        /** @type {?} */
         TimepickerComponent.prototype.onTouched;
         /** @type {?} */
         TimepickerComponent.prototype.onChangeRegister;
         /** @type {?} */
         TimepickerComponent.prototype.timeChanged;
+        /* Skipping unhandled member: ;*/
+        /* Skipping unhandled member: ;*/
     }
 
     /**
