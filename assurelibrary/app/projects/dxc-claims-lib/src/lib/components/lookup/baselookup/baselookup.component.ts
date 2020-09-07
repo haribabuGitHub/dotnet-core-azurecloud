@@ -328,6 +328,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
       return of(undefined)
         .pipe(finalize(() => { }));
     let request = undefined;
+    this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
     if (this.quickLookupRequest)
       request = Object.assign({}, this.quickLookupRequest);
     else
@@ -335,7 +336,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
     if (val) {
       request.params = (!request.params) ? new HttpParams().set("lookupstring", val) : request.params.append("lookupstring", val);
     }
-    this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
+    
     return this.lookupService.getData(request)
       .pipe(
         map(response => response._embedded[this.node].filter(option => {
