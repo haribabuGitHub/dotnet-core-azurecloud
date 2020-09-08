@@ -57,7 +57,7 @@
           expand_more
         </span>
       </span> -->
-      <div class="mat-select-arrow-wrapper" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="width:4%; right: 0;float: right;
+      <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="width:4%; right: 0;float: right;
       position: absolute;" [attr.disabled]="disabled">
         <div class="mat-select-arrow mat-select-padding"></div>
       </div>
@@ -83,7 +83,7 @@
       expand_more
     </span>
   </span> -->
-  <div class="mat-select-arrow-wrapper" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="openPanelList($event)" (click)="openPanelList($event)" style="right: 0; float: right;
+  <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="openPanelList($event)" (click)="openPanelList($event)" style="right: 0; float: right;
   position: absolute;" [attr.disabled]="disabled">
     <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
     <div class="mat-select-arrow mat-select-padding"></div>
@@ -108,7 +108,7 @@
         <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search" [attr.aria-label]="label" #searchInput
           [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
 
-        <div class="mat-select-arrow-wrapper" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="right: 0;
+        <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="right: 0;
         width: 9%;
         right: 0;
         float: right;
@@ -136,7 +136,7 @@
         expand_more
       </span>
     </span> -->
-    <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="openPanelList($event)" (keyup.enter)="openPanelList($event)" role="button" aria-haspopup="true"  style="width:4%; right: 0;float: right;
+    <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled" (click)="openPanelList($event)" (keyup.enter)="openPanelList($event)" role="button" aria-haspopup="true"  style="width:4%; right: 0;float: right;
     position: absolute; bottom: 10%;" [attr.disabled]="disabled">
       <div class="mat-select-arrow mat-select-padding"></div>
     </div>
