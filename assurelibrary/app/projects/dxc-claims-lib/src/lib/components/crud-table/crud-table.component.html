@@ -5,6 +5,7 @@
 <!--  Add row -->
 
 <!-- Table -->
+<div class="crud-scroll">
 <table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
     <th mat-header-cell *matHeaderCellDef > {{resource[column]}}
@@ -94,7 +95,7 @@
   </ng-container> -->
 
 
-  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky:true"></tr>
   <tr mat-row *matRowDef="let element; columns: displayedColumns;" class="container example-element-row"
     [class.example-expanded-row]="expandedElement === element">
   </tr>
@@ -106,6 +107,7 @@
   </tr> -->
 
 </table>
+</div>
 <mat-paginator [pageSizeOptions]="paginationOptions" showFirstLastButtons *ngIf="allowpagination && loaded">
 </mat-paginator>
 <!-- <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator> -->
