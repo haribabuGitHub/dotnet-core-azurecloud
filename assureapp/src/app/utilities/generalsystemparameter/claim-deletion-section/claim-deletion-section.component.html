@@ -19,11 +19,11 @@
     </div>
   </div>
 </div>
-<dxc-claims-dialog #activationdialog *ngIf="usersPopupisVisible" isCloseVisible="true"
+<dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" *ngIf="usersPopupisVisible" isCloseVisible="true"
   (onCloseClick)="usersPopupisVisible = !usersPopupisVisible">
   <div class="modal-content modal-position">
     <div class="modal-header">
-      <dxc-claims-label [text]="resources?.lblClmDelToolUsers"></dxc-claims-label>
+      <dxc-claims-label id="lblActivationCode" [text]="resources?.lblClmDelToolUsers"></dxc-claims-label>
     </div>
   </div>
   <form [formGroup]="claimDeletionActivationForm">

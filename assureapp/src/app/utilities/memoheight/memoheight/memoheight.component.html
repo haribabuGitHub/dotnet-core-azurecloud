@@ -1,7 +1,7 @@
-<dxc-claims-dialog  [isCloseVisible]="isCloseVisible" (onCloseClick)="closememoDialog()">
+<dxc-claims-dialog  arialabelledby="lblActivationCode" [isCloseVisible]="isCloseVisible" (onCloseClick)="closememoDialog()">
   <div class="modal-content" style="position: inherit;">
     <div class="modal-header">
-      <dxc-claims-label [text]="memoresources.lblSetMemoHght"></dxc-claims-label>
+      <dxc-claims-label id="lblActivationCode" [text]="memoresources.lblSetMemoHght"></dxc-claims-label>
     
     </div>
     <form [formGroup]="memoHeightForm">

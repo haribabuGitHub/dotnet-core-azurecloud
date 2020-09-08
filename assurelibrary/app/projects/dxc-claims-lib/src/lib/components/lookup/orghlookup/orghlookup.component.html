@@ -4,11 +4,11 @@
   [resourcerequest]="resourceRequest" [displayfn]="displayFn" [removeiconarialabel]="removeiconarialabel" [resultformatfn]="resultFormatfn" node="orgHierarchy"
   [disabled]="disabled" #appFoo>
 </dxc-claims-baselookup>
-<dxc-claims-dialog #activationdialog *ngIf="isPanelOpen1" isCloseVisible="true"
+<dxc-claims-dialog #activationdialog arialabelledby="lblOrgDialogHeader" *ngIf="isPanelOpen1" isCloseVisible="true"
   (onCloseClick)="isPanelOpen1 = !isPanelOpen1">
   <div class="modal-content" style="position: inherit;">
     <div class="modal-header">
-      <dxc-claims-label [text]="label"></dxc-claims-label>
+      <dxc-claims-label id="lblOrgDialogHeader" [text]="label"></dxc-claims-label>
     </div>
   </div>
   <div class="modal-body">

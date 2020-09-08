@@ -20,7 +20,10 @@ export class ConfirmationDialogService {
         message: options.message,
         cancelText: options.cancelText,
         confirmText: options.confirmText
-      }
+      },
+      ariaDescribedBy: 'confirm-dialog-header',
+      ariaLabelledBy:'confirm-dialog-desc',
+      autoFocus: false
     });
   }
 
