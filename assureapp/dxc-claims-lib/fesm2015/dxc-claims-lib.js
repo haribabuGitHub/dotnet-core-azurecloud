@@ -2169,6 +2169,7 @@ class GridComponent extends BaseComponent {
         this.hideGridSection = false;
         this.pagingAction = PagingAction;
         this.searchCriteria = new Array();
+        this.gridReqURL = '';
         this.allowPaging = false;
         this.allowServerSideFilter = false;
         this.allowCleintSideFilter = false;
@@ -2288,8 +2289,9 @@ class GridComponent extends BaseComponent {
                 return;
             }
             this.page = pageNumber;
-            this.gridRequest = recordFetchLink;
-            this.nextRecord(this.gridRequest);
+            this.gridRequest.methodtype = recordFetchLink.methodtype;
+            this.gridRequest.url = this.gridReqURL;
+            this.nextRecord(this.gridRequest, pageNumber);
         });
         this.searchCall = (/**
          * @param {?} searchCriteria
@@ -2321,35 +2323,18 @@ class GridComponent extends BaseComponent {
                 this.gridApi.onFilterChanged();
             }
             else if (this.allowServerSideFilter) {
+                this.searchCriteria = [...searchCriteria];
                 /** @type {?} */
-                let filterQuery = new HttpParams();
+                let parmsQueryReq = new HttpParams();
                 /** @type {?} */
-                let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-                /** @type {?} */
-                const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-                queryKeys = [...queryKeys, ...filterQueryKeys];
-                queryKeys.forEach((/**
+                const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+                initialQueryKeys.forEach((/**
                  * @param {?} key
                  * @return {?}
                  */
                 (key) => {
-                    /** @type {?} */
-                    let isFilterKeyFound = false;
-                    for (let i = 0; i < this.searchCriteria.length; i++) {
-                        if (this.searchCriteria[i].field.toLowerCase() === key.toLowerCase()) {
-                            isFilterKeyFound = true;
-                            break;
-                        }
-                    }
-                    if (!isFilterKeyFound) {
-                        /** @type {?} */
-                        let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
-                        if (value === undefined || value == null) {
-                            value = this.filterQuery.get(key);
-                        }
-                        if (filterQuery.get(key) === null) {
-                            filterQuery = filterQuery.set(key, value);
-                        }
+                    if (key.indexOf('_sort') < 0) {
+                        parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
                     }
                 }));
                 if (searchCriteria.length > 0) {
@@ -2358,18 +2343,26 @@ class GridComponent extends BaseComponent {
                      * @return {?}
                      */
                     filter => {
-                        filterQuery = filterQuery.set(filter.field, filter.value);
+                        if (parmsQueryReq.has(filter.field)) {
+                            parmsQueryReq = parmsQueryReq.delete(filter.field);
+                        }
+                        parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
                     }));
                 }
-                // this.gridRequest.params = filterQuery;
-                filterQuery = filterQuery.set('start', '0');
-                this.filterQuery = filterQuery;
+                /** @type {?} */
+                const sortinManager = this.gridApi.getSortModel();
+                if (sortinManager !== null && sortinManager.length > 0) {
+                    if (parmsQueryReq.has('_sort')) {
+                        parmsQueryReq.delete('_sort');
+                    }
+                    parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+                }
+                if (parmsQueryReq.has('start')) {
+                    parmsQueryReq = parmsQueryReq.set('start', '0');
+                }
                 this.page = 1;
-                // if (this.links.first && this.links.first.href !== null) {
-                //   this.gridRequest.url = this.links.first.href;
-                // }
-                this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
-                this.gridUpdateRequestCall(this.gridRequest, filterQuery);
+                this.gridRequest.url = this.gridReqURL;
+                this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
                 this.searchCriteria = [...searchCriteria];
             }
         });
@@ -2398,6 +2391,7 @@ class GridComponent extends BaseComponent {
                     break;
                 case Action.REFRESH:
                     this.gridApi.setSortModel(null);
+                    this.searchCriteria = new Array();
                     this.searchComp.removeAll();
                     this.filterQuery = new HttpParams();
                     /** @type {?} */
@@ -2415,10 +2409,6 @@ class GridComponent extends BaseComponent {
                     }
                     this.filterQuery = this.filterQuery.set('start', '0');
                     this.page = 1;
-                    // // if (this.links.first && this.links.first.href !== null) {
-                    // //   this.gridRequest.url = this.links.first.href;
-                    // // }
-                    this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
                     this.gridRequestCall(this.gridRequest, this.filterQuery);
                     break;
                 case Action.EXCEL:
@@ -2994,36 +2984,48 @@ class GridComponent extends BaseComponent {
         });
         this.nextRecord = (/**
          * @param {?} pageRequest
+         * @param {?} pageNumber
          * @return {?}
          */
-        (pageRequest) => {
+        (pageRequest, pageNumber) => {
             /** @type {?} */
-            let filterQuery = new HttpParams();
-            // filterQuery = filterQuery.append('PageNumber', pageNumber);
-            // filterQuery = filterQuery.append('start', pageNumber);
+            let parmsQueryReq = new HttpParams();
             /** @type {?} */
-            let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-            /** @type {?} */
-            const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-            queryKeys = [...queryKeys, ...filterQueryKeys];
-            queryKeys.forEach((/**
+            const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+            initialQueryKeys.forEach((/**
              * @param {?} key
              * @return {?}
              */
             (key) => {
-                if (((/** @type {?} */ (key)) !== 'start') && ((/** @type {?} */ (key)) !== 'PageNumber')) {
-                    /** @type {?} */
-                    let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
-                    if (value === undefined || value == null) {
-                        value = this.filterQuery.get(key);
-                    }
-                    if (filterQuery.get(key) === null) {
-                        filterQuery = filterQuery.append(key, value);
-                    }
+                if (key.indexOf('_sort') < 0) {
+                    parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
                 }
             }));
-            this.filterQuery = filterQuery;
-            this.gridUpdateRequestCall(pageRequest, filterQuery);
+            if (this.searchCriteria.length > 0) {
+                this.searchCriteria.forEach((/**
+                 * @param {?} filter
+                 * @return {?}
+                 */
+                filter => {
+                    if (parmsQueryReq.has(filter.field)) {
+                        parmsQueryReq = parmsQueryReq.delete(filter.field);
+                    }
+                    parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
+                }));
+            }
+            /** @type {?} */
+            const sortinManager = this.gridApi.getSortModel();
+            if (sortinManager !== null && sortinManager.length > 0) {
+                if (parmsQueryReq.has('_sort')) {
+                    parmsQueryReq.delete('_sort');
+                }
+                parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+            }
+            if (parmsQueryReq.has('start')) {
+                parmsQueryReq = parmsQueryReq.delete('start');
+            }
+            parmsQueryReq = parmsQueryReq.set('start', (pageNumber - 1).toString());
+            this.gridUpdateRequestCall(pageRequest, parmsQueryReq);
         });
         this.calcStyle = (/**
          * @param {?=} displayPanelV
@@ -3068,6 +3070,8 @@ class GridComponent extends BaseComponent {
      * @return {?}
      */
     ngOnInit() {
+        this.gridReqURL = this.gridRequest.url;
+        // this.gridReqParams = this.gridRequest.params;
         this.globalResource = this.config.configservice.Resource;
         this.resizeService.onResize$
             .pipe(delay(0))
@@ -3145,12 +3149,6 @@ class GridComponent extends BaseComponent {
         console.log(this.field);
     }
     /**
-     * @return {?}
-     */
-    ngOnChanges() {
-        //this.gridid = '';
-    }
-    /**
      * @param {?} params
      * @return {?}
      */
@@ -3165,7 +3163,6 @@ class GridComponent extends BaseComponent {
             this.commonServiceEvent.gridSelectedRows = List([]);
             this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
             this.gridOptions.rowData = response._embedded[this.node];
-            //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
             this.gridOptions.api.setRowData(this.gridOptions.rowData);
             this.additionalParams.totalCount = response.total;
             if (response._links !== null && response._links.self !== null &&
@@ -3300,31 +3297,33 @@ class GridComponent extends BaseComponent {
         const sortinManager = parms.api.getSortModel();
         if (sortinManager.length > 0) {
             /** @type {?} */
-            let filterQuery = new HttpParams();
-            filterQuery = filterQuery.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+            let parmsQueryReq = new HttpParams();
+            parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
             /** @type {?} */
-            let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-            /** @type {?} */
-            const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-            queryKeys = [...queryKeys, ...filterQueryKeys];
-            queryKeys.forEach((/**
+            const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+            // // const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
+            initialQueryKeys.forEach((/**
              * @param {?} key
              * @return {?}
              */
             (key) => {
                 if (key.indexOf('_sort') < 0) {
-                    /** @type {?} */
-                    let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
-                    if (value === undefined || value == null) {
-                        value = this.filterQuery.get(key);
-                    }
-                    if (filterQuery.get(key) === null) {
-                        filterQuery = filterQuery.append(key, value);
-                    }
+                    parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
                 }
             }));
-            this.filterQuery = filterQuery;
-            this.gridUpdateRequestCall(this.gridRequest, filterQuery);
+            if (this.searchCriteria.length > 0) {
+                this.searchCriteria.forEach((/**
+                 * @param {?} filter
+                 * @return {?}
+                 */
+                filter => {
+                    if (parmsQueryReq.has(filter.field)) {
+                        parmsQueryReq = parmsQueryReq.delete(filter.field);
+                    }
+                    parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
+                }));
+            }
+            this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
         }
     }
     /**
@@ -3562,6 +3561,11 @@ if (false) {
     GridComponent.prototype.searchCriteria;
     /** @type {?} */
     GridComponent.prototype.globalResource;
+    /**
+     * @type {?}
+     * @private
+     */
+    GridComponent.prototype.gridReqURL;
     /** @type {?} */
     GridComponent.prototype.gridId;
     /** @type {?} */
@@ -6020,9 +6024,7 @@ class DialogComponent {
         if ($event.shiftKey && $event.keyCode == 9 && $event.srcElement == this.dialogstart.nativeElement) {
             if (this.returntoend.nativeElement.focus) {
                 this.returntoend.nativeElement.tabindex = "0";
-                //setTimeout(() => {
                 this.returntoend.nativeElement.focus();
-                //});
             }
         }
         else if ($event.keyCode == 27) {
@@ -10270,7 +10272,7 @@ class ConfirmationDialogComponent {
 ConfirmationDialogComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-confirmation-dialog',
-                template: "<div id=\"confirm-dialog-details\">\r\n  <div class=\"header\">\r\n    <h1 mat-dialog-title>{{ data.title }}</h1>\r\n  </div>\r\n  <hr />\r\n  <div mat-dialog-content>\r\n    <p id=\"confirm-dialog-desc\" class=\"dialog-message\">{{ data.message }}</p>\r\n  </div>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Cancel\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" matTooltip=\"Confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
+                template: "<div class=\"header\">\r\n  <h1 id=\"confirm-dialog-header\" mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<hr/>\r\n<div mat-dialog-content>\r\n  <p id=\"confirm-dialog-desc\" class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Cancel\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" matTooltip=\"Confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
                 styles: [".btn-confirm{background-color:#145388;color:#fff}"]
             }] }
 ];
@@ -10316,7 +10318,8 @@ class ConfirmationDialogService {
                 cancelText: options.cancelText,
                 confirmText: options.confirmText
             },
-            ariaDescribedBy: 'confirm-dialog-details',
+            ariaDescribedBy: 'confirm-dialog-header',
+            ariaLabelledBy: 'confirm-dialog-desc',
             autoFocus: false
         });
     }
