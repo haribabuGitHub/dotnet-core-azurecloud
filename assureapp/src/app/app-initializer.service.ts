@@ -37,7 +37,7 @@ export class AppInitializer {
         },
         TIMEOUT: result[0].TIMEOUT,
         AUTHENTICATIONKEY: '',
-        HELPLINK: '',
+        HELPLINK: result[0].RMAHELPLINK,
         REQUIRED: RequiredFormat.STAR,
         ButtonIcon: result[1],
         Settings: {},
