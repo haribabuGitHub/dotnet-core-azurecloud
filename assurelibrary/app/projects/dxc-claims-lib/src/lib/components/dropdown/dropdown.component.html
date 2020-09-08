@@ -3,7 +3,7 @@
   (onChange)="valueChanged($event)">
 </dxc-select>
 <mat-form-field appearance="fill" *ngIf="multiple">
-  <mat-select [disabled]="disabled" (selectionChange)="valueChanged($event)" [aria-labelledby]="arialabelledby"
+  <mat-select [disabled]="disabled" (selectionChange)="valueChanged($event)" disableOptionCentering="disableOptionCentering" [aria-labelledby]="arialabelledby"
     [compareWith]="compareWithFn" multiple [value]="value">
     <mat-option theme role="option" *ngFor="let option of options; index as i" [disabled]="disabled" [value]="option"
       [ngClass]="iconPosition === 'after' ? 'icon-after' : 'icon-before'">
