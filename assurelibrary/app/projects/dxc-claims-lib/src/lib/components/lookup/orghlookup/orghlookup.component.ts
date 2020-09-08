@@ -254,6 +254,11 @@ export class OrghlookupComponent extends BaseComponent
         this.registerOnChangeFn(this.result);
         break;
       case EAction.AUTOCOMPLETEINIT:
+        let lstParams = new HttpParams();
+        lstParams =  this.lisRequest.params;
+        if (lstParams.has('defaultlevel'))
+            lstParams = lstParams.delete('defaultlevel');
+        this.lisRequest.params  = lstParams.append('defaultlevel', 'DT');
         break;
       case EAction.PANELOPEN:
         this.treeView();
