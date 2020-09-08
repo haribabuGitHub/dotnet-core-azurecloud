@@ -174,11 +174,11 @@
     </dxc-claims-grid>
   </div>
 </ng-template>
-<dxc-claims-dialog #activationdialog *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl"
+<dxc-claims-dialog #activationdialog arialabelledby="lblBaseLookupDialogHeader" *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl"
   isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
   <div class="modal-content" style="position: inherit;" class="base-lookup-dialog">
     <div class="modal-header">
-      <dxc-claims-label [text]="label"></dxc-claims-label>
+      <dxc-claims-label id="lblBaseLookupDialogHeader" [text]="label"></dxc-claims-label>
     </div>
   </div>
   <div class="modal-body baselookup-modal-body">

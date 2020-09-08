@@ -18,6 +18,7 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     disableRipple: boolean;
     disabled: boolean;
     required: boolean;
+    disableOptionCentering: boolean;
     name: string;
     iconPosition: string;
     label: string;

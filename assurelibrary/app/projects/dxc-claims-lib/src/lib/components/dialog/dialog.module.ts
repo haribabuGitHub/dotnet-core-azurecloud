@@ -2,12 +2,14 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DialogComponent } from './dialog.component';
 import { DXCDialogModule } from 'dxc-ngx-cdk';
+import { AutofocusModule } from 'angular-autofocus-fix';
 
 @NgModule({
   declarations: [DialogComponent],
   imports: [
     CommonModule,
-    DXCDialogModule
+    DXCDialogModule,
+    AutofocusModule
   ],
   exports: [DialogComponent]
 })
