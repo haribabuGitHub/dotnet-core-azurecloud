@@ -13,7 +13,7 @@ export class HeaderService {
 
   getUserLogo(): Observable<string> {
     const _request: IRequest = {
-      url: '/image',
+      url: 'image',
       methodtype: EMethod.GET
     };
     return this._reqResource.claimAPIResource(_request);
