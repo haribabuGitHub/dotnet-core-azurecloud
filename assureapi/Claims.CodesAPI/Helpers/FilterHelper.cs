@@ -44,7 +44,7 @@ namespace Claims.CodesAPI.Helpers
                 KeyValuePair<string, string> item = dict.First(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase));
                 Type tPropertyType = t.GetType().GetProperty(property.Name).PropertyType;
                 Type newT = Nullable.GetUnderlyingType(tPropertyType) ?? tPropertyType;
-                object newA = Convert.ChangeType(item.Value, newT);
+                object newA = Convert.ChangeType(WebUtility.HtmlDecode(item.Value), newT);
                 t.GetType().GetProperty(property.Name).SetValue(t, newA, null);
             }
 
