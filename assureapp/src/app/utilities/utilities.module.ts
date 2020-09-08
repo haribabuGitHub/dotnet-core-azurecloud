@@ -81,6 +81,7 @@ import { ClientProgramSectionComponent } from './generalsystemparameter/client-p
 import { CasemanagementSectionComponent } from './generalsystemparameter/casemanagement-section/casemanagement-section.component';
 import { PapervisionSectionComponent } from './generalsystemparameter/papervision-section/papervision-section.component';
 import { MediainterfaceSectionComponent } from './generalsystemparameter/mediainterface-section/mediainterface-section.component';
+import { ResourcePipe } from '../core/pipes/resource.pipe';
 
 @NgModule({
   declarations: [ModalFormComponent, UtilitiesComponent, GeneralsystemparameterComponent,
@@ -109,7 +110,10 @@ import { MediainterfaceSectionComponent } from './generalsystemparameter/mediain
     EntityCleanupUtilityComponent,
     FraudAnalyticsSuiteComponent,
     TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent,
-    AmailSectionComponent, ClientProgramSectionComponent, SortByPipe, CasemanagementSectionComponent, PapervisionSectionComponent, MediainterfaceSectionComponent
+    AmailSectionComponent,
+    ClientProgramSectionComponent,
+    SortByPipe, ResourcePipe, CasemanagementSectionComponent,
+    PapervisionSectionComponent, MediainterfaceSectionComponent
   ],
   imports: [
     CommonModule,
