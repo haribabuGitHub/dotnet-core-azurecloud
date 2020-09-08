@@ -61,7 +61,7 @@ namespace Claims.CodesAPI.Helpers
         internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].Last().ToString() : objHtmlSanitizer.Sanitize(request.Query[v].Last().ToString()), StringComparer.OrdinalIgnoreCase);
+            return request.Query.Keys.Cast<string>().ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -188,7 +188,7 @@ namespace Claims.CodesAPI.Helpers
                 return string.Empty;
             }
 
-            return objHtmlSanitizer.Sanitize(match.Value.Last());
+            return objHtmlSanitizer.Sanitize(match.Value);
         }
 
         /// <summary>
