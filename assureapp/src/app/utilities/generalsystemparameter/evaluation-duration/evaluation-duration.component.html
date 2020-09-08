@@ -3,12 +3,12 @@
   <div class="col-md-4">
     <dxc-claims-label id="lbl_extendEvaluationMode" [text]="resources?.lblExtendEvalMode"></dxc-claims-label>
     <div>
-      <div class="font-styling" role="contentinfo" [attr.aria-label]="resources?.lblExtendEvalMode + this.parentFormGroup.get('extendEvaluationMode').value + 'Days'">
-        {{this.parentFormGroup.get('extendEvaluationMode').value}} Days
-        <button id="editEvaluationTime" class="icon-border-none" tabindex="0" (click)="openActivationCodePopup()">
+      <span role="contentinfo" [attr.aria-label]="resources?.lblExtendEvalMode + ' ' + this.parentFormGroup.get('extendEvaluationMode').value + ' ' + resources?.lblExtendEvalModeDays">
+        {{this.parentFormGroup.get('extendEvaluationMode').value}} {{resources?.lblExtendEvalModeDays}}
+        <button [matTooltip]="resources?.lblExtendEvalModeText" id="editEvaluationTime" class="icon-border-none" tabindex="0" (click)="openActivationCodePopup()">
           <mat-icon role="img">edit</mat-icon>
         </button>
-      </div>
+      </span>
     </div>
   </div>
 </div>
