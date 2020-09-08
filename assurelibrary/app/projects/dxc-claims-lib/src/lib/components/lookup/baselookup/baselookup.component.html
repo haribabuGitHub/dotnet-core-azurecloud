@@ -2,7 +2,7 @@
 <mat-form-field [attr.tabindex]="disabled ? -1 : 0" class="example-chip-list"  [attr.aria-label]="label" #lookupformfield [class.disabled]="disabled">
   <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
     <div id="multichips">
-      <mat-chip-list id="multichips" #chipList [attr.aria-label]="label">
+      <mat-chip-list disabled="{{disabled ? true : false}}" id="multichips" #chipList [attr.aria-label]="label">
         <mat-chip *ngFor="let item of result" [selectable]="selectable" [removable]="removable" (removed)="remove(item)"
           style="margin-bottom: 2%;">
           <span [attr.tabindex]="disabled ? -1 : 0"  role="" [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(item)">
@@ -13,7 +13,7 @@
     </div>
   </ng-container>
   <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
-    <mat-chip-list #chipList [attr.aria-label]="label" [disabled]="disabled">
+    <mat-chip-list disabled="{{disabled ? true : false}}" #chipList [attr.aria-label]="label" [disabled]="disabled">
       <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'"
         [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable"
         (removed)="remove(result)" (mouseenter)="chipmouseEnter()" (focus)="chipmouseEnter()" (mouseleave)="chipmouseLeave()">
