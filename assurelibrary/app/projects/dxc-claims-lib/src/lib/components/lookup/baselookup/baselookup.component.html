@@ -1,11 +1,11 @@
 <!-- <button mat-raised-button color="primary" (click)="open()">Primary</button> -->
-<mat-form-field class="example-chip-list"  [attr.aria-label]="label" #lookupformfield [class.disabled]="disabled">
+<mat-form-field [attr.tabindex]="disabled ? -1 : 0" class="example-chip-list"  [attr.aria-label]="label" #lookupformfield [class.disabled]="disabled">
   <ng-container *ngIf="lookupType === lookupTypeValues.MULTI">
     <div id="multichips">
-      <mat-chip-list id="multichips" #chipList [attr.aria-label]="label">
+      <mat-chip-list disabled="{{disabled ? true : false}}" id="multichips" #chipList [attr.aria-label]="label">
         <mat-chip *ngFor="let item of result" [selectable]="selectable" [removable]="removable" (removed)="remove(item)"
           style="margin-bottom: 2%;">
-          <span  role="" [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(item)">
+          <span [attr.tabindex]="disabled ? -1 : 0"  role="" [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(item)">
           {{lookupDisplayFn(item)}}</span>
           <mat-icon matChipRemove *ngIf="removable">cancel</mat-icon>
         </mat-chip>
@@ -13,11 +13,11 @@
     </div>
   </ng-container>
   <ng-container *ngIf="lookupType === lookupTypeValues.SINGLE">
-    <mat-chip-list #chipList [attr.aria-label]="label" [disabled]="disabled">
+    <mat-chip-list disabled="{{disabled ? true : false}}" #chipList [attr.aria-label]="label">
       <mat-chip *ngIf="displayValue !==''" [style.width.px]="chipwidth" [style.display]="'block'"
         [style.background-color]="'#fafafa'" [selectable]="selectable" [removable]="removable"
         (removed)="remove(result)" (mouseenter)="chipmouseEnter()" (focus)="chipmouseEnter()" (mouseleave)="chipmouseLeave()">
-        <span  [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(result)">
+        <span [attr.tabindex]="disabled ? -1 : 0"  [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(result)">
         {{lookupDisplayFn(result)}}</span>
 
         <mat-icon matChipRemove class="" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
@@ -57,7 +57,7 @@
           expand_more
         </span>
       </span> -->
-      <div class="mat-select-arrow-wrapper" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="width:4%; right: 0;float: right;
+      <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="width:4%; right: 0;float: right;
       position: absolute;" [attr.disabled]="disabled">
         <div class="mat-select-arrow mat-select-padding"></div>
       </div>
@@ -83,7 +83,7 @@
       expand_more
     </span>
   </span> -->
-  <div class="mat-select-arrow-wrapper" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="openPanelList($event)" (click)="openPanelList($event)" style="right: 0; float: right;
+  <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="openPanelList($event)" (click)="openPanelList($event)" style="right: 0; float: right;
   position: absolute;" [attr.disabled]="disabled">
     <input type="hidden" #input="matAutocompleteTrigger" [matAutocomplete]="auto">
     <div class="mat-select-arrow mat-select-padding"></div>
@@ -108,7 +108,7 @@
         <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search" [attr.aria-label]="label" #searchInput
           [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
 
-        <div class="mat-select-arrow-wrapper" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="right: 0;
+        <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"  role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)" style="right: 0;
         width: 9%;
         right: 0;
         float: right;
@@ -136,7 +136,7 @@
         expand_more
       </span>
     </span> -->
-    <div class="mat-select-arrow-wrapper" [class.disabled]="disabled" (click)="openPanelList($event)" (keyup.enter)="openPanelList($event)" role="button" aria-haspopup="true"  style="width:4%; right: 0;float: right;
+    <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled" (click)="openPanelList($event)" (keyup.enter)="openPanelList($event)" role="button" aria-haspopup="true"  style="width:4%; right: 0;float: right;
     position: absolute; bottom: 10%;" [attr.disabled]="disabled">
       <div class="mat-select-arrow mat-select-padding"></div>
     </div>
