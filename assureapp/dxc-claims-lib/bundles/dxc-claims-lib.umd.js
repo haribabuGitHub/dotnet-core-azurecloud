@@ -2306,6 +2306,7 @@
             _this.hideGridSection = false;
             _this.pagingAction = PagingAction;
             _this.searchCriteria = new Array();
+            _this.gridReqURL = '';
             _this.allowPaging = false;
             _this.allowServerSideFilter = false;
             _this.allowCleintSideFilter = false;
@@ -2425,8 +2426,9 @@
                     return;
                 }
                 _this.page = pageNumber;
-                _this.gridRequest = recordFetchLink;
-                _this.nextRecord(_this.gridRequest);
+                _this.gridRequest.methodtype = recordFetchLink.methodtype;
+                _this.gridRequest.url = _this.gridReqURL;
+                _this.nextRecord(_this.gridRequest, pageNumber);
             });
             _this.searchCall = (/**
              * @param {?} searchCriteria
@@ -2458,35 +2460,18 @@
                     _this.gridApi.onFilterChanged();
                 }
                 else if (_this.allowServerSideFilter) {
+                    _this.searchCriteria = tslib.__spread(searchCriteria);
                     /** @type {?} */
-                    var filterQuery_1 = new http.HttpParams();
+                    var parmsQueryReq_1 = new http.HttpParams();
                     /** @type {?} */
-                    var queryKeys = _this.gridRequest.params ? _this.gridRequest.params.keys() : [];
-                    /** @type {?} */
-                    var filterQueryKeys = _this.filterQuery ? _this.filterQuery.keys() : [];
-                    queryKeys = tslib.__spread(queryKeys, filterQueryKeys);
-                    queryKeys.forEach((/**
+                    var initialQueryKeys = _this.gridRequest.params ? _this.gridRequest.params.keys() : [];
+                    initialQueryKeys.forEach((/**
                      * @param {?} key
                      * @return {?}
                      */
                     function (key) {
-                        /** @type {?} */
-                        var isFilterKeyFound = false;
-                        for (var i = 0; i < _this.searchCriteria.length; i++) {
-                            if (_this.searchCriteria[i].field.toLowerCase() === key.toLowerCase()) {
-                                isFilterKeyFound = true;
-                                break;
-                            }
-                        }
-                        if (!isFilterKeyFound) {
-                            /** @type {?} */
-                            var value = _this.gridRequest.params ? _this.gridRequest.params.get(key) : null;
-                            if (value === undefined || value == null) {
-                                value = _this.filterQuery.get(key);
-                            }
-                            if (filterQuery_1.get(key) === null) {
-                                filterQuery_1 = filterQuery_1.set(key, value);
-                            }
+                        if (key.indexOf('_sort') < 0) {
+                            parmsQueryReq_1 = parmsQueryReq_1.append(key, _this.gridRequest.params.get(key));
                         }
                     }));
                     if (searchCriteria.length > 0) {
@@ -2495,18 +2480,26 @@
                          * @return {?}
                          */
                         function (filter) {
-                            filterQuery_1 = filterQuery_1.set(filter.field, filter.value);
+                            if (parmsQueryReq_1.has(filter.field)) {
+                                parmsQueryReq_1 = parmsQueryReq_1.delete(filter.field);
+                            }
+                            parmsQueryReq_1 = parmsQueryReq_1.set(filter.field, filter.value);
                         }));
                     }
-                    // this.gridRequest.params = filterQuery;
-                    filterQuery_1 = filterQuery_1.set('start', '0');
-                    _this.filterQuery = filterQuery_1;
+                    /** @type {?} */
+                    var sortinManager = _this.gridApi.getSortModel();
+                    if (sortinManager !== null && sortinManager.length > 0) {
+                        if (parmsQueryReq_1.has('_sort')) {
+                            parmsQueryReq_1.delete('_sort');
+                        }
+                        parmsQueryReq_1 = parmsQueryReq_1.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+                    }
+                    if (parmsQueryReq_1.has('start')) {
+                        parmsQueryReq_1 = parmsQueryReq_1.set('start', '0');
+                    }
                     _this.page = 1;
-                    // if (this.links.first && this.links.first.href !== null) {
-                    //   this.gridRequest.url = this.links.first.href;
-                    // }
-                    _this.gridRequest.url = removeURLParameter(_this.gridRequest.url, 'start');
-                    _this.gridUpdateRequestCall(_this.gridRequest, filterQuery_1);
+                    _this.gridRequest.url = _this.gridReqURL;
+                    _this.gridUpdateRequestCall(_this.gridRequest, parmsQueryReq_1);
                     _this.searchCriteria = tslib.__spread(searchCriteria);
                 }
             });
@@ -2535,6 +2528,7 @@
                         break;
                     case Action.REFRESH:
                         _this.gridApi.setSortModel(null);
+                        _this.searchCriteria = new Array();
                         _this.searchComp.removeAll();
                         _this.filterQuery = new http.HttpParams();
                         /** @type {?} */
@@ -2552,10 +2546,6 @@
                         }
                         _this.filterQuery = _this.filterQuery.set('start', '0');
                         _this.page = 1;
-                        // // if (this.links.first && this.links.first.href !== null) {
-                        // //   this.gridRequest.url = this.links.first.href;
-                        // // }
-                        _this.gridRequest.url = removeURLParameter(_this.gridRequest.url, 'start');
                         _this.gridRequestCall(_this.gridRequest, _this.filterQuery);
                         break;
                     case Action.EXCEL:
@@ -3131,36 +3121,48 @@
             });
             _this.nextRecord = (/**
              * @param {?} pageRequest
+             * @param {?} pageNumber
              * @return {?}
              */
-            function (pageRequest) {
+            function (pageRequest, pageNumber) {
                 /** @type {?} */
-                var filterQuery = new http.HttpParams();
-                // filterQuery = filterQuery.append('PageNumber', pageNumber);
-                // filterQuery = filterQuery.append('start', pageNumber);
+                var parmsQueryReq = new http.HttpParams();
                 /** @type {?} */
-                var queryKeys = _this.gridRequest.params ? _this.gridRequest.params.keys() : [];
-                /** @type {?} */
-                var filterQueryKeys = _this.filterQuery ? _this.filterQuery.keys() : [];
-                queryKeys = tslib.__spread(queryKeys, filterQueryKeys);
-                queryKeys.forEach((/**
+                var initialQueryKeys = _this.gridRequest.params ? _this.gridRequest.params.keys() : [];
+                initialQueryKeys.forEach((/**
                  * @param {?} key
                  * @return {?}
                  */
                 function (key) {
-                    if (((/** @type {?} */ (key)) !== 'start') && ((/** @type {?} */ (key)) !== 'PageNumber')) {
-                        /** @type {?} */
-                        var value = _this.gridRequest.params ? _this.gridRequest.params.get(key) : null;
-                        if (value === undefined || value == null) {
-                            value = _this.filterQuery.get(key);
-                        }
-                        if (filterQuery.get(key) === null) {
-                            filterQuery = filterQuery.append(key, value);
-                        }
+                    if (key.indexOf('_sort') < 0) {
+                        parmsQueryReq = parmsQueryReq.append(key, _this.gridRequest.params.get(key));
                     }
                 }));
-                _this.filterQuery = filterQuery;
-                _this.gridUpdateRequestCall(pageRequest, filterQuery);
+                if (_this.searchCriteria.length > 0) {
+                    _this.searchCriteria.forEach((/**
+                     * @param {?} filter
+                     * @return {?}
+                     */
+                    function (filter) {
+                        if (parmsQueryReq.has(filter.field)) {
+                            parmsQueryReq = parmsQueryReq.delete(filter.field);
+                        }
+                        parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
+                    }));
+                }
+                /** @type {?} */
+                var sortinManager = _this.gridApi.getSortModel();
+                if (sortinManager !== null && sortinManager.length > 0) {
+                    if (parmsQueryReq.has('_sort')) {
+                        parmsQueryReq.delete('_sort');
+                    }
+                    parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+                }
+                if (parmsQueryReq.has('start')) {
+                    parmsQueryReq = parmsQueryReq.delete('start');
+                }
+                parmsQueryReq = parmsQueryReq.set('start', (pageNumber - 1).toString());
+                _this.gridUpdateRequestCall(pageRequest, parmsQueryReq);
             });
             _this.calcStyle = (/**
              * @param {?=} displayPanelV
@@ -3211,6 +3213,8 @@
          */
         function () {
             var _this = this;
+            this.gridReqURL = this.gridRequest.url;
+            // this.gridReqParams = this.gridRequest.params;
             this.globalResource = this.config.configservice.Resource;
             this.resizeService.onResize$
                 .pipe(operators.delay(0))
@@ -3297,15 +3301,6 @@
             console.log(this.field);
         };
         /**
-         * @return {?}
-         */
-        GridComponent.prototype.ngOnChanges = /**
-         * @return {?}
-         */
-        function () {
-            //this.gridid = '';
-        };
-        /**
          * @param {?} params
          * @return {?}
          */
@@ -3325,7 +3320,6 @@
                 _this.commonServiceEvent.gridSelectedRows = immutable.List([]);
                 _this.gridOptions.api.setColumnDefs(_this.gridOptions.columnDefs);
                 _this.gridOptions.rowData = response._embedded[_this.node];
-                //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
                 _this.gridOptions.api.setRowData(_this.gridOptions.rowData);
                 _this.additionalParams.totalCount = response.total;
                 if (response._links !== null && response._links.self !== null &&
@@ -3495,31 +3489,33 @@
             var sortinManager = parms.api.getSortModel();
             if (sortinManager.length > 0) {
                 /** @type {?} */
-                var filterQuery_2 = new http.HttpParams();
-                filterQuery_2 = filterQuery_2.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+                var parmsQueryReq_2 = new http.HttpParams();
+                parmsQueryReq_2 = parmsQueryReq_2.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
                 /** @type {?} */
-                var queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-                /** @type {?} */
-                var filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-                queryKeys = tslib.__spread(queryKeys, filterQueryKeys);
-                queryKeys.forEach((/**
+                var initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+                // // const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
+                initialQueryKeys.forEach((/**
                  * @param {?} key
                  * @return {?}
                  */
                 function (key) {
                     if (key.indexOf('_sort') < 0) {
-                        /** @type {?} */
-                        var value = _this.gridRequest.params ? _this.gridRequest.params.get(key) : null;
-                        if (value === undefined || value == null) {
-                            value = _this.filterQuery.get(key);
-                        }
-                        if (filterQuery_2.get(key) === null) {
-                            filterQuery_2 = filterQuery_2.append(key, value);
-                        }
+                        parmsQueryReq_2 = parmsQueryReq_2.append(key, _this.gridRequest.params.get(key));
                     }
                 }));
-                this.filterQuery = filterQuery_2;
-                this.gridUpdateRequestCall(this.gridRequest, filterQuery_2);
+                if (this.searchCriteria.length > 0) {
+                    this.searchCriteria.forEach((/**
+                     * @param {?} filter
+                     * @return {?}
+                     */
+                    function (filter) {
+                        if (parmsQueryReq_2.has(filter.field)) {
+                            parmsQueryReq_2 = parmsQueryReq_2.delete(filter.field);
+                        }
+                        parmsQueryReq_2 = parmsQueryReq_2.set(filter.field, filter.value);
+                    }));
+                }
+                this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq_2);
             }
         };
         /**
@@ -3766,6 +3762,11 @@
         GridComponent.prototype.searchCriteria;
         /** @type {?} */
         GridComponent.prototype.globalResource;
+        /**
+         * @type {?}
+         * @private
+         */
+        GridComponent.prototype.gridReqURL;
         /** @type {?} */
         GridComponent.prototype.gridId;
         /** @type {?} */
@@ -6346,9 +6347,7 @@
             if ($event.shiftKey && $event.keyCode == 9 && $event.srcElement == this.dialogstart.nativeElement) {
                 if (this.returntoend.nativeElement.focus) {
                     this.returntoend.nativeElement.tabindex = "0";
-                    //setTimeout(() => {
                     this.returntoend.nativeElement.focus();
-                    //});
                 }
             }
             else if ($event.keyCode == 27) {
@@ -11001,7 +11000,7 @@
         ConfirmationDialogComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'dxc-claims-confirmation-dialog',
-                        template: "<div id=\"confirm-dialog-details\">\r\n  <div class=\"header\">\r\n    <h1 mat-dialog-title>{{ data.title }}</h1>\r\n  </div>\r\n  <hr />\r\n  <div mat-dialog-content>\r\n    <p id=\"confirm-dialog-desc\" class=\"dialog-message\">{{ data.message }}</p>\r\n  </div>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Cancel\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" matTooltip=\"Confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
+                        template: "<div class=\"header\">\r\n  <h1 id=\"confirm-dialog-header\" mat-dialog-title>{{ data.title }}</h1>\r\n</div>\r\n<hr/>\r\n<div mat-dialog-content>\r\n  <p id=\"confirm-dialog-desc\" class=\"dialog-message\">{{ data.message }}</p>\r\n</div>\r\n<div mat-dialog-actions>\r\n  <button class=\"btn btn-cancel\" matTooltip=\"Cancel\" (click)=\"cancel()\">{{ data.cancelText }}</button>\r\n  <button class=\"btn btn-confirm\" matTooltip=\"Confirm\" (click)=\"confirm()\">{{ data.confirmText }}</button>\r\n</div>\r\n",
                         styles: [".btn-confirm{background-color:#145388;color:#fff}"]
                     }] }
         ];
@@ -11050,7 +11049,8 @@
                     cancelText: options.cancelText,
                     confirmText: options.confirmText
                 },
-                ariaDescribedBy: 'confirm-dialog-details',
+                ariaDescribedBy: 'confirm-dialog-header',
+                ariaLabelledBy: 'confirm-dialog-desc',
                 autoFocus: false
             });
         };

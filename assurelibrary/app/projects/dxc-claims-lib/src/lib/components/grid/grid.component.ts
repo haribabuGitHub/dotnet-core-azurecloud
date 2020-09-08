@@ -1,4 +1,4 @@
-import { SearchComponent } from './../search/search.component';
+import { SearchComponent, IFilter } from './../search/search.component';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
@@ -20,7 +20,6 @@ import { CellrenderComponent } from './cellrender/cellrender.component';
 import { Helper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef, Module } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
-import { IFilter } from '../search/search.component';
 import { EAction } from '../../models/startup/configuration.model';
 import { gridaction, Action } from '../grid/gridaction';
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -72,6 +71,8 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   pagingAction = PagingAction;
   searchCriteria: Array<IFilter> = new Array<IFilter>();
   globalResource: { [key: string]: string };
+  private gridReqURL = '';
+  // private gridReqParams = new HttpParams();
   // tslint:disable-next-line: no-input-rename
   @Input('gridid') gridId: string;
   // tslint:disable-next-line: no-input-rename
@@ -103,6 +104,8 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   }
 
   ngOnInit() {
+    this.gridReqURL = this.gridRequest.url;
+    // this.gridReqParams = this.gridRequest.params;
     this.globalResource = this.config.configservice.Resource;
     this.resizeService.onResize$
       .pipe(delay(0))
@@ -159,9 +162,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     console.log(this.field);
   }
 
-  ngOnChanges(): void {
-    //this.gridid = '';
-  }
   searchChange = (action) => {
     switch (action) {
       case EAction.FOCUS:
@@ -183,7 +183,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       this.commonServiceEvent.gridSelectedRows = Immutable.List([]);
       this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.gridOptions.rowData = response._embedded[this.node];
-      //// this.gridId = (response.additionalParams && response.additionalParams['gridId']) ? response.additionalParams['gridId'] : this.gridId;
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
       this.additionalParams.totalCount = response.total;
       if (response._links !== null && response._links.self !== null &&
@@ -313,24 +312,26 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     }
     const sortinManager = parms.api.getSortModel();
     if (sortinManager.length > 0) {
-      let filterQuery = new HttpParams();
-      filterQuery = filterQuery.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
-      let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-      const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-      queryKeys = [...queryKeys, ...filterQueryKeys];
-      queryKeys.forEach((key) => {
+      let parmsQueryReq = new HttpParams();
+      parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+      const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+      // // const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
+
+      initialQueryKeys.forEach((key) => {
         if (key.indexOf('_sort') < 0) {
-          let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
-          if (value === undefined || value == null) {
-            value = this.filterQuery.get(key);
-          }
-          if (filterQuery.get(key) === null) {
-            filterQuery = filterQuery.append(key, value);
-          }
+          parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
         }
       });
-      this.filterQuery = filterQuery;
-      this.gridUpdateRequestCall(this.gridRequest, filterQuery);
+
+      if (this.searchCriteria.length > 0) {
+        this.searchCriteria.forEach(filter => {
+          if (parmsQueryReq.has(filter.field)) {
+            parmsQueryReq = parmsQueryReq.delete(filter.field);
+          }
+          parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
+        });
+      }
+      this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
     }
   }
 
@@ -359,9 +360,12 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     if (recordFetchLink.url === null) {
       return;
     }
+
+
     this.page = pageNumber;
-    this.gridRequest = recordFetchLink;
-    this.nextRecord(this.gridRequest);
+    this.gridRequest.methodtype = recordFetchLink.methodtype;
+    this.gridRequest.url = this.gridReqURL;
+    this.nextRecord(this.gridRequest, pageNumber);
   }
 
   searchCall = (searchCriteria: Array<IFilter>) => {
@@ -384,42 +388,39 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       });
       this.gridApi.onFilterChanged();
     } else if (this.allowServerSideFilter) {
-      let filterQuery = new HttpParams();
-      let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-      const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-      queryKeys = [...queryKeys, ...filterQueryKeys];
-      queryKeys.forEach((key) => {
-        let isFilterKeyFound = false;
-        for (let i = 0; i < this.searchCriteria.length; i++) {
-          if (this.searchCriteria[i].field.toLowerCase() === key.toLowerCase()) {
-            isFilterKeyFound = true;
-            break;
-          }
-        }
-        if (!isFilterKeyFound) {
-          let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
-          if (value === undefined || value == null) {
-            value = this.filterQuery.get(key);
-          }
-          if (filterQuery.get(key) === null) {
-            filterQuery = filterQuery.set(key, value);
-          }
+      this.searchCriteria = [...searchCriteria];
+      let parmsQueryReq = new HttpParams();
+      const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+
+      initialQueryKeys.forEach((key) => {
+        if (key.indexOf('_sort') < 0) {
+          parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
         }
       });
+
       if (searchCriteria.length > 0) {
         searchCriteria.forEach(filter => {
-          filterQuery = filterQuery.set(filter.field, filter.value);
+          if (parmsQueryReq.has(filter.field)) {
+            parmsQueryReq = parmsQueryReq.delete(filter.field);
+          }
+          parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
         });
       }
-      // this.gridRequest.params = filterQuery;
-      filterQuery = filterQuery.set('start', '0');
-      this.filterQuery = filterQuery;
+      const sortinManager = this.gridApi.getSortModel();
+      if (sortinManager !== null && sortinManager.length > 0) {
+        if (parmsQueryReq.has('_sort')) {
+          parmsQueryReq.delete('_sort');
+        }
+        parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+      }
+
+      if (parmsQueryReq.has('start')) {
+        parmsQueryReq = parmsQueryReq.set('start', '0');
+      }
+
       this.page = 1;
-      // if (this.links.first && this.links.first.href !== null) {
-      //   this.gridRequest.url = this.links.first.href;
-      // }
-      this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
-      this.gridUpdateRequestCall(this.gridRequest, filterQuery);
+      this.gridRequest.url = this.gridReqURL;
+      this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
       this.searchCriteria = [...searchCriteria];
     }
   }
@@ -439,6 +440,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         break;
       case Action.REFRESH:
         this.gridApi.setSortModel(null);
+        this.searchCriteria = new Array<IFilter>();
         this.searchComp.removeAll();
         this.filterQuery = new HttpParams();
         const queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
@@ -451,10 +453,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         this.filterQuery = this.filterQuery.set('start', '0');
 
         this.page = 1;
-        // // if (this.links.first && this.links.first.href !== null) {
-        // //   this.gridRequest.url = this.links.first.href;
-        // // }
-        this.gridRequest.url = removeURLParameter(this.gridRequest.url, 'start');
         this.gridRequestCall(this.gridRequest, this.filterQuery);
         break;
       case Action.EXCEL:
@@ -928,6 +926,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     }
     return value;
   }
+
   formatFieldAsPdfString = (field) => {
     let returnVal;
     if (field.value == null) { // we want to catch anything null-ish, hence just == not ===
@@ -978,27 +977,40 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       this.watcherSubscription.unsubscribe();
     });
   }
-  private nextRecord = (pageRequest: IRequest) => {
-    let filterQuery = new HttpParams();
-    // filterQuery = filterQuery.append('PageNumber', pageNumber);
-    // filterQuery = filterQuery.append('start', pageNumber);
 
-    let queryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-    const filterQueryKeys = this.filterQuery ? this.filterQuery.keys() : [];
-    queryKeys = [...queryKeys, ...filterQueryKeys];
-    queryKeys.forEach((key) => {
-      if ((key as string !== 'start') && (key as string !== 'PageNumber')) {
-        let value = this.gridRequest.params ? this.gridRequest.params.get(key) : null;
-        if (value === undefined || value == null) {
-          value = this.filterQuery.get(key);
-        }
-        if (filterQuery.get(key) === null) {
-          filterQuery = filterQuery.append(key, value);
-        }
+  private nextRecord = (pageRequest: IRequest, pageNumber: number) => {
+    let parmsQueryReq = new HttpParams();
+    const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
+
+    initialQueryKeys.forEach((key) => {
+      if (key.indexOf('_sort') < 0) {
+        parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
       }
     });
-    this.filterQuery = filterQuery;
-    this.gridUpdateRequestCall(pageRequest, filterQuery);
+
+    if (this.searchCriteria.length > 0) {
+      this.searchCriteria.forEach(filter => {
+        if (parmsQueryReq.has(filter.field)) {
+          parmsQueryReq = parmsQueryReq.delete(filter.field);
+        }
+        parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
+      });
+    }
+
+    const sortinManager = this.gridApi.getSortModel();
+    if (sortinManager !== null && sortinManager.length > 0) {
+      if (parmsQueryReq.has('_sort')) {
+        parmsQueryReq.delete('_sort');
+      }
+      parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
+    }
+
+    if (parmsQueryReq.has('start')) {
+      parmsQueryReq = parmsQueryReq.delete('start');
+    }
+    parmsQueryReq = parmsQueryReq.set('start', (pageNumber - 1).toString());
+
+    this.gridUpdateRequestCall(pageRequest, parmsQueryReq);
   }
 
   private calcStyle = (displayPanelV: boolean = true) => {
@@ -1088,7 +1100,6 @@ function isFirstColumn(params) {
   const thisIsFirstColumn = displayedColumns[0] === params.column;
   return thisIsFirstColumn;
 }
-
 
 function removeURLParameter(url, parameter) {
   //prefer to use l.search if you have a location/link object

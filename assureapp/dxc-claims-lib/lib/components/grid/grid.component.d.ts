@@ -1,4 +1,4 @@
-import { SearchComponent } from './../search/search.component';
+import { SearchComponent, IFilter } from './../search/search.component';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { ResizeService } from './../size-detector.service';
 import { PagingAction } from './gridaction';
@@ -12,7 +12,6 @@ import { CellrenderComponent } from './cellrender/cellrender.component';
 import { Helper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
-import { IFilter } from '../search/search.component';
 import { Action } from '../grid/gridaction';
 import { BaseComponent } from '../basecomponent';
 export declare class GridComponent extends BaseComponent implements AfterViewInit, OnDestroy {
@@ -77,6 +76,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     globalResource: {
         [key: string]: string;
     };
+    private gridReqURL;
     gridId: string;
     gridRequest: IRequest;
     respourceAPI: IRequest;
@@ -99,7 +99,6 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     ngOnDestroy(): void;
     onScroll(): void;
     ngAfterViewInit(): void;
-    ngOnChanges(): void;
     searchChange: (action: any) => void;
     openPanel: () => void;
     onGridReady(params: any): void;
