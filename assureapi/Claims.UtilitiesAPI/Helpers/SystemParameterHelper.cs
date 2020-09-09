@@ -82,12 +82,11 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             int iFlag = 0;
             string sSQL = string.Empty;
-            DbReader objRdr = null;
             List<IDictionary<string, object>> lstBankAccount = new List<IDictionary<string, object>>();
             dynamic objBankAccount = null;
             try
             {
-                using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
+                using (DbReader objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT USE_SUB_ACCOUNT FROM SYS_PARMS"))
                 {
                     if (objRdr.Read())
                     {
@@ -97,20 +96,20 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 if (iFlag == 0)
                 {
-                    sSQL = "SELECT ACCOUNT_NAME,ACCOUNT_ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
+                    sSQL = "SELECT ACCOUNT_NAME ACCOUNT,ACCOUNT_ID ID FROM ACCOUNT WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY ACCOUNT_NAME ASC";
                 }
                 else
                 {
-                    sSQL = "SELECT SUB_ACC_NAME,SUB_ROW_ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
+                    sSQL = "SELECT SUB_ACC_NAME ACCOUNT,SUB_ROW_ID ID FROM BANK_ACC_SUB WHERE OWNER_EID=0 OR OWNER_EID IS NULL ORDER BY SUB_ACC_NAME ASC";
                 }
 
-                using (objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                using (DbReader objRdr = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
                 {
                     while (objRdr.Read())
                     {
                         objBankAccount = new ExpandoObject() as IDictionary<string, object>;
-                        objBankAccount.label = objRdr.GetString("ACCOUNT_NAME");
-                        objBankAccount.value = objRdr.GetInt32("ACCOUNT_ID");
+                        objBankAccount.label = objRdr.GetString("ACCOUNT");
+                        objBankAccount.value = objRdr.GetInt32("ID");
                         lstBankAccount.Add(objBankAccount);
                     }
                 }
