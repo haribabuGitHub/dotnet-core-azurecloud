@@ -54,7 +54,8 @@ export class InterceptorService implements HttpInterceptor {
       tap(ev => {
         if (ev.type !== 0 && !request.url.endsWith('.json')) {
           this._loaderService.hide();
-          if (ev.type === 4 && ev['body'] !== undefined && ev['body'].errors !== undefined && ev['body'].errors !== null) {
+          if (ev.type === 4 && ev['body'] !== undefined && ev['body'] !== null
+            && ev['body'].errors !== undefined && ev['body'].errors !== null) {
             ev['body'].errors.forEach(err => {
               if (err.type === 2) {
                 this._logService.Error(err.message, '');
@@ -86,19 +87,16 @@ export class InterceptorService implements HttpInterceptor {
         if (error instanceof HttpErrorResponse) {
           if (error.url.indexOf('config.json') < 0) {
             // tslint:disable-next-line: no-shadowed-variable
-            ///const header: string = error.status + ': ' + error.statusText;
+            // const header: string = error.status + ': ' + error.statusText;
             try {
               if (error.error != null && !error.error.hasOwnProperty('message')) {
-                            const message = error.error.Message === undefined ? error.error : error.error.Message;
-                            this._loaderService.hide();
-                            this._logService.Error(message, '');
-                }
-              else {
-                            this._loaderService.hide();
-                   }
-
-            }
-            catch (ex) {
+                const message = error.error.Message === undefined ? error.error : error.error.Message;
+                this._loaderService.hide();
+                this._logService.Error(message, '');
+              } else {
+                this._loaderService.hide();
+              }
+            } catch (ex) {
             }
           }
           if (error.status === 401) {
@@ -106,7 +104,7 @@ export class InterceptorService implements HttpInterceptor {
               (['/logout'], { queryParams: { status: error.status } });
           } else if (error.status === 403) {
             this.router.navigate
-              (['/forbidden'], { queryParams: { status: error.status, message : error.error.Message } });
+              (['/forbidden'], { queryParams: { status: error.status, message: error.error.Message } });
           }
         }
       })
@@ -178,7 +176,7 @@ export class InterceptorService implements HttpInterceptor {
                   'ViewId': this._localStorageService.get('currentViewId')
                 }
               }
-              this.http.post(configData.SERVER.RMASERVER + '/riskmasterapi/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
+              this.http.post(configData.SERVER.RMASERVER + '/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
                 .then(function (response) {
                   this._localStorageService.set('session', refreshedAccessToken);
                   this._localStorageService.set('cognito-idToken', refreshedIdToken);

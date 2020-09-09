@@ -336,7 +336,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
     if (val) {
       request.params = (!request.params) ? new HttpParams().set("lookupstring", val) : request.params.append("lookupstring", val);
     }
-    
+
     return this.lookupService.getData(request)
       .pipe(
         map(response => response._embedded[this.node].filter(option => {
@@ -386,6 +386,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
           break;
         default:
           this.resultValue = val;
+          this.lookupCtrl.setValue(null);
           this.lookupDisplayFn(val);
           break;
       }
@@ -400,16 +401,19 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
         if (value.length >= this.typeAheadLength) {
           return this._filter(value);
         } else {
+
           this.filteredOptions = new Observable<T[]>();
           setTimeout(() => {
             this.filteredOptions = this.filterFn;
           });
+          return new Observable<T[]>();
         }
       } else {
         this.filteredOptions = new Observable<T[]>();
         setTimeout(() => {
           this.filteredOptions = this.filterFn;
         });
+        return new Observable<T[]>();
       }
     }),
     finalize(() => { this.lookupEvent.emit(Action.ONREADY); })
@@ -417,7 +421,6 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
 
 
   private configureFilteredOptions() {
-
     if (this.mode === Mode.SELECT) {
       this.filteredOptions = this._filter('');
     } else {

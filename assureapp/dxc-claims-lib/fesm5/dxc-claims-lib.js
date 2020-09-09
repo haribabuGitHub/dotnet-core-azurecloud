@@ -628,7 +628,7 @@ var InterceptorService = /** @class */ (function () {
                                         'ViewId': this._localStorageService.get('currentViewId')
                                     }
                                 };
-                                this.http.post(configData_1.SERVER.RMASERVER + '/riskmasterapi/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken_1, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
+                                this.http.post(configData_1.SERVER.RMASERVER + '/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken_1, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
                                     .then((/**
                                  * @param {?} response
                                  * @return {?}
@@ -689,7 +689,8 @@ var InterceptorService = /** @class */ (function () {
         function (ev) {
             if (ev.type !== 0 && !request.url.endsWith('.json')) {
                 _this._loaderService.hide();
-                if (ev.type === 4 && ev['body'] !== undefined && ev['body'].errors !== undefined && ev['body'].errors !== null) {
+                if (ev.type === 4 && ev['body'] !== undefined && ev['body'] !== null
+                    && ev['body'].errors !== undefined && ev['body'].errors !== null) {
                     ev['body'].errors.forEach((/**
                      * @param {?} err
                      * @return {?}
@@ -733,7 +734,7 @@ var InterceptorService = /** @class */ (function () {
             if (error instanceof HttpErrorResponse) {
                 if (error.url.indexOf('config.json') < 0) {
                     // tslint:disable-next-line: no-shadowed-variable
-                    ///const header: string = error.status + ': ' + error.statusText;
+                    // const header: string = error.status + ': ' + error.statusText;
                     try {
                         if (error.error != null && !error.error.hasOwnProperty('message')) {
                             /** @type {?} */
@@ -925,7 +926,7 @@ var ButtonComponent = /** @class */ (function () {
         { type: Component, args: [{
                     selector: 'dxc-claims-button',
                     template: "<button type=\"button\" id=\"name\" [class.disabled]=\"disabled\" mat-mini-fab class=\"icon-dxc icon-dxc-border icon-primary\"\r\n  [ngStyle]=\"{'border': !border? 'none': ''}\" attr.aria-label=\"{{title}}\" [matTooltip]=\"title\" [matTooltipPosition]=\"position\" (click)=\"onClick()\"\r\n  [disabled]=\"disabled\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n",
-                    styles: [".btnIcon{background-color:rgba(0,0,0,.18)!important}.icon-dxc{box-sizing:flex;position:relative;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;cursor:pointer;outline:0;border:none;-webkit-tap-highlight-color:transparent;display:inline-block;white-space:nowrap;text-decoration:none;vertical-align:baseline;text-align:center;margin:0;min-width:64px;line-height:36px;padding:0;box-shadow:0 1px 2px 0 rgba(34,36,38,.15);min-height:2.85714286em;background:#fff;font-weight:400;overflow:visible;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);min-width:0;width:37px;height:37px;flex-shrink:0}.icon-dxc-border{border:1px solid rgba(34,36,38,.15);border-radius:.4rem}.icon-dxc .icon-dxc-wrapper{padding:unset;display:inline-block}.mat-icon{background-repeat:no-repeat;display:inline-block;fill:currentColor;color:#776d6d!important;height:22px;width:24px;text-align:center;vertical-align:middle}.mat-button-wrapper{padding:unset!important;display:inline-block!important;line-height:0!important}.disabled{cursor:not-allowed;pointer-events:none;opacity:.3;color:rgba(0,0,0,.26)}"]
+                    styles: [".btnIcon{background-color:rgba(0,0,0,.18)!important}.icon-dxc{box-sizing:flex;position:relative;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;cursor:pointer;outline:0;border:none;-webkit-tap-highlight-color:transparent;display:inline-block;white-space:nowrap;text-decoration:none;vertical-align:baseline;text-align:center;margin:0;min-width:64px;line-height:36px;padding:0;box-shadow:0 1px 2px 0 rgba(34,36,38,.15);min-height:2.85714286em;background:#fff;font-weight:400;overflow:visible;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);min-width:0;width:37px;height:37px;flex-shrink:0}.icon-dxc-border{border:1px solid rgba(34,36,38,.15);border-radius:.4rem}.icon-dxc .icon-dxc-wrapper{padding:unset;display:inline-block}.mat-icon{background-repeat:no-repeat;display:inline-block;fill:currentColor;color:#776d6d!important;height:22px;width:24px;text-align:center;vertical-align:middle;font-weight:800}.mat-button-wrapper{padding:unset!important;display:inline-block!important;line-height:0!important}.disabled{cursor:not-allowed;pointer-events:none;opacity:.3;color:rgba(0,0,0,.26)}"]
                 }] }
     ];
     /** @nocollapse */
@@ -1928,7 +1929,7 @@ var GridService = /** @class */ (function () {
         var coldef = { columns: {} };
         coldef.columns = gridState;
         /** @type {?} */
-        var url = '/RiskmasterAPI/commongrid/gridStates?global=false&gridId=' + gridId;
+        var url = '/commongrid/gridStates?global=false&gridId=' + gridId;
         return this.uxapicall.post(url, coldef);
     };
     /**
@@ -1941,7 +1942,7 @@ var GridService = /** @class */ (function () {
      */
     function (gridId) {
         /** @type {?} */
-        var url = '/RiskmasterAPI/commongrid/gridStates/' + gridId + '/restore';
+        var url = '/commongrid/gridStates/' + gridId + '/restore';
         return this.uxapicall.get(url);
     };
     GridService.decorators = [
@@ -7879,6 +7880,7 @@ var BaselookupComponent = /** @class */ (function () {
                     function () {
                         _this.filteredOptions = _this.filterFn;
                     }));
+                    return new Observable();
                 }
             }
             else {
@@ -7889,6 +7891,7 @@ var BaselookupComponent = /** @class */ (function () {
                 function () {
                     _this.filteredOptions = _this.filterFn;
                 }));
+                return new Observable();
             }
         })), finalize((/**
          * @return {?}
@@ -8216,6 +8219,7 @@ var BaselookupComponent = /** @class */ (function () {
                     break;
                 default:
                     this.resultValue = val;
+                    this.lookupCtrl.setValue(null);
                     this.lookupDisplayFn(val);
                     break;
             }
