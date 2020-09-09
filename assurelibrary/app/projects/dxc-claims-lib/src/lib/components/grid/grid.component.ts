@@ -331,6 +331,12 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
           parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
         });
       }
+
+      if (parmsQueryReq.has('start')) {
+        parmsQueryReq.delete('start');
+      }
+      parmsQueryReq = parmsQueryReq.set('start', (this.page - 1).toString());
+
       this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
     }
   }
@@ -415,8 +421,9 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       }
 
       if (parmsQueryReq.has('start')) {
-        parmsQueryReq = parmsQueryReq.set('start', '0');
+        parmsQueryReq.delete('start');
       }
+      parmsQueryReq = parmsQueryReq.set('start', '0');
 
       this.page = 1;
       this.gridRequest.url = this.gridReqURL;

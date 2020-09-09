@@ -2358,8 +2358,9 @@ class GridComponent extends BaseComponent {
                     parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
                 }
                 if (parmsQueryReq.has('start')) {
-                    parmsQueryReq = parmsQueryReq.set('start', '0');
+                    parmsQueryReq.delete('start');
                 }
+                parmsQueryReq = parmsQueryReq.set('start', '0');
                 this.page = 1;
                 this.gridRequest.url = this.gridReqURL;
                 this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
@@ -3323,6 +3324,10 @@ class GridComponent extends BaseComponent {
                     parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
                 }));
             }
+            if (parmsQueryReq.has('start')) {
+                parmsQueryReq.delete('start');
+            }
+            parmsQueryReq = parmsQueryReq.set('start', (this.page - 1).toString());
             this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
         }
     }
