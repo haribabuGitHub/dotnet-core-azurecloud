@@ -2518,8 +2518,9 @@ var GridComponent = /** @class */ (function (_super) {
                     parmsQueryReq_1 = parmsQueryReq_1.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
                 }
                 if (parmsQueryReq_1.has('start')) {
-                    parmsQueryReq_1 = parmsQueryReq_1.set('start', '0');
+                    parmsQueryReq_1.delete('start');
                 }
+                parmsQueryReq_1 = parmsQueryReq_1.set('start', '0');
                 _this.page = 1;
                 _this.gridRequest.url = _this.gridReqURL;
                 _this.gridUpdateRequestCall(_this.gridRequest, parmsQueryReq_1);
@@ -3538,6 +3539,10 @@ var GridComponent = /** @class */ (function (_super) {
                     parmsQueryReq_2 = parmsQueryReq_2.set(filter.field, filter.value);
                 }));
             }
+            if (parmsQueryReq_2.has('start')) {
+                parmsQueryReq_2.delete('start');
+            }
+            parmsQueryReq_2 = parmsQueryReq_2.set('start', (this.page - 1).toString());
             this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq_2);
         }
     };
