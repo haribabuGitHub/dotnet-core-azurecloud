@@ -4183,7 +4183,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetFacilityJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lFacilityId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objLocation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objLocation.Embedded.Items;
+            IEnumerable<dynamic> topAgents;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                topAgents = objLocation.Embedded.Items;
+            }
+            else
+            {
+                topAgents = objLocation.Children;
+            }
 
             OrgHierarchyElement objFacility = topAgents.FirstOrDefault(x => x.Id.Equals(lFacilityId)) ?? new OrgHierarchyElement();
             if (objFacility.Id == 0)
@@ -4227,7 +4235,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetLocationJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lLocationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objDivision, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objDivision.Embedded.Items;
+            IEnumerable<dynamic> topAgents;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                topAgents = objDivision.Embedded.Items;
+            }
+            else
+            {
+                topAgents = objDivision.Children;
+            }
 
             OrgHierarchyElement objLocation = topAgents.FirstOrDefault(x => x.Id.Equals(lLocationId)) ?? new OrgHierarchyElement();
             if (objLocation.Id == 0)
@@ -4271,7 +4287,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetDivisionJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lDivisionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objRegion, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objRegion.Embedded.Items;
+            IEnumerable<dynamic> topAgents;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                topAgents = objRegion.Embedded.Items;
+            }
+            else
+            {
+                topAgents = objRegion.Children;
+            }
 
             OrgHierarchyElement objDivision = topAgents.FirstOrDefault(x => x.Id.Equals(lDivisionId)) ?? new OrgHierarchyElement();
             if (objDivision.Id == 0)
@@ -4315,7 +4339,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetRegionJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lRegionId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objOperation, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objOperation.Embedded.Items;
+            IEnumerable<dynamic> topAgents;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                topAgents = objOperation.Embedded.Items;
+            }
+            else
+            {
+                topAgents = objOperation.Children;
+            }
 
             OrgHierarchyElement objRegion = topAgents.FirstOrDefault(x => x.Id.Equals(lRegionId)) ?? new OrgHierarchyElement();
             if (objRegion.Id == 0)
@@ -4359,7 +4391,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetOperationJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lOperationId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objCompany, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objCompany.Embedded.Items;
+            IEnumerable<dynamic> topAgents;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                topAgents = objCompany.Embedded.Items;
+            }
+            else
+            {
+                topAgents = objCompany.Children;
+            }
 
             OrgHierarchyElement objOperation = topAgents.FirstOrDefault(x => x.Id.Equals(lOperationId)) ?? new OrgHierarchyElement();
             if (objOperation.Id == 0)
@@ -4403,7 +4443,16 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <returns>the object of OrgHierarchyElement.</returns>
         private OrgHierarchyElement GetCompanyJSON(string format, IConfiguration configKeys, IUrlHelper urlHelper, bool isHttps, ref int iNodeCount, long lCompanyId, System.Data.Common.DbDataReader oDbReader, OrgHierarchyElement objClient, bool isLookup, string allowedLevel, int clientId, bool isChild = true)
         {
-            IEnumerable<dynamic> topAgents = objClient.Embedded.Items;
+            IEnumerable<dynamic> topAgents;
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                topAgents = objClient.Embedded.Items;
+            }
+            else
+            {
+                topAgents = objClient.Children;
+            }
+
             OrgHierarchyElement objCompany = topAgents.FirstOrDefault(x => x.Id.Equals(lCompanyId)) ?? new OrgHierarchyElement();
             if (objCompany.Id == 0)
             {
