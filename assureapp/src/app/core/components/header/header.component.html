@@ -13,20 +13,29 @@
   <div class="navbar-right">
     <div class="header-icons d-sm-inline-block align-middle">
       <div class="position-relative d-inline-block">
-        <button class="header-icon btn btn-empty" type="button" aria-label="Utility Menu" [routerLink]="['/utilities']"
-          matTooltip="Menu" id="notificationButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          <mat-icon _ngcontent-lae-c3="" class="mat-icon material-icons mat-icon-no-color admin-font notranslate"
-            role="img" aria-hidden="true"> admin_panel_settings </mat-icon>
+        <button id="menuoptions" class="header-icon btn btn-empty" type="button" aria-label="Utility Menu"
+          [routerLink]="['/utilities']" matTooltip="Menu" id="notificationButton" data-toggle="dropdown"
+          aria-haspopup="true" aria-expanded="false">
+          <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
+            class="mat-icon material-icons mat-icon-no-color admin-font notranslate" role="img" aria-hidden="true">
+            admin_panel_settings </mat-icon>
         </button></div>
     </div>
-    <div class="user d-sm-inline-block"><button class="btn btn-empty p-0 cursorText" type="button"
-        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <span class="name">
+    <div class="user d-sm-inline-block">
+      <button class="btn btn-empty p-0 cursorText" type="button" data-toggle="dropdown" aria-haspopup="true"
+        aria-expanded="false"> <span class="name">
           {{useLoginName}}</span>
         <span>
           <img *ngIf="!showDefaultImage" [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
           <i *ngIf="showDefaultImage" class="material-icons mdi mdi-account nobordericon defaultImg" role="img"
             tabindex="0"></i>
-        </span></button></div>
+        </span></button>
+    </div>
+    <div class="user d-sm-inline-block d-none d-sm-block d-lg-inline-block">
+      <dxc-claims-button id="help" [title]="config.configservice.Resource.help"
+      iconname="help_outline" [border]="false"
+         (onclick)="helpZone()"></dxc-claims-button>
+    </div>
     <div class="header-icons d-inline-block align-middle">
       <div class="position-relative d-sm-inline-block">
         <button class="header-icon btn btn-empty" type="button" (click)="logout()"
