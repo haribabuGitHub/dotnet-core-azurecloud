@@ -54,7 +54,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.helper.getUserLogo().subscribe((response) => {
       if (response != null) {
         this.userPhoto = response;
-
       } else {
         this.showDefaultImage = true;
       }

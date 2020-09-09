@@ -27,14 +27,13 @@
           {{useLoginName}}</span>
         <span>
           <img *ngIf="!showDefaultImage" [src]="userPhoto" tabindex="0" class="thumbnail" alt="">
-          <i *ngIf="showDefaultImage" class="material-icons mdi mdi-account nobordericon defaultImg" role="img"
-            tabindex="0"></i>
+          <dxc-claims-button *ngIf="showDefaultImage" role="image" id="userlogo" [title]="" iconname="person_outline"
+            [border]="true"></dxc-claims-button>
         </span></button>
     </div>
     <div class="user d-sm-inline-block d-none d-sm-block d-lg-inline-block">
-      <dxc-claims-button id="help" [title]="config.configservice.Resource.help"
-      iconname="help_outline" [border]="false"
-         (onclick)="helpZone()"></dxc-claims-button>
+      <dxc-claims-button id="help" [title]="config.configservice.Resource.help" iconname="help_outline" [border]="false"
+        (onclick)="helpZone()"></dxc-claims-button>
     </div>
     <div class="header-icons d-inline-block align-middle">
       <div class="position-relative d-sm-inline-block">
