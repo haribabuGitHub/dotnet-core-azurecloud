@@ -903,7 +903,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for client.</returns>
-        internal string GetOrgClientLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgClientLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -918,15 +918,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (H.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR H.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (H.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR H.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(H.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(H.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(H.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(H.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -976,7 +978,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for company.</returns>
-        internal string GetOrgCompanyLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgCompanyLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -994,15 +996,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (G.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR G.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (G.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR G.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(G.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(G.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(G.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(G.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1052,7 +1056,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for opeartion.</returns>
-        internal string GetOrgOpeartionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgOpeartionLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1071,15 +1075,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (F.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR F.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (F.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR F.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(F.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(F.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(F.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(F.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1129,7 +1135,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for region.</returns>
-        internal string GetOrgRegionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgRegionLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1153,15 +1159,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (E.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR E.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (E.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR E.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(E.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(E.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(E.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(E.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1211,7 +1219,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for division.</returns>
-        internal string GetOrgDivisionLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgDivisionLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1233,15 +1241,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (D.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR D.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (D.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR D.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(D.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(D.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(D.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(D.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1291,7 +1301,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for location.</returns>
-        internal string GetOrgLocationLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgLocationLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1313,15 +1323,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (C.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR C.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (C.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR C.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(C.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(C.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(C.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(C.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1371,7 +1383,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for facility.</returns>
-        internal string GetOrgFacilityLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgFacilityLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1393,15 +1405,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (B.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(B.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(B.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1451,7 +1465,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="eventDate">Event Date.</param>
         /// <param name="policyDate">Policy Date.</param>
         /// <returns>SQL for department.</returns>
-        internal string GetOrgDepartmentLevelSQL(long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
+        internal string GetOrgDepartmentLevelSQL(Dictionary<string, object> sqlParameter, long entityId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, string nodeCategory, string cityName, long stateId, string zipCode, string treeNode, long nodeId, bool effDateFilter, bool isBesEnabled, bool isAdmin, long userIdentifier, string tableName, string systemDate, string claimDate, string eventDate, string policyDate)
         {
             try
             {
@@ -1474,15 +1488,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (B1.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B1.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                        this.sSQL = this.sSQL + " AND (B1.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B1.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(B1.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(B1.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                        this.sSQL = this.sSQL + " AND (UPPER(B1.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B1.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(sqlParameter, cityName, stateId, zipCode, nodeCategory.ToUpper(), isCaseSensitive);
 
                 if (nodeId != 0)
                 {
@@ -1524,7 +1540,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="zipCode">Zip.</param>
         /// <param name="userIdentifier">User id.</param>
         /// <returns>Returns grid view sql.</returns>
-        internal string GetGridViewSQL(int entityId, long recordId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, string cityName, long stateId, string zipCode, long userIdentifier)
+        internal string GetGridViewSQL(ref Dictionary<string, object> queryParamenters, int entityId, long recordId, string operatorExpresion, string searchCriteria, bool isCaseSensitive, bool isBesEnabled, bool isAdmin, string cityName, long stateId, string zipCode, long userIdentifier)
         {
             try
             {
@@ -1536,7 +1552,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         {
                             if (entityId != 1012)
                             {
-                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')"; // ORDER BY ABBREVIATION";
+                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY ABBREVIATION";
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
@@ -1544,19 +1560,21 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             }
                             else
                             {
-                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (B.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')"; // ORDER BY B.ABBREVIATION";
+                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY B.ABBREVIATION";
 
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
                                 }
                             }
+
+                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
                         }
                         else
                         {
                             if (entityId != 1012)
                             {
-                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (UPPER(ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')"; // ORDER BY ABBREVIATION";
+                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (UPPER(ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY ABBREVIATION";
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
@@ -1564,12 +1582,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             }
                             else
                             {
-                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (UPPER(B.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(B.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')"; // ORDER BY B.ABBREVIATION";
+                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY B.ABBREVIATION";
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
                                 }
                             }
+
+                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                         }
                     }
                     else
@@ -1728,16 +1748,18 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         if (!isCaseSensitive)
                         {
-                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (B.ABBREVIATION " + operatorExpresion + " '" + searchCriteria + "' OR B.LAST_NAME " + operatorExpresion + " '" + searchCriteria + "')";
+                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
                         }
                         else
                         {
-                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (UPPER(B.ABBREVIATION) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "' OR UPPER(B.LAST_NAME) " + operatorExpresion + " '" + searchCriteria.ToUpper() + "')";
+                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
                         }
                     }
                 }
 
-                this.sSQL = this.sSQL + this.AddAdditionalFilter(cityName, stateId, zipCode, "GRID_VIEW", isCaseSensitive);
+                this.sSQL = this.sSQL + this.AddAdditionalFilter(queryParamenters, cityName, stateId, zipCode, "GRID_VIEW", isCaseSensitive);
                 if (this.sSQL.Contains("B.ABBREVIATION"))
                 {
                     if (isBesEnabled && !isAdmin)
@@ -3787,7 +3809,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="urlHelper">The URL helper.</param>
         /// <param name="isHttps">if set to <c>true</c> [is HTTPS].</param>
         /// <returns></returns>
-        internal async Task<OrganisationHierarchyTree> GetJSONbyName(IConfiguration configKeys, string format, long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper, bool isHttps)
+        internal async Task<OrganisationHierarchyTree> GetJSONbyName(Dictionary<string, object> sqlParameter, IConfiguration configKeys, string format, long iMax_Number_Item, string s_sql, string p_sNodcat, long entityId, bool isLookup, IUrlHelper urlHelper, bool isHttps)
         {
             int iNodeCount = 0;
             long lDepartment = 0;
@@ -3808,7 +3830,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objOrg.Embedded = new OrganizationHierarchy();
                 this.lLevel = this.GetLevelForSearch(p_sNodcat);
                 this.isError = false;
-                using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
+                using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql, sqlParameter))
                 {
                     if (oDbReader == null || !oDbReader.HasRows)
                     {
@@ -4865,6 +4887,103 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 default:
                     return 1;
             }
+        }
+        private string AddAdditionalFilter(Dictionary<string, object> queryParamenters, string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
+        {
+            string sSQL = string.Empty;
+            string operatorExpresion = "=";
+            try
+            {
+                if (cityName.Trim() != string.Empty)
+                {
+                    if (cityName.IndexOf("*", 0) > -1)
+                    {
+                        operatorExpresion = "LIKE ";
+                        cityName = cityName.Replace("*", "%").Replace("%%", "%");
+                    }
+                    else
+                    {
+                        operatorExpresion = "=";
+                    }
+
+                    if (p_isCaseSensitive == false)
+                    {
+                        sSQL = " AND *.CITY " + operatorExpresion + "~CITYNAME~";
+                        queryParamenters.Add("CITYNAME", cityName);
+                    }
+                    else
+                    {
+                        sSQL = " AND UPPER(*.CITY) " + operatorExpresion + "~CITYNAME~";
+                        queryParamenters.Add("CITYNAME", cityName.ToUpper());
+                    }
+                }
+
+                if (zipCode.Trim() != string.Empty)
+                {
+                    if (zipCode.IndexOf("*", 0) > -1)
+                    {
+                        operatorExpresion = "LIKE ";
+                        zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
+                    }
+                    else
+                    {
+                        operatorExpresion = "=";
+                    }
+
+                    if (p_isCaseSensitive == false)
+                    {
+                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
+                        queryParamenters.Add("ZIPCODE", zipCode);
+                    }
+                    else
+                    {
+                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
+                        queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
+                    }
+                }
+
+                if (stateId > 0)
+                {
+                    sSQL = sSQL + " AND *.STATE_ID =" + stateId;
+                }
+
+                switch (p_sLevel)
+                {
+                    case "GRID_VIEW":
+                        sSQL = sSQL.Replace("*.", string.Empty);
+                        break;
+                    case CLIENT:
+                        sSQL = sSQL.Replace("*", "H");
+                        break;
+                    case COMPANY:
+                        sSQL = sSQL.Replace("*", "G");
+                        break;
+                    case OPERATION:
+                        sSQL = sSQL.Replace("*", "F");
+                        break;
+                    case REGION:
+                        sSQL = sSQL.Replace("*", "E");
+                        break;
+                    case DIVISION:
+                        sSQL = sSQL.Replace("*", "D");
+                        break;
+                    case LOCATION:
+                        sSQL = sSQL.Replace("*", "C");
+                        break;
+                    case FACILITY:
+                        sSQL = sSQL.Replace("*", "B");
+                        break;
+                    case DEPARTMENT:
+                        sSQL = sSQL.Replace("*", "B1");
+                        break;
+                }
+            }
+            catch (Exception p_objEx)
+            {
+                throw p_objEx;
+            }
+
+            return sSQL;
         }
 
         /// <summary>

@@ -539,8 +539,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 {
                     isAdmin = this.Helper.GetGroupSecurity(connectionString, this.userLogin.UserId) == "<ALL>";
                 }
-
-                sbsql.AppendFormat(this.Helper.GetGridViewSQL(entityId, recordId, operatorExpresion, searchCriteria, isCaseSensitive, isBesEnabled, isAdmin, cityName, stateId, zipCode, this.userLogin.UserId));
+                Dictionary<string, object> queryParamenters = new Dictionary<string, object>();
+                sbsql.AppendFormat(this.Helper.GetGridViewSQL(ref queryParamenters, entityId, recordId, operatorExpresion, searchCriteria, isCaseSensitive, isBesEnabled, isAdmin, cityName, stateId, zipCode, this.userLogin.UserId));
 
                 sbsql.AppendFormat(this.Helper.GetFilterCriteria(connectionString, this.userLogin.ClientId, isOracleDatabase, systemSettings, objFilterData));
 
@@ -554,8 +554,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 }
 
                 countQuery.Append(count);
-                objReturn.Total = Convert.ToInt64(DbFactory.ExecuteScalar(connectionString, countQuery.ToString()));
-                using (System.Data.Common.DbDataReader reader = await DbFactory.ExecuteReaderAsync(connectionString, finalquery))
+                objReturn.Total = Convert.ToInt64(DbFactory.ExecuteScalar(connectionString, countQuery.ToString(), queryParamenters));
+                using (System.Data.Common.DbDataReader reader = await DbFactory.ExecuteReaderAsync(connectionString, finalquery, queryParamenters))
                 {
                     if (reader == null || !reader.HasRows)
                     {
@@ -767,6 +767,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             bool isAdmin = false;
             try
             {
+                Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
                 this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 this.clientId = this.userLogin.ClientId;
                 this.languageCode = this.userLogin.objUser.NlsCode.ToString();
@@ -816,39 +817,39 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     switch (nodeCategory.ToUpper())
                     {
                         case CLIENT:
-                            sSql = this.Helper.GetOrgClientLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgClientLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case COMPANY:
-                            sSql = this.Helper.GetOrgCompanyLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgCompanyLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case OPERATION:
-                            sSql = this.Helper.GetOrgOpeartionLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgOpeartionLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case REGION:
-                            sSql = this.Helper.GetOrgRegionLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgRegionLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case DIVISION:
-                            sSql = this.Helper.GetOrgDivisionLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgDivisionLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case LOCATION:
-                            sSql = this.Helper.GetOrgLocationLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgLocationLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case FACILITY:
-                            sSql = this.Helper.GetOrgFacilityLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgFacilityLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
 
                         case DEPARTMENT:
-                            sSql = this.Helper.GetOrgDepartmentLevelSQL(entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
+                            sSql = this.Helper.GetOrgDepartmentLevelSQL(sqlParameter, entityId, operatorExpresion, searchCriteria, isCaseSensitive, nodeCategory, cityName, stateId, zipCode, treeNode, nodeId, effDateFilter, this.isBesEnabled, isAdmin, this.userId, this.table, this.systemDate, this.claimDate, this.eventDate, this.policyDate);
                             break;
                     }
 
-                    objOrg = await this.Helper.GetJSONbyName(configKeys, format, m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, urlHelper, this.isHttps);
+                    objOrg = await this.Helper.GetJSONbyName(sqlParameter, configKeys, format, m_OrgHierarchySettings, sSql, nodeCategory, entityId, isLookup, urlHelper, this.isHttps);
                     objOrg.Links = this.Helper.NoNavigationPage(httpContextAccessor, configKeys);
                 }
             }
