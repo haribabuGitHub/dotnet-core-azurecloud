@@ -10239,6 +10239,20 @@ var OrghlookupComponent = /** @class */ (function (_super) {
      * @return {?}
      */
     function () {
+        this.topNode = [{
+                abbreviation: '',
+                name: 'Organization Hierarchy',
+                text: 'Organization Hierarchy',
+                lastName: '3102016_PT21',
+                ischild: '1',
+                child_name: 'company',
+                code: 'C',
+                id: -20000,
+                level: '1',
+                children: [],
+                icon: 'material-icons mdi mdi-file-tree icontree',
+                state: { opened: true, disabled: true }
+            }];
         this.initializeParams();
     };
     /**

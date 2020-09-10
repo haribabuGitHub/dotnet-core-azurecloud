@@ -25,6 +25,7 @@ export declare class DxcSelectComponent implements OnChanges {
     margin: any;
     size: string;
     arialabelledby: string;
+    disableOptionCentering: boolean;
     onChange: EventEmitter<any>;
     renderedValue: any;
     iconsToShow: string[];
