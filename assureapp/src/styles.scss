@@ -2,6 +2,7 @@
 @import '~ngx-toastr/toastr';
 @import "~ag-grid-community/dist/styles/ag-theme-balham.css";
 @import '~@angular/material/prebuilt-themes/deeppurple-amber.css';
+@import '~@mdi/font/css/materialdesignicons.css';
 
 
 @import './assets/fonts/fonts.scss';
@@ -149,7 +150,7 @@ ul {
 }
 
 .jstree-icon {
-  background-image: url("assets/images/32px.png");
+  background-image: url("assets/images/32px.png") !important;
 }
 
 .jstree-default .jstree-file {
@@ -192,9 +193,6 @@ treecontrol.tree-light1 li.tree-collapsed i.tree-branch-head {
 
 }
 
-.mdi-file-tree:before {
-  content: "\F645";
-}
 treecontrol.tree-light1 li.tree-leaf i.tree-leaf-head {
     padding: 1px 10px;
     width: 16px;
@@ -905,4 +903,8 @@ a {
 .icon-border-none{
   border: none;
   background: transparent;
+}
+
+.jstree-default .jstree-node, .jstree-default .jstree-icon{
+  background-image: url("assets/images/32px.png") no-repeat !important;
 }

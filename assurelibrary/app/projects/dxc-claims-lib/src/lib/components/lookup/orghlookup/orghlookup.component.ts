@@ -109,18 +109,17 @@ export class OrghlookupComponent extends BaseComponent
     if (val !== undefined) {
       this.treeResultValue = val;
       if (val !== undefined) {
-				
-			if (val.name !== 'Organization Hierarchy') {
-		  
-		    this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
-		
-				}
-            else
-            {
-			 this.currentLevel = this.resource.nonodeselect;
-		    }	
-		 
-		}
+
+        if (val.name !== 'Organization Hierarchy') {
+
+          this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
+
+        }
+        else {
+          this.currentLevel = this.resource.nonodeselect;
+        }
+
+      }
       switch (this.lookupType) {
         case ELookupType.SINGLE:
           let targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
@@ -198,6 +197,20 @@ export class OrghlookupComponent extends BaseComponent
   }
 
   ngOnInit() {
+    this.topNode = [{
+      abbreviation: '',
+      name: 'Organization Hierarchy',
+      text: 'Organization Hierarchy',
+      lastName: '3102016_PT21',
+      ischild: '1',
+      child_name: 'company',
+      code: 'C',
+      id: -20000,
+      level: '1',
+      children: [],
+      icon: 'material-icons mdi mdi-file-tree icontree',
+      state: { opened: true, disabled: true }
+    }];
     this.initializeParams();
   }
 
@@ -255,10 +268,10 @@ export class OrghlookupComponent extends BaseComponent
         break;
       case EAction.AUTOCOMPLETEINIT:
         let lstParams = new HttpParams();
-        lstParams =  this.lisRequest.params;
+        lstParams = this.lisRequest.params;
         if (lstParams.has('defaultlevel'))
-            lstParams = lstParams.delete('defaultlevel');
-        this.lisRequest.params  = lstParams.append('defaultlevel', 'DT');
+          lstParams = lstParams.delete('defaultlevel');
+        this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
         break;
       case EAction.PANELOPEN:
         this.treeView();
@@ -530,7 +543,7 @@ export class OrghlookupComponent extends BaseComponent
     switch (ev.eventtype) {
       case EventType.CLICK:
 
-        if (this.defaultOrghLevel === this.allowedlevel || (getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').value === this.allowedlevel && this.currentView === View.GRID) ) {
+        if (this.defaultOrghLevel === this.allowedlevel || (getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').value === this.allowedlevel && this.currentView === View.GRID)) {
           switch (this.lookupType) {
             case ELookupType.SINGLE:
               const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
