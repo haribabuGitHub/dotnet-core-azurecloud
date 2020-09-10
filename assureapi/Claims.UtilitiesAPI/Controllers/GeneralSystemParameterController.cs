@@ -79,6 +79,9 @@ namespace Claims.UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetGeneralSystemParameter()
         {
+            string logString = GetLogString();
+            this.logger.LogInformation($"Property Values Before Get: {logString}");
+
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             GeneralSystemParameter generalSystemParameter = new GeneralSystemParameter();
@@ -102,6 +105,9 @@ namespace Claims.UtilitiesAPI.Controllers
                     objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
                 }
 
+                logString = GetLogString();
+                this.logger.LogInformation($"Property Values After Get: {logString}");
+
                 return new OkObjectResult(generalSystemParameter);
             }
         }
@@ -116,6 +122,11 @@ namespace Claims.UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveGeneralSystemParameter([FromBody]GeneralSystemParameter generalSystemParameter)
         {
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(generalSystemParameter);
+            this.logger.LogInformation($"Json Before Save: {json}");
+            string logString = GetLogString();
+            this.logger.LogInformation($"Property Values Before Save: {logString}");
+
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
@@ -151,6 +162,9 @@ namespace Claims.UtilitiesAPI.Controllers
                 objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             }
 
+            logString = GetLogString();
+            this.logger.LogInformation($"Property Values After Save: {logString}");
+
             return new OkObjectResult(generalSystemParameter);
         }
 
@@ -163,6 +177,9 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult ValidateLicense([FromBody]ActivationCodeParams objActivationCodeParams)
         {
+            string logString = GetLogString();
+            this.logger.LogInformation($"Property Values After License Validation: {logString}");
+
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
@@ -180,6 +197,9 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
             }
 
+            logString = GetLogString();
+            this.logger.LogInformation($"Property Values After License Validation: {logString}");
+
             return new OkObjectResult(objActivationCodeParams);
         }
 
@@ -192,7 +212,29 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult ClearSysSettings()
         {
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(objSettings.SaveSystemSettings());
+            string logString = GetLogString();
+            this.logger.LogInformation($"Property Values Before Clear: {logString}");
+            bool returnValue = objSettings.SaveSystemSettings();
+            logString = GetLogString();
+            this.logger.LogInformation($"Property Values After  Clear: {logString}");
+            return new OkObjectResult(returnValue);
+        }
+
+        private static string GetLogString()
+        {
+            string logString;
+            List<string> logDebug = new List<string>();
+            foreach (string key in SysSettings.m_Settings.Keys)
+            {
+                SystemSettings systemSettings = SysSettings.m_Settings[key] as SystemSettings;
+                if (!(systemSettings is null))
+                {
+                    logDebug.Add($"{key}: {systemSettings.ParamValue}");
+                }
+            }
+
+            logString = string.Join(",", logDebug);
+            return logString;
         }
 
         /// <summary>
