@@ -281,6 +281,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseTPA", "USE_TPA");
             arrSystemFields.Add("UseDCIReportingFields", "USE_DCI_FIELDS");
             arrSystemFields.Add("UseCLUEReportingFields", "USE_CLUE_FIELDS");
+            arrSystemFields.Add("UseClientProgram", "USE_CLIENT_PROGRAM");
             arrSystemFields.Add("UseNMVTISReqFields", "USE_NMVTIS_FIELDS");
             arrSystemFields.Add("UseImgRight", "USE_IMAGE_RIGHT");
             arrSystemFields.Add("UseImgRightWebService", "USE_IMAGE_RIGHT_WS");
@@ -773,7 +774,16 @@ namespace Claims.Application.RMUtilities
                         else
                             objElm.InnerText = "";
                     }
-
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
+                    if (objElm != null)
+                    {
+                        if (iDbData == -1)
+                            objElm.InnerText = "True";
+                        else
+                            objElm.InnerText = "";
+                    }
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
@@ -869,17 +879,7 @@ namespace Claims.Application.RMUtilities
                         else
                             objElm.InnerText = "";
                     }
-                    /// RMA-78412 mahmed37 starts
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClientProgram']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-                    /// RMA-78412 mahmed37 starts
+                
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PSO_REP_FLAG'"), out blnSuccess);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                     if (objElm != null)
@@ -1666,6 +1666,17 @@ namespace Claims.Application.RMUtilities
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
                         }
+                       
+                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
+                            else
+                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
+                        }
+
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
                         if (objElm != null)
@@ -1893,15 +1904,7 @@ namespace Claims.Application.RMUtilities
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
                         }
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClientProgram']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
-                        }
+                      
 
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                         if (objElm != null)
