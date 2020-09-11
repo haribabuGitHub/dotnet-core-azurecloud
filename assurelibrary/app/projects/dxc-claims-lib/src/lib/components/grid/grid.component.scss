@@ -171,7 +171,27 @@ dxc-paginator::ng-deep .mat-flat-button {
 padding: 0px !Important;
 }
 
-.grid-margin 
+.grid-margin
 {
 margin:0px !Important;
+}
+
+
+.refreshicon {
+  display: flex;
+  text-align: center;
+  right: 0;
+  float: right;
+  margin-top: 20px;
+  position: inherit;
+}
+
+.settingicon {
+  display: flex;
+  text-align: center;
+  margin-right: 15px;
+  right: 0;
+  float: right;
+  margin-top: 20px;
+  position: inherit;
 }
