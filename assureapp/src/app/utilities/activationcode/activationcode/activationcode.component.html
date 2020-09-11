@@ -8,22 +8,22 @@
         <div class="row">
           <div class="col-md-12">
             <dxc-claims-button iconname="check_circle_outline" title="Validate" matTooltip="Validate" tabindex="0"
-              disabled="licenceActivationForm.invalid" (click)="activationCodeBlurEvent($event)"></dxc-claims-button>
+              (click)="activationCodeBlurEvent($event)"></dxc-claims-button>
           </div>
         </div>
         <div class="row">
           <div class="col-md-12">
-            <dxc-claims-label [text]="label" required="true"></dxc-claims-label>
+            <dxc-claims-label [text]="label" required="true" id="lbl_activationCodeVal"></dxc-claims-label>
           </div>
         </div>
         <div class="row">
           <div class="col-md-11">
             <div>
-              <dxc-claims-textinput type="password" formControlName="activationCodeVal"
-                assistiveText="Hint: Insert licence key to use this feature." class="displayrow" size="fillParent"
+              <dxc-claims-textinput id="activationCodeVal" arialabelledby="lbl_activationCodeVal" type="password" formControlName="activationCodeVal"
+               class="displayrow" size="fillParent"
                 [className]="activationCodeCtrl.errors?.required ? 'displayrow classinavlid' : 'displayrow classvalid'">
               </dxc-claims-textinput>
-              <show-errors [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
+              <show-errors [attr.tabindex]="licenceActivationForm.get('activationCodeVal').value != '' ? -1 : 0" [control]="licenceActivationForm.controls.activationCodeVal"></show-errors>
             </div>
           </div>
           <div class="col-md-1" style="text-align: center;
@@ -35,7 +35,7 @@
             </mat-spinner> -->
           </div>
         </div>
-        <div class="row alert alert-info" *ngIf="noteText !== ''">
+        <div class="row alert alert-info" tabindex="0" *ngIf="noteText !== ''">
           <p>{{noteText}}</p>
         </div>
       </div>
