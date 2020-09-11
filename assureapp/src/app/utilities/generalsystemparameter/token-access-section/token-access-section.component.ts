@@ -13,7 +13,7 @@ export class TokenAccessSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: string };
   @Input() onLoad: boolean;
-
+  isInfiniteText = false;
   isVisible = false;
   label = '';
   activateValue = false;
@@ -24,6 +24,7 @@ export class TokenAccessSectionComponent implements OnInit {
   constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
     this.tokenMode = this.parentFormGroup.get('useToken').value;
+    this.isInfiniteText = (this.parentFormGroup.get('tokenApiHitCount').value !== '' && this.parentFormGroup.get('tokenApiHitCount').value.split(':')[1] === '-1') ? true : false;
     this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
       if (val == -2) {
         this.isVisible = true;
