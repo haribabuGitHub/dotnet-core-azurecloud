@@ -7703,7 +7703,6 @@ class DxcTabbedSectionComponent {
         this.disableTabsRipple = false;
     }
     ;
-    ;
     /**
      * @return {?}
      */
