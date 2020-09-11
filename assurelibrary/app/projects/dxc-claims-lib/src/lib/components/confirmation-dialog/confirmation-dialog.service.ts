@@ -21,8 +21,7 @@ export class ConfirmationDialogService {
         cancelText: options.cancelText,
         confirmText: options.confirmText
       },
-      ariaDescribedBy: 'confirm-dialog-header',
-      ariaLabelledBy:'confirm-dialog-desc',
+      ariaLabel: options.title + ' ' + options.message,
       autoFocus: false
     });
   }
