@@ -281,9 +281,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseTPA", "USE_TPA");
             arrSystemFields.Add("UseDCIReportingFields", "USE_DCI_FIELDS");
             arrSystemFields.Add("UseCLUEReportingFields", "USE_CLUE_FIELDS");
-            /* dkumar383 RMA-78871 start*/
             arrSystemFields.Add("UseClientProgram", "USE_CLIENT_PROGRAM");
-            /* dkumar383 RMA-78871 end*/
             arrSystemFields.Add("UseNMVTISReqFields", "USE_NMVTIS_FIELDS");
             arrSystemFields.Add("UseImgRight", "USE_IMAGE_RIGHT");
             arrSystemFields.Add("UseImgRightWebService", "USE_IMAGE_RIGHT_WS");
@@ -776,7 +774,6 @@ namespace Claims.Application.RMUtilities
                         else
                             objElm.InnerText = "";
                     }
-                    /* dkumar383 RMA-78871 start*/
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
@@ -787,8 +784,6 @@ namespace Claims.Application.RMUtilities
                         else
                             objElm.InnerText = "";
                     }
-                    /* dkumar383 RMA-78871 end*/
-
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
@@ -1672,7 +1667,6 @@ namespace Claims.Application.RMUtilities
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
                         }
                        
-                        /* dkumar383 RMA-78871 start*/
                         sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
                         if (objElm != null)
@@ -1682,7 +1676,6 @@ namespace Claims.Application.RMUtilities
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
                         }
-                        /* dkumar383 RMA-78871 end*/
 
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");

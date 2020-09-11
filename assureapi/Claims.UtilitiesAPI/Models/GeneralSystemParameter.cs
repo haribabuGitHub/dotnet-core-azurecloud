@@ -287,11 +287,8 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         /// <value>
         /// The use client program.
-        /// </value>
-        /* dkumar383 RMA-77708 start*/
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseClientProgram']")]
-
-        /* dkumar383 RMA-77708 end*/
+        /// </value>      
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseClientProgram']")]   
         public bool UseClientProgram { get; set; }
 
         /// <summary>
