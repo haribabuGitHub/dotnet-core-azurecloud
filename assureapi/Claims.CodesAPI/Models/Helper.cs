@@ -51,13 +51,11 @@ namespace Claims.CodesAPI.Models
         /// <param name="configuration">The configuration.</param>
         internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
-            objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
+            var total = Convert.ToInt32(objdynamic.RecordCount);
             objLookupCodeList.Links = new NavigationLinks();
-            objLookupCodeList.Count = objdynamic.Codes.Count;
-            objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
-                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total, configuration);
+                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
             }
             else
             {
@@ -68,14 +66,6 @@ namespace Claims.CodesAPI.Models
             CodesList allCode = new CodesList();
             allCode.Codes = objdynamic.Codes;
             objLookupCodeList.Embedded = allCode;
-            if (Conversion.ConvertObjToBool(allCodes, clientId))
-            {
-                objLookupCodeList.CurrentPageNumber = 1;
-            }
-            else
-            {
-                objLookupCodeList.CurrentPageNumber = start + 1;
-            }
         }
 
         /// <summary>
@@ -86,8 +76,6 @@ namespace Claims.CodesAPI.Models
         /// <param name="pageSize">pageSize.</param>
         internal static void NoRecord(LookupCodeList objLookupCodeList, int start, int pageSize)
         {
-            objLookupCodeList.Total = 0;
-            objLookupCodeList.Start = start;
             objLookupCodeList.Embedded = new CodesList();
             CodesList allCode = new CodesList();
             objLookupCodeList.Embedded = allCode;

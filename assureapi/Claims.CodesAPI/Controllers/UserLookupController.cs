@@ -225,10 +225,6 @@ namespace Claims.CodesAPI.Controllers
                 {
                     Embedded = Helper.FormatUsersResponse(objReturn.List, this.httpContextAccessor, this.configKeys, ref itmHref),
                     Links = Helper.GetNavigationLinks(requestParams, start, pageSize, this.httpContextAccessor, objReturn.Total, this.configKeys, itmHref),
-                    Total = objReturn.Total,
-                    Count = objReturn.Count,
-                    Start = start++,
-                    CurrentPageNumber = start,
                 };
                 return await Task.Run(() => this.Ok(systemUsers));
             }
@@ -291,10 +287,6 @@ namespace Claims.CodesAPI.Controllers
                 {
                     Embedded = Helper.FormatGroupResponse(objReturn.List),
                     Links = Helper.GetNavigationLinks(requestParams, start, pageSize, this.httpContextAccessor, objReturn.Total, this.configKeys),
-                    Total = objReturn.Total,
-                    Count = objReturn.Count,
-                    Start = start++,
-                    CurrentPageNumber = start,
                 };
                 return await Task.Run(() => this.Ok(systemUsers));
             }

@@ -73,30 +73,6 @@ namespace Claims.CodesAPI.Models
     /// </summary>
     public class PagingProperties : UserGroupResponse
     {
-        /// <summary>
-        /// Gets or sets the Count.
-        /// </summary>
-        /// <value>
-        /// The state.
-        /// </value>
-        public int Count { get; set; }
-
-        /// <summary>
-        /// Gets or sets Total.
-        /// </summary>
-        public int Total { get; set; }
-
-        /// <summary>
-        /// Gets or sets the start.
-        /// </summary>
-        /// <value>
-        /// The start.
-        /// </value>
-        public int Start { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Current Page Number.
-        /// </summary>
-        public int CurrentPageNumber { get; set; }
+        /// for feature use.
     }
 }

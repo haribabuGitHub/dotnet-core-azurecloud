@@ -504,10 +504,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
             objOrganisationHierarchyData.Embedded = orgHierarchy;
-            objOrganisationHierarchyData.Total = orgHierarchyList.Total;
-            objOrganisationHierarchyData.Count = orgHierarchy.OrgHierarchy.Count;
-            objOrganisationHierarchyData.Start = start;
-            objOrganisationHierarchyData.CurrentPageNumber = start + 1;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             if (orgHierarchyList.List.Count > 0)
             {
@@ -535,11 +531,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         {
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
-            objOrganisationHierarchyData.Total = 0;
             objOrganisationHierarchyData.Links = this.NoNavigationPage(httpContextAccessor, configuration);
-            objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
-            objOrganisationHierarchyData.Count = 0;
         }
 
         /// <summary>
