@@ -1,78 +1,133 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Security.Cryptography;
-using System.Threading.Tasks;
-using Claims.Db;
-using Claims.JwtAuthenticator;
-using Claims.Models;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
-using Org.BouncyCastle.Crypto.Parameters;
-using Org.BouncyCastle.OpenSsl;
-using Org.BouncyCastle.Security;
-
-namespace Claims.CommonAPI.Installers
+﻿namespace Claims.CommonAPI.Installers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Security.Cryptography;
+    using System.Threading.Tasks;
+    using Claims.Db;
+    using Claims.JwtAuthenticator;
+    using Claims.Models;
+    using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.IdentityModel.Tokens;
+    using Org.BouncyCastle.Crypto.Parameters;
+    using Org.BouncyCastle.OpenSsl;
+    using Org.BouncyCastle.Security;
+
     public class JWTServicesInstaller : IInstaller
     {
         public void InstallServices(IServiceCollection services, IConfiguration configuration)
         {
-            CustomJwtFormat customJwtFormat = new CustomJwtFormat(default(int), configuration, null);
-            services.AddAuthentication(x =>
+            if (configuration.GetValue<bool>("UseCognitoAuthentication"))
             {
-                x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.Events = new JwtBearerEvents
+                services.AddAuthentication(x =>
                 {
-                    OnTokenValidated = context =>
+                    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                })
+                .AddJwtBearer("Bearer", options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
                     {
-                        ConnectionStrings connectionStrings;
-                        IConnectionStringProvider connectionStringProvider = context.HttpContext.RequestServices.GetService<IConnectionStringProvider>();
-                        connectionStrings = connectionStringProvider.GetConnectionStrings();
-                        string sessionId = context.Principal.Identity.Name;
-                        GetUserDetails(sessionId, connectionStrings, out string userName, out string dsnName);
+                        ValidateIssuer = false,
+                        ValidateAudience = false,
+                        ClockSkew = TimeSpan.Zero,
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new RsaSecurityKey(GetCognitoKey(configuration)),
+                    };
 
-                        if (string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(dsnName))
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = context =>
                         {
-                            context.Fail(new UnauthorizedAccessException("Unauthorized"));
+                            ConnectionStrings connectionStrings;
+                            IConnectionStringProvider connectionStringProvider = context.HttpContext.RequestServices.GetService<IConnectionStringProvider>();
+                            connectionStrings = connectionStringProvider.GetConnectionStrings();
+                            string token = context.HttpContext.Request.Headers["Authorization"].ToString().Replace("bearer", string.Empty).Trim();
+                            string userName = context.Principal.Claims.First(x => x.Type.Equals("username")).Value;
+                            string dsnName = this.GetDsnForCognito(token, connectionStrings.SessionDataSource);
+                            
+                            if (string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(dsnName))
+                            {
+                                context.Fail(new UnauthorizedAccessException("Unauthorized"));
+                                return Task.CompletedTask;
+                            }
+
+                            context.HttpContext.Request.Headers.Add("userName", userName);
+                            context.HttpContext.Request.Headers.Add("dsnName", dsnName);
                             return Task.CompletedTask;
-                        }
-
-                        context.HttpContext.Request.Headers.Add("userName", userName);
-                        context.HttpContext.Request.Headers.Add("dsnName", dsnName);
-                        return Task.CompletedTask;
-                    },
-                    OnAuthenticationFailed = context =>
-                    {
-                        if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
+                        },
+                        OnAuthenticationFailed = context =>
                         {
-                            context.Response.Headers.Add("Token-Expired", "true");
-                        }
+                            if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
+                            {
+                                context.Response.Headers.Add("Token-Expired", "true");
+                            }
 
-                        return Task.CompletedTask;
-                    },
-                };
-                options.RequireHttpsMetadata = false;
-                options.SaveToken = false;
-                options.TokenValidationParameters = new TokenValidationParameters
+                            return Task.CompletedTask;
+                        },
+                    };
+                });
+            }
+            else
+            {
+                CustomJwtFormat customJwtFormat = new CustomJwtFormat(default(int), configuration, null);
+                services.AddAuthentication(x =>
                 {
-                    ValidateIssuerSigningKey = true,
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = false,
-                    ClockSkew = TimeSpan.Zero,
-                    ValidIssuer = "http://www.riskmaster.com",
-                    ValidAudience = "rmAUX",
-                    IssuerSigningKey = new RsaSecurityKey(ReadPublicKey()),
-                };
-            });
+                    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                })
+                .AddJwtBearer(options =>
+                {
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = context =>
+                        {
+                            ConnectionStrings connectionStrings;
+                            IConnectionStringProvider connectionStringProvider = context.HttpContext.RequestServices.GetService<IConnectionStringProvider>();
+                            connectionStrings = connectionStringProvider.GetConnectionStrings();
+                            string sessionId = context.Principal.Identity.Name;
+                            GetUserDetails(sessionId, connectionStrings, out string userName, out string dsnName);
+
+                            if (string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(dsnName))
+                            {
+                                context.Fail(new UnauthorizedAccessException("Unauthorized"));
+                                return Task.CompletedTask;
+                            }
+
+                            context.HttpContext.Request.Headers.Add("userName", userName);
+                            context.HttpContext.Request.Headers.Add("dsnName", dsnName);
+                            return Task.CompletedTask;
+                        },
+                        OnAuthenticationFailed = context =>
+                        {
+                            if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
+                            {
+                                context.Response.Headers.Add("Token-Expired", "true");
+                            }
+
+                            return Task.CompletedTask;
+                        },
+                    };
+                    options.RequireHttpsMetadata = false;
+                    options.SaveToken = false;
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuerSigningKey = true,
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = false,
+                        ClockSkew = TimeSpan.Zero,
+                        ValidIssuer = "http://www.riskmaster.com",
+                        ValidAudience = "rmAUX",
+                        IssuerSigningKey = new RsaSecurityKey(ReadPublicKey()),
+                    };
+                });
+            }
         }
 
         private static RSACryptoServiceProvider ReadPublicKey()
@@ -128,5 +183,43 @@ namespace Claims.CommonAPI.Installers
             }
         }
 
+        private string GetDsnForCognito(string token, string sessionConnectionString)
+        { 
+            string queryString = "SELECT RMA_DSN FROM JWT WHERE ACCESS_TOKEN = ~ACCESS_TOKEN~ ";
+            Dictionary<string, object> parameters = new Dictionary<string, object>();
+            parameters.Add("ACCESS_TOKEN", token);
+            string dsnName = string.Empty;
+
+            using (DbReader reader = DbFactory.ExecuteReader(sessionConnectionString, queryString, parameters))
+            {
+                if (reader.Read())
+                {
+                    dsnName = RMCryptography.DecryptString(reader.GetString("RMA_DSN"));
+                }
+            }
+
+            return dsnName;
+        }
+
+        private static byte[] FromBase64Url(string base64Url)
+        {
+            string padded = base64Url.Length % 4 == 0
+                    ? base64Url : base64Url + "====".Substring(base64Url.Length % 4);
+            string base64 = padded.Replace("_", "/")
+                                      .Replace("-", "+");
+            return Convert.FromBase64String(base64);
+        }
+
+        private readonly Func<IConfiguration, RSACryptoServiceProvider> GetCognitoKey = (configuration) =>
+         {
+             RSACryptoServiceProvider rsa = new RSACryptoServiceProvider();
+             rsa.ImportParameters(
+                           new RSAParameters()
+                           {
+                               Modulus = FromBase64Url(configuration.GetValue<string>("PublicKey")),
+                               Exponent = FromBase64Url("AQAB")
+                           });
+             return rsa;
+         };
     }
 }
