@@ -136,7 +136,7 @@ export class GeneralsystemparameterService {
       claimantLength: ['0'], //doubt
       denDiaries: [false], //doubt
       adjAssignAutoDiaryClm: [false],
-      notifyAssignerOfCompletion: [false],
+      notifyAssignerOfCompletion: [{ value: false, disabled: true }],
       restrictRequiredDiary: [false],
       dateStampText: [false],
       freezeFreeText: [false],

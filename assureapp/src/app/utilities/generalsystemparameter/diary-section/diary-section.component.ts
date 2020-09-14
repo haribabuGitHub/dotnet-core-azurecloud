@@ -16,6 +16,18 @@ export class DiarySectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+
+    if (this.parentFormGroup.get('currentDateForDiaries').value) {
+      this.parentFormGroup.get('notifyAssignerOfCompletion').enable();
+
+    }
+
+    else {
+      this.parentFormGroup.get('notifyAssignerOfCompletion').setValue(false);
+      this.parentFormGroup.get('notifyAssignerOfCompletion').disable();
+
+    }
+
     this.parentFormGroup.get('currentDateForDiaries').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('notifyAssignerOfCompletion').enable();
