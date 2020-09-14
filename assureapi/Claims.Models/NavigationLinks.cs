@@ -114,8 +114,6 @@ namespace Claims.Models
         /// </value>
         public string Href { get; set; }
 
-        [JsonProperty("_num")]
-        public int num { get; set; }
     }
 
     /// <summary>

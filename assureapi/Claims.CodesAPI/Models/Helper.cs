@@ -124,7 +124,7 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self, num = pageSize };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
             navigationLinks.Item = hrefs;
             return navigationLinks;
         }
@@ -194,7 +194,7 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self, num = pageSize };
+            navigationLinks.Self = new Self() { Href = self };
             return navigationLinks;
         }
 
