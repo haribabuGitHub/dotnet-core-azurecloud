@@ -50,7 +50,7 @@ input::-webkit-search-cancel-button {
 input[type=search] {
 	background: url(../../../../assets/images/search-icon.png) no-repeat 9px center;
   border: solid 1px #fafafa;
-  padding: 5px 10px 1px 32px;
+  padding: 8px 10px 1px 32px;
 	width: 55px;
 	-webkit-border-radius: 10em;
 	-moz-border-radius: 10em;
@@ -76,7 +76,7 @@ input::-webkit-input-placeholder {
 }
 
 #search-1 input[type=search] {
-	width: 15px;
+	width: 22px;
 	padding-left: 10px;
 	color: transparent;
 	cursor: pointer;
