@@ -19,10 +19,14 @@ export class TokenAccessSectionComponent implements OnInit {
   activateValue = false;
   moduleName = '';
   tokenAPICount = '';
+  startTokenCount = '';
+  endTokenCount = '';
   licenceOptions: List<any>;
   tokenMode = '';
   constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
+    this.startTokenCount = this.parentFormGroup.get('tokenApiHitCount').value.split(':')[0];
+    this.endTokenCount = this.parentFormGroup.get('tokenApiHitCount').value.split(':')[1];
     this.tokenMode = this.parentFormGroup.get('useToken').value;
     this.isInfiniteText = (this.parentFormGroup.get('tokenApiHitCount').value !== '' && this.parentFormGroup.get('tokenApiHitCount').value.split(':')[1] === '-1') ? true : false;
     this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
@@ -49,9 +53,18 @@ export class TokenAccessSectionComponent implements OnInit {
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(-2);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+      this.parentFormGroup.get('tokenApiHit').setValue(parseFloat(val.activationValue));
+      if (val.activationValue !== '' && val.activationValue === '-1') {
+        this.isInfiniteText = true;
+      } else {
+        this.startTokenCount = val.activationValue;
+        this.endTokenCount = val.activationValue;
+        this.isInfiniteText = false;
+      }
     } else {
       this.parentFormGroup.get(this.moduleName).setValue(this.tokenMode);
       this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+      this.parentFormGroup.get('tokenApiHit').setValue(0);
     }
     this.moduleName = '';
     this.label = '';
