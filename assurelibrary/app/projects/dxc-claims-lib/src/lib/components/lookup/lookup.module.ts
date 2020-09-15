@@ -11,6 +11,7 @@ import { MatTabsModule, MatAutocompleteModule, MatOptionModule, MatChipsModule, 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridModule } from '../grid/grid.module';
 import { CellrenderComponent } from '../grid/cellrender/cellrender.component';
+import { SimplecellclickComponent } from '../grid/simplecellclickrenderer/simplecellclick.component';
 import { LookupService } from '../../services/lookup/lookup.service';
 import { BaselookupComponent } from './baselookup/baselookup.component';
 import { CodeLookupComponent } from './codelookup/codelookup.component';
@@ -48,7 +49,8 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
   exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
   providers: [LookupService],
   entryComponents: [
-    CellrenderComponent
+    CellrenderComponent,
+    SimplecellclickComponent
   ]
 })
 export class LookupModule {

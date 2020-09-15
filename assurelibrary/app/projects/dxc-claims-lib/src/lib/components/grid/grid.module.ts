@@ -19,9 +19,10 @@ import { SearchComponent } from '../search/search.component';
 import { PaginatorModule } from '../paginator/paginator.module';
 import { Helper  } from '../../helpers/grid/helper';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
 
 @NgModule({
-  declarations: [GridComponent, CellrenderComponent, SearchComponent],
+  declarations: [GridComponent, CellrenderComponent, SearchComponent, SimplecellclickComponent],
   imports: [
     CommonModule,
     CommonModule,
