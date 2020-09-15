@@ -1,4 +1,9 @@
 <dxc-dialog [overlay]="overlay" [padding]="padding" [isCloseVisible]="isCloseVisible"
   (onCloseClick)="onCloseHandler($event)" (onBackgroundClick)="onBackgroundClickHandler($event)">
-  <ng-content></ng-content>
+  <div #dialogstart (keydown)="startKeyPress($event)" tabindex="0" role="dialog" attr.aria-labelledby="{{arialabelledby}}" attr.aria-describedby="{{ariadescribedby}}"
+    attr.aria-modal='true' autofocus="true">
+    <ng-content></ng-content>
+    <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
+    <span #dialogend tabindex="0" (focus)="endFocus($event)"></span>
+  </div>
 </dxc-dialog>

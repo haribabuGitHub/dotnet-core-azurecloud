@@ -40,6 +40,7 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   @Input() public disableRipple: boolean = false;
   @Input() public disabled: boolean = false;
   @Input() public required: boolean = false;
+  @Input() public disableOptionCentering: boolean = true;
   @Input() public name: string;
   @Input() public iconPosition: string = "before";
   @Input() public label: string;
@@ -64,6 +65,7 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
     disableRipple: true,
     disabled: false,
     required: false,
+	disableOptionCentering: true,
     iconPosition: "before",
     label: "",
     size: "medium"

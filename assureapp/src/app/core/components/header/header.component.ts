@@ -54,7 +54,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.helper.getUserLogo().subscribe((response) => {
       if (response != null) {
         this.userPhoto = response;
-
       } else {
         this.showDefaultImage = true;
       }
@@ -482,6 +481,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     });
   }
 
+  helpZone = () => {
+    window.open(this.config.configservice.HELPLINK);
+  }
 
   resetLocalStorageValues(winName, localStorageService) {
     if (localStorageService.get(winName) != null) {
@@ -497,7 +499,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
     //Remove session from localStorage only when below condition satisfies
     if (claimWindowCount === undefined || claimWindowCount == 0) {
-       localStorageService.remove('session');
+      localStorageService.remove('session');
     }
   }
 

@@ -342,6 +342,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       }
       parmsQueryReq = parmsQueryReq.set('_start', (((this.page - 1) * this.additionalParams.pageSize) + 1).toString());
 
+
       this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
     }
   }
@@ -374,8 +375,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
 
 
     this.page = pageNumber;
-    // this.gridRequest.methodtype = recordFetchLink.methodtype;
-    // this.gridRequest.url = recordFetchLink.url;
     this.nextRecord(recordFetchLink, pageNumber);
   }
 
@@ -425,11 +424,11 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
       }
 
+
       if (parmsQueryReq.has('_start')) {
         parmsQueryReq.delete('_start');
       }
       parmsQueryReq = parmsQueryReq.set('_start', '1');
-
       this.page = 1;
       this.gridRequest.url = this.gridReqURL;
       this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
@@ -998,37 +997,6 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   }
 
   private nextRecord = (pageRequest: IRequest, pageNumber: number) => {
-    // let parmsQueryReq = new HttpParams();
-    // const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-
-    // initialQueryKeys.forEach((key) => {
-    //   if (key.indexOf('_sort') < 0) {
-    //     parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
-    //   }
-    // });
-
-    // if (this.searchCriteria.length > 0) {
-    //   this.searchCriteria.forEach(filter => {
-    //     if (parmsQueryReq.has(filter.field)) {
-    //       parmsQueryReq = parmsQueryReq.delete(filter.field);
-    //     }
-    //     parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
-    //   });
-    // }
-
-    // const sortinManager = this.gridApi.getSortModel();
-    // if (sortinManager !== null && sortinManager.length > 0) {
-    //   if (parmsQueryReq.has('_sort')) {
-    //     parmsQueryReq.delete('_sort');
-    //   }
-    //   parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
-    // }
-
-    // if (parmsQueryReq.has('_start')) {
-    //   parmsQueryReq = parmsQueryReq.delete('_start');
-    // }
-    // parmsQueryReq = parmsQueryReq.set('_start', (pageNumber - 1).toString());
-
     this.gridUpdateRequestCall(pageRequest);
   }
 

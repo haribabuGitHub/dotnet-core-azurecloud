@@ -20,7 +20,9 @@ export class ConfirmationDialogService {
         message: options.message,
         cancelText: options.cancelText,
         confirmText: options.confirmText
-      }
+      },
+      ariaLabel: options.title + ' ' + options.message,
+      autoFocus: false
     });
   }
 

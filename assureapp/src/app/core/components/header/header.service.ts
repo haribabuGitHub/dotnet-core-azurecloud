@@ -11,7 +11,7 @@ export class HeaderService {
 
   constructor(private _reqResource: ResourceRequestService, private _localStorageService: LocalStorageService) { }
 
-  getUserLogo(): Observable<string> {
+  getUserLogo(): Observable<string | null> {
     const _request: IRequest = {
       url: 'image',
       methodtype: EMethod.GET

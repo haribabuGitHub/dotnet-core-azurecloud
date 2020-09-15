@@ -10,7 +10,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule, MatTooltipModule } from '@angular/material';
 import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule,
   SizeDetectorModule,
-  ResizeService } from 'dxc-claims-lib';
+  ResizeService,
+  ButtonModule} from 'dxc-claims-lib';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
@@ -37,7 +38,8 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     MatSlideToggleModule,
     AppRoutingModule,
     AssurespinnerModule,
-    GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule, SizeDetectorModule
+    GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule, SizeDetectorModule,
+    ButtonModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }, ResizeService],
   exports: [MainComponent]

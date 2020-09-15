@@ -116,10 +116,9 @@
           arialabelledby="lbl_memoHeight" min="1" max="800" formControlName="memoHeight">
 
         </dxc-claims-textinput>
-        <a (click)="openmemoPopup()">
-          <mat-icon class="previewMemoHeight"  matTooltip="{{resources.priviewHeightLabel}}">edit</mat-icon>
-         
-        </a>
+        <button id="priviewHeightButton" (click)="openmemoPopup()" [attr.aria-label]="resources.priviewHeightLabel" class="icon-border-none"  type="button" tabindex="0">
+          <mat-icon  matTooltip="{{resources.priviewHeightLabel}}">edit</mat-icon>
+        </button>
         <div class="previewMemoHeight" >px</div>
       </div>
 

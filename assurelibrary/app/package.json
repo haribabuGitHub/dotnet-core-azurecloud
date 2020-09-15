@@ -29,6 +29,7 @@
     "ag-grid-community": "^23.1.0",
     "amazon-cognito-identity-js": "^4.3.3",
     "angular-2-local-storage": "^3.0.2",
+    "angular-autofocus-fix": "^0.1.2",
     "bootstrap": "^4.5.0",
     "emotion": "10.0.27",
     "file-saver": "^2.0.2",

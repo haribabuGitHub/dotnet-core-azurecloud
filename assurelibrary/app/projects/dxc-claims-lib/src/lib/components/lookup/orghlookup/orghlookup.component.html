@@ -1,29 +1,29 @@
 <dxc-claims-baselookup [id]="gridId" [lookuptype]="lookupType" (lookupEvent)="lookupEvent($event)"
   [customtoolbar]="true" [defaulttoolbar]="false" [custompanel]="true" [mode]="mode" [label]="label" [key]="key"
   [required]="required" [(result)]="result" [gridmode]="gridMode" [sourcerequest]="lisRequest" [overridemodal]="true"
-  [resourcerequest]="resourceRequest" [displayfn]="displayFn" [removeiconarialabel]="removeiconarialabel" [resultformatfn]="resultFormatfn" node="orgHierarchy"
-  [disabled]="disabled" #appFoo>
+  [resourcerequest]="resourceRequest" [displayfn]="displayFn" [removeiconarialabel]="removeiconarialabel"
+  [resultformatfn]="resultFormatfn" node="orgHierarchy" [disabled]="disabled" #appFoo>
 </dxc-claims-baselookup>
-<dxc-claims-dialog #activationdialog *ngIf="isPanelOpen1" isCloseVisible="true"
+<dxc-claims-dialog #activationdialog arialabelledby="lblOrgDialogHeader" *ngIf="isPanelOpen1" isCloseVisible="true"
   (onCloseClick)="isPanelOpen1 = !isPanelOpen1">
   <div class="modal-content" style="position: inherit;">
     <div class="modal-header">
-      <dxc-claims-label [text]="label"></dxc-claims-label>
+      <dxc-claims-label id="lblOrgDialogHeader" [text]="label"></dxc-claims-label>
     </div>
   </div>
   <div class="modal-body">
     <div class="mb-2 mt-2 btnhieght">
-      <dxc-claims-button iconname="search" matTooltip="{{resource?.ttsearch}}" (onclick)="search()">
+      <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch" (onclick)="search()">
       </dxc-claims-button>
-      <dxc-claims-button *ngIf="sidenav?.opened" matTooltip="{{resource?.ttreset}}" iconname="restore"
+      <dxc-claims-button id="resetsearch" *ngIf="sidenav?.opened" [title]="resource?.ttreset" iconname="restore"
         (onclick)="resetSearch()">
       </dxc-claims-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left">
-          <dxc-claims-button iconname="account_tree" matTooltip="{{resource?.tttreeview}}"
+          <dxc-claims-button id="treeview" iconname="account_tree" [title]="resource?.tttreeview"
             (onclick)="treeView(true)">
           </dxc-claims-button>
-          <dxc-claims-button iconname="view_module" matTooltip="{{resource?.ttgridview}}"
+          <dxc-claims-button id="gridview" iconname="view_module" [title]="resource?.ttgridview"
             (onclick)="gridView(true)">
           </dxc-claims-button>
         </span>
@@ -37,10 +37,10 @@
               <div class="col-12 mb-4">
                 <div class="card">
                   <div class="card-body">
-                    <dxc-claims-orghlookup-search [orghLevel]="orghLevel"
-                      [(defaultOrghLevel)]="defaultOrghLevel" [(searchSpecificBranch)]="searchSpecificBranch"
-                      [(sChkFilter)]="effdatefilter" [(orghLevelSearch)]="orghLevelSearch" [(textSearch)]="textSearch"
-                      [(orghCity)]="orghCity" [(state)]="state" [resource]="resource" [(orghZipCode)]="orghZipCode"
+                    <dxc-claims-orghlookup-search [orghLevel]="orghLevel" [(defaultOrghLevel)]="defaultOrghLevel"
+                      [(searchSpecificBranch)]="searchSpecificBranch" [(sChkFilter)]="effdatefilter"
+                      [(orghLevelSearch)]="orghLevelSearch" [(textSearch)]="textSearch" [(orghCity)]="orghCity"
+                      [(state)]="state" [resource]="resource" [(orghZipCode)]="orghZipCode"
                       (searchClick)="searchClickFn($event)"
                       [searchSpecificBranchDisabled]="searchSpecificBranchDisabled"
                       [defaultOrghLevelDisabled]="defaultOrghLevelDisabled">

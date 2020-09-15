@@ -73,12 +73,12 @@
               </div>
             </dxc-box>
           </div>
-          <ag-grid-angular #agGrid style="max-height: calc(100vh - 370px); min-height: 200px; height: 240px;" id="myGrid"
-		  class="ag-theme-balham ag-grid" [gridOptions]="gridOptions"
-            (gridReady)="onGridReady($event)" (columnResized)="onColumnResized($event)"
-            (filterChanged)="onFilterChanged($event)" (sortChanged)="onSortChanged($event)"
-            (filterModified)="onFilterModified($event);" [frameworkComponents]="frameworkComponents"
-            [components]="components" (selectionChanged)="onSelectionChanged($event)" [rowSelection]="rowSelection"
+          <ag-grid-angular #agGrid style="max-height: calc(100vh - 370px); min-height: 200px; height: 240px;"
+            id="myGrid" class="ag-theme-balham ag-grid" [gridOptions]="gridOptions" (gridReady)="onGridReady($event)"
+            (columnResized)="onColumnResized($event)" (filterChanged)="onFilterChanged($event)"
+            (sortChanged)="onSortChanged($event)" (filterModified)="onFilterModified($event);"
+            [frameworkComponents]="frameworkComponents" [components]="components"
+            (selectionChanged)="onSelectionChanged($event)" [rowSelection]="rowSelection"
             [suppressRowClickSelection]="true" [defaultColDef]="defaultColDef"
             (firstDataRendered)="onFirstDataRendered($event)" [floatingFilter]="false">
           </ag-grid-angular>

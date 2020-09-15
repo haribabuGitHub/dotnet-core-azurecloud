@@ -55,12 +55,12 @@ export class GridService {
   saveState(gridState: any, gridId: string): Observable<any> {
     const coldef = { columns: {} };
     coldef.columns = gridState;
-    const url = '/RiskmasterAPI/commongrid/gridStates?global=false&gridId=' + gridId;
+    const url = '/commongrid/gridStates?global=false&gridId=' + gridId;
     return this.uxapicall.post(url, coldef);
   }
 
   restoreState(gridId: string): Observable<any> {
-    const url = '/RiskmasterAPI/commongrid/gridStates/' + gridId + '/restore';
+    const url = '/commongrid/gridStates/' + gridId + '/restore';
     return this.uxapicall.get(url);
 
   }
