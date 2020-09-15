@@ -17,6 +17,7 @@ import {
 } from '../../models/grid/grid.model';
 import { IRequest, EMethod, IResponse, IAdditionalParams } from '../../models/startup/configuration.model';
 import { CellrenderComponent } from './cellrender/cellrender.component';
+import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
 import { Helper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef, Module } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
@@ -42,7 +43,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   gridApi;
   gridColumnApi;
   page = 1;
-  frameworkComponents = { cellRenderer: CellrenderComponent };
+  frameworkComponents = { cellRenderer: CellrenderComponent, simplecellClickRenderer: SimplecellclickComponent };
   components = { simpleCellRenderer: SimpleCellRenderer };
   showmenu = false;
   toggle = Immutable.Map({});
@@ -1051,7 +1052,6 @@ function SimpleCellRenderer(params) {
   const eDiv = document.createElement('div');
   eDiv.innerHTML = '<span class="my-css-class"><b><a class="btn-simple">' + params.data[params.colDef.field] + '</a ></b></span>';
   const eButton = eDiv.querySelectorAll('.btn-simple')[0];
-
   eButton.addEventListener('click', () => {
     params.context.componentParent.gridEventCall(params.colDef, params.data, 'click');
   });
