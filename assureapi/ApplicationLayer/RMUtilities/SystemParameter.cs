@@ -1596,7 +1596,7 @@ namespace Claims.Application.RMUtilities
                                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHit']");
                                     if (objElm != null)
                                     {
-                                        int hitCount = Conversion.ConvertStrToInteger(objElm.InnerText);
+                                        long hitCount = Conversion.ConvertObjToInt64(objElm.InnerText, m_iClientId);
                                         if (hitCount > 0 || hitCount == -1)
                                         {
                                             objElm.InnerText = "0";
@@ -4456,9 +4456,11 @@ namespace Claims.Application.RMUtilities
                         objCommand.Parameters.Add(objParam);
                         objCommand.CommandText = sQL;
                         objCommand.ExecuteNonQuery();
+                        sysSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                         sysSettings.AssignSystemSettings("TOKEN_API_HIT", count, true);
                     }
                 }
+
                 return Convert.ToString(hitCount) + ":" + Convert.ToString(hitCountTotal);
             }
             catch
