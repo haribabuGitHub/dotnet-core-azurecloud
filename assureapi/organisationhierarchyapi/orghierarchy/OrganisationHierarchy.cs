@@ -527,8 +527,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 cityName = cityName.Replace("'", "''");
                 zipCode = zipCode.Replace("'", "''");
                 string currentDate = DateTime.Now.ToString("MM/dd/yyyy");
-                startIndex = (start * pageSize) + 1;
-                endIndex = (start + 1) * pageSize;
+                startIndex = ((start -1) * pageSize) + 1;
+                endIndex = start * pageSize;
 
                 if (isOracleDatabase)
                 {
@@ -1006,7 +1006,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="sortColumn">sort column.</param>
         /// <param name="sortOrder">sort order.</param>
         /// <returns>the object of OrgHierarchyList.</returns>
-        public async Task<OrgHierarchyList> GetOrgHierarchyListByLevel(LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder)
+        public async Task<OrgHierarchyList> GetOrgHierarchyListByLevel(LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder, int pageSize)
         {
             string sSQL = string.Empty;
             bool isCaseSensitive = false;
@@ -1044,8 +1044,8 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 cityName = cityName.Replace("'", "''");
                 zipCode = zipCode.Replace("'", "''");
 
-                startIndex = (start * 10) + 1;
-                endIndex = (start + 1) * 10;
+                startIndex = ((start - 1) * pageSize) + 1;
+                endIndex = start * pageSize;
 
                 if (isOracleDatabase)
                 {

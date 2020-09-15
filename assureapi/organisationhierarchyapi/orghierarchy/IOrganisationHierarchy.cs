@@ -73,7 +73,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="sortColumn">The sort column.</param>
         /// <param name="sortOrder">The sort order.</param>
         /// <returns></returns>
-        public Task<OrgHierarchyList> GetOrgHierarchyListByLevel(LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder);
+        public Task<OrgHierarchyList> GetOrgHierarchyListByLevel(LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder, int pageSize);
 
         /// <summary>
         /// Gets the org hierarchy grid view.

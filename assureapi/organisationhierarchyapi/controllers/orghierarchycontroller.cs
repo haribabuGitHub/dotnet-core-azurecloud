@@ -279,9 +279,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
             PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
-            string startqs = string.Empty;
-            startqs = requestParams.TryGetValue("_start", out startqs) ? startqs : "0";
-            int start = Convert.ToInt32(startqs);
+            int start = objOrgHierarchyHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
@@ -290,7 +288,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             start = start == 0 ? 0 : start / pageSize;
             if (requestParams.Count > 0)
             {
-                string queryStringData = pageLinkBuilder.PagingFromQueryString(requestParams, Convert.ToInt32(start), pageSize);
+                string queryStringData = pageLinkBuilder.PagingFromQueryStringNoCount(requestParams, Convert.ToInt32(start), pageSize);
                 link.Href = this.Url.Link("OrganisationHierarchy", null) + queryStringData;
                 if (queryStringData.IndexOf("format=") > 0)
                 {
@@ -359,16 +357,21 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
             requestParams = objOrgHierarchyHelper.GetQueryStrings(this.Request);
 
             int pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : 10;
-            int start = requestParams.ContainsKey("_start") == true ? Convert.ToInt32(requestParams["_start"]) : 0;
-            if (start > 0)
+            int start = 0;
+            if (objOrgHierarchyHelper.GetQueryString(this.Request, "_start") == string.Empty)
+            {
+                start = (objOrgHierarchyHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) : 0) + 1;
+            }
+            else
             {
                 if (pageSize == 1)
                 {
-                    start = start - 1;
+                    int startPage = Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start"));
+                    start = startPage - 1;
                 }
                 else
                 {
-                    start = start / pageSize == 0 ? 1 : (start / pageSize);
+                    start = Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
                 }
             }
 
@@ -424,7 +427,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
                         if (selectedEntityId > 0)
                         {
-                            orgHierarchyList = await this.organisationHierarchy.GetOrgHierarchyListByLevel(this.LocalCache, this.SystemSettings, this.IsOracleDatabase, selectedEntityId, searchLookUp, cityName, stateId, zipCode, start, filterData, sortColumn, sortOrder);
+                            orgHierarchyList = await this.organisationHierarchy.GetOrgHierarchyListByLevel(this.LocalCache, this.SystemSettings, this.IsOracleDatabase, selectedEntityId, searchLookUp, cityName, stateId, zipCode, start, filterData, sortColumn, sortOrder, pageSize);
                         }
                         else
                         {
@@ -437,6 +440,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
                         if (orgHierarchyList.List.Count > 0)
                         {
+                            start--;
                             objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start, this.configKeys, pageSize);
                         }
                         else

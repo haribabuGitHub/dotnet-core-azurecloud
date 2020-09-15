@@ -490,6 +490,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
+        /// Get Query String.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="key">key.</param>
+        /// <returns>string.</returns>
+        internal string GetQueryString(HttpRequest request, string key)
+        {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            var queryStrings = request.Query;
+            if (queryStrings == null)
+            {
+                return string.Empty;
+            }
+
+            var match = queryStrings.FirstOrDefault(kv => string.Compare(kv.Key, key, true) == 0);
+            if (string.IsNullOrEmpty(match.Value))
+            {
+                return string.Empty;
+            }
+
+            return objHtmlSanitizer.Sanitize(match.Value);
+        }
+
+        /// <summary>
         /// Formats the response.
         /// </summary>
         /// <param name="userlogin">The userlogin.</param>
