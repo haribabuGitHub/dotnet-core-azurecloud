@@ -54,13 +54,13 @@ export class Helper {
     let options: GridOptions = {
       columnDefs: [],
       rowData: [],
-      enableSorting: true,
-      enableFilter: true,
-      enableColResize: true,
+      defaultColDef: {
+        sortable: true,
+        filter: true,
+        resizable: true,
+      },
       pagination: false,
       suppressPaginationPanel: true,
-      enableServerSideSorting: false,
-      enableServerSideFilter: false,
       floatingFilter: true,
       accentedSort: true,
       rowHeight: 35,
