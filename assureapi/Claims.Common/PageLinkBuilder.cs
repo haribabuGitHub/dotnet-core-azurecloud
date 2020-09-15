@@ -91,7 +91,7 @@ namespace Claims.Common
             {
                 this.FirstPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
             }
-            if (totalRecordCount > 0)
+            if (totalRecordCount > 0 && (pageNo+1 != pageCount))
             {
                 this.LastPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageCount - 1, pageSize, totalRecordCount));
             }
