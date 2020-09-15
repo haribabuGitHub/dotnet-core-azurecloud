@@ -118,6 +118,7 @@ export class InterceptorService implements HttpInterceptor {
       const newTime = Math.trunc(newDateTime);
       const currentAccessToken = this._localStorageService.get('session') as string;
       const isCognitoAuthentication = this._localStorageService.get('isCognitoAuthentication');
+      let injector = this.injector;
       if (currentAccessToken != null && isCognitoAuthentication != null && isCognitoAuthentication == "true") {
         const splitToken = currentAccessToken.split('.');
         const decodeToken = atob(splitToken[1]);
@@ -151,13 +152,14 @@ export class InterceptorService implements HttpInterceptor {
           };
 
           const cognitoUser = new AmazonCognitoIdentity.CognitoUser(userData);
-          cognitoUser.setSignInUserSession(sessionData as any);
+          // cognitoUser.setSignInUserSession = sessionData;
           // cognitoUser.setSignInUserSession = sessionData;
           (cognitoUser as any).signInUserSession = session;
 
           const refresh_token = new AmazonCognitoIdentity.CognitoRefreshToken({
             RefreshToken: this._localStorageService.get('cognito-refreshToken')
           });
+          let vm = this;
           //cognitoUser.refreshSession(refresh_token, (refErr, session) => {
           cognitoUser.refreshSession(refresh_token, function (refErr, session) {
             if (refErr) {
@@ -170,20 +172,36 @@ export class InterceptorService implements HttpInterceptor {
               const config = {
                 headers: {
                   'Content-Type': 'application/json',
-                  'Authorization': 'bearer ' + this._localStorageService.get('session'),
-                  'clientId': this._localStorageService.get('clientId'),
+                  'Authorization': 'bearer ' + vm._localStorageService.get('session'),
+                  'clientId': vm._localStorageService.get('clientId'),
                   'IsFromUX': true,
-                  'ViewId': this._localStorageService.get('currentViewId')
+                  'ViewId': vm._localStorageService.get('currentViewId')
                 }
-              }
-              this.http.post(configData.SERVER.RMASERVER + '/refreshcognitotoken', { currentRefreshToken: this._localStorageService.get('cognito-refreshToken'), newAccessToken: refreshedAccessToken, oldAccessToken: this._localStorageService.get('cognito-accesstoken') }, config)
-                .then(function (response) {
-                  this._localStorageService.set('session', refreshedAccessToken);
-                  this._localStorageService.set('cognito-idToken', refreshedIdToken);
-                  this._localStorageService.set('cognito-accesstoken', refreshedAccessToken);
-                  this._localStorageService.set('refreshtokenstatus', false);
-                  this._localStorageService.set('Cognito-RefreshActivity', new Date());
+              };
 
+              vm.http.post(
+                configData.SERVER.RMASERVER + '/refreshcognitotoken',
+                {
+                  currentRefreshToken:
+                    vm._localStorageService.get('cognito-refreshToken'),
+                  newAccessToken: refreshedAccessToken,
+                  oldAccessToken: vm._localStorageService.get('cognito-accesstoken')
+                }, {
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'bearer ' + vm._localStorageService.get('session'),
+                    'clientId': vm.
+                    _localStorageService.get('clientId'),
+                    'IsFromUX': 'true',
+                    'ViewId': vm._localStorageService.get('currentViewId')
+                  }
+                }).subscribe
+                (function (response) {
+                  vm._localStorageService.set('session', refreshedAccessToken);
+                  vm._localStorageService.set('cognito-idToken', refreshedIdToken);
+                  vm._localStorageService.set('cognito-accesstoken', refreshedAccessToken);
+                  vm._localStorageService.set('refreshtokenstatus', false);
+                  vm._localStorageService.set('Cognito-RefreshActivity', new Date());
                 });
             }
           });
