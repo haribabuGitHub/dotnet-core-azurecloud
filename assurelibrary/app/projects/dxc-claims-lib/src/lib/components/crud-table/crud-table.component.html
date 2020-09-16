@@ -8,7 +8,7 @@
 <div class="crud-scroll">
 <table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
-    <th mat-header-cell *matHeaderCellDef > {{resource[column]}}
+    <th tabindex="0" mat-header-cell *matHeaderCellDef > {{resource[column]}}
       <div id="addRowDv" class="row-create table-icons" *ngIf="isAddRequired && last">
         <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
         </dxc-claims-button>

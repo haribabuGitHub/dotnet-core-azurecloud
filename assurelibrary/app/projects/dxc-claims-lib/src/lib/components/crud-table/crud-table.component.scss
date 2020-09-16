@@ -91,16 +91,13 @@ td {
   background: #ffffff26;
 }
 
-.container:hover>td>div { 
+.cell-focus:focus>div,
+.container:focus-within>td>div,
+.container:hover>td>div {
   visibility: visible;
 }
-.container:focus>td>div {
-  visibility: visible;
-}
-.cell-focus:focus>div {
-  visibility: visible;
-}
-.table-icons{
+
+.table-icons {
   margin-top: -8%;
 }
 
@@ -146,7 +143,7 @@ td {
 }
 
 .mandatory-Field {
-  color:red;
+  color: red;
   float: left;
 }
 
@@ -155,18 +152,19 @@ td {
 }
 
 .crud-scroll {
-   max-height: 200px;
-   overflow: auto;
-   box-shadow: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
+  max-height: 200px;
+  overflow: auto;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2), 0 8px 10px 1px rgba(0, 0, 0, .14), 0 3px 14px 2px rgba(0, 0, 0, .12);
 }
 
 ::-webkit-scrollbar {
-   width: 5px;
-   height:5px; 
+  width: 5px;
+  height: 5px;
 }
-.crud-scroll .mat-cell:focus,.crud-scroll .mat-row:focus {
+
+.crud-scroll .mat-cell:focus,
+.crud-scroll .mat-row:focus {
   outline: solid;
-  outline-color: #6b49f5 !important;
+  outline-color: #499fea !important;
   outline-width: 2px;
 }
-   
