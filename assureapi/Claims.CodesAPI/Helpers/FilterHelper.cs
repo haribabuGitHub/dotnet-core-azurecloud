@@ -10,6 +10,7 @@ namespace Claims.CodesAPI.Helpers
     using System.Linq;
     using System.Net;
     using System.Reflection;
+    using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -93,6 +94,7 @@ namespace Claims.CodesAPI.Helpers
                 sShortCode = "G.SYSTEM_TABLE_NAME";
                 sDesc = "GT.TABLE_NAME";
             }
+
             if (isStateTable)
             {
                 sShortCode = "STATE_ID";
@@ -170,7 +172,7 @@ namespace Claims.CodesAPI.Helpers
         /// </summary>
         /// <param name="request">request.</param>
         /// <param name="key">key.</param>
-        /// <returns>string</returns>
+        /// <returns>string.</returns>
         internal static string GetQueryString(HttpRequest request, string key)
         {
             HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
@@ -193,14 +195,15 @@ namespace Claims.CodesAPI.Helpers
         /// SortingParam.
         /// </summary>
         /// <param name="codeTypeRequestParam">codeTypeRequestParam.</param>
+        /// <param name="isStateTable">isStateTable.</param>
         internal static void SortingParam(CodeTypeRequestParam codeTypeRequestParam, bool isStateTable)
         {
-            if (!string.IsNullOrWhiteSpace(codeTypeRequestParam._Sort))
+            if (!string.IsNullOrWhiteSpace(codeTypeRequestParam.Sort))
             {
                 //// sort=Name [asc] ==> sort=-Name   [desc];
-                if (codeTypeRequestParam._Sort.StartsWith('-') )
+                if (codeTypeRequestParam.Sort.StartsWith('-'))
                 {
-                    string sortColumn = codeTypeRequestParam._Sort.Substring(1);
+                    string sortColumn = codeTypeRequestParam.Sort.Substring(1);
                     if (!isStateTable)
                     {
                         switch (sortColumn.ToLower())
@@ -236,7 +239,7 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    string sortColumn = codeTypeRequestParam._Sort;
+                    string sortColumn = codeTypeRequestParam.Sort;
                     if (!isStateTable)
                     {
                         switch (sortColumn.ToLower())
@@ -288,6 +291,36 @@ namespace Claims.CodesAPI.Helpers
             bool isOracle = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE);
             bool bOracleCaseInSensitive = isOracle && ((oracleCaseIns == 1 || oracleCaseIns == -1) ? true : false);
             codeTypeRequestParam.LookupString = bOracleCaseInSensitive ? WebUtility.HtmlDecode(codeTypeRequestParam.LookupString).ToUpper() : WebUtility.HtmlDecode(codeTypeRequestParam.LookupString);
+        }
+
+        /// <summary>
+        /// GetSorting.
+        /// </summary>
+        /// <param name="sortString">sortString.</param>
+        /// <param name="p_objRequest">p_objRequest.</param>
+        internal static void GetSortingOrder(string sortString, SystemUserRequest p_objRequest)
+        {
+            p_objRequest.AscSortOrder = true;
+            bool isOrderByAsc = sortString.StartsWith("-") ? false : true;
+            if (!isOrderByAsc)
+            {
+                p_objRequest.Sort = sortString.Substring(1);
+                p_objRequest.AscSortOrder = false;
+            }
+            else
+            {
+                p_objRequest.Sort = sortString;
+            }
+
+            switch (p_objRequest.Sort.ToLower())
+            {
+                case "groupname":
+                    p_objRequest.Sort = "name";
+                    break;
+                case "usertype":
+                    p_objRequest.Sort = "groupname";
+                    break;
+            }
         }
     }
 }

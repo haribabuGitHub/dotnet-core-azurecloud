@@ -168,33 +168,31 @@ namespace Claims.Application.CodeList
             getQuery.Append(" LEFT JOIN FUNDS ON FUNDS.CLAIM_ID = CLAIM.CLAIM_ID ");
 
             getQuery.Append(" WHERE CLAIM.CLAIM_ID = ~p_sRecordId~ ");
-            using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, getQuery.ToString(), sqlParameter))
+            using DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, getQuery.ToString(), sqlParameter);
+            if (objReader.Read())
             {
-                if (objReader.Read())
-                {
 
-                    result.ClaimantEid = Conversion.ConvertObjToStr(objReader.GetValue("CLAIMANT_EID"));
-                    result.LOB = Conversion.ConvertObjToStr(objReader.GetValue("LINE_OF_BUS_CODE"));
-                    result.DeptEId = Conversion.ConvertObjToStr(objReader.GetValue("SEC_DEPT_EID"));
-                    result.ClaimType = Conversion.ConvertObjToStr(objReader.GetValue("CLAIM_TYPE_CODE"));
-                    result.EventId = Conversion.ConvertObjToStr(objReader.GetValue("EVENT_ID"));
-                    result.EventDate = Conversion.ConvertObjToStr(objReader.GetValue("DATE_OF_EVENT"));
-                    result.ClaimDate = Conversion.ConvertObjToStr(objReader.GetValue("DATE_OF_CLAIM"));
-                    result.PolicyDate = Conversion.ConvertObjToStr(objReader.GetValue("EFFECTIVE_DATE"));
-                    result.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
-                    result.PolicyId = Conversion.ConvertObjToStr(objReader.GetValue("PRIMARY_POLICY_ID"));
-                    result.InsuredEid = GetInsuredEid(result.PolicyId, m_sConnectionString);
-                    result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE")) == "0" ? string.Empty : Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
-                    result.PolicyLOB = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_LOB_CODE"));
-                    result.CovTypeCodeId = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_TYPE_CODE"));
-                    result.CovgSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("CVG_SEQUENCE_NO"));
-                    result.CoverageKey = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_KEY"));
-                    result.PolUnitRowId = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_UNIT_ROW_ID"));
-                    result.TransSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_SEQ_NO"));
-                    result.LossTypeCodeId = GetLossCode(Conversion.ConvertObjToStr(objReader.GetValue("POLCVG_ROW_ID")), m_sConnectionString);
-                }
-                return request = (T)result;
+                result.ClaimantEid = Conversion.ConvertObjToStr(objReader.GetValue("CLAIMANT_EID"));
+                result.LOB = Conversion.ConvertObjToStr(objReader.GetValue("LINE_OF_BUS_CODE"));
+                result.DeptEId = Conversion.ConvertObjToStr(objReader.GetValue("SEC_DEPT_EID"));
+                result.ClaimType = Conversion.ConvertObjToStr(objReader.GetValue("CLAIM_TYPE_CODE"));
+                result.EventId = Conversion.ConvertObjToStr(objReader.GetValue("EVENT_ID"));
+                result.EventDate = Conversion.ConvertObjToStr(objReader.GetValue("DATE_OF_EVENT"));
+                result.ClaimDate = Conversion.ConvertObjToStr(objReader.GetValue("DATE_OF_CLAIM"));
+                result.PolicyDate = Conversion.ConvertObjToStr(objReader.GetValue("EFFECTIVE_DATE"));
+                result.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
+                result.PolicyId = Conversion.ConvertObjToStr(objReader.GetValue("PRIMARY_POLICY_ID"));
+                result.InsuredEid = GetInsuredEid(result.PolicyId, m_sConnectionString);
+                result.CountryID = Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE")) == "0" ? string.Empty : Conversion.ConvertObjToStr(objReader.GetValue("COUNTRY_CODE"));
+                result.PolicyLOB = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_LOB_CODE"));
+                result.CovTypeCodeId = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_TYPE_CODE"));
+                result.CovgSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("CVG_SEQUENCE_NO"));
+                result.CoverageKey = Conversion.ConvertObjToStr(objReader.GetValue("COVERAGE_KEY"));
+                result.PolUnitRowId = Conversion.ConvertObjToStr(objReader.GetValue("POLICY_UNIT_ROW_ID"));
+                result.TransSeqNum = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_SEQ_NO"));
+                result.LossTypeCodeId = GetLossCode(Conversion.ConvertObjToStr(objReader.GetValue("POLCVG_ROW_ID")), m_sConnectionString);
             }
+            return request = (T)result;
         }
 
         /// <summary>
@@ -445,11 +443,9 @@ namespace Claims.Application.CodeList
             try
             {
                 iPolXCvgId = Conversion.ConvertStrToInteger(sPolXCvgId.Split('#')[0]);
-                using (DbReader objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT COVERAGE_TYPE_CODE FROM POLICY_X_CVG_TYPE WHERE POLCVG_ROW_ID =" + iPolXCvgId))
-                {
-                    if (objReader.Read())
-                        iReturn = Conversion.ConvertObjToInt(objReader.GetValue("COVERAGE_TYPE_CODE"), m_iClientId);
-                }
+                using DbReader objReader = DbFactory.GetDbReader(m_sConnectionString, "SELECT COVERAGE_TYPE_CODE FROM POLICY_X_CVG_TYPE WHERE POLCVG_ROW_ID =" + iPolXCvgId);
+                if (objReader.Read())
+                    iReturn = Conversion.ConvertObjToInt(objReader.GetValue("COVERAGE_TYPE_CODE"), m_iClientId);
             }
             catch (Exception e)
             {
@@ -1283,8 +1279,10 @@ namespace Claims.Application.CodeList
         {
             if (!string.IsNullOrEmpty(primaryPolicyId) && Conversion.ConvertStrToInteger(primaryPolicyId) > 0)
             {
-                Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
-                sqlParameter.Add("policyId", primaryPolicyId);
+                Dictionary<string, object> sqlParameter = new Dictionary<string, object>
+                {
+                    { "policyId", primaryPolicyId }
+                };
                 string query = "SELECT INSURED_EID FROM POLICY_X_INSURED WHERE POLICY_ID = ~policyId~";
                 List<string> insuredIds = new List<string>();
                 using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
@@ -1312,12 +1310,10 @@ namespace Claims.Application.CodeList
                 Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
                 sqlParameter.Add("policyCovId", policyCovId);
                 string query = "SELECT LOSS_CODE FROM COVERAGE_X_LOSS WHERE POLCVG_ROW_ID = ~policyCovId~";
-                using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
+                using DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter);
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        return Conversion.ConvertObjToStr(objReader.GetValue("LOSS_CODE"));
-                    }
+                    return Conversion.ConvertObjToStr(objReader.GetValue("LOSS_CODE"));
                 }
             }
             return string.Empty;
@@ -1330,16 +1326,16 @@ namespace Claims.Application.CodeList
         /// <param name="p_objRequest"></param>
         internal void GetFundSplitData(int transId, CodeTypeRequestParam p_objRequest)
         {
-            Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
-            sqlParameter.Add("txnId", transId);
-            string query = "SELECT IS_FIRST_FINAL, RC_ROW_ID from FUNDS_TRANS_SPLIT WHERE TRANS_ID  = ~txnId~";
-            using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter))
+            Dictionary<string, object> sqlParameter = new Dictionary<string, object>
             {
-                if (objReader.Read())
-                {
-                    p_objRequest.IsFFPmt = Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
-                    p_objRequest.RcRowId = Conversion.ConvertObjToStr(objReader.GetValue("RC_ROW_ID"));
-                }
+                { "txnId", transId }
+            };
+            string query = "SELECT IS_FIRST_FINAL, RC_ROW_ID from FUNDS_TRANS_SPLIT WHERE TRANS_ID  = ~txnId~";
+            using DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, query, sqlParameter);
+            if (objReader.Read())
+            {
+                p_objRequest.IsFFPmt = Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
+                p_objRequest.RcRowId = Conversion.ConvertObjToStr(objReader.GetValue("RC_ROW_ID"));
             }
         }
 

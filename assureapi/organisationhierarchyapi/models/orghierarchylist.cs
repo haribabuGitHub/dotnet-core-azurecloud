@@ -96,32 +96,6 @@ namespace Claims.OrganisationHierarchyAPI.Models
         public string Errortext { get; set; }
 
         /// <summary>
-        /// Gets or sets the Count.
-        /// </summary>
-        /// <value>
-        /// The state.
-        /// </value>
-        public long Count { get; set; }
-
-        /// <summary>
-        /// Gets or sets Total.
-        /// </summary>
-        public long Total { get; set; }
-
-        /// <summary>
-        /// Gets or sets the start.
-        /// </summary>
-        /// <value>
-        /// The start.
-        /// </value>
-        public int Start { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Current Page Number.
-        /// </summary>
-        public int CurrentPageNumber { get; set; }
-
-        /// <summary>
         /// Gets or sets Links.
         /// </summary>
         [Newtonsoft.Json.JsonProperty("_links")]
@@ -258,6 +232,18 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// The zipcode.
         /// </value>
         public string zipcode { get; set; }
+
+        /// <summary>
+        /// Gets or sets Num.
+        /// </summary>
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        /// <summary>
+        /// Gets or sets Start.
+        /// </summary>
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 
     /// <summary>
@@ -303,4 +289,5 @@ namespace Claims.OrganisationHierarchyAPI.Models
         /// </value>
         public Sort Sort { get; set; }
     }
+     
 }

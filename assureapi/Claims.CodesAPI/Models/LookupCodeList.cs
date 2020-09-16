@@ -15,16 +15,6 @@ namespace Claims.CodesAPI.Models
     public class LookupCodeList
     {
         /// <summary>
-        /// Gets or sets the Count.
-        /// </summary>
-        public int Count { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Total.
-        /// </summary>
-        public int Total { get; set; }
-
-        /// <summary>
         /// Gets or sets Links.
         /// </summary>
         [JsonProperty("_links")]
@@ -33,22 +23,8 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
-
         [JsonProperty("_embedded")]
         public CodesList Embedded { get; set; }
-
-        /// <summary>
-        /// Gets or sets the start.
-        /// </summary>
-        /// <value>
-        /// The start.
-        /// </value>
-        public int Start { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Current Page Number.
-        /// </summary>
-        public int CurrentPageNumber { get; set; }
     }
 
     /// <summary>

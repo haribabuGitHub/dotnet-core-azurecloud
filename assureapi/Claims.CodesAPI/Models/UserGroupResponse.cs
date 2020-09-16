@@ -12,7 +12,7 @@ namespace Claims.CodesAPI.Models
     /// <summary>
     /// System Users.
     /// </summary>
-    /// <typeparam name="T">T</typeparam>
+    /// <typeparam name="T">T.</typeparam>
     public class SystemUsers<T> : PagingProperties
     {
         /// <summary>
@@ -21,7 +21,6 @@ namespace Claims.CodesAPI.Models
         [JsonProperty("_embedded")]
         public T Embedded { get; set; }
     }
-
     /// <summary>
     /// System Users.
     /// </summary>
@@ -74,30 +73,6 @@ namespace Claims.CodesAPI.Models
     /// </summary>
     public class PagingProperties : UserGroupResponse
     {
-        /// <summary>
-        /// Gets or sets the Count.
-        /// </summary>
-        /// <value>
-        /// The state.
-        /// </value>
-        public int Count { get; set; }
-
-        /// <summary>
-        /// Gets or sets Total.
-        /// </summary>
-        public int Total { get; set; }
-
-        /// <summary>
-        /// Gets or sets the start.
-        /// </summary>
-        /// <value>
-        /// The start.
-        /// </value>
-        public int Start { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Current Page Number.
-        /// </summary>
-        public int CurrentPageNumber { get; set; }
+        /// for feature use.
     }
 }

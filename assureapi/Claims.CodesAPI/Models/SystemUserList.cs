@@ -3,12 +3,15 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-using Claims.Models;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-
 namespace Claims.CodesAPI.Models
 {
+    using Claims.Models;
+    using Newtonsoft.Json;
+
+    /// <summary>
+    /// SystemUserList.
+    /// </summary>
+    /// <typeparam name="T">T.</typeparam>
     public class SystemUserList<T>
     {
         /// <summary>
@@ -23,6 +26,11 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets the Total Records.
         /// </summary>
         public int Total { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Page Records.
+        /// </summary>
+        public int Count { get; set; }
     }
 
     /// <summary>
@@ -103,7 +111,7 @@ namespace Claims.CodesAPI.Models
         public bool IsFavorite { get; set; }
 
         /// <summary>
-        /// Gets or set user or group type.
+        /// Gets or sets user or group type.
         /// </summary>
         public string Type { get; set; }
 
@@ -180,6 +188,16 @@ namespace Claims.CodesAPI.Models
         /// Gets or sets the Group Name string.
         /// </summary>
         public string GroupName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Sort.
+        /// </summary>
+        public string Sort { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or set AscSortOrder.
+        /// </summary>
+        public bool AscSortOrder { get; set; }
     }
 
     /// <summary>
@@ -187,6 +205,7 @@ namespace Claims.CodesAPI.Models
     /// </summary>
     public class SystemUserRequestParams
     {
+        [JsonProperty("lookupstring")]
         /// <summary>
         /// Gets or sets the lookup string.
         /// </summary>
@@ -195,11 +214,13 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string LookupString { get; set; }
 
+        [JsonProperty("view")]
         /// <summary>
         /// Gets or sets view.
         /// </summary>
         public string View { get; set; }
 
+        [JsonProperty("loginname")]
         /// <summary>
         /// Gets or sets the option flag.
         /// </summary>
@@ -208,6 +229,7 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string LoginName { get; set; }
 
+        [JsonProperty("name")]
         /// <summary>
         /// Gets or sets the Name.
         /// </summary>
@@ -216,6 +238,7 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string Name { get; set; }
 
+        [JsonProperty("lastname")]
         /// <summary>
         /// Gets or sets the LastName.
         /// </summary>
@@ -224,6 +247,7 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string LastName { get; set; }
 
+        [JsonProperty("firstname")]
         /// <summary>
         /// Gets or sets the FirstName.
         /// </summary>
@@ -232,6 +256,7 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string FirstName { get; set; }
 
+        [JsonProperty("usertype")]
         /// <summary>
         /// Gets or sets the UserType.
         /// </summary>
@@ -240,6 +265,17 @@ namespace Claims.CodesAPI.Models
         /// </value>
         public string UserType { get; set; }
 
+        /// <summary>
+        /// Gets or sets the Sort.
+        /// </summary>
+        [JsonProperty("_sort")]
+        public string Sort { get; set; }
+
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 
     /// <summary>
@@ -247,9 +283,22 @@ namespace Claims.CodesAPI.Models
     /// </summary>
     public class SystemGroupsRequestParams
     {
+        [JsonProperty("groupname")]
         /// <summary>
         /// Gets or sets the Group Name string.
         /// </summary>
         public string GroupName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Sort.
+        /// </summary>
+        [JsonProperty("_sort")]
+        public string Sort { get; set; }
+
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 }

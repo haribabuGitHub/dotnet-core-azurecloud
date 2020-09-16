@@ -51,13 +51,11 @@ namespace Claims.CodesAPI.Models
         /// <param name="configuration">The configuration.</param>
         internal static void CreateResponse(LookupCodeList objLookupCodeList, CodeListType objdynamic, string allCodes, int clientId, int start, int pageSize, Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration)
         {
-            objLookupCodeList.Total = Convert.ToInt32(objdynamic.RecordCount);
+            var total = Convert.ToInt32(objdynamic.RecordCount);
             objLookupCodeList.Links = new NavigationLinks();
-            objLookupCodeList.Count = objdynamic.Codes.Count;
-            objLookupCodeList.Start = start;
             if (objdynamic.Codes.Count > 0)
             {
-                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, objLookupCodeList.Total, configuration);
+                objLookupCodeList.Links = GetNavigationLinks(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
             }
             else
             {
@@ -68,14 +66,6 @@ namespace Claims.CodesAPI.Models
             CodesList allCode = new CodesList();
             allCode.Codes = objdynamic.Codes;
             objLookupCodeList.Embedded = allCode;
-            if (Conversion.ConvertObjToBool(allCodes, clientId))
-            {
-                objLookupCodeList.CurrentPageNumber = 1;
-            }
-            else
-            {
-                objLookupCodeList.CurrentPageNumber = start + 1;
-            }
         }
 
         /// <summary>
@@ -86,8 +76,6 @@ namespace Claims.CodesAPI.Models
         /// <param name="pageSize">pageSize.</param>
         internal static void NoRecord(LookupCodeList objLookupCodeList, int start, int pageSize)
         {
-            objLookupCodeList.Total = 0;
-            objLookupCodeList.Start = start;
             objLookupCodeList.Embedded = new CodesList();
             CodesList allCode = new CodesList();
             objLookupCodeList.Embedded = allCode;
@@ -124,6 +112,7 @@ namespace Claims.CodesAPI.Models
         /// <param name="httpcontextaccessor">The httpcontextaccessor.</param>
         /// <param name="total">The total.</param>
         /// <param name="configuration">The configuration.</param>
+        /// <param name="hrefs">The hrefs.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
         internal static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize,
                                                             IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
@@ -135,7 +124,29 @@ namespace Claims.CodesAPI.Models
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self, num = pageSize };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            navigationLinks.Item = hrefs;
+            return navigationLinks;
+        }
+
+        /// <summary>
+        /// GetNavigationLinksLastFirst.
+        /// </summary>
+        /// <param name="requestParams">requestParams.</param>
+        /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="hrefs">hrefs.</param>
+        /// <returns>NavigationLinks.</returns>
+        internal static NavigationLinks GetNavigationLinksLastFirst(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, List<HrefLink> hrefs = null)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams,  httpcontextaccessor, configuration);
+
+            NavigationLinks navigationLinks = new NavigationLinks();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
             navigationLinks.Item = hrefs;
             return navigationLinks;
         }
@@ -177,20 +188,20 @@ namespace Claims.CodesAPI.Models
             bool isHttps = request.Request.IsHttps;
             var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
-            string self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, paging.PagingFromQueryString(requestParams, start));
+            string self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, paging.PagingFromQueryString(requestParams, start, pageSize));
             NavigationItems navigationLinks = new NavigationItems();
             navigationLinks.First = new First() { Href = string.Empty };
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self, num = pageSize };
+            navigationLinks.Self = new Self() { Href = self };
             return navigationLinks;
         }
 
         /// <summary>
         /// Format Group Response.
         /// </summary>
-        /// <param name="groups">groups</param>
+        /// <param name="groups">groups.</param>
         /// <returns>GroupsList.</returns>
         internal static GroupsList FormatGroupResponse(List<Group> groups)
         {
@@ -202,7 +213,7 @@ namespace Claims.CodesAPI.Models
         /// <summary>
         /// FormatUsersResponse.
         /// </summary>
-        /// <param name="users">users,</param>
+        /// <param name="users">users.</param>
         /// <param name="httpContext">httpContext.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="itmHref">itmHref.</param>

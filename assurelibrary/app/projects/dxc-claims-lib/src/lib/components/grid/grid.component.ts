@@ -29,7 +29,6 @@ pdfMake.vfs = pdfFonts.pdfMake.vfs;
 import * as XLSX from 'xlsx';
 import { BaseComponent } from '../basecomponent';
 import { delay, filter } from 'rxjs/operators';
-
 @Component({
   selector: 'dxc-claims-grid',
   templateUrl: './grid.component.html',
@@ -185,10 +184,16 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.gridOptions.rowData = response._embedded[this.node];
       this.gridOptions.api.setRowData(this.gridOptions.rowData);
-      this.additionalParams.totalCount = response.total;
-      if (response._links !== null && response._links.self !== null &&
-        response._links.self._num !== undefined && response._links.self._num !== null) {
-        this.additionalParams.pageSize = response._links.self._num;
+
+      if (response._links !== null &&
+        response._links !== undefined &&
+        response._links.self !== null &&
+        response._links.self !== undefined
+      ) {
+        const parmValue = getURLParameter(response._links.self.href, '_num');
+        this.additionalParams.pageSize = parseInt(parmValue);
+        const parmValueTotal = getURLParameter(response._links.self.href, '_count');
+        this.additionalParams.totalCount = parseInt(parmValueTotal);
       } else {
         this.additionalParams.pageSize = response.count;
       }
@@ -333,10 +338,11 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         });
       }
 
-      if (parmsQueryReq.has('start')) {
-        parmsQueryReq.delete('start');
+      if (parmsQueryReq.has('_start')) {
+        parmsQueryReq.delete('_start');
       }
-      parmsQueryReq = parmsQueryReq.set('start', (this.page - 1).toString());
+      parmsQueryReq = parmsQueryReq.set('_start', (((this.page - 1) * this.additionalParams.pageSize) + 1).toString());
+
 
       this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
     }
@@ -370,9 +376,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
 
 
     this.page = pageNumber;
-    this.gridRequest.methodtype = recordFetchLink.methodtype;
-    this.gridRequest.url = this.gridReqURL;
-    this.nextRecord(this.gridRequest, pageNumber);
+    this.nextRecord(recordFetchLink, pageNumber);
   }
 
   searchCall = (searchCriteria: Array<IFilter>) => {
@@ -421,11 +425,11 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
         parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
       }
 
-      if (parmsQueryReq.has('start')) {
-        parmsQueryReq.delete('start');
-      }
-      parmsQueryReq = parmsQueryReq.set('start', '0');
 
+      if (parmsQueryReq.has('_start')) {
+        parmsQueryReq.delete('_start');
+      }
+      parmsQueryReq = parmsQueryReq.set('_start', '1');
       this.page = 1;
       this.gridRequest.url = this.gridReqURL;
       this.gridUpdateRequestCall(this.gridRequest, parmsQueryReq);
@@ -458,7 +462,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
             this.filterQuery = this.filterQuery.set(key, value);
           });
         }
-        this.filterQuery = this.filterQuery.set('start', '0');
+        this.filterQuery = this.filterQuery.set('_start', '1');
 
         this.page = 1;
         this.gridRequestCall(this.gridRequest, this.filterQuery);
@@ -956,7 +960,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     return returnVal;
   }
 
-  private gridUpdateRequestCall = (request: IRequest, filterQuery: HttpParams): any => {
+  private gridUpdateRequestCall = (request: IRequest, filterQuery?: HttpParams): any => {
     this.gridRequestCall(request, filterQuery);
   }
 
@@ -964,10 +968,17 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     this.watcherSubscription = this.gridService.getData(gridRequest, filterQuery).subscribe((response) => {
       this.gridOptions.rowData = response._embedded[this.node];
       ///this.gridId = response.additionalParams['gridId'];
-      this.additionalParams.totalCount = response.total;
-      if (response._links !== null && response._links.self !== null &&
-        response._links.self._num !== undefined && response._links.self._num !== null) {
-        this.additionalParams.pageSize = response._links.self._num;
+
+
+      if (response._links !== null &&
+        response._links !== undefined &&
+        response._links.self !== null &&
+        response._links.self !== undefined
+      ) {
+        const parmValue = getURLParameter(response._links.self.href, '_num');
+        this.additionalParams.pageSize = parseInt(parmValue);
+        const parmValueTotal = getURLParameter(response._links.self.href, '_count');
+        this.additionalParams.totalCount = parseInt(parmValueTotal);
       } else {
         this.additionalParams.pageSize = response.count;
       }
@@ -987,38 +998,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   }
 
   private nextRecord = (pageRequest: IRequest, pageNumber: number) => {
-    let parmsQueryReq = new HttpParams();
-    const initialQueryKeys = this.gridRequest.params ? this.gridRequest.params.keys() : [];
-
-    initialQueryKeys.forEach((key) => {
-      if (key.indexOf('_sort') < 0) {
-        parmsQueryReq = parmsQueryReq.append(key, this.gridRequest.params.get(key));
-      }
-    });
-
-    if (this.searchCriteria.length > 0) {
-      this.searchCriteria.forEach(filter => {
-        if (parmsQueryReq.has(filter.field)) {
-          parmsQueryReq = parmsQueryReq.delete(filter.field);
-        }
-        parmsQueryReq = parmsQueryReq.set(filter.field, filter.value);
-      });
-    }
-
-    const sortinManager = this.gridApi.getSortModel();
-    if (sortinManager !== null && sortinManager.length > 0) {
-      if (parmsQueryReq.has('_sort')) {
-        parmsQueryReq.delete('_sort');
-      }
-      parmsQueryReq = parmsQueryReq.append('_sort', (sortinManager[0].sort === 'desc' ? '-' : '') + sortinManager[0].colId);
-    }
-
-    if (parmsQueryReq.has('start')) {
-      parmsQueryReq = parmsQueryReq.delete('start');
-    }
-    parmsQueryReq = parmsQueryReq.set('start', (pageNumber - 1).toString());
-
-    this.gridUpdateRequestCall(pageRequest, parmsQueryReq);
+    this.gridUpdateRequestCall(pageRequest);
   }
 
   private calcStyle = (displayPanelV: boolean = true) => {
@@ -1128,5 +1108,23 @@ function removeURLParameter(url, parameter) {
     return url;
   } else {
     return url;
+  }
+}
+
+function getURLParameter(url, parameter) {
+  let value = '';
+  const urlparts = url.split('?');
+  if (urlparts.length >= 2) {
+
+    const prefix = encodeURIComponent(parameter) + '=';
+    const pars = urlparts[1].split(/[&;]/g);
+
+    for (let i = pars.length; i-- > 0;) {
+      if (pars[i].lastIndexOf(prefix, 0) !== -1) {
+        value = pars[i].split('=')[1];
+        break;
+      }
+    }
+    return value;
   }
 }

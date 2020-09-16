@@ -153,5 +153,35 @@ namespace Claims.Application.CodeList.Helpers
 
             return value;
         }
+
+        /// <summary>
+        /// GetPageSize.
+        /// </summary>
+        /// <param name="pageNumber">pageNumber.</param>
+        /// <param name="maxRecordsPerPage">maxRecordsPerPage.</param>
+        /// <param name="recordCount">recordCount.</param>
+        /// <param name="pageCount">pageCount.</param>
+        /// <returns>startAt.</returns>
+        internal int GetPageSize(long pageNumber, long maxRecordsPerPage, long recordCount, out long pageCount)
+        {
+            int startAt = 0;
+            long lPageCount = recordCount / maxRecordsPerPage;
+            if ((recordCount % maxRecordsPerPage) != 0)
+            {
+                lPageCount += 1;
+            }
+
+            if (pageNumber == 1)
+            {
+                startAt = 0;
+            }
+            else
+            {
+                startAt = ((pageNumber - 1) * maxRecordsPerPage) > int.MaxValue ? int.MaxValue : Convert.ToInt32((pageNumber - 1) * maxRecordsPerPage);
+            }
+
+            pageCount = lPageCount;
+            return startAt;
+        }
     }
 }

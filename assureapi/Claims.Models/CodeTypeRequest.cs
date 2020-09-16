@@ -1,12 +1,16 @@
-﻿namespace Claims.Models
+﻿using Newtonsoft.Json;
+
+namespace Claims.Models
 {
     public class CodeTypeRequest
     {
+        [JsonProperty("claimid")]
         /// <summary>
         /// This is ClaimId
         /// </summary>
         public string ClaimId { get; set; }
 
+        [JsonProperty("lookupstring")]
         /// <summary>
         /// Gets or sets the lookup string.
         /// </summary>
@@ -15,33 +19,43 @@
         /// </value>
         public string LookupString { get; set; }
 
+        [JsonProperty("_sort")]
         /// <summary>
         /// Gets or sets the sort column.
         /// </summary>
         /// <value>
         /// The sort column.
         /// </value>
-        public string _Sort { get; set; }
+        public string Sort { get; set; }
 
+        [JsonProperty("dependentid")]
         /// <summary>
         /// DependentId.
         /// </summary>
         public string DependentId { get; set; }
 
+        [JsonProperty("shortcode")]
         /// <summary>
         /// DependentId.
         /// </summary>
         public string ShortCode { get; set; }
 
+        [JsonProperty("desc")]
         /// <summary>
         /// DependentId.
         /// </summary>
         public string Desc { get; set; }
 
+        [JsonProperty("parent")]
         /// <summary>
         /// ParentCode.
         /// </summary>
         public string Parent { get; set; }
+        [JsonProperty("_num")]
+        public int Num { get; set; }
+
+        [JsonProperty("_start")]
+        public int Start { get; set; }
     }
 
     public class CodeTypeRequestParam : CodeTypeRequest

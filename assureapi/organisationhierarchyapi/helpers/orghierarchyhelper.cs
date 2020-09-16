@@ -490,6 +490,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
+        /// Get Query String.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="key">key.</param>
+        /// <returns>string.</returns>
+        internal string GetQueryString(HttpRequest request, string key)
+        {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            var queryStrings = request.Query;
+            if (queryStrings == null)
+            {
+                return string.Empty;
+            }
+
+            var match = queryStrings.FirstOrDefault(kv => string.Compare(kv.Key, key, true) == 0);
+            if (string.IsNullOrEmpty(match.Value))
+            {
+                return string.Empty;
+            }
+
+            return objHtmlSanitizer.Sanitize(match.Value);
+        }
+
+        /// <summary>
         /// Formats the response.
         /// </summary>
         /// <param name="userlogin">The userlogin.</param>
@@ -499,19 +523,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="start">The start.</param>
         /// <param name="configuration">The configuration.</param>
         /// <returns></returns>
-        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start, IConfiguration configuration)
+        internal OrganisationHierarchyData FormatResponse(UserLogin userlogin, IHttpContextAccessor urlHelper, Dictionary<string, string> requestParams, OrgHierarchyList orgHierarchyList, int start, IConfiguration configuration, int pageSize)
         {
             ListOrganisationHierarchy orgHierarchy = this.FormatResponse(orgHierarchyList);
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
             objOrganisationHierarchyData.Embedded = orgHierarchy;
-            objOrganisationHierarchyData.Total = orgHierarchyList.Total;
-            objOrganisationHierarchyData.Count = orgHierarchy.OrgHierarchy.Count;
-            objOrganisationHierarchyData.Start = start;
-            objOrganisationHierarchyData.CurrentPageNumber = start + 1;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             if (orgHierarchyList.List.Count > 0)
             {
-                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, 10, urlHelper, orgHierarchyList.Total, configuration);
+                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
             }
             else
             {
@@ -535,11 +555,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         {
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
-            objOrganisationHierarchyData.Total = 0;
             objOrganisationHierarchyData.Links = this.NoNavigationPage(httpContextAccessor, configuration);
-            objOrganisationHierarchyData.Start = start;
             objOrganisationHierarchyData.Embedded = new ListOrganisationHierarchy();
-            objOrganisationHierarchyData.Count = 0;
         }
 
         /// <summary>
@@ -5349,7 +5366,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self, num = pageSize };
+            navigationLinks.Self = new Self() { Href = self};
             return navigationLinks;
         }
 
@@ -5371,7 +5388,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
             navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
             navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self, num = pageSize };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self};
             return navigationLinks;
         }
 
