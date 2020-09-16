@@ -215,7 +215,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("TaskMgrJobFiles", "TASK_MGR_JOBFILES");
             arrSystemFields.Add("AutoNumPin", "AUTO_NUM_PIN");
             arrSystemFields.Add("UsePolicyLOBFilter", "USE_POLICY_LOB");
-            arrSystemFields.Add("UseDefaultTemplates", "USE_DC_TEMPLATES");
             arrSystemFields.Add("UseBRS", "USE_BRS");
             arrSystemFields.Add("UseGCLOB", "USE_GC_LOB");
             arrSystemFields.Add("UseDILOB", "USE_DI_LOB");
@@ -243,9 +242,9 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("EnhNotePolicyInClaim", "ENH_NOTE_POL_CLAIM");
             arrSystemFields.Add("UseClaimantName", "USE_CLAIMANT_NAME");
             arrSystemFields.Add("EnableVSS", "ENABLE_VSS");
-            arrSystemFields.Add("AdjAssignmentAutoDiary", "ADJ_ASIGN_AUTO_DIARY"); 
+            arrSystemFields.Add("AdjAssignmentAutoDiary", "ADJ_ASIGN_AUTO_DIARY");
             arrSystemFields.Add("AdjAssignAutoDiaryClm", "ADJ_AUTO_DIARY_CLM");
-            arrSystemFields.Add("RestrictRequiredDiary", "RES_REQ_DIARY"); 
+            arrSystemFields.Add("RestrictRequiredDiary", "RES_REQ_DIARY");
             arrSystemFields.Add("EnableFAS", "ENABLE_FAS");
             arrSystemFields.Add("FileLocationSelection", "FILE_LOCATION");
             arrSystemFields.Add("SharedLocation", "SHARED_LOCATION");
@@ -260,23 +259,23 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("StrataWare", "USE_STRATAWARE");
             arrSystemFields.Add("EnableSingleuser", "ENABLESINGLEUSER");
             arrSystemFields.Add("StratawareUserID", "STRATAWARE_USER_ID");
-            arrSystemFields.Add("AllowPolicySearch", "ALLOW_POLICY_SEARCH");  
+            arrSystemFields.Add("AllowPolicySearch", "ALLOW_POLICY_SEARCH");
             arrSystemFields.Add("UseCodeMapping", "USE_CODE_MAPPING");
             arrSystemFields.Add("UploadCheckTotal", "UPLOAD_CHECK_TOTAL");
-            arrSystemFields.Add("EnableTPAAccess", "Enable_TPA_Access"); 
+            arrSystemFields.Add("EnableTPAAccess", "Enable_TPA_Access");
             arrSystemFields.Add("PolicySearchCount", "POLICY_SEARCH_COUNT");
             arrSystemFields.Add("ShowMediaViewButton", "SHOW_MEDIA_VIEW");
             arrSystemFields.Add("OpenPointPolicy", "OPEN_POINT_POLICY");
-            arrSystemFields.Add("AddClaimantPI", "ADD_CLAIMANT_PI"); 
+            arrSystemFields.Add("AddClaimantPI", "ADD_CLAIMANT_PI");
             arrSystemFields.Add("AddAdjAsPI", "ADD_ADJ_AS_PI");
             arrSystemFields.Add("CurrentDateForDiaries", "USE_CUR_DATE_DIARY");
             arrSystemFields.Add("NotifyAssignerOfCompletion", "NOTIFY_ASSIGNER");
             arrSystemFields.Add("SearchCodeDescription", "SEARCH_CODE_DESC");
             arrSystemFields.Add("ClaimantLength", "CLAIMANT_LENGTH");
             arrSystemFields.Add("AllowNotesAtClaimant", "ENH_NOTE_CLMNT");
-            arrSystemFields.Add("NoReqFieldsForPolicySearch", "NO_REQ_FLD_POLSEARCH"); 
+            arrSystemFields.Add("NoReqFieldsForPolicySearch", "NO_REQ_FLD_POLSEARCH");
             arrSystemFields.Add("UseStagingPolicySystem", "USE_STAGING_POL_SYS");
-            arrSystemFields.Add("UseEntityRole", "USE_ENTITY_ROLE"); 
+            arrSystemFields.Add("UseEntityRole", "USE_ENTITY_ROLE");
             arrSystemFields.Add("UseInsuredClaimDept", "INS_CLM_DEPT_FLAG");
             arrSystemFields.Add("UseTPA", "USE_TPA");
             arrSystemFields.Add("UseDCIReportingFields", "USE_DCI_FIELDS");
@@ -285,10 +284,10 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseNMVTISReqFields", "USE_NMVTIS_FIELDS");
             arrSystemFields.Add("UseImgRight", "USE_IMAGE_RIGHT");
             arrSystemFields.Add("UseImgRightWebService", "USE_IMAGE_RIGHT_WS");
-            arrSystemFields.Add("AllowAutoLogin", "ALLOW_AUTO_LOGIN");  
-            arrSystemFields.Add("AddModifyAddress", "ADD_ADDRESS_FLAG");  
-            arrSystemFields.Add("AllowEditingOfEnhNotesPdfReport", "ENH_NOTE_PDF_EDITING"); 
-            arrSystemFields.Add("EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD"); 
+            arrSystemFields.Add("AllowAutoLogin", "ALLOW_AUTO_LOGIN");
+            arrSystemFields.Add("AddModifyAddress", "ADD_ADDRESS_FLAG");
+            arrSystemFields.Add("AllowEditingOfEnhNotesPdfReport", "ENH_NOTE_PDF_EDITING");
+            arrSystemFields.Add("EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD");
             arrSystemFields.Add("UseDigital360", "USE_DIGITAL_360");
             arrSystemFields.Add("Digital360Url", "DIGITAL_360_URL");
             arrSystemFields.Add("Digital360UserId", "DIGITAL_360_User_Id");
@@ -356,19 +355,17 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("XybionTPIName", "XYBION_TPI_NAME");
             arrSystemFields.Add("XybionMBRUserName", "Xybion_MBR_UserName");
             arrSystemFields.Add("XybionMBRPassword", "Xybion_MBR_Password");
-            arrSystemFields.Add("XybionMBRDownloadStatus", "XYBION_MBR_DOWNLOAD");  
-            arrSystemFields.Add("XybionMBRUploadStatus", "XYBION_MBR_UPLOAD"); 
+            arrSystemFields.Add("XybionMBRDownloadStatus", "XYBION_MBR_DOWNLOAD");
+            arrSystemFields.Add("XybionMBRUploadStatus", "XYBION_MBR_UPLOAD");
             arrSystemFields.Add("XybionMBRBankAccXyb", "XYBION_MBR_BANK_ACC");
             arrSystemFields.Add("ODGRCENABLE", "ODG_RC_ENABLE");
             arrSystemFields.Add("ODGRCAPIURL", "ODG_RCAPI_URL");
             arrSystemFields.Add("ODGRCAUTHTOKEN", "ODG_RCAUTH_TOKEN");
             arrSystemFields.Add("MemoHeight", "MEMO_HEIGHT");
             arrSystemFields.Add("CanvasDocumentType", "CANVAS_DOCUMENT_TYPE");
-            arrSystemFields.Add("UseProgressNotesUsingOutlook", "USE_PROGNOTE_OUTLK");
             arrSystemFields.Add("NoteType", "NOTE_TYPE_ID");
         }
 
-       
         /// <summary>
         /// Get method returns the data
         /// </summary>
