@@ -163,7 +163,8 @@ td {
 }
 
 .crud-scroll .mat-cell:focus,
-.crud-scroll .mat-row:focus {
+.crud-scroll .mat-row:focus,
+.crud-scroll .mat-header-cell:focus {
   outline: solid;
   outline-color: #499fea !important;
   outline-width: 2px;
