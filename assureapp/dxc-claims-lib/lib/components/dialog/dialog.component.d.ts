@@ -5,6 +5,7 @@ export declare class DialogComponent implements OnInit {
     padding: any;
     arialabelledby: string;
     ariadescribedby: string;
+    closeTitle: string;
     onCloseClick: EventEmitter<any>;
     onBackgroundClick: EventEmitter<any>;
     dialogstart: ElementRef;

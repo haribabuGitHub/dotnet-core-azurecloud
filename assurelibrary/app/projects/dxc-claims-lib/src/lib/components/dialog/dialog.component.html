@@ -1,7 +1,10 @@
-<dxc-dialog [overlay]="overlay" [padding]="padding" [isCloseVisible]="isCloseVisible"
-  (onCloseClick)="onCloseHandler($event)" (onBackgroundClick)="onBackgroundClickHandler($event)">
-  <div #dialogstart (keydown)="startKeyPress($event)" tabindex="0" role="dialog" attr.aria-labelledby="{{arialabelledby}}" attr.aria-describedby="{{ariadescribedby}}"
-    attr.aria-modal='true' autofocus="true">
+<dxc-dialog [overlay]="overlay" [padding]="padding" [isCloseVisible]="false" (onCloseClick)="onCloseHandler($event)"
+  (onBackgroundClick)="onBackgroundClickHandler($event)">
+  <div #dialogstart (keydown)="startKeyPress($event)" tabindex="0" role="dialog"
+    attr.aria-labelledby="{{arialabelledby}}" attr.aria-describedby="{{ariadescribedby}}" attr.aria-modal='true'
+    autofocus="true">
+    <dxc-claims-button id="close" *ngIf="isCloseVisible" iconname="close" role="link" [border]="false" [title]="closeTitle" (onclick)="onCloseHandler($event)" class="closeIcon">
+    </dxc-claims-button>
     <ng-content></ng-content>
     <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
     <span #dialogend tabindex="0" (focus)="endFocus($event)"></span>
