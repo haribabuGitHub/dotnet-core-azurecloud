@@ -8,7 +8,7 @@
 <div class="crud-scroll">
 <table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
-    <th mat-header-cell *matHeaderCellDef > {{resource[column]}}
+    <th tabindex="0" mat-header-cell *matHeaderCellDef > {{resource[column]}}
       <div id="addRowDv" class="row-create table-icons" *ngIf="isAddRequired && last">
         <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
         </dxc-claims-button>
@@ -16,7 +16,7 @@
         </dxc-claims-button>
       </div>
     </th>
-    <td mat-cell *matCellDef="let element; let j = index" class="cell-position">
+    <td tabindex="0" mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus">
       <p *ngIf="(column && column.toLowerCase() !=='actions')">{{element[column]}}</p>
       <div class="example-button-row expand-row-class">
         <div class="example-flex-container display-flex-d" *ngIf="last">
@@ -24,7 +24,7 @@
             <dxc-claims-button iconname="create" (onclick)="expandRow(element)"></dxc-claims-button>
           </div>
           <div class="example-button-container" *ngIf="isDeleteRequired && element[uniqueIdentifier]>0">
-            <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle"
+            <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle" 
               (onclick)="deleteRow(element)"></dxc-claims-button>
           </div>
         </div>
