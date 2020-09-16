@@ -5358,7 +5358,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 bool isHttps = request.Request.IsHttps;
                 var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
                 string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
-                self = !request.Request.QueryString.HasValue ? baseRequestUrl : string.Concat(baseRequestUrl, request.Request.QueryString);
+                self = !request.Request.QueryString.HasValue ? baseRequestUrl + "?_count=0&_num=10" : string.Concat(baseRequestUrl, request.Request.QueryString) + "&_count=0";
             }
             catch { }
             NavigationLinks navigationLinks = new NavigationLinks();
