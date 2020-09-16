@@ -11,6 +11,7 @@ export class DialogComponent implements OnInit {
   @Input() padding: any;
   @Input() arialabelledby: string;
   @Input() ariadescribedby: string;
+  @Input() closeTitle = 'Close';
   @Output() onCloseClick = new EventEmitter<any>();
   @Output() onBackgroundClick = new EventEmitter<any>();
   @ViewChild('dialogstart', { read: ElementRef, static: false }) dialogstart: ElementRef;
@@ -29,7 +30,7 @@ export class DialogComponent implements OnInit {
         this.returntoend.nativeElement.focus();
       }
     }
-    else if($event.keyCode == 27){
+    else if ($event.keyCode == 27) {
       this.onCloseClick.emit($event);
     }
   }
