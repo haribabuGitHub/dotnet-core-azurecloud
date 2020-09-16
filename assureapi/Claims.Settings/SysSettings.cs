@@ -36,7 +36,7 @@ namespace Claims.Settings
 
         private DataTable m_DataTable = null;
 
-        public static Hashtable m_Settings = new Hashtable();
+        private static Hashtable m_Settings = new Hashtable();
 
         private static Hashtable m_DBForSettings = new Hashtable();
 
@@ -8145,7 +8145,7 @@ namespace Claims.Settings
     /// <summary>
     /// The Structure to store the Settings from the Sys_settings
     /// </summary>
-    public class SystemSettings
+    internal class SystemSettings
     {
         internal SystemSettings()
         {
