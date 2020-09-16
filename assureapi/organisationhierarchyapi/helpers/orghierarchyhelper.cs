@@ -16,6 +16,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -476,30 +477,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
-        /// Get Query String.
-        /// </summary>
-        /// <param name="request">request.</param>
-        /// <param name="key">key.</param>
-        /// <returns>string.</returns>
-        internal string GetQueryString(HttpRequest request, string key)
-        {
-            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
-            var queryStrings = request.Query;
-            if (queryStrings == null)
-            {
-                return string.Empty;
-            }
-
-            var match = queryStrings.FirstOrDefault(kv => string.Compare(kv.Key, key, true) == 0);
-            if (string.IsNullOrEmpty(match.Value))
-            {
-                return string.Empty;
-            }
-
-            return objHtmlSanitizer.Sanitize(match.Value);
-        }
-
-        /// <summary>
         /// Formats the response.
         /// </summary>
         /// <param name="userlogin">The userlogin.</param>
@@ -517,7 +494,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
             if (orgHierarchyList.List.Count > 0)
             {
-                objOrganisationHierarchyData.Links = this.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
+                objOrganisationHierarchyData.Links = CommonFunctions.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
             }
             else
             {
@@ -5353,28 +5330,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
             navigationLinks.Self = new Self() { Href = self};
-            return navigationLinks;
-        }
-
-        /// <summary>
-/// Gets the navigation links.
-        /// </summary>
-        /// <param name="requestParams">The request parameters.</param>
-        /// <param name="start">The start.</param>
-        /// <param name="pageSize">Size of the page.</param>
-        /// <param name="urlHelper">The URL helper.</param>
-        /// <param name="total">The total.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <returns>object of NavigationLinks class.</returns>
-        private NavigationLinks GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor urlHelper, long total, IConfiguration configuration)
-        {
-            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, urlHelper, total, configuration);
-            NavigationLinks navigationLinks = new NavigationLinks();
-            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
-            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
-            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
-            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
-            navigationLinks.Self = new Self() { Href = linkBuilder.Self};
             return navigationLinks;
         }
 

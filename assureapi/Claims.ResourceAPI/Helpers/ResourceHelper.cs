@@ -32,7 +32,7 @@ namespace Claims.ResourceAPI.Helpers
             if (pageResources.Count > 0)
             {
                 Dictionary<string, object> resourcePerPage = new Dictionary<string, object>();
-                halResources.Total = pageResources.Count;
+                int pageResourceCount = pageResources.Count;
                 var resourceData = pageResources.Skip(start * pageSize).Take(pageSize).ToList();
 
                 resourceData.ForEach(keyValue =>
@@ -46,18 +46,11 @@ namespace Claims.ResourceAPI.Helpers
                 });
 
                 halResources.Embedded.PageResources = resourcePerPage;
-                halResources.CurrentPageNumber = start + 1;
-                halResources.Start = start;
-                halResources.Count = resourcePerPage.Count;
-                halResources.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, pageSize, httpContextAccessor, halResources.Total, configuration);
+                halResources.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, pageSize, httpContextAccessor, pageResourceCount, configuration);
             }
             else
             {
-                halResources.Total = 0;
                 halResources.Embedded.PageResources = new Dictionary<string, object>();
-                halResources.CurrentPageNumber = 1;
-                halResources.Start = start;
-                halResources.Count = 0;
                 halResources.Links = this.NoNavigationPage(configuration, httpContextAccessor);
             }
 

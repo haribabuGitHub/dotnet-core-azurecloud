@@ -49,25 +49,24 @@ namespace Claims.CodesAPI.Controllers
         }
 
         /// <summary>
-        /// Data source Name.
-        /// </summary>
-        private string dsnName = string.Empty;
-        /// <summary>
         /// Gets the userlogin.
         /// </summary>
         /// <value>
         /// The user login.
         /// </value>
-        public UserLogin UserLogin{
+        public UserLogin UserLogin
+        {
             get
             {
                 if (object.ReferenceEquals(this.userLogin, null))
                 {
                     this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
+
                 return this.userLogin;
-                }
-                }
+            }
+        }
+
         /// <summary>
         /// Gets clientid.
         /// </summary>
@@ -144,24 +143,6 @@ namespace Claims.CodesAPI.Controllers
         /// Data source Name.
         /// </summary>
         private string dsnName = string.Empty;
-
-        private string SecurityConnectionString
-        {
-            get => this.connectionStringKeys.RMXSecurity;
-        }
-
-        private string ViewConnectionString
-        {
-            get => this.connectionStringKeys.ViewDataSource;
-        }
-
-        private string SessionConnectionString
-        {
-            get
-            {
-                return this.connectionStringKeys.SessionDataSource;
-            }
-        }
 
         /// <summary>
         /// The Codes Action.

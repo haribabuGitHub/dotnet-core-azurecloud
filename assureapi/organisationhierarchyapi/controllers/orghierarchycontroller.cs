@@ -281,9 +281,10 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         [Route("", Name = "OrganisationHierarchyOptions")]
         public IActionResult OrganizationHierarchyOptions()
         {
+            PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = CommonFunctions.GetQueryStrings(this.Request);
-            int start = objOrgHierarchyHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) : 0;
+            int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
             Link link = new Link();
             link.Method = HttpMethod.Get.Method;
@@ -360,20 +361,21 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
             int pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : 10;
             int start = 0;
-            if (objOrgHierarchyHelper.GetQueryString(this.Request, "_start") == string.Empty)
+            string startNumber = CommonFunctions.GetQueryString(this.Request, "_start");
+            if (startNumber == string.Empty)
             {
-                start = (objOrgHierarchyHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) : 0) + 1;
+                start = (startNumber != string.Empty ? Convert.ToInt32(startNumber) : 0) + 1;
             }
             else
             {
                 if (pageSize == 1)
                 {
-                    int startPage = Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start"));
+                    int startPage = Convert.ToInt32(startNumber);
                     start = startPage - 1;
                 }
                 else
                 {
-                    start = Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(objOrgHierarchyHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
+                    start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
                 }
             }
 

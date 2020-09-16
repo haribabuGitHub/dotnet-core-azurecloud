@@ -37,37 +37,5 @@ namespace Claims.ResourceAPI.Models
         /// </value>
         [JsonProperty("_links")]
         public NavigationLinks Links { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Count.
-        /// </summary>
-        /// <value>
-        /// The state.
-        /// </value>
-        public long Count { get; set; }
-
-        /// <summary>
-        /// Gets or sets the total.
-        /// </summary>
-        /// <value>
-        /// The total.
-        /// </value>
-        public long Total { get; set; }
-
-        /// <summary>
-        /// Gets or sets the start.
-        /// </summary>
-        /// <value>
-        /// The start.
-        /// </value>
-        public int Start { get; set; }
-
-        /// <summary>
-        /// Gets or sets the current page number.
-        /// </summary>
-        /// <value>
-        /// The current page number.
-        /// </value>
-        public int CurrentPageNumber { get; set; }
     }
 }

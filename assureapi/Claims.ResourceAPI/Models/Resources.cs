@@ -63,32 +63,6 @@ namespace Claims.ResourceAPI.Models
         public ResourcesList Embedded { get; set; }
 
         /// <summary>
-        /// Gets or sets the Count.
-        /// </summary>
-        /// <value>
-        /// The state.
-        /// </value>
-        public long Count { get; set; }
-
-        /// <summary>
-        /// Gets or sets Total.
-        /// </summary>
-        public long Total { get; set; }
-
-        /// <summary>
-        /// Gets or sets the start.
-        /// </summary>
-        /// <value>
-        /// The start.
-        /// </value>
-        public int Start { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Current Page Number.
-        /// </summary>
-        public int CurrentPageNumber { get; set; }
-
-        /// <summary>
         /// Gets or sets the links.
         /// </summary>
         /// <value>

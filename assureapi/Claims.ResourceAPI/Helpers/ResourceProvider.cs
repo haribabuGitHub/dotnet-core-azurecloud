@@ -98,13 +98,10 @@ namespace Claims.ResourceAPI.Helpers
                     break;
                 default:
                     {
+                        start--;
                         HalResources objResources = helper.FormatResourceResonse(globalResource, start, pageSize, request, configuration, httpContextAccessor);
                         globalResourcesHalModel.Embedded.GlobalResources = objResources.Embedded.PageResources;
                         globalResourcesHalModel.Links = objResources.Links;
-                        globalResourcesHalModel.Total = objResources.Total;
-                        globalResourcesHalModel.CurrentPageNumber = objResources.CurrentPageNumber;
-                        globalResourcesHalModel.Start = objResources.Start;
-                        globalResourcesHalModel.Count = objResources.Count;
                     }
 
                     break;
