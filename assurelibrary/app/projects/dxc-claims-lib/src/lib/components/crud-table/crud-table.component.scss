@@ -91,10 +91,15 @@ td {
   background: #ffffff26;
 }
 
-.container:hover>td>div {
+.container:hover>td>div { 
   visibility: visible;
 }
-
+.container:focus>td>div {
+  visibility: visible;
+}
+.cell-focus:focus>div {
+  visibility: visible;
+}
 .table-icons{
   margin-top: -8%;
 }
@@ -159,5 +164,9 @@ td {
    width: 5px;
    height:5px; 
 }
-   
+.crud-scroll .mat-cell:focus,.crud-scroll .mat-row:focus {
+  outline: solid;
+  outline-color: #6b49f5 !important;
+  outline-width: 2px;
+}
    
