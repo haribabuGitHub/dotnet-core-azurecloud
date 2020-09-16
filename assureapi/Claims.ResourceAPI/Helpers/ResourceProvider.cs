@@ -144,7 +144,7 @@ namespace Claims.ResourceAPI.Helpers
         /// <returns>string value.</returns>
         public string GetGridState(string gridId, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            string griState = SqlHelper.GetGridState(gridId, userLogin, configKeys, connectionStringKeys);
+            string griState = SqlHelper.GetGridState(gridId, userLogin, configKeys, connectionStringKeys, true);
             return griState;
         }
 
