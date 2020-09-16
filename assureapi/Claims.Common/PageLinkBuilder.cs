@@ -78,7 +78,7 @@ namespace Claims.Common
                 : 0;
 
             var request = httpContext.HttpContext;
-            if (pageCount > 1 && requestParams.ContainsKey("_start") == false)
+            if (requestParams.ContainsKey("_start") == false)
             {
                 requestParams.Add("_start", "0");
             }
@@ -89,20 +89,20 @@ namespace Claims.Common
             this.Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo, pageSize, totalRecordCount));
             if (totalRecordCount > 0)
             {
-                this.FirstPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
+                this.FirstPage = string.Concat(baseRequestUrl, this.PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
             }
             if (totalRecordCount > 0 && (pageNo+1 != pageCount))
             {
-                this.LastPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageCount - 1, pageSize, totalRecordCount));
+                this.LastPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageCount - 1, pageSize, totalRecordCount));
             }
             if (pageNo >= 1)
             {
-                this.PreviousPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo - 1, pageSize, totalRecordCount));
+                this.PreviousPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo - 1, pageSize, totalRecordCount));
             }
 
             if (pageNo < pageCount - 1)
             {
-                this.NextPage = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo + 1, pageSize, totalRecordCount));
+                this.NextPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo + 1, pageSize, totalRecordCount));
             }
         }
 
