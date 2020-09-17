@@ -130,12 +130,17 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
       this.resource = resource;
     });
 
+
+    this.defaultColDef = {
+      sortable: true,
+      filter: false,
+      resizable: true
+    };
+
     if (this.allowRowSelection) {
-      this.defaultColDef = {
-        headerCheckboxSelection: isFirstColumn,
-        checkboxSelection: isFirstColumn,
-      };
-    }
+      this.defaultColDef.headerCheckboxSelection = isFirstColumn;
+      this.defaultColDef.checkboxSelection = isFirstColumn;
+    };
 
     this.gridEventSubscription = this.commonServiceEvent.gridEvent
       .subscribe((gridRequestEvent: IEventRequest) => {
