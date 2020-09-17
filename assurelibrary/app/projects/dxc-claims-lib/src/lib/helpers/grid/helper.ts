@@ -56,7 +56,7 @@ export class Helper {
       rowData: [],
       defaultColDef: {
         sortable: true,
-        filter: true,
+        filter: false,
         resizable: true,
       },
       pagination: false,

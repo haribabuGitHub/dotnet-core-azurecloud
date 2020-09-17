@@ -1234,7 +1234,7 @@ if (false) {
     /** @type {?} */
     IFilter.prototype.hide;
     /** @type {?|undefined} */
-    IFilter.prototype.filter;
+    IFilter.prototype.allowfilter;
     /** @type {?|undefined} */
     IFilter.prototype.type;
     /** @type {?|undefined} */
@@ -1344,7 +1344,7 @@ class SearchComponent {
              * @return {?}
              */
             (filterCol) => {
-                return filterCol.filter === true;
+                return filterCol.allowfilter === true;
             }));
             this.allCriteriaList = filteredArray;
         }
@@ -2128,7 +2128,7 @@ class Helper {
             rowData: [],
             defaultColDef: {
                 sortable: true,
-                filter: true,
+                filter: false,
                 resizable: true,
             },
             pagination: false,
@@ -3145,12 +3145,16 @@ class GridComponent extends BaseComponent {
         (resource) => {
             this.resource = resource;
         }));
+        this.defaultColDef = {
+            sortable: true,
+            filter: false,
+            resizable: true
+        };
         if (this.allowRowSelection) {
-            this.defaultColDef = {
-                headerCheckboxSelection: isFirstColumn,
-                checkboxSelection: isFirstColumn,
-            };
+            this.defaultColDef.headerCheckboxSelection = isFirstColumn;
+            this.defaultColDef.checkboxSelection = isFirstColumn;
         }
+        ;
         this.gridEventSubscription = this.commonServiceEvent.gridEvent
             .subscribe((/**
          * @param {?} gridRequestEvent
