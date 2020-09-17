@@ -1,3 +1,5 @@
+import { ButtonModule } from './../button/button.module';
+import { MatTooltipModule, MatIconModule } from '@angular/material';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DialogComponent } from './dialog.component';
@@ -8,8 +10,11 @@ import { AutofocusModule } from 'angular-autofocus-fix';
   declarations: [DialogComponent],
   imports: [
     CommonModule,
+    MatTooltipModule,
+    MatIconModule,
     DXCDialogModule,
-    AutofocusModule
+    AutofocusModule,
+    ButtonModule
   ],
   exports: [DialogComponent]
 })

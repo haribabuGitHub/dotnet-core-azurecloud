@@ -9,6 +9,7 @@ import { GridService } from '../../services/grid/grid.service';
 import { IEventResponse, IResource, RowSelectionType } from '../../models/grid/grid.model';
 import { IRequest, IAdditionalParams } from '../../models/startup/configuration.model';
 import { CellrenderComponent } from './cellrender/cellrender.component';
+import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
 import { Helper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
@@ -27,6 +28,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     page: number;
     frameworkComponents: {
         cellRenderer: typeof CellrenderComponent;
+        simplecellClickRenderer: typeof SimplecellclickComponent;
     };
     components: {
         simpleCellRenderer: typeof SimpleCellRenderer;
