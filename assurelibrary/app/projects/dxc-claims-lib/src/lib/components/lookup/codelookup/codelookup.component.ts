@@ -24,6 +24,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 export class CodeLookupComponent extends BaseComponent implements
   ControlValueAccessor, OnInit, OnDestroy {
   resultValue: ICodes | Array<ICodes>;
+  defaulttoolbar = true;
   @ViewChild('appFoo', { static: false }) appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
 
   @Input('id') id: string;
@@ -70,6 +71,10 @@ export class CodeLookupComponent extends BaseComponent implements
   ngOnInit() {
     if (this.config.configservice.Settings && this.config.configservice.Settings.typeaheadOthers) {
       this.typeAheadLength = parseInt(this.config.configservice.Settings.typeaheadOthers);
+    }
+
+    if (this.lookupType === ELookupType.SINGLE) {
+      this.defaulttoolbar = false;
     }
   }
 

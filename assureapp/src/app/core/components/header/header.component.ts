@@ -8,6 +8,7 @@ import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';
 
 declare let $: any;
+declare let  cognitoLoggedOuturl:any;
 
 @Component({
   selector: 'app-header',
@@ -197,7 +198,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     let isIncidentLoggedOutV = this._localStorageService.get('isincident') as boolean;
     let cognitoLoggedOut = this._localStorageService.get('isCognitoAuthentication') as boolean;
     let isFromCognito = this._localStorageService.get('isFromCognito') as boolean;
-    let cognitoLoggedOuturl = this._localStorageService.get('CognitoURL') as string;
+    let cbaseurl = this._localStorageService.get('CognitoURL') as string;
+    if(cognitoLoggedOut && cbaseurl != null ) {
+      cognitoLoggedOuturl = cbaseurl.substring(0, cbaseurl.indexOf('/login') + 1)
+      + 'logout?client_id=' + this._localStorageService.get('cognito-UserPoolClientId') +
+      '&logout_uri=' + this._localStorageService.get('cognito-CallbackURL');
+
+
+    }
     let isLogoutOnCognito = this._localStorageService.get('isLogoutOnCognito') as boolean;
     let parentWindow = this._localStorageService.get('parentwindow') as string;
     let isIncidentLoggedOut = false;
