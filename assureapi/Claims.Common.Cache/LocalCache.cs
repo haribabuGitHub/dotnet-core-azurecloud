@@ -29,7 +29,7 @@ namespace Claims.Common
         /// <summary>
         /// The format resource key.
         /// </summary>
-        private Func<int, int, string, string> formatResourceKey = (pageId, reseorceType, resourceKey) => { return string.Format("{0}|^|{1}|^|{2}", pageId, reseorceType, resourceKey); };
+        private Func<int, int, string, string> formatResourceKey = (pageId, reseorceType, resourceKey) => { return $"{pageId}|^|{reseorceType}|^|{resourceKey}"; };
 
         /// <summary>
         /// The s data separator/
@@ -39,7 +39,7 @@ namespace Claims.Common
         /// <summary>
         /// The append error code.
         /// </summary>
-        private Func<int, string> appendErrorCode = keyId => keyId.Equals(default(int)) ? string.Empty : string.Format("rmA-{0}", keyId);
+        private Func<int, string> appendErrorCode = keyId => keyId.Equals(default(int)) ? string.Empty : $"rmA-{keyId}";
         private bool isDisposed = false;
         protected CacheTable m_Cache = null;
         protected DynCacheTable m_DynCache = null;        
@@ -3028,7 +3028,7 @@ namespace Claims.Common
 
                         resourceKey = formatResourceKey(pageId, reader.GetInt("RESOURCE_TYPE"), reader.GetString("RESOURCE_KEY"));
                         resourceValue = reader.GetInt("RESOURCE_TYPE").Equals(1) ?
-                            string.Format("{0}:{1}", appendErrorCode(reader.GetInt("LOCAL_RESOURCE_ID")), reader.GetString("RESOURCE_VALUE")) :
+                            $"{appendErrorCode(reader.GetInt("LOCAL_RESOURCE_ID"))}:{reader.GetString("RESOURCE_VALUE")}" :
                             reader.GetString("RESOURCE_VALUE");
                         if (isShowErrorCode.ToUpper() != "TRUE")
                         {
@@ -3044,7 +3044,7 @@ namespace Claims.Common
 
                 if (pageId.Equals(63))
                 {
-                    string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE,LANGUAGE_ID FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY IN ('AlreadyOpenedZone','sevenTabAlreadyOpened','threeTabAlreadyOpened')", userLanguageCode);
+                    string sSQL = $"SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE,LANGUAGE_ID FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={userLanguageCode} AND RESOURCE_KEY IN ('AlreadyOpenedZone','sevenTabAlreadyOpened','threeTabAlreadyOpened')";
 
                     using (DbReader reader = DbFactory.GetDbReader(viewConnectionString, sSQL))
                     {
@@ -3053,7 +3053,7 @@ namespace Claims.Common
                             resourceKey = formatResourceKey(pageId, reader.GetInt("RESOURCE_TYPE"), reader.GetString("RESOURCE_KEY"));
                             if (isShowErrorCode.ToUpper() == "TRUE")
                             {
-                                resourceValue = string.Format("{0}:{1}", appendErrorCode(reader.GetInt("GLOBAL_RESOURCE_ID")), reader.GetString("RESOURCE_VALUE"));
+                                resourceValue = $"{appendErrorCode(reader.GetInt("GLOBAL_RESOURCE_ID"))}:{reader.GetString("RESOURCE_VALUE")}";
                             }
                             else
                             {
@@ -3089,7 +3089,7 @@ namespace Claims.Common
             string showErrorCode = localConfig.GetValue<string>("ShowErrorCode");
             try
             {
-                string sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", languageCode);
+                string sSQL = $"SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={languageCode}";
                 using (DbReader reader = DbFactory.GetDbReader(connectionStrings.ViewDataSource, sSQL))
                 {
                     while (reader.Read())
@@ -3110,7 +3110,7 @@ namespace Claims.Common
                                 globalResource.Add(
                                   reader.GetString("RESOURCE_KEY"), new Resource()
                                   {
-                                      Description = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                      Description = $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}",
                                       Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                   });
                             }
@@ -3129,7 +3129,7 @@ namespace Claims.Common
 
                 if (globalResource.Count == 0)
                 {
-                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
+                    sSQL = $"SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={baseLanguageCode}";
                     using (DbReader reader = DbFactory.GetDbReader(connectionStrings.ViewDataSource, sSQL))
                     {
                         while (reader.Read())
@@ -3149,7 +3149,7 @@ namespace Claims.Common
                                 globalResource.Add(
                               reader.GetString("RESOURCE_KEY"), new Resource()
                               {
-                                  Description = strInvCmp.Equals(showErrorCode, "TRUE") ? AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE") : reader.GetString("RESOURCE_VALUE"),
+                                  Description = strInvCmp.Equals(showErrorCode, "TRUE") ? $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}" : reader.GetString("RESOURCE_VALUE"),
                                   Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                               });
                             }
@@ -3159,11 +3159,11 @@ namespace Claims.Common
                     return globalResource;
                 }
 
-                sSQL = string.Format("SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0}", baseLanguageCode);
+                sSQL = $"SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={baseLanguageCode}";
                 int iCount = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStrings.ViewDataSource, sSQL));
                 if (globalResource.Count != iCount)
                 {
-                    sSQL = string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1})", baseLanguageCode, languageCode);
+                    sSQL = $"SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={baseLanguageCode} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={languageCode})";
                     using (DbReader reader = DbFactory.GetDbReader(connectionStrings.ViewDataSource, sSQL))
                     {
                         while (reader.Read())
@@ -3182,7 +3182,7 @@ namespace Claims.Common
                                 globalResource.Add(
                                  reader.GetString("RESOURCE_KEY"), new Resource()
                                  {
-                                     Description = AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString()) + ":" + reader.GetString("RESOURCE_VALUE"),
+                                     Description = $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}",
                                      Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                  });
                             }
@@ -3211,7 +3211,7 @@ namespace Claims.Common
             }
             else
             {
-                sKeyID = "rmA-" + sKeyID;
+                sKeyID = $"rmA-{sKeyID}";
                 return sKeyID;
             }
         }
