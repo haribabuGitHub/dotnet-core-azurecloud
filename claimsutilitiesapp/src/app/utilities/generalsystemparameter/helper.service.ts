@@ -364,6 +364,8 @@ export class GeneralsystemparameterService {
       modeTokenApiHit: [],//doubt
       useProgressNotesUsingOutlook: [false],//doubt
       useProgressNotesUsingOutlookActivationCode: [''],//doubt
+      useDraftNotes: [false],
+      useDraftNotesActivationCode: [''],
       useEntityCleanUp: [false],//doubt
       useEntityCleanUpActivationCode: [''],//doubt
       fasSystem: [0],
