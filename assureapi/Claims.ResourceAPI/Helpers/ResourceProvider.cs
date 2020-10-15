@@ -5,11 +5,14 @@ namespace Claims.ResourceAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Dynamic;
     using System.Linq;
+    using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.ResourceAPI.Resources;
     using Claims.Security;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -25,113 +28,23 @@ namespace Claims.ResourceAPI.Helpers
         }
 
         /// <summary>
-        /// The cache object.
+        /// Gets the local resources for page.
         /// </summary>
-        private static Common.CommonFunctions.CacheTable cacheObject = null;
-
-        /// <summary>
-        /// ResourceType ENUM.
-        /// </summary>
-        public enum ResourceType
-        {
-            /// <summary>
-            /// The inlinemessage.
-            /// </summary>
-            INLINEMESSAGE = 0,
-
-            /// <summary>
-            /// The alertmessage.
-            /// </summary>
-            ALERTMESSAGE = 1,
-
-            /// <summary>
-            /// The errormessage.
-            /// </summary>
-            ERRORMESSAGE = 3,
-
-            /// <summary>
-            /// The toolbartooltip.
-            /// </summary>
-            TOOLBARTOOLTIP = 4,
-        }
-
-        /// <summary>
-        /// The syn object.
-        /// </summary>
-        private static object synObj = new object();
-
-        /// <summary>
-        /// The s data separator.
-        /// </summary>
-        private static string[] sDataSeparator = { "|^|" };
-
-        /// <summary>
-        /// Gets the resources for page.
-        /// </summary>
-        /// <param name="pageId">The page identifier.</param>
-        /// <param name="pageName">The Page Name.</param>
-        /// <param name="userLanguageCode">The user language code.</param>
+        /// <param name="connectionString">The connection string.</param>
         /// <param name="clientId">The client identifier.</param>
-        /// <param name="configKeys">Configuration Keys.</param>
-        /// <param name="connectionStringKeys">Connection String Keys.</param>
-        /// <returns>dictionary value.</returns>
-        public Dictionary<string, string> GetResourcesForPage(int pageId, string pageName, string userLanguageCode, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="connectionStrings">The connection strings.</param>
+        /// <param name="pageId">The page identifier.</param>
+        /// <param name="pageName">Name of the page.</param>
+        /// <param name="userLanguageCode">The user language code.</param>
+        /// <returns></returns>
+        public Dictionary<string, object> GetLocalResourcesForPage(string connectionString, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings, int pageId, string pageName, string userLanguageCode)
         {
-            Dictionary<string, string> resCacheByKey = null;
-            Dictionary<string, string> resources = new Dictionary<string, string>();
-            Dictionary<string, string> resCacheByKeyPage = null;
-            string sKey = string.Format("local_{0}_{1}_{2}", pageId, clientId, userLanguageCode);
-            if (object.ReferenceEquals(cacheObject, null))
+            using (LocalCache localCache = new LocalCache(connectionString, clientId, configuration, connectionStrings))
             {
-                cacheObject = new Common.CommonFunctions.CacheTable(clientId, configKeys);
+                string sKey = string.Format("local_{0}_{1}_{2}", pageId, clientId, userLanguageCode);
+                return localCache.GetLocalResourcesByPage(sKey, pageId, pageName, userLanguageCode);
             }
-
-            if (pageId > 0 && cacheObject.ContainsKey(sKey))
-            {
-                resCacheByKey = (Dictionary<string, string>)cacheObject[sKey];
-
-                resCacheByKey = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string)
-                                        .ToDictionary(dict => dict.Key, dict => dict.Value);
-                if (resCacheByKey != null && resCacheByKey.Count > 0)
-                {
-                    resCacheByKey.ToList().ForEach(keyValue => resources.Add(keyValue.Key.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries).Last(), keyValue.Value));
-                    return resources;
-                }
-            }
-
-            lock (synObj)
-            {
-                bool isPageKeyExit = false;
-                Dictionary<string, string> resourcesValuesFromDB = SqlHelper.GetResourcesForPage(ref pageId, pageName, userLanguageCode, clientId, configKeys, connectionStringKeys);
-                if (cacheObject.ContainsKey(sKey))
-                {
-                    resCacheByKey = (Dictionary<string, string>)cacheObject[sKey];
-                    resCacheByKeyPage = resCacheByKey.Where(res => res.Key.StartsWith(string.Format("{0}|^|", pageId)) && res.Value is string).ToDictionary(dict => dict.Key, dict => dict.Value);
-                    if (resCacheByKeyPage.Count == 0)
-                    {
-                        isPageKeyExit = true;
-                        resourcesValuesFromDB.ToList().ForEach(keyValue =>
-                        {
-                            if (!resCacheByKey.ContainsKey(keyValue.Key))
-                            {
-                                resCacheByKey.Add(keyValue.Key, keyValue.Value);
-                            }
-                        });
-                    }
-                }
-                else
-                {
-                    cacheObject.Add(sKey, resourcesValuesFromDB);
-                    isPageKeyExit = true;
-                }
-
-                if (isPageKeyExit)
-                {
-                    resourcesValuesFromDB.ToList().ForEach(keyValue => resources.Add(keyValue.Key.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries).Last(), keyValue.Value));
-                }
-            }
-
-            return resources;
         }
 
         /// <summary>
@@ -151,35 +64,51 @@ namespace Claims.ResourceAPI.Helpers
         /// <summary>
         /// Gets the global resources.
         /// </summary>
+        /// <param name="connectionString"></param>
+        /// <param name="configuration"></param>
+        /// <param name="format">The format.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
         /// <param name="userLogin">The user login.</param>
-        /// <param name="configKeys">The configuration keys.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
-        /// <returns>the object of GlobalResources class.</returns>
-        public GlobalResources GetGlobalResources(IConfiguration configKeys, UserLogin userLogin, ConnectionStrings connectionStringKeys)
+        /// <returns>
+        /// the object of GlobalResourcesHalModel class.
+        /// </returns>
+        public GlobalResources GetGlobalResources(string connectionString, IConfiguration configuration, string format, int start, int pageSize, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys)
         {
-            List<ResourcesModel> lstGlobalResources = new List<ResourcesModel>();
-            GlobalResources globalResources = new GlobalResources();
-            string sKey = string.Format("global_{0}_{1}", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
-            if (object.ReferenceEquals(cacheObject, null))
+            Dictionary<string, object> globalResource = new Dictionary<string, object>();
+            ResourceHelper helper = new ResourceHelper();
+            GlobalResources globalResourcesHalModel = new GlobalResources();
+
+            using (LocalCache localCache = new LocalCache(connectionString, userLogin.ClientId, configuration, connectionStringKeys))
             {
-                cacheObject = new Common.CommonFunctions.CacheTable(userLogin.ClientId, configKeys);
+                string sKey = string.Format("global_{0}_{1}", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+                globalResource = localCache.GetGlobalResources(sKey, userLogin.objUser.NlsCode);
             }
 
-            if (cacheObject.ContainsKey(sKey))
+            switch (format)
             {
-                lstGlobalResources = (List<ResourcesModel>)cacheObject[sKey];
-            }
-            else
-            {
-                lstGlobalResources = SqlHelper.GetGlobalResourcesByLanguage(userLogin, configKeys, connectionStringKeys);
-                cacheObject.Add(sKey, lstGlobalResources);
+                case "all":
+                    {
+                        globalResourcesHalModel.Embedded.GlobalResources = globalResource;
+                        globalResourcesHalModel.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, globalResource.Count, httpContextAccessor, globalResource.Count, configuration, format);
+                    }
+
+                    break;
+                default:
+                    {
+                        start--;
+                        HalResources objResources = helper.FormatResourceResonse(globalResource, start, pageSize, request, configuration, httpContextAccessor);
+                        globalResourcesHalModel.Embedded.GlobalResources = objResources.Embedded.PageResources;
+                        globalResourcesHalModel.Links = objResources.Links;
+                    }
+
+                    break;
             }
 
-            globalResources.AlertMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ALERTMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
-            globalResources.ErrorMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.ERRORMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
-            globalResources.ToolbarTooltip = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.TOOLBARTOOLTIP).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
-            globalResources.InlineMessages = lstGlobalResources.Where(x => x.ResourceType == Convert.ToInt32(ResourceType.INLINEMESSAGE).ToString()).ToDictionary(x => x.ResourceKey, x => x.ResourceValue);
-            return globalResources;
+            return globalResourcesHalModel;
         }
     }
 }

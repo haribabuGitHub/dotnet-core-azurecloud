@@ -107,6 +107,14 @@ namespace Claims.Models
     public class Self
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="Self"/> class.
+        /// </summary>
+        public Self()
+        {
+            this.Href = string.Empty;
+        }
+
+        /// <summary>
         /// Gets or sets the href.
         /// </summary>
         /// <value>
@@ -121,6 +129,14 @@ namespace Claims.Models
     /// </summary>
     public class First
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="First"/> class.
+        /// </summary>
+        public First()
+        {
+            this.Href = string.Empty;
+        }
+
         /// <summary>
         /// Gets or sets the href.
         /// </summary>
@@ -137,6 +153,14 @@ namespace Claims.Models
     public class Prev
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="Prev"/> class.
+        /// </summary>
+        public Prev()
+        {
+            this.Href = string.Empty;
+        }
+
+        /// <summary>
         /// Gets or sets the href.
         /// </summary>
         /// <value>
@@ -151,6 +175,14 @@ namespace Claims.Models
     public class Next
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="Next"/> class.
+        /// </summary>
+        public Next()
+        {
+            this.Href = string.Empty;
+        }
+
+        /// <summary>
         /// Gets or sets the href.
         /// </summary>
         /// <value>
@@ -164,6 +196,14 @@ namespace Claims.Models
     /// </summary>
     public class Last
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Last"/> class.
+        /// </summary>
+        public Last()
+        {
+            this.Href = string.Empty;
+        }
+
         /// <summary>
         /// Gets or sets the href.
         /// </summary>

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Primitives;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Claims.UtilitiesAPI
 {
@@ -18,16 +19,25 @@ namespace Claims.UtilitiesAPI
         {
             if (mtConnectionStrings == null)
             {
-                LoadConnectionStrings(configuration);
+                this.LoadConnectionStrings(configuration);
             }
 
             StringValues headerClientId = string.Empty;
-            accessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
-            int host = int.Parse(RMCryptography.DecryptString(headerClientId));
-            var connectionStringSet = mtConnectionStrings[host];
+            int host = default;
+            try
+            {
+                accessor.HttpContext.Request.Headers.TryGetValue("ClientId", out headerClientId);
+                host = int.Parse(RMCryptography.DecryptString(headerClientId));
+            }
+            catch (System.Exception)
+            {
+
+            }
+
+            var connectionStringSet = host != 0 ? mtConnectionStrings[host] : mtConnectionStrings.First().Value;
             if (connectionStringSet != null)
             {
-                connectionStrings = connectionStringSet;
+                this.connectionStrings = connectionStringSet;
             }
         }
 

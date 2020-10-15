@@ -249,6 +249,7 @@ namespace Claims.Common
         /// </example>
         public static Hashtable GetDictionarySectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig)
         {
+            localJsonConfig = jsonConfig;
             Hashtable objDictSection = new Hashtable();
             string sWebSettingKeyLocation = string.Empty;// Changes by Ksingh50 for RMA-55331
             dictWebConfigSection = WebConfigSection;

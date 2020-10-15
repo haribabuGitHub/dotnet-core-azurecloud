@@ -6,24 +6,16 @@ namespace Claims.ResourceAPI.Models
     using System.Collections.Generic;
 
     /// <summary>
-    /// GlobalResourceData model class.
+    /// GlobalResource model class.
     /// </summary>
-    public class GlobalResourceData
+    public class GlobalResource
     {
-        /// <summary>
-        /// Initializes a new instance of the <see cref="GlobalResourceData"/> class.
-        /// </summary>
-        public GlobalResourceData()
-        {
-            this.GlobalResources = new GlobalResources();
-        }
-
         /// <summary>
         /// Gets or sets the global resources.
         /// </summary>
         /// <value>
         /// The global resources.
         /// </value>
-        public GlobalResources GlobalResources { get; set; }
+        public Dictionary<string, object> GlobalResources { get; set; }
     }
 }
