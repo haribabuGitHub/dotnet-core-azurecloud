@@ -1,0 +1,32 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblShwLSSInvcLnk'" id="lbl_showLSSInvoice"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="showLSSInvoice" id="showLSSInvoice" arialabelledby="lbl_showLSSInvoice">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblLSSChcksOnHld'" id="lbl_lssChecksonHold"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="lssChecksonHold" id="lssChecksonHold" arialabelledby="lbl_lssChecksonHold">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblLSSPaymentsOnHOLD'" id="lbl_lssPaymentsOnHOLD"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="lssPaymentsOnHOLD" id="lssPaymentsOnHOLD" arialabelledby="lbl_lssPaymentsOnHOLD">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblLssCollectionOnHold'" id="lbl_lssCollectionOnHold"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="lssCollectionOnHold" id="lssCollectionOnHold" arialabelledby="lbl_lssCollectionOnHold">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

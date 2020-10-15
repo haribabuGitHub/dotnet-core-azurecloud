@@ -1,0 +1,195 @@
+import { MessageService, ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { List } from 'immutable';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
+import { EventEmitter } from 'protractor';
+import { ActivatedRoute } from '@angular/router';
+import { delay } from 'rxjs/operators';
+import { LobparametersetupService } from './helper.service';
+enum Tab {
+  reserveOptions,
+  claimOptions,
+  autoCloseOptions,
+  policyOptions,
+  deductiblesOptions,
+  paymentOptions
+}
+
+@Component({
+  selector: 'app-lobparametersetup',
+  templateUrl: './lobparametersetup.component.html',
+  styleUrls: ['./lobparametersetup.component.scss'],
+  providers: [LobparametersetupService]
+})
+export class LobparametersetupComponent implements OnInit {
+  resources: any;
+  isDivVisible = false;
+  toolbarList: Array<any>;
+  isformValid = true;
+  isFormDataLoaded = false;
+
+  reserveOptionsList: List<any>;
+  claimOptionsList: List<any>;
+  autoCloseOptionsList: List<any>;
+  policyOptionsList: List<any>;
+  deductiblesOptionsList: List<any>;
+  paymentOptionsList: List<any>;
+
+  tabList = Tab;
+  lobCode = "241";
+  currentSelectionTab = '';
+  currentSelectionSection;
+  selectedSectionName = '';
+  visible = false;
+  size;
+  hideSection = false;
+  searchTerm = '';
+  searchConfig = { separateWordSearch: false };
+
+  // public claimsForm: FormGroup;
+  public claimsForm: FormGroup;
+
+  constructor(private fb: FormBuilder, private helper: LobparametersetupService,
+    private messageService: MessageService,
+    private config: ConfigurationsetupService,
+    private routes: ActivatedRoute,
+    private resizeSvc: ResizeService,
+    // private globalSearchService: GlobalSearchService
+  ) {
+    this.resizeSvc.onResize$
+      .pipe(delay(0))
+      .subscribe(x => {
+        this.size = x;
+        if (x >= 2) {
+          this.hideSection = false;
+        } else {
+          this.hideSection = true;
+        }
+      });
+  }
+
+  changedisplay = () => {
+    this.hideSection = !this.hideSection;
+  }
+
+  ngOnInit() {
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.claimsForm = this.helper.createFormBuilder();
+    this.helper.getResource().subscribe((response) => {
+      this.resources = response._embedded.pageResources;
+      this.bindControlOptions(this.resources);
+    });
+    this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
+    // this.routes.queryParamMap.subscribe((params) => {
+    //this.lobCode = params.get('claim-lob');
+    var lob = this.lobCode;
+    this.helper.getSettings(lob).subscribe((response) => {
+      this.helper.setFormBuilder(response);
+      if (response._options && response._options.links) {
+        this.toolbarList = [];
+        response._options.links.forEach(link => {
+          this.toolbarList.push(link);
+        });
+      }
+      this.bindControl(response);
+      this.isFormDataLoaded = true;
+    });
+    // });
+    this.visible = true;
+  }
+
+  submit = (action) => {
+    if (this.claimsForm.dirty) {
+      if (this.claimsForm.invalid) {
+        Object.keys(this.claimsForm.controls).forEach((key) => {
+          if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
+            if (this.claimsForm.controls[key].errors.required) {
+              this.isformValid = false;
+            }
+          }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const isValidForm = this.helper.validateform(this.claimsForm, this.resources);
+      if (!isValidForm) {
+        return false;
+      }
+      const setting = this.claimsForm.getRawValue();
+      this.helper.saveSettings(setting).subscribe((response) => {
+        if (response !== undefined && response !== null &&
+          response.errors !== undefined && (response.errors === null ||
+            response.errors.length === 0)) {
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+          this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
+        }
+      });
+
+    }
+
+  }
+
+
+  bindControl(response) {
+    this.helper.claimClosedOptions = response.closeReserveOptionsList;
+    this.helper.duplicateClaimCriteriaList = response.duplicateClaimCriteriaList;
+    this.helper.claimOrEventYearList = response.claimOrEventYearList;
+    this.helper.orgLevelList = response.orgLevelList;
+    this.helper.printerList = response.printerList;
+    this.helper.paperBinList = response.paperBinList;
+    this.helper.policyDuplicateCriteriaList = response.policyDuplicateCriteriaList;
+    this.helper.autoAdjustReserveOptionsList = response.autoAdjustReserveOptionsList;
+    this.helper.claimDurationList = response.claimDurationList;
+    this.helper.orgForClaimCaptionLevelList = response.orgForClaimCaptionLevelList;
+    this.helper.lstClaimType = response.lstClaimType;
+  }
+
+  selectedSection = (item) => {
+    this.selectedSectionName = item.name;
+    this.searchTerm = '';
+    if (this.size < 2) { this.hideSection = true; }
+  }
+
+  tabSelection = (currentTab) => {
+    switch (currentTab.index) {
+      case this.tabList.reserveOptions:
+        this.currentSelectionSection = this.reserveOptionsList.get(0);
+        break;
+      case this.tabList.claimOptions:
+        this.currentSelectionSection = this.claimOptionsList.get(0);
+        break;
+      case this.tabList.autoCloseOptions:
+        this.currentSelectionSection = this.autoCloseOptionsList.get(0);
+        break;
+      case this.tabList.policyOptions:
+        this.currentSelectionSection = this.policyOptionsList.get(0);
+        break;
+      case this.tabList.deductiblesOptions:
+        this.currentSelectionSection = this.deductiblesOptionsList.get(0);
+        break;
+      case this.tabList.paymentOptions:
+        this.currentSelectionSection = this.paymentOptionsList.get(0);
+        break;
+      default:
+        break;
+    }
+    this.selectedSectionName = this.currentSelectionSection.name;
+  }
+
+  bindControlOptions = (resource: { [key: string]: string }) => {
+    this.reserveOptionsList = this.helper.getReserveOptionsList(resource);
+    this.claimOptionsList = this.helper.getClaimOptionsList(resource);
+    this.autoCloseOptionsList = this.helper.getautoCloseOptionsList(resource);
+    this.policyOptionsList = this.helper.getpolicyOptionsList(resource);
+    this.deductiblesOptionsList = this.helper.getDeductiblesList(resource);
+    this.paymentOptionsList = this.helper.getPaymentOptionsList(resource);
+    this.currentSelectionSection = this.reserveOptionsList.get(0);
+    this.selectedSectionName = this.currentSelectionSection.name;
+  }
+
+}

@@ -1,0 +1,66 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_strataWare" [text]="resources | resource: 'lblUseStrataWare'"></dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="strataWare" labelPosition="after" arialabelledby="lbl_strataWare"
+          formControlName="strataWare">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enableSingleuser" [text]="resources | resource: 'lblUseSnglUse4StrataWare'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="enableSingleuser" labelPosition="after" arialabelledby="lbl_enableSingleuser"
+          formControlName="enableSingleuser">
+        </dxc-claims-checkbox>
+
+
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_StratawareUserName" [text]="resources | resource: 'lblUser'"></dxc-claims-label>
+      <div>
+        <!--
+
+        <dxc-claims-user-lookup [label]="resources | resource: 'lblUser"
+        [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]"
+         [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+         id="StratawareUserName" arialabelledby="lbl_StratawareUserName"
+        [lookuptype]="lookupType.SINGLE" [usergridrequest]="userGridRequest"
+        [usergridstaterequest]="userGridStateRequest"  [groupgridstaterequest]="groupGridStateRequest"
+        [resourcerequest]="resourceRequest" formControlName="stratawareUserName">
+      </dxc-claims-user-lookup> -->
+        <dxc-claims-user-lookup [label]="resources | resource: 'lblUser'"
+          [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]" id="stratawareUserName"
+          arialabelledby="lbl_StratawareUserName" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"  [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.SINGLE" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest"
+          [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest"
+          [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="stratawareUserName">
+        </dxc-claims-user-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_stratawareConsumerUrl" [text]="resources | resource: 'lblCnsumrSrvcURL'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="stratawareConsumerUrl" labelPosition="after"
+          arialabelledby="lbl_stratawareConsumerUrl" formControlName="stratawareConsumerUrl">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_stratwareServiceUrl" [text]="resources | resource: 'lblSrvcProviderURL'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="stratwareServiceUrl" labelPosition="after"
+          arialabelledby="lbl_stratwareServiceUrl" formControlName="stratwareServiceUrl">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+  </div>

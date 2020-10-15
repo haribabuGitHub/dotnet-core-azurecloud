@@ -123,17 +123,21 @@ td {
 }
 
 .cell-position {
-  position: relative;
+  position: relative !important;
 }
 
 .form-width {
   width: 100%;
 }
 
+.form-height {
+  max-height: 290px;
+}
+
 .group-button {
   display: inline-flex;
   float: right;
-  padding-right: 2%;
+  width: 10%;
 }
 
 .close-icon {
@@ -152,7 +156,6 @@ td {
 }
 
 .crud-scroll {
-  max-height: 200px;
   overflow: auto;
   box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2), 0 8px 10px 1px rgba(0, 0, 0, .14), 0 3px 14px 2px rgba(0, 0, 0, .12);
 }
@@ -168,4 +171,8 @@ td {
   outline: solid;
   outline-color: #499fea !important;
   outline-width: 2px;
+}
+
+td.mat-cell:last-of-type, td.mat-footer-cell:last-of-type, th.mat-header-cell:last-of-type{
+  padding-right: 2%;
 }

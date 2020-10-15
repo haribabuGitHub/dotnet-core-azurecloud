@@ -1,10 +1,15 @@
-<ng-container *ngFor="let btn of toolBarList; index as i; first as isFirst; last as isLast;">
-  <dxc-claims-button *ngIf="
-  buttonMapping[btn.rel.toLowerCase()] !== undefined && buttonMapping[btn.rel] !==''"
-    [style.border-top-left-radius]="isFirst? '.40rem': '0rem'"
-    [style.border-bottom-left-radius]="isFirst ? '.40rem': '0rem'"
-    [style.border-top-right-radius]="isLast ? '.40rem': '0rem'"
-    [style.border-bottom-right-radius]="isLast ? '.40rem': '0rem'" [name]="btn.rel"
-    [title]="resources[btn.rel.toLowerCase()]" [iconname]="buttonMapping[btn.rel]" (onclick)="onClick(btn)">
-  </dxc-claims-button>
-</ng-container>
+<div class="toolbarcontainer">
+  <div id="search-1" matTooltip="" class="searchcontainer">
+    <input type="search" placeholder="Search" (input)="onInput($event)">
+  </div>
+  <ng-container *ngFor="let btn of toolBarList; index as i; first as isFirst; last as isLast;">
+    <dxc-claims-button *ngIf="
+    buttonMapping[btn.rel.toLowerCase()] !== undefined && buttonMapping[btn.rel] !==''"
+      [style.border-top-left-radius]="isFirst? '.40rem': '0rem'"
+      [style.border-bottom-left-radius]="isFirst ? '.40rem': '0rem'"
+      [style.border-top-right-radius]="isLast ? '.40rem': '0rem'"
+      [style.border-bottom-right-radius]="isLast ? '.40rem': '0rem'" [name]="btn.rel"
+      [title]="resources[btn.rel.toLowerCase()]" [iconname]="buttonMapping[btn.rel]" (onclick)="onClick(btn)">
+    </dxc-claims-button>
+  </ng-container>
+</div>

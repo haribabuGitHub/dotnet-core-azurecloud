@@ -1,5 +1,7 @@
+import { AppRoutingModule } from './app-routing.module';
+import { MatDialogModule, MatIconModule } from '@angular/material';
 import { AppInitializer } from './app-initializer.service';
-import { CoreModule } from './core/core.module';
+// import { CoreModule } from './core/core.module';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule, APP_INITIALIZER } from '@angular/core';
@@ -8,7 +10,7 @@ import { LocalStorageModule } from 'angular-2-local-storage';
 import { APP_BASE_HREF, Location } from '@angular/common';
 import { CookieService } from 'ngx-cookie-service';
 
-import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast }
+import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageToast, ConfirmationDialogModule }
   from 'dxc-claims-lib';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
@@ -30,7 +32,10 @@ export function startupServiceFactory(startupService: AppInitializer) {
     BrowserAnimationsModule,
     HttpClientModule,
     AssureclaimsCommonModule,
-    CoreModule.forRoot(),
+    ConfirmationDialogModule,
+    AppRoutingModule,
+    MatDialogModule,
+    // CoreModule.forRoot(),
     NgxMaterialTimepickerModule,
     LocalStorageModule.forRoot({
       prefix: 'rma.csc.com',

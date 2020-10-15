@@ -1,0 +1,27 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_directToPrinter" [text]="resources | resource : 'lblPrntDrct2Prntr'"></dxc-claims-label>
+            <div>
+              <dxc-claims-checkbox labelPosition="after" id="directToPrinter" arialabelledby="lbl_directToPrinter"  formControlName="directToPrinter">
+              </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+          <dxc-claims-label id="lbl_printerId" [text]="resources | resource : 'lblSrvrAttPrinter'"></dxc-claims-label>
+          <div>
+            <dxc-claims-dropdown id="printerName" arialabelledby="lbl_printerId"  sizes="fitContent" margin="small" [options]="printerList"
+                formControlName="printerName">
+              </dxc-claims-dropdown>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <dxc-claims-label id="lbl_paperBinForLetters" [text]="resources | resource : 'lblPprBin4Lttrs'"></dxc-claims-label>
+          <div>
+            <dxc-claims-dropdown id="paperBinForLetters" arialabelledby="lbl_paperBinForLetters" sizes="fitContent" margin="small" [options]="paperBinList"
+                formControlName="paperBinForLetters">
+              </dxc-claims-dropdown>
+          </div>
+        </div>
+     </div>
+</div>

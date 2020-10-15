@@ -1,0 +1,218 @@
+import { ICodes } from '../lookup/lookup.model';
+import { HttpParams } from '@angular/common/http';
+import { List } from 'immutable';
+import { ELookupType, Mode, GridMode } from '../lookup/lookup';
+import { FormGroup } from '@angular/forms';
+export interface IConfig {
+    SERVER: {
+        [key: string]: string;
+    };
+    TIMEOUT: string;
+    AUTHENTICATIONKEY: string;
+    HELPLINK: string;
+    REQUIRED: RequiredFormat;
+    ButtonIcon: {
+        [key: string]: string;
+    };
+    Settings: {
+        [key: string]: string;
+    };
+    Resource: {
+        [key: string]: string;
+    };
+}
+export declare enum RequiredFormat {
+    UNDERLINE = 0,
+    STAR = 1,
+    BORDER = 2
+}
+export interface IFormat {
+    addressConfig: IAddressAutocomplete;
+    commonValidations: any;
+    regionalFormats: any;
+    settings: ISetting;
+}
+interface IAddressAutocomplete {
+    apiTypeVendor: ICodes;
+    minLength: number;
+    useAutoComplete: boolean;
+}
+interface ISetting {
+    allowNoteClaimantLevel: boolean;
+    allowSaveState: boolean;
+    attachment: string;
+    baseCurrency: ICodes;
+    buildVersion: string;
+    globalsetting: GlobalSetting;
+    gridType: string;
+    gstnLength: string;
+    isAllowNotification: boolean;
+    memoHeight: string;
+    notificationDuration: number;
+    notificationPopupDuration: number;
+    toasterDisplayTime: number;
+    typeaheadEntity: string;
+    typeaheadOthers: number;
+    userlocal: ILocaleI;
+    utilitySetting: IUtility;
+    windowPopupCount: string;
+}
+interface GlobalSetting {
+    isEntityRoleOn: boolean;
+}
+interface ILocaleI {
+    culture: string;
+    dateFormat: string;
+    languageId: string;
+    languageName: string;
+    timeFormat: string;
+}
+interface IUtility {
+    isNoRequiredField: boolean;
+}
+export declare enum EAction {
+    ADD = 0,
+    ONLOAD = 1,
+    ONREADY = 2,
+    REMOVE = 3,
+    SELECT = 4,
+    CHANGE = 5,
+    DELETE = 6,
+    BLUR = 7,
+    FOCUS = 8,
+    PANELOPEN = 9,
+    AUTOCOMPLETEINIT = 10,
+    NOSELECTEDROW = 11,
+    BEFORESAVE = 12,
+    EDIT = 13,
+    FORMDIRTY = 14
+}
+export interface IRequest {
+    url: string;
+    methodtype: EMethod;
+    params?: HttpParams;
+    body?: any;
+    serverSideFilter?: boolean;
+}
+export interface IResponse {
+    _embedded: Array<any>;
+    count: number;
+    pageSize: number;
+    currentPageNumber: number;
+    start: number;
+    total: number;
+    _links: any;
+}
+export interface IAdditionalParams {
+    gridId: string;
+    totalCount: number;
+    pageSize: number;
+}
+export declare enum EMethod {
+    GET = 0,
+    POST = 1,
+    PATCH = 2,
+    PUT = 3,
+    DELETE = 4
+}
+export interface OrghEntity {
+    shortCode: string;
+    label: string;
+    value: number;
+}
+export interface Button {
+    rel: string;
+    title: string;
+    type?: string;
+    disabled?: boolean;
+}
+export interface IDropdownOption {
+    label?: string;
+    value: any;
+    iconSrc?: string;
+}
+export declare enum EFieldsType {
+    codeLookup = 0,
+    userLookup = 1,
+    dropdown = 2,
+    textInput = 3,
+    dxcDate = 4,
+    checkbox = 5
+}
+export interface ICodeLookupProperties extends IFieldsBaseProperties {
+    lookupType: ELookupType;
+    mode: Mode;
+    gridMode: GridMode;
+    key: string;
+    codeRequest: IRequest;
+    gridStateRequest: IRequest;
+    resourceRequest: IRequest;
+}
+export interface IDropdownProperties extends IFieldsBaseProperties {
+    theme?: string;
+    multiple: boolean;
+    options: IDropdownOption[];
+    disableRipple?: boolean;
+    iconPosition?: string;
+    viewValue: string;
+    margin: any;
+    isApplyChangeEvent: boolean;
+}
+export interface ICheckboxProperties extends IFieldsBaseProperties {
+    id: string;
+    theme: string;
+    value: string;
+    checked: boolean;
+    arialabelledby: string;
+    disableRipple: boolean;
+    labelPosition: string;
+    margin: string;
+    size: any;
+}
+export interface ITextInputProperties extends IFieldsBaseProperties {
+    prefix?: string;
+    suffix?: string;
+    prefixIconSrc?: string;
+    suffixIconSrc?: string;
+    theme?: string;
+    multiline: boolean;
+    invalid?: boolean;
+    assistiveText?: string;
+    margin?: any;
+    size?: string;
+    type?: string;
+}
+export interface IDateProperties extends IFieldsBaseProperties {
+    format: string;
+    theme: string;
+    iconSrc?: string;
+    assistiveText?: string;
+    invalid: boolean;
+    disableRipple: boolean;
+    margin?: string;
+    size?: string;
+}
+export interface IFieldsBaseProperties {
+    disabled: boolean;
+    readonly: boolean;
+    label: string;
+    style: string;
+    visible: boolean;
+    required: boolean;
+    name: string;
+    valueProperty: string;
+    fieldType: EFieldsType;
+    controlChangeRequest?: IRequest;
+}
+export interface IFormUpdateEventFormat {
+    action: EAction;
+    columns: List<IFieldsBaseProperties>;
+    data: any;
+    control: any;
+    form: FormGroup;
+    error: {
+        isError: false;
+        msg: "";
+    };
+}
+export {};

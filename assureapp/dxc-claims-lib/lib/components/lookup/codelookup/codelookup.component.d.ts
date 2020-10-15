@@ -10,6 +10,7 @@ import { ControlValueAccessor } from '@angular/forms';
 export declare class CodeLookupComponent extends BaseComponent implements ControlValueAccessor, OnInit, OnDestroy {
     private config;
     resultValue: ICodes | Array<ICodes>;
+    defaulttoolbar: boolean;
     appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
     id: string;
     lookupType: ELookupType;

@@ -1,0 +1,40 @@
+import { Component, OnInit, Input } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+
+import { ConfirmationDialogService } from 'dxc-claims-lib';
+
+@Component({
+  selector: 'app-void-section',
+  templateUrl: './void-section.component.html',
+  styleUrls: ['./void-section.component.scss']
+})
+export class VoidSectionComponent implements OnInit {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+  
+  constructor(private confirmationDialogService: ConfirmationDialogService) { }
+
+  ngOnInit() {
+    this.parentFormGroup.get('allowVoidClearedPmts').valueChanges.subscribe((val) => {
+      if (val) {
+        const options = {
+          title: this.resources.confirmHeaderText,
+          message: this.resources.confirmMsg,
+          cancelText: this.resources.cancelText,
+          confirmText: this.resources.confirmText
+        };
+        this.confirmationDialogService.confirm(options);
+        this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          if (confirmed) {
+            this.parentFormGroup.get('allowVoidClearedPmts').setValue(true, {onlySelf: true, emitEvent: false});
+          }else{
+            this.parentFormGroup.get('allowVoidClearedPmts').setValue(false);
+          }
+        });
+      }
+    });
+  }
+
+  onChange = () => { };
+}

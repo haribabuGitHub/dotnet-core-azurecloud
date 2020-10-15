@@ -1,0 +1,484 @@
+import { HttpParams } from '@angular/common/http';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, 
+  EFieldsType, EAction, ELookupType, Mode, GridMode,
+  financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath } from 'dxc-claims-lib';
+import { List } from 'immutable';
+import { PaymentParameterService } from '../helper.service';
+
+const fkCreateReq: IRequest = {
+  url: '',
+  methodtype: EMethod.POST
+};
+
+const fkDeleteReq: IRequest = {
+  url: '',
+  methodtype: EMethod.DELETE
+};
+
+const fkSourceReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const financialControlDataReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const financialKeyReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+
+const CodeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const CodeRequest2: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-financial-key-section',
+  templateUrl: './financial-key-section.component.html',
+  styleUrls: ['./financial-key-section.component.scss']
+})
+export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterViewInit {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+
+  financialKeyListData: any;
+  fkCreateRequest: IRequest = fkCreateReq;
+  fkSourceRquest: IRequest = fkSourceReq;
+  fkDeleteRequest: IRequest = fkDeleteReq;
+  financialControlDataRequest: IRequest = financialControlDataReq;
+  financialKeyRequest: IRequest = financialKeyReq;
+  columns: Array<string>;
+  message: { [key: string]: string };
+
+  financialKeyFilterList: List<any>;
+
+  codeRequest = CodeRequest;
+  codeRequest2 = CodeRequest2;
+
+  constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
+  ) {
+    this.fkDeleteRequest.url = this.helper.getUtilityPath(financialkeydeleteURL);
+    this.fkCreateRequest.url = this.helper.getUtilityPath(financialkeyURL);
+    this.fkSourceRquest.url = this.helper.getUtilityPath(financiallistURL);
+    this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
+
+    let url = '';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
+    this.codeRequest.url = url;
+
+    url = '';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE'));
+    this.codeRequest2.url = url;
+   }
+
+  ngOnInit() {
+    this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
+    this.message = {
+      deleteSuccess: this.resources.deleteSuccessMsg.description,
+      saveSuccess: this.resources.saveSuccessMsg.description,
+      LOB: this.resources.lobHeaderTxt.description,
+      Financialcriteria: this.resources.financialcriteriaHeaderTxt.description,
+      useClaimaintColumn: this.resources.useClaimaintHeaderTxt.description,
+      useReserveTypeColumn: this.resources.useReserveTypeHeaderTxt.description,
+      useSubreserveTypeColumn: this.resources.useSubreserveTypeHeaderTxt.description,
+      usePolicyCoverageColumn: this.resources.usePolicyCoverageHeaderTxt.description,
+      useLossTypeColumn: this.resources.useLossTypeHeaderTxt.description,
+      defaultKey: this.resources.defaultKeyTxt.description,
+      claimTypeValidationMsg: this.resources.claimTypeValidationMsg.description,
+      policyLobValidationMsg: this.resources.policyLobValidationMsg.description,
+      claimaintValidationMsg: this.resources.claimaintValidationMsg.description,
+      policyUnitValidationMsg: this.resources.policyUnitValidationMsg.description,
+      ClaimType: this.resources.ClaimTypeTxt.description,
+      action: this.resources.ActionsHeaderTxt.description,
+    }
+
+    this.lobField.options = [...this.parentFormGroup.value.financialLobList];
+    this.message.Financialcriteria = this.parentFormGroup.value.financialKeyHeadList[0].Financialcriteria;
+    this.reserveTypeField.checked = true;
+    this.reserveTypeField.disabled = true;
+    let toremoveColumns = ["hasreserve", "Links", "rowid"];
+    this.columns = (Object.keys(this.parentFormGroup.value.financialKeyHeadList[0])).filter((item) => (!toremoveColumns.includes(item)));
+    this.columns.push("action");
+    
+    //Enable/disable Policy Fields
+    if ((this.parentFormGroup.value.usePSI != null && this.parentFormGroup.value.usePSI == false) || (this.parentFormGroup.value.lobList[0].value == 845 || this.parentFormGroup.value.lobList[0].value == 242)) {
+      this.policyUnitCoverageField.visible = false;
+      this.lossDisabilityTypeField.visible = false;
+    } else {
+      this.policyUnitCoverageField.visible = true;
+      this.lossDisabilityTypeField.visible = true;
+    }
+
+    if (this.parentFormGroup.value.lobList[0].value == "844" || this.parentFormGroup.value.lobList[0].value == "243") {
+      this.claimantField.disabled = true;
+      this.claimantField.checked = true;
+    }
+    else {
+      this.claimantField.disabled = false;
+      this.claimantField.checked = false;
+    }
+
+    if (this.parentFormGroup.value.lobList[0].value == "846") {
+      this.policyUnitCoverageField.checked = true;
+      this.policyUnitCoverageField.disabled = true;
+    }
+    else {
+      this.policyUnitCoverageField.checked = false;
+      this.policyUnitCoverageField.disabled = false;
+    }
+
+    if (this.parentFormGroup.value.usePolicyLOBFilter) {
+      this.claimTypeField.visible = false;
+      this.policyLobField.options = [...this.parentFormGroup.value.policyLobList];
+    } else {
+      this.policyLobField.visible = false;
+      this.claimTypeField.options = [...this.parentFormGroup.value.claimTypesList];
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.financialKeyFilterList = this.helper.financialKeyFilterOptions;
+    }
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
+  }
+
+  lobField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'selectedLob',
+    viewValue: 'LOB',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'LOB',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'selectedLob',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: true,
+  };
+
+  policyLobField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'selectedPolicyLob',
+    viewValue: 'Financialcriteria',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'Financialcriteria',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'selectedPolicyLob',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false,
+  };
+
+  claimTypeField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'selectedClaimType',
+    viewValue: 'Financialcriteria',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'Financialcriteria',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'selectedClaimType',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false,
+  };
+
+  claimantField: ICheckboxProperties = {
+    theme: 'light',
+    valueProperty: 'useClaimaint',
+    disableRipple: false,
+    margin: '',
+    size: '',
+    id: '',
+    disabled: false,
+    readonly: false,
+    label: 'useClaimaintColumn',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'useClaimaint',
+    fieldType: EFieldsType.checkbox,
+    value: 'useClaimaint',
+    checked: false,
+    arialabelledby: '',
+    labelPosition: ''
+  };
+
+  reserveTypeField: ICheckboxProperties = {
+    theme: 'light',
+    valueProperty: 'useReserveType',
+    disableRipple: false,
+    margin: '',
+    size: '',
+    id: '',
+    disabled: false,
+    readonly: false,
+    label: 'useReserveTypeColumn',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'useReserveType',
+    fieldType: EFieldsType.checkbox,
+    value: 'useReserveType',
+    checked: false,
+    arialabelledby: '',
+    labelPosition: ''
+  };
+
+  reserveSubTypeField: ICheckboxProperties = {
+    theme: 'light',
+    valueProperty: 'useSubreserveType',
+    disableRipple: false,
+    margin: '',
+    size: '',
+    id: '',
+    disabled: false,
+    readonly: false,
+    label: 'useSubreserveTypeColumn',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'useSubreserveType',
+    fieldType: EFieldsType.checkbox,
+    value: 'useSubreserveType',
+    checked: false,
+    arialabelledby: '',
+    labelPosition: ''
+  };
+
+  policyUnitCoverageField: ICheckboxProperties = {
+    theme: 'light',
+    valueProperty: 'usePolicyCoverage',
+    disableRipple: false,
+    margin: '',
+    size: '',
+    id: '',
+    disabled: false,
+    readonly: false,
+    label: 'usePolicyCoverageColumn',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'usePolicyCoverage',
+    fieldType: EFieldsType.checkbox,
+    value: 'usePolicyCoverage',
+    checked: false,
+    arialabelledby: '',
+    labelPosition: ''
+  };
+
+  lossDisabilityTypeField: ICheckboxProperties = {
+    theme: 'light',
+    valueProperty: 'useLossType',
+    disableRipple: false,
+    margin: '',
+    size: '',
+    id: '',
+    disabled: false,
+    readonly: false,
+    label: 'useLossTypeColumn',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'useLossType',
+    fieldType: EFieldsType.checkbox,
+    value: 'useLossType',
+    checked: false,
+    arialabelledby: '',
+    labelPosition: ''
+  };
+  
+  upsertFields: List<IFieldsBaseProperties> = List([
+    this.lobField,
+    this.policyLobField,
+    this.claimTypeField,
+    this.claimantField,
+    this.reserveTypeField,
+    this.reserveSubTypeField,
+    this.policyUnitCoverageField,
+    this.lossDisabilityTypeField,
+  ]);
+
+  customColumnRenderer = (data) => {
+    data.usePolicyLOBFilter = this.parentFormGroup.value.usePolicyLOBFilter;
+    data.useClaimaintColumn = data.useClaimaint.toString().charAt(0).toUpperCase() + data.useClaimaint.toString().slice(1);
+    data.useLossTypeColumn = data.useLossType.toString().charAt(0).toUpperCase() + data.useLossType.toString().slice(1);
+    data.usePolicyCoverageColumn = data.usePolicyCoverage.toString().charAt(0).toUpperCase() + data.usePolicyCoverage.toString().slice(1);
+    data.useReserveTypeColumn = data.useReserveType.toString().charAt(0).toUpperCase() + data.useReserveType.toString().slice(1);
+    data.useSubreserveTypeColumn = data.useSubreserveType.toString().charAt(0).toUpperCase() + data.useSubreserveType.toString().slice(1);
+  }
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const editableColumns = obj.columns;
+    const form = obj.form;
+
+    switch (action) {
+      case EAction.CHANGE:
+        const lobId = obj.data;
+        if (obj.control && obj.control.name === this.lobField.name) {
+          this.helper.getFinancialKeyControlData(this.financialControlDataRequest, lobId).subscribe((response) => {
+            this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
+            this.bindLobAndPolicyLob(response, editableColumns, form, false, lobId);
+          });
+        }
+        break;
+
+      case EAction.BEFORESAVE:
+        if (this.parentFormGroup.value.usePolicyLOBFilter == false) {
+          if (form.value.cmbClaimType == 0 || form.value.cmbClaimType == "") {
+            obj.error.isError = true;
+            obj.error.msg = this.message.claimTypeValidationMsg;
+            return false;
+          }
+        }
+        else {
+          if (obj.data.selectedPolicyLob === "0" || obj.data.selectedPolicyLob == "") {
+            obj.error.isError = true;
+            obj.error.msg = this.message.policyLobValidationMsg;
+            return false;
+          }
+        }
+
+        if (!obj.data.useClaimaint && obj.data.usePolicyCoverage) {
+          obj.error.isError = true;
+          obj.error.msg = this.message.claimaintValidationMsg;
+          return false;
+        }
+
+        if (!obj.data.usePolicyCoverage && obj.data.useLossType) {
+          obj.error.isError = true;
+          obj.error.msg = this.message.policyUnitValidationMsg;
+          return false;
+        }
+        break;
+
+      case EAction.EDIT:
+        this.financialKeyRequest.url = this.helper.getUtilityPath(financialkeyURL);
+        // As of now Policy system is not implmented so we are passing policysystemid as 0.
+        this.financialKeyRequest.params = new HttpParams().set("keyId", obj.data.rowid).set("policySystemId", "0");
+
+        this.helper.getFinancialKey(this.financialKeyRequest).subscribe((response) => {
+          //Disable lob fields
+          this.bindLobAndPolicyLob(response, editableColumns, form, true, obj.data.selectedLob);
+        });
+        break;
+      case EAction.ADD:
+        this.parentFormGroup.markAsPristine();
+        break;
+    }
+
+  }
+
+  private bindLobAndPolicyLob(response, editableColumns, form, isEdit, lobId) {
+    this.parentFormGroup.controls["usePolicyLOBFilter"].setValue(response.usePolicyLOBFilter);
+
+    // Binding Lobs
+    if (isEdit) {
+      let currentColumn = editableColumns.filter(({ name }) => name === this.lobField.name);
+      if (currentColumn.count() > 0) {
+        currentColumn.get(0).visible = true;
+        currentColumn.get(0).options = [...response.lobList];
+        if (currentColumn.get(0).options.length > 0 && response.usePolicyLOBFilter) {
+          form.get(this.policyLobField.name).setValue(currentColumn.get(0).options[0].value);
+        }
+      }
+    }
+
+    // Binding Policy Lobs
+    if (response.usePolicyLOBFilter) {
+      let currentColumn = editableColumns.filter(({ name }) => name === this.policyLobField.name);
+      if (currentColumn.count() > 0) {
+        currentColumn.get(0).visible = true;
+        currentColumn.get(0).options = response.defaultKeyDefined ? [...response.policyLobList] : [{ value: -1, label: this.message.defaultKey }];
+        if (currentColumn.get(0).options.length > 0) {
+          form.get(this.policyLobField.name).setValue(currentColumn.get(0).options[0].value);
+        }
+      }
+    }
+    else {
+      let currentColumn = editableColumns.filter(({ name }) => name === this.claimTypeField.name);
+      if (currentColumn.count() > 0) {
+        currentColumn.get(0).visible = true;
+        currentColumn.get(0).options = response.defaultKeyDefined ? [...response.claimTypesList] : [{ value: -1, label: this.message.defaultKey }];
+        if (currentColumn.get(0).options.length > 0) {
+          form.get(this.claimTypeField.name).setValue(currentColumn.get(0).options[0].value);
+        }
+      }
+    }
+
+    if (isEdit) {
+      form.get(this.lobField.name).disable();
+      response.usePolicyLOBFilter ? form.get(this.policyLobField.name).disable() : form.get(this.claimTypeField.name).disable();
+    }
+
+    this.enabledisablePolicyFields(response, lobId, editableColumns, form, isEdit);
+  }
+
+  private enabledisablePolicyFields = (data, lobId, columns, form, isEdit) => {
+    let currentColumn = columns.filter(({ name }) => name === this.policyUnitCoverageField.name);
+    let lossType = columns.filter(({ name }) => name === this.lossDisabilityTypeField.name);
+    if (currentColumn.count() > 0 && (data.usePSI != null && data.usePSI == false) || (lobId == "845" || lobId == "242")) {
+      currentColumn.get(0).visible = false;
+      lossType.get(0).visible = false;
+      form.get(this.lossDisabilityTypeField.name).setValue(false);
+    } else if (currentColumn.count() > 0) {
+      currentColumn.get(0).visible = true;
+      lossType.count() > 0 ? lossType.get(0).visible = true : '';
+    }
+
+    if (!isEdit) {
+      if (lobId === "844" || lobId === "243") {
+        form.get(this.claimantField.name).setValue(true);
+        form.get(this.claimantField.name).disable();
+      }
+      else {
+        form.get(this.claimantField.name).setValue(false);
+        form.get(this.claimantField.name).enable();
+      }
+
+      if (lobId === "846") {
+        form.get(this.policyUnitCoverageField.name).setValue(true);
+        form.get(this.policyUnitCoverageField.name).disable();
+      } else {
+        form.get(this.policyUnitCoverageField.name).setValue(false);
+        form.get(this.policyUnitCoverageField.name).enable();
+      }
+    }
+  }
+}

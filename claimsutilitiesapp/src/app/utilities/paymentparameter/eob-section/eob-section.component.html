@@ -1,0 +1,62 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrintEOBChks'" id="lbl_printEOBChecks"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox id="printEOBChecks" arialabelledby="lbl_printEOBChecks" labelPosition="after" (onChange)="onChange()" formControlName="printEOBChecks">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrintEOBStub'" id="lbl_printEOBStub"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="printEOBStub" id="printEOBStub" arialabelledby="lbl_printEOBStub">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrntChkStubEOB'" id="lbl_prntCheckStubEOB"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prntCheckStubEOB" id="prntCheckStubEOB" arialabelledby="lbl_prntCheckStubEOB">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrintClmtEOB'" id="lbl_printClmtEOB"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="printClmtEOB" id="printClmtEOB" arialabelledby="lbl_printClmtEOB">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrintPayeeEOB'" id="lbl_printPayeeEOB"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="printPayeeEOB" id="printPayeeEOB" arialabelledby="lbl_printPayeeEOB">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrintEOBDesc'" id="lbl_printEOBDesc"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="printEOBDesc" id="printEOBDesc" arialabelledby="lbl_printEOBDesc">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblEOBDescNextLine'" id="lbl_eobDescNextLine"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="eobDescNextLine" id="eobDescNextLine" arialabelledby="lbl_eobDescNextLine">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_attachEOBClaim" [text]="resources | resource: 'lblAttachEOBClaim'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="attachEOBClaim" id="attachEOBClaim" arialabelledby="lbl_attachEOBClaim">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

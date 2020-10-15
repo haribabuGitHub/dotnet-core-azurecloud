@@ -1,0 +1,202 @@
+<modal-form>
+    <form aria-describedby="header1" [formGroup]="claimsForm" style="height: 100%;">
+        <div class="content_wrapper container-fluid form-conatiner" [markjsHighlight]="searchTerm"
+        [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+            <div class="row" style="margin:0px;">
+                <div id="header1" tabindex="" class="col-md-11 iconPostionLft" role="heading"
+                    [attr.aria-label]="resources | resource: 'lblPaymentParameterHeading'">
+                    <h5>{{resources | resource: 'lblPaymentParameterHeading'}}</h5>
+                </div>
+                <div class="col-md-1 iconPostionRght">
+                    <div>
+                      <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)">
+                      </dxc-claims-toolbar>
+                    </div>
+                  </div>
+            </div>
+            <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)">
+                <mat-tab name="check" [attr.aria-label]="tabList.check">
+                    <ng-template mat-tab-label>
+                        <mat-icon style="margin-right: 10px;">note</mat-icon> {{resources | resource: 'tabCheck'}}
+                        <a target="_self" (click)="changedisplay()">
+                            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down</mat-icon>
+                        </a>
+                    </ng-template>
+                    <div class="card-body card-body-display card-body-main-content">
+                        <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+                            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+                            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+                            <div class="card h-100 card-body-padding">
+                                <app-list [currentselection]="currentSelectionSection" [list]="checkList"
+                                (selectEvent)="selectedSection($event)"></app-list>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-9 mb-4  card-body-right-content">
+                            <div class="card sys-content-section card-content-align">
+                                <div class="card-body">
+                                    <ng-container *ngIf="selectedSectionName === 'checkoutput'">
+                                        <app-check-output-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-check-output-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'eob'">
+                                        <app-eob-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-eob-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'paymentnotification'">
+                                        <app-payment-notification-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-payment-notification-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'scheduledate'">
+                                        <app-schedule-date-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-schedule-date-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'printcheck'">
+                                        <app-print-check-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-print-check-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'printer'">
+                                        <app-printer-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-printer-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'rollup'">
+                                        <app-roll-up-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm"></app-roll-up-section>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+                <mat-tab name="reserves" [attr.aria-label]="tabList.reserves">
+                    <ng-template mat-tab-label>
+                        <mat-icon style="margin-right: 10px;">how_to_reg</mat-icon> {{resources | resource: 'tabReserve'}}
+                        <a target="_self" (click)="changedisplay()">
+                            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down</mat-icon>
+                        </a>
+                    </ng-template>
+                    <div class="card-body card-body-display card-body-main-content">
+                        <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+                            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+                            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+                            <div class="card h-100 card-body-padding">
+                                <app-list [currentselection]="currentSelectionSection" [list]="reservesList"
+                                (selectEvent)="selectedSection($event)"></app-list>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+                            <div class="card sys-content-section card-content-align">
+                                <div class="card-body">
+                                    <ng-container *ngIf="selectedSectionName === 'editreserve'">
+                                        <app-edit-reserve-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-edit-reserve-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'orphanreserve'">
+                                        <app-orphan-reserve-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-orphan-reserve-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'summary'">
+                                        <app-summary-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-summary-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'supapproval'">
+                                        <app-sup-approval-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-sup-approval-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'supapprovalnotification'">
+                                        <app-supapproval-notification-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-supapproval-notification-section>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+                <mat-tab name="payment" [attr.aria-label]="tabList.payment">
+                    <ng-template mat-tab-label>
+                        <mat-icon style="margin-right: 10px;">payment</mat-icon> {{resources | resource: 'tabPayment'}}
+                        <a target="_self" (click)="changedisplay()">
+                            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down</mat-icon>
+                        </a>
+                    </ng-template>
+                    <div class="card-body card-body-display card-body-main-content">
+                        <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+                            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+                            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+                            <div class="card claims-content-section card-body-padding">
+                                <app-list [currentselection]="currentSelectionSection" [list]="paymentList"
+                                (selectEvent)="selectedSection($event)"></app-list>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+                            <div class="card sys-content-section card-content-align">
+                                <div class="card-body">
+                                    <ng-container *ngIf="selectedSectionName === 'bankacount'">
+                                        <app-bank-account-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-bank-account-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'billreviewfee'">
+                                        <app-bill-review-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-bill-review-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'clearcheck'">
+                                        <app-clear-check-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-clear-check-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'distributiontype'">
+                                        <app-distribution-type-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-distribution-type-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'duplicatecheck'">
+                                        <app-duplicate-check-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-duplicate-check-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'lss'">
+                                        <app-lss-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-lss-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'payee'">
+                                        <app-payee-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-payee-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'readytoprint'">
+                                        <app-readyto-print-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-readyto-print-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'paymentsupapproval'">
+                                        <app-payment-sup-approval-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-payment-sup-approval-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'paymentsupapprovalnoti'">
+                                        <app-payment-supapproval-notification-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-payment-supapproval-notification-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'prefixsuffix'">
+                                        <app-prefixsuffix-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-prefixsuffix-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'splitpayment'">
+                                        <app-split-payment-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-split-payment-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'transtypefilter'">
+                                        <app-trans-type-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-trans-type-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'worklossrestriction'">
+                                        <app-work-loss-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-work-loss-section>
+                                    </ng-container>
+                                    <ng-container *ngIf="selectedSectionName === 'void'">
+                                        <app-void-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"></app-void-section>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+                <mat-tab name="funds" [attr.aria-label]="tabList.funds">
+                    <ng-template mat-tab-label>
+                        <mat-icon style="margin-right: 10px;">money</mat-icon> {{resources | resource: 'tabFunds'}}
+                        <a target="_self" (click)="changedisplay()">
+                            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down</mat-icon>
+                        </a>
+                    </ng-template>
+                    <div class="card-body card-body-display card-body-main-content">
+                        <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+                            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+                            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+                            <div class="card h-100 card-body-padding">
+                                <app-list [currentselection]="currentSelectionSection" [list]="fundsList"
+                                (selectEvent)="selectedSection($event)"></app-list>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+                            <div class="card h-100 card-content-align sys-content-section">
+                                <div class="card-body">
+                                    <ng-container *ngIf="selectedSectionName === 'financialkeysetup'">
+                                        <app-financial-key-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm">
+                                        </app-financial-key-section>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </form>
+</modal-form>

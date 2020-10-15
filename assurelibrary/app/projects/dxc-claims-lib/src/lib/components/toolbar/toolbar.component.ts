@@ -11,12 +11,15 @@ import { Button } from '../../models/startup/configuration.model';
 })
 export class ToolbarComponent implements OnInit {
   @Input() toolBarList: List<Button>;
+  @Input() allowSearch = true;
   @Output() onclick: EventEmitter<Button>;
+  @Output() searchClick: EventEmitter<string>;
 
   buttonMapping: { [key: string]: string };
   resources: { [key: string]: string };
   constructor(private configService: ConfigurationsetupService) {
     this.onclick = new EventEmitter<Button>();
+    this.searchClick = new EventEmitter<string>();
   }
 
   ngOnInit() {
@@ -26,5 +29,9 @@ export class ToolbarComponent implements OnInit {
 
   onClick = (event: Button) => {
     this.onclick.emit(event);
+  }
+
+  public onInput(event: any) {
+    this.searchClick.emit(event.value);
   }
 }

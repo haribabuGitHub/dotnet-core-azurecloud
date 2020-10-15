@@ -1,0 +1,43 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_directToPrinter" [text]="resources | resource: 'lblDirectToPrinter'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox id="directToPrinter" arialabelledby="lbl_directToPrinter" labelPosition="after" formControlName="directToPrinter">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_printerName" [text]="resources | resource: 'lblPrinterName'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="printerName" arialabelledby="lbl_printerName" sizes="fitContent" margin="small" [options]="printerList" formControlName="printerId">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_paperBinForChks" [text]="resources | resource: 'lblPaperBinForChks'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="paperBinForChks" arialabelledby="lbl_paperBinForChks" sizes="fitContent" margin="small" [options]="printerPaperBinList" formControlName="paperBinForChecks">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_paperBinForEobs" [text]="resources | resource: 'lblPaperBinForEobs'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="paperBinForEobs" arialabelledby="lbl_paperBinForEobs" sizes="fitContent" margin="small" [options]="printerPaperBinList" formControlName="paperBinForEobs">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_localPrinter" [text]="resources | resource: 'lblLocalPrinter'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox id="localPrinter" arialabelledby="lbl_localPrinter" labelPosition="after" formControlName="localPrinter">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

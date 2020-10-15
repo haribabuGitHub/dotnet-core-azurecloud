@@ -167,7 +167,7 @@ export class OrghlookupComponent extends BaseComponent
   currentLevel: string;
   reloadTree = false;
   isPanelOpen1 = false;
-  resource: { [key: string]: string };
+  resource: any;
   ViewType = View;
   currentView = View.TREE;
   resultValue;
