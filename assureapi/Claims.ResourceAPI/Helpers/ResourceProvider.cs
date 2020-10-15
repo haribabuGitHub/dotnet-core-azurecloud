@@ -93,6 +93,7 @@ namespace Claims.ResourceAPI.Helpers
                 case "all":
                     {
                         globalResourcesHalModel.Embedded.GlobalResources = globalResource;
+                        globalResourcesHalModel.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), start, globalResource.Count, httpContextAccessor, globalResource.Count, configuration, format);
                     }
 
                     break;

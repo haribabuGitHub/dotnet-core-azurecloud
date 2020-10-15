@@ -304,6 +304,7 @@ namespace Claims.ResourceAPI.Controllers
                     {
                         Resources pageResources = new Resources();
                         pageResources.Embedded.PageResources = resources;
+                        pageResources.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, resources.Count, this.httpContextAccessor, resources.Count, this.configKeys, format);
                         return new OkObjectResult(pageResources);
                     }
 
@@ -336,6 +337,7 @@ namespace Claims.ResourceAPI.Controllers
                     {
                         Resources pageResources = new Resources();
                         pageResources.Embedded.PageResources = resources;
+                        pageResources.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, resources.Count, this.httpContextAccessor, resources.Count, this.configKeys, format);
                         return new OkObjectResult(pageResources);
                     }
 
