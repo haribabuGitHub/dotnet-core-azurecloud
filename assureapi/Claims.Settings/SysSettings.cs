@@ -5311,6 +5311,32 @@ namespace Claims.Settings
         }
 
         /// <summary>
+        /// Property to access  draftvalue.
+        /// </summary>
+        public bool UseDraftNotes
+        {
+            get
+            {
+                string decryptedvalue = RMCryptography.DecryptString(RetrieveSystemSettings("USE_DRFTNOTE_SETTNGS"));
+                string draftvalue = decryptedvalue.Split(':')[0];
+
+                try
+                {
+                    if (!string.IsNullOrEmpty(draftvalue))
+                    {
+                        return Conversion.ConvertObjToBool(draftvalue, m_iClientId);
+                    }
+                }
+                catch
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Property to access m_bUseXybionDocumentInterface.
         /// </summary>
         public bool UseXybionDocumentInterface
