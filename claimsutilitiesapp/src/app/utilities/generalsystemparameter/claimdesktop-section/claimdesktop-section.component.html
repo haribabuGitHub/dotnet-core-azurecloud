@@ -1,0 +1,27 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+        <dxc-claims-label id="lbl_useCDTIntegration" [text]="resources | resource: 'lblUseCDTIntegration'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="useCDTIntegration" labelPosition="after"
+        arialabelledby="lbl_useCDTIntegration" formControlName="useCDTIntegration">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+        <dxc-claims-label id="lbl_cdtIntegrationURL" [text]="resources | resource: 'lblCDTIntegrationURL'" 
+        [required]="this.parentFormGroup.get('useCDTIntegration').value">
+      </dxc-claims-label>
+
+      <div>
+        <dxc-claims-textinput id="cdtIntegrationURL" 
+		arialabelledby="lbl_cdtIntegrationURL"
+		formControlName="cdtIntegrationURL"
+        ></dxc-claims-textinput>
+      </div>
+    </div>
+
+  </div>
+</div>

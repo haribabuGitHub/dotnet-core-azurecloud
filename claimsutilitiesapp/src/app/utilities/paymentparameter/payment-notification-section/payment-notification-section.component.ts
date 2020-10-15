@@ -1,0 +1,126 @@
+import { Component, OnInit, Input } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { List } from 'immutable';
+
+import { IDropdownProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
+
+
+@Component({
+  selector: 'app-payment-notification-section',
+  templateUrl: './payment-notification-section.component.html',
+  styleUrls: ['./payment-notification-section.component.scss']
+})
+export class PaymentNotificationSectionComponent implements OnInit {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+
+  message:{ [key: string]: string };
+
+  constructor() { }
+
+  ngOnInit() {
+    this.message = {
+      deleteSuccess: this.resources.deleteSuccessMsg.description,
+      saveSuccess: this.resources.saveSuccessMsg.description,
+      userName: this.resources.userNameHeaderTxt.description,
+      lineOfBusiness: this.resources.lineOfBusinessHeaderTxt.description,
+      notifyPeriod: this.resources.notifyPeriodHeaderTxt.description,
+      criteriaDate: this.resources.criteriaDateHeaderTxt.description,
+      action: this.resources.ActionsHeaderTxt.description
+    }
+
+    this.userField.options = [...this.parentFormGroup.value.userNotifyList];
+    this.lobField.options = [...this.parentFormGroup.value.lobList];
+    this.notifyField.options = [...this.parentFormGroup.value.notifyPeriodList];
+    this.dateField.options = [...this.parentFormGroup.value.dateCriteriaList];
+  }
+
+  userField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'userId',
+    viewValue: 'userName',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'userName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'userId',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false
+  };
+
+  lobField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'lobCode',
+    viewValue: 'lineOfBusiness',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'lineOfBusiness',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'lobCode',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false
+  };
+
+  notifyField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'notifyPeriodId',
+    viewValue: 'notifyPeriod',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'notifyPeriod',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'notifyPeriodId',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false
+  };
+
+  dateField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'criteriaDateId',
+    viewValue: 'criteriaDate',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'criteriaDate',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'criteriaDateId',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false
+  };
+
+  upsertFields: List<IFieldsBaseProperties> = List([
+    this.userField,
+    this.lobField,
+    this.notifyField,
+    this.dateField
+  ]);
+
+}

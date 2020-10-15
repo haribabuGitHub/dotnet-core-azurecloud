@@ -1,0 +1,158 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_freezeExistingNotes" [text]="resources | resource: 'lblFrzExistgNote'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="freezeExistingNotes"
+          arialabelledby="lbl_freezeExistingNotes" formControlName="freezeExistingNotes">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enhanceNotesPrintOrder1" [text]="resources | resource: 'lblSortFirst'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder1"
+          arialabelledby="lbl_enhanceNotesPrintOrder1" formControlName="enhanceNotesPrintOrder1">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enhanceNotesPrintOrder2" [text]="resources | resource: 'lblSortScnd'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder2"
+          arialabelledby="lbl_enhanceNotesPrintOrder2" formControlName="enhanceNotesPrintOrder2">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enhanceNotesPrintOrder3" [text]="resources | resource: 'lblSortThird'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown [options]="noteSortOptions" id="enhanceNotesPrintOrder3"
+          arialabelledby="lbl_enhanceNotesPrintOrder3" formControlName="enhanceNotesPrintOrder3">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enhNoteTime" [text]="resources | resource: 'lblHrs4EnchNotes'">
+      </dxc-claims-label>
+      <div>
+	  
+        <dxc-claims-textinput type="number"
+          (onBlur)="onChange('enhNoteTime',this.parentFormGroup.get('enhNoteTime').value)" id="enhNoteTime"
+          arialabelledby="lbl_enhNoteTime" min="0" max="1000" formControlName="enhNoteTime">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+     
+        <dxc-claims-label id="lbl_txtDaysnHours" [text]="">
+        </dxc-claims-label>
+   
+      <div class="inputhoursDisabled">
+        <dxc-claims-textinput readOnly="true" id="txtDaysnHours" arialabelledby="lbl_txtDaysnHours"
+          formControlName="txtDaysnHours">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enhNoteEditRight" [text]="resources | resource: 'lblGiveEditRights'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="enhNoteEditRight" arialabelledby="lbl_enhNoteEditRight"
+          formControlName="enhNoteEditRight">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_enhNotePolicyInClaim" [text]="resources | resource: 'lblShwPolicyEnchNote'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="enhNotePolicyInClaim"
+          arialabelledby="lbl_enhNotePolicyInClaim" formControlName="enhNotePolicyInClaim">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_allowNotesAtClaimant" [text]="resources | resource: 'lblAllowNotesClmntLvl'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="allowNotesAtClaimant"
+          arialabelledby="lbl_allowNotesAtClaimant" formControlName="allowNotesAtClaimant">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_allowEditingOfEnhNotesPdfReport" [text]="resources | resource: 'lblAllowEditExpPdf'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="allowEditingOfEnhNotesPdfReport"
+          arialabelledby="lbl_allowEditingOfEnhNotesPdfReport" formControlName="allowEditingOfEnhNotesPdfReport">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_enhNotesPDFReportEditingPassword" [text]="resources | resource: 'lblPwd4EdtExpPdf'">
+      </dxc-claims-label>
+      <div>
+
+
+        <dxc-claims-textinput type="password" id="enhNotesPDFReportEditingPassword"
+          arialabelledby="lbl_enhNotesPDFReportEditingPassword" labelPosition="after"
+          formControlName="enhNotesPDFReportEditingPassword">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enhancedNotesThreshold" [text]="resources | resource: 'lblEnhcdNotesThrshld'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput labelPosition="after" type="number" id="enhancedNotesThreshold"
+          arialabelledby="lbl_enhancedNotesThreshold"
+          (onBlur)="onChange('enhancedNotesThreshold',this.parentFormGroup.get('enhancedNotesThreshold').value)"
+          formControlName="enhancedNotesThreshold" min="0" max="2147483647">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_useProgressNotesUsingOutlook" [text]="resources | resource: 'lblEnhancdNoteUsingOutlk'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="useProgressNotesUsingOutlook"
+          arialabelledby="lbl_useProgressNotesUsingOutlook" formControlName="useProgressNotesUsingOutlook">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_noteTypeForMail" [text]="resources | resource: 'lblNoteType4Mail'"
+	  [required]="this.parentFormGroup.get('useProgressNotesUsingOutlook').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" id="noteTypeForMail"
+          arialabelledby="lbl_noteTypeForMail" [lookuptype]="lookupType.SINGLE" [sourcerequest]="noteTypeRequest" [label]="resources | resource: 'lblNoteType4Mail'"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="noteTypeForMail">
+        </dxc-claims-code-lookup>
+		
+      </div>
+    </div>
+  </div>
+</div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

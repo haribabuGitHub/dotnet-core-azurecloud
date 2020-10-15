@@ -1,29 +1,38 @@
+import { MenuconfigurationModule } from './../menuconfiguration/menuconfiguration.module';
+import { IframerComponent } from './components/iframer/iframer.component';
 import { ErrorComponent } from './components/error/error.component';
 import { SearchPipe } from './pipes/search.pipe';
 import { AppNumberValidateDirective } from './validators/validation';
 import { ThemeService } from 'dxc-ngx-cdk';
-// import {  } from "";
 import { AppRoutingModule } from './app-routing.module';
 import { NgModule, ModuleWithProviders, SkipSelf, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule, MatSlideToggleModule, MatIconModule, MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule, MatTooltipModule } from '@angular/material';
-import { GridModule, LookupModule, AssurespinnerModule, ConfirmationDialogModule,
+import {
+  MatToolbarModule, MatSlideToggleModule, MatIconModule,
+  MatButtonModule, MatCardModule, MatDialogModule, MatMenuModule, MatTabsModule,
+  MatTooltipModule
+} from '@angular/material';
+import {
+  GridModule, LookupModule, AssurespinnerModule,
+  ConfirmationDialogModule,
   SizeDetectorModule,
   ResizeService,
-  ButtonModule} from 'dxc-claims-lib';
+  ButtonModule, AssureclaimsCommonModule
+} from 'dxc-claims-lib';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';
 import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
-import { RouteNavigationService } from './services/route-navigation.service';
+import { RouteNavigationService } from '../services/route-navigation.service';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
-
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective, ErrorComponent,
-    NavigationBarComponent, SearchPipe],
+    NavigationBarComponent, IframerComponent, SearchPipe
+    // MenuComponent
+  ],
   imports: [
     CommonModule,
     MatDialogModule,
@@ -38,7 +47,9 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     MatSlideToggleModule,
     AppRoutingModule,
     AssurespinnerModule,
-    GridModule.forRoot(), LookupModule.forRoot(), ConfirmationDialogModule, SizeDetectorModule,
+    MenuconfigurationModule,
+    GridModule.forRoot(), LookupModule.forRoot(),
+    ConfirmationDialogModule, SizeDetectorModule,
     ButtonModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }, ResizeService],

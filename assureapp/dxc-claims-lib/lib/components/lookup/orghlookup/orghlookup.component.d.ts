@@ -43,9 +43,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     currentLevel: string;
     reloadTree: boolean;
     isPanelOpen1: boolean;
-    resource: {
-        [key: string]: string;
-    };
+    resource: any;
     ViewType: typeof View;
     currentView: View;
     resultValue: any;

@@ -1,0 +1,41 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblMaxPayees'" id="lbl_maxPayees"></dxc-claims-label>
+            <div>
+                <dxc-claims-textinput type="number"  id="maxPayees" arialabelledby="lbl_maxPayees" (onBlur)="onNumberChange('maxAutoChecksBatch',this.parentFormGroup.get('maxPayees').value)" formControlName="maxPayees" min="0" max="99999">
+                </dxc-claims-textinput>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblFltrOtherPpl'" id="lbl_fltrOthrPpl"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="fltrOthrPpl" id="fltrOthrPpl" arialabelledby="lbl_fltrOthrPpl">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblAddPI2PayeeType'" id="lbl_addPersonInvolvedAsPayeeType"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addPersonInvolvedAsPayeeType" id="addPersonInvolvedAsPayeeType" arialabelledby="lbl_addPersonInvolvedAsPayeeType">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblAddOrgHrchy2PayeeType'" id="lbl_addOrgHierarchyAsPayeeType"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addOrgHierarchyAsPayeeType" id="addOrgHierarchyAsPayeeType" arialabelledby="lbl_addOrgHierarchyAsPayeeType">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblAddPayeesChrono'" id="lbl_payeeOrder"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="payeeOrder" id="payeeOrder" arialabelledby="lbl_payeeOrder">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

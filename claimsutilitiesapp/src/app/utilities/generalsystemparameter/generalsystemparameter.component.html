@@ -1,0 +1,365 @@
+<modal-form [formName]="claimsForm">
+  <div style="padding: 1.2em;" class="content_wrapper container-fluid" style="margin: 0px;padding: 0px;height: 100%;"
+  [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig"
+  [scrollToFirstMarked]="true">
+    <div class="header">
+      <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+        [attr.aria-label]="resources | resource: 'lblGenSysHeading'">
+        <h5>{{resources | resource: 'lblGenSysHeading'}}</h5>
+      </div>
+      <div class="iconPostionRght">
+        <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)" (searchClick)="searchClick($event)">
+        </dxc-claims-toolbar>
+      </div>
+    </div>
+    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)">
+      <mat-tab name="claims" [attr.aria-label]="resources | resource: 'lblTabSysSettings'">
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">
+            settings_system_daydream</mat-icon> {{resources | resource: 'lblTabSysSettings'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+              ` </mat-icon>
+
+          </a>
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content">
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card h-100 card-body-padding">
+              <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList"
+                [currentselection]="systemSectionList[0]" (selectEvent)="selectedSection($event)"></app-list>
+            </div>
+          </div>
+          <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+            <div class="card sys-content-section card-content-align">
+              <div class="card-body">
+                <ng-container *ngIf="selectedSectionName === 'claimsetting'">
+                  <app-claimsection [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm">
+                  </app-claimsection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'emailsetting'">
+                  <app-emailsection [resources]="resources" [parentFormGroup]="claimsForm"></app-emailsection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'eventsetting'">
+                  <app-eventsection [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-eventsection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'generalsetting'">
+                  <app-generalsection [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-generalsection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'policysection'">
+                  <app-policysection [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-policysection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'securitysetting'">
+                  <app-securitysection [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-securitysection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'maintenancesetting'">
+                  <app-maintenancesection [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-maintenancesection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'pagelimit'">
+                  <app-recordlimitsection [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-recordlimitsection>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'taskmanagersetting'">
+                  <app-task-manager-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-task-manager-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'generaldocumentsettingmodule'">
+                  <app-document-general-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-document-general-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'tpaimportsetting'">
+                  <app-tpa-import-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-tpa-import-section>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab [attr.aria-label]="resources | resource: 'lblTabEmpSettings'">
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">person_outline</mat-icon>
+          {{resources | resource: 'lblTabEmpSettings'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">
+              keyboard_arrow_down
+            </mat-icon>
+          </a>
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content">
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card h-100 card-body-padding">
+              <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
+            </div>
+          </div>
+          <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+            <div class="card h-100 card-content-align">
+              <div class="card-body">
+                <ng-container *ngIf="selectedSectionName === 'empgeneralsetting'">
+                  <app-employeegeneral-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-employeegeneral-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'empworkshift'">
+                  <app-employee-work-shift-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-employee-work-shift-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'empworksdays'">
+                  <app-employee-work-days-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-employee-work-days-section>
+                </ng-container>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab [attr.aria-label]="resources | resource: 'lblTabDiaryTxtFields'">
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;"> event_note</mat-icon>
+          {{resources | resource: 'lblTabDiaryTxtFields'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+              ` </mat-icon>
+          </a>
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content">
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card h-100 card-body-padding">
+              <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
+            </div>
+          </div>
+          <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+            <div class="card h-100 card-content-align">
+              <div class="card-body">
+                <ng-container *ngIf="selectedSectionName === 'diarySetting'">
+                  <app-diary-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-diary-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'freetextSetting'">
+                  <app-free-text-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-free-text-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'adjtextsetting'">
+                  <app-adjuster-text-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-adjuster-text-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'noteSetting'">
+                  <app-notes-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-notes-section>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab style="height: 100vh" [attr.aria-label]="resources | resource: 'lblTabAssureModule'">
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">foundation</mat-icon>{{resources | resource: 'lblTabAssureModule'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+              ` </mat-icon>
+          </a>
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content">
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card claims-content-section card-body-padding">
+              <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
+            </div>
+          </div>
+          <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+            <div class="card claims-content-section card-content-align">
+              <div class="card-body">
+                <ng-container *ngIf="selectedSectionName === 'brsmodule'">
+                  <app-brs-section [resources]="resources" [parentFormGroup]="claimsForm"></app-brs-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'casemgt'">
+                  <app-casemanagement-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-casemanagement-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'papervision'">
+                  <app-papervision-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-papervision-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'mediainterface'">
+                  <app-mediainterface-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-mediainterface-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'fraudanalytics'">
+                  <app-fraud-analytics-suite [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-fraud-analytics-suite>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'medicalmgtmodule'">
+                  <app-medical-management-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-medical-management-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'cluereportingmodule'">
+                  <app-clue-reporting-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-clue-reporting-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'entitycleanuputility'">
+                  <app-entity-cleanup-utility [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-entity-cleanup-utility>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'timeexpensemodule'">
+                  <app-time-and-expense-module [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-time-and-expense-module>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'lobsettingmodule'">
+                  <app-lob-section [resources]="resources" [parentFormGroup]="claimsForm"></app-lob-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'tempaccessmodule'">
+                  <app-temp-access [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-temp-access>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'tokenaccessmodule'">
+                  <app-token-access-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-token-access-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'evaluationmode'">
+                  <app-evaluation-duration [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-evaluation-duration>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'datacollectionsetting'">
+                  <app-data-colection-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-data-colection-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'documentsettingmodule'">
+                  <app-document-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-document-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'emailsettingmodule'">
+                  <app-email-module-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-email-module-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'billingmodule'">
+                  <app-billing-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-billing-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'claimdeletion'">
+                  <app-claim-deletion-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-claim-deletion-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'claimdesktop'">
+                  <app-claimdesktop-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-claimdesktop-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'vssmodule'">
+                  <app-vss-section [resources]="resources" [parentFormGroup]="claimsForm"></app-vss-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'activitylogmodule'">
+                  <app-activity-log-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-activity-log-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'scripteditormodule'">
+                  <app-script-editor-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-script-editor-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'ruleenginemodule'">
+                  <app-rule-engine-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-rule-engine-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'polciyinterfcemodule'">
+                  <app-policy-interface-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-policy-interface-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'ofacmodule'">
+                  <app-ofac-section [resources]="resources" [parentFormGroup]="claimsForm"></app-ofac-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'clientprogrammodule'">
+                  <app-client-program-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-client-program-section>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab [attr.aria-label]="resources | resource: 'lblTabThirdParty'">
+        <ng-template mat-tab-label>
+          <mat-icon style="margin-right: 10px;">policy</mat-icon> {{resources | resource: 'lblTabThirdParty'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+              ` </mat-icon>
+          </a>
+        </ng-template>
+        <div class="card-body card-body-display card-body-main-content">
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card h-100 card-body-padding">
+              <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"
+                [currentselection]="thirdPartySectionList.get(0)" (selectEvent)="selectedSection($event)"></app-list>
+            </div>
+          </div>
+          <div class="col-12 col-xl-9 mb-4 card-body-right-content">
+            <div class="card sys-content-section card-content-align">
+              <div class="card-body">
+                <ng-container *ngIf="selectedSectionName === 'imagerightmodule'">
+                  <app-image-right-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-image-right-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'viewpostmodule'">
+                  <app-view-post-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-view-post-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'stratawaremodule'">
+                  <app-strataware-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-strataware-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'amalimodule'">
+                  <app-amail-section [resources]="resources" [parentFormGroup]="claimsForm" [onLoad]="isFormDataLoaded">
+                  </app-amail-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'odgmodule'">
+                  <app-odg-section [resources]="resources" [parentFormGroup]="claimsForm"></app-odg-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'digital360module'">
+                  <app-digital360-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-digital360-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'scopemodule'">
+                  <app-scope-section [resources]="resources" [parentFormGroup]="claimsForm">
+                  </app-scope-section>
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'xybionsettingmodule'">
+                  <app-xybion-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm"></app-xybion-section>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</modal-form>

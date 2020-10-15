@@ -2,12 +2,12 @@
  * Generated bundle index. Do not edit.
  */
 export * from './public-api';
-export { AssurespinnerComponent as ɵbh } from './lib/components/assurespinner/assurespinner.component';
+export { AssurespinnerComponent as ɵbg } from './lib/components/assurespinner/assurespinner.component';
 export { BaseComponent as ɵc } from './lib/components/basecomponent';
 export { ButtonComponent as ɵj } from './lib/components/button/button.component';
 export { CheckboxComponent as ɵk } from './lib/components/checkbox/checkbox.component';
-export { ConfirmationDialogComponent as ɵbg } from './lib/components/confirmation-dialog/confirmation-dialog.component';
 export { AssureCrudTableComponent as ɵbd } from './lib/components/crud-table/crud-table.component';
+export { DatepickerComponent as ɵbj } from './lib/components/datepicker/datepicker.component';
 export { DialogComponent as ɵz } from './lib/components/dialog/dialog.component';
 export { DropdownComponent as ɵba } from './lib/components/dropdown/dropdown.component';
 export { ShowErrorsComponent as ɵbf } from './lib/components/error-template.component';
@@ -26,10 +26,10 @@ export { PaginatorComponent as ɵi } from './lib/components/paginator/paginator.
 export { PasswordComponent as ɵm } from './lib/components/password/password.component';
 export { RadioComponent as ɵp } from './lib/components/radio/radio.component';
 export { SearchComponent as ɵg } from './lib/components/search/search.component';
-export { SizeDetectorComponent as ɵbi } from './lib/components/size-detector/size-detector.component';
+export { SizeDetectorComponent as ɵbh } from './lib/components/size-detector/size-detector.component';
 export { TextinputComponent as ɵl } from './lib/components/textinput/textinput.component';
 export { TimepickerComponent as ɵbc } from './lib/components/timepicker/timepicker.component';
-export { ToolbarComponent as ɵbj } from './lib/components/toolbar/toolbar.component';
+export { ToolbarComponent as ɵbi } from './lib/components/toolbar/toolbar.component';
 export { TreeComponent as ɵx } from './lib/components/tree/tree.component';
 export { Helper as ɵe } from './lib/helpers/grid/helper';
 export { CssUtils as ɵn } from './lib/scss/utils';

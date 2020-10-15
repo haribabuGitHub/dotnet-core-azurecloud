@@ -1,0 +1,40 @@
+import { OnInit, EventEmitter, SimpleChanges } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { CssUtils } from '../utils';
+export declare class DxcTagComponent implements OnInit {
+    private utils;
+    isHovered: boolean;
+    size: string;
+    iconSrc: string;
+    iconBgColor: string;
+    label: string;
+    labelPosition: string;
+    linkHref: string;
+    margin: any;
+    onClick: EventEmitter<any>;
+    isClickDefined: boolean;
+    styleDxcTag: string;
+    tagContent: string;
+    iconContainer: string;
+    shadowDepth: string;
+    styledLink: string;
+    defaultInputs: BehaviorSubject<any>;
+    constructor(utils: CssUtils);
+    ngOnInit(): void;
+    ngOnChanges(changes: SimpleChanges): void;
+    mouseEnter(): void;
+    mouseLeave(): void;
+    sizes: {
+        small: string;
+        medium: string;
+        large: string;
+        fillParent: string;
+        fitContent: string;
+    };
+    onClickHandler($event: any): void;
+    getShadowDepth(): string;
+    setDxcTagDynamicStyle(input: any): string;
+    setTagContentDynamicStyle(input: any): string;
+    setIconContainerDynamicStyle(input: any): string;
+    tagLabel: string;
+}

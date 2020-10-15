@@ -1,0 +1,22 @@
+{
+  "name": "dxc-claims-lib",
+  "version": "0.0.1",
+  "author": {
+    "name": "DXC Technology",
+    "email": "DigitalInsurance@dxc.com",
+    "url": "https://dxc.com"
+  },
+  "main": "bundles/dxc-claims-lib.umd.js",
+  "module": "fesm5/dxc-claims-lib.js",
+  "es2015": "fesm2015/dxc-claims-lib.js",
+  "esm5": "esm5/dxc-claims-lib.js",
+  "esm2015": "esm2015/dxc-claims-lib.js",
+  "fesm5": "fesm5/dxc-claims-lib.js",
+  "fesm2015": "fesm2015/dxc-claims-lib.js",
+  "typings": "dxc-claims-lib.d.ts",
+  "metadata": "dxc-claims-lib.metadata.json",
+  "sideEffects": false,
+  "dependencies": {
+    "tslib": "^1.9.0"
+  }
+}

@@ -1,0 +1,46 @@
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { List } from 'immutable';
+
+import { PaymentParameterService } from '../helper.service';
+
+@Component({
+  selector: 'app-bank-account-section',
+  templateUrl: './bank-account-section.component.html',
+  styleUrls: ['./bank-account-section.component.scss']
+})
+export class BankAccountSectionComponent implements OnInit, OnChanges {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+  
+  orderBankAccountList:List<any>;
+
+  constructor(private helper: PaymentParameterService) { }
+
+  ngOnInit() {
+    this.parentFormGroup.get('subBankAcc').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('useMasterBankAcc').disable();
+        this.parentFormGroup.get('useMasterBankAcc').setValue(false);
+        this.parentFormGroup.get('assignSubAcc').enable();
+        this.parentFormGroup.get('accDepositBal').enable();
+      } else {
+
+        this.parentFormGroup.get('useMasterBankAcc').enable();
+        this.parentFormGroup.get('assignSubAcc').setValue(false);
+        this.parentFormGroup.get('assignSubAcc').disable();
+        this.parentFormGroup.get('accDepositBal').setValue(false);
+        this.parentFormGroup.get('accDepositBal').disable();
+      }
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.orderBankAccountList = this.helper.orderBankAccountOptions;
+    }
+  }
+
+  onChange = () => { };
+}

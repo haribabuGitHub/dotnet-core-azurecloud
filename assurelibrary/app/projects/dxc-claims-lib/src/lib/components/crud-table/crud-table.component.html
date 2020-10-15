@@ -5,26 +5,31 @@
 <!--  Add row -->
 
 <!-- Table -->
-<div class="crud-scroll">
+<div class="crud-scroll" [style.max-height]="tableHeight">
 <table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
-    <th tabindex="0" mat-header-cell *matHeaderCellDef > {{resource[column]}}
-      <div id="addRowDv" class="row-create table-icons" *ngIf="isAddRequired && last">
-        <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
-        </dxc-claims-button>
-        <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
-        </dxc-claims-button>
+    <th tabindex="0" mat-header-cell *matHeaderCellDef > 
+      <p *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>
+      <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && last">
+        <div class="example-button-container button-margin">
+          <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
+          </dxc-claims-button>
+        </div>
+        <div class="example-button-container">
+          <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
+          </dxc-claims-button>
+        </div>
       </div>
     </th>
     <td tabindex="0" mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus">
-      <p *ngIf="(column && column.toLowerCase() !=='actions')">{{element[column]}}</p>
-      <div class="example-button-row expand-row-class">
+      <p *ngIf="(column && column.toLowerCase() !=='action')">{{element[column]}} {{j}}</p>
+      <div class="example-button-row float-right cell-position">
         <div class="example-flex-container display-flex-d" *ngIf="last">
-          <div class="example-button-container button-margin" *ngIf="isEditRequired">
-            <dxc-claims-button iconname="create" (onclick)="expandRow(element)"></dxc-claims-button>
+          <div class="example-button-container button-margin" *ngIf="isEditRequired && element[uniqueIdentifier] != '' && !isEditForm">
+            <dxc-claims-button iconname="create" (onclick)="expandRow(j, element)"></dxc-claims-button>
           </div>
-          <div class="example-button-container" *ngIf="isDeleteRequired && element[uniqueIdentifier]>0">
-            <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle" 
+          <div class="example-button-container" *ngIf="isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm">
+            <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle"
               (onclick)="deleteRow(element)"></dxc-claims-button>
           </div>
         </div>
@@ -34,18 +39,18 @@
 
   </ng-container>
 
-  <ng-container matColumnDef="expandedDetail" *ngIf="editableColumns.length !== 0">
+  <ng-container matColumnDef="expandedDetail" *ngIf="editableColumns.count() !== 0">
     <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
       <div class="example-element-detail" *ngIf="element == expandedElement"
         [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
-        <form [formGroup]="crudOpertaionForm" (ngSubmit)="rowsave(element)" class="form-width">
+        <form [formGroup]="crudOpertaionForm" (ngSubmit)="rowsave(element)" class="form-width form-height crud-scroll">
           <div class="group-button">
             <div>
-              <dxc-claims-button iconname="save" [title]="globalResource.save" (onclick)="rowsave(element)" class="save-icon-align">
+              <dxc-claims-button iconname="{{this.saveIconName}}" [title]="this.saveIconName ? globalResource.save : globalResource.okayButtonText" (onclick)="rowsave(element)" class="save-icon-align">
               </dxc-claims-button>
             </div>
-            <a href="javascript:void(0);" [matTooltip]="globalResource.close" class="tpa-closeicon-border icon-dxc icon-dxc-border icon-primary close-icon"
-              (click)="closeExpandRow(element)">
+            <a href="javascript:void(0);" [matTooltip]="globalResource.close" class="tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4"
+              (click)="closeExpandRow(element)" >
               <span class="closeIcon ng-star-inserted"><svg height="24" viewBox="0 0 24 24" width="24"
                   xmlns="http://www.w3.org/2000/svg">
                   <path
@@ -57,14 +62,57 @@
           </div>
           <div class="row col-md-12">
             <ng-container *ngFor="let editField of editableFields">
-              <div class="col-md-4">
-			  <span *ngIf="this.requiredField.includes(editField)" class="mandatory-Field">*</span>
+              <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
+                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
+                  <dxc-claims-label [text]="resource[editField.label]"></dxc-claims-label>
+                  <div>
+                    <dxc-claims-textinput formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled" multiline="{{editField.multiline}}" size="fillParent" [className]="crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                    </dxc-claims-textinput>
+                    <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dropdown">
+                  <dxc-claims-label [text]="resource[editField.label]"></dxc-claims-label>
+                  <div>
+                    <dxc-claims-dropdown sizes="fitContent" margin="small" [attr.aria-disabled]="editField.disabled" [options]="editField.options" [formControlName]="editField.name" [className]="crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                    </dxc-claims-dropdown>
+                    <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dxcDate">
+                  <dxc-claims-label [text]="resource[editField.label]"></dxc-claims-label>
+                  <div>
+                    <dxc-date formControlName="{{editField.name}}" iconSrc="editField.iconSrc" value="" format="{{editField.format}}" [attr.aria-disabled]="editField.disabled" size="fillParent" [className]="crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                    </dxc-date>
+                    <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.checkbox">
+                  <dxc-claims-label [text]="resource[editField.label]"></dxc-claims-label>
+                  <div>
+                    <dxc-claims-checkbox [disabled]="editField.disabled" [checked]="editField.checked" labelPosition="after" formControlName="{{editField.name}}"></dxc-claims-checkbox>
+                    <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.codeLookup">
+                  <dxc-claims-label [text]="resource[editField.label]"></dxc-claims-label>
+                  <div>
+                    <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]" 
+                      [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE" 
+                      [sourcerequest]="editField.codeRequest" [resourcerequest]="resourceRequest" [gridstaterequest]="gridStateRequest" 
+                      formControlName="{{editField.name}}"></dxc-claims-code-lookup>
+                    <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                  </div>
+                </div>
+              </ng-container>
+              <!-- <div class="col-md-4">
+			          <span *ngIf="this.requiredField.includes(editField)" class="mandatory-Field">*</span>
                 <dxc-claims-label [text]="resource[editField]"></dxc-claims-label>
                 <dxc-claims-textinput formControlName="{{editField}}" aria-disabled="true" size="fillParent"
                   [className]="crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'">
                 </dxc-claims-textinput>
                 <show-errors [control]="crudOpertaionForm.controls[editField]"></show-errors>
-              </div>
+              </div> -->
             </ng-container>
           </div>
 

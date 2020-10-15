@@ -1,0 +1,25 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblEnblBillReviewFee'" id="lbl_billReviewFee"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="billReviewFee" id="billReviewFee" arialabelledby="lbl_billReviewFee">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblOrgLvl4BillReview'" id="lbl_orgBillRevFee"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="orgLevelList" formControlName="orgBillRevFee" id="orgBillRevFee" arialabelledby="lbl_orgBillRevFee">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblOrgEntityName'" id="lbl_orgBillLevelEntityId"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="orgBillLevelEntityId" id="orgBillLevelEntityId" arialabelledby="lbl_orgBillLevelEntityId">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

@@ -48,6 +48,8 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   @Input() public size: string = "fillParent";
   @Input() public arialabelledby = '';
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
+  @Output() public onBlur: EventEmitter<any> = new EventEmitter<any>();
+  @Output() public valueChange: EventEmitter<string> = new EventEmitter<string>();
 
   renderedValue: any;
   onSelect = (val) => { this.value = val; };
@@ -79,6 +81,8 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
   };
   constructor() { }
 
+  public onChangeRegister = (val) => { };
+  
   public ngOnInit(): void {
     if (this.multiple) {
       this.renderedValue = this.value || [];
@@ -126,6 +130,13 @@ export class DropdownComponent implements OnChanges, ControlValueAccessor {
 
   compareWithFn(item1, item2) {
     return item1 && item2 ? (item1.value === item2.value && item1.type === item2.type) : item1 === item2;
+  }
+  
+  onBlurs = (value) => {
+    this.value = value;
+    this.valueChange.emit(value);
+    this.onChangeRegister(value);
+    this.onBlur.emit(value);
   }
 
 }

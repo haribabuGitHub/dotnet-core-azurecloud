@@ -1,0 +1,104 @@
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { List } from 'immutable';
+import { PaymentParameterService } from '../helper.service';
+import { IRequest, EMethod, ELookupType, Mode, GridMode, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
+
+const ResourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const CodeGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+
+};
+
+const GridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-payment-sup-approval-section',
+  templateUrl: './payment-sup-approval-section.component.html',
+  styleUrls: ['./payment-sup-approval-section.component.scss']
+})
+export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
+  resourceRequest = ResourceRequest;
+  gridCodeStateRequest = GridStateRequest;
+  defaultDistributionTypeRequest = CodeGridRequest;
+  timeFrameList: List<any>;
+  constructor(private helper: PaymentParameterService) {
+    let url = '';
+
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'TRANS_TYPES'));
+    this.defaultDistributionTypeRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(baseResourcePath.replace('{pageid}', '9112'));
+    this.resourceRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(baseGridStatePath.replace('{gridid}', 'codelookuptextnew'));
+    this.gridCodeStateRequest.url = url;
+  }
+
+  onChange = () => { };
+
+  ngOnInit() {
+    this.parentFormGroup.get('queuePayment').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.controls["supervisoryApproval"].setValue(true);
+        this.parentFormGroup.controls["daysForApproval"].enable();
+        this.parentFormGroup.controls["daysForApproval"].setValue(1);
+      }
+    });
+
+    this.parentFormGroup.get('supervisoryApproval').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.controls["accessGrpApprove"].enable();
+      }else{
+        this.parentFormGroup.controls["accessGrpApprove"].disable();
+        this.parentFormGroup.controls["accessGrpApprove"].setValue(false);
+      }
+    });
+
+    this.parentFormGroup.get('useCurrentAdjSupervisorChain').valueChanges.subscribe((val) => {
+      if (!val)
+        this.parentFormGroup.controls["queuePayment"].setValue(false);
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.timeFrameList = this.helper.timeFrameOptions;
+    }
+  }
+
+  onNumberChange = (name, value) => {
+    if (value !== '') {
+      value = parseInt(value);
+    }
+
+    if (name === 'daysForApproval') {
+      if (value == '' || value < 1) {
+        this.parentFormGroup.get('daysForApproval').setValue(1);
+      }
+      else if (value > 99999) {
+        this.parentFormGroup.get('daysForApproval').setValue(99999);
+      }
+      else {
+        this.parentFormGroup.get('daysForApproval').setValue(value);
+      }
+    }
+  }  
+}
