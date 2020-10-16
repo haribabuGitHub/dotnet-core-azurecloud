@@ -32,6 +32,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The CloseSet Reserve To Zero option.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/optClosedReserves1")]
+        [JsonIgnore]
         public int CloseSetReserveToZero { get; set; }
 
         /// <summary>
@@ -41,6 +42,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The CloseSet NegativeReserve To Zero option.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/optClosedReserves3")]
+        [JsonIgnore]
         public int CloseSetNegativeReserveToZero { get; set; }
 
         /// <summary>
@@ -50,7 +52,16 @@ namespace Claims.UtilitiesAPI.Models
         /// The Do Nothing option.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/optClosedReserves4")]
+        [JsonIgnore]
         public int DoNothingFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets the  closed Claim List Options
+        /// </summary>
+        /// <value>
+        /// The closed Claim List Options.
+        /// </value>
+        public int ClosedClaimListOptions { get; set; }
 
         /// <summary>
         /// Gets or sets the Reserves By ClaimType flag.
@@ -153,6 +164,14 @@ namespace Claims.UtilitiesAPI.Models
         public List<IDictionary<string, object>> AutoAdjustReserveOptionsList { get; set; }
 
         /// <summary>
+        /// Gets or sets the CloseReserveOptionsList.
+        /// </summary>
+        /// <value>
+        /// The CloseReserveOptionsList.
+        /// </value>
+        public List<IDictionary<string, object>> CloseReserveOptionsList { get; set; }
+
+        /// <summary>
         /// Gets or sets the AutoAdjustReserve Percent.
         /// </summary>
         /// <value>
@@ -241,71 +260,6 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/DisplayAllocation")]
         public bool DisplayReserveAllocation { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [UseReserveWorksheet].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [UseReserveWorksheet]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/UseReserveWorksheet")]
-        public bool UseReserveWorksheet { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [AttachReserveWorksheet].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [AttachReserveWorksheet]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/AttachReserveWorksheet")]
-        public bool AttachReserveWorksheet { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether [ReasonCommentsRequiredRSW].
-        /// </summary>
-        /// <value>
-        ///   <c>true</c> if [ReasonCommentsRequiredRSW]; otherwise, <c>false</c>.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/ReasonCommentsRequiredRSW")]
-        public bool ReasonCommentsRequiredRSW { get; set; }
-
-        /// <summary>
-        /// Gets or sets RSWCLaimTypeCodeList.
-        /// </summary>
-        /// <value>
-        ///   RSWCLaimTypeCodeList.
-        /// </value>
-        ///[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/RSWCLaimTypes", RowNodeName = "Types")]
-        public List<Codes> RSWCLaimTypeCodeList { get; set; }
-
-        /// <summary>
-        /// Gets or sets RSWCLaimTypeCodeListIds.
-        /// </summary>
-        /// <value>
-        ///   RSWCLaimTypeCodeListIds.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/GetAllRSWClaimTypes")]
-        [JsonIgnore]
-        public string RSWCLaimTypeCodeListIds { get; set; }
-
-        /// <summary>
-        /// Gets or sets RSWCLaimStatusCodeList.
-        /// </summary>
-        /// <value>
-        ///   RSWCLaimStatusCodeList.
-        /// </value>
-        //[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/RSWCLaimStatus", RowNodeName = "Types")]
-        public List<Codes> RSWCLaimStatusCodeList { get; set; }
-
-        /// <summary>
-        /// Gets or sets RSWCLaimStatusCodeListIds.
-        /// </summary>
-        /// <value>
-        ///   RSWCLaimStatusCodeListIds.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/GetAllRSWClaimStatus")]
-        [JsonIgnore]
-        public string RSWCLaimStatusCodeListIds { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UseReserveWorksheet].
@@ -534,6 +488,15 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/DirectToPrinter")]
         public bool DirectToPrinter { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [DirectToPrinter].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DirectToPrinter]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/UseReserveAnalytics")]
+        public bool UseReserveAnalytics { get; set; }
 
         /// <summary>
         /// Gets or sets PrinterName.
@@ -858,6 +821,7 @@ namespace Claims.UtilitiesAPI.Models
         ///   DeductibleReservesTypeIds.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/DeductibleReserveMappingOptions/DeductibleReservesTypeIds")]
+        [JsonIgnore]
         public string DeductibleReservesTypeIds { get; set; }
 
         /// <summary>
