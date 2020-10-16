@@ -1,18 +1,18 @@
+import { Injectable, ɵɵdefineInjectable, ɵɵinject, Component, Injector, INJECTOR, NgModule, EventEmitter, Input, Output, ElementRef, Renderer2, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, forwardRef, HostBinding, ViewEncapsulation, ContentChild, TemplateRef, Inject, HostListener, Pipe } from '@angular/core';
+import { LocalStorageService } from 'angular-2-local-storage';
+import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientModule, HTTP_INTERCEPTORS, HttpParams } from '@angular/common/http';
 import { trigger, state, style, transition, animate, keyframes } from '@angular/animations';
-import { Component, Injectable, ɵɵdefineInjectable, ɵɵinject, Injector, INJECTOR, NgModule, EventEmitter, Input, Output, ElementRef, Renderer2, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, forwardRef, HostBinding, ViewEncapsulation, ContentChild, TemplateRef, Inject, HostListener } from '@angular/core';
 import { Toast, ToastrService, ToastPackage, ToastrModule, ToastContainerModule } from 'ngx-toastr';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder } from '@angular/forms';
-import { LocalStorageService } from 'angular-2-local-storage';
-import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientModule, HTTP_INTERCEPTORS, HttpParams } from '@angular/common/http';
 import { tap, startWith, map, distinctUntilChanged, delay, debounceTime, switchMap, finalize, take } from 'rxjs/operators';
 import { Subject, BehaviorSubject, Observable, of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { CognitoUserPool, CognitoIdToken, CognitoAccessToken, CognitoUserSession, CognitoUser, CognitoRefreshToken } from 'amazon-cognito-identity-js';
 import { MdePopoverModule } from '@material-extended/mde';
-import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatTableDataSource, MatPaginator, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
+import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatTableDataSource, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
 import { ENTER, COMMA } from '@angular/cdk/keycodes';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { List, fromJS, Map } from 'immutable';
@@ -21,13 +21,841 @@ import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { utils, write } from 'xlsx';
 import { AgGridModule } from 'ag-grid-angular';
-import { DxcPaginatorModule, DxcCheckboxModule, DXCInputTextModule, DxcButtonModule, DxcBoxModule, DXCSelectModule, DXCDialogModule, DxcSpinnerModule } from 'dxc-ngx-cdk';
+import { DxcPaginatorModule, DxcCheckboxModule, DXCInputTextModule, DxcButtonModule, DxcBoxModule, DXCSelectModule, DXCDialogModule, DxcDateModule, DxcSpinnerModule } from 'dxc-ngx-cdk';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { css } from 'emotion';
 import { AutofocusModule } from 'angular-autofocus-fix';
 import '@angular/material/select';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { MatDialog as MatDialog$1 } from '@angular/material/dialog';
+import { orderBy } from 'lodash';
+import * as moment_ from 'moment';
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/models/startup/configuration.model.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @record
+ */
+function IConfig() { }
+if (false) {
+    /** @type {?} */
+    IConfig.prototype.SERVER;
+    /** @type {?} */
+    IConfig.prototype.TIMEOUT;
+    /** @type {?} */
+    IConfig.prototype.AUTHENTICATIONKEY;
+    /** @type {?} */
+    IConfig.prototype.HELPLINK;
+    /** @type {?} */
+    IConfig.prototype.REQUIRED;
+    /** @type {?} */
+    IConfig.prototype.ButtonIcon;
+    /** @type {?} */
+    IConfig.prototype.Settings;
+    /** @type {?} */
+    IConfig.prototype.Resource;
+}
+/** @enum {number} */
+const RequiredFormat = {
+    UNDERLINE: 0,
+    STAR: 1,
+    BORDER: 2,
+};
+RequiredFormat[RequiredFormat.UNDERLINE] = 'UNDERLINE';
+RequiredFormat[RequiredFormat.STAR] = 'STAR';
+RequiredFormat[RequiredFormat.BORDER] = 'BORDER';
+/**
+ * @record
+ */
+function IFormat() { }
+if (false) {
+    /** @type {?} */
+    IFormat.prototype.addressConfig;
+    /** @type {?} */
+    IFormat.prototype.commonValidations;
+    /** @type {?} */
+    IFormat.prototype.regionalFormats;
+    /** @type {?} */
+    IFormat.prototype.settings;
+}
+/**
+ * @record
+ */
+function IAddressAutocomplete() { }
+if (false) {
+    /** @type {?} */
+    IAddressAutocomplete.prototype.apiTypeVendor;
+    /** @type {?} */
+    IAddressAutocomplete.prototype.minLength;
+    /** @type {?} */
+    IAddressAutocomplete.prototype.useAutoComplete;
+}
+/**
+ * @record
+ */
+function ISetting() { }
+if (false) {
+    /** @type {?} */
+    ISetting.prototype.allowNoteClaimantLevel;
+    /** @type {?} */
+    ISetting.prototype.allowSaveState;
+    /** @type {?} */
+    ISetting.prototype.attachment;
+    /** @type {?} */
+    ISetting.prototype.baseCurrency;
+    /** @type {?} */
+    ISetting.prototype.buildVersion;
+    /** @type {?} */
+    ISetting.prototype.globalsetting;
+    /** @type {?} */
+    ISetting.prototype.gridType;
+    /** @type {?} */
+    ISetting.prototype.gstnLength;
+    /** @type {?} */
+    ISetting.prototype.isAllowNotification;
+    /** @type {?} */
+    ISetting.prototype.memoHeight;
+    /** @type {?} */
+    ISetting.prototype.notificationDuration;
+    /** @type {?} */
+    ISetting.prototype.notificationPopupDuration;
+    /** @type {?} */
+    ISetting.prototype.toasterDisplayTime;
+    /** @type {?} */
+    ISetting.prototype.typeaheadEntity;
+    /** @type {?} */
+    ISetting.prototype.typeaheadOthers;
+    /** @type {?} */
+    ISetting.prototype.userlocal;
+    /** @type {?} */
+    ISetting.prototype.utilitySetting;
+    /** @type {?} */
+    ISetting.prototype.windowPopupCount;
+}
+/**
+ * @record
+ */
+function GlobalSetting() { }
+if (false) {
+    /** @type {?} */
+    GlobalSetting.prototype.isEntityRoleOn;
+}
+/**
+ * @record
+ */
+function ILocaleI() { }
+if (false) {
+    /** @type {?} */
+    ILocaleI.prototype.culture;
+    /** @type {?} */
+    ILocaleI.prototype.dateFormat;
+    /** @type {?} */
+    ILocaleI.prototype.languageId;
+    /** @type {?} */
+    ILocaleI.prototype.languageName;
+    /** @type {?} */
+    ILocaleI.prototype.timeFormat;
+}
+/**
+ * @record
+ */
+function IUtility() { }
+if (false) {
+    /** @type {?} */
+    IUtility.prototype.isNoRequiredField;
+}
+/** @enum {number} */
+const EAction = {
+    ADD: 0,
+    ONLOAD: 1,
+    ONREADY: 2,
+    REMOVE: 3,
+    SELECT: 4,
+    CHANGE: 5,
+    DELETE: 6,
+    BLUR: 7,
+    FOCUS: 8,
+    PANELOPEN: 9,
+    AUTOCOMPLETEINIT: 10,
+    NOSELECTEDROW: 11,
+    BEFORESAVE: 12,
+    EDIT: 13,
+    FORMDIRTY: 14,
+};
+EAction[EAction.ADD] = 'ADD';
+EAction[EAction.ONLOAD] = 'ONLOAD';
+EAction[EAction.ONREADY] = 'ONREADY';
+EAction[EAction.REMOVE] = 'REMOVE';
+EAction[EAction.SELECT] = 'SELECT';
+EAction[EAction.CHANGE] = 'CHANGE';
+EAction[EAction.DELETE] = 'DELETE';
+EAction[EAction.BLUR] = 'BLUR';
+EAction[EAction.FOCUS] = 'FOCUS';
+EAction[EAction.PANELOPEN] = 'PANELOPEN';
+EAction[EAction.AUTOCOMPLETEINIT] = 'AUTOCOMPLETEINIT';
+EAction[EAction.NOSELECTEDROW] = 'NOSELECTEDROW';
+EAction[EAction.BEFORESAVE] = 'BEFORESAVE';
+EAction[EAction.EDIT] = 'EDIT';
+EAction[EAction.FORMDIRTY] = 'FORMDIRTY';
+/**
+ * @record
+ */
+function IRequest() { }
+if (false) {
+    /** @type {?} */
+    IRequest.prototype.url;
+    /** @type {?} */
+    IRequest.prototype.methodtype;
+    /** @type {?|undefined} */
+    IRequest.prototype.params;
+    /** @type {?|undefined} */
+    IRequest.prototype.body;
+    /** @type {?|undefined} */
+    IRequest.prototype.serverSideFilter;
+}
+/**
+ * @record
+ */
+function IResponse() { }
+if (false) {
+    /** @type {?} */
+    IResponse.prototype._embedded;
+    /** @type {?} */
+    IResponse.prototype.count;
+    /** @type {?} */
+    IResponse.prototype.pageSize;
+    /** @type {?} */
+    IResponse.prototype.currentPageNumber;
+    /** @type {?} */
+    IResponse.prototype.start;
+    /** @type {?} */
+    IResponse.prototype.total;
+    /** @type {?} */
+    IResponse.prototype._links;
+}
+/**
+ * @record
+ */
+function IAdditionalParams() { }
+if (false) {
+    /** @type {?} */
+    IAdditionalParams.prototype.gridId;
+    /** @type {?} */
+    IAdditionalParams.prototype.totalCount;
+    /** @type {?} */
+    IAdditionalParams.prototype.pageSize;
+}
+/** @enum {number} */
+const EMethod = {
+    GET: 0,
+    POST: 1,
+    PATCH: 2,
+    PUT: 3,
+    DELETE: 4,
+};
+EMethod[EMethod.GET] = 'GET';
+EMethod[EMethod.POST] = 'POST';
+EMethod[EMethod.PATCH] = 'PATCH';
+EMethod[EMethod.PUT] = 'PUT';
+EMethod[EMethod.DELETE] = 'DELETE';
+/**
+ * @record
+ */
+function OrghEntity() { }
+if (false) {
+    /** @type {?} */
+    OrghEntity.prototype.shortCode;
+    /** @type {?} */
+    OrghEntity.prototype.label;
+    /** @type {?} */
+    OrghEntity.prototype.value;
+}
+/**
+ * @record
+ */
+function Button() { }
+if (false) {
+    /** @type {?} */
+    Button.prototype.rel;
+    /** @type {?} */
+    Button.prototype.title;
+    /** @type {?|undefined} */
+    Button.prototype.type;
+    /** @type {?|undefined} */
+    Button.prototype.disabled;
+}
+/**
+ * @record
+ */
+function IDropdownOption() { }
+if (false) {
+    /** @type {?|undefined} */
+    IDropdownOption.prototype.label;
+    /** @type {?} */
+    IDropdownOption.prototype.value;
+    /** @type {?|undefined} */
+    IDropdownOption.prototype.iconSrc;
+}
+/** @enum {number} */
+const EFieldsType = {
+    codeLookup: 0,
+    userLookup: 1,
+    dropdown: 2,
+    textInput: 3,
+    dxcDate: 4,
+    checkbox: 5,
+};
+EFieldsType[EFieldsType.codeLookup] = 'codeLookup';
+EFieldsType[EFieldsType.userLookup] = 'userLookup';
+EFieldsType[EFieldsType.dropdown] = 'dropdown';
+EFieldsType[EFieldsType.textInput] = 'textInput';
+EFieldsType[EFieldsType.dxcDate] = 'dxcDate';
+EFieldsType[EFieldsType.checkbox] = 'checkbox';
+/**
+ * @record
+ */
+function ICodeLookupProperties() { }
+if (false) {
+    /** @type {?} */
+    ICodeLookupProperties.prototype.lookupType;
+    /** @type {?} */
+    ICodeLookupProperties.prototype.mode;
+    /** @type {?} */
+    ICodeLookupProperties.prototype.gridMode;
+    /** @type {?} */
+    ICodeLookupProperties.prototype.key;
+    /** @type {?} */
+    ICodeLookupProperties.prototype.codeRequest;
+}
+/**
+ * @record
+ */
+function IDropdownProperties() { }
+if (false) {
+    /** @type {?|undefined} */
+    IDropdownProperties.prototype.theme;
+    /** @type {?} */
+    IDropdownProperties.prototype.multiple;
+    /** @type {?} */
+    IDropdownProperties.prototype.options;
+    /** @type {?|undefined} */
+    IDropdownProperties.prototype.disableRipple;
+    /** @type {?|undefined} */
+    IDropdownProperties.prototype.iconPosition;
+    /** @type {?} */
+    IDropdownProperties.prototype.viewValue;
+    /** @type {?} */
+    IDropdownProperties.prototype.margin;
+    /** @type {?} */
+    IDropdownProperties.prototype.isApplyChangeEvent;
+}
+/**
+ * @record
+ */
+function ICheckboxProperties() { }
+if (false) {
+    /** @type {?} */
+    ICheckboxProperties.prototype.id;
+    /** @type {?} */
+    ICheckboxProperties.prototype.theme;
+    /** @type {?} */
+    ICheckboxProperties.prototype.value;
+    /** @type {?} */
+    ICheckboxProperties.prototype.checked;
+    /** @type {?} */
+    ICheckboxProperties.prototype.arialabelledby;
+    /** @type {?} */
+    ICheckboxProperties.prototype.disableRipple;
+    /** @type {?} */
+    ICheckboxProperties.prototype.labelPosition;
+    /** @type {?} */
+    ICheckboxProperties.prototype.margin;
+    /** @type {?} */
+    ICheckboxProperties.prototype.size;
+}
+/**
+ * @record
+ */
+function ITextInputProperties() { }
+if (false) {
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.prefix;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.suffix;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.prefixIconSrc;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.suffixIconSrc;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.theme;
+    /** @type {?} */
+    ITextInputProperties.prototype.multiline;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.invalid;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.assistiveText;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.margin;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.size;
+    /** @type {?|undefined} */
+    ITextInputProperties.prototype.type;
+}
+/**
+ * @record
+ */
+function IDateProperties() { }
+if (false) {
+    /** @type {?} */
+    IDateProperties.prototype.format;
+    /** @type {?} */
+    IDateProperties.prototype.theme;
+    /** @type {?|undefined} */
+    IDateProperties.prototype.iconSrc;
+    /** @type {?|undefined} */
+    IDateProperties.prototype.assistiveText;
+    /** @type {?} */
+    IDateProperties.prototype.invalid;
+    /** @type {?} */
+    IDateProperties.prototype.disableRipple;
+    /** @type {?|undefined} */
+    IDateProperties.prototype.margin;
+    /** @type {?|undefined} */
+    IDateProperties.prototype.size;
+}
+/**
+ * @record
+ */
+function IFieldsBaseProperties() { }
+if (false) {
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.disabled;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.readonly;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.label;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.style;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.visible;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.required;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.name;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.valueProperty;
+    /** @type {?} */
+    IFieldsBaseProperties.prototype.fieldType;
+    /** @type {?|undefined} */
+    IFieldsBaseProperties.prototype.controlChangeRequest;
+}
+/**
+ * @record
+ */
+function IFormUpdateEventFormat() { }
+if (false) {
+    /** @type {?} */
+    IFormUpdateEventFormat.prototype.action;
+    /** @type {?} */
+    IFormUpdateEventFormat.prototype.columns;
+    /** @type {?} */
+    IFormUpdateEventFormat.prototype.data;
+    /** @type {?} */
+    IFormUpdateEventFormat.prototype.control;
+    /** @type {?} */
+    IFormUpdateEventFormat.prototype.form;
+    /** @type {?} */
+    IFormUpdateEventFormat.prototype.error;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/services/httpconfiguration/httpcall.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class HttpcallService {
+    /**
+     * @param {?} http
+     * @param {?} _localStorageService
+     */
+    constructor(http, _localStorageService) {
+        this.http = http;
+        this._localStorageService = _localStorageService;
+        this.processExecution = (/**
+         * @return {?}
+         */
+        () => {
+            if (sessionStorage.getItem('session') != null &&
+                (this._localStorageService.get('session') == null ||
+                    this._localStorageService.get('session') === '')) {
+                this._localStorageService.set('session', sessionStorage.getItem('session'));
+            }
+            if (this._localStorageService.get('session') != null &&
+                sessionStorage.getItem('session') == null) {
+                //Now we remove localStorage for session if sessionStorage does not have session
+                this._localStorageService.remove('session');
+            }
+            if ((this._localStorageService.get('session') != null && sessionStorage.getItem('session') != null) && (this._localStorageService.get('session') != sessionStorage.getItem('session'))) {
+                sessionStorage.setItem('session', this._localStorageService.get('session'));
+            }
+        });
+    }
+    /**
+     * @template T
+     * @param {?} url
+     * @param {?=} paramsQ
+     * @return {?}
+     */
+    get(url, paramsQ) {
+        this.processExecution();
+        return this.http.get(url, { params: paramsQ });
+    }
+    /**
+     * @template T
+     * @param {?} url
+     * @param {?} body
+     * @param {?=} paramsQ
+     * @return {?}
+     */
+    post(url, body, paramsQ) {
+        this.processExecution();
+        return this.http.post(url, body, { params: paramsQ });
+    }
+    /**
+     * @template T
+     * @param {?} url
+     * @param {?} body
+     * @return {?}
+     */
+    put(url, body) {
+        this.processExecution();
+        return this.http.put(url, body);
+    }
+    /**
+     * @template T
+     * @param {?} url
+     * @return {?}
+     */
+    delete(url) {
+        this.processExecution();
+        return this.http.delete(url);
+    }
+    /**
+     * @template T
+     * @param {?} url
+     * @param {?} body
+     * @return {?}
+     */
+    patch(url, body) {
+        this.processExecution();
+        return this.http.patch(url, body);
+    }
+}
+HttpcallService.decorators = [
+    { type: Injectable, args: [{
+                providedIn: 'root'
+            },] }
+];
+/** @nocollapse */
+HttpcallService.ctorParameters = () => [
+    { type: HttpClient },
+    { type: LocalStorageService }
+];
+/** @nocollapse */ HttpcallService.ngInjectableDef = ɵɵdefineInjectable({ factory: function HttpcallService_Factory() { return new HttpcallService(ɵɵinject(HttpClient), ɵɵinject(LocalStorageService)); }, token: HttpcallService, providedIn: "root" });
+if (false) {
+    /** @type {?} */
+    HttpcallService.prototype.processExecution;
+    /**
+     * @type {?}
+     * @private
+     */
+    HttpcallService.prototype.http;
+    /**
+     * @type {?}
+     * @private
+     */
+    HttpcallService.prototype._localStorageService;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/service-resource.constant.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+const baseCodesPath = 'codestable/{codetable}/codes';
+/** @type {?} */
+const baseResourcePath = 'pages/{pageid}/resources?format=all';
+/** @type {?} */
+const baseGridStatePath = 'grids/{gridid}/state';
+/** @type {?} */
+const baseUsersPath = 'users';
+/** @type {?} */
+const baseGroupsPath = 'groups';
+/** @type {?} */
+const tpacodemappingURL = 'generalsystemparameter/tpacodemappings';
+/** @type {?} */
+const tpacodemappingdeleteURL = 'generalsystemparameter/tpacodemappings/{tpaId}';
+/** @type {?} */
+const scheduledateURL = 'paymentparameter/scheduledate';
+/** @type {?} */
+const scheduledatedeleteURL = 'paymentparameter/scheduledate/{scheduleId}';
+/** @type {?} */
+const financialkeyURL = 'paymentparameter/financialkey';
+/** @type {?} */
+const financialkeyControlDataURL = 'paymentparameter/financialkey/financialData/{lobId}';
+/** @type {?} */
+const financialkeydeleteURL = 'paymentparameter/financialkey/{rowid}';
+/** @type {?} */
+const financiallistURL = 'paymentparameter/financialkeys';
+/** @enum {string} */
+const ServiceRequest = {
+    CLAIMSERVER: "CLAIMSERVER",
+    CODESERVER: "CODESERVER",
+    ENTITYSERVER: "ENTITYSERVER",
+    RESOURCESERVER: "RESOURCESERVER",
+    UTITILTYSERVER: "UTITILTYSERVER",
+    RMASERVER: "RMASERVER",
+    CLAIMSROOTURI: "CLAIMSROOTURI",
+    USERSERVER: "USERSERVER",
+};
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/services/startup/configurationsetup.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ConfigurationsetupService {
+    constructor() {
+        this.config = (/**
+         * @param {?=} config
+         * @return {?}
+         */
+        (config) => {
+            this.configservice = config;
+            return this.configservice;
+        });
+    }
+    /**
+     * @param {?} serviceRequest
+     * @param {?} config
+     * @return {?}
+     */
+    getServer(serviceRequest, config) {
+        /** @type {?} */
+        let server = '';
+        server = config.SERVER[serviceRequest];
+        if (server === undefined || server === null) {
+            server = config.SERVER[ServiceRequest.CLAIMSROOTURI];
+        }
+        return server;
+    }
+}
+ConfigurationsetupService.decorators = [
+    { type: Injectable, args: [{
+                providedIn: 'root'
+            },] }
+];
+/** @nocollapse */
+ConfigurationsetupService.ctorParameters = () => [];
+/** @nocollapse */ ConfigurationsetupService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ConfigurationsetupService_Factory() { return new ConfigurationsetupService(); }, token: ConfigurationsetupService, providedIn: "root" });
+if (false) {
+    /** @type {?} */
+    ConfigurationsetupService.prototype.configservice;
+    /** @type {?} */
+    ConfigurationsetupService.prototype.config;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/services/httpconfiguration/resourcerequest.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ResourceRequestService {
+    /**
+     * @param {?} config
+     * @param {?} serviceRequest
+     */
+    constructor(config, serviceRequest) {
+        this.config = config;
+        this.serviceRequest = serviceRequest;
+    }
+    /**
+     * @param {?} request
+     * @return {?}
+     */
+    claimResource(request) {
+        /** @type {?} */
+        const server = this.getServer(ServiceRequest.CLAIMSERVER, this.config.configservice);
+        request.url = server + '/' + request.url;
+        return this.resourceRequest(request);
+    }
+    /**
+     * @param {?} request
+     * @param {?=} allowOverideServer
+     * @return {?}
+     */
+    utilityResource(request, allowOverideServer = false) {
+        if (!allowOverideServer) {
+            /** @type {?} */
+            const server = this.getServer(ServiceRequest.UTITILTYSERVER, this.config.configservice);
+            request.url = server + '/' + request.url;
+        }
+        return this.resourceRequest(request);
+    }
+    /**
+     * @param {?} request
+     * @return {?}
+     */
+    codesResource(request) {
+        /** @type {?} */
+        const server = this.getServer(ServiceRequest.CODESERVER, this.config.configservice);
+        request.url = server + '/' + request.url;
+        return this.resourceRequest(request);
+    }
+    /**
+     * @param {?} request
+     * @return {?}
+     */
+    userResource(request) {
+        /** @type {?} */
+        const server = this.getServer(ServiceRequest.USERSERVER, this.config.configservice);
+        request.url = server + '/' + request.url;
+        return this.resourceRequest(request);
+    }
+    /**
+     * @param {?} request
+     * @return {?}
+     */
+    multiLingualResource(request) {
+        /** @type {?} */
+        const server = this.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        request.url = server + '/' + request.url;
+        return this.resourceRequest(request);
+    }
+    /**
+     * @param {?} request
+     * @return {?}
+     */
+    claimAPIResource(request) {
+        /** @type {?} */
+        const server = this.getServer(ServiceRequest.RMASERVER, this.config.configservice);
+        request.url = server + '/' + request.url;
+        return this.resourceRequest(request);
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createClaimAPIPath(href) {
+        return this.getServer(ServiceRequest.RMASERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createClaimPath(href) {
+        return this.getServer(ServiceRequest.CLAIMSERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createUserPath(href) {
+        return this.getServer(ServiceRequest.USERSERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createCodePath(href) {
+        return this.getServer(ServiceRequest.CODESERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createUtiltyPath(href) {
+        return this.getServer(ServiceRequest.UTITILTYSERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createResourcePath(href) {
+        return this.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @param {?} href
+     * @return {?}
+     */
+    createEnitiyPath(href) {
+        return this.getServer(ServiceRequest.ENTITYSERVER, this.config.configservice) + '/' + href;
+    }
+    /**
+     * @private
+     * @param {?} request
+     * @return {?}
+     */
+    resourceRequest(request) {
+        switch (request.methodtype) {
+            case EMethod.GET:
+                return this.serviceRequest.get(request.url, request.params);
+                break;
+            case EMethod.PATCH:
+                return this.serviceRequest.patch(request.url, request.body);
+                break;
+            case EMethod.POST:
+                return this.serviceRequest.post(request.url, request.body, request.params);
+            case EMethod.DELETE:
+                return this.serviceRequest.delete(request.url);
+                break;
+            default:
+                break;
+        }
+    }
+    /**
+     * @private
+     * @param {?} serviceRequest
+     * @param {?} config
+     * @return {?}
+     */
+    getServer(serviceRequest, config) {
+        /** @type {?} */
+        let server = '';
+        server = config.SERVER[serviceRequest];
+        if (server === undefined || server === null) {
+            server = config.SERVER[ServiceRequest.CLAIMSROOTURI];
+        }
+        return server;
+    }
+}
+ResourceRequestService.decorators = [
+    { type: Injectable, args: [{
+                providedIn: 'root'
+            },] }
+];
+/** @nocollapse */
+ResourceRequestService.ctorParameters = () => [
+    { type: ConfigurationsetupService },
+    { type: HttpcallService }
+];
+/** @nocollapse */ ResourceRequestService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ResourceRequestService_Factory() { return new ResourceRequestService(ɵɵinject(ConfigurationsetupService), ɵɵinject(HttpcallService)); }, token: ResourceRequestService, providedIn: "root" });
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    ResourceRequestService.prototype.config;
+    /**
+     * @type {?}
+     * @private
+     */
+    ResourceRequestService.prototype.serviceRequest;
+}
 
 /**
  * @fileoverview added by tsickle
@@ -162,83 +990,6 @@ if (false) {
 
 /**
  * @fileoverview added by tsickle
- * Generated from: lib/service-resource.constant.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/** @type {?} */
-const baseCodesPath = 'codestable/{codetable}/codes';
-/** @type {?} */
-const baseResourcePath = 'pages/{pageid}/resources';
-/** @type {?} */
-const baseGridStatePath = 'grids/{gridid}/state';
-/** @type {?} */
-const baseUsersPath = 'users';
-/** @type {?} */
-const baseGroupsPath = 'groups';
-/** @type {?} */
-const tpacodemappingURL = 'generalsystemparameter/tpacodemappings';
-/** @type {?} */
-const tpacodemappingdeleteURL = 'generalsystemparameter/tpacodemapping/{tpaId}';
-/** @enum {string} */
-const ServiceRequest = {
-    CLAIMSERVER: "CLAIMSERVER",
-    CODESERVER: "CODESERVER",
-    ENTITYSERVER: "ENTITYSERVER",
-    RESOURCESERVER: "RESOURCESERVER",
-    UTITILTYSERVER: "UTITILTYSERVER",
-    RMASERVER: "RMASERVER",
-    CLAIMSROOTURI: "CLAIMSROOTURI",
-    USERSERVER: "USERSERVER",
-};
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/services/startup/configurationsetup.service.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-class ConfigurationsetupService {
-    constructor() {
-        this.config = (/**
-         * @param {?=} config
-         * @return {?}
-         */
-        (config) => {
-            this.configservice = config;
-            return this.configservice;
-        });
-    }
-    /**
-     * @param {?} serviceRequest
-     * @param {?} config
-     * @return {?}
-     */
-    getServer(serviceRequest, config) {
-        /** @type {?} */
-        let server = '';
-        server = config.SERVER[serviceRequest];
-        if (server === undefined || server === null) {
-            server = config.SERVER[ServiceRequest.CLAIMSROOTURI];
-        }
-        return server;
-    }
-}
-ConfigurationsetupService.decorators = [
-    { type: Injectable, args: [{
-                providedIn: 'root'
-            },] }
-];
-/** @nocollapse */
-ConfigurationsetupService.ctorParameters = () => [];
-/** @nocollapse */ ConfigurationsetupService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ConfigurationsetupService_Factory() { return new ConfigurationsetupService(); }, token: ConfigurationsetupService, providedIn: "root" });
-if (false) {
-    /** @type {?} */
-    ConfigurationsetupService.prototype.configservice;
-    /** @type {?} */
-    ConfigurationsetupService.prototype.config;
-}
-
-/**
- * @fileoverview added by tsickle
  * Generated from: lib/services/toaster/message.service.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -335,115 +1086,6 @@ if (false) {
      * @private
      */
     MessageService.prototype.config;
-}
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/services/httpconfiguration/httpcall.service.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-class HttpcallService {
-    /**
-     * @param {?} http
-     * @param {?} _localStorageService
-     */
-    constructor(http, _localStorageService) {
-        this.http = http;
-        this._localStorageService = _localStorageService;
-        this.processExecution = (/**
-         * @return {?}
-         */
-        () => {
-            if (sessionStorage.getItem('session') != null &&
-                (this._localStorageService.get('session') == null ||
-                    this._localStorageService.get('session') === '')) {
-                this._localStorageService.set('session', sessionStorage.getItem('session'));
-            }
-            if (this._localStorageService.get('session') != null &&
-                sessionStorage.getItem('session') == null) {
-                //Now we remove localStorage for session if sessionStorage does not have session
-                this._localStorageService.remove('session');
-            }
-            if ((this._localStorageService.get('session') != null && sessionStorage.getItem('session') != null) && (this._localStorageService.get('session') != sessionStorage.getItem('session'))) {
-                sessionStorage.setItem('session', this._localStorageService.get('session'));
-            }
-        });
-    }
-    /**
-     * @template T
-     * @param {?} url
-     * @param {?=} paramsQ
-     * @return {?}
-     */
-    get(url, paramsQ) {
-        this.processExecution();
-        return this.http.get(url, { params: paramsQ });
-    }
-    /**
-     * @template T
-     * @param {?} url
-     * @param {?} body
-     * @param {?=} paramsQ
-     * @return {?}
-     */
-    post(url, body, paramsQ) {
-        this.processExecution();
-        return this.http.post(url, body, { params: paramsQ });
-    }
-    /**
-     * @template T
-     * @param {?} url
-     * @param {?} body
-     * @return {?}
-     */
-    put(url, body) {
-        this.processExecution();
-        return this.http.put(url, body);
-    }
-    /**
-     * @template T
-     * @param {?} url
-     * @return {?}
-     */
-    delete(url) {
-        this.processExecution();
-        return this.http.delete(url);
-    }
-    /**
-     * @template T
-     * @param {?} url
-     * @param {?} body
-     * @return {?}
-     */
-    patch(url, body) {
-        this.processExecution();
-        return this.http.patch(url, body);
-    }
-}
-HttpcallService.decorators = [
-    { type: Injectable, args: [{
-                providedIn: 'root'
-            },] }
-];
-/** @nocollapse */
-HttpcallService.ctorParameters = () => [
-    { type: HttpClient },
-    { type: LocalStorageService }
-];
-/** @nocollapse */ HttpcallService.ngInjectableDef = ɵɵdefineInjectable({ factory: function HttpcallService_Factory() { return new HttpcallService(ɵɵinject(HttpClient), ɵɵinject(LocalStorageService)); }, token: HttpcallService, providedIn: "root" });
-if (false) {
-    /** @type {?} */
-    HttpcallService.prototype.processExecution;
-    /**
-     * @type {?}
-     * @private
-     */
-    HttpcallService.prototype.http;
-    /**
-     * @type {?}
-     * @private
-     */
-    HttpcallService.prototype._localStorageService;
 }
 
 /**
@@ -842,7 +1484,8 @@ class AssureclaimsCommonModule {
         return {
             ngModule: AssureclaimsCommonModule,
             providers: [HttpcallService, LoaderService, MessageService,
-                ConfigurationsetupService, InterceptorService]
+                ConfigurationsetupService, InterceptorService,
+                ResourceRequestService]
         };
     }
 }
@@ -963,257 +1606,6 @@ ButtonModule.decorators = [
                 exports: [ButtonComponent]
             },] }
 ];
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/models/startup/configuration.model.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/**
- * @record
- */
-function IConfig() { }
-if (false) {
-    /** @type {?} */
-    IConfig.prototype.SERVER;
-    /** @type {?} */
-    IConfig.prototype.TIMEOUT;
-    /** @type {?} */
-    IConfig.prototype.AUTHENTICATIONKEY;
-    /** @type {?} */
-    IConfig.prototype.HELPLINK;
-    /** @type {?} */
-    IConfig.prototype.REQUIRED;
-    /** @type {?} */
-    IConfig.prototype.ButtonIcon;
-    /** @type {?} */
-    IConfig.prototype.Settings;
-    /** @type {?} */
-    IConfig.prototype.Resource;
-}
-/** @enum {number} */
-const RequiredFormat = {
-    UNDERLINE: 0,
-    STAR: 1,
-    BORDER: 2,
-};
-RequiredFormat[RequiredFormat.UNDERLINE] = 'UNDERLINE';
-RequiredFormat[RequiredFormat.STAR] = 'STAR';
-RequiredFormat[RequiredFormat.BORDER] = 'BORDER';
-/**
- * @record
- */
-function IFormat() { }
-if (false) {
-    /** @type {?} */
-    IFormat.prototype.addressConfig;
-    /** @type {?} */
-    IFormat.prototype.commonValidations;
-    /** @type {?} */
-    IFormat.prototype.regionalFormats;
-    /** @type {?} */
-    IFormat.prototype.settings;
-}
-/**
- * @record
- */
-function IAddressAutocomplete() { }
-if (false) {
-    /** @type {?} */
-    IAddressAutocomplete.prototype.apiTypeVendor;
-    /** @type {?} */
-    IAddressAutocomplete.prototype.minLength;
-    /** @type {?} */
-    IAddressAutocomplete.prototype.useAutoComplete;
-}
-/**
- * @record
- */
-function ISetting() { }
-if (false) {
-    /** @type {?} */
-    ISetting.prototype.allowNoteClaimantLevel;
-    /** @type {?} */
-    ISetting.prototype.allowSaveState;
-    /** @type {?} */
-    ISetting.prototype.attachment;
-    /** @type {?} */
-    ISetting.prototype.baseCurrency;
-    /** @type {?} */
-    ISetting.prototype.buildVersion;
-    /** @type {?} */
-    ISetting.prototype.globalsetting;
-    /** @type {?} */
-    ISetting.prototype.gridType;
-    /** @type {?} */
-    ISetting.prototype.gstnLength;
-    /** @type {?} */
-    ISetting.prototype.isAllowNotification;
-    /** @type {?} */
-    ISetting.prototype.memoHeight;
-    /** @type {?} */
-    ISetting.prototype.notificationDuration;
-    /** @type {?} */
-    ISetting.prototype.notificationPopupDuration;
-    /** @type {?} */
-    ISetting.prototype.toasterDisplayTime;
-    /** @type {?} */
-    ISetting.prototype.typeaheadEntity;
-    /** @type {?} */
-    ISetting.prototype.typeaheadOthers;
-    /** @type {?} */
-    ISetting.prototype.userlocal;
-    /** @type {?} */
-    ISetting.prototype.utilitySetting;
-    /** @type {?} */
-    ISetting.prototype.windowPopupCount;
-}
-/**
- * @record
- */
-function GlobalSetting() { }
-if (false) {
-    /** @type {?} */
-    GlobalSetting.prototype.isEntityRoleOn;
-}
-/**
- * @record
- */
-function ILocaleI() { }
-if (false) {
-    /** @type {?} */
-    ILocaleI.prototype.culture;
-    /** @type {?} */
-    ILocaleI.prototype.dateFormat;
-    /** @type {?} */
-    ILocaleI.prototype.languageId;
-    /** @type {?} */
-    ILocaleI.prototype.languageName;
-    /** @type {?} */
-    ILocaleI.prototype.timeFormat;
-}
-/**
- * @record
- */
-function IUtility() { }
-if (false) {
-    /** @type {?} */
-    IUtility.prototype.isNoRequiredField;
-}
-/** @enum {number} */
-const EAction = {
-    ADD: 0,
-    ONLOAD: 1,
-    ONREADY: 2,
-    REMOVE: 3,
-    SELECT: 4,
-    CHANGE: 5,
-    DELETE: 6,
-    BLUR: 7,
-    FOCUS: 8,
-    PANELOPEN: 9,
-    AUTOCOMPLETEINIT: 10,
-    NOSELECTEDROW: 11,
-};
-EAction[EAction.ADD] = 'ADD';
-EAction[EAction.ONLOAD] = 'ONLOAD';
-EAction[EAction.ONREADY] = 'ONREADY';
-EAction[EAction.REMOVE] = 'REMOVE';
-EAction[EAction.SELECT] = 'SELECT';
-EAction[EAction.CHANGE] = 'CHANGE';
-EAction[EAction.DELETE] = 'DELETE';
-EAction[EAction.BLUR] = 'BLUR';
-EAction[EAction.FOCUS] = 'FOCUS';
-EAction[EAction.PANELOPEN] = 'PANELOPEN';
-EAction[EAction.AUTOCOMPLETEINIT] = 'AUTOCOMPLETEINIT';
-EAction[EAction.NOSELECTEDROW] = 'NOSELECTEDROW';
-/**
- * @record
- */
-function IRequest() { }
-if (false) {
-    /** @type {?} */
-    IRequest.prototype.url;
-    /** @type {?} */
-    IRequest.prototype.methodtype;
-    /** @type {?|undefined} */
-    IRequest.prototype.params;
-    /** @type {?|undefined} */
-    IRequest.prototype.body;
-    /** @type {?|undefined} */
-    IRequest.prototype.serverSideFilter;
-}
-/**
- * @record
- */
-function IResponse() { }
-if (false) {
-    /** @type {?} */
-    IResponse.prototype._embedded;
-    /** @type {?} */
-    IResponse.prototype.count;
-    /** @type {?} */
-    IResponse.prototype.pageSize;
-    /** @type {?} */
-    IResponse.prototype.currentPageNumber;
-    /** @type {?} */
-    IResponse.prototype.start;
-    /** @type {?} */
-    IResponse.prototype.total;
-    /** @type {?} */
-    IResponse.prototype._links;
-}
-/**
- * @record
- */
-function IAdditionalParams() { }
-if (false) {
-    /** @type {?} */
-    IAdditionalParams.prototype.gridId;
-    /** @type {?} */
-    IAdditionalParams.prototype.totalCount;
-    /** @type {?} */
-    IAdditionalParams.prototype.pageSize;
-}
-/** @enum {number} */
-const EMethod = {
-    GET: 0,
-    POST: 1,
-    PATCH: 2,
-    PUT: 3,
-    DELETE: 4,
-};
-EMethod[EMethod.GET] = 'GET';
-EMethod[EMethod.POST] = 'POST';
-EMethod[EMethod.PATCH] = 'PATCH';
-EMethod[EMethod.PUT] = 'PUT';
-EMethod[EMethod.DELETE] = 'DELETE';
-/**
- * @record
- */
-function OrghEntity() { }
-if (false) {
-    /** @type {?} */
-    OrghEntity.prototype.shortCode;
-    /** @type {?} */
-    OrghEntity.prototype.label;
-    /** @type {?} */
-    OrghEntity.prototype.value;
-}
-/**
- * @record
- */
-function Button() { }
-if (false) {
-    /** @type {?} */
-    Button.prototype.rel;
-    /** @type {?} */
-    Button.prototype.title;
-    /** @type {?|undefined} */
-    Button.prototype.type;
-    /** @type {?|undefined} */
-    Button.prototype.disabled;
-}
 
 /**
  * @fileoverview added by tsickle
@@ -6336,6 +6728,8 @@ class DropdownComponent {
         this.size = "fillParent";
         this.arialabelledby = '';
         this.onChange = new EventEmitter();
+        this.onBlur = new EventEmitter();
+        this.valueChange = new EventEmitter();
         this.onSelect = (/**
          * @param {?} val
          * @return {?}
@@ -6365,6 +6759,21 @@ class DropdownComponent {
             large: "480px",
             fillParent: "100%"
         };
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        (val) => { });
+        this.onBlurs = (/**
+         * @param {?} value
+         * @return {?}
+         */
+        (value) => {
+            this.value = value;
+            this.valueChange.emit(value);
+            this.onChangeRegister(value);
+            this.onBlur.emit(value);
+        });
     }
     /**
      * @return {?}
@@ -6475,6 +6884,8 @@ DropdownComponent.propDecorators = {
     size: [{ type: Input }],
     arialabelledby: [{ type: Input }],
     onChange: [{ type: Output }],
+    onBlur: [{ type: Output }],
+    valueChange: [{ type: Output }],
     _dxcSelect: [{ type: ViewChild, args: ['dxcSelect', { static: false },] }]
 };
 if (false) {
@@ -6517,6 +6928,10 @@ if (false) {
     /** @type {?} */
     DropdownComponent.prototype.onChange;
     /** @type {?} */
+    DropdownComponent.prototype.onBlur;
+    /** @type {?} */
+    DropdownComponent.prototype.valueChange;
+    /** @type {?} */
     DropdownComponent.prototype.renderedValue;
     /** @type {?} */
     DropdownComponent.prototype.onSelect;
@@ -6532,6 +6947,10 @@ if (false) {
     DropdownComponent.prototype.defaultInputs;
     /** @type {?} */
     DropdownComponent.prototype.sizes;
+    /** @type {?} */
+    DropdownComponent.prototype.onChangeRegister;
+    /** @type {?} */
+    DropdownComponent.prototype.onBlurs;
 }
 
 /**
@@ -7995,6 +8414,7 @@ class CodeLookupComponent extends BaseComponent {
     constructor(config) {
         super();
         this.config = config;
+        this.defaulttoolbar = true;
         this.lookupType = ELookupType.SINGLE;
         this.mode = Mode.SELECT;
         this.gridMode = GridMode.MODAl;
@@ -8073,6 +8493,9 @@ class CodeLookupComponent extends BaseComponent {
         if (this.config.configservice.Settings && this.config.configservice.Settings.typeaheadOthers) {
             this.typeAheadLength = parseInt(this.config.configservice.Settings.typeaheadOthers);
         }
+        if (this.lookupType === ELookupType.SINGLE) {
+            this.defaulttoolbar = false;
+        }
     }
     /**
      * @param {?} val
@@ -8112,7 +8535,7 @@ class CodeLookupComponent extends BaseComponent {
 CodeLookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-code-lookup',
-                template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\"\r\n  [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [typeaheadlength]=\"typeAheadLength\" [gridstaterequest]=\"gridStateRequest\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n",
+                template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"codeRequest\"\r\n  [(isPanelOpen)]=\"isPanelOpen\" [resourcerequest]=\"resourceRequest\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [typeaheadlength]=\"typeAheadLength\" [gridstaterequest]=\"gridStateRequest\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [displayfn]=\"displayFn\" node=\"codes\" [disabled]=\"disabled\" [defaulttoolbar]=\"defaulttoolbar\" #appFoo>\r\n</dxc-claims-baselookup>\r\n",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -8149,6 +8572,8 @@ CodeLookupComponent.propDecorators = {
 if (false) {
     /** @type {?} */
     CodeLookupComponent.prototype.resultValue;
+    /** @type {?} */
+    CodeLookupComponent.prototype.defaulttoolbar;
     /** @type {?} */
     CodeLookupComponent.prototype.appFoo;
     /** @type {?} */
@@ -8541,7 +8966,7 @@ class UserLookupComponent extends BaseComponent {
 UserLookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-user-lookup',
-                template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\"\r\n  [gridmode]=\"gridMode\" [removeiconarialabel]=\"removeiconarialabel\" [sourcerequest]=\"gridRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n  [defaulttoolbar]=\"lookupType === lookupTypeValues.SINGLE ? false : true\" [enablequicklookup]=\"enableQuickLookup\"\r\n  [quicklookuprequest]=\"quickLookupRequest\" [setSelectionResult]=\"setResult\" [disabled]=\"disabled\" [node]=\"rowIdentity\"\r\n  [lookupGridEvent]=\"gridEventResponse\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #baseLookup>\r\n  <ng-container content=\"toolbar\">\r\n    <mat-tab-group animationDuration=\"900ms\" class=\"hidden-tab-content tabs-holder\" [(selectedIndex)]=\"selectedIndex\"\r\n      (selectedTabChange)=\"tabSelection($event)\">\r\n      <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n        <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n          <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n          <span>{{resources?.lblMyUsers}}</span>\r\n        </ng-template>\r\n        <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n          <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n          <span>{{resources?.lblUsers}}</span>\r\n        </ng-template>\r\n        <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n          <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n          <span>{{resources?.lblGroups}}</span>\r\n        </ng-template>\r\n      </mat-tab>\r\n    </mat-tab-group>\r\n  </ng-container>\r\n</dxc-claims-baselookup>\r\n",
+                template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\" [required]=\"required\" [(result)]=\"result\"\r\n  [gridmode]=\"gridMode\" [removeiconarialabel]=\"removeiconarialabel\" [sourcerequest]=\"gridRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n  [defaulttoolbar]=\"lookupType === lookupTypeValues.SINGLE ? false : true\" [enablequicklookup]=\"enableQuickLookup\"\r\n  [quicklookuprequest]=\"quickLookupRequest\" [setSelectionResult]=\"setResult\" [disabled]=\"disabled\" [node]=\"rowIdentity\"\r\n  [lookupGridEvent]=\"gridEventResponse\" [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" #baseLookup>\r\n  <ng-container content=\"toolbar\">\r\n    <mat-tab-group animationDuration=\"900ms\" class=\"hidden-tab-content tabs-holder\" [(selectedIndex)]=\"selectedIndex\"\r\n      (selectedTabChange)=\"tabSelection($event)\">\r\n      <mat-tab *ngFor=\"let userlookupoption of userlookupoptions;\" [label]=\"userlookupoption\">\r\n        <ng-template *ngIf=\"userlookupoption == 0\" mat-tab-label>\r\n          <mat-icon style=\"margin-right: 10px;\">emoji_people</mat-icon>\r\n          <span>{{resources?.lblMyUsers.description}}</span>\r\n        </ng-template>\r\n        <ng-template *ngIf=\"userlookupoption == 1\" mat-tab-label>\r\n          <mat-icon style=\"margin-right: 10px;\">person</mat-icon>\r\n          <span>{{resources?.lblUsers.description}}</span>\r\n        </ng-template>\r\n        <ng-template *ngIf=\"userlookupoption == 2\" mat-tab-label>\r\n          <mat-icon style=\"margin-right: 10px;\">group</mat-icon>\r\n          <span>{{resources?.lblGroups.description}}</span>\r\n        </ng-template>\r\n      </mat-tab>\r\n    </mat-tab-group>\r\n  </ng-container>\r\n</dxc-claims-baselookup>\r\n",
                 encapsulation: ViewEncapsulation.None,
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
@@ -8972,7 +9397,7 @@ class OrghlookupSearchComponent {
 OrghlookupSearchComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-orghlookup-search',
-                template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblDefaultExpansion\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSelectedBranch\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblFilterEffectiveDate\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSpecific\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\"\r\n            (onChange)=\"orghLevelSearchFn($event)\" [options]=\"orghLevel\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchString\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblCity\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState\" [gridmode]=\"GridModeValues.MODAl\"\r\n            [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\" [gridstaterequest]=\"gridStateRequest\"\r\n            [sourcerequest]=\"stateCodeRequest\" [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblZipCode\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\"\r\n            (onChange)=\"orghLevelSearchFn($event)\" [options]=\"orghLevel\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\" [gridmode]=\"GridModeValues.MODAl\"\r\n            [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\" [gridstaterequest]=\"gridStateRequest\"\r\n            [sourcerequest]=\"stateCodeRequest\" [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                 styles: [""]
             }] }
 ];
@@ -9754,7 +10179,7 @@ class OrghlookupComponent extends BaseComponent {
 OrghlookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-orghlookup',
-                template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" iconname=\"account_tree\" [title]=\"resource?.tttreeview\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" iconname=\"view_module\" [title]=\"resource?.ttgridview\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
+                template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -10544,9 +10969,67 @@ if (false) {
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/helpers/crud-grid/crud-grid-helper.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class CrudGridHelper {
+    constructor() {
+        this.calculateTableHeight = (/**
+         * @param {?} dataSource
+         * @return {?}
+         */
+        (dataSource) => {
+            /** @type {?} */
+            let rowsCount = dataSource.length;
+            /** @type {?} */
+            let tableHeight = ((rowsCount + 1) * 50) + 'px';
+            if (rowsCount > 10) {
+                tableHeight = (10 * 50) + 'px';
+            }
+            return tableHeight;
+        });
+        this.calculateFormHeight = (/**
+         * @param {?} isExpand
+         * @param {?} tableHeight
+         * @return {?}
+         */
+        (isExpand, tableHeight) => {
+            /** @type {?} */
+            let height = parseInt(tableHeight.substring(0, tableHeight.length - 2));
+            tableHeight = (isExpand ? (height + 290) : (height - 290)) + 'px';
+            return tableHeight;
+        });
+    }
+}
+CrudGridHelper.decorators = [
+    { type: Injectable, args: [{
+                providedIn: 'root'
+            },] }
+];
+/** @nocollapse */ CrudGridHelper.ngInjectableDef = ɵɵdefineInjectable({ factory: function CrudGridHelper_Factory() { return new CrudGridHelper(); }, token: CrudGridHelper, providedIn: "root" });
+if (false) {
+    /** @type {?} */
+    CrudGridHelper.prototype.calculateTableHeight;
+    /** @type {?} */
+    CrudGridHelper.prototype.calculateFormHeight;
+}
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: lib/components/crud-table/crud-table.component.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
+/** @type {?} */
+const ResourceRequest$1 = {
+    url: '',
+    methodtype: EMethod.GET
+};
+/** @type {?} */
+const GridStateRequest$1 = {
+    url: '',
+    methodtype: EMethod.GET,
+    params: new HttpParams().set('gridId', 'codelookuptext1').set('start', '0')
+};
 class AssureCrudTableComponent {
     /**
      * @param {?} fb
@@ -10555,14 +11038,16 @@ class AssureCrudTableComponent {
      * @param {?} messageService
      * @param {?} confirmationDialogService
      * @param {?} config
+     * @param {?} crudHelper
      */
-    constructor(fb, dialog, helper, messageService, confirmationDialogService, config) {
+    constructor(fb, dialog, helper, messageService, confirmationDialogService, config, crudHelper) {
         this.fb = fb;
         this.dialog = dialog;
         this.helper = helper;
         this.messageService = messageService;
         this.confirmationDialogService = confirmationDialogService;
         this.config = config;
+        this.crudHelper = crudHelper;
         this.allowpagination = false;
         this.allowserverSideRequest = false;
         this.isAddRequired = false;
@@ -10571,14 +11056,27 @@ class AssureCrudTableComponent {
         this.uniqueIdentifier = '';
         //Child to Parent
         this.action = new EventEmitter();
+        this.customColumnRenderer = new EventEmitter();
+        this.formControlUpdater = new EventEmitter();
+        this.stateChange = new EventEmitter();
         this.displayedColumns = null;
-        this.editableFields = [];
+        this.editableFields = List();
         this.dateFields = [];
         this.paginationOptions = [];
         this.selectedRowIndex = -1;
         this.expandedElement = null;
         this.loaded = false;
         this.dataSource = new MatTableDataSource(null);
+        this.fieldsType = EFieldsType;
+        this.isUnSavedData = false;
+        this.gridStateRequest = GridStateRequest$1;
+        this.resourceRequest = ResourceRequest$1;
+        this.lookupMode = Mode;
+        this.GridModeValues = GridMode;
+        this.lookupType = ELookupType;
+        this.distributionValue = { id: 0, desc: '', shortCode: '', table: '' };
+        this.isEditForm = false;
+        this.fieldOptions = List();
         this.reload = (/**
          * @return {?}
          */
@@ -10589,50 +11087,72 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         () => {
+            this.dataSource.sort = this.sort;
         });
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        (val) => { });
         this.addRow = (/**
          * @return {?}
          */
         () => {
             if (this.isAddRequired) {
-                /** @type {?} */
-                let isNewrecordFound = false;
-                for (let i = 0; i < this.dataSource.data.length; i++) {
-                    if (this.dataSource.data[i][this.uniqueIdentifier] <= 0) {
-                        isNewrecordFound = true;
-                        break;
-                    }
-                }
-                if (isNewrecordFound) {
+                this.isEditForm = false;
+                if (Object.keys(this.crudOpertaionForm.controls).length) {
                     return;
                 }
                 /** @type {?} */
-                const cols = [this.uniqueIdentifier, ...this.displayedColumns, ...this.editableFields];
-                /** @type {?} */
-                let newRow = {};
-                newRow[this.uniqueIdentifier] = 0;
+                let crudFormModel = {};
+                crudFormModel[this.uniqueIdentifier] = "";
                 this.crudOpertaionForm = this.fb.group({});
-                cols.forEach((/**
+                this.editableFields.forEach((/**
                  * @param {?} col
                  * @return {?}
                  */
                 (col) => {
-                    if (col && col.toLowerCase() !== 'actions') {
-                        if (col && col.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
-                            newRow[col] = 0;
-                            this.crudOpertaionForm.addControl(col, new FormControl(0, (this.requiredField && this.requiredField.indexOf(col) >= 0) ? Validators.required : null));
+                    if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
+                        if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
+                            crudFormModel[col.valueProperty] = 0;
+                            this.crudOpertaionForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
                         }
                         else {
-                            newRow[col] = '';
-                            this.crudOpertaionForm.addControl(col, new FormControl('', (this.requiredField && this.requiredField.indexOf(col) >= 0) ? Validators.required : null));
+                            crudFormModel[col.name] = '';
+                            if (col.fieldType == this.fieldsType.dropdown) {
+                                crudFormModel[((/** @type {?} */ (col))).viewValue] = '';
+                                this.crudOpertaionForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
+                                if (((/** @type {?} */ (col))).isApplyChangeEvent) {
+                                    /** @type {?} */
+                                    const control = (/** @type {?} */ (col));
+                                    /** @type {?} */
+                                    const formControlUpdater = this.formControlUpdater;
+                                    this.crudOpertaionForm.get(col.name).valueChanges.subscribe((/**
+                                     * @param {?} data
+                                     * @return {?}
+                                     */
+                                    (data) => {
+                                        this.onChangeRegister(this.dataSource.data);
+                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableColumns, data: data, control: control, form: this.crudOpertaionForm });
+                                    }));
+                                }
+                            }
+                            else if (col.fieldType == this.fieldsType.checkbox) {
+                                this.crudOpertaionForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
+                            }
+                            else {
+                                this.crudOpertaionForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
+                            }
                         }
                     }
                 }));
+                this.registerFormValueChange(this.crudOpertaionForm);
                 /** @type {?} */
                 const data = this.dataSource.data;
-                data.unshift(newRow);
-                this.expandedElement = newRow;
+                data.unshift(crudFormModel);
+                this.expandedElement = crudFormModel;
                 this.dataSource.data = [...data];
+                this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
             }
         });
         this.deleteRow = (/**
@@ -10640,35 +11160,58 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (row) => {
+            if (this.deleteRequest) {
+                /** @type {?} */
+                const options = {
+                    title: this.config.configservice.Resource.deleteTitle,
+                    message: this.config.configservice.Resource.confirmDeleteMsg,
+                    cancelText: this.config.configservice.Resource.cancelButtonText,
+                    confirmText: this.config.configservice.Resource.confirmTitle
+                };
+                this.confirmationDialogService.confirm(options);
+                this.confirmationDialogService.confirmed().subscribe((/**
+                 * @param {?} confirmed
+                 * @return {?}
+                 */
+                confirmed => {
+                    if (confirmed) {
+                        this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((/**
+                         * @param {?} response
+                         * @return {?}
+                         */
+                        (response) => {
+                            if (response == true) {
+                                this.removeRowFromDataSource(row);
+                                this.data = [...this.dataSource.data];
+                                this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+                                this.messageService.Success(this.resource.deleteSuccess);
+                            }
+                            else {
+                                this.messageService.Error(response);
+                            }
+                        }));
+                    }
+                }));
+            }
+            else {
+                this.removeRowFromDataSource(row);
+                this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+                this.onChangeRegister(this.dataSource.data);
+                // After Delete Event Emitter
+                this.formControlUpdater.emit({ action: EAction.DELETE, columns: this.editableColumns, data: row });
+            }
+        });
+        this.removeRowFromDataSource = (/**
+         * @param {?} row
+         * @return {?}
+         */
+        (row) => {
             /** @type {?} */
-            const options = {
-                title: this.config.configservice.Resource.deleteTitle,
-                message: this.config.configservice.Resource.confirmDeleteMsg,
-                cancelText: this.config.configservice.Resource.cancelButtonText,
-                confirmText: this.config.configservice.Resource.confirmTitle
-            };
-            this.confirmationDialogService.confirm(options);
-            this.confirmationDialogService.confirmed().subscribe((/**
-             * @param {?} confirmed
-             * @return {?}
-             */
-            confirmed => {
-                if (confirmed) {
-                    /** @type {?} */
-                    const index = this.dataSource.data.indexOf(row);
-                    this.dataSource.data.splice(index, 1);
-                    /** @type {?} */
-                    const data = this.dataSource.data;
-                    this.dataSource.data = [...data];
-                    this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((/**
-                     * @param {?} response
-                     * @return {?}
-                     */
-                    (response) => {
-                        this.messageService.Success(this.resource.deleteSuccess);
-                    }));
-                }
-            }));
+            const index = this.dataSource.data.indexOf(row);
+            this.dataSource.data.splice(index, 1);
+            /** @type {?} */
+            const data = this.dataSource.data;
+            this.dataSource.data = [...data];
         });
         this.rowsave = (/**
          * @param {?} row
@@ -10678,29 +11221,109 @@ class AssureCrudTableComponent {
             if (this.crudOpertaionForm.invalid) {
                 return false;
             }
+            // Befor Save Event Emitter
             /** @type {?} */
-            const Id = row[this.uniqueIdentifier];
-            this.helper.saveData(this.createRequest, this.crudOpertaionForm.getRawValue()).subscribe((/**
-             * @param {?} response
-             * @return {?}
-             */
-            (response) => {
-                if (response && response.errors.length === 0) {
+            let objDataToEmit = {
+                action: EAction.BEFORESAVE,
+                columns: this.editableColumns,
+                data: this.crudOpertaionForm.getRawValue(),
+                error: { isError: false, msg: "" },
+                form: this.crudOpertaionForm,
+                control: this.editableColumns.get(0)
+            };
+            this.formControlUpdater.emit(objDataToEmit);
+            if (!objDataToEmit.error.isError) {
+                if (!this.isEditForm) {
                     /** @type {?} */
-                    let j = 0;
-                    for (let i = 0; i < this.dataSource.data.length; i++) {
-                        if (this.dataSource.data[i][this.uniqueIdentifier] === Id) {
-                            this.dataSource.data[i] = response;
-                            j = i;
+                    const minUniqueIdentifier = Math.min.apply(null, this.dataSource.data.map((/**
+                     * @param {?} data
+                     * @return {?}
+                     */
+                    (data) => data[this.uniqueIdentifier])));
+                    if (minUniqueIdentifier < 0) {
+                        this.expandedElement[this.uniqueIdentifier] = minUniqueIdentifier - 1;
+                    }
+                    else {
+                        this.expandedElement[this.uniqueIdentifier] = -1;
+                    }
+                }
+                this.editableFields.forEach((/**
+                 * @param {?} col
+                 * @return {?}
+                 */
+                (col) => {
+                    if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase() && col.visible != false) {
+                        /** @type {?} */
+                        let row = this.crudOpertaionForm.getRawValue();
+                        if (col.fieldType == EFieldsType.dropdown) {
+                            /** @type {?} */
+                            let dropdownFieldProp = ((/** @type {?} */ (col)));
+                            /** @type {?} */
+                            let filteredRecord = ((/** @type {?} */ (dropdownFieldProp.options))).filter((/**
+                             * @param {?} option
+                             * @return {?}
+                             */
+                            option => { return option.value == row[dropdownFieldProp.name]; }));
+                            this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
+                            this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
+                        }
+                        else {
+                            this.expandedElement[col.name] = row[col.name];
                         }
                     }
-                    /** @type {?} */
-                    const data = this.dataSource.data;
-                    data[j] = response;
-                    this.dataSource.data = [...data];
-                    this.messageService.Success(this.resource.saveSuccess);
+                }));
+                this.customColumnRenderer.emit(this.expandedElement);
+                /** @type {?} */
+                let serverRequest = undefined;
+                /** @type {?} */
+                const data = this.dataSource.data;
+                if (this.selectedRowIndex > -1) {
+                    serverRequest = this.editRequest;
+                    data[this.selectedRowIndex] = this.expandedElement;
                 }
-            }));
+                else {
+                    serverRequest = this.createRequest;
+                }
+                if (serverRequest != null && this.expandedElement) {
+                    /** @type {?} */
+                    let selectedRowIndex = this.selectedRowIndex;
+                    this.helper.saveData(serverRequest, this.expandedElement).subscribe((/**
+                     * @param {?} response
+                     * @return {?}
+                     */
+                    (response) => {
+                        if (response == true) {
+                            if (selectedRowIndex > -1)
+                                this.dataSource.data = data;
+                            else
+                                this.getData();
+                            selectedRowIndex = -1;
+                            // After save Event Emitter
+                            this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableColumns, data: this.expandedElement });
+                            this.messageService.Success(this.resource.saveSuccess);
+                        }
+                        else {
+                            this.messageService.Error(response);
+                        }
+                    }));
+                }
+                else {
+                    this.dataSource.data = data;
+                    // After save Event Emitter
+                    this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableColumns, data: this.expandedElement });
+                    // For save and continue future implementation
+                    //this.addRow();
+                }
+                // for Save
+                this.expandedElement = null;
+                this.onChangeRegister(data);
+                this.crudOpertaionForm = this.fb.group({});
+            }
+            else {
+                this.messageService.Error(objDataToEmit.error.msg);
+                return false;
+            }
+            this.isEditForm = false;
         });
         this.closeExpandRow = (/**
          * @param {?} row
@@ -10709,7 +11332,7 @@ class AssureCrudTableComponent {
         (row) => {
             this.expandedElement = null;
             this.crudOpertaionForm = this.fb.group({});
-            if (!this.isEditRequired) {
+            if (!this.isEditForm) {
                 /** @type {?} */
                 let dataDef = [...this.dataSource.data];
                 /** @type {?} */
@@ -10725,48 +11348,86 @@ class AssureCrudTableComponent {
                 dataDef.splice(index, 1);
                 this.dataSource.data = [...dataDef];
             }
+            else {
+                this.isEditForm = false;
+            }
+            this.tableHeight = this.crudHelper.calculateFormHeight(false, this.tableHeight);
         });
         this.expandRow = (/**
+         * @param {?} index
          * @param {?} row
          * @return {?}
          */
-        (row) => {
-            this.expandedElement = this.expandedElement === row ? null : row;
-            if (this.expandedElement === null) {
-                this.crudOpertaionForm = this.fb.group({});
+        (index, row) => {
+            if (Object.keys(this.crudOpertaionForm.controls).length) {
+                /** @type {?} */
+                let dataDef = [...this.dataSource.data];
+                dataDef.splice(0, 1);
+                this.dataSource.data = [...dataDef];
             }
-            else {
-                this.crudOpertaionForm = this.fb.group({});
+            this.isEditForm = true;
+            this.selectedRowIndex = this.dataSource.filteredData.indexOf(row);
+            this.expandedElement = this.expandedElement === row ? null : row;
+            this.crudOpertaionForm = this.fb.group({});
+            if (!(this.expandedElement === null)) {
                 this.crudOpertaionForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
                 this.editableFields.forEach((/**
-                 * @param {?} ctrl
+                 * @param {?} col
                  * @return {?}
                  */
-                (ctrl) => {
-                    this.crudOpertaionForm.addControl(ctrl, new FormControl(this.expandedElement[ctrl], (this.requiredField && this.requiredField.indexOf(ctrl) >= 0) ? Validators.required : null));
+                (col) => {
+                    if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
+                        if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
+                            this.expandedElement[col.valueProperty] = 0;
+                            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                        }
+                        else {
+                            this.expandedElement[col.name] = this.expandedElement[col.name];
+                            if (col.fieldType == this.fieldsType.dropdown) {
+                                this.expandedElement[((/** @type {?} */ (col))).viewValue] = this.expandedElement[((/** @type {?} */ (col))).viewValue];
+                            }
+                            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                        }
+                    }
                 }));
+                this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
             }
+            this.registerFormValueChange(this.crudOpertaionForm);
+            // Edit Event dispatcher
+            /** @type {?} */
+            let objDataToEmit = {
+                action: EAction.EDIT,
+                columns: this.editableColumns,
+                data: this.expandedElement,
+                error: { isError: false, msg: "" },
+                form: this.crudOpertaionForm,
+                control: this.editableColumns.get(0)
+            };
+            this.formControlUpdater.emit(objDataToEmit);
         });
         this.bindOptions = (/**
          * @return {?}
          */
         () => {
             this.displayedColumns = this.columns;
-            this.editableFields = this.editableColumns;
+            //this.editableFields = this.editableColumns;
+            this.editableFields = this.fieldOptions;
             this.crudOpertaionForm = this.fb.group({});
-            if (this.allowserverSideRequest) {
+            if (this.sourceRequest) {
                 this.getData();
             }
             else {
-                this.dataSource.data = this.data;
+                this.dataSource.data = [...this.data];
                 this.paginationOptions = this.pageSizeOptions; // page size options
                 this.dataSource.paginator = this.paginator; // pagination
                 this.loaded = true;
+                this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+                this.onChangeRegister(this.dataSource.data);
             }
             if (this.displayedColumns.length === 0) {
                 //// future Implementation
             }
-            if (this.editableFields.length === 0) {
+            if (this.editableFields.count() === 0) {
                 //// future Implementation
             }
         });
@@ -10780,8 +11441,39 @@ class AssureCrudTableComponent {
              */
             (response) => {
                 this.dataSource.data = response;
+                this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
             }));
         });
+        this.onBlur = (/**
+         * @param {?} data
+         * @return {?}
+         */
+        (data) => { });
+        /** @type {?} */
+        let url = '';
+        /** @type {?} */
+        let server = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        url = server + '/' + baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
+        this.gridStateRequest.url = url;
+        url = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        url = server + '/' + baseResourcePath.replace('{pageid}', '9112');
+        this.resourceRequest.url = url;
+    }
+    /**
+     * @return {?}
+     */
+    get state() {
+        return this.distributionValue;
+    }
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    set state(value) {
+        this.distributionValue = value;
+        this.stateChange.emit(value);
     }
     /**
      * @return {?}
@@ -10790,9 +11482,15 @@ class AssureCrudTableComponent {
         this.isSearchable = this.searchable; // search
         this.maxCharsInColumn = this.maxChar; // maximum charatcters in a column
         this.dataSource.data = [];
-        this.dataSource.paginator = this.paginator;
-        this.bindOptions();
         this.globalResource = this.config.configservice.Resource;
+        this.saveIconName = this.createRequest ? 'save' : 'done';
+    }
+    /**
+     * @return {?}
+     */
+    ngAfterViewInit() {
+        this.dataSource.paginator = this.paginator;
+        this.dataSource.sort = this.sort;
     }
     // Search
     /**
@@ -10825,12 +11523,7 @@ class AssureCrudTableComponent {
      */
     formatDate(date) {
         /** @type {?} */
-        var monthNames = [
-            "January", "February", "March",
-            "April", "May", "June", "July",
-            "August", "September", "October",
-            "November", "December"
-        ];
+        var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         /** @type {?} */
         var day = date.getDate();
         /** @type {?} */
@@ -10887,8 +11580,8 @@ class AssureCrudTableComponent {
         /** @type {?} */
         const index = this.data.indexOf(elementToBeDeleted);
         if (index !== -1) {
-            this.data.splice(index, 1); // remove element
-            this.dataSource.data = this.data; // update table
+            this.data.splice(index, 1);
+            this.dataSource.data = this.data;
         }
     }
     // Highlight row on edit click
@@ -10899,6 +11592,48 @@ class AssureCrudTableComponent {
     highlight(row) {
         this.selectedRowIndex = row.id;
     }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    writeValue(val) {
+        this.displayedColumns = this.columns;
+        this.editableFields = this.editableColumns;
+        this.crudOpertaionForm = this.fb.group({});
+        if (this.sourceRequest) {
+            this.getData();
+        }
+        else {
+            this.data = val;
+            this.dataSource.data = [...this.data];
+            this.paginationOptions = this.pageSizeOptions; // page size options
+            this.loaded = true;
+            this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+        }
+        this.fieldOptions = this.editableColumns.map((/**
+         * @param {?} obj
+         * @return {?}
+         */
+        obj => (Object.assign({}, obj))));
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnChange(fn) {
+        this.onChangeRegister = fn;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnTouched(fn) { }
+    /**
+     * @param {?} e
+     * @param {?} value
+     * @return {?}
+     */
+    onChange(e, value) { }
     // UI toast notifications
     /**
      * @param {?} status
@@ -10908,12 +11643,42 @@ class AssureCrudTableComponent {
     UI_notifications(status, message) {
         this.closeEdit('UI_notifications');
     }
+    /**
+     * @param {?} formGroup
+     * @return {?}
+     */
+    registerFormValueChange(formGroup) {
+        if (!this.createRequest) {
+            formGroup.valueChanges.subscribe((/**
+             * @return {?}
+             */
+            () => {
+                /** @type {?} */
+                let objDataToEmit = {
+                    action: EAction.FORMDIRTY,
+                    columns: this.editableColumns,
+                    data: this.crudOpertaionForm.getRawValue(),
+                    error: { isError: false, msg: "" },
+                    form: this.crudOpertaionForm,
+                    control: this.editableColumns.get(0)
+                };
+                this.formControlUpdater.emit(objDataToEmit);
+            }));
+        }
+    }
 }
 AssureCrudTableComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-crud-table',
-                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > {{resource[column]}}\r\n      <div id=\"addRowDv\" class=\"row-create table-icons\" *ngIf=\"isAddRequired && last\">\r\n        <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n        </dxc-claims-button>\r\n        <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n        </dxc-claims-button>\r\n      </div>\r\n    </th>\r\n    <td tabindex=\"0\" mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='actions')\">{{element[column]}}</p>\r\n      <div class=\"example-button-row expand-row-class\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired\">\r\n            <dxc-claims-button iconname=\"create\" (onclick)=\"expandRow(element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier]>0\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\" \r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.length !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button iconname=\"save\" [title]=\"globalResource.save\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a href=\"javascript:void(0);\" [matTooltip]=\"globalResource.close\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary close-icon\"\r\n              (click)=\"closeExpandRow(element)\">\r\n              <span class=\"closeIcon ng-star-inserted\"><svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"\r\n                  xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path\r\n                    d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n                  </path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg></span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <div class=\"col-md-4\">\r\n\t\t\t  <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div>\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns;\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
-                providers: [CrudTableService],
+                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > \r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container button-margin\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td tabindex=\"0\" mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{element[column]}} {{j}}</p>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button iconname=\"{{this.saveIconName}}\" [title]=\"this.saveIconName ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a href=\"javascript:void(0);\" [matTooltip]=\"globalResource.close\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4\"\r\n              (click)=\"closeExpandRow(element)\" >\r\n              <span class=\"closeIcon ng-star-inserted\"><svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"\r\n                  xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path\r\n                    d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n                  </path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg></span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput formControlName=\"{{editField.name}}\" [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" [formControlName]=\"editField.name\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-date formControlName=\"{{editField.name}}\" iconSrc=\"editField.iconSrc\" value=\"\" format=\"{{editField.format}}\" [attr.aria-disabled]=\"editField.disabled\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-date>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns;\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
+                providers: [CrudTableService, {
+                        provide: NG_VALUE_ACCESSOR,
+                        useExisting: forwardRef((/**
+                         * @return {?}
+                         */
+                        () => AssureCrudTableComponent)),
+                        multi: true
+                    }],
                 animations: [
                     trigger('detailExpand', [
                         state('collapsed', style({ height: '0px', minHeight: '0' })),
@@ -10921,7 +11686,7 @@ AssureCrudTableComponent.decorators = [
                         transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
                     ]),
                 ],
-                styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative}.form-width{width:100%}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;padding-right:2%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{max-height:200px;overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:5px;height:5px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}"]
+                styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative!important}.form-width{width:100%}.form-height{max-height:290px}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;width:10%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:5px;height:5px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}td.mat-cell:last-of-type,td.mat-footer-cell:last-of-type,th.mat-header-cell:last-of-type{padding-right:2%}"]
             }] }
 ];
 /** @nocollapse */
@@ -10931,7 +11696,8 @@ AssureCrudTableComponent.ctorParameters = () => [
     { type: CrudTableService },
     { type: MessageService },
     { type: ConfirmationDialogService },
-    { type: ConfigurationsetupService }
+    { type: ConfigurationsetupService },
+    { type: CrudGridHelper }
 ];
 AssureCrudTableComponent.propDecorators = {
     data: [{ type: Input }],
@@ -10955,7 +11721,12 @@ AssureCrudTableComponent.propDecorators = {
     uniqueIdentifier: [{ type: Input }],
     resource: [{ type: Input }],
     action: [{ type: Output }],
-    paginator: [{ type: ViewChild, args: [MatPaginator, { read: ElementRef, static: false },] }]
+    customColumnRenderer: [{ type: Output }],
+    formControlUpdater: [{ type: Output }],
+    stateChange: [{ type: Output }],
+    state: [{ type: Input }],
+    paginator: [{ type: ViewChild, args: [MatPaginator, { static: false },] }],
+    sort: [{ type: ViewChild, args: [MatSort, { static: false },] }]
 };
 if (false) {
     /** @type {?} */
@@ -11001,7 +11772,15 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.action;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.customColumnRenderer;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.formControlUpdater;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.stateChange;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.paginator;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.sort;
     /** @type {?} */
     AssureCrudTableComponent.prototype.crudOpertaionForm;
     /** @type {?} */
@@ -11033,15 +11812,48 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.dataSource;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.fieldsType;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.globalResource;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.isUnSavedData;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.gridStateRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.resourceRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.lookupMode;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.GridModeValues;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.lookupType;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.distributionValue;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.isEditForm;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.objDataToEmit;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.fieldOptions;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.tableHeight;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.saveIconName;
     /** @type {?} */
     AssureCrudTableComponent.prototype.reload;
     /** @type {?} */
     AssureCrudTableComponent.prototype.setDataSourceAttributes;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.onChangeRegister;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.addRow;
     /** @type {?} */
     AssureCrudTableComponent.prototype.deleteRow;
+    /**
+     * @type {?}
+     * @private
+     */
+    AssureCrudTableComponent.prototype.removeRowFromDataSource;
     /** @type {?} */
     AssureCrudTableComponent.prototype.rowsave;
     /** @type {?} */
@@ -11052,6 +11864,8 @@ if (false) {
     AssureCrudTableComponent.prototype.bindOptions;
     /** @type {?} */
     AssureCrudTableComponent.prototype.getData;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.onBlur;
     /**
      * @type {?}
      * @private
@@ -11079,6 +11893,11 @@ if (false) {
      * @private
      */
     AssureCrudTableComponent.prototype.config;
+    /**
+     * @type {?}
+     * @private
+     */
+    AssureCrudTableComponent.prototype.crudHelper;
 }
 
 /**
@@ -11092,7 +11911,8 @@ class CrudTableModule {
      */
     static forRoot() {
         return {
-            ngModule: CrudTableModule
+            ngModule: CrudTableModule,
+            providers: [CrudGridHelper]
         };
     }
 }
@@ -11107,39 +11927,13 @@ CrudTableModule.decorators = [
                     ReactiveFormsModule,
                     ButtonModule,
                     TextinputModule,
-                    LabelModule
+                    DropdownModule,
+                    DxcDateModule,
+                    LabelModule,
+                    LookupModule,
+                    CheckboxModule
                 ],
                 exports: [AssureCrudTableComponent]
-            },] }
-];
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/confirmation-dialog/confirmation-dialog.module.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-class ConfirmationDialogModule {
-    /**
-     * @return {?}
-     */
-    static forRoot() {
-        return {
-            ngModule: ConfirmationDialogModule,
-            providers: [ConfirmationDialogService]
-        };
-    }
-}
-ConfirmationDialogModule.decorators = [
-    { type: NgModule, args: [{
-                declarations: [ConfirmationDialogComponent],
-                imports: [
-                    CommonModule,
-                    MatDialogModule,
-                    MatTooltipModule,
-                    MatButtonModule
-                ],
-                exports: [ConfirmationDialogComponent],
-                entryComponents: [ConfirmationDialogComponent]
             },] }
 ];
 
@@ -11612,6 +12406,7 @@ class ToolbarComponent {
      */
     constructor(configService) {
         this.configService = configService;
+        this.allowSearch = true;
         this.onClick = (/**
          * @param {?} event
          * @return {?}
@@ -11620,6 +12415,7 @@ class ToolbarComponent {
             this.onclick.emit(event);
         });
         this.onclick = new EventEmitter();
+        this.searchClick = new EventEmitter();
     }
     /**
      * @return {?}
@@ -11628,12 +12424,19 @@ class ToolbarComponent {
         this.buttonMapping = this.configService.configservice.ButtonIcon;
         this.resources = this.configService.configservice.Resource;
     }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    onInput(event) {
+        this.searchClick.emit(event.target.value);
+    }
 }
 ToolbarComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-toolbar',
-                template: "<ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n  <dxc-claims-button *ngIf=\"\r\n  buttonMapping[btn.rel.toLowerCase()] !== undefined && buttonMapping[btn.rel] !==''\"\r\n    [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n    [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n    [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n    [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\"\r\n    [title]=\"resources[btn.rel.toLowerCase()]\" [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\">\r\n  </dxc-claims-button>\r\n</ng-container>\r\n",
-                styles: [""]
+                template: "<div class=\"toolbarcontainer\">\r\n  <div id=\"search-1\" matTooltip=\"\" class=\"searchcontainer\">\r\n    <input type=\"search\" autocomplete=\"off\" placeholder=\"Search\" (input)=\"onInput($event)\">\r\n  </div>\r\n  <ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n    <dxc-claims-button *ngIf=\"\r\n    buttonMapping[btn.rel.toLowerCase()] !== undefined && buttonMapping[btn.rel] !==''\"\r\n      [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n      [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n      [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n      [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\"\r\n      [title]=\"resources[btn.rel.toLowerCase()]\" [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\">\r\n    </dxc-claims-button>\r\n  </ng-container>\r\n</div>\r\n",
+                styles: [".toolbarcontainer{float:right;display:-webkit-box;display:flex;padding:.2em}.searchcontainer{border:1px solid rgba(34,36,38,.15);border-radius:.4rem;background:#fff;line-height:30px;min-width:0;min-width:17px;height:37px;flex-shrink:0}"]
             }] }
 ];
 /** @nocollapse */
@@ -11642,13 +12445,19 @@ ToolbarComponent.ctorParameters = () => [
 ];
 ToolbarComponent.propDecorators = {
     toolBarList: [{ type: Input }],
-    onclick: [{ type: Output }]
+    allowSearch: [{ type: Input }],
+    onclick: [{ type: Output }],
+    searchClick: [{ type: Output }]
 };
 if (false) {
     /** @type {?} */
     ToolbarComponent.prototype.toolBarList;
     /** @type {?} */
+    ToolbarComponent.prototype.allowSearch;
+    /** @type {?} */
     ToolbarComponent.prototype.onclick;
+    /** @type {?} */
+    ToolbarComponent.prototype.searchClick;
     /** @type {?} */
     ToolbarComponent.prototype.buttonMapping;
     /** @type {?} */
@@ -11690,6 +12499,437 @@ ToolbarModule.decorators = [
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/search/search.pipe.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class SearchPipe {
+    /**
+     * @param {?} items
+     * @param {?} searchelement
+     * @param {?} term
+     * @return {?}
+     */
+    transform(items, searchelement, term) {
+        return items.filter((/**
+         * @param {?} item
+         * @return {?}
+         */
+        item => item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1));
+    }
+}
+SearchPipe.decorators = [
+    { type: Pipe, args: [{
+                name: 'searchBy'
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/search/search.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class SearchModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: SearchModule
+        };
+    }
+}
+SearchModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule
+                ],
+                declarations: [SearchPipe],
+                exports: [SearchPipe]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/sort/sort.pipe.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class SortByPipe {
+    /**
+     * @param {?} value
+     * @param {?=} order
+     * @param {?=} column
+     * @return {?}
+     */
+    transform(value, order = '', column = '') {
+        if (value === undefined || !value || order === '' || !order) {
+            return value;
+        } // no array
+        // no array
+        /** @type {?} */
+        const valueArray = value.toArray();
+        if (valueArray.length <= 1) {
+            return value;
+        }
+        if (!column || column === '') {
+            if (order === 'asc') {
+                return value.sort();
+            }
+            else {
+                return value.sort().reverse();
+            }
+        }
+        return orderBy(valueArray, [column], [order]);
+    }
+}
+SortByPipe.decorators = [
+    { type: Pipe, args: [{ name: 'sortBy' },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/sort/sort.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class SortModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: SortModule
+        };
+    }
+}
+SortModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule
+                ],
+                declarations: [SortByPipe],
+                exports: [SortByPipe]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/resource/resource.pipe.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ResourcePipe {
+    /**
+     * @param {?} value
+     * @param {?} key
+     * @return {?}
+     */
+    transform(value, key) {
+        if (value !== undefined && value !== null) {
+            return value[key].description;
+        }
+    }
+}
+ResourcePipe.decorators = [
+    { type: Pipe, args: [{
+                name: 'resource'
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/resource/resource.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ResourceModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ResourceModule
+        };
+    }
+}
+ResourceModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule
+                ],
+                declarations: [ResourcePipe],
+                exports: [ResourcePipe]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/confirmation-dialog/confirmation-dialog.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ConfirmationDialogModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ConfirmationDialogModule,
+            providers: [ConfirmationDialogService]
+        };
+    }
+}
+ConfirmationDialogModule.decorators = [
+    { type: NgModule, args: [{
+                declarations: [ConfirmationDialogComponent],
+                imports: [
+                    CommonModule,
+                    MatDialogModule,
+                    MatTooltipModule,
+                    MatButtonModule
+                ],
+                exports: [ConfirmationDialogComponent],
+                entryComponents: [ConfirmationDialogComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/datepicker/datepicker.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+const moment = moment_;
+class DatepickerComponent {
+    constructor() {
+        this.disabled = false;
+        this.view = 'month';
+        this.seletiondisabled = false;
+        this.startDate = new Date();
+        this.label = '';
+        this.iconSrc = '';
+        this.size = 'fillParent';
+        this.name = '';
+        this.defaultDateChange = new EventEmitter();
+        this._format = 'DD/MM/YYYY';
+        this.userDate = moment(new Date('09092020')).format('DD/MM/YYYY');
+        this.onTouched = (/**
+         * @return {?}
+         */
+        () => { });
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        (val) => {
+        });
+        /** @type {?} */
+        const currentYear = new Date().getFullYear();
+        this.min = new Date(currentYear - 100, 0, 1);
+        this.max = new Date(currentYear + 100, 11, 31);
+    }
+    /**
+     * @return {?}
+     */
+    get Date() {
+        return this.userDate;
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    set Date(val) {
+        this.userDate = (!val ? '' : val);
+        // this.value = this.convertDateToControlFormat(val);
+        this.defaultDateChange.emit(this.Date);
+    }
+    /**
+     * @return {?}
+     */
+    get format() {
+        return this._format;
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    set format(val) {
+        this._format = val;
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    onChange(event) {
+        this.Date = event.stringValue;
+        // this.checkDate(event.dateValue);
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    writeValue(val) {
+        this.Date = val;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnChange(fn) {
+        this.onChangeRegister = fn;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnTouched(fn) {
+        this.onTouched = fn;
+    }
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    setDisabledState(value) {
+        this.disabled = value;
+    }
+    /**
+     * @private
+     * @param {?} date
+     * @return {?}
+     */
+    convertDateToControlFormat(date) {
+        /** @type {?} */
+        let returnDate = new Date();
+        if (date && date !== '') {
+            /** @type {?} */
+            const day = (date.substr(0, 2) === '' ? '00' : date.substr(0, 2));
+            /** @type {?} */
+            const month = (date.substr(2, 2) === '' ? '00' : date.substr(2, 2));
+            /** @type {?} */
+            const year = (date.substr(4, 4) === '' ? '0000' : date.substr(4, 4));
+            returnDate = new Date(parseInt(year), parseInt(month), parseInt(day), 0, 0, 0, 0);
+        }
+        return returnDate;
+    }
+    /**
+     * @private
+     * @param {?} dateValue
+     * @return {?}
+     */
+    convertDateToUserFormat(dateValue) {
+        /** @type {?} */
+        let returnDate = '';
+        if (dateValue && dateValue != null) {
+            /** @type {?} */
+            const month = dateValue.getMonth() < 10 ? '0' + dateValue.getMonth() : dateValue.getMonth();
+            /** @type {?} */
+            const day = dateValue.getDate() < 10 ? '0' + dateValue.getDate() : dateValue.getDate();
+            /** @type {?} */
+            const year = dateValue.getFullYear();
+            returnDate = `${day}${month}${year}`;
+        }
+        return returnDate;
+    }
+}
+DatepickerComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'dxc-claims-datepicker',
+                template: "<dxc-date [format]='_format' [iconSrc]=\"iconSrc\" [name]=\"name\"\r\n[disabled]=\"disabled\" [required]=\"required\" [size]=\"size\" [value]='Date' (onInputChange)=\"onChange($event)\">\r\n</dxc-date>\r\n",
+                providers: [{
+                        provide: NG_VALUE_ACCESSOR,
+                        useExisting: forwardRef((/**
+                         * @return {?}
+                         */
+                        () => DatepickerComponent)),
+                        multi: true
+                    }],
+                styles: [""]
+            }] }
+];
+/** @nocollapse */
+DatepickerComponent.ctorParameters = () => [];
+DatepickerComponent.propDecorators = {
+    disabled: [{ type: Input }],
+    view: [{ type: Input }],
+    seletiondisabled: [{ type: Input }],
+    startDate: [{ type: Input }],
+    min: [{ type: Input }],
+    max: [{ type: Input }],
+    label: [{ type: Input }],
+    iconSrc: [{ type: Input }],
+    required: [{ type: Input }],
+    size: [{ type: Input }],
+    name: [{ type: Input }],
+    defaultDateChange: [{ type: Output }],
+    Date: [{ type: Input }],
+    format: [{ type: Input }]
+};
+if (false) {
+    /** @type {?} */
+    DatepickerComponent.prototype.disabled;
+    /** @type {?} */
+    DatepickerComponent.prototype.view;
+    /** @type {?} */
+    DatepickerComponent.prototype.seletiondisabled;
+    /** @type {?} */
+    DatepickerComponent.prototype.startDate;
+    /** @type {?} */
+    DatepickerComponent.prototype.min;
+    /** @type {?} */
+    DatepickerComponent.prototype.max;
+    /** @type {?} */
+    DatepickerComponent.prototype.label;
+    /** @type {?} */
+    DatepickerComponent.prototype.iconSrc;
+    /** @type {?} */
+    DatepickerComponent.prototype.required;
+    /** @type {?} */
+    DatepickerComponent.prototype.size;
+    /** @type {?} */
+    DatepickerComponent.prototype.name;
+    /** @type {?} */
+    DatepickerComponent.prototype.defaultDateChange;
+    /** @type {?} */
+    DatepickerComponent.prototype._format;
+    /** @type {?} */
+    DatepickerComponent.prototype.userDate;
+    /** @type {?} */
+    DatepickerComponent.prototype.value;
+    /** @type {?} */
+    DatepickerComponent.prototype.onTouched;
+    /** @type {?} */
+    DatepickerComponent.prototype.onChangeRegister;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/datepicker/datepicker.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class DatepickerModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: DatepickerModule
+        };
+    }
+}
+DatepickerModule.decorators = [
+    { type: NgModule, args: [{
+                declarations: [DatepickerComponent],
+                imports: [
+                    CommonModule,
+                    FormsModule,
+                    DxcDateModule
+                ],
+                exports: [DatepickerComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: public-api.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -11700,5 +12940,5 @@ ToolbarModule.decorators = [
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 
-export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DialogModule, DropdownModule, EAction, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, RowSelectionType, SCREEN_SIZE, ServiceRequest, SizeDetectorModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DropdownComponent as ɵba, LabelComponent as ɵbb, TimepickerComponent as ɵbc, AssureCrudTableComponent as ɵbd, CrudTableService as ɵbe, ShowErrorsComponent as ɵbf, ConfirmationDialogComponent as ɵbg, AssurespinnerComponent as ɵbh, SizeDetectorComponent as ɵbi, ToolbarComponent as ɵbj, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, BaselookupComponent as ɵr, LookupService as ɵs, OrghlookupComponent as ɵt, OrghlookupService as ɵu, OrghlookupSearchComponent as ɵv, UserLookupComponent as ɵw, TreeComponent as ɵx, OrgTreeService as ɵy, DialogComponent as ɵz };
+export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SearchModule, SearchPipe, ServiceRequest, SizeDetectorModule, SortByPipe, SortModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, scheduledateURL, scheduledatedeleteURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DropdownComponent as ɵba, LabelComponent as ɵbb, TimepickerComponent as ɵbc, AssureCrudTableComponent as ɵbd, CrudTableService as ɵbe, CrudGridHelper as ɵbf, ShowErrorsComponent as ɵbg, AssurespinnerComponent as ɵbh, SizeDetectorComponent as ɵbi, ToolbarComponent as ɵbj, DatepickerComponent as ɵbk, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, BaselookupComponent as ɵr, LookupService as ɵs, OrghlookupComponent as ɵt, OrghlookupService as ɵu, OrghlookupSearchComponent as ɵv, UserLookupComponent as ɵw, TreeComponent as ɵx, OrgTreeService as ɵy, DialogComponent as ɵz };
 //# sourceMappingURL=dxc-claims-lib.js.map

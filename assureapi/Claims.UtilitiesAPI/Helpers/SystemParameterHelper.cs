@@ -22,8 +22,9 @@ namespace Claims.UtilitiesAPI.Helpers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
 
-    /// <summary>
+    // <summary>
     /// SystemParameter Helper Class.
     /// </summary>
     internal class SystemParameterHelper
@@ -248,15 +249,22 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
+        /// <summary>
+        /// Loads the drop down lists.
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">The object general system parameter.</param>
+        /// <param name="objUserLogin">The object user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="authToken">The authentication token.</param>
+        /// <param name="logger">The logger.</param>
         private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger logger)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Resources resoureItem = null;
-            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem = null;
 
             try
             {
+                JObject jobject = default(JObject);
                 using (var httpClient = new HttpClient())
                 {
                     httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
@@ -268,11 +276,11 @@ namespace Claims.UtilitiesAPI.Helpers
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("pages/574/resources");
+                    var response = httpClient.GetAsync("pages/574/resources?format=all");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
-                            resoureItem = JsonConvert.DeserializeObject<Resources>(response.Result.Content.ReadAsStringAsync().Result);
+                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
                         }
                         else
                         {
@@ -285,7 +293,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     }
                 }
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("incidentCollection")).ToDictionary(x => x.Key, x => x.Value);
+                var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+
+                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("incidentCollection")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -293,17 +303,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "incidentCollection:option1":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "incidentCollection:option2":
                             objItem.value = -1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "incidentCollection:option3":
                             objItem.value = -2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -315,7 +325,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -323,47 +333,47 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "orgLevel:option1":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option2":
                             objItem.value = 1005;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option3":
                             objItem.value = 1006;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option4":
                             objItem.value = 1007;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option5":
                             objItem.value = 1008;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option6":
                             objItem.value = 1009;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option7":
                             objItem.value = 1010;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option8":
                             objItem.value = 1011;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "orgLevel:option9":
                             objItem.value = 1012;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -375,7 +385,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("claimLob")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimLob")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -383,17 +393,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "claimLob:option1":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "claimLob:option2":
                             objItem.value = 241;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "claimLob:option3":
                             objItem.value = 242;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -405,7 +415,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("ehnNotesSortList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("ehnNotesSortList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -413,22 +423,22 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "ehnNotesSortList:option1":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "ehnNotesSortList:option2":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "ehnNotesSortList:option3":
                             objItem.value = 2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "ehnNotesSortList:option4":
                             objItem.value = 3;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -440,7 +450,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("finHistoryEvalList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("finHistoryEvalList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -448,12 +458,12 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "finHistoryEvalList:option1":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "finHistoryEvalList:option2":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -465,7 +475,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("autoPopulateClaimList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("autoPopulateClaimList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -473,17 +483,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "autoPopulateClaimList:option0":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "autoPopulateClaimList:option1":
                             objItem.value = 3;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "autoPopulateClaimList:option2":
                             objItem.value = 2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -495,7 +505,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("searchExternalPolicyList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("searchExternalPolicyList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -503,12 +513,12 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "searchExternalPolicyList:option1":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "searchExternalPolicyList:option2":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -520,7 +530,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("taskManagerEmailList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("taskManagerEmailList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -528,17 +538,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "taskManagerEmailList:option0":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "taskManagerEmailList:option1":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "taskManagerEmailList:option2":
                             objItem.value = 2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -550,7 +560,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("jurisInPolicyTrackingList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisInPolicyTrackingList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -558,17 +568,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "jurisInPolicyTrackingList:option0":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "jurisInPolicyTrackingList:option1":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "jurisInPolicyTrackingList:option2":
                             objItem.value = 2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -580,7 +590,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("autoAssignAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("autoAssignAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -588,17 +598,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "autoAssignAdjusterList:option0":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "autoAssignAdjusterList:option1":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "autoAssignAdjusterList:option2":
                             objItem.value = 2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -610,7 +620,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -618,12 +628,12 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "fasSystemList:option0":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "fasSystemList:option1":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                     }
@@ -633,7 +643,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
@@ -641,17 +651,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         case "fasLocationList:option0":
                             objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "fasLocationList:option1":
                             objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "fasLocationList:option2":
                             objItem.value = 2;
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:

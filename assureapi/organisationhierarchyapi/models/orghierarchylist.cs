@@ -7,6 +7,7 @@ namespace Claims.OrganisationHierarchyAPI.Models
 {
     using Claims.Models;
     using Newtonsoft.Json;
+    using Claims.Models;
     using System.Collections.Generic;
 
     /// <summary>

@@ -70,7 +70,8 @@ namespace Claims.Common
         /// <param name="httpContext">The HTTP context.</param>
         /// <param name="totalRecordCount">The total record count.</param>
         /// <param name="configuration">The configuration.</param>
-        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize, IHttpContextAccessor httpContext, long totalRecordCount, IConfiguration configuration)
+        /// <param name="format">The format.</param>
+        public PageLinkBuilder(Dictionary<string, string> requestParams, int pageNo, int pageSize, IHttpContextAccessor httpContext, long totalRecordCount, IConfiguration configuration, string format = "")
         {
             // Determine total number of pages
             var pageCount = totalRecordCount > 0
@@ -86,23 +87,27 @@ namespace Claims.Common
             var scheme = CommonFunctions.GetServerRequestScheme(configuration, isHttps);
             string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent(), request.Request.PathBase.ToUriComponent(), request.Request.Path.ToUriComponent());
 
-            this.Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo, pageSize, totalRecordCount));
-            if (totalRecordCount > 0)
-            {
-                this.FirstPage = string.Concat(baseRequestUrl, this.PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
-            }
-            if (totalRecordCount > 0 && (pageNo+1 != pageCount))
-            {
-                this.LastPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageCount - 1, pageSize, totalRecordCount));
-            }
-            if (pageNo >= 1)
-            {
-                this.PreviousPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo - 1, pageSize, totalRecordCount));
-            }
+            this.Self = requestParams.Count == 0 ? baseRequestUrl : string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo, pageSize, totalRecordCount, format));
 
-            if (pageNo < pageCount - 1)
+            if (!format.Equals("all", StringComparison.InvariantCultureIgnoreCase))
             {
-                this.NextPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo + 1, pageSize, totalRecordCount));
+                if (totalRecordCount > 0)
+                {
+                    this.FirstPage = string.Concat(baseRequestUrl, this.PagingFromQueryStringHoFirst(requestParams, 0, pageSize));
+                }
+                if (totalRecordCount > 0 && (pageNo + 1 != pageCount))
+                {
+                    this.LastPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageCount - 1, pageSize, totalRecordCount));
+                }
+                if (pageNo >= 1)
+                {
+                    this.PreviousPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo - 1, pageSize, totalRecordCount));
+                }
+
+                if (pageNo < pageCount - 1)
+                {
+                    this.NextPage = string.Concat(baseRequestUrl, this.PagingFromQueryString(requestParams, pageNo + 1, pageSize, totalRecordCount));
+                }
             }
         }
 
@@ -125,7 +130,7 @@ namespace Claims.Common
         /// <param name="requestParams">The request parameters.</param>
         /// <param name="pageNo">The page no.</param>
         /// <returns>the string value.</returns>
-        public string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo, int pageSize, long count = 0)
+        public string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo, int pageSize, long count = 0, string format = "")
         {
             bool countExist = requestParams.ContainsKey("_count");
             bool numExist = requestParams.ContainsKey("_num");
@@ -137,14 +142,19 @@ namespace Claims.Common
             {
                 requestParams.Add("_count", count.ToString());
             }
-            if (numExist)
+
+            if (!format.Equals("all", StringComparison.InvariantCultureIgnoreCase))
             {
-                requestParams["_num"] = pageSize.ToString();
+                if (numExist)
+                {
+                    requestParams["_num"] = pageSize.ToString();
+                }
+                else
+                {
+                    requestParams.Add("_num", pageSize.ToString());
+                }
             }
-            else
-            {
-                requestParams.Add("_num", pageSize.ToString());
-            }
+
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
             {
@@ -154,9 +164,12 @@ namespace Claims.Common
                 }
                 else
                 {
-                    if (!((pageNo * pageSize) == 0))
+                    if (!format.Equals("all", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        sb.Append(obj.Key + "=" + ((pageNo * pageSize) == 0 ? 0 : ((pageNo * pageSize) + 1)) + "&");
+                        if (!((pageNo * pageSize) == 0))
+                        {
+                            sb.Append(obj.Key + "=" + ((pageNo * pageSize) == 0 ? 0 : ((pageNo * pageSize) + 1)) + "&");
+                        }
                     }
                 }
             }

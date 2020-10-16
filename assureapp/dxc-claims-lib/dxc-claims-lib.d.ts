@@ -6,11 +6,11 @@ export { AssurespinnerComponent as ɵbh } from './lib/components/assurespinner/a
 export { BaseComponent as ɵc } from './lib/components/basecomponent';
 export { ButtonComponent as ɵj } from './lib/components/button/button.component';
 export { CheckboxComponent as ɵk } from './lib/components/checkbox/checkbox.component';
-export { ConfirmationDialogComponent as ɵbg } from './lib/components/confirmation-dialog/confirmation-dialog.component';
 export { AssureCrudTableComponent as ɵbd } from './lib/components/crud-table/crud-table.component';
+export { DatepickerComponent as ɵbk } from './lib/components/datepicker/datepicker.component';
 export { DialogComponent as ɵz } from './lib/components/dialog/dialog.component';
 export { DropdownComponent as ɵba } from './lib/components/dropdown/dropdown.component';
-export { ShowErrorsComponent as ɵbf } from './lib/components/error-template.component';
+export { ShowErrorsComponent as ɵbg } from './lib/components/error-template.component';
 export { CellrenderComponent as ɵf } from './lib/components/grid/cellrender/cellrender.component';
 export { GridComponent as ɵb } from './lib/components/grid/grid.component';
 export { SimplecellclickComponent as ɵh } from './lib/components/grid/simplecellclickrenderer/simplecellclick.component';
@@ -31,6 +31,7 @@ export { TextinputComponent as ɵl } from './lib/components/textinput/textinput.
 export { TimepickerComponent as ɵbc } from './lib/components/timepicker/timepicker.component';
 export { ToolbarComponent as ɵbj } from './lib/components/toolbar/toolbar.component';
 export { TreeComponent as ɵx } from './lib/components/tree/tree.component';
+export { CrudGridHelper as ɵbf } from './lib/helpers/crud-grid/crud-grid-helper';
 export { Helper as ɵe } from './lib/helpers/grid/helper';
 export { CssUtils as ɵn } from './lib/scss/utils';
 export { CrudTableService as ɵbe } from './lib/services/crud-table/crud-table.service';

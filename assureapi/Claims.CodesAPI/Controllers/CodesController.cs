@@ -144,24 +144,6 @@ namespace Claims.CodesAPI.Controllers
         /// </summary>
         private string dsnName = string.Empty;
 
-        private string SecurityConnectionString
-        {
-            get => this.connectionStringKeys.RMXSecurity;
-        }
-
-        private string ViewConnectionString
-        {
-            get => this.connectionStringKeys.ViewDataSource;
-        }
-
-        private string SessionConnectionString
-        {
-            get
-            {
-                return this.connectionStringKeys.SessionDataSource;
-            }
-        }
-
         /// <summary>
         /// The Codes Action.
         /// </summary>

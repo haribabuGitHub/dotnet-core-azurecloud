@@ -1,0 +1,25 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblDupPayCheck'" id="lbl_dupPayCheck"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="dupPayCheck" id="dupPayCheck" arialabelledby="lbl_dupPayCheck">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblDupCriteria'" id="lbl_dupCriteria"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="dupCriteriaList" formControlName="dupCriteria" id="dupCriteria" arialabelledby="lbl_dupCriteria">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblProhibitDupSaveCheck'" id="lbl_prohibitDupSaveCheck"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prohibitDupSaveCheck" id="prohibitDupSaveCheck" arialabelledby="lbl_prohibitDupSaveCheck">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

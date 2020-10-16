@@ -1,0 +1,242 @@
+import { Component, OnInit, Input } from '@angular/core';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
+import { List } from 'immutable';
+import { delay } from 'rxjs/operators';
+
+//import { GlobalSearchService } from './../../core/services/global-search.service';
+import { PaymentParameterService } from './helper.service';
+import { MessageService, ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
+
+enum Tab {
+  check,
+  reserves,
+  payment,
+  funds,
+}
+
+@Component({
+  selector: 'app-paymentparameter',
+  templateUrl: './paymentparameter.component.html',
+  styleUrls: ['./paymentparameter.component.scss'],
+  providers: [PaymentParameterService]
+})
+export class PaymentparameterComponent implements OnInit {
+  @Input() functionToCall: Function;
+
+  public claimsForm: FormGroup;
+  resources: any;
+  checkList: List<any>;
+  paymentList: List<any>;
+  fundsList: List<any>;
+  reservesList: List<any>;
+  tabList = Tab;
+  currentSelectionSection: any;
+  selectedSectionName = '';
+  isFormDataLoaded = false;
+  toolbarList: Array<any>;
+  hideSection = false;
+  size;
+  searchTerm = '';
+  searchConfig = { separateWordSearch: false };
+  isformValid = true;
+
+  constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
+    private resizeSvc: ResizeService, private config: ConfigurationsetupService
+  ) {
+    this.resizeSvc.onResize$
+      .pipe(delay(0))
+      .subscribe(x => {
+        this.size = x;
+        if (x >= 2) {
+          this.hideSection = false;
+        } else {
+          this.hideSection = true;
+        }
+      });
+  }
+
+  changedisplay = () => {
+    this.hideSection = !this.hideSection;
+  }
+
+  ngOnInit() {
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+
+    this.claimsForm = this.helper.createFormBuilder();
+    this.helper.getResource().subscribe((response) => {
+      this.resources = response._embedded.pageResources;
+      this.bindControlOptions(this.resources);
+    });
+    this.helper.getSettings().subscribe((response) => {
+      this.helper.setFormBuilder(response);
+      this.bindControl(response);
+      this.setControlCustomProperties();
+      this.isFormDataLoaded = true
+      this.disableControls();
+    });
+  }
+
+  bindControlOptions = (resource: { [key: string]: string }) => {
+    this.checkList = this.helper.getCheckList(resource);
+    this.reservesList = this.helper.getReservesList(resource);
+    this.paymentList = this.helper.getPaymentList(resource);
+    this.fundsList = this.helper.getFundsList(resource);
+    this.currentSelectionSection = this.checkList.get(0);
+    this.selectedSectionName = this.currentSelectionSection.name;
+  }
+
+  searchClick = (value) => {
+    this.searchTerm = value;
+  }
+  bindControl(response) {
+    this.helper.printerPaperBinOptions = response.printerPaperBinList;
+    this.helper.printerOptions = response.printerList;
+    this.helper.timeFrameOptions = response.timeFrameList;
+    this.helper.orgLevelOptions = response.orgLevelList;
+    this.helper.duplicateCriteriaOptions = response.dupCriteriaList;
+    this.helper.scheduleCheckOptions = response.schedulecheckList;
+    this.helper.printCheckOptions = response.printCheckList;
+    this.helper.orderBankAccountOptions = response.orderBankAccountList;
+    this.helper.financialKeyFilterOptions = response.financialKeyFilterList;
+  }
+
+  tabSelection = (tabInfo) => {
+    switch (tabInfo.index) {
+      case this.tabList.check:
+        this.currentSelectionSection = this.checkList.get(0);
+        break;
+      case this.tabList.payment:
+        this.currentSelectionSection = this.paymentList.get(0);
+        break;
+      case this.tabList.funds:
+        this.currentSelectionSection = this.fundsList.get(0);
+        break;
+      case this.tabList.reserves:
+        this.currentSelectionSection = this.reservesList.get(0);
+        break;
+    }
+    this.selectedSectionName = this.currentSelectionSection.name;
+  }
+
+  selectedSection = (item) => {
+    this.selectedSectionName = item.name;
+    this.searchTerm = '';
+    if (this.size < 2) { this.hideSection = true; }
+  }
+
+
+  submit = (action) => {
+    if (this.claimsForm.dirty) {
+      if (this.claimsForm.invalid) {
+        Object.keys(this.claimsForm.controls).forEach((key) => {
+          if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
+            if (this.claimsForm.controls[key].errors.required) {
+              this.isformValid = false;
+            }
+          }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const setting = this.claimsForm.getRawValue();
+      this.helper.save(setting).subscribe((response) => {
+        if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+        }
+      });
+    }
+  }
+
+
+
+  private setControlCustomProperties(): void {
+
+    // Disable/Enale RollUps
+    let rollUpChecks = this.claimsForm.controls["rollUpChecks"];
+    let useStopPayRollupChecks = this.claimsForm.controls["useStopPayRollupChecks"];
+    if (this.claimsForm.value.printEOBStub) {
+      rollUpChecks.setValue(false);
+      rollUpChecks.disable();
+      useStopPayRollupChecks.setValue(false)
+      useStopPayRollupChecks.disable();
+    } else {
+      rollUpChecks.enable();
+      useStopPayRollupChecks.enable();
+    }
+
+    // Disable/Enable Diary Manager
+    let disableDiaryNotifyForUnapprovedEntity = this.claimsForm.controls["disableDiaryNotifyForUnapprovedEntity"];
+    if (this.claimsForm.value.diaryToManager) {
+      this.claimsForm.controls["queuePayment"].setValue(false);
+      disableDiaryNotifyForUnapprovedEntity.disable();
+    }
+    else
+      disableDiaryNotifyForUnapprovedEntity.enable();
+
+    // Disable/Enable Duplicate Payment
+    this.claimsForm.value.dupPayCheck ? this.claimsForm.controls["dupCriteria"].enable() : this.claimsForm.controls["dupCriteria"].disable();
+
+    // Disable/Enable Chkmemoofrolledupchecks
+    let showcheckmemoofrolledupchecks = this.claimsForm.controls["showcheckmemoofrolledupchecks"];
+    if (this.claimsForm.value.rollUpChecks) {
+      showcheckmemoofrolledupchecks.enable();
+      this.claimsForm.controls["useStopPayRollupChecks"].enable();
+    } else {
+      showcheckmemoofrolledupchecks.disable();
+      showcheckmemoofrolledupchecks.setValue(false);
+      this.claimsForm.controls["useStopPayRollupChecks"].setValue(false);
+      this.claimsForm.controls["useStopPayRollupChecks"].disable();
+    }
+
+    // Disable/Enable Sources
+    let printerName = this.claimsForm.controls["printerId"];
+    let paperBinForChecks = this.claimsForm.controls["paperBinForChecks"];
+    let paperBinForEobs = this.claimsForm.controls["paperBinForEobs"];
+    if (this.claimsForm.value.directToPrinter) {
+      printerName.enable();
+      paperBinForChecks.enable();
+      paperBinForEobs.enable();
+    }
+    else {
+      printerName.disable();
+      paperBinForChecks.disable();
+      paperBinForEobs.disable();
+    }
+
+    // Disbale/Enable PaySupChain
+    let accessGrpApprove = this.claimsForm.controls["accessGrpApprove"];
+    this.claimsForm.value.supervisoryApproval ? accessGrpApprove.enable() : accessGrpApprove.disable(); accessGrpApprove.setValue(false);
+
+    // Disbale/Enable Queue Payment
+    if (this.claimsForm.value.queuePayment) {
+      this.claimsForm.controls["disableDiaryNotifyForSuperVsr"].setValue(false);
+      this.claimsForm.controls["supervisoryApproval"].setValue(true);
+      this.claimsForm.controls["daysForApproval"].enable();
+      this.claimsForm.controls["daysForApproval"].setValue(1);
+    }
+
+    // Disable/Enable Master Bank Account
+    if (this.claimsForm.value.subBankAcc) {
+      this.claimsForm.controls["accDepositBal"].enable();
+      this.claimsForm.controls["useMasterBankAcc"].disable();
+      this.claimsForm.controls["useMasterBankAcc"].setValue(false);
+    }
+    else {
+      this.claimsForm.controls["useMasterBankAcc"].enable();
+      this.claimsForm.controls["accDepositBal"].disable();
+      this.claimsForm.controls["accDepositBal"].setValue(false);
+    }
+  }
+
+  private disableControls = (): void => {
+    this.claimsForm.value.disabledControls.forEach((element) => {
+      this.claimsForm.get(element.Item).disable()
+    });
+  }
+}

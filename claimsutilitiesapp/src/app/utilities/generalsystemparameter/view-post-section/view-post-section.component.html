@@ -1,0 +1,38 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblEnblViewpostInf'" id="lbl_rmxVPEnable">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="rmxVPEnable" labelPosition="after" arialabelledby="lbl_rmxVPEnable"
+          formControlName="rmxVPEnable">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <dxc-claims-label id="lbl_vpapiurl" [text]="resources | resource: 'lblVPAPIURL'"
+        [required]="this.parentFormGroup.get('rmxVPEnable').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="vpapiurl" labelPosition="after" arialabelledby="lbl_vpapiurl"
+          formControlName="vpapiurl">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <dxc-claims-label id="lbl_vpAuthToken" [text]="resources | resource: 'lblVPAuthToken'"
+        [required]="this.parentFormGroup.get('rmxVPEnable').value">
+      </dxc-claims-label>
+
+      <div>
+        <dxc-claims-textinput id="vpAuthToken" labelPosition="after" arialabelledby="lbl_vpAuthToken"
+          formControlName="vpAuthToken">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+  </div>
+  
+
+</div>

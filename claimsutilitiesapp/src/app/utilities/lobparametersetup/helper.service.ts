@@ -1,0 +1,343 @@
+import { List } from 'immutable';
+import { FormGroup, FormBuilder } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import {
+  baseCodesPath, ResourceRequestService, baseResourcePath,
+  baseGridStatePath, IRequest, EMethod, MessageService
+} from 'dxc-claims-lib';
+
+const utilitiesResourcePageId = 575;
+
+@Injectable()
+export class LobparametersetupService {
+  claimsForm: FormGroup;
+  private oncloseReserveOptionsList = List<any>();
+  private onduplicateClaimCriteriaList = List<any>();
+  private onclaimOrEventYearList = List<any>();
+  private onorgLevelList = List<any>();
+  private onprinterList = List<any>();
+  private onpaperBinList = List<any>();
+  private onpolicyDuplicateCriteriaList = List<any>();
+  private onautoAdjustReserveOptionsList = List<any>();
+  private onlstClaimType = List<any>();
+  private onclaimDurationList = List<any>();
+  private onorgForClaimCaptionLevelList = List<any>();
+
+  constructor(private _reqResource: ResourceRequestService,
+    private messageService: MessageService,
+    private fb: FormBuilder) { }
+  createFormBuilder() {
+    this.claimsForm = this.fb.group({
+      closedClaimListOptions: [''],
+      reservesByClaimType: [''],
+      autoAdjustReserves: [false],
+      autoAdjustPerReserve: [false],
+      autoAdjustReserveOptions: [0],
+      autoAdjustReservePercent: [''],
+      checkInsufficientReserve: [false],
+      enableDiaryForReserve: [false],
+      enableDiaryForAutoChecks: [false],
+      noNegativeReserve: [false],
+      preventCollectionsForReserve: [false],
+      preventCollectionsForPerReserve: [false],
+      checkInsufficientReserveAutoCheck: [false],
+      displayReserveAllocation: [false],
+      allocateAutoChecks: [false],
+      useReserveWorksheet: [false],
+      attachReserveWorksheet: [false],
+      reasonCommentsRequiredRSW: [false],
+      includeClaimType: [false],
+      includeYear: [false],
+      claimOrEventYear: [0],
+      includeLobCode: [false],
+      includeOrg: [false],
+      orgLevel: [0],
+      directToPrinter: [false],
+      printerId: [0],
+      paperBinForLetters: [0],
+      useAWD: [false],
+      includeScheduledChecks: [false],
+      useEnhPol: [false],
+      policyClaimDuplicate: [false],
+      policyDuplicateCriteria: [0],
+      checkDuplicateClaim: [false],
+      duplicateClaimCriteria: [0],
+      useAdjusterText: [false],
+      useEnhancedNotes: [false],
+      useClaimComments: [false],
+      useMultipleClasses: [false],
+      claimDuration: [0],
+      orgForClaimCaptionLevel: [0],
+      addRecoveryReservetoTotalBalanceAmount: [false],
+      calculateCollectionInResBal: [false],
+      calculateCollectionReserveBalancePerRes: [false],
+      addRecoveryReservetoTotalIncurredAmount: [false],
+      calculateCollectionInIncurredBal: [false],
+      calculateCollectionIncurredBalancePerRes: [false],
+      calculateDeductiblePayments: [false],
+      preventPrintZeroCheck: [0],
+      dedRecoveryIdentifierChar: [''],
+      manualDedRecoveryIdentifierChar: [''],
+      showRecoveryReserveRowWhenDeductibleIsOn: [false],
+      disablePaymentDateValidation: [false],
+      autoAdjustTransTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      autoCloseTransTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      usePolicyLimitTracking: [false],
+      useISOClaimSubmission: [false],
+      reserveTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      rsvCollRsvTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      rswcLaimTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      rswcLaimStatusCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      perReserveTypesBalance: [[{ shortCode: '', desc: '', id: 0 }]],
+      perReserveTypesIncurred: [[{ shortCode: '', desc: '', id: 0 }]],
+      orgForClaimCaptionLevelList: [],
+      duplicateClaimCriteriaList: [],
+      polClaimDupNoOfDays: [0],
+      medicalReserveTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
+      useReserveAnalytics: [false],
+      claimType: [0],
+      lineOfBusiness: [0],
+      errors: [],
+      _options: [],
+      deceasedPartyValidation: [false],
+      duplicateNoOfDays: [0],
+      isPolicyFilter: [false],
+      lstClaimType: [],
+      paperBinList: [],
+      printerName: [''],
+      reserveSubTypeMapping: [''],
+      toStoreMasterRecoveryCodeMapping: [0],
+      weeksPerMonth: [0]
+    });
+    return this.claimsForm;
+  }
+
+  setFormBuilder(value) {
+    this.claimsForm.patchValue(value);
+  }
+
+  get claimClosedOptions() {
+    return this.oncloseReserveOptionsList;
+  }
+
+  set claimClosedOptions(val) {
+    this.oncloseReserveOptionsList = val;
+  }
+
+  get duplicateClaimCriteriaList() {
+    return this.onduplicateClaimCriteriaList
+  }
+
+  set duplicateClaimCriteriaList(val) {
+    this.onduplicateClaimCriteriaList = val;
+  }
+
+  get claimOrEventYearList() {
+    return this.onclaimOrEventYearList;
+  }
+
+  set claimOrEventYearList(val) {
+    this.onclaimOrEventYearList = val;
+  }
+
+  get orgLevelList() {
+    return this.onorgLevelList;
+  }
+
+  set orgLevelList(val) {
+    this.onorgLevelList = val;
+  }
+
+  get printerList() {
+    return this.onprinterList;
+  }
+
+  set printerList(val) {
+    this.onprinterList = val;
+  }
+
+  get paperBinList() {
+    return this.onpaperBinList;
+  }
+
+  set paperBinList(val) {
+    this.onpaperBinList = val;
+  }
+
+  get policyDuplicateCriteriaList() {
+    return this.onpolicyDuplicateCriteriaList
+  }
+
+  set policyDuplicateCriteriaList(val) {
+    this.onpolicyDuplicateCriteriaList = val;
+  }
+
+  get autoAdjustReserveOptionsList() {
+    return this.onautoAdjustReserveOptionsList
+  }
+
+  set autoAdjustReserveOptionsList(val) {
+    this.onautoAdjustReserveOptionsList = val;
+  }
+
+  get lstClaimType() {
+    return this.onlstClaimType;
+  }
+
+  set lstClaimType(val) {
+    this.onlstClaimType = val;
+  }
+
+
+  get claimDurationList() {
+    return this.onclaimDurationList;
+  }
+
+  set claimDurationList(val) {
+    this.onclaimDurationList = val;
+  }
+
+  get orgForClaimCaptionLevelList() {
+    return this.onorgForClaimCaptionLevelList;
+  }
+
+  set orgForClaimCaptionLevelList(val) {
+    this.onorgForClaimCaptionLevelList = val;
+  }
+
+  getResource(): Observable<any> {
+    const _request: IRequest = {
+      url: baseResourcePath.replace('{pageid}', utilitiesResourcePageId.toString()),
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.multiLingualResource(_request);
+  }
+
+  get CodeGridRequestURL() {
+    const CodeGridRequestURL = baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE');
+    return CodeGridRequestURL;
+  }
+
+  get ResourceRequestURL() {
+    const ResourceRequestURL = baseResourcePath;
+    return ResourceRequestURL;
+  }
+
+  get BaseGridStateURL() {
+    const BaseGridStatePath = baseGridStatePath;
+    return BaseGridStatePath;
+  }
+
+  // saveSettings(setting, action): Observable<any> {
+  //   let request: IRequest = {
+  //     url: 'LOBParameter',
+  //     methodtype: EMethod.POST,
+  //     body: setting
+  //   };
+  //   if (action && action.href && action.href !== '') {
+  //     request.url = action.href;
+  //     request.methodtype = EMethod[action.method as string];
+  //   }
+  //   return this._reqResource.utilityResource(request);
+  // }
+
+  saveSettings(setting): Observable<any> {
+    const request: IRequest = {
+      url: 'LOBParameter',
+      methodtype: EMethod.POST,
+      body: setting
+    };
+    return this._reqResource.utilityResource(request);
+  }
+
+  getSettings(lob: string): Observable<any> {
+    const _request: IRequest = {
+      url: 'LOBParameter/' + lob,
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getPaperbinList(printerName: string): Observable<any> {
+    const _request: IRequest = {
+      url: 'LOBParameter/printerPaperSource?printerName=Microsoft Print to PDF',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getCodesPath(href: string): string {
+    return this._reqResource.createCodePath(href);
+  }
+
+  getResourcePath(href: string): string {
+    return this._reqResource.createResourcePath(href);
+  }
+
+  validateform(formgroup: FormGroup, resources: { [key: string]: string }): boolean {
+    let isValidForm = true;
+
+    if (formgroup.controls.calculateCollectionReserveBalancePerRes.value && formgroup.controls.perReserveTypesBalance.value.id <= 0) {
+      this.messageService.Error(resources.msgSelectDeptForAutoPopulation);
+      isValidForm = false;
+    }
+
+    if (formgroup.controls.calculateCollectionIncurredBalancePerRes.value && formgroup.controls.perReserveTypesIncurred.value.id <= 0) {
+      this.messageService.Error(resources.msgSelectDeptForAutoPopulation);
+      isValidForm = false;
+    }
+
+    return isValidForm;
+  }
+
+  getReserveOptionsList(resource) {
+    const reserveOptionsList = List<any>([
+      { name: 'autoAdjustReserve', title: resource.lblTABSAutoAdjustOptions.description },
+      { name: 'onclosedClaim', title: resource.lblOnClaimClosed.description },
+      { name: 'reserveSettings', title: resource.lblReserveOptionsTab.description },
+      { name: 'reserveCollection', title: resource.lblTABSResCollOptions.description },
+      { name: 'reserveIncurredBalance', title: resource.lblTABSReserveIncurredOptions.description }
+    ]);
+    return reserveOptionsList;
+  }
+
+  getClaimOptionsList(resource) {
+    const claimOptionsList = List<any>([
+      { name: 'autoMailMergePrinting', title: resource.lblAutoMailMrgeOp.description },
+      { name: 'automatedWorkDist', title: resource.lblAWD.description },
+      { name: 'claimOptions', title: resource.lblTABSClaimOptions.description },
+      { name: 'includeInClaimId', title: resource.lblInclClmId.description }
+    ]);
+    return claimOptionsList;
+  }
+
+  getautoCloseOptionsList(resource) {
+    const healthClaimList = List<any>([
+      { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description }
+    ]);
+    return healthClaimList;
+  }
+
+  getpolicyOptionsList(resource) {
+    const policyOptionsList = List<any>([
+      { name: 'policyManagement', title: resource.lblTABSPolicyOptions.description }
+    ]);
+    return policyOptionsList;
+  }
+
+  getDeductiblesList(resource) {
+    const deductiblesList = List<any>([
+      { name: 'deductibleSettings', title: resource.lblTABSDeductibleOptions.description },
+      { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
+    ]);
+    return deductiblesList;
+  }
+
+  getPaymentOptionsList(resource) {
+    const paymentOptionsList = List<any>([
+      { name: 'paymentOptions', title: resource.lblTABSPaymentDetailOptions.description },
+    ]);
+    return paymentOptionsList;
+  }
+}

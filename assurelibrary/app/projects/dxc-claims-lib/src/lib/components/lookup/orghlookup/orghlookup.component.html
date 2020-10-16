@@ -13,17 +13,17 @@
   </div>
   <div class="modal-body">
     <div class="mb-2 mt-2 btnhieght">
-      <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch" (onclick)="search()">
+      <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch.description" (onclick)="search()">
       </dxc-claims-button>
-      <dxc-claims-button id="resetsearch" *ngIf="sidenav?.opened" [title]="resource?.ttreset" iconname="restore"
+      <dxc-claims-button id="resetsearch" *ngIf="sidenav?.opened" [title]="resource?.ttreset.description" iconname="restore"
         (onclick)="resetSearch()">
       </dxc-claims-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left">
-          <dxc-claims-button id="treeview" iconname="account_tree" [title]="resource?.tttreeview"
+          <dxc-claims-button id="treeview" iconname="account_tree" [title]="resource?.tttreeview.description"
             (onclick)="treeView(true)">
           </dxc-claims-button>
-          <dxc-claims-button id="gridview" iconname="view_module" [title]="resource?.ttgridview"
+          <dxc-claims-button id="gridview" iconname="view_module" [title]="resource?.ttgridview.description"
             (onclick)="gridView(true)">
           </dxc-claims-button>
         </span>

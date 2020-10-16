@@ -1,0 +1,64 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_searchCodeDescription" [text]="resources | resource: 'lblSrchShtCodeNDesc'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="searchCodeDescription"
+          arialabelledby="lbl_searchCodeDescription" formControlName="searchCodeDescription">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_typeaheadLengthEnitity" [text]="resources | resource: 'lblLkupTypAhdEntity'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput type="number" id="typeaheadLengthEnitity"
+          arialabelledby="lbl_typeaheadLengthEnitity"
+          (onBlur)="onChange('typeaheadLengthEnitity',this.parentFormGroup.get('typeaheadLengthEnitity').value)"
+          formControlName="typeaheadLengthEnitity" min="1" max="2147483647">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_typeaheadLengthOthers" [text]="resources | resource: 'lblLkupTypAhdOthers'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput type="number" id="typeaheadLengthOthers"
+          arialabelledby="lbl_typeaheadLengthOthers"
+          (onBlur)="onChange('typeaheadLengthOthers',this.parentFormGroup.get('typeaheadLengthOthers').value)"
+          formControlName="typeaheadLengthOthers" min="1" max="2147483647">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_finHis" [text]="resources | resource: 'lblFinancialHistEvalDate'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="finHistoryEvalListOption" id="finHis"
+          arialabelledby="lbl_finHis" formControlName="finHis">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4" *ngIf="isVisible">
+      <dxc-claims-label id="lbl_oracleCaseIns" [text]="resources | resource: 'lblOrclCaseInsense'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="oracleCaseIns" arialabelledby="lbl_oracleCaseIns"
+          formControlName="oracleCaseIns">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblUseNMVTISRepFlds'" id="lbl_useNMVTISReqFields">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="useNMVTISReqFields" labelPosition="after"
+          arialabelledby="lbl_useNMVTISReqFields" formControlName="useNMVTISReqFields">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

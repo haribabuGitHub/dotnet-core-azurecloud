@@ -1,18 +1,38 @@
 import { ConfirmationDialogService } from './../confirmation-dialog/confirmation-dialog.service';
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormControl, FormBuilder, Validators, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
-import { IRequest } from './../../models/startup/configuration.model';
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { MatPaginator, MatTableDataSource, MatDialog, MAT_DIALOG_DATA } from '@angular/material';
+import { IRequest, EFieldsType, IFieldsBaseProperties, IDropdownProperties, EMethod, EAction, ICheckboxProperties, IFormUpdateEventFormat, ICodeLookupProperties } from './../../models/startup/configuration.model';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, forwardRef, AfterViewInit } from '@angular/core';
+import { MatPaginator, MatTableDataSource, MatDialog, MAT_DIALOG_DATA, MatSort } from '@angular/material';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
+import { List } from 'immutable';
+import { baseCodesPath, ServiceRequest, baseGridStatePath, baseResourcePath } from './../../service-resource.constant';
+import { HttpParams } from '@angular/common/http';
+import { ELookupType, Mode, GridMode, Code } from './../../models/lookup/lookup';
+import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
+
+const ResourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const GridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams().set('gridId', 'codelookuptext1').set('start', '0')
+};
 
 @Component({
   selector: 'dxc-claims-crud-table',
   templateUrl: './crud-table.component.html',
   styleUrls: ['./crud-table.component.scss'],
-  providers: [CrudTableService],
+  providers: [CrudTableService, {
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => AssureCrudTableComponent),
+    multi: true
+  }],
   animations: [
     trigger('detailExpand', [
       state('collapsed', style({ height: '0px', minHeight: '0' })),
@@ -21,10 +41,10 @@ import { CrudTableService } from '../../services/crud-table/crud-table.service';
     ]),
   ],
 })
-export class AssureCrudTableComponent implements OnInit {
+export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, AfterViewInit {
   @Input() data: any;
   @Input() columns: any
-  @Input() editableColumns: any;
+  @Input() editableColumns: List<IFieldsBaseProperties>;
   @Input() dateColumns: any;
   @Input() requiredField: string[];
   @Input() allowpagination = false;
@@ -42,16 +62,27 @@ export class AssureCrudTableComponent implements OnInit {
   @Input() isDeleteRequired = false;
   @Input() uniqueIdentifier = '';
   @Input() resource: { [key: string]: string };
+
   //Child to Parent
   @Output() action = new EventEmitter<any>();
+  @Output() customColumnRenderer = new EventEmitter<any>();
+  @Output() formControlUpdater = new EventEmitter<any>();
+  @Output() stateChange = new EventEmitter<Code>();
+  @Input()
+  get state() {
+    return this.distributionValue;
+  }
+  set state(value) {
+    this.distributionValue = value;
+    this.stateChange.emit(value);
+  }
 
-  @ViewChild(MatPaginator, { read: ElementRef, static: false }) paginator: MatPaginator;
-
-
-
+  @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
+  @ViewChild(MatSort, { static: false }) sort: MatSort;
+  
   public crudOpertaionForm: FormGroup;
-  displayedColumns: string[] = null
-  editableFields = [];
+  displayedColumns: string[] = null;
+  editableFields: List<IFieldsBaseProperties> = List();
   dateFields = [];
   paginationOptions = [];
   k: number;
@@ -64,25 +95,51 @@ export class AssureCrudTableComponent implements OnInit {
   expandedElement = null;
   loaded = false;
   dataSource = new MatTableDataSource(null);
+  fieldsType = EFieldsType;
   globalResource: { [key: string]: string };
+  isUnSavedData = false;
+  gridStateRequest: IRequest = GridStateRequest;
+  resourceRequest: IRequest = ResourceRequest;
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
+  distributionValue: Code = { id: 0, desc: '', shortCode: '', table: '' };
+  isEditForm = false;
+  objDataToEmit: IFormUpdateEventFormat;
+  fieldOptions: List<IFieldsBaseProperties> = List();
+  tableHeight:string;
+  saveIconName:string;
 
   constructor(private fb: FormBuilder, public dialog: MatDialog,
     private helper: CrudTableService, private messageService: MessageService,
     private confirmationDialogService: ConfirmationDialogService,
-    private config: ConfigurationsetupService) {
+    private config: ConfigurationsetupService, private crudHelper: CrudGridHelper) {
+
+    let url = '';
+    let server = '';
+    server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+    url = server + '/' + baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
+    this.gridStateRequest.url = url;
+
+    url = '';
+    server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+    url = server + '/' + baseResourcePath.replace('{pageid}', '9112');
+    this.resourceRequest.url = url;
   }
 
   ngOnInit() {
     this.isSearchable = this.searchable; // search
     this.maxCharsInColumn = this.maxChar; // maximum charatcters in a column
     this.dataSource.data = [];
-    this.dataSource.paginator = this.paginator;
-
-    this.bindOptions();
     this.globalResource = this.config.configservice.Resource;
+    this.saveIconName = this.createRequest ? 'save' : 'done';
   }
 
-
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+  }
+  
   reload = () => {
     this.bindOptions();
   }
@@ -93,7 +150,7 @@ export class AssureCrudTableComponent implements OnInit {
   }
 
   setDataSourceAttributes = () => {
-
+    this.dataSource.sort = this.sort;
   }
 
   openEdit(rowData: any, i: number) {
@@ -107,17 +164,10 @@ export class AssureCrudTableComponent implements OnInit {
   }
 
   formatDate(date) {
-    var monthNames = [
-      "January", "February", "March",
-      "April", "May", "June", "July",
-      "August", "September", "October",
-      "November", "December"
-    ];
-
+    var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     var day = date.getDate();
     var monthIndex = date.getMonth();
     var year = date.getFullYear();
-
     return year + '-' + [monthIndex + 1] + '-' + day;
   }
 
@@ -128,11 +178,11 @@ export class AssureCrudTableComponent implements OnInit {
       }
     }
     rowData["operation"] = 'updated';
-
     this.action.emit(rowData);
   }
 
   openDialog(rowData: any): void {
+
     // const dialogRef = this.dialog.open(DialogComponent, {
     //   width: rowData === 'add' ? '300px' : '250px',
     //   data: rowData === 'add' ? { 'columns': this.columns, 'dateFields': this.dateColumns } : rowData
@@ -166,8 +216,8 @@ export class AssureCrudTableComponent implements OnInit {
   removeFromArray(elementToBeDeleted: string) {
     const index: number = this.data.indexOf(elementToBeDeleted);
     if (index !== -1) {
-      this.data.splice(index, 1); // remove element
-      this.dataSource.data = this.data; // update table
+      this.data.splice(index, 1);
+      this.dataSource.data = this.data;
     }
   }
 
@@ -176,88 +226,211 @@ export class AssureCrudTableComponent implements OnInit {
     this.selectedRowIndex = row.id;
   }
 
+  writeValue(val: any): void {
+    this.displayedColumns = this.columns;
+    this.editableFields = this.editableColumns;
+    this.crudOpertaionForm = this.fb.group({});
+    if (this.sourceRequest) {
+      this.getData();
+    } else {
+      this.data = val;
+      this.dataSource.data = [...this.data];
+      this.paginationOptions = this.pageSizeOptions; // page size options
+      this.loaded = true;
+      this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+    }
+    this.fieldOptions = this.editableColumns.map(obj => ({...obj}));
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChangeRegister = fn;
+  }
+
+  registerOnTouched(fn: any): void { }
+
+  onChangeRegister = (val) => { }
+
   addRow = () => {
     if (this.isAddRequired) {
-      let isNewrecordFound = false;
-      for (let i = 0; i < this.dataSource.data.length; i++) {
-        if (this.dataSource.data[i][this.uniqueIdentifier] <= 0) {
-          isNewrecordFound = true;
-          break;
-        }
-      }
-
-      if (isNewrecordFound) {
+      
+      this.isEditForm = false;
+      if (Object.keys(this.crudOpertaionForm.controls).length) {
         return;
       }
 
-      const cols = [this.uniqueIdentifier, ...this.displayedColumns, ...this.editableFields];
-      let newRow = {};
-      newRow[this.uniqueIdentifier] = 0;
+      let crudFormModel = {};
+      crudFormModel[this.uniqueIdentifier] = "";
       this.crudOpertaionForm = this.fb.group({});
-      cols.forEach((col) => {
-        if (col && col.toLowerCase() !== 'actions') {
-          if (col && col.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
-            newRow[col] = 0;
-            this.crudOpertaionForm.addControl(col, new FormControl(0,
-              (this.requiredField && this.requiredField.indexOf(col) >= 0) ? Validators.required : null));
+      this.editableFields.forEach((col) => {
+        if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
+          if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
+            crudFormModel[col.valueProperty] = 0;
+            this.crudOpertaionForm.addControl(col.name, new FormControl(0,
+              (col.required && col.required == true) ? Validators.required : null));
           } else {
-            newRow[col] = '';
-            this.crudOpertaionForm.addControl(col, new FormControl('',
-              (this.requiredField && this.requiredField.indexOf(col) >= 0) ? Validators.required : null));
-          }
+            crudFormModel[col.name] = '';
+            if (col.fieldType == this.fieldsType.dropdown) {
 
+              crudFormModel[(col as IDropdownProperties).viewValue] = '';
+              this.crudOpertaionForm.addControl(col.name, new FormControl((col as IDropdownProperties).options.length < 1 ? '' :  (col as IDropdownProperties).options[0].value,
+              (col.required && col.required == true) ? Validators.required : null));
+              
+              if((col as IDropdownProperties).isApplyChangeEvent){
+                const control = col as IDropdownProperties;
+                const formControlUpdater = this.formControlUpdater;
+                this.crudOpertaionForm.get(col.name).valueChanges.subscribe((data) => {
+                  this.onChangeRegister(this.dataSource.data);
+                  formControlUpdater.emit({action : EAction.CHANGE, columns : this.editableColumns, data : data, control: control, form : this.crudOpertaionForm });
+                });
+              }
+
+            }else if(col.fieldType == this.fieldsType.checkbox){
+              this.crudOpertaionForm.addControl(col.name, new FormControl((col as ICheckboxProperties).checked,
+              (col.required && col.required == true) ? Validators.required : null));
+            }else{
+              this.crudOpertaionForm.addControl(col.name, new FormControl('',
+              (col.required && col.required == true) ? Validators.required : null));
+            }
+          }
         }
       });
+      this.registerFormValueChange(this.crudOpertaionForm);
       const data = this.dataSource.data;
-      data.unshift(newRow);
+      data.unshift(crudFormModel);
 
-      this.expandedElement = newRow;
+      this.expandedElement = crudFormModel;
       this.dataSource.data = [...data];
+      this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
     }
   }
+  
   deleteRow = (row) => {
-    const options = {
-      title: this.config.configservice.Resource.deleteTitle,
-      message: this.config.configservice.Resource.confirmDeleteMsg,
-      cancelText: this.config.configservice.Resource.cancelButtonText,
-      confirmText: this.config.configservice.Resource.confirmTitle
-    };
-    this.confirmationDialogService.confirm(options);
-    this.confirmationDialogService.confirmed().subscribe(confirmed => {
-      if (confirmed) {
-        const index = this.dataSource.data.indexOf(row);
-        this.dataSource.data.splice(index, 1);
-        const data = this.dataSource.data;
-        this.dataSource.data = [...data];
-        this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((response) => {
-          this.messageService.Success(this.resource.deleteSuccess);
-        });
-      }
-    });
+    if(this.deleteRequest){
+      const options = {
+        title: this.config.configservice.Resource.deleteTitle,
+        message: this.config.configservice.Resource.confirmDeleteMsg,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.confirmTitle
+      };
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((response) => {
+            if(response == true){
+              this.removeRowFromDataSource(row);
+              this.data = [...this.dataSource.data];
+              this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+              this.messageService.Success(this.resource.deleteSuccess);
+            }else{
+              this.messageService.Error(response);
+            }
+          });
+        }
+      });
+    }else{
+      this.removeRowFromDataSource(row);
+      this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+      this.onChangeRegister(this.dataSource.data);
+      // After Delete Event Emitter
+      this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableColumns, data : row});
+    }
   }
+
+  private removeRowFromDataSource = (row) => {
+    const index = this.dataSource.data.indexOf(row);
+    this.dataSource.data.splice(index, 1);
+    const data = this.dataSource.data;
+    this.dataSource.data = [...data];
+  }
+
+  onChange(e:Event, value:any){  }
 
   rowsave = (row) => {
     if (this.crudOpertaionForm.invalid) {
       return false;
     }
-    const Id = row[this.uniqueIdentifier];
-    this.helper.saveData(this.createRequest, this.crudOpertaionForm.getRawValue()).subscribe((response) => {
-      if (response && response.errors.length === 0) {
-        let j = 0;
-        for (let i = 0; i < this.dataSource.data.length; i++) {
-          if (this.dataSource.data[i][this.uniqueIdentifier] === Id) {
-            this.dataSource.data[i] = response;
-            j = i;
+    // Befor Save Event Emitter
+    let objDataToEmit : IFormUpdateEventFormat  = {
+      action : EAction.BEFORESAVE, 
+      columns : this.editableColumns, 
+      data : this.crudOpertaionForm.getRawValue(), 
+      error: { isError: false, msg:""},
+      form :this.crudOpertaionForm,
+      control: this.editableColumns.get(0)
+    }; 
+
+    this.formControlUpdater.emit(objDataToEmit);
+    if(!objDataToEmit.error.isError){
+      if(!this.isEditForm){
+        const minUniqueIdentifier = Math.min.apply(null, this.dataSource.data.map((data)=> data[this.uniqueIdentifier]));
+        if(minUniqueIdentifier < 0){
+          this.expandedElement[this.uniqueIdentifier] = minUniqueIdentifier - 1;
+        }else{
+          this.expandedElement[this.uniqueIdentifier] = -1;
+        }
+      }
+
+      this.editableFields.forEach((col) => {
+        if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase() && col.visible != false) {
+          let row = this.crudOpertaionForm.getRawValue();
+          if (col.fieldType == EFieldsType.dropdown) {
+            let dropdownFieldProp = (col as IDropdownProperties);
+            let filteredRecord = (dropdownFieldProp.options as Array<{ label: '', value: '', iconSrc: '' }>).filter(option => { return option.value == row[dropdownFieldProp.name] });
+            this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
+            this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
+          }
+          else {
+            this.expandedElement[col.name] = row[col.name];
           }
         }
-
-        const data = this.dataSource.data;
-        data[j] = response;
-        this.dataSource.data = [...data];
-        this.messageService.Success(this.resource.saveSuccess);
+      });
+      
+      this.customColumnRenderer.emit(this.expandedElement);
+      let serverRequest: IRequest = undefined;
+      const data = this.dataSource.data;
+      if (this.selectedRowIndex > -1) {
+        serverRequest = this.editRequest;
+        data[this.selectedRowIndex] = this.expandedElement;
       }
-    });
+      else {
+        serverRequest = this.createRequest;
+      }
+
+      if (serverRequest != null && this.expandedElement) {
+        let selectedRowIndex = this.selectedRowIndex; 
+        this.helper.saveData(serverRequest, this.expandedElement).subscribe((response) => {
+          if (response == true) {
+            if (selectedRowIndex > -1)
+              this.dataSource.data = data;
+            else this.getData();
+
+            selectedRowIndex = -1;
+            // After save Event Emitter
+            this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableColumns, data : this.expandedElement});
+            this.messageService.Success(this.resource.saveSuccess);
+          }else{
+            this.messageService.Error(response);
+          }
+        });
+      }
+      else {
+        this.dataSource.data = data;
+        // After save Event Emitter
+        this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableColumns, data : this.expandedElement});
+        // For save and continue future implementation
+        //this.addRow();
+      }
+      // for Save
+      this.expandedElement = null;
+      this.onChangeRegister(data);
+      this.crudOpertaionForm = this.fb.group({});
+    }else{
+      this.messageService.Error(objDataToEmit.error.msg);
+      return false;
+    }
+    this.isEditForm = false;
   }
+
   // UI toast notifications
   UI_notifications(status: string, message: string) {
     this.closeEdit('UI_notifications');
@@ -266,7 +439,7 @@ export class AssureCrudTableComponent implements OnInit {
   closeExpandRow = (row) => {
     this.expandedElement = null;
     this.crudOpertaionForm = this.fb.group({});
-    if (!this.isEditRequired) {
+    if (!this.isEditForm) {
       let dataDef = [...this.dataSource.data];
       const rowId = row[this.uniqueIdentifier];
       let index = -1;
@@ -278,43 +451,77 @@ export class AssureCrudTableComponent implements OnInit {
       }
       dataDef.splice(index, 1);
       this.dataSource.data = [...dataDef];
+    }else{
+      this.isEditForm = false;
     }
+    this.tableHeight = this.crudHelper.calculateFormHeight(false, this.tableHeight);
   }
 
-  expandRow = (row) => {
+  expandRow = (index, row) => {
+    if (Object.keys(this.crudOpertaionForm.controls).length) {
+      let dataDef = [...this.dataSource.data];
+      dataDef.splice(0, 1);
+      this.dataSource.data = [...dataDef];
+    }
+    this.isEditForm = true;
+    this.selectedRowIndex = this.dataSource.filteredData.indexOf(row);
     this.expandedElement = this.expandedElement === row ? null : row;
-    if (this.expandedElement === null) {
-      this.crudOpertaionForm = this.fb.group({});
-    } else {
-      this.crudOpertaionForm = this.fb.group({});
+    this.crudOpertaionForm = this.fb.group({});
+    if (!(this.expandedElement === null)) {
       this.crudOpertaionForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
 
-      this.editableFields.forEach((ctrl) => {
-        this.crudOpertaionForm.addControl(ctrl, new FormControl(this.expandedElement[ctrl],
-          (this.requiredField && this.requiredField.indexOf(ctrl) >= 0) ? Validators.required : null));
+      this.editableFields.forEach((col) => {
+        if (col && col.name.toLowerCase() !== 'action'  && col.visible != false) {
+          if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
+            this.expandedElement[col.valueProperty] = 0;
+            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name],
+              (col.required && col.required == true) ? Validators.required : null));
+          } else {
+            this.expandedElement[col.name] = this.expandedElement[col.name];
+            if (col.fieldType == this.fieldsType.dropdown) {
+              this.expandedElement[(col as IDropdownProperties).viewValue] = this.expandedElement[(col as IDropdownProperties).viewValue];
+            }
+            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name],
+              (col.required && col.required == true) ? Validators.required : null));
+          }
+        }
       });
+      this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
     }
+    this.registerFormValueChange(this.crudOpertaionForm);
+    // Edit Event dispatcher
+    let objDataToEmit : IFormUpdateEventFormat  = {
+      action : EAction.EDIT, 
+      columns : this.editableColumns, 
+      data : this.expandedElement, 
+      error: { isError: false, msg:""},
+      form :this.crudOpertaionForm,
+      control: this.editableColumns.get(0)
+    }; 
+    this.formControlUpdater.emit(objDataToEmit);
   }
 
   bindOptions = () => {
     this.displayedColumns = this.columns;
-    this.editableFields = this.editableColumns;
-
+    //this.editableFields = this.editableColumns;
+    this.editableFields = this.fieldOptions;
     this.crudOpertaionForm = this.fb.group({});
 
-
-    if (this.allowserverSideRequest) {
+    if (this.sourceRequest) {
       this.getData();
     } else {
-      this.dataSource.data = this.data;
+      this.dataSource.data = [...this.data];
       this.paginationOptions = this.pageSizeOptions; // page size options
       this.dataSource.paginator = this.paginator; // pagination
       this.loaded = true;
+      this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+      this.onChangeRegister(this.dataSource.data);
     }
+
     if (this.displayedColumns.length === 0) {
       //// future Implementation
     }
-    if (this.editableFields.length === 0) {
+    if (this.editableFields.count() === 0) {
       //// future Implementation
     }
   }
@@ -322,7 +529,25 @@ export class AssureCrudTableComponent implements OnInit {
   getData = () => {
     this.helper.getData(this.sourceRequest).subscribe((response) => {
       this.dataSource.data = response;
+      this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
     });
   }
 
+  onBlur = (data) => { }
+
+  registerFormValueChange(formGroup: FormGroup){
+    if(!this.createRequest){
+      formGroup.valueChanges.subscribe(() => {
+        let objDataToEmit : IFormUpdateEventFormat  = {
+          action : EAction.FORMDIRTY, 
+          columns : this.editableColumns, 
+          data : this.crudOpertaionForm.getRawValue(), 
+          error: { isError: false, msg:""},
+          form :this.crudOpertaionForm,
+          control: this.editableColumns.get(0)
+        }; 
+        this.formControlUpdater.emit(objDataToEmit);
+      });
+    }
+  }
 }

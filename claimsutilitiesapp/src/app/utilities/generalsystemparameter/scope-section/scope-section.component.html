@@ -1,0 +1,126 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_useScope" [text]="resources | resource: 'lblUseScope'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="useScope" labelPosition="after" arialabelledby="lbl_useScope"
+          formControlName="useScope">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_scopeUrl" [text]="resources | resource: 'lblScopeUrl'"
+        [required]="this.parentFormGroup.get('useScope').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="scopeUrl" labelPosition="after" arialabelledby="lbl_scopeUrl"
+          formControlName="scopeUrl">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_eventTypeCode" [text]="resources | resource: 'lblEventType'"
+        [required]="this.parentFormGroup.get('useScope').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup id="eventTypeCode" [label]="resources | resource: 'lblEventType'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+          [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_eventTypeCode" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="eventTypeCodeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
+        </dxc-claims-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblEventStatus'" id="lbl_eventStatusCode"
+        [required]="this.parentFormGroup.get('useScope').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup id="eventStatusCode" [label]="resources | resource: 'lblEventStatus'"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_eventStatusCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventStatusCodeRequest"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="eventStatusCode">
+        </dxc-claims-code-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblDepartment'" id="lbl_departmentCode"
+        [required]="this.parentFormGroup.get('useScope').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-orghlookup id="departmentCode" [label]="resources | resource: 'lblDepartment'"
+        [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" arialabelledby="lbl_departmentCode" [label]="resources | resource: 'lblDepartment'" [treerequest]="treeSourceRequest"
+          [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
+          formControlName="departmentCode" [resourcerequest]="orghResource">
+        </dxc-claims-orghlookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblCreateClaim'" id="lbl_createClaim">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="createClaim" labelPosition="after" arialabelledby="lbl_createClaim"
+          formControlName="createClaim">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblClaimLob'" id="lbl_claimLob"
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown id="claimLob" arialabelledby="lbl_claimLob" sizes="fitContent" margin="small"
+          [options]="claimLobListOption" formControlName="claimLob">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblPolicyLobCode'" id="lbl_policyLobCode"
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup id="policyLobCode" [label]="resources | resource: 'lblPolicyLobCode'"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_policyLobCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobCodeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="policyLobCode">
+        </dxc-claims-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblClaimTypeCode'" id="lbl_claimTypeCode"
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup id="claimTypeCode" [label]="resources | resource: 'lblClaimTypeCode'"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimTypeCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeCodeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
+        </dxc-claims-code-lookup>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label [text]="resources | resource: 'lblClaimStatus'" id="lbl_claimStatusCode"
+        [required]="this.parentFormGroup.get('createClaim').value">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup id="claimStatusCode" [label]="resources | resource: 'lblClaimStatus'"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_claimStatusCode"
+          [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusCodeRequest"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="claimStatusCode">
+        </dxc-claims-code-lookup>
+      </div>
+    </div>
+  </div>
+</div>

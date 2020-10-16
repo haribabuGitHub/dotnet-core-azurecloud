@@ -1,0 +1,21 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_autoCloseTransTypeCodeList" [text]="resources | resource: 'lblAutoClsTransType'"></dxc-claims-label> 
+            <div>
+            <dxc-claims-code-lookup id="autoCloseTransTypeCodeList" arialabelledby="lbl_autoCloseTransTypeCodeList"
+                [label]="resources.lblAutoClsTransType" [mode]="lookupMode.GRID" [removeiconarialabel]="" [gridmode]="GridModeValues.MODAl"
+                [lookuptype]="lookupType.MULTI" [sourcerequest]="autoCloseTransTypeRequest" [gridstaterequest]="gridStateRequest"
+                [resourcerequest]="resourceRequest" formControlName="autoCloseTransTypeCodeList">
+            </dxc-claims-code-lookup>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_includeScheduledChecks" [text]="resources | resource : 'lblInclScheduleChks'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="includeScheduledChecks" arialabelledby="lbl_includeScheduledChecks"  formControlName="includeScheduledChecks">
+                </dxc-claims-checkbox>
+              </div>
+        </div>
+    </div>
+</div>

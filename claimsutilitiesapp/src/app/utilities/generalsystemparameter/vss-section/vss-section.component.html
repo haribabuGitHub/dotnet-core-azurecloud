@@ -1,0 +1,13 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_enableVSS" [text]="resources | resource: 'lblEnblVss'"></dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="enableVSS" arialabelledby="lbl_enableVSS" formControlName="enableVSS">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-claims-label [text]="resources | resource: 'lblAutomaticChecks'" id="lbl_automaticChecks"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" id="automaticChecks" arialabelledby="lbl_automaticChecks" formControlName="automaticChecks">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label [text]="resources | resource: 'lblNOCPayments'" id="lbl_nocPayments"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="nocPayments" id="nocPayments" arialabelledby="lbl_nocPayments">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label [text]="resources | resource: 'lblCombPayments'" id="lbl_combPayments"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="combPayments" id="combPayments" arialabelledby="lbl_combPayments">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-claims-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_scheduleCheck"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="schedulecheckList" formControlName="scheduleCheck" id="scheduleCheck" arialabelledby="lbl_scheduleCheck">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <dxc-claims-crud-table formControlName="scheduleDayList" [createRequest]="sdCreateRequest" [editRequest]="sdCreateRequest" 
+                [deleteRequest]="sdDeleteRequest"  [dateColumns]="[]" [columns]="['date','description','action']" [editableColumns]="upsertFields" 
+                isAddRequired="true" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="scheduleId" 
+                [resource]="message"  [isDeleteRequired]="true" [isEditRequired]="true" [requiredField]="['date','description']">
+            </dxc-claims-crud-table>
+        </div>
+    </div>
+</div>

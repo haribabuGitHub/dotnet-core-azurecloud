@@ -5,7 +5,9 @@ import { Button } from '../../models/startup/configuration.model';
 export declare class ToolbarComponent implements OnInit {
     private configService;
     toolBarList: List<Button>;
+    allowSearch: boolean;
     onclick: EventEmitter<Button>;
+    searchClick: EventEmitter<string>;
     buttonMapping: {
         [key: string]: string;
     };
@@ -15,4 +17,5 @@ export declare class ToolbarComponent implements OnInit {
     constructor(configService: ConfigurationsetupService);
     ngOnInit(): void;
     onClick: (event: Button) => void;
+    onInput(event: any): void;
 }

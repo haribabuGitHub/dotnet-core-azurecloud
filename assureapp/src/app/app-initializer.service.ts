@@ -29,11 +29,16 @@ export class AppInitializer {
       .toPromise());
 
     return Promise.all(myPromiseArray).then(result => {
+      const hostAddr = (window.location.protocol + '//' +
+        window.location.hostname).toUpperCase();
       this.configService.config({
         SERVER: {
           RMUISERVER: result[0].RMUISERVER + '/RiskmasterUI',
           RMASERVER: result[0].RMASERVER + '/riskmasterapi',
-          CLAIMSROOTURI: result[0].RMASERVER + '/' + result[0].CLAIMSROOTURIVIRDIR
+          CLAIMSROOTURI: result[0].RMASERVER + '/' + result[0].CLAIMSROOTURIVIRDIR,
+          UXRMASERVER: (window.location.protocol + '//' +
+            window.location.hostname + (window.location.port ? ':' +
+              window.location.port : ''))
         },
         TIMEOUT: result[0].TIMEOUT,
         AUTHENTICATIONKEY: '',
@@ -43,6 +48,24 @@ export class AppInitializer {
         Settings: {},
         Resource: {}
       });
+      if (result[0].hasOwnProperty('RMASERVERMAPPING') &&
+        result[0].RMASERVERMAPPING.length > 0) {
+        for (let key in result[0].RMASERVERMAPPING) {
+          if (result[0].RMASERVERMAPPING[key].hasOwnProperty(hostAddr)) {
+            this.configService.configservice.SERVER.RMASERVER = result[0].RMASERVERMAPPING[key][hostAddr];
+            this.configService.configservice.SERVER.UXRMASERVER = hostAddr;
+            break;
+          }
+        }
+      }
+
+      this.configService.configservice.SERVER.UXSERVERBASECONFIGPATH =
+      this.configService.configservice.SERVER
+      .UXRMASERVER + '/riskmasterux/assureclaims/#';
+
+      this.configService.configservice.SERVER.UXSERVERUTILITYCONFIGPATH = this.configService.configservice.SERVER
+        .UXRMASERVER + '/riskmasterux/assureclaimsutilities/#';
+
     }).catch((err: any) => {
       this.configService.config({
         SERVER: {

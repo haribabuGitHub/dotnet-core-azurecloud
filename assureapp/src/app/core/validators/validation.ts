@@ -28,11 +28,11 @@ export class AppNumberValidateDirective implements Validator {
 }
 
 
-import { Pipe, PipeTransform } from '@angular/core';
+// import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({ name: 'isRequired' })
-export class IsRequired implements PipeTransform {
-  transform(control: AbstractControl) {
-    return control.validator !== null ? control.validator({} as AbstractControl).required : false;
-  }
-}
+// @Pipe({ name: 'isRequired' })
+// export class IsRequired implements PipeTransform {
+//   transform(control: AbstractControl) {
+//     return control.validator !== null ? control.validator({} as AbstractControl).required : false;
+//   }
+// }

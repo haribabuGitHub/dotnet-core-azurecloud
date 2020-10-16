@@ -3,10 +3,11 @@
 // </copyright>
 namespace Claims.ResourceAPI.Models
 {
-    using System.Collections.Generic;
+    using Claims.Models;
+    using Newtonsoft.Json;
 
     /// <summary>
-    /// GlobalResources model class.
+    /// GlobalResourcesResponse model class.
     /// </summary>
     public class GlobalResources
     {
@@ -15,69 +16,26 @@ namespace Claims.ResourceAPI.Models
         /// </summary>
         public GlobalResources()
         {
-            this.ToolbarTooltip = new Dictionary<string, string>();
-            this.InlineMessages = new Dictionary<string, string>();
-            this.AlertMessages = new Dictionary<string, string>();
-            this.ErrorMessages = new Dictionary<string, string>();
+            this.Embedded = new GlobalResource();
+            this.Links = new NavigationLinks();
         }
 
         /// <summary>
-        /// Gets or sets the toolbar tooltip.
+        /// Gets or sets the embedded.
         /// </summary>
         /// <value>
-        /// The toolbar tooltip.
+        /// The embedded.
         /// </value>
-        public Dictionary<string, string> ToolbarTooltip { get; set; }
+        [JsonProperty("_embedded")]
+        public GlobalResource Embedded { get; set; }
 
         /// <summary>
-        /// Gets or sets the inline messages.
+        /// Gets or sets the links.
         /// </summary>
         /// <value>
-        /// The inline messages.
+        /// The links.
         /// </value>
-        public Dictionary<string, string> InlineMessages { get; set; }
-
-        /// <summary>
-        /// Gets or sets the alert messages.
-        /// </summary>
-        /// <value>
-        /// The alert messages.
-        /// </value>
-        public Dictionary<string, string> AlertMessages { get; set; }
-
-        /// <summary>
-        /// Gets or sets the error messages.
-        /// </summary>
-        /// <value>
-        /// The error messages.
-        /// </value>
-        public Dictionary<string, string> ErrorMessages { get; set; }
-    }
-
-    public class ResourcesModel
-    {
-        /// <summary>
-        /// Gets or sets the toolbar tooltip.
-        /// </summary>
-        /// <value>
-        /// The toolbar tooltip.
-        /// </value>
-        public string ResourceType { get; set; }
-
-        /// <summary>
-        /// Gets or sets the inline messages.
-        /// </summary>
-        /// <value>
-        /// The inline messages.
-        /// </value>
-        public string ResourceKey { get; set; }
-
-        /// <summary>
-        /// Gets or sets the alert messages.
-        /// </summary>
-        /// <value>
-        /// The alert messages.
-        /// </value>
-        public string ResourceValue { get; set; }
+        [JsonProperty("_links")]
+        public NavigationLinks Links { get; set; }
     }
 }

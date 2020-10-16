@@ -1,0 +1,16 @@
+.toolbarcontainer {
+  float: right;
+  display: flex;
+  padding: .2em;
+}
+
+.searchcontainer {
+  border: 1px solid rgba(34, 36, 38, .15);
+  border-radius: .4rem;
+  background: #fff;
+  line-height: 30px;
+  min-width: 0;
+  min-width: 17px;
+  height: 37px;
+  flex-shrink: 0;
+}

@@ -14,8 +14,8 @@
     <div class="header-icons d-sm-inline-block align-middle">
       <div class="position-relative d-inline-block">
         <button id="menuoptions" class="header-icon btn btn-empty" type="button" aria-label="Utility Menu"
-          [routerLink]="['/utilities']" matTooltip="Menu" id="notificationButton" data-toggle="dropdown"
-          aria-haspopup="true" aria-expanded="false">
+          (click)="open()" matTooltip="Menu" id="notificationButton" data-toggle="dropdown" aria-haspopup="true"
+          aria-expanded="false">
           <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
             class="mat-icon material-icons mat-icon-no-color admin-font notranslate" role="img" aria-hidden="true">
             admin_panel_settings </mat-icon>
@@ -44,5 +44,11 @@
             aria-hidden="true"> login </mat-icon>
         </button></div>
     </div>
+  </div>
+  <div class="menupanel" *ngIf="isMenuOpen">
+    <dxc-claims-button id="close" iconname="close" role="link" [border]="'false'" [title]="'close'" (onclick)="open()"
+      class="closeIcon">
+    </dxc-claims-button>
+    <app-menu-configuration style="width: 100%;" (clickEvent)="menuClick($event)"></app-menu-configuration>
   </div>
 </nav>
