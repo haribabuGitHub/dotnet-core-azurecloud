@@ -305,10 +305,6 @@
         ICodeLookupProperties.prototype.key;
         /** @type {?} */
         ICodeLookupProperties.prototype.codeRequest;
-        /** @type {?} */
-        ICodeLookupProperties.prototype.gridStateRequest;
-        /** @type {?} */
-        ICodeLookupProperties.prototype.resourceRequest;
     }
     /**
      * @record
@@ -617,6 +613,8 @@
     var financialkeyControlDataURL = 'paymentparameter/financialkey/financialData/{lobId}';
     /** @type {?} */
     var financialkeydeleteURL = 'paymentparameter/financialkey/{rowid}';
+    /** @type {?} */
+    var financiallistURL = 'paymentparameter/financialkeys';
     /** @enum {string} */
     var ServiceRequest = {
         CLAIMSERVER: "CLAIMSERVER",
@@ -11793,6 +11791,54 @@
 
     /**
      * @fileoverview added by tsickle
+     * Generated from: lib/helpers/crud-grid/crud-grid-helper.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var CrudGridHelper = /** @class */ (function () {
+        function CrudGridHelper() {
+            this.calculateTableHeight = (/**
+             * @param {?} dataSource
+             * @return {?}
+             */
+            function (dataSource) {
+                /** @type {?} */
+                var rowsCount = dataSource.length;
+                /** @type {?} */
+                var tableHeight = ((rowsCount + 1) * 50) + 'px';
+                if (rowsCount > 10) {
+                    tableHeight = (10 * 50) + 'px';
+                }
+                return tableHeight;
+            });
+            this.calculateFormHeight = (/**
+             * @param {?} isExpand
+             * @param {?} tableHeight
+             * @return {?}
+             */
+            function (isExpand, tableHeight) {
+                /** @type {?} */
+                var height = parseInt(tableHeight.substring(0, tableHeight.length - 2));
+                tableHeight = (isExpand ? (height + 290) : (height - 290)) + 'px';
+                return tableHeight;
+            });
+        }
+        CrudGridHelper.decorators = [
+            { type: core.Injectable, args: [{
+                        providedIn: 'root'
+                    },] }
+        ];
+        /** @nocollapse */ CrudGridHelper.ngInjectableDef = core.ɵɵdefineInjectable({ factory: function CrudGridHelper_Factory() { return new CrudGridHelper(); }, token: CrudGridHelper, providedIn: "root" });
+        return CrudGridHelper;
+    }());
+    if (false) {
+        /** @type {?} */
+        CrudGridHelper.prototype.calculateTableHeight;
+        /** @type {?} */
+        CrudGridHelper.prototype.calculateFormHeight;
+    }
+
+    /**
+     * @fileoverview added by tsickle
      * Generated from: lib/components/crud-table/crud-table.component.ts
      * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
      */
@@ -11803,19 +11849,12 @@
     };
     /** @type {?} */
     var GridStateRequest$1 = {
-        url: baseCodesPath.replace('{codetable}', 'DOCUMENT_TYPE'),
-        methodtype: EMethod.GET,
-        params: new http.HttpParams()
-            .set('gridId', 'codelookuptext1')
-            .set('start', '0')
-    };
-    /** @type {?} */
-    var stateCodeRequest$1 = {
         url: '',
         methodtype: EMethod.GET,
+        params: new http.HttpParams().set('gridId', 'codelookuptext1').set('start', '0')
     };
     var AssureCrudTableComponent = /** @class */ (function () {
-        function AssureCrudTableComponent(fb, dialog, helper, messageService, confirmationDialogService, config) {
+        function AssureCrudTableComponent(fb, dialog, helper, messageService, confirmationDialogService, config, crudHelper) {
             var _this = this;
             this.fb = fb;
             this.dialog = dialog;
@@ -11823,6 +11862,7 @@
             this.messageService = messageService;
             this.confirmationDialogService = confirmationDialogService;
             this.config = config;
+            this.crudHelper = crudHelper;
             this.allowpagination = false;
             this.allowserverSideRequest = false;
             this.isAddRequired = false;
@@ -11845,9 +11885,8 @@
             this.fieldsType = EFieldsType;
             this.isUnSavedData = false;
             this.gridStateRequest = GridStateRequest$1;
-            this.stateCodeRequest = stateCodeRequest$1;
             this.resourceRequest = ResourceRequest$1;
-            this.lookupModeType = Mode;
+            this.lookupMode = Mode;
             this.GridModeValues = GridMode;
             this.lookupType = ELookupType;
             this.distributionValue = { id: 0, desc: '', shortCode: '', table: '' };
@@ -11876,42 +11915,9 @@
             function () {
                 if (_this.isAddRequired) {
                     _this.isEditForm = false;
-                    /* let isNewrecordFound = false;
-                    if(this.createRequest){
-                      for (let i = 0; i < this.dataSource.data.length; i++) {
-                        if (this.dataSource.data[i][this.uniqueIdentifier] <= 0) {
-                          isNewrecordFound = true;
-                          break;
-                        }
-                      }
-                    } */
                     if (Object.keys(_this.crudOpertaionForm.controls).length) {
                         return;
                     }
-                    /* const cols = [this.uniqueIdentifier, ...this.displayedColumns, ...this.editableFields];
-                          let newRow = {};
-                          newRow[this.uniqueIdentifier] = 0;
-                          this.crudOpertaionForm = this.fb.group({});
-                          cols.forEach((col) => {
-                            if (col && col.toLowerCase() !== 'actions') {
-                              if (col && col.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
-                                newRow[col] = 0;
-                                this.crudOpertaionForm.addControl(col, new FormControl(0,
-                                  (this.requiredField && this.requiredField.indexOf(col) >= 0) ? Validators.required : null));
-                              } else {
-                                newRow[col] = '';
-                                this.crudOpertaionForm.addControl(col, new FormControl('',
-                                  (this.requiredField && this.requiredField.indexOf(col) >= 0) ? Validators.required : null));
-                              }
-                    
-                            }
-                          });
-                          const data = this.dataSource.data;
-                          data.unshift(newRow);
-                    
-                          this.expandedElement = newRow;
-                          this.dataSource.data = [...data]; */
-                    //const cols = [this.uniqueIdentifier, ...this.displayedColumns, ...this.editableFields];
                     /** @type {?} */
                     var crudFormModel_1 = {};
                     crudFormModel_1[_this.uniqueIdentifier] = "";
@@ -11921,7 +11927,7 @@
                      * @return {?}
                      */
                     function (col) {
-                        if (col && col.name.toLowerCase() !== 'actions' && col.visible != false) {
+                        if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
                             if (col && col.name.toLowerCase() === _this.uniqueIdentifier.toLowerCase()) {
                                 crudFormModel_1[col.valueProperty] = 0;
                                 _this.crudOpertaionForm.addControl(col.name, new forms.FormControl(0, (col.required && col.required == true) ? forms.Validators.required : null));
@@ -11961,6 +11967,7 @@
                     data.unshift(crudFormModel_1);
                     _this.expandedElement = crudFormModel_1;
                     _this.dataSource.data = tslib.__spread(data);
+                    _this.tableHeight = _this.crudHelper.calculateFormHeight(true, _this.tableHeight);
                 }
             });
             this.deleteRow = (/**
@@ -11991,6 +11998,7 @@
                                 if (response == true) {
                                     _this.removeRowFromDataSource(row);
                                     _this.data = tslib.__spread(_this.dataSource.data);
+                                    _this.tableHeight = _this.crudHelper.calculateTableHeight(_this.dataSource.data);
                                     _this.messageService.Success(_this.resource.deleteSuccess);
                                 }
                                 else {
@@ -12002,6 +12010,7 @@
                 }
                 else {
                     _this.removeRowFromDataSource(row);
+                    _this.tableHeight = _this.crudHelper.calculateTableHeight(_this.dataSource.data);
                     _this.onChangeRegister(_this.dataSource.data);
                     // After Delete Event Emitter
                     _this.formControlUpdater.emit({ action: EAction.DELETE, columns: _this.editableColumns, data: row });
@@ -12027,23 +12036,6 @@
                 if (_this.crudOpertaionForm.invalid) {
                     return false;
                 }
-                /* const Id = row[this.uniqueIdentifier];
-                    this.helper.saveData(this.createRequest, this.crudOpertaionForm.getRawValue()).subscribe((response) => {
-                      if (response && response.errors.length === 0) {
-                        let j = 0;
-                        for (let i = 0; i < this.dataSource.data.length; i++) {
-                          if (this.dataSource.data[i][this.uniqueIdentifier] === Id) {
-                            this.dataSource.data[i] = response;
-                            j = i;
-                          }
-                        }
-                
-                        const data = this.dataSource.data;
-                        data[j] = response;
-                        this.dataSource.data = [...data];
-                        this.messageService.Success(this.resource.saveSuccess);
-                      }
-                    }); */
                 // Befor Save Event Emitter
                 /** @type {?} */
                 var objDataToEmit = {
@@ -12075,7 +12067,7 @@
                      * @return {?}
                      */
                     function (col) {
-                        if (col && col.name.toLowerCase() !== 'actions' && col.name.toLowerCase() != _this.uniqueIdentifier.toLowerCase() && col.visible != false) {
+                        if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != _this.uniqueIdentifier.toLowerCase() && col.visible != false) {
                             /** @type {?} */
                             var row_1 = _this.crudOpertaionForm.getRawValue();
                             if (col.fieldType == EFieldsType.dropdown) {
@@ -12118,10 +12110,8 @@
                             if (response == true) {
                                 if (selectedRowIndex_1 > -1)
                                     _this.dataSource.data = data_1;
-                                else {
+                                else
                                     _this.getData();
-                                    _this.addRow();
-                                }
                                 selectedRowIndex_1 = -1;
                                 // After save Event Emitter
                                 _this.formControlUpdater.emit({ action: EAction.ADD, columns: _this.editableColumns, data: _this.expandedElement });
@@ -12148,6 +12138,7 @@
                     _this.messageService.Error(objDataToEmit.error.msg);
                     return false;
                 }
+                _this.isEditForm = false;
             });
             this.closeExpandRow = (/**
              * @param {?} row
@@ -12175,6 +12166,7 @@
                 else {
                     _this.isEditForm = false;
                 }
+                _this.tableHeight = _this.crudHelper.calculateFormHeight(false, _this.tableHeight);
             });
             this.expandRow = (/**
              * @param {?} index
@@ -12183,7 +12175,10 @@
              */
             function (index, row) {
                 if (Object.keys(_this.crudOpertaionForm.controls).length) {
-                    _this.dataSource.data.splice(0, 1);
+                    /** @type {?} */
+                    var dataDef = tslib.__spread(_this.dataSource.data);
+                    dataDef.splice(0, 1);
+                    _this.dataSource.data = tslib.__spread(dataDef);
                 }
                 _this.isEditForm = true;
                 _this.selectedRowIndex = _this.dataSource.filteredData.indexOf(row);
@@ -12191,16 +12186,12 @@
                 _this.crudOpertaionForm = _this.fb.group({});
                 if (!(_this.expandedElement === null)) {
                     _this.crudOpertaionForm.addControl(_this.uniqueIdentifier, new forms.FormControl(row[_this.uniqueIdentifier]));
-                    /* this.editableFields.forEach((ctrl) => {
-                      this.crudOpertaionForm.addControl(ctrl, new FormControl(this.expandedElement[ctrl],
-                        (this.requiredField && this.requiredField.indexOf(ctrl) >= 0) ? Validators.required : null));
-                    }); */
                     _this.editableFields.forEach((/**
                      * @param {?} col
                      * @return {?}
                      */
                     function (col) {
-                        if (col && col.name.toLowerCase() !== 'actions' && col.visible != false) {
+                        if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
                             if (col && col.name.toLowerCase() === _this.uniqueIdentifier.toLowerCase()) {
                                 _this.expandedElement[col.valueProperty] = 0;
                                 _this.crudOpertaionForm.addControl(col.name, new forms.FormControl(_this.expandedElement[col.name], (col.required && col.required == true) ? forms.Validators.required : null));
@@ -12214,6 +12205,7 @@
                             }
                         }
                     }));
+                    _this.tableHeight = _this.crudHelper.calculateFormHeight(true, _this.tableHeight);
                 }
                 _this.registerFormValueChange(_this.crudOpertaionForm);
                 // Edit Event dispatcher
@@ -12244,6 +12236,7 @@
                     _this.paginationOptions = _this.pageSizeOptions; // page size options
                     _this.dataSource.paginator = _this.paginator; // pagination
                     _this.loaded = true;
+                    _this.tableHeight = _this.crudHelper.calculateTableHeight(_this.dataSource.data);
                     _this.onChangeRegister(_this.dataSource.data);
                 }
                 if (_this.displayedColumns.length === 0) {
@@ -12263,6 +12256,7 @@
                  */
                 function (response) {
                     _this.dataSource.data = response;
+                    _this.tableHeight = _this.crudHelper.calculateTableHeight(_this.dataSource.data);
                 }));
             });
             this.onBlur = (/**
@@ -12274,10 +12268,6 @@
             var url = '';
             /** @type {?} */
             var server = '';
-            server = this.config.getServer(ServiceRequest.CODESERVER, this.config.configservice);
-            url = server + '/' + baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE');
-            this.stateCodeRequest.url = url;
-            url = '';
             server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
             url = server + '/' + baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
             this.gridStateRequest.url = url;
@@ -12315,6 +12305,7 @@
             this.maxCharsInColumn = this.maxChar; // maximum charatcters in a column
             this.dataSource.data = [];
             this.globalResource = this.config.configservice.Resource;
+            this.saveIconName = this.createRequest ? 'save' : 'done';
         };
         /**
          * @return {?}
@@ -12377,12 +12368,7 @@
          */
         function (date) {
             /** @type {?} */
-            var monthNames = [
-                "January", "February", "March",
-                "April", "May", "June", "July",
-                "August", "September", "October",
-                "November", "December"
-            ];
+            var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
             /** @type {?} */
             var day = date.getDate();
             /** @type {?} */
@@ -12451,8 +12437,8 @@
             /** @type {?} */
             var index = this.data.indexOf(elementToBeDeleted);
             if (index !== -1) {
-                this.data.splice(index, 1); // remove element
-                this.dataSource.data = this.data; // update table
+                this.data.splice(index, 1);
+                this.dataSource.data = this.data;
             }
         };
         // Highlight row on edit click
@@ -12482,7 +12468,7 @@
             this.displayedColumns = this.columns;
             this.editableFields = this.editableColumns;
             this.crudOpertaionForm = this.fb.group({});
-            if (this.allowserverSideRequest) {
+            if (this.sourceRequest) {
                 this.getData();
             }
             else {
@@ -12490,6 +12476,7 @@
                 this.dataSource.data = tslib.__spread(this.data);
                 this.paginationOptions = this.pageSizeOptions; // page size options
                 this.loaded = true;
+                this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
             }
             this.fieldOptions = this.editableColumns.map((/**
              * @param {?} obj
@@ -12576,7 +12563,7 @@
         AssureCrudTableComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'dxc-claims-crud-table',
-                        template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > {{resource[column]}}\r\n      <div id=\"addRowDv\" class=\"row-create table-icons\" *ngIf=\"isAddRequired && last\">\r\n        <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n        </dxc-claims-button>\r\n        <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n        </dxc-claims-button>\r\n      </div>\r\n    </th>\r\n    <td tabindex=\"0\" mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='actions')\">{{element[column]}} {{j}}</p>\r\n      <div class=\"example-button-row expand-row-class\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button iconname=\"save\" [title]=\"globalResource.save\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a href=\"javascript:void(0);\" [matTooltip]=\"globalResource.close\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary close-icon\"\r\n              (click)=\"closeExpandRow(element)\">\r\n              <span class=\"closeIcon ng-star-inserted\"><svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"\r\n                  xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path\r\n                    d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n                  </path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg></span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                    <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-textinput formControlName=\"{{editField.name}}\" [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                      </dxc-claims-textinput>\r\n                      <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                </div>\r\n                <div class=\"col-md-3\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                    <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-dropdown sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" [formControlName]=\"editField.name\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                      </dxc-claims-dropdown>\r\n                      <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                </div>\r\n                <div class=\"col-md-3\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                    <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-date formControlName=\"{{editField.name}}\" iconSrc=\"editField.iconSrc\" value=\"\" format=\"{{editField.format}}\" [attr.aria-disabled]=\"editField.disabled\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                      </dxc-date>\r\n                      <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                </div>\r\n                <div class=\"col-md-3\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns;\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
+                        template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > \r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container button-margin\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td tabindex=\"0\" mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{element[column]}} {{j}}</p>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button iconname=\"{{this.saveIconName}}\" [title]=\"this.saveIconName ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a href=\"javascript:void(0);\" [matTooltip]=\"globalResource.close\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4\"\r\n              (click)=\"closeExpandRow(element)\" >\r\n              <span class=\"closeIcon ng-star-inserted\"><svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"\r\n                  xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path\r\n                    d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n                  </path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg></span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput formControlName=\"{{editField.name}}\" [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" [formControlName]=\"editField.name\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-date formControlName=\"{{editField.name}}\" iconSrc=\"editField.iconSrc\" value=\"\" format=\"{{editField.format}}\" [attr.aria-disabled]=\"editField.disabled\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-date>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns;\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
                         providers: [CrudTableService, {
                                 provide: forms.NG_VALUE_ACCESSOR,
                                 useExisting: core.forwardRef((/**
@@ -12592,7 +12579,7 @@
                                 animations.transition('expanded <=> collapsed', animations.animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
                             ]),
                         ],
-                        styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative}.form-width{width:100%}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;padding-right:2%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{max-height:200px;overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:5px;height:5px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}"]
+                        styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative!important}.form-width{width:100%}.form-height{max-height:290px}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;width:10%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:5px;height:5px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}td.mat-cell:last-of-type,td.mat-footer-cell:last-of-type,th.mat-header-cell:last-of-type{padding-right:2%}"]
                     }] }
         ];
         /** @nocollapse */
@@ -12602,7 +12589,8 @@
             { type: CrudTableService },
             { type: MessageService },
             { type: ConfirmationDialogService },
-            { type: ConfigurationsetupService }
+            { type: ConfigurationsetupService },
+            { type: CrudGridHelper }
         ]; };
         AssureCrudTableComponent.propDecorators = {
             data: [{ type: core.Input }],
@@ -12628,10 +12616,10 @@
             action: [{ type: core.Output }],
             customColumnRenderer: [{ type: core.Output }],
             formControlUpdater: [{ type: core.Output }],
-            paginator: [{ type: core.ViewChild, args: [material.MatPaginator, { static: false },] }],
-            sort: [{ type: core.ViewChild, args: [material.MatSort, { static: false },] }],
             stateChange: [{ type: core.Output }],
-            state: [{ type: core.Input }]
+            state: [{ type: core.Input }],
+            paginator: [{ type: core.ViewChild, args: [material.MatPaginator, { static: false },] }],
+            sort: [{ type: core.ViewChild, args: [material.MatSort, { static: false },] }]
         };
         return AssureCrudTableComponent;
     }());
@@ -12683,11 +12671,11 @@
         /** @type {?} */
         AssureCrudTableComponent.prototype.formControlUpdater;
         /** @type {?} */
+        AssureCrudTableComponent.prototype.stateChange;
+        /** @type {?} */
         AssureCrudTableComponent.prototype.paginator;
         /** @type {?} */
         AssureCrudTableComponent.prototype.sort;
-        /** @type {?} */
-        AssureCrudTableComponent.prototype.stateChange;
         /** @type {?} */
         AssureCrudTableComponent.prototype.crudOpertaionForm;
         /** @type {?} */
@@ -12727,11 +12715,9 @@
         /** @type {?} */
         AssureCrudTableComponent.prototype.gridStateRequest;
         /** @type {?} */
-        AssureCrudTableComponent.prototype.stateCodeRequest;
-        /** @type {?} */
         AssureCrudTableComponent.prototype.resourceRequest;
         /** @type {?} */
-        AssureCrudTableComponent.prototype.lookupModeType;
+        AssureCrudTableComponent.prototype.lookupMode;
         /** @type {?} */
         AssureCrudTableComponent.prototype.GridModeValues;
         /** @type {?} */
@@ -12744,6 +12730,10 @@
         AssureCrudTableComponent.prototype.objDataToEmit;
         /** @type {?} */
         AssureCrudTableComponent.prototype.fieldOptions;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.tableHeight;
+        /** @type {?} */
+        AssureCrudTableComponent.prototype.saveIconName;
         /** @type {?} */
         AssureCrudTableComponent.prototype.reload;
         /** @type {?} */
@@ -12798,6 +12788,11 @@
          * @private
          */
         AssureCrudTableComponent.prototype.config;
+        /**
+         * @type {?}
+         * @private
+         */
+        AssureCrudTableComponent.prototype.crudHelper;
     }
 
     /**
@@ -12816,7 +12811,8 @@
          */
         function () {
             return {
-                ngModule: CrudTableModule
+                ngModule: CrudTableModule,
+                providers: [CrudGridHelper]
             };
         };
         CrudTableModule.decorators = [
@@ -13361,12 +13357,12 @@
          * @return {?}
          */
         function (event) {
-            this.searchClick.emit(event.value);
+            this.searchClick.emit(event.target.value);
         };
         ToolbarComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'dxc-claims-toolbar',
-                        template: "<div class=\"toolbarcontainer\">\r\n  <div id=\"search-1\" matTooltip=\"\" class=\"searchcontainer\">\r\n    <input type=\"search\" placeholder=\"Search\" (input)=\"onInput($event)\">\r\n  </div>\r\n  <ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n    <dxc-claims-button *ngIf=\"\r\n    buttonMapping[btn.rel.toLowerCase()] !== undefined && buttonMapping[btn.rel] !==''\"\r\n      [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n      [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n      [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n      [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\"\r\n      [title]=\"resources[btn.rel.toLowerCase()]\" [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\">\r\n    </dxc-claims-button>\r\n  </ng-container>\r\n</div>\r\n",
+                        template: "<div class=\"toolbarcontainer\">\r\n  <div id=\"search-1\" matTooltip=\"\" class=\"searchcontainer\">\r\n    <input type=\"search\" autocomplete=\"off\" placeholder=\"Search\" (input)=\"onInput($event)\">\r\n  </div>\r\n  <ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n    <dxc-claims-button *ngIf=\"\r\n    buttonMapping[btn.rel.toLowerCase()] !== undefined && buttonMapping[btn.rel] !==''\"\r\n      [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n      [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n      [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n      [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\"\r\n      [title]=\"resources[btn.rel.toLowerCase()]\" [iconname]=\"buttonMapping[btn.rel]\" (onclick)=\"onClick(btn)\">\r\n    </dxc-claims-button>\r\n  </ng-container>\r\n</div>\r\n",
                         styles: [".toolbarcontainer{float:right;display:-webkit-box;display:flex;padding:.2em}.searchcontainer{border:1px solid rgba(34,36,38,.15);border-radius:.4rem;background:#fff;line-height:30px;min-width:0;min-width:17px;height:37px;flex-shrink:0}"]
                     }] }
         ];
@@ -14026,6 +14022,7 @@
     exports.financialkeyControlDataURL = financialkeyControlDataURL;
     exports.financialkeyURL = financialkeyURL;
     exports.financialkeydeleteURL = financialkeydeleteURL;
+    exports.financiallistURL = financiallistURL;
     exports.scheduledateURL = scheduledateURL;
     exports.scheduledatedeleteURL = scheduledatedeleteURL;
     exports.tpacodemappingURL = tpacodemappingURL;
@@ -14037,11 +14034,12 @@
     exports.ɵbc = TimepickerComponent;
     exports.ɵbd = AssureCrudTableComponent;
     exports.ɵbe = CrudTableService;
-    exports.ɵbf = ShowErrorsComponent;
-    exports.ɵbg = AssurespinnerComponent;
-    exports.ɵbh = SizeDetectorComponent;
-    exports.ɵbi = ToolbarComponent;
-    exports.ɵbj = DatepickerComponent;
+    exports.ɵbf = CrudGridHelper;
+    exports.ɵbg = ShowErrorsComponent;
+    exports.ɵbh = AssurespinnerComponent;
+    exports.ɵbi = SizeDetectorComponent;
+    exports.ɵbj = ToolbarComponent;
+    exports.ɵbk = DatepickerComponent;
     exports.ɵc = BaseComponent;
     exports.ɵd = GridService;
     exports.ɵe = Helper;

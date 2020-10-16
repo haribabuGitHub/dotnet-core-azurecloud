@@ -32,6 +32,6 @@ export class ToolbarComponent implements OnInit {
   }
 
   public onInput(event: any) {
-    this.searchClick.emit(event.value);
+    this.searchClick.emit(event.target.value);
   }
 }

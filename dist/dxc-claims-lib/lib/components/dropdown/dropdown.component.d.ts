@@ -26,6 +26,8 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     size: string;
     arialabelledby: string;
     onChange: EventEmitter<any>;
+    onBlur: EventEmitter<any>;
+    valueChange: EventEmitter<string>;
     renderedValue: any;
     onSelect: (val: any) => void;
     onTouched: () => void;
@@ -40,6 +42,7 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
         fillParent: string;
     };
     constructor();
+    onChangeRegister: (val: any) => void;
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
     valueChanged($event: any): void;
@@ -48,4 +51,5 @@ export declare class DropdownComponent implements OnChanges, ControlValueAccesso
     registerOnTouched(fn: any): void;
     setDisabledState(boolV: any): void;
     compareWithFn(item1: any, item2: any): boolean;
+    onBlurs: (value: any) => void;
 }

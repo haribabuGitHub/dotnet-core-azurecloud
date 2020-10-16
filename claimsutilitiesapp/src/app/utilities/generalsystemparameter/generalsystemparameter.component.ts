@@ -154,7 +154,6 @@ export class GeneralsystemparameterComponent implements OnInit {
 
   selectedSection = (item) => {
     this.selectedSectionName = item.name;
-    this.searchTerm = '';
     if (this.size < 2) { this.hideSection = true; }
     const value = this.searchTerm;
     this.searchTerm = '';
@@ -188,6 +187,11 @@ export class GeneralsystemparameterComponent implements OnInit {
         break;
     }
     this.selectedSectionName = this.currentSelectionSection.name;
+    const value = this.searchTerm;
+    this.searchTerm = '';
+    setTimeout(() => {
+      this.searchTerm = value;
+    }, 0);
   }
 
   bindControlOptions = (resource: any) => {
