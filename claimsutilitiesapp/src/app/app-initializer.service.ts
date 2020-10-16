@@ -62,7 +62,6 @@ export class AppInitializer {
         Settings: {},
         Resource: {}
       });
-      console.log('Error', err);
     });
     // return this.http
     //   .get('../rmacommon/config.json')

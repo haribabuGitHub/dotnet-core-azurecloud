@@ -73,16 +73,6 @@ export class MainComponent implements OnInit {
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
       this.config.configservice.Resource = response.commonValidations;
-      // this.sharedServiceEvent.sendEvent(CoreEvent.SETTINGLOAD);
     });
-    // const route: IRoute = {
-    //   screenId: '',
-    //   title: 'Configuration Manager',
-    //   moduleName: ClaimsModule.BASE,
-    //   url: 'menu'
-    // };
-    // setTimeout(() => {
-    //   this.routeNavigationService.setscreenNavigate(route);
-    // });
   }
 }

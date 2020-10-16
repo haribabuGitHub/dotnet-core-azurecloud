@@ -18,10 +18,11 @@ export class AppComponent implements OnInit {
     private config: ConfigurationsetupService
   ) {
     sessionStorage.setItem('session', this._localStorageService.get('session'));
-
+    this.mainService.getSettings().subscribe((response) => {
+      this.config.configservice.Settings = response.settings;
+      this.config.configservice.Resource = response.commonValidations;
+    });
   }
-
-
 
   onChange(event: any) {
   };
@@ -29,9 +30,5 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     let locatStore = this._localStorageService;
-    this.mainService.getSettings().subscribe((response) => {
-      this.config.configservice.Settings = response.settings;
-      this.config.configservice.Resource = response.commonValidations;
-    });
   }
 }
