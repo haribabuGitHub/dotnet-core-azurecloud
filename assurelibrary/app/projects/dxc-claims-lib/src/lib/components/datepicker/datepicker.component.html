@@ -1,3 +1,7 @@
-<dxc-date [format]='_format' [iconSrc]="iconSrc" [name]="name"
-[disabled]="disabled" [required]="required" [size]="size" [value]='Date' (onInputChange)="onChange($event)">
+<dxc-date  [format]='_format' [iconSrc]="iconSrc" [name]="name"
+[disabled]="disabled" [required]="required"  [disableRipple]="disableRipple"
+[label]="label" 
+(keypress)="onKeyPress($event)" [size]="size" [value]='value'
+(onBlur)="onBlurHandler($event)"
+(onInputChange)="onChange($event)">
 </dxc-date>
