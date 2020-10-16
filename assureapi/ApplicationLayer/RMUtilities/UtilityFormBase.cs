@@ -13,6 +13,11 @@ namespace Claims.Application.RMUtilities
 	public class UtilityFormBase
 	{
 		/// <summary>
+		/// Key Field when its non-numeric.
+		/// </summary>
+		public string m_sKeyFieldValue = "";
+
+		/// <summary>
 		/// Key field variable
 		/// </summary>
 		private string m_sKeyField="";
@@ -137,6 +142,15 @@ namespace Claims.Application.RMUtilities
 		protected string[,] ChildArray
 		{
 			set{m_arrChild = value;}
+		}
+
+		/// <summary>
+		/// Child Array
+		/// </summary>
+		protected long KeyFieldValue
+		{
+			get { return  m_lKeyFieldValue; }
+			set { m_lKeyFieldValue = value; }
 		}
 
 		#endregion
@@ -471,7 +485,7 @@ namespace Claims.Application.RMUtilities
 		/// Get the Key field Value
 		/// </summary>
 		/// <returns>key field value</returns>
-		private long GetKeyFieldValue()
+		protected long GetKeyFieldValue()
 		{
 			XmlNodeList objXmlNodeList=null;
 			long lKeyFieldValue = 0;
@@ -481,7 +495,10 @@ namespace Claims.Application.RMUtilities
 			{
 				if(objXmlElement.GetAttribute("name") == m_sKeyTag)
 				{
-					lKeyFieldValue = Conversion.ConvertStrToLong(objXmlElement.InnerText); 
+					if (objXmlElement.GetAttribute("datatype") == "string")
+						m_sKeyFieldValue = objXmlElement.InnerText;
+					else
+						lKeyFieldValue = Conversion.ConvertStrToLong(objXmlElement.InnerText); 
 					break;
 				}
 			}
@@ -489,9 +506,9 @@ namespace Claims.Application.RMUtilities
 		}
 
 		/// <summary>
-		/// LoadChildXml
+		/// Load Child Xml.
 		/// </summary>
-		private void LoadChildXml()
+		protected void LoadChildXml()
 		{ 
 			XmlNodeList objNodeList = null;
 			XmlElement objNewElm = null;

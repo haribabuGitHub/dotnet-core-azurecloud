@@ -410,7 +410,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="oMessageRespElement">The o message resp element.</param>
         /// <param name="viewModel">The view model.</param>
-        private void BindDataToControl(XElement oMessageRespElement, ViewModel viewModel)
+        internal void BindDataToControl(XElement oMessageRespElement, ViewModel viewModel)
         {
             PropertyInfo[] srcProps = viewModel.GetType().GetProperties();
             MappingAttribute mappingAttribute = default(MappingAttribute);
