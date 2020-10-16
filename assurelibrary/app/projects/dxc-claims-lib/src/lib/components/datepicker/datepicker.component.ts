@@ -42,26 +42,32 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
     return this.userDate;
   }
   set Date(val: string) {
-    this.value = this.dateLostFocus(val); // "MM/DD/YYYY"
-    if (this.value == '') {
-      this.userDate = '';
-      setTimeout(() => {
-        this.value = null;
-      }, 100);
-    }
+    if (val && val != '') {
+      this.value = this.dateLostFocus(val); // "MM/DD/YYYY"
+      if (this.value == '') {
+        this.userDate = '';
+        setTimeout(() => {
+          this.value = null;
+        }, 100);
+      }
 
-    let ustDate = '';
-    if (this.value && this.value != null) {
-      if (this.userFormat == 'dd/MM/yyyy' || this.userFormat == "dd-MM-yyyy" || this.userFormat == 'dd.MM.yyyy') {
-        ustDate = this.convertDateToUserFormatString(this.value);
+      let ustDate = '';
+      if (this.value && this.value != null) {
+        if (this.userFormat == 'dd/MM/yyyy' || this.userFormat == "dd-MM-yyyy" || this.userFormat == 'dd.MM.yyyy') {
+          ustDate = this.convertDateToUserFormatString(this.value);
+        }
+        else {
+          ustDate = this.convertDateToUserFormat(new Date(this.value));
+        }
       }
-      else {
-        ustDate = this.convertDateToUserFormat(new Date(this.value));
-      }
+      this.userDate = ustDate; // "plain"
+      //this.defaultDateChange.emit(ustDate);
+      //this.dateOnBlur.emit(ustDate);
     }
-    this.userDate = ustDate; // "plain"
-    //this.defaultDateChange.emit(ustDate);
-    //this.dateOnBlur.emit(ustDate);
+    else {
+      this.value = null;
+      this.userDate = '';
+    }
   }
 
   @Input()
@@ -85,7 +91,7 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
     private _localStorageService: LocalStorageService) {
     super();
     const currentYear = new Date().getFullYear();
-    this.min = new Date(1900 , 0, 1);
+    this.min = new Date(1900, 0, 1);
     this.max = new Date(currentYear + 100, 11, 31)
   }
   userFormat: string;
@@ -94,10 +100,10 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
   userIgnoreSsnChecking: boolean;
   ngOnInit() {
     this.userFormat = (this._format && this._format != '') ? this._format : 'MM/dd/yyyy';
-        //this.config.configservice.Settings.userlocal['dateFormat'];
-        this._format = this.userFormat;
-        //this.userIgnoreSsnChecking = this.config.configservice.Settings.userlocal['ignoreSSNChecking'];
-        //this.userCulture = this.config.configservice.Settings.userlocal['culture'];
+    //this.config.configservice.Settings.userlocal['dateFormat'];
+    this._format = this.userFormat;
+    //this.userIgnoreSsnChecking = this.config.configservice.Settings.userlocal['ignoreSSNChecking'];
+    //this.userCulture = this.config.configservice.Settings.userlocal['culture'];
 
   }
 
@@ -138,7 +144,12 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
   }
 
   writeValue(val: any): void {
-    this.Date = this.convertDateToControlFormat(val);
+    if (val && val != '') {
+      this.Date = this.convertDateToControlFormat(val);
+    }
+    else {
+      this.Date = null;
+    }
   }
 
   registerOnChange(fn: any): void {
