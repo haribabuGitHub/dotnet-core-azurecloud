@@ -907,68 +907,6 @@ namespace Claims.Application.RMUtilities
                                 objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ADJ_RSV"));
                                 objElemParent.AppendChild(objElemTemp);
 
-                                string sRSWTemp = string.Empty;
-                                objElemTemp = objDOM.CreateElement("UseReserveWorksheet");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("USE_RSV_WK"));
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("AttachReserveWorksheet");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ATTACH_RSV_WK"));
-                                objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("ReasonCommentsRequiredRSW");
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("REASON_COMMENTS_RSV_WK"));
-                                objElemParent.AppendChild(objElemTemp);
-
-                                //objElemTemp = objDOM.CreateElement("RSWCLaimTypes");
-
-                                using (objDs = DbFactory.GetDataSet(m_sDSN, "SELECT CLAIM_TYPE_CODE FROM SYS_LOB_RSW_CLAIM_TYPE WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId))
-                                {
-                                    if (objDs.Tables[0] != null)
-                                    {
-                                        foreach (DataRow dr in objDs.Tables[0].Rows)
-                                        {
-                                            //objElemTempTypes = objDOM.CreateElement("Types");
-                                            //objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]));
-                                            sRSWTemp = sRSWTemp + " " + Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]);
-                                            //objElemTempTypes.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(dr["CLAIM_TYPE_CODE"]), m_sDSN, m_iClientId, localConfig, connectionStrings);
-                                            //objElemTemp.AppendChild(objElemTempTypes);
-                                        }
-                                    }
-                                }
-
-                                //objElemTemp.SetAttribute("codeid", sRSWTemp);
-                                //objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("GetAllRSWClaimTypes");
-                                objElemTemp.InnerText = sRSWTemp;
-                                objElemParent.AppendChild(objElemTemp);
-
-                                //objElemTemp = objDOM.CreateElement("RSWCLaimStatus");
-                                sRSWTemp = string.Empty;
-
-                                using (objDs = DbFactory.GetDataSet(m_sDSN, "SELECT CLAIM_STATUS_CODE FROM SYS_LOB_RSW_CLAIM_STATUS WHERE LINE_OF_BUS_CODE=" + sLobCode, m_iClientId))
-                                {
-                                    if (objDs.Tables[0] != null)
-                                    {
-                                        foreach (DataRow dr in objDs.Tables[0].Rows)
-                                        {
-                                            //objElemTempTypes = objDOM.CreateElement("Types");
-                                            //objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]));
-                                            sRSWTemp = sRSWTemp + " " + Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]);
-                                            //objElemTempTypes.InnerText = UTILITY.GetCode(Conversion.ConvertObjToStr(dr["CLAIM_STATUS_CODE"]), m_sDSN, m_iClientId, localConfig, connectionStrings);
-                                            //objElemTemp.AppendChild(objElemTempTypes);
-                                        }
-                                    }
-                                }
-
-                                //objElemTemp.SetAttribute("codeid", sRSWTemp);
-                                //objElemParent.AppendChild(objElemTemp);
-
-                                objElemTemp = objDOM.CreateElement("GetAllRSWClaimStatus");
-                                objElemTemp.InnerText = sRSWTemp;
-                                objElemParent.AppendChild(objElemTemp);
-
                                 objElemTemp = objDOM.CreateElement("AutoAdjustPerReserve");
                                 objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ADJ_RSV_CLAIM"));
                                 objElemParent.AppendChild(objElemTemp);
@@ -1094,11 +1032,9 @@ namespace Claims.Application.RMUtilities
                                         if (sTemp.Trim().Equals(Conversion.ConvertObjToStr(dr[0])))
                                         {
                                             selectedItem = Conversion.ConvertObjToStr(dr[0]);
-                                            break;
                                         }
                                         objElemTemp.AppendChild(objElemTempTypes);
                                     }
-
                                 }
 
                                 objElemParent.AppendChild(objElemTemp);
@@ -1316,6 +1252,9 @@ namespace Claims.Application.RMUtilities
                             objElemParent.AppendChild(objElemTemp);
                             objElemTemp = objDOM.CreateElement("UseMultiCurrency");
                             objElemTemp.InnerText = objSysSettings.UseMultiCurrency.ToString();
+                            objElemParent.AppendChild(objElemTemp);
+                            objElemTemp = objDOM.CreateElement("UseReserveAnalytics");
+                            objElemTemp.InnerText = objSysSettings.ODGRCENABLE.ToString();
                             objElemParent.AppendChild(objElemTemp);
                             objElemTemp = objDOM.CreateElement("DirectToPrinter");
                             objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIRECT_TO_PRINTER"));
@@ -2379,7 +2318,7 @@ namespace Claims.Application.RMUtilities
             Dictionary<string, object> sqlParamater = new Dictionary<string, object>();
             try
             {
-                objNode = p_objDOC.SelectSingleNode(".//LineOfBusiness");
+                objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
                 if (objNode != null && !string.IsNullOrEmpty(objNode.InnerText))
                 {
                     sLobCode = objNode.InnerText;

@@ -366,15 +366,6 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// GenerateLinkPath.
-        /// </summary>
-        /// <returns>Generated Link.</returns>
-        protected internal virtual dynamic GenerateLinkPath()
-        {
-            return null;
-        }
-
-        /// <summary>
         /// Calls Common Web Service.
         /// </summary>
         /// <param name="functionName">functionName.</param>
@@ -1290,11 +1281,6 @@ namespace Claims.UtilitiesAPI.Controllers
                         else if (!string.IsNullOrEmpty(element.Value))
                         {
                             record.Add(element.Name.LocalName, (T)Convert.ChangeType(element.Value, typeof(T)));
-                        }
-
-                        if (typeof(T).Equals(typeof(object)) && !record.ContainsKey("Links"))
-                        {
-                            record.Add("Links", this.GenerateLinkPath());
                         }
 
                         recordList.Add(record);
