@@ -8,6 +8,7 @@ import { MatPaginator, MatTableDataSource, MatDialog, MatSort } from '@angular/m
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
 import { List } from 'immutable';
 import { ELookupType, Mode, GridMode, Code } from './../../models/lookup/lookup';
+import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
 export declare class AssureCrudTableComponent implements OnInit, ControlValueAccessor, AfterViewInit {
     private fb;
     dialog: MatDialog;
@@ -15,6 +16,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     private messageService;
     private confirmationDialogService;
     private config;
+    private crudHelper;
     data: any;
     columns: any;
     editableColumns: List<IFieldsBaseProperties>;
@@ -40,10 +42,10 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     action: EventEmitter<any>;
     customColumnRenderer: EventEmitter<any>;
     formControlUpdater: EventEmitter<any>;
-    paginator: MatPaginator;
-    sort: MatSort;
     stateChange: EventEmitter<Code>;
     state: Code;
+    paginator: MatPaginator;
+    sort: MatSort;
     crudOpertaionForm: FormGroup;
     displayedColumns: string[];
     editableFields: List<IFieldsBaseProperties>;
@@ -65,16 +67,17 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     };
     isUnSavedData: boolean;
     gridStateRequest: IRequest;
-    stateCodeRequest: IRequest;
     resourceRequest: IRequest;
-    lookupModeType: typeof Mode;
+    lookupMode: typeof Mode;
     GridModeValues: typeof GridMode;
     lookupType: typeof ELookupType;
     distributionValue: Code;
     isEditForm: boolean;
     objDataToEmit: IFormUpdateEventFormat;
     fieldOptions: List<IFieldsBaseProperties>;
-    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService);
+    tableHeight: string;
+    saveIconName: string;
+    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService, crudHelper: CrudGridHelper);
     ngOnInit(): void;
     ngAfterViewInit(): void;
     reload: () => void;

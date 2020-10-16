@@ -41,7 +41,7 @@ export class PaymentparameterComponent implements OnInit {
   isformValid = true;
 
   constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
-              private resizeSvc: ResizeService, private config: ConfigurationsetupService
+    private resizeSvc: ResizeService, private config: ConfigurationsetupService
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -53,8 +53,8 @@ export class PaymentparameterComponent implements OnInit {
           this.hideSection = true;
         }
       });
-   }
-  
+  }
+
   changedisplay = () => {
     this.hideSection = !this.hideSection;
   }
@@ -85,6 +85,9 @@ export class PaymentparameterComponent implements OnInit {
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 
+  searchClick = (value) => {
+    this.searchTerm = value;
+  }
   bindControl(response) {
     this.helper.printerPaperBinOptions = response.printerPaperBinList;
     this.helper.printerOptions = response.printerList;
@@ -150,7 +153,7 @@ export class PaymentparameterComponent implements OnInit {
     }
   }
 
-  
+
 
   private setControlCustomProperties(): void {
 

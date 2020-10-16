@@ -19,13 +19,12 @@ export class SidenavComponent implements OnInit {
     private cd: ChangeDetectorRef,
     public config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) {
-    // this.workScreen = Array<IworkScreen>();
   }
 
   ngOnInit() {
-    // this.routeNavigationService.getFormCtrl().subscribe((x) => { this.isFormDirty = x.dirty; });
     this.routeNavigationService.getWorkScreen().subscribe(x => {
       this.workScreen = x;
+      this.currentselection = x;
       this.cd.detectChanges();
     });
 
@@ -61,5 +60,6 @@ export class SidenavComponent implements OnInit {
   selected(workScreen) {
     this.routeNavigationService.setscreenNavigate(workScreen);
     this.routeNavigationService.currentScreenId = workScreen.screenId;
+    this.currentselection = workScreen;
   }
 }

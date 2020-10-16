@@ -10,6 +10,7 @@ export declare const scheduledatedeleteURL = "paymentparameter/scheduledate/{sch
 export declare const financialkeyURL = "paymentparameter/financialkey";
 export declare const financialkeyControlDataURL = "paymentparameter/financialkey/financialData/{lobId}";
 export declare const financialkeydeleteURL = "paymentparameter/financialkey/{rowid}";
+export declare const financiallistURL = "paymentparameter/financialkeys";
 export declare enum ServiceRequest {
     CLAIMSERVER = "CLAIMSERVER",
     CODESERVER = "CODESERVER",

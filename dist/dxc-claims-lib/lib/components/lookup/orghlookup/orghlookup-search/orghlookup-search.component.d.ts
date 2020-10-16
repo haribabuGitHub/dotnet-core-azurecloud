@@ -26,9 +26,7 @@ export declare class OrghlookupSearchComponent implements OnInit {
     stateCodeRequest: IRequest;
     resourceRequest: IRequest;
     apiResource: any;
-    resource: {
-        [key: string]: string;
-    };
+    resource: any;
     searchSpecificBranchDisabled: boolean;
     defaultOrghLevelDisabled: boolean;
     searchClick: EventEmitter<any>;

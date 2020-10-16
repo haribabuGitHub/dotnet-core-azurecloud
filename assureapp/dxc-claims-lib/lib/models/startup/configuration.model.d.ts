@@ -145,8 +145,6 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
     gridMode: GridMode;
     key: string;
     codeRequest: IRequest;
-    gridStateRequest: IRequest;
-    resourceRequest: IRequest;
 }
 export interface IDropdownProperties extends IFieldsBaseProperties {
     theme?: string;
