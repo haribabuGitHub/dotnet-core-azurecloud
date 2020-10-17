@@ -317,6 +317,8 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseMedicalManagement", "USE_MED_MNGMT");
             arrSystemFields.Add("UseDocumentSearch", "IS_ELASTIC_ENABLED");
             arrSystemFields.Add("UseXybionDocumentInterface", "USE_XYBION_DOC_KEY");
+            arrSystemFields.Add("UseCommonUserForSignin", "XYBION_COM_USER");
+            arrSystemFields.Add("UseSSOToRedirectToXybion", "XYBION_SSO_REDIRECT");
             arrSystemFields.Add("EnhancedNotesThreshold", "ENH_NOTE_LIMIT");
             arrSystemFields.Add("RmxAmlEnable", "RMX_AML_ENABLE");
             arrSystemFields.Add("AmaliAddURL", "AML_ADD_URL");

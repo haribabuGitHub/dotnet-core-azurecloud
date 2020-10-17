@@ -1596,6 +1596,25 @@ namespace Claims.UtilitiesAPI.Models
         public string XybionDocumentBaseUrl { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [UseCommonUserForSignin].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [XybionDocumentSystem enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCommonUserForSignin']")]
+        public bool UseCommonUserForSignin { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [UseXybionDocumentSystem].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [XybionDocumentSystem enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseSSOToRedirectToXybion']")]
+        public bool UseSSOToRedirectToXybion { get; set; }
+
+
+        /// <summary>
         /// Gets or sets the XybionDocumentUserName.
         /// </summary>
         /// <value>
