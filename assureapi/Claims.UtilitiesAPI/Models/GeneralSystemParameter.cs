@@ -1601,8 +1601,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   <c>true</c> if [XybionDocumentSystem enabled]; otherwise, <c>false</c>.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCommonUserForSignin']")]
-        public bool UseCommonUserForSignin { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybioncommonUser']")]
+        public bool XybioncommonUser { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [UseXybionDocumentSystem].
@@ -1610,8 +1610,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   <c>true</c> if [XybionDocumentSystem enabled]; otherwise, <c>false</c>.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseSSOToRedirectToXybion']")]
-        public bool UseSSOToRedirectToXybion { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionSSORedirect']")]
+        public bool XybionSSORedirect { get; set; }
 
 
         /// <summary>
