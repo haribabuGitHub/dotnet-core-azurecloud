@@ -1,0 +1,117 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_checkDuplicateClaim" [text]="resources | resource : 'lblChk4DupClm'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="checkDuplicateClaim"
+                    arialabelledby="lbl_checkDuplicateClaim" formControlName="checkDuplicateClaim">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_duplicateClaimCriteria" [text]="resources | resource : 'lblDupClaimCriteria'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="duplicateClaimCriteria" arialabelledby="lbl_duplicateClaimCriteria" sizes="fitContent" margin="small" [options]="duplicateClaimCriteriaList"
+                    formControlName="duplicateClaimCriteria">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_duplicateNoOfDays" [text]="resources | resource : 'lblPolDuplicateCrt'"></dxc-claims-label>
+            <div>
+              <dxc-claims-textinput type="number" maxLength="4" labelPosition="after" id="duplicateNoOfDays" arialabelledby="lbl_duplicateNoOfDays"
+              formControlName="duplicateNoOfDays">
+            </dxc-claims-textinput>
+            </div>
+          </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_useAdjusterText" [text]="resources | resource : 'lblUseAdjusterText'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useAdjusterText"
+                    arialabelledby="lbl_useAdjusterText" formControlName="useAdjusterText">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_useEnhancedNotes" [text]="resources | resource : 'lblUseEnhancedNotes'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useEnhancedNotes"
+                    arialabelledby="lbl_useEnhancedNotes" formControlName="useEnhancedNotes">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_useClaimComments" [text]="resources | resource : 'lblUseClaimComments'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useClaimComments"
+                    arialabelledby="lbl_useClaimComments" formControlName="useClaimComments">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4" *ngIf="this.lobCode == '844'">
+            <dxc-claims-label id="lbl_useMultipleClasses" [text]="resources | resource : 'lblMultipleClass'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useMultipleClasses"
+                    arialabelledby="lbl_useMultipleClasses" formControlName="useMultipleClasses">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_claimDuration" [text]="resources | resource : 'lblClmPeriodTypes'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="claimDuration" arialabelledby="lbl_claimDuration" sizes="fitContent" margin="small" [options]="claimDurationList"
+                    formControlName="claimDuration">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-4" *ngIf="isWeeksPerMonthVisible && (this.lobCode == '844'|| this.lobCode == '243' )">
+            <dxc-claims-label id="lbl_weeksPerMonth" [text]="resources | resource : 'lblWeeksPerMonth'"></dxc-claims-label>
+            <div>
+              <dxc-claims-textinput type="number" maxLength="4" labelPosition="after" id="weeksPerMonth" arialabelledby="lbl_weeksPerMonth"
+              formControlName="weeksPerMonth">
+            </dxc-claims-textinput>
+            </div>
+          </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_orgForClaimCaptionLevel" [text]="resources | resource : 'lblOrgLvlCaptionTypes'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="orgForClaimCaptionLevel" arialabelledby="lbl_orgForClaimCaptionLevel" sizes="fitContent" margin="small" [options]="orgForClaimCaptionLevelList"
+                    formControlName="orgForClaimCaptionLevel">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label id="lbl_useISOClaimSubmission" [text]="resources | resource : 'lblISOClmSubmission'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useISOClaimSubmission"
+                    arialabelledby="lbl_useISOClaimSubmission" formControlName="useISOClaimSubmission">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4" *ngIf="this.lobCode == '846'">
+            <dxc-claims-label id="lbl_deceasedPartyValidation" [text]="resources | resource : 'lblshowdeceasedparty'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="deceasedPartyValidation"
+                    arialabelledby="lbl_deceasedPartyValidation" formControlName="deceasedPartyValidation">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        
+    </div>
+    <div class="row">
+        <div class="col-md-4" *ngIf="this.lobCode == '846'">
+            <dxc-claims-label id="lbl_isPolicyFilter" [text]="resources | resource : 'lblpolicyfilter'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="isPolicyFilter"
+                    arialabelledby="lbl_isPolicyFilter" formControlName="isPolicyFilter">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

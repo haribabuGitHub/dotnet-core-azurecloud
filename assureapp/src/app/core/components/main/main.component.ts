@@ -1,3 +1,5 @@
+import { ClaimsModule, IRoute } from './../../../services/route-navigation.service';
+import { RouteNavigationService } from '../../../services/route-navigation.service';
 import { MainService } from './main.service';
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
@@ -6,6 +8,7 @@ import { MatSidenav } from '@angular/material';
 import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';
 import { delay } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-main',
@@ -21,13 +24,16 @@ export class MainComponent implements OnInit {
   previousState: string;
   error = false;
   mode = 'side';
+  subscription: Subscription;
+
   constructor(private router: Router,
     private activatedRoute: ActivatedRoute,
     private sharedServiceEvent: SharedService,
     private resizeSvc: ResizeService,
+    private routeNavigationService:
+      RouteNavigationService,
     private config: ConfigurationsetupService,
     private mainService: MainService) {
-
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -53,8 +59,6 @@ export class MainComponent implements OnInit {
         }
       }
     });
-
-
   }
 
   ngOnInit() {
@@ -71,7 +75,14 @@ export class MainComponent implements OnInit {
       this.config.configservice.Resource = response.commonValidations;
       // this.sharedServiceEvent.sendEvent(CoreEvent.SETTINGLOAD);
     });
+    // const route: IRoute = {
+    //   screenId: '',
+    //   title: 'Configuration Manager',
+    //   moduleName: ClaimsModule.BASE,
+    //   url: 'menu'
+    // };
+    // setTimeout(() => {
+    //   this.routeNavigationService.setscreenNavigate(route);
+    // });
   }
-
-
 }

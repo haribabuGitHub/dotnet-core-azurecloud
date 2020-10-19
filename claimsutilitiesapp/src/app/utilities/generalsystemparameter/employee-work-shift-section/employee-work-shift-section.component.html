@@ -1,0 +1,97 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_shift1Name" [text]="resources | resource: 'lblShift1'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="shift1Name" arialabelledby="lbl_shift1Name" formControlName="shift1Name">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+
+      <dxc-claims-label id="lbl_shift1Start" [text]="resources | resource: 'lblStart'">
+      </dxc-claims-label>
+      <div>
+
+        <dxc-claims-timepicker id="shift1Start" [format]="timeFormat" [arialabel]="resources | resource: 'lblStart'"
+          [iconarialabel]="resources | resource: 'lblStart' + ' '+ resources | resource: 'lblClock'" formControlName="shift1Start">
+        </dxc-claims-timepicker>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift1End" [text]="resources | resource: 'lblEnd'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-timepicker id="shift1End" [format]="timeFormat" [arialabel]="resources | resource: 'lblEnd'"
+          [iconarialabel]="resources | resource: 'lblEnd' + ' '+ resources | resource: 'lblClock'" formControlName="shift1End">
+        </dxc-claims-timepicker>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift2Name" [text]="resources | resource: 'lblShift2'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="shift2Name" arialabelledby="lbl_shift2Name" formControlName="shift2Name">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift2Start" [text]="resources | resource: 'lblStart'">
+      </dxc-claims-label>
+      <div>
+
+        <dxc-claims-timepicker id="shift2Start" [format]="timeFormat" [arialabel]="resources | resource: 'lblStart'"
+          [iconarialabel]="resources | resource: 'lblStart' + ' '+ resources | resource: 'lblClock'" formControlName="shift2Start">
+        </dxc-claims-timepicker>
+
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift2End" [text]="resources | resource: 'lblEnd'">
+      </dxc-claims-label>
+      <div>
+
+        <dxc-claims-timepicker id="shift2End" [format]="timeFormat" [arialabel]="resources | resource: 'lblEnd'"
+          [iconarialabel]="resources | resource: 'lblEnd' + ' '+ resources | resource: 'lblClock'" formControlName="shift2End">
+        </dxc-claims-timepicker>
+
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift3Name" [text]="resources | resource: 'lblShift3'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-textinput id="shift3Name" arialabelledby="lbl_shift3Name" formControlName="shift3Name">
+        </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift3Start" [text]="resources | resource: 'lblStart'">
+      </dxc-claims-label>
+      <div>
+
+        <dxc-claims-timepicker id="shift3Start" [format]="timeFormat" [arialabel]="resources | resource: 'lblStart'"
+          [iconarialabel]="resources | resource: 'lblStart' + ' '+ resources | resource: 'lblClock'" formControlName="shift3Start">
+        </dxc-claims-timepicker>
+
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_shift3End" [text]="resources | resource: 'lblEnd'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-timepicker id="shift3End" [format]="timeFormat" [arialabel]="resources | resource: 'lblEnd'"
+          [iconarialabel]="resources | resource: 'lblEnd' + ' '+ resources | resource: 'lblClock'" formControlName="shift3End">
+        </dxc-claims-timepicker>
+
+      </div>
+    </div>
+  </div>
+
+</div>

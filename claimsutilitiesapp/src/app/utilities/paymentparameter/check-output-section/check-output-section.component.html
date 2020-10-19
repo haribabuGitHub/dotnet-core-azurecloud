@@ -1,0 +1,12 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <dxc-claims-crud-table formControlName="printDistributionList"  [columns]="['distributionTypeName','printOptionName', 'option', 'action']" 
+                    [editableColumns]="upsertFields" isAddRequired="true" [searchable]="true" [resource]="message"
+                    [isDeleteRequired]="true" [requiredField]="['distributionTypeName','printOptionName', 'option']" (formControlUpdater) = "formControlUpdater($event)" (customColumnRenderer)="customColumnRenderer($event)" uniqueIdentifier="value">
+                </dxc-claims-crud-table>
+            </div>
+        </div>
+    </div>
+</div>

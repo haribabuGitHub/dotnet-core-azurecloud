@@ -1,0 +1,18 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblAllowVoidOfClrPay'" id="lbl_allowVoidClearedPmts"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox sizes="fitContent" margin="small" formControlName="allowVoidClearedPmts" id="allowVoidClearedPmts" arialabelledby="lbl_allowVoidClearedPmts">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblChkVoidReason'" id="lbl_enableVoidReasonComment"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="enableVoidReasonComment" id="enableVoidReasonComment" arialabelledby="lbl_enableVoidReasonComment">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

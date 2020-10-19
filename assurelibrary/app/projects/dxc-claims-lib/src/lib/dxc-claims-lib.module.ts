@@ -1,6 +1,11 @@
+// import { SearchPipe } from './directives/pipes/search.pipe';
+import { ResourcePipe } from './directives/pipes/resource/resource.pipe';
+// import { SortByPipe } from './directives/pipes/sort.pipe';
+
+import { ResourceRequestService } from './services/httpconfiguration/resourcerequest.service';
 import { MessageToast } from './services/toaster/message.component';
 import { MessageService } from './services/toaster/message.service';
-import { NgModule, ModuleWithProviders, Input } from '@angular/core';
+import { NgModule, ModuleWithProviders, Input, Pipe } from '@angular/core';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -10,13 +15,12 @@ import { InterceptorService } from './services/httpconfiguration/interceptor.ser
 import { LoaderService } from './services/spinner/loader.service';
 import { ConfigurationsetupService } from './services/startup/configurationsetup.service';
 import { ToastrModule, ToastContainerModule } from 'ngx-toastr';
-// import { MandatoryDirective } from './directives/mandatory.directive';
 import { MdePopoverModule } from '@material-extended/mde';
 
 @NgModule({
   declarations: [
     MessageToast,
-    // MandatoryDirective
+    // SortByPipe, ResourcePipe, SearchPipe
   ],
   entryComponents: [MessageToast],
   imports: [
@@ -43,7 +47,8 @@ export class AssureclaimsCommonModule {
     return {
       ngModule: AssureclaimsCommonModule,
       providers: [HttpcallService, LoaderService, MessageService,
-        ConfigurationsetupService, InterceptorService]
+        ConfigurationsetupService, InterceptorService,
+        ResourceRequestService]
     };
   }
 }

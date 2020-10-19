@@ -1,0 +1,217 @@
+import { IRequest, EMethod, Mode, GridMode, ELookupType } from 'dxc-claims-lib';
+import { GeneralsystemparameterService } from './../helper.service';
+import { FormGroup } from '@angular/forms';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+
+const gridRequest: IRequest = {
+  url: '/RiskmasterAPI/codes/list',
+  methodtype: EMethod.POST,
+  params: new HttpParams()
+    .set('gridId', 'codelookuptext1')
+    .set('start', '0')
+    .set('view', 'user'),
+};
+
+const resourceRequest: IRequest = {
+  url: '/RiskmasterAPI/resources/pages/9122',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-xybion-section',
+  templateUrl: './xybion-section.component.html',
+  styleUrls: ['./xybion-section.component.scss']
+})
+export class XybionSectionComponent implements OnInit, OnChanges {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
+  canvasDocumentModelRequest = gridRequest;
+  resourceRequest = resourceRequest;
+  xybionBankOptions: any
+  isVisible = false;
+  label = '';
+  activateValue = false;
+  moduleName = '';
+  noteText = '';
+
+  constructor(private helper: GeneralsystemparameterService) { }
+
+  ngOnInit() {
+
+    if (this.parentFormGroup.get('xybionMBREnable').value) {
+
+      // this.parentFormGroup.get('enableSingleuser').enable();
+      this.parentFormGroup.get('xybionMBRBankAccXyb').enable();
+      this.parentFormGroup.get('xybionMBRUserName').enable();
+      this.parentFormGroup.get('xybionMBRPassword').enable();
+      this.parentFormGroup.get('xybionMBRURL').enable();
+      this.parentFormGroup.get('xybionMBRDownloadStatus').enable();
+      this.parentFormGroup.get('xybionMBRUploadStatus').enable();
+      this.parentFormGroup.get('xybionTPIName').enable();
+      //this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
+
+      //this.parentFormGroup.get('xybionDocumentUserName').enable();
+      // this.parentFormGroup.get('xybionDocumentPassword').enable();
+      // this.parentFormGroup.get('xybionDocumentQuery').enable();
+      // this.parentFormGroup.get('xybionDocumentRootFolder').enable();
+      // this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
+
+    }
+    else {
+      this.parentFormGroup.get('xybionMBRBankAccXyb').disable();
+      this.parentFormGroup.get('xybionMBRUserName').disable();
+      this.parentFormGroup.get('xybionMBRPassword').disable();
+      this.parentFormGroup.get('xybionMBRURL').disable();
+      this.parentFormGroup.get('xybionMBRDownloadStatus').disable();
+      this.parentFormGroup.get('xybionMBRUploadStatus').disable();
+      this.parentFormGroup.get('xybionTPIName').disable();
+      // this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
+
+      // this.parentFormGroup.get('xybionDocumentUserName').disable();
+      // this.parentFormGroup.get('xybionDocumentPassword').disable();
+      // this.parentFormGroup.get('xybionDocumentQuery').disable();
+      // this.parentFormGroup.get('xybionDocumentRootFolder').disable();
+      // this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+
+
+
+
+    }
+
+
+    if (this.parentFormGroup.get('useXybionDocumentSystem').value) {
+
+
+      this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
+
+      this.parentFormGroup.get('xybionDocumentUserName').enable();
+      this.parentFormGroup.get('xybionDocumentPassword').enable();
+      this.parentFormGroup.get('xybionDocumentQuery').enable();
+      this.parentFormGroup.get('xybionDocumentRootFolder').enable();
+      this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
+
+
+
+    }
+
+    else {
+
+      this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
+
+      this.parentFormGroup.get('xybionDocumentUserName').disable();
+      this.parentFormGroup.get('xybionDocumentPassword').disable();
+      this.parentFormGroup.get('xybionDocumentQuery').disable();
+      this.parentFormGroup.get('xybionDocumentRootFolder').disable();
+      this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+
+
+
+
+    }
+
+    this.parentFormGroup.get('xybionMBREnable').valueChanges.subscribe((val) => {
+      if (val) {
+        this.noteText = this.resources.msgxybionactivation.description;
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'xybionMBREnable';
+        this.label = this.resources.lblXybionMBREnable.description;
+        this.parentFormGroup.get('xybionMBRBankAccXyb').enable();
+        this.parentFormGroup.get('xybionMBRUserName').enable();
+        this.parentFormGroup.get('xybionMBRPassword').enable();
+        this.parentFormGroup.get('xybionMBRURL').enable();
+        this.parentFormGroup.get('xybionMBRDownloadStatus').enable();
+        this.parentFormGroup.get('xybionMBRUploadStatus').enable();
+        this.parentFormGroup.get('xybionTPIName').enable();
+        // this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
+
+        // this.parentFormGroup.get('xybionDocumentUserName').enable();
+        //this.parentFormGroup.get('xybionDocumentPassword').enable();
+        //this.parentFormGroup.get('xybionDocumentQuery').enable();
+        // this.parentFormGroup.get('xybionDocumentRootFolder').enable();
+        // this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
+
+
+
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+
+        this.parentFormGroup.get('xybionMBRBankAccXyb').disable();
+        this.parentFormGroup.get('xybionMBRUserName').disable();
+        this.parentFormGroup.get('xybionMBRPassword').disable();
+        this.parentFormGroup.get('xybionMBRURL').disable();
+        this.parentFormGroup.get('xybionMBRDownloadStatus').disable();
+        this.parentFormGroup.get('xybionMBRUploadStatus').disable();
+        this.parentFormGroup.get('xybionTPIName').disable();
+        //this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
+
+        //this.parentFormGroup.get('xybionDocumentUserName').disable();
+        // this.parentFormGroup.get('xybionDocumentPassword').disable();
+        // this.parentFormGroup.get('xybionDocumentQuery').disable();
+        // this.parentFormGroup.get('xybionDocumentRootFolder').disable();
+        // this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+
+      }
+    });
+
+    this.parentFormGroup.get('useXybionDocumentSystem').valueChanges.subscribe((val) => {
+      if (val) {
+        this.noteText = this.resources.msgxybiondocumentactivation.description;
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useXybionDocumentSystem';
+        this.label = "Use Xybion Document System";
+        this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
+
+        this.parentFormGroup.get('xybionDocumentUserName').enable();
+        this.parentFormGroup.get('xybionDocumentPassword').enable();
+        this.parentFormGroup.get('xybionDocumentQuery').enable();
+        this.parentFormGroup.get('xybionDocumentRootFolder').enable();
+        this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
+
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+        this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
+
+        this.parentFormGroup.get('xybionDocumentUserName').disable();
+        this.parentFormGroup.get('xybionDocumentPassword').disable();
+        this.parentFormGroup.get('xybionDocumentQuery').disable();
+        this.parentFormGroup.get('xybionDocumentRootFolder').disable();
+        this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+      }
+    });
+  }
+
+
+  closeClick = (val: { [key: string]: string }) => {
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    if (val.isValidCode) {
+      this.parentFormGroup.get(this.moduleName).setValue(true);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+    } else {
+      this.parentFormGroup.get(this.moduleName).setValue(false);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+    }
+    this.moduleName = '';
+    this.label = '';
+    this.activateValue = false;
+    this.isVisible = false;
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.xybionBankOptions = this.helper.bankAccountOption;
+    }
+  }
+}

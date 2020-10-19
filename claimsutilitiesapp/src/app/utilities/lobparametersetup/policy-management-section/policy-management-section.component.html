@@ -1,0 +1,48 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_useEnhPol" [text]="resources | resource : 'lblUseEnhPol'"></dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="useEnhPol" arialabelledby="lbl_useEnhPol"
+          formControlName="useEnhPol">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_policyClaimDuplicate" [text]="resources | resource : 'lblPolClaimDuplicateFlag'"></dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="policyClaimDuplicate" arialabelledby="lbl_policyClaimDuplicate"
+          formControlName="policyClaimDuplicate">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_policyDuplicateCriteria" [text]="resources | resource : 'lblPolDuplicateCrt'"></dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown sizes="fitContent" arialabelledby="lbl_policyDuplicateCriteria" id="policyDuplicateCriteria" margin="small" [options]="policyDuplicateCriteriaList" [value]="policyDuplicateCriteriaList.label"
+          formControlName="policyDuplicateCriteria">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_policyClaimDuplicate" [text]="resources | resource : 'lblPolDuplicateCrt'"></dxc-claims-label>
+      <div>
+        <dxc-claims-textinput type="number" maxLength="4" labelPosition="after" id="polClaimDupNoOfDays" arialabelledby="lbl_lblpolClaimDupNoOfDays"
+        formControlName="polClaimDupNoOfDays">
+      </dxc-claims-textinput>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_usePolicyLimitTracking" [text]="resources | resource : 'lblUsePolLimitTracking'"></dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="usePolicyLimitTracking"
+          arialabelledby="lbl_usePolicyLimitTracking" formControlName="usePolicyLimitTracking">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+</div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

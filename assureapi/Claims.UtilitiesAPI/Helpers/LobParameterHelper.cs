@@ -17,10 +17,12 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
 
     /// <summary>
     /// LobParameter Helper Class.
@@ -214,13 +216,24 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="logger">Logger.</param>
         internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
         {
+            if (objLobParameter.DoNothingFlag == -1)
+            {
+                objLobParameter.ClosedClaimListOptions = 0;
+            }
+            else if (objLobParameter.CloseSetNegativeReserveToZero == -1)
+            {
+                objLobParameter.ClosedClaimListOptions = 1;
+            }
+            else
+            {
+                objLobParameter.ClosedClaimListOptions = 3;
+            }
+
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
             {
                 objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
                 objLobParameter.MedicalReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.MedicalReserveTypeCodeIds, objCache);
-                objLobParameter.RSWCLaimTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RSWCLaimTypeCodeListIds, objCache);
-                objLobParameter.RSWCLaimStatusCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RSWCLaimStatusCodeListIds, objCache);
                 objLobParameter.AutoCloseTransTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.AutoCloseTransTypeCodeListIds, objCache);
                 objLobParameter.AutoAdjustTransTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.AutoAdjustTransTypeCodeListIds, objCache);
                 objLobParameter.RsvCollRsvTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RsvCollRsvTypeCodeListIds, objCache);
@@ -230,8 +243,7 @@ namespace Claims.UtilitiesAPI.Helpers
             }
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
-            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
+            JObject resoureItem = default(JObject);
             dynamic objItem;
             int index = 1;
 
@@ -245,14 +257,14 @@ namespace Claims.UtilitiesAPI.Helpers
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("resource/pages/575");
+                    var response = httpClient.GetAsync("pages/575/resources");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
-                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                            resoureItem = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
                         }
                         else
                         {
@@ -264,21 +276,21 @@ namespace Claims.UtilitiesAPI.Helpers
                         }
                     }
                 }
-
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("autoAdjustReserve")).ToDictionary(x => x.Key, x => x.Value);
+                var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("autoAdjustReserve")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     switch (item.Key)
                     {
                         case "autoAdjustReserve_option1":
-                            objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.value = (int)ConstantId.Zero; ;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "autoAdjustReserve_option2":
-                            objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.value = (int)ConstantId.One; 
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -290,20 +302,50 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("includeYear")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("closeReserve")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "closeReserve_option1":
+                            objItem.value = (int)ConstantId.Zero;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "closeReserve_option2":
+                            objItem.value = (int)ConstantId.One;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "closeReserve_option3":
+                            objItem.value = (int)ConstantId.Three;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objLobParameter.CloseReserveOptionsList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("includeYear")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     switch (item.Key)
                     {
                         case "includeYear_option1":
-                            objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.value = (int)ConstantId.Zero;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "includeYear_option2":
-                            objItem.value = 1;
-                            objItem.label = item.Value;
+                            objItem.value = (int)ConstantId.One;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -318,15 +360,15 @@ namespace Claims.UtilitiesAPI.Helpers
                 objLobParameter.DuplicateClaimCriteriaList = this.GetDuplicateClaimCriteriaList(objLobParameter.DuplicateClaimCriteria, objLobParameter.DuplicateNoOfDays, resoureItem);
                 objLobParameter.PolicyDuplicateCriteriaList = this.GetPolicyDuplicateCriteriaList(objLobParameter.PolicyDuplicateCriteria, objLobParameter.PolClaimDupNoOfDays, resoureItem);
 
-                filteredResoureItem = resoureItem.Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printerList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     switch (item.Key)
                     {
                         case "printerList_option1":
-                            objItem.value = 0;
-                            objItem.label = item.Value;
+                            objItem.value = (int)ConstantId.Zero;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         default:
@@ -356,7 +398,6 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objLobParameter.PrinterList = lstItem;
-                objLobParameter.PaperBinList = this.LoadPaperBin(objLobParameter.PrinterName);
 
                 using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
                 {
@@ -405,6 +446,19 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="objLobParameter">LobParameter Instance.</param>
         internal void PreSaveLobParameter(LOBParameter objLobParameter)
         {
+
+            switch (objLobParameter.ClosedClaimListOptions)
+            {
+                case 0:
+                    objLobParameter.DoNothingFlag = -1;
+                    break;
+                case 1:
+                    objLobParameter.CloseSetNegativeReserveToZero = -1;
+                    break;
+                case 3:
+                    objLobParameter.CloseSetReserveToZero = -1;
+                    break;
+            }
             objLobParameter.ReserveTypeCodeIds = string.Empty;
             foreach (Codes code in objLobParameter.ReserveTypeCodeList)
             {
@@ -415,18 +469,6 @@ namespace Claims.UtilitiesAPI.Helpers
             foreach (Codes code in objLobParameter.MedicalReserveTypeCodeList)
             {
                 objLobParameter.MedicalReserveTypeCodeIds += code.Id + " ";
-            }
-
-            objLobParameter.RSWCLaimTypeCodeListIds = string.Empty;
-            foreach (Codes code in objLobParameter.RSWCLaimTypeCodeList)
-            {
-                objLobParameter.RSWCLaimTypeCodeListIds += code.Id + " ";
-            }
-
-            objLobParameter.RSWCLaimStatusCodeListIds = string.Empty;
-            foreach (Codes code in objLobParameter.RSWCLaimStatusCodeList)
-            {
-                objLobParameter.RSWCLaimStatusCodeListIds += code.Id + " ";
             }
 
             objLobParameter.AutoCloseTransTypeCodeListIds = string.Empty;
@@ -473,7 +515,7 @@ namespace Claims.UtilitiesAPI.Helpers
         internal List<IDictionary<string, object>> SaveDuplicateClaimCriteria(int lobCode, int dupCriteriaSelected, int dupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            JObject resoureItem = new JObject();
             try
             {
                 dictParams.Add("LobCode", lobCode);
@@ -490,14 +532,14 @@ namespace Claims.UtilitiesAPI.Helpers
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
                     var response = httpClient.GetAsync("resource/pages/575");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
-                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                            resoureItem = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
                         }
                         else
                         {
@@ -532,7 +574,7 @@ namespace Claims.UtilitiesAPI.Helpers
         internal List<IDictionary<string, object>> SaveDuplicatePolicyCriteria(int lobCode, int polDupCriteriaSelected, int polDupNoOfDays, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            Dictionary<string, string> resoureItem = new Dictionary<string, string>();
+            JObject resoureItem = new JObject();
             try
             {
                 dictParams.Add("LobCode", lobCode);
@@ -549,14 +591,14 @@ namespace Claims.UtilitiesAPI.Helpers
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
                     if (configKeys.GetValue<bool>("CloudDeployed"))
                     {
-                        httpClient.DefaultRequestHeaders.Add("clientId", objUserLogin.ClientId.ToString());
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
                     var response = httpClient.GetAsync("resource/pages/575");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
-                            resoureItem = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                            resoureItem = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
                         }
                         else
                         {
@@ -578,71 +620,70 @@ namespace Claims.UtilitiesAPI.Helpers
             }
         }
 
-        private List<IDictionary<string, object>> GetDuplicateClaimCriteriaList(int selectedDupCriteria, int dupNoOfDays, Dictionary<string, string> resoureItem)
+        private List<IDictionary<string, object>> GetDuplicateClaimCriteriaList(int selectedDupCriteria, int dupNoOfDays, JObject resoureItem)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem;
-
-            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("dupClaimCriteria")).ToDictionary(x => x.Key, x => x.Value);
+            var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+            var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("dupClaimCriteria")).ToDictionary(x => x.Key, x => x.Value);
             foreach (var item in filteredResoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
                     case "dupClaimCriteria_option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.value = (int)ConstantId.Zero;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option2":
-                        objItem.value = 1;
+                        objItem.value = (int)ConstantId.One;
                         if (objItem.value == selectedDupCriteria)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option3":
-                        objItem.value = 2;
+                        objItem.value = (int)ConstantId.Two;
                         if (objItem.value == selectedDupCriteria)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option4":
-                        objItem.value = 3;
+                        objItem.value = (int)ConstantId.Three;
                         if (objItem.value == selectedDupCriteria)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         }
 
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option5":
-                        objItem.value = 4;
+                        objItem.value = (int)ConstantId.Four;
                         if (objItem.value == selectedDupCriteria)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         }
 
                         lstItem.Add(objItem);
@@ -655,27 +696,27 @@ namespace Claims.UtilitiesAPI.Helpers
             return lstItem;
         }
 
-        private List<IDictionary<string, object>> GetPolicyDuplicateCriteriaList(int selectedDupCriteria, int dupNoOfDays, Dictionary<string, string> resoureItem)
+        private List<IDictionary<string, object>> GetPolicyDuplicateCriteriaList(int selectedDupCriteria, int dupNoOfDays, JObject resoureItem)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> filteredResoureItem = new Dictionary<string, string>();
             dynamic objItem;
 
-            filteredResoureItem = resoureItem.Where(x => x.Key.Contains("polClaimDuplicateCriteria")).ToDictionary(x => x.Key, x => x.Value);
+            var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+            var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("polClaimDuplicateCriteria")).ToDictionary(x => x.Key, x => x.Value);
             foreach (var item in filteredResoureItem)
             {
                 objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
                     case "polClaimDuplicateCriteria_option1":
-                        objItem.value = 0;
+                        objItem.value = (int)ConstantId.Zero;
                         if (objItem.value == selectedDupCriteria)
                         {
-                            objItem.label = item.Value.Replace("X", dupNoOfDays.ToString());
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
                         }
                         else
                         {
-                            objItem.label = item.Value;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         }
 
                         lstItem.Add(objItem);

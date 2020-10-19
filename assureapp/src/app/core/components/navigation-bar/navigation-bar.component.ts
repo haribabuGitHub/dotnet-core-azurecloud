@@ -2,11 +2,10 @@ import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
 import { GlobalSearchService } from './../../services/global-search.service';
 import { ConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-claims-lib';
-import { GeneralsystemparameterComponent } from './../../../utilities/generalsystemparameter/generalsystemparameter.component';
-import { Component, OnInit, SkipSelf, Input, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, SkipSelf, Input, OnDestroy, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Location } from '@angular/common';
 
-import { IRoute, IworkScreen, RouteNavigationService } from '../../services/route-navigation.service';
+import { IRoute, RouteNavigationService } from '../../../services/route-navigation.service';
 import { Subscription } from 'rxjs';
 import { Router, NavigationStart, ActivatedRoute, NavigationEnd, Event, NavigationError, ActivatedRouteSnapshot } from '@angular/router';
 
@@ -19,8 +18,8 @@ import { Router, NavigationStart, ActivatedRoute, NavigationEnd, Event, Navigati
 export class NavigationBarComponent implements OnInit, OnDestroy {
   subscription: Subscription;
   dataPassed: any;
-  currentRoute = Array<IRoute>();
-  workScreens = Array<IworkScreen>();
+  currentRoute: Array<IRoute>;
+  // workScreens = Array<IworkScreen>();
   currentWorkScreenIndex = -1;
   globalResource: any;
   @Input() name: string;
@@ -29,11 +28,13 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private location: Location,
     // private sharedService: SharedService,
+    private cd: ChangeDetectorRef,
     private routeNavigationService: RouteNavigationService,
     private confirmationDialogService: ConfirmationDialogService,
     private globalSearchService: GlobalSearchService,
     public config: ConfigurationsetupService,
     private toasterConfig: MessageService) {
+    this.currentRoute = [];
   }
 
   ngOnInit() {
@@ -45,51 +46,51 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
       if (event instanceof NavigationEnd) {
         // Hide loading indicator
-        const url = event.url.split('/');
+        // const url = event.url.split('/');
         if (event && event.url.indexOf('/forbidden') >= 0) {
           return false;
         }
-        this.currentRoute = [];
-        let screenIdentifier = '';
-        let title = '';
-        for (let i = 0; i < url.length; i++) {
-          const name = url[i];
-          if (name !== '') {
-            let href = (i === 0) ? '' : '';
+        // this.currentRoute = [];
+        // let screenIdentifier = '';
+        // let title = '';
+        // for (let i = 0; i < url.length; i++) {
+        //   const name = url[i];
+        //   if (name !== '') {
+        //     let href = (i === 0) ? '' : '';
 
-            href = href + '/' + name;
-            const routeO: IRoute = {
-              url: href,
-              title: (this.dataPassed !== undefined && this.dataPassed.title[name]) ? this.dataPassed.title[name] : name
-            };
-            screenIdentifier = name;
-            title = (this.dataPassed !== undefined && this.dataPassed.title[name]) ? this.dataPassed.title[name] : name;
-            this.currentRoute.push(routeO);
-          }
-        }
+        //     href = href + '/' + name;
+        //     const routeO: IRoute = {
+        //       url: href,
+        //       title: (this.dataPassed !== undefined && this.dataPassed.title[name]) ? this.dataPassed.title[name] : name
+        //     };
+        //     screenIdentifier = name;
+        //     title = (this.dataPassed !== undefined && this.dataPassed.title[name]) ? this.dataPassed.title[name] : name;
+        //     this.currentRoute.push(routeO);
+        //   }
+        // }
 
-        let isExist = false;
-        for (let i = 0; i < this.workScreens.length; i++) {
-          if (this.workScreens[i].name.toLowerCase() === screenIdentifier.toLowerCase()) {
-            isExist = true;
-            this.currentWorkScreenIndex = i;
-            // this.routeNavigationService.removeWorkScreen(i);
-            this.routeNavigationService.setWorkScreen(this.workScreens[i]);
-            break;
-          }
-        }
+        // let isExist = false;
+        // for (let i = 0; i < this.workScreens.length; i++) {
+        //   if (this.workScreens[i].name.toLowerCase() === screenIdentifier.toLowerCase()) {
+        //     isExist = true;
+        //     this.currentWorkScreenIndex = i;
+        //     // this.routeNavigationService.removeWorkScreen(i);
+        //     this.routeNavigationService.setWorkScreen(this.workScreens[i]);
+        //     break;
+        //   }
+        // }
 
-        if (!isExist) {
-          const workScreen: IworkScreen = {
-            name: screenIdentifier,
-            title: title,
-            href: '/' + event.url,
-            route: this.currentRoute
-          };
-          this.workScreens.push(workScreen);
-          this.currentWorkScreenIndex = this.workScreens.length - 1;
-          this.routeNavigationService.setWorkScreen(workScreen);
-        }
+        // if (!isExist) {
+        //   const workScreen: IworkScreen = {
+        //     name: screenIdentifier,
+        //     title: title,
+        //     href: '/' + event.url,
+        //     route: this.currentRoute
+        //   };
+        //   this.workScreens.push(workScreen);
+        //   this.currentWorkScreenIndex = this.workScreens.length - 1;
+        //   this.routeNavigationService.setWorkScreen(workScreen);
+        // }
       }
 
       if (event instanceof NavigationError) {
@@ -99,8 +100,14 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
         console.log(event.error);
       }
     });
-    this.subscription = this.routeNavigationService.getRouteData().subscribe(x => {
-      this.dataPassed = x;
+    // this.subscription = this.routeNavigationService.getWorkScreen().subscribe(x => {
+    //   this.dataPassed = x;
+    // });
+
+    this.subscription = this.routeNavigationService.getWorkScreen().subscribe(x => {
+      const currentScreenId = this.routeNavigationService.currentScreenId;
+      this.currentRoute = this.routeNavigationService.getbreadCrumb(currentScreenId);
+      this.cd.detectChanges();
     });
 
     this.router.routeReuseStrategy.shouldReuseRoute = () => { return false; }
@@ -122,9 +129,23 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
   refresh = () => {
     let isFormDirty = false;
-    this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
+    const screenId = this.routeNavigationService.currentScreenId;
+    const ifr: any = document.getElementById(screenId);
+    if (ifr === null) {
+      return false;
+    }
+    const ifrDoc = ifr.contentDocument || ifr.contentWindow.document;
+    if (ifrDoc === null) {
+      return false;
+    }
+    const theForm = ifrDoc.getElementById('frmData');
+    if (theForm === null) {
+      return false;
+    }
+    isFormDirty = theForm.getAttribute('claimsFormDirty');
+    // this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
     if (!isFormDirty) {
-      this.router.navigateByUrl(this.router.url);
+      this.routeNavigationService.setscreenReloadNavigate(this.currentRoute[this.currentRoute.length - 1]);
       this.toasterConfig.Clear();
     } else {
       const options = {
@@ -137,7 +158,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.confirmationDialogService.confirm(options);
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
-          this.router.navigateByUrl(this.router.url);
+          this.routeNavigationService.setscreenReloadNavigate(this.currentRoute[this.currentRoute.length - 1]);
           this.toasterConfig.Clear();
         }
       });
@@ -150,9 +171,23 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
   navigate = (url) => {
     let isFormDirty = false;
-    this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
+    const screenId = this.routeNavigationService.currentScreenId;
+    const ifr: any = document.getElementById(screenId);
+    if (ifr === null) {
+      return false;
+    }
+    const ifrDoc = ifr.contentDocument || ifr.contentWindow.document;
+    if (ifrDoc === null) {
+      return false;
+    }
+    const theForm = ifrDoc.getElementById('frmData');
+    if (theForm === null) {
+      return false;
+    }
+    isFormDirty = theForm.getAttribute('claimsFormDirty');
     if (!isFormDirty) {
       routeNavigationOnClose(this, url);
+      this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
     } else {
       const options = {
         title: this.config.configservice.Resource.confirmation,
@@ -164,7 +199,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.confirmationDialogService.confirm(options);
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
-          routeNavigationOnClose(this, url);
+          this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
         }
       });
     }
@@ -172,9 +207,22 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
 
   close = () => {
     let isFormDirty = false;
-    this.routeNavigationService.getFormCtrl().subscribe((x) => { isFormDirty = x.dirty; });
+    const screenId = this.routeNavigationService.currentScreenId;
+    const ifr: any = document.getElementById(screenId);
+    if (ifr === null) {
+      return false;
+    }
+    const ifrDoc = ifr.contentDocument || ifr.contentWindow.document;
+    if (ifrDoc === null) {
+      return false;
+    }
+    const theForm = ifrDoc.getElementById('frmData');
+    if (theForm === null) {
+      return false;
+    }
+    isFormDirty = theForm.getAttribute('claimsFormDirty');
     if (!isFormDirty) {
-      routeNavigationOnClose(this);
+      this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
     } else {
       const options = {
         title: this.config.configservice.Resource.confirmation,
@@ -186,10 +234,12 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.confirmationDialogService.confirm(options);
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
-          routeNavigationOnClose(this);
+          this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
         }
       });
     }
+
+    this.currentRoute = [];
 
   }
 

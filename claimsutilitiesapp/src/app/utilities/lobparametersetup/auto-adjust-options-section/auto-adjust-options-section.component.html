@@ -1,0 +1,14 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-4">
+          <dxc-claims-label id="lbl_autoAdjustTransTypeCodeList" [text]="resources | resource: 'lblAutoAdjResType'"></dxc-claims-label>
+            <div>
+                <dxc-claims-code-lookup id="autoAdjustTransTypeCodeList" arialabelledby="lbl_autoAdjustTransTypeCodeList"
+                [label]="resources.lblAutoAdjResType" [mode]="lookupMode.GRID" [removeiconarialabel]="" [gridmode]="GridModeValues.MODAl"
+                [lookuptype]="lookupType.MULTI" [sourcerequest]="autoAdjustTransTypeRequest" [gridstaterequest]="gridStateRequest"
+                [resourcerequest]="resourceRequest" formControlName="autoAdjustTransTypeCodeList">
+              </dxc-claims-code-lookup>
+            </div>
+        </div>
+    </div>
+</div>

@@ -3,47 +3,16 @@
 <app-error *ngIf="error"></app-error>
 <app-header *ngIf="!error"></app-header>
 <mat-sidenav-container *ngIf="!error" class="sidecontainer">
-  <mat-sidenav style="display: inline-block;  height: 100%;  visibility: visible;  transform: none;  visibility: visible;padding: 10px;" #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
+  <mat-sidenav
+    style="display: inline-block;  height: 100%;  visibility: visible;  transform: none;  visibility: visible;padding: 10px;"
+    #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
     <app-sidenav></app-sidenav>
   </mat-sidenav>
-
-
   <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content mat-main-content">
-    <app-navigation-bar style="  max-height: 55px;height: 55px;
-    display: inline-block;
-    width: 100%;"></app-navigation-bar>
-
-    <!-- <div style="   color: black;
-  background: white;  display: flex;
-  position: fixed;
-  padding-left: 2vw;
-  padding-right: 5vw;
-  border-bottom: 2px;
-  border-top: 0px;
-  border-right: 0;
-  border-left: 0;
-  border-style: groove;
-  width: 100%;
-  background: #6F438A;
-  background: var(--DXC-PURPLE-color);
-  color: white;
-  list-style: none;
-  vertical-align: middle;">
-      <div style="width:92%">
-
-      </div>
-      <div style="float: right; display: flex">
-        <a>
-          <mat-icon style="margin-bottom: 8px;">refresh</mat-icon>
-        </a>
-        <a>
-          <mat-icon style="margin-bottom: 8px;">close</mat-icon>
-        </a>
-      </div>
-
-    </div> -->
+    <app-navigation-bar class="navbarapp"></app-navigation-bar>
     <div style="position:relative;padding:0px;height: calc(100% - 55px);">
-      <router-outlet></router-outlet>
+      <!-- <router-outlet></router-outlet> -->
+      <app-iframer></app-iframer>
     </div>
   </mat-sidenav-content>
 </mat-sidenav-container>

@@ -1,0 +1,38 @@
+import { EAction } from './../../../models/startup/configuration.model';
+import { OnInit, EventEmitter, OnDestroy } from '@angular/core';
+import { IRequest } from '../../../models/startup/configuration.model';
+import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
+import { ICodes } from '../../../models/lookup/lookup.model';
+import { BaselookupComponent } from '../baselookup/baselookup.component';
+import { BaseComponent } from '../../basecomponent';
+import { ControlValueAccessor } from '@angular/forms';
+export declare class CodeLookupComponent extends BaseComponent implements ControlValueAccessor, OnInit, OnDestroy {
+    resultValue: ICodes | Array<ICodes>;
+    appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
+    id: string;
+    lookupType: ELookupType;
+    mode: Mode;
+    gridMode: GridMode;
+    label: string;
+    key: string;
+    required: boolean;
+    codeRequest: IRequest;
+    gridStateRequest: IRequest;
+    resourceRequest: IRequest;
+    disabled: false;
+    resultChange: EventEmitter<ICodes | Array<ICodes>>;
+    result: ICodes | ICodes[];
+    isPanelOpen: boolean;
+    registerOnChangeFn: (val: any) => void;
+    registerOnTouchFn: () => void;
+    constructor();
+    ngOnChange(): void;
+    ngOnInit(): void;
+    displayFn: (code: ICodes) => string;
+    writeValue(val: any): void;
+    ngOnDestroy(): void;
+    registerOnChange(fn: any): void;
+    registerOnTouched(fn: any): void;
+    setDisabledState(boolV: any): void;
+    lookupEvent: (action: EAction) => void;
+}

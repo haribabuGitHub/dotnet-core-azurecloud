@@ -1,0 +1,7 @@
+.outer-iframe {
+  width: 99.9%;
+  height: calc(100% - 120px);
+  position: fixed;
+  display: block;
+  transition-property: padding-left, padding-right, margin-left, margin-right;
+}

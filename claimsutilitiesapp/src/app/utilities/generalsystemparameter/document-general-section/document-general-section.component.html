@@ -1,0 +1,27 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_canvasDocumentType" [text]="resources | resource: 'lblCanvasDoctype'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-code-lookup id="canvasDocumentType" arialabelledby="lbl_canvasDocumentType" [mode]="lookupMode.GRID"
+          [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [label]="resources | resource: 'lblCanvasDoctype'"
+          [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="canvasDocumentModelRequest" [resourcerequest]="resourceRequest"
+          [gridstaterequest]="gridCodeStateRequest" formControlName="canvasDocumentType">
+        </dxc-claims-code-lookup>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-claims-label id="lbl_claimLetterFlag" [text]="resources | resource: 'lblAckClmLetter'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="claimLetterFlag" arialabelledby="lbl_claimLetterFlag" labelPosition="after"
+          formControlName="claimLetterFlag">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+</div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>

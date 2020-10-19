@@ -1,0 +1,25 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrvntBckDtng'" id="lbl_prvntBckDtng"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prvntBckDtng" id="prvntBckDtng" arialabelledby="lbl_prvntBckDtng">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrvntModfyngRes'" id="lbl_prvntModfyngRes"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prvntModfyngRes" id="prvntModfyngRes" arialabelledby="lbl_prvntModfyngRes"> 
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPrvntBelowPaidRes'" id="lbl_prvntBelowPaidRes"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prvntBelowPaidRes" id="prvntBelowPaidRes" arialabelledby="lbl_prvntBelowPaidRes">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

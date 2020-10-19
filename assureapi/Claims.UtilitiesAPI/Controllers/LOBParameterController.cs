@@ -142,12 +142,11 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetPrinterPaperSource([FromQuery]string printerName)
         {
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-            if (!string.IsNullOrEmpty(printerName))
+            if (string.IsNullOrEmpty(printerName))
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-
-            return new NotFoundObjectResult(printerName);
+            return new OkObjectResult(objLobParameterHelper.LoadPaperBin(printerName));
         }
 
         /// <summary>

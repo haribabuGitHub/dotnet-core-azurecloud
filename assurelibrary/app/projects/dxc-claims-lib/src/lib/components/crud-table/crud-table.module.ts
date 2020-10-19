@@ -1,11 +1,16 @@
 import { LabelModule } from './../label/label.module';
 import { TextinputModule } from './../textinput/textinput.module';
+import { DropdownModule } from './../dropdown/dropdown.module';
+import { LookupModule } from './../lookup/lookup.module';
+import { DxcDateModule } from 'dxc-ngx-cdk';
+import { CheckboxModule } from './../checkbox/checkbox.module';
 import { ShowErrorsComponent } from './../error-template.component';
 import { ButtonModule } from './../button/button.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AssureCrudTableComponent } from './crud-table.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
 
 import {
   MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatDialogModule,
@@ -23,7 +28,11 @@ import {
     ReactiveFormsModule,
     ButtonModule,
     TextinputModule,
-    LabelModule
+    DropdownModule,
+    DxcDateModule,
+    LabelModule,
+    LookupModule,
+    CheckboxModule
   ],
 
   exports: [AssureCrudTableComponent]
@@ -31,7 +40,8 @@ import {
 export class CrudTableModule {
   static forRoot() {
     return {
-      ngModule: CrudTableModule
+      ngModule: CrudTableModule,
+      providers: [CrudGridHelper]
     };
   }
 }
