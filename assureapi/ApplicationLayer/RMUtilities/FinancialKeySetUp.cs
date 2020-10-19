@@ -114,6 +114,7 @@ namespace Claims.Application.RMUtilities
             string spolicyTypeCode = string.Empty;
             bool breadOnlyCheck = false; ;
             FinancialData objFinancialData = null;
+            int selectedLobCodeId = 0;
             try
             {
                 objSettings = new SysSettings(m_sConnStr, m_iClientID, localConfig, connectionStrings);
@@ -180,7 +181,8 @@ namespace Claims.Application.RMUtilities
                                     GetClaimType(p_XmlIn, Conversion.ConvertObjToInt(objRdr.GetValue("CLAIM_TYPE"), m_iClientID),0);
                                 }
 
-                                GetLOB(p_XmlIn, Conversion.ConvertObjToInt(objRdr.GetValue("LOB_CODE"), m_iClientID));
+                                selectedLobCodeId = Conversion.ConvertObjToInt(objRdr.GetValue("LOB_CODE"), m_iClientID);
+                                GetLOB(p_XmlIn, selectedLobCodeId);
                             }
                             p_XmlIn.SelectSingleNode("//UsePolicyLOBFilter").InnerText = GetFinancialKeyFilter().ToString();
                         
@@ -195,6 +197,8 @@ namespace Claims.Application.RMUtilities
                 {
                     p_XmlIn.SelectSingleNode("//MakeKeysReadonly").InnerText = breadOnlyCheck.ToString();
                 }
+
+                p_XmlIn.SelectSingleNode("//DefaultKeyDefined").InnerText = this.IsDefaultKeyDefined(selectedLobCodeId).ToString();
             }
 
 
@@ -457,7 +461,7 @@ namespace Claims.Application.RMUtilities
                             objCache.GetCodeInfo(Conversion.ConvertObjToInt(objRdr.GetValue(0),this.m_iClientID), ref sShortCode, ref sCodeDesc, LanguageCode);
                             objXmlElement = objXmlDoc.CreateElement("ClaimTypeData");
                             objXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objRdr.GetValue(0)));
-                            objXmlElement.SetAttribute("text", sShortCode + "- " + sCodeDesc);
+                            objXmlElement.SetAttribute("label", sShortCode + "- " + sCodeDesc);
 
                             objXmlDoc.SelectSingleNode("//GetClaimTypes").AppendChild(objXmlElement);
                         }
@@ -546,7 +550,7 @@ namespace Claims.Application.RMUtilities
                                 {
                                     objXmlElement = objXmlDoc.CreateElement("LOBData");
                                     objXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                                    objXmlElement.SetAttribute("text", Conversion.ConvertObjToStr(dr["SHORT_CODE"]) + "- " + Conversion.ConvertObjToStr(dr["CODE_DESC"]));
+                                    objXmlElement.SetAttribute("label", Conversion.ConvertObjToStr(dr["SHORT_CODE"]) + "- " + Conversion.ConvertObjToStr(dr["CODE_DESC"]));
 
                                     objXmlDoc.SelectSingleNode("//GetLOBs").AppendChild(objXmlElement);
                                 }
@@ -621,7 +625,7 @@ namespace Claims.Application.RMUtilities
                             objCache.GetCodeInfo(Conversion.ConvertObjToInt(objRdr.GetValue(0), this.m_iClientID), ref sShortCode, ref sCodeDesc, LanguageCode);
 
                             objXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(objRdr.GetValue(0)));
-                        objXmlElement.SetAttribute("text", sShortCode + "- " + sCodeDesc);
+                        objXmlElement.SetAttribute("label", sShortCode + "- " + sCodeDesc);
 
                         objXmlDoc.SelectSingleNode("//GetPolicyLOBs").AppendChild(objXmlElement);
                         }
@@ -631,7 +635,7 @@ namespace Claims.Application.RMUtilities
                 {
                     objXmlElement = objXmlDoc.CreateElement("PolicyLOBData");
                     objXmlElement.SetAttribute("value", iCodeId.ToString());
-                    objXmlElement.SetAttribute("text",  getMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
+                    objXmlElement.SetAttribute("label",  getMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
 
                     objXmlDoc.SelectSingleNode("//GetPolicyLOBs").AppendChild(objXmlElement);
                 }
