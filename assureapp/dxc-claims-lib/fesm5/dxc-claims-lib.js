@@ -13612,17 +13612,35 @@ var ResourcePipe = /** @class */ (function () {
     }
     /**
      * @param {?} value
-     * @param {?} key
+     * @param {...?} key
      * @return {?}
      */
     ResourcePipe.prototype.transform = /**
      * @param {?} value
-     * @param {?} key
+     * @param {...?} key
      * @return {?}
      */
-    function (value, key) {
+    function (value) {
+        var key = [];
+        for (var _i = 1; _i < arguments.length; _i++) {
+            key[_i - 1] = arguments[_i];
+        }
         if (value !== undefined && value !== null) {
-            return value[key].description;
+            if (key.length === 1) {
+                return value[key[0]].description;
+            }
+            else {
+                /** @type {?} */
+                var result_1 = '';
+                key.forEach((/**
+                 * @param {?} element
+                 * @return {?}
+                 */
+                function (element) {
+                    result_1 += value[element].description + ' ';
+                }));
+                return result_1;
+            }
         }
     };
     ResourcePipe.decorators = [

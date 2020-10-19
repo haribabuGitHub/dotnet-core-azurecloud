@@ -11,8 +11,7 @@ import { interval } from 'rxjs';
 })
 export class SidenavComponent implements OnInit {
   workScreen: Array<IRoute>;
-  // isFormDirty = false;
-  currentselection: any;
+  currentselectionId = '';
   constructor(private routeNavigationService: RouteNavigationService,
     private toasterConfig: MessageService,
     private router: Router,
@@ -24,7 +23,7 @@ export class SidenavComponent implements OnInit {
   ngOnInit() {
     this.routeNavigationService.getWorkScreen().subscribe(x => {
       this.workScreen = x;
-      this.currentselection = x;
+      this.currentselectionId = this.routeNavigationService.currentScreenId;
       this.cd.detectChanges();
     });
 
@@ -60,6 +59,5 @@ export class SidenavComponent implements OnInit {
   selected(workScreen) {
     this.routeNavigationService.setscreenNavigate(workScreen);
     this.routeNavigationService.currentScreenId = workScreen.screenId;
-    this.currentselection = workScreen;
   }
 }
