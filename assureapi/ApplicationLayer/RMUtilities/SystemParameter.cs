@@ -364,6 +364,19 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("MemoHeight", "MEMO_HEIGHT");
             arrSystemFields.Add("CanvasDocumentType", "CANVAS_DOCUMENT_TYPE");
             arrSystemFields.Add("NoteType", "NOTE_TYPE_ID");
+
+            arrSystemFields.Add("ElasticSearchLimit", "ELASTIC_LIMIT");
+            arrSystemFields.Add("ElasticIndexName", "ELASTIC_INDEX_NAME");
+            arrSystemFields.Add("ElasticSearchPWD", "ELASTIC_SEARCH_PWD");
+            arrSystemFields.Add("ElasticSearchUser", "ELASTIC_USER");
+            arrSystemFields.Add("ElasticSearchURL", "ELASTC_SEARCH_URL");
+            arrSystemFields.Add("ElasticSearchAPI", "ELASTIC_SEARCH_API");
+            arrSystemFields.Add("ElasticSearchFileSize", "ELASTIC_FILE_SIZE");
+            arrSystemFields.Add("ElasticSearchAllowOCR", "ELASTIC_ALLOW_OCR");
+            arrSystemFields.Add("ElasticSearchTikaOCRUrl", "ELASTIC_TIKA_OCR");
+            arrSystemFields.Add("ElasticSearchTikaNonOCRUrl", "ELASTIC_TIKA_NONOCR");
+            arrSystemFields.Add("ElasticSearchFileUpdateLimit", "ELASTIC_FILE_UPD_LT");
+            arrSystemFields.Add("ElasticSearchFileReIndexLimit", "ELASTIC_REINDEX_LT");
         }
 
         /// <summary>
@@ -1502,6 +1515,19 @@ namespace Claims.Application.RMUtilities
                         {
                             if ((string.IsNullOrEmpty(objSysSetting.XybionDocumentPassword))
                                 || (RMCryptography.EncryptString(objSysSetting.XybionDocumentPassword) != objElm.InnerText))
+                            {
+                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                            }
+                        }
+                    }
+                    objElm = null;
+                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
+                    {
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']");
+                        if (!string.IsNullOrEmpty(objElm.InnerText))
+                        {
+                            if ((string.IsNullOrEmpty(objSysSetting.ElasticSearchPWD))
+                                || (RMCryptography.EncryptString(objSysSetting.ElasticSearchPWD) != objElm.InnerText))
                             {
                                 objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
                             }

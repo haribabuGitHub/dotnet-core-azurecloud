@@ -928,6 +928,114 @@ namespace Claims.UtilitiesAPI.Models
         public bool UseDocumentSearch { get; set; }
 
         /// <summary>
+        /// Gets or sets ElasticSearchFileReIndexLimit.
+        /// </summary>
+        /// <value>
+        /// The  ElasticSearchFileReIndexLimit.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchFileReIndexLimit']")]
+        public int ElasticSearchFileReIndexLimit { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchURL.
+        /// </summary>
+        /// <value>
+        ///  The  ElasticSearchURL..
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchURL']")]
+        public string ElasticSearchURL { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchUser.
+        /// </summary>
+        /// <value>
+        /// The  ElasticSearchUser.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchUser']")]
+        public string ElasticSearchUser { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchPWD.
+        /// </summary>
+        /// <value>
+        ///  The ElasticSearchPWD.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchPWD']")]
+        public string ElasticSearchPWD { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticIndexName.
+        /// </summary>
+        /// <value>
+        ///  The ElasticIndexName.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticIndexName']")]
+        public string ElasticIndexName { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchLimit.
+        /// </summary>
+        /// <value>
+        ///  The ElasticSearchLimit.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchLimit']")]
+        public int ElasticSearchLimit { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchAPI.
+        /// </summary>
+        /// <value>
+        ///  The ElasticSearchAPI.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchAPI']")]
+        public string ElasticSearchAPI { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchFileSize.
+        /// </summary>
+        /// <value>
+        /// The  ElasticSearchFileSize.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchFileSize']")]
+        public int ElasticSearchFileSize { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchAllowOCR.
+        /// </summary>
+        /// <value>
+        ///  The ElasticSearchAllowOCR.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchAllowOCR']")]
+        public bool ElasticSearchAllowOCR { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchTikaOCRUrl.
+        /// </summary>
+        /// <value>
+        /// The ElasticSearchTikaOCRUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchTikaOCRUrl']")]
+        public string  ElasticSearchTikaOCRUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchTikaNonOCRUrl.
+        /// </summary>
+        /// <value>
+        ///  The ElasticSearchTikaNonOCRUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchTikaNonOCRUrl']")]
+        public string ElasticSearchTikaNonOCRUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets ElasticSearchFileUpdateLimit.
+        /// </summary>
+        /// <value>
+        /// The  ElasticSearchFileUpdateLimit.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ElasticSearchFileUpdateLimit']")]
+        public int ElasticSearchFileUpdateLimit { get; set; }
+
+        /// <summary>
         /// Activation code to enable Document Search setting
         /// </summary>
         public string UseDocumentSearchActivationCode { get; set; }
