@@ -25,6 +25,9 @@ export class IframerComponent implements OnInit {
     this.subscription = this.routeNavigationService.getscreenNavigate().subscribe((
       response) => {
       setTimeout(() => {
+        if (response.url === '') {
+          return false;
+        }
         const urlList = response.url.split('/');
         response.screenId = urlList[urlList.length - 1];
         const screenSelected = getCurrentScreenFromPool(response.screenId);
@@ -71,9 +74,7 @@ export class IframerComponent implements OnInit {
         const tempId = screenSelected.id;
         const breadCrumbs = this.routeNavigationService.getbreadCrumb(response.screenId);
         const currScreenId = breadCrumbs[breadCrumbs.length - 1].screenId;
-        // if (currScreenId != null || currScreenId != '') {
-        //   const currId = currScreenId.split('_');
-        // }
+
         const tempSrc = breadCrumbs[breadCrumbs.length - 1].url;
         const bread = breadCrumbs[breadCrumbs.length - 2];
         if (bread !== undefined) {
