@@ -90,8 +90,8 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
 
       this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
-      this.parentFormGroup.get('useCommonUserForSignin').enable();
-      this.parentFormGroup.get('useSSOToRedirectToXybion').enable();
+      this.parentFormGroup.get('xybioncommonUser').enable();
+      this.parentFormGroup.get('xybionSSORedirect').enable();
       //this.parentFormGroup.get('xybionDocumentUserName').enable();
      // this.parentFormGroup.get('xybionDocumentPassword').enable();
       this.parentFormGroup.get('xybionDocumentQuery').enable();
@@ -105,11 +105,11 @@ export class XybionSectionComponent implements OnInit, OnChanges {
     else {
 
       this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
-      this.parentFormGroup.get('useCommonUserForSignin').disable();
-      this.parentFormGroup.get('useSSOToRedirectToXybion').disable();
+      this.parentFormGroup.get('xybioncommonUser').disable();
+      this.parentFormGroup.get('xybionSSORedirect').disable();
       this.parentFormGroup.get('xybionDocumentBaseUrl').setValue('');
-      this.parentFormGroup.get('useCommonUserForSignin').setValue(false);
-      this.parentFormGroup.get('useSSOToRedirectToXybion').setValue(false);
+      this.parentFormGroup.get('xybioncommonUser').setValue(false);
+      this.parentFormGroup.get('xybionSSORedirect').setValue(false);
       //this.parentFormGroup.get('xybionDocumentUserName').disable();
       //this.parentFormGroup.get('xybionDocumentPassword').disable();
       this.parentFormGroup.get('xybionDocumentQuery').disable();
@@ -121,7 +121,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
     }
     
-    if (this.parentFormGroup.get('useCommonUserForSignin').value) {
+    if (this.parentFormGroup.get('xybioncommonUser').value) {
     
     this.parentFormGroup.get('xybionDocumentUserName').enable();
     this.parentFormGroup.get('xybionDocumentPassword').enable();
@@ -192,8 +192,8 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.label = "Use Xybion Document System";
         this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
 
-        this.parentFormGroup.get('useCommonUserForSignin').enable();
-        this.parentFormGroup.get('useSSOToRedirectToXybion').enable();
+        this.parentFormGroup.get('xybioncommonUser').enable();
+        this.parentFormGroup.get('xybionSSORedirect').enable();
         //this.parentFormGroup.get('xybionDocumentUserName').enable();
         //this.parentFormGroup.get('xybionDocumentPassword').enable();
         this.parentFormGroup.get('xybionDocumentQuery').enable();
@@ -205,8 +205,8 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.activateValue = false;
         this.moduleName = '';
         this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
-        this.parentFormGroup.get('useCommonUserForSignin').disable();
-        this.parentFormGroup.get('useSSOToRedirectToXybion').disable();
+        this.parentFormGroup.get('xybioncommonUser').disable();
+        this.parentFormGroup.get('xybionSSORedirect').disable();
         //this.parentFormGroup.get('xybionDocumentUserName').disable();
         //this.parentFormGroup.get('xybionDocumentPassword').disable();
         this.parentFormGroup.get('xybionDocumentQuery').disable();
@@ -214,7 +214,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
       }
     });
-    this.parentFormGroup.get('useCommonUserForSignin').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('xybioncommonUser').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('xybionDocumentUserName').enable();
         this.parentFormGroup.get('xybionDocumentPassword').enable();
