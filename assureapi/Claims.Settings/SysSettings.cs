@@ -5354,7 +5354,7 @@ namespace Claims.Settings
         /// <summary>
         ///Property to access m_sXybionDocumentUserName.
         /// </summary>
-        public bool UseCommonUserForSignin
+        public bool XybioncommonUser
         {
             get
             {
@@ -5519,7 +5519,7 @@ namespace Claims.Settings
             }
         }
         /// </summary>
-        public bool UseSSOToRedirectToXybion
+        public bool XybionSSORedirect
         {
             get
             {
