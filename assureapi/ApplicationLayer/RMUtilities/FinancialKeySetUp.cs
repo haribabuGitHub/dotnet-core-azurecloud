@@ -388,6 +388,21 @@ namespace Claims.Application.RMUtilities
 
                 dbWriter = DbFactory.GetDbWriter(m_sConnStr);
                 dbWriter.Tables.Add("FINANCIAL_KEY");
+
+                if (objSettings.UsePolicyInterface == false || iLOBID == 845 || iLOBID == 242)
+                {
+                    iUseCoverage = 0;
+                    iUseLossType = 0;
+                }
+                else if (iLOBID == 844 || iLOBID == 243)
+                {
+                    iUseClaimant = 1;
+                }
+                else if (iLOBID == 846)
+                {
+                    iUseCoverage = 1;
+                }
+
                 if (iRowId > 0)
                 {
                     dbWriter.Where.Add("ROW_ID= " + iRowId);
@@ -403,10 +418,14 @@ namespace Claims.Application.RMUtilities
                 dbWriter.Fields.Add("INC_RSVSUBTYPE", iUseRsvSubType);
                 dbWriter.Fields.Add("INC_POL_COVERAGE", iUseCoverage);
                 dbWriter.Fields.Add("INC_LOSS_TYPE", iUseLossType);
-                dbWriter.Fields.Add("POLICY_LOB", iPolicyLOB);
-                dbWriter.Fields.Add("CLAIM_TYPE", iClaimType);
+                if (iRowId < 0)
+                {
+                    dbWriter.Fields.Add("POLICY_LOB", iPolicyLOB);
+                    dbWriter.Fields.Add("CLAIM_TYPE", iClaimType);
+                    dbWriter.Fields.Add("LOB_CODE", iLOB);
+                }
+
                 dbWriter.Fields.Add("POLICY_SYSTEM_ID", iPolicySystemId);
-                dbWriter.Fields.Add("LOB_CODE", iLOB);
                 dbWriter.Execute();
 
                

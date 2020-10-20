@@ -26,7 +26,7 @@ namespace Claims.UtilitiesAPI.Models
         ///   The Selected Lob value.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/GetData/SelectedLOB")]
-        public string SelectedLob { get; set; }
+        public string Lob { get; set; }
 
         /// <summary>
         /// Gets or sets a value of Policy Lob List.

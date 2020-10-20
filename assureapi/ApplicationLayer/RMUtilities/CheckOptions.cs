@@ -1749,7 +1749,7 @@ namespace Claims.Application.RMUtilities
         /// </summary>
         /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the data to be populated on screen</returns>
-		public XmlDocument GetScheduleDateList(XmlDocument p_objXmlDocument)
+        public XmlDocument GetScheduleDateList(XmlDocument p_objXmlDocument)
         {
             this.XMLDoc = p_objXmlDocument;
             XmlElement objElement = null;
@@ -1757,6 +1757,8 @@ namespace Claims.Application.RMUtilities
             {
                 XmlElement objParent = (XmlElement)this.XMLDoc.SelectSingleNode("//form/NotifySchedule");
                 XmlElement xScheduleDate = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifySchedule");
+                XmlElement scheduleDateNode = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/NotifySchedule/ScheduleDateId");
+                int scheduleDateId = string.IsNullOrEmpty(scheduleDateNode.InnerText) ? 0 : Conversion.ConvertStrToInteger(scheduleDateNode.InnerText);
                 if (xScheduleDate != null)
                 {
                     xScheduleDate.RemoveAll();
@@ -1777,10 +1779,21 @@ namespace Claims.Application.RMUtilities
                 objElement.AppendChild(objLstRow);
 
                 StringBuilder sbSql = new StringBuilder();
-                sbSql.Append(" SELECT * FROM SCHEDULED_DATES ");
-                LocalCache objCache = new LocalCache(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
-                using (var objDbReader = DbFactory.GetDbReader(this.ConnectString, sbSql.ToString()))
+                this.dictParams.Clear();
+                if (scheduleDateId > 0)
                 {
+                    sbSql.Append(" SELECT * FROM SCHEDULED_DATES WHERE SCHEDULE_ROW_ID = ~scheduleId~");
+                    this.dictParams.Add("scheduleId", scheduleDateId.ToString());
+                }
+                else
+                {
+                    sbSql.Append(" SELECT * FROM SCHEDULED_DATES ");
+                }
+
+                LocalCache objCache = new LocalCache(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
+                using (var objDbReader = DbFactory.ExecuteReader(this.ConnectString, sbSql.ToString(), this.dictParams))
+                {
+                    this.dictParams.Clear();
                     while (objDbReader.Read())
                     {
                         objLstRow = p_objXmlDocument.CreateElement("Schedule1");
@@ -2050,14 +2063,14 @@ namespace Claims.Application.RMUtilities
                 XmlElement objXMLChildElement = (XmlElement)objXMLElement.SelectSingleNode("listhead");
                 objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewElement("header"), true));
                 objXMLChildElement = (XmlElement)objXMLChildElement.SelectSingleNode("header");
-                objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("LOB", this.GetMLHeaderText("lblgridLOB", sPageID)), true));
+                objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("lobColumn", this.GetMLHeaderText("lblgridLOB", sPageID)), true));
                 if (this.GetFinancialKeyFilter())
                 {
-                    objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("Financialcriteria", this.GetMLHeaderText("lblgridpolicylob", sPageID)), true));
+                    objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("financialCriteriaColumn", this.GetMLHeaderText("lblgridpolicylob", sPageID)), true));
                 }
                 else
                 {
-                    objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("Financialcriteria", this.GetMLHeaderText("lblgridclaimtype", sPageID)), true));
+                    objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("financialCriteriaColumn", this.GetMLHeaderText("lblgridclaimtype", sPageID)), true));
                 }
 
                 objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useClaimaintColumn", this.GetMLHeaderText("IncClaimant", sPageID)), true));
@@ -2071,8 +2084,8 @@ namespace Claims.Application.RMUtilities
                 objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useReserveTypeColumn", this.GetMLHeaderText("IncReserveType", sPageID)), true));
 
                 objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useSubreserveTypeColumn", this.GetMLHeaderText("IncReserveSubType", sPageID)), true));
-                objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("rowid", "rowid"), true));
-                objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("hasreserve", "hasreserve"), true));
+                objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("rowId", "rowid"), true));
+                objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("hasReserve", "hasreserve"), true));
 
                 int iCounter = 0;
                 string sSQL = "SELECT * FROM FINANCIAL_KEY ORDER BY ROW_ID DESC";
@@ -2085,15 +2098,14 @@ namespace Claims.Application.RMUtilities
                         string sDesc = string.Empty;
                         string sDisplayText = string.Empty;
                         objXMLChildElement = (XmlElement)this.XMLDoc.ImportNode(this.GetNewElement("option"), false);
-                        objXMLChildElement.SetAttribute("ref", "/Document/form/FinancialKeyList/option[" + (++iCounter).ToString() + "]");
 
                         bHasFinancialSetUp = true;
                         iCodeId = Conversion.ConvertObjToInt(objDbReader.GetValue("LOB_CODE"), this.m_clientId);
 
                         objLocalCache.GetCodeInfo(iCodeId, ref sShortCode, ref sDesc);
                         sDisplayText = sShortCode + " - " + sDesc;
-                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("LOB", sDisplayText), true));
-                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("selectedLob", iCodeId.ToString()), true));
+                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("lobColumn", sDisplayText), true));
+                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("lob", iCodeId.ToString()), true));
 
                         iCodeId = this.GetFinancialKeyFilter() ? Conversion.ConvertObjToInt(objDbReader.GetValue("POLICY_LOB"), this.m_clientId) : Conversion.ConvertObjToInt(objDbReader.GetValue("CLAIM_TYPE"), this.m_clientId);
                         if (iCodeId == -1)
@@ -2106,8 +2118,8 @@ namespace Claims.Application.RMUtilities
                             sDisplayText = sShortCode + " - " + sDesc;
                         }
 
-                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("Financialcriteria", sDisplayText), true));
-                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("selectedPolicyLob", iCodeId.ToString()), true));
+                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("financialCriteriaColumn", sDisplayText), true));
+                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("financialCriteria", iCodeId.ToString()), true));
                         objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useClaimaint", Conversion.ConvertObjToBool(objDbReader.GetValue("INC_CLAIMANT"), this.m_clientId).ToString()), true));
                         objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useClaimaintColumn", Conversion.ConvertObjToBool(objDbReader.GetValue("INC_CLAIMANT"), this.m_clientId).ToString()), true));
                         objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useReserveType", Conversion.ConvertObjToBool(objDbReader.GetValue("INC_RSVTYPE"), this.m_clientId).ToString()), true));
@@ -2122,8 +2134,8 @@ namespace Claims.Application.RMUtilities
                             objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("useLossTypeColumn", Conversion.ConvertObjToBool(objDbReader.GetValue("INC_LOSS_TYPE"), this.m_clientId).ToString()), true));
                         }
 
-                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("rowid", Conversion.ConvertObjToInt(objDbReader.GetValue("ROW_ID"), this.m_clientId).ToString()), true));
-                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("hasreserve", this.HasClaimCreated(Conversion.ConvertObjToInt(objDbReader.GetValue("POLICY_LOB"), this.m_clientId), Conversion.ConvertObjToInt(objDbReader.GetValue("CLAIM_TYPE"), this.m_clientId), this.GetFinancialKeyFilter(), Conversion.ConvertObjToInt(objDbReader.GetValue("LOB_CODE"), this.m_clientId)).ToString()), true));
+                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("rowId", Conversion.ConvertObjToInt(objDbReader.GetValue("ROW_ID"), this.m_clientId).ToString()), true));
+                        objXMLChildElement.AppendChild(this.XMLDoc.ImportNode(this.GetNewEleWithValue("hasReserve", this.HasClaimCreated(Conversion.ConvertObjToInt(objDbReader.GetValue("POLICY_LOB"), this.m_clientId), Conversion.ConvertObjToInt(objDbReader.GetValue("CLAIM_TYPE"), this.m_clientId), this.GetFinancialKeyFilter(), Conversion.ConvertObjToInt(objDbReader.GetValue("LOB_CODE"), this.m_clientId)).ToString()), true));
 
                         objXMLElement.AppendChild(objXMLChildElement);
                     }

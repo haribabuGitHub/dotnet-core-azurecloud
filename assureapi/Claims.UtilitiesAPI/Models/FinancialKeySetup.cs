@@ -12,7 +12,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <summary>
         /// Gets or sets description.
         /// </summary>
-        public int RowId { get; set; }
+        public int RowId { get; set; } = -1;
 
         /// <summary>
         /// Gets or sets description.
@@ -30,7 +30,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   The Selected Lob value.
         /// </value>
-        public int SelectedLob { get; set; }
+        public int Lob { get; set; }
 
         /// <summary>
         /// Gets or sets a value of Selected Policy Lob.
@@ -38,7 +38,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   The Selected Policy Lob value.
         /// </value>
-        public int SelectedPolicyLob { get; set; }
+        public int PolicyLob { get; set; }
 
         /// <summary>
         /// Gets or sets a value of SelectedClaimType.
@@ -46,7 +46,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   The Selected Claim Type value.
         /// </value>
-        public int SelectedClaimType { get; set; }
+        public int ClaimType { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether to UseClaimaint.

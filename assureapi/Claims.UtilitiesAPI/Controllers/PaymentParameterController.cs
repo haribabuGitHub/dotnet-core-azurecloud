@@ -5,6 +5,7 @@
 namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
+    using System.Collections.Generic;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;
@@ -118,17 +119,67 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Get the Financial Key.
+        /// </summary>
+        /// <returns>True if deleted.</returns>
+        [Route("scheduledates")]
+        [HttpGet]
+        public IActionResult GetScheduleDatesList()
+        {
+            XElement xmlTemplate = null;
+            ScheduleDateDataModel objScheduleDateDataModel = new ScheduleDateDataModel();
+            objScheduleDateDataModel.ScheduleDateId = 0;
+            this.CallCWS("CheckOptionsAdaptor.GetScheduleDateList", xmlTemplate, out string sreturnValue, true, true, objScheduleDateDataModel);
+            new PaymentParameterHelper().ParseFinancialKeys(objScheduleDateDataModel.ScheduleDays);
+            string format = "all";
+            ScheduleDateList scheduleDateList = new ScheduleDateList();
+            scheduleDateList.ScheduleDates = objScheduleDateDataModel.ScheduleDays;
+            ScheduleDates scheduleDates = new ScheduleDates
+            {
+                Embedded = scheduleDateList,
+            };
+            short start = 0;
+            scheduleDates.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, objScheduleDateDataModel.ScheduleDays.Count, this.httpContextAccessor, objScheduleDateDataModel.ScheduleDays.Count, this.configKeys, format);
+            return new OkObjectResult(scheduleDates);
+        }
+
+        /// <summary>
+        /// Get the Financial Key.
+        /// </summary>
+        /// <param name="scheduleDateId">Schedule Date Id.</param>
+        /// <returns>True if deleted.</returns>
+        [Route("scheduledates/{scheduleDateId}")]
+        [HttpGet]
+        public IActionResult GetScheduleDates(int scheduleDateId)
+        {
+            XElement xmlTemplate = null;
+            ScheduleDateDataModel objScheduleDateDataModel = new ScheduleDateDataModel();
+            objScheduleDateDataModel.ScheduleDateId = scheduleDateId;
+            this.CallCWS("CheckOptionsAdaptor.GetScheduleDateList", xmlTemplate, out string sreturnValue, true, true, objScheduleDateDataModel);
+            new PaymentParameterHelper().ParseFinancialKeys(objScheduleDateDataModel.ScheduleDays);
+            Dictionary<string, object> scheduleDate = objScheduleDateDataModel.ScheduleDays.Count > 0 ? objScheduleDateDataModel.ScheduleDays[0] : new Dictionary<string, object>();
+            return new OkObjectResult(scheduleDate);
+        }
+
+        /// <summary>
         /// Saves the Schedule Date.
         /// </summary>
         /// <param name="objScheduleDate">The Schedule Date instance.</param>
         /// <returns>The saved Schedule Date.</returns>
-        [Route("scheduledate")]
+        [Route("scheduledates")]
         [HttpPost]
         public IActionResult AddScheduleDate([FromBody]ScheduleDate objScheduleDate)
         {
             XElement xmlTemplate = PaymentMessageTemplate.GetMessageTemplate(objScheduleDate);
             this.CallCWSService(xmlTemplate.ToString());
-            return new OkObjectResult(true);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+            else
+            {
+                return new OkObjectResult(true);
+            }
         }
 
         /// <summary>
@@ -136,99 +187,13 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="scheduleDateId">The Schedule Date Id.</param>
         /// <returns>True if deleted.</returns>
-        [Route("scheduleDate/{scheduleDateId:int}")]
+        [Route("scheduledates/{scheduleDateId:int}")]
         [HttpDelete]
         public IActionResult DeleteScheduleDate([FromRoute]int scheduleDateId)
         {
             XElement xmlTemplate = PaymentMessageTemplate.GetMessageTemplateForScheduleDelete(scheduleDateId);
             this.CallCWS("CheckOptionsAdaptor.DeleteSchedule", xmlTemplate, out string sreturnValue, false, false, new PaymentParameter());
             return new OkObjectResult(true);
-        }
-
-        /// <summary>
-        /// Get Data for Financial Lob Change.
-        /// </summary>
-        /// <param name="lobId">The lob id.</param>
-        /// <returns>The The Financial key data.</returns>
-        [Route("financialkey/financialData/{lobId:int}")]
-        [HttpGet]
-        public IActionResult GetFinancialData(int lobId)
-        {
-            PaymentParameterHelper objHelper = new PaymentParameterHelper();
-            FinancialControlModel financialControlsData = new FinancialControlModel();
-            XmlDocument oFDMPageDom = new XmlDocument();
-            oFDMPageDom.LoadXml(this.CallCWSService(objHelper.GetFinancialDataMessageTemplate(lobId)));
-            XmlNode oInstanceNode = oFDMPageDom.SelectSingleNode("/ResultMessage/Document");
-            XElement oMessageRespElement = XElement.Parse(oInstanceNode.OuterXml);
-            this.BindDataToControl(oMessageRespElement, financialControlsData);
-            return new OkObjectResult(financialControlsData);
-        }
-
-        /// <summary>
-        /// Saves the Financial Key.
-        /// </summary>
-        /// <param name="objFinancialKeySetup">The Financial key setup instance.</param>
-        /// <returns>The The Financial key setup.</returns>
-        [Route("financialkey")]
-        [HttpPost]
-        public IActionResult AddFinancialKey([FromBody]FinancialKeySetup objFinancialKeySetup)
-        {
-            PaymentParameterHelper objHelper = new PaymentParameterHelper();
-            this.CallCWSService(objHelper.GetMessageTemplateForSave(objFinancialKeySetup));
-            if (this.Errors.Count > 0)
-            {
-                return new OkObjectResult(this.Errors[0].ErrorDescription);
-            }
-            else
-            {
-                return new OkObjectResult(true);
-            }
-        }
-
-        /// <summary>
-        /// Deletes the Financial Key.
-        /// </summary>
-        /// <param name="keyId">The Financial Id.</param>
-        /// <returns>True if deleted.</returns>
-        [Route("financialkey/{keyId:int}")]
-        [HttpDelete]
-        public IActionResult DeleteFinancialKey([FromRoute]int keyId)
-        {
-            PaymentParameter objPaymentParameter = new PaymentParameter();
-            PaymentParameterHelper objHelper = new PaymentParameterHelper();
-            XElement xmlMessageTemplate = objHelper.GetMessageTemplateForDeletion(keyId);
-            this.CallCWS("FinancialKeyAdaptor.Delete", xmlMessageTemplate, out string returnValue, false, false, objPaymentParameter);
-
-            if (this.Errors.Count > 0)
-            {
-                return new OkObjectResult(this.Errors[0].ErrorDescription);
-            }
-            else
-            {
-                return new OkObjectResult(true);
-            }
-        }
-
-        /// <summary>
-        /// Get the Financial Key.
-        /// </summary>
-        /// <param name="keyId">The Financial Id.</param>
-        /// <param name="policySystemId">Policy System Id.</param>
-        /// <returns>True if deleted.</returns>
-        [Route("financialkey")]
-        [HttpGet]
-        public IActionResult GetFinancialKey([FromQuery]int keyId, [FromQuery]int policySystemId)
-        {
-            XmlDocument oFDMPageDom = new XmlDocument();
-
-            oFDMPageDom.LoadXml(this.CallCWSService(PaymentMessageTemplate.GetMessageTemplateForLoad(keyId, policySystemId)));
-            XmlNode oInstanceNode = oFDMPageDom.SelectSingleNode("/ResultMessage/Document");
-            XElement oMessageRespElement = XElement.Parse(oInstanceNode.OuterXml);
-
-            FinancialKeyModel financialKey = new FinancialKeyModel();
-            this.BindDataToControl(oMessageRespElement, financialKey);
-
-            return new OkObjectResult(financialKey);
         }
 
         /// <summary>
@@ -255,29 +220,89 @@ namespace Claims.UtilitiesAPI.Controllers
             return new OkObjectResult(financialKeys);
         }
 
-
         /// <summary>
         /// Get the Financial Key.
         /// </summary>
+        /// <param name="keyId">The Financial Id.</param>
         /// <returns>True if deleted.</returns>
-        [Route("scheduledates")]
+        [Route("financialkeys/{keyId}")]
         [HttpGet]
-        public IActionResult GetScheduleDatesList()
+        public IActionResult GetFinancialKey(int keyId)
         {
-            XElement xmlTemplate = null;
-            ScheduleDateDataModel objScheduleDateDataModel = new ScheduleDateDataModel();
-            this.CallCWS("CheckOptionsAdaptor.GetScheduleDateList", xmlTemplate, out string sreturnValue, true, true, objScheduleDateDataModel);
-            new PaymentParameterHelper().ParseFinancialKeys(objScheduleDateDataModel.ScheduleDays);
-            string format = "all";
-            ScheduleDateList scheduleDateList = new ScheduleDateList();
-            scheduleDateList.ScheduleDates = objScheduleDateDataModel.ScheduleDays;
-            ScheduleDates scheduleDates = new ScheduleDates
+            XmlDocument oFDMPageDom = new XmlDocument();
+
+            oFDMPageDom.LoadXml(this.CallCWSService(PaymentMessageTemplate.GetMessageTemplateForLoad(keyId, 0)));
+            XmlNode oInstanceNode = oFDMPageDom.SelectSingleNode("/ResultMessage/Document");
+            XElement oMessageRespElement = XElement.Parse(oInstanceNode.OuterXml);
+
+            FinancialKeyModel financialKey = new FinancialKeyModel();
+            this.BindDataToControl(oMessageRespElement, financialKey);
+
+            return new OkObjectResult(financialKey);
+        }
+
+        /// <summary>
+        /// Get Data for Financial Lob Change.
+        /// </summary>
+        /// <param name="lobId">The lob id.</param>
+        /// <returns>The The Financial key data.</returns>
+        [Route("lineofbusiness/{lobId:int}/financialcriterias")]
+        [HttpGet]
+        public IActionResult GetFinancialData(int lobId)
+        {
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            FinancialControlModel financialControlsData = new FinancialControlModel();
+            XmlDocument oFDMPageDom = new XmlDocument();
+            oFDMPageDom.LoadXml(this.CallCWSService(objHelper.GetFinancialDataMessageTemplate(lobId)));
+            XmlNode oInstanceNode = oFDMPageDom.SelectSingleNode("/ResultMessage/Document");
+            XElement oMessageRespElement = XElement.Parse(oInstanceNode.OuterXml);
+            this.BindDataToControl(oMessageRespElement, financialControlsData);
+            return new OkObjectResult(financialControlsData);
+        }
+
+        /// <summary>
+        /// Saves the Financial Key.
+        /// </summary>
+        /// <param name="objFinancialKeySetup">The Financial key setup instance.</param>
+        /// <returns>The The Financial key setup.</returns>
+        [Route("financialkeys")]
+        [HttpPost]
+        public IActionResult AddFinancialKey([FromBody]FinancialKeySetup objFinancialKeySetup)
+        {
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            this.CallCWSService(objHelper.GetMessageTemplateForSave(objFinancialKeySetup));
+            if (this.Errors.Count > 0)
             {
-                Embedded = scheduleDateList,
-            };
-            short start = 0;
-            scheduleDates.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, objScheduleDateDataModel.ScheduleDays.Count, this.httpContextAccessor, objScheduleDateDataModel.ScheduleDays.Count, this.configKeys, format);
-            return new OkObjectResult(scheduleDates);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+            else
+            {
+                return new OkObjectResult(true);
+            }
+        }
+
+        /// <summary>
+        /// Deletes the Financial Key.
+        /// </summary>
+        /// <param name="keyId">The Financial Id.</param>
+        /// <returns>True if deleted.</returns>
+        [Route("financialkeys/{keyId:int}")]
+        [HttpDelete]
+        public IActionResult DeleteFinancialKey([FromRoute]int keyId)
+        {
+            PaymentParameter objPaymentParameter = new PaymentParameter();
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            XElement xmlMessageTemplate = objHelper.GetMessageTemplateForDeletion(keyId);
+            this.CallCWS("FinancialKeyAdaptor.Delete", xmlMessageTemplate, out string returnValue, false, false, objPaymentParameter);
+
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+            else
+            {
+                return new OkObjectResult(true);
+            }
         }
     }
 }
