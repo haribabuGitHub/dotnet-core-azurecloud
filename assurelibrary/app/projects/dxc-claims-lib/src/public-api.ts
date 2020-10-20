@@ -45,4 +45,5 @@ export * from './lib/models/grid/grid.model';
 export * from './lib/components/confirmation-dialog/confirmation-dialog.module';
 export * from './lib/service-resource.constant';
 export * from './lib/components/datepicker/datepicker.module';
+export * from './lib/components/textarea/textarea.module';
 

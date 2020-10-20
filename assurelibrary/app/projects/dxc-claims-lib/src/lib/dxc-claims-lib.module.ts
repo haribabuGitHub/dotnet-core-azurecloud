@@ -19,7 +19,7 @@ import { MdePopoverModule } from '@material-extended/mde';
 
 @NgModule({
   declarations: [
-    MessageToast,
+    MessageToast
     // SortByPipe, ResourcePipe, SearchPipe
   ],
   entryComponents: [MessageToast],

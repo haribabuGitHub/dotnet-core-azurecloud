@@ -1,3 +1,4 @@
+import { TextAreaComponent1 } from './text-area/text-area.component';
 import { GridDemoComponent } from './grid-demo/grid-demo.component';
 import { DatePickerComponent } from './date-picker/date-picker.component';
 
@@ -7,13 +8,14 @@ import { Routes, RouterModule } from '@angular/router';
 
 
 const routes: Routes = [
-  {path: 'grid',  component: GridDemoComponent},
-  {path: 'datepick',  component: DatePickerComponent}
+  { path: 'grid', component: GridDemoComponent },
+  { path: 'datepick', component: DatePickerComponent },
+  { path: 'textarea', component: TextAreaComponent1 }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes),
- ],
+  imports: [RouterModule.forRoot(routes, { useHash: true, onSameUrlNavigation: 'reload' }),
+  ],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

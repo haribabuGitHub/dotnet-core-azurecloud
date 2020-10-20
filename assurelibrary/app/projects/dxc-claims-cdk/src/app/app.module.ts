@@ -1,3 +1,4 @@
+import { TextareaModule } from './../../../dxc-claims-lib/src/lib/components/textarea/textarea.module';
 import { CookieService } from 'ngx-cookie-service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridDemoComponent } from './grid-demo/grid-demo.component';
@@ -19,12 +20,14 @@ import {
      DatepickerModule
  } from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
 import { DatePickerComponent } from './date-picker/date-picker.component';
+import { TextAreaComponent1} from './text-area/text-area.component';
 @NgModule({
    declarations: [
       AppComponent,
       SizeDetectorComponent,
       GridDemoComponent,
-      DatePickerComponent
+      DatePickerComponent,
+      TextAreaComponent1,
    ],
    imports: [
       BrowserModule,
@@ -43,6 +46,7 @@ import { DatePickerComponent } from './date-picker/date-picker.component';
       LabelModule,
       LookupModule,
       GridModule,
+      TextareaModule,
       NgxMatTimepickerModule,
       DatepickerModule,
       LocalStorageModule.forRoot({
