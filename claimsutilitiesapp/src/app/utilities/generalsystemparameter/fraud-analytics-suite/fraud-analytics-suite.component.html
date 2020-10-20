@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <dxc-claims-label id="lbl_enableFAS" [text]="resources.lblUseFAS"></dxc-claims-label>
+      <dxc-claims-label id="lbl_enableFAS" [text]="resources | resource: 'lblUseFAS'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="enableFAS" arialabelledby="lbl_enableFAS" labelPosition="after"
           formControlName="enableFAS">
@@ -11,7 +11,7 @@
   </div>
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4">
-      <dxc-claims-label id="lbl_fasSystem" [text]="resources.lblFASSystem"></dxc-claims-label>
+      <dxc-claims-label id="lbl_fasSystem" [text]="resources | resource: 'lblFASSystem'"></dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="fasSystem" arialabelledby="lbl_fasSystem" sizes="fitContent" margin="small"
           [options]="fasSystemList" formControlName="fasSystem" (onChange)="onChange($event, 'fasSystem')">
@@ -19,11 +19,11 @@
       </div>
     </div>
     <div class="col-md-4">
-      <dxc-claims-label id="lbl_fileLocationSelection" [text]="resources.lblFASXmlFileLoc">
+      <dxc-claims-label id="lbl_fileLocationSelection" [text]="resources | resource: 'lblFASXmlFileLoc'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-dropdown id="fileLocationSelection" arialabelledby="lbl_fileLocationSelection"
-          sizes="fitContent" margin="small" [options]="fasFileLocationList" formControlName="fileLocationSelection"
+        <dxc-claims-dropdown id="fileLocationSelection" arialabelledby="lbl_fileLocationSelection" sizes="fitContent"
+          margin="small" [options]="fasFileLocationList" formControlName="fileLocationSelection"
           (onChange)="onChange($event, 'fileLocationSelection')">
         </dxc-claims-dropdown>
       </div>
@@ -32,7 +32,7 @@
 
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <dxc-claims-label id="lbl_fasServer" [text]="resources.lblFASServer">
+      <dxc-claims-label id="lbl_fasServer" [text]="resources | resource: 'lblFASServer'">
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="fasServer" arialabelledby="lbl_fasServer" formControlName="fasServer">
@@ -40,7 +40,7 @@
       </div>
     </div>
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <dxc-claims-label id="lbl_fasUserId" [text]="resources.lblFASUserId">
+      <dxc-claims-label id="lbl_fasUserId" [text]="resources | resource: 'lblFASUserId'">
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="fasUserId" arialabelledby="lbl_fasUserId" formControlName="fasUserId">
@@ -48,7 +48,7 @@
       </div>
     </div>
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <dxc-claims-label id="lbl_fasPassword" [text]="resources.lblFASPwd">
+      <dxc-claims-label id="lbl_fasPassword" [text]="resources | resource: 'lblFASPwd'">
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="fasPassword" type="password" arialabelledby="lbl_fasPassword"
@@ -59,7 +59,7 @@
   </div>
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-4" *ngIf="isFTPLocation">
-      <dxc-claims-label id="lbl_fasFolder" [text]="resources.lblFASFolder">
+      <dxc-claims-label id="lbl_fasFolder" [text]="resources | resource: 'lblFASFolder'">
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="fasFolder" arialabelledby="lbl_fasFolder" formControlName="fasFolder">
@@ -67,11 +67,10 @@
       </div>
     </div>
     <div class="col-md-4" *ngIf="isSharedLocation">
-      <dxc-claims-label id="lbl_sharedLocation" [text]="resources.lblFASSharedLoc">
+      <dxc-claims-label id="lbl_sharedLocation" [text]="resources | resource: 'lblFASSharedLoc'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="sharedLocation" arialabelledby="lbl_sharedLocation"
-          formControlName="sharedLocation">
+        <dxc-claims-textinput id="sharedLocation" arialabelledby="lbl_sharedLocation" formControlName="sharedLocation">
         </dxc-claims-textinput>
       </div>
     </div>

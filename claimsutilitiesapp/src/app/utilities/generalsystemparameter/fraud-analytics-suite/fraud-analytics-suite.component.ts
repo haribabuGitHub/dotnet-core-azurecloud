@@ -11,7 +11,7 @@ import * as ActiveCode from '../../activationcode/activationcode/activation.inte
 })
 export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
-  @Input() resources: any;
+  @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
 
   fasSystemList: List<any>;
