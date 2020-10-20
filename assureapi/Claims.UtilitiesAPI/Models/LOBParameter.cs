@@ -17,15 +17,6 @@ namespace Claims.UtilitiesAPI.Models
         public int LineOfBusiness { get; set; }
 
         /// <summary>
-        /// Gets or sets the LineOfBusiness List.
-        /// </summary>
-        /// <value>
-        /// The LineOfBusiness List.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/LineOfBusiness", RowNodeName = "Types")]
-        public List<Dictionary<string, object>> LineOfBusinessList { get; set; }
-
-        /// <summary>
         /// Gets or sets CloseSet Reserve To Zero option.
         /// </summary>
         /// <value>
