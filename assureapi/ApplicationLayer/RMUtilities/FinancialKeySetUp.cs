@@ -418,7 +418,7 @@ namespace Claims.Application.RMUtilities
                 dbWriter.Fields.Add("INC_RSVSUBTYPE", iUseRsvSubType);
                 dbWriter.Fields.Add("INC_POL_COVERAGE", iUseCoverage);
                 dbWriter.Fields.Add("INC_LOSS_TYPE", iUseLossType);
-                if (iRowId < 0)
+                if (iRowId <= 0)
                 {
                     dbWriter.Fields.Add("POLICY_LOB", iPolicyLOB);
                     dbWriter.Fields.Add("CLAIM_TYPE", iClaimType);
