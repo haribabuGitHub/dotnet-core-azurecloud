@@ -199,9 +199,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     let cognitoLoggedOut = this._localStorageService.get('isCognitoAuthentication') as boolean;
     let isFromCognito = this._localStorageService.get('isFromCognito') as boolean;
     let cbaseurl = this._localStorageService.get('CognitoURL') as string;
-    const cognitoLoggedOuturl = cbaseurl.substring(0, cbaseurl.indexOf('/login') + 1)
-      + 'logout?client_id=' + this._localStorageService.get('cognito-UserPoolClientId') +
-      '&logout_uri=' + this._localStorageService.get('cognito-CallbackURL');
+    let cognitoLoggedOuturl = '';
+    if (cognitoLoggedOut && cbaseurl != null) {
+      cognitoLoggedOuturl = cbaseurl.substring(0, cbaseurl.indexOf('/login') + 1)
+        + 'logout?client_id=' + this._localStorageService.get('cognito-UserPoolClientId') +
+        '&logout_uri=' + this._localStorageService.get('cognito-CallbackURL');
+    }
 
     // let cognitoLoggedOuturl = this._localStorageService.get('CognitoURL') as string;
     let isLogoutOnCognito = this._localStorageService.get('isLogoutOnCognito') as boolean;

@@ -150,6 +150,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
     isFormDirty = theForm.getAttribute('claimsFormDirty') === 'true' ? true : false;
     if (!isFormDirty) {
       this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
+      this.currentRoute = [];
     } else {
       const options = {
         title: this.config.configservice.Resource.confirmation,
@@ -162,6 +163,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
           this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
+          this.currentRoute = [];
         }
       });
     }
