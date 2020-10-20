@@ -55,7 +55,7 @@ export class DocumentSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useDocumentSearch';
-        this.label = this.resources.lblUseDocSearch;
+        this.label = this.resources.lblUseDocSearch.description;
         this.parentFormGroup.get('elasticSearchFileReIndexLimit').enable();
         this.parentFormGroup.get('elasticSearchURL').enable();
         this.parentFormGroup.get('elasticSearchUser').enable();
