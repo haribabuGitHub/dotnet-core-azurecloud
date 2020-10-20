@@ -61,7 +61,7 @@ namespace Claims
                 m_AppDomainName = System.AppDomain.CurrentDomain.FriendlyName;
                 m_AssemblyFullName = (System.Reflection.Assembly.GetEntryAssembly() == null) ? "Hosted CLR" : System.Reflection.Assembly.GetEntryAssembly().FullName;
                 m_ThreadId = Thread.CurrentThread.ManagedThreadId;
-                m_ThreadPrincipalName = System.Threading.Thread.CurrentPrincipal.Identity.Name;
+                m_ThreadPrincipalName = System.Threading.Thread.CurrentPrincipal?.Identity.Name;
             }
 
             // SERIALIZATION SUPPORT

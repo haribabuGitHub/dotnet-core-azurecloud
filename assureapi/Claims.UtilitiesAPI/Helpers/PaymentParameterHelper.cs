@@ -339,10 +339,10 @@ namespace Claims.UtilitiesAPI.Helpers
             sXml = sXml.Append("</UseLossType>");
             sXml = sXml.Append("</FinancialKey>");
             sXml = sXml.Append("<PolicyLOB>");
-            sXml = sXml.Append(objFinancialKeySetup.SelectedPolicyLob);
+            sXml = sXml.Append(objFinancialKeySetup.PolicyLob);
             sXml = sXml.Append("</PolicyLOB>");
             sXml = sXml.Append("<ClaimType>");
-            sXml = sXml.Append(objFinancialKeySetup.SelectedClaimType);
+            sXml = sXml.Append(objFinancialKeySetup.ClaimType);
             sXml = sXml.Append("</ClaimType>");
             sXml = sXml.Append("<UsePolicyLOBFilter>");
             sXml = sXml.Append(objFinancialKeySetup.UsePolicyLOBFilter);
@@ -352,7 +352,7 @@ namespace Claims.UtilitiesAPI.Helpers
             sXml = sXml.Append("</PolicySystemId>");
 
             sXml = sXml.Append("<SelectedLOB>");
-            sXml = sXml.Append(objFinancialKeySetup.SelectedLob);
+            sXml = sXml.Append(objFinancialKeySetup.Lob);
             sXml = sXml.Append("</SelectedLOB>");
             sXml = sXml.Append("<RowId>");
             sXml = sXml.Append(objFinancialKeySetup.RowId);

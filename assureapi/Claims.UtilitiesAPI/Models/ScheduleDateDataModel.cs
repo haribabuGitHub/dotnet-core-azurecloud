@@ -22,5 +22,14 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/NotifySchedule/ScheduleDate", RowNodeName = "Schedule1")]
         public List<Dictionary<string, object>> ScheduleDays { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Schedule Day Id.
+        /// </summary>
+        /// <value>
+        ///   Schedule Day List.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/NotifySchedule/ScheduleDateId", RowNodeName = "Schedule1")]
+        public int ScheduleDateId { get; set; }
     }
 }

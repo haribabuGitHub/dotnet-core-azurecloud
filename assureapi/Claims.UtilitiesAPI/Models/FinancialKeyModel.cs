@@ -29,15 +29,6 @@ namespace Claims.UtilitiesAPI.Models
         public List<Dictionary<string, string>> PolicyLobList { get; set; }
 
         /// <summary>
-        /// Gets or sets a value of Selected Lob.
-        /// </summary>
-        /// <value>
-        ///   The Selected Lob value.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/GetData/SelectedLOB")]
-        public string SelectedLob { get; set; }
-
-        /// <summary>
         /// Gets or sets a value of Policy Lob List.
         /// </summary>
         /// <value>
@@ -81,5 +72,50 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/MakeKeysReadonly")]
         public bool MakeKeysReadonly { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to UseClaimaint.
+        /// </summary>
+        /// <value>
+        ///   The Use Claimaint value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/FinancialKey/UseClaimant")]
+        public bool UseClaimaint { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to UseReserveType.
+        /// </summary>
+        /// <value>
+        ///   The Use Reserve Type value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/FinancialKey/UseRsvType")]
+        public bool UseReserveType { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to UseSubReserveType.
+        /// </summary>
+        /// <value>
+        ///   The Use SubReserve Type value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/FinancialKey/UseRsvSubType")]
+        public bool UseSubreserveType { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to UsePolicyCoverage.
+        /// </summary>
+        /// <value>
+        ///   The Use Policy Coverage value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/FinancialKey/UseCoverage")]
+        public bool UsePolicyCoverage { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to UseLossType.
+        /// </summary>
+        /// <value>
+        ///   The Use Loss Type value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/FinancialKey/UseLossType")]
+        public bool UseLossType { get; set; }
     }
 }

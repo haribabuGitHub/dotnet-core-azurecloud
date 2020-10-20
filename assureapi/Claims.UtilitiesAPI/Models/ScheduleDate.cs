@@ -12,7 +12,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <summary>
         /// Gets or sets schedule ID.
         /// </summary>
-        public int ScheduleId { get; set; }
+        public int ScheduleId { get; set; } = -1;
 
         /// <summary>
         /// Gets or sets schedule Date.
