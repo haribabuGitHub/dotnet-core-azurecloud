@@ -12618,12 +12618,26 @@ SortModule.decorators = [
 class ResourcePipe {
     /**
      * @param {?} value
-     * @param {?} key
+     * @param {...?} key
      * @return {?}
      */
-    transform(value, key) {
+    transform(value, ...key) {
         if (value !== undefined && value !== null) {
-            return value[key].description;
+            if (key.length === 1) {
+                return value[key[0]].description;
+            }
+            else {
+                /** @type {?} */
+                let result = '';
+                key.forEach((/**
+                 * @param {?} element
+                 * @return {?}
+                 */
+                element => {
+                    result += value[element].description + ' ';
+                }));
+                return result;
+            }
         }
     }
 }

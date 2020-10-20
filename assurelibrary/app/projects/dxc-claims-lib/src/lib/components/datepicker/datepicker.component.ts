@@ -1,9 +1,14 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { Component, OnInit, Input, forwardRef, Output, EventEmitter } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-
-
+import { BaseComponent } from '../basecomponent';
+import { DatePipe } from '@angular/common';
+import { MessageService } from './../../services/toaster/message.service';
+import { Helper } from './../../helpers/date/helper';
+import { LocalStorageService } from 'angular-2-local-storage';
 import * as moment_ from 'moment';
 const moment = moment_;
+
 
 @Component({
   selector: 'dxc-claims-datepicker',
@@ -15,8 +20,8 @@ const moment = moment_;
     multi: true
   }]
 })
-export class DatepickerComponent implements
-  OnInit, ControlValueAccessor {
+
+export class DatepickerComponent extends BaseComponent implements OnInit, ControlValueAccessor {
   @Input() disabled = false;
   @Input() view = 'month';
   @Input() seletiondisabled = false;
@@ -28,15 +33,40 @@ export class DatepickerComponent implements
   @Input() required: boolean;
   @Input() size = 'fillParent';
   @Input() name = '';
+  @Input() disableRipple = false;
+  @Input() arialabelledby: string;
   @Output() defaultDateChange = new EventEmitter<string>();
+  @Output() dateOnBlur = new EventEmitter<string>();
+
   @Input()
   get Date() {
     return this.userDate;
   }
   set Date(val: string) {
-    this.userDate = (!val ? '' : val);
-    // this.value = this.convertDateToControlFormat(val);
-    this.defaultDateChange.emit(this.Date);
+    if (val && val != '') {
+      this.value = this.helper.dateLostFocus(val, this.userFormat); // "MM/DD/YYYY"
+      if (this.value == '') {
+        this.userDate = '';
+          this.value = null;
+      }
+
+      let ustDate = '';
+      if (this.value && this.value != null) {
+        if (this.userFormat == 'dd/MM/yyyy' || this.userFormat == "dd-MM-yyyy" || this.userFormat == 'dd.MM.yyyy') {
+          ustDate = this.helper.convertDateToUserFormatString(this.value);
+        }
+        else {
+          ustDate = this.helper.convertDateToUserFormat(new Date(this.value));
+        }
+      }
+      this.userDate = ustDate; // "plain"
+      //this.defaultDateChange.emit(ustDate);
+      //this.dateOnBlur.emit(ustDate);
+    }
+    else {
+      this.value = null;
+      this.userDate = '';
+    }
   }
 
   @Input()
@@ -47,32 +77,80 @@ export class DatepickerComponent implements
     this._format = val;
   }
 
-  _format = 'DD/MM/YYYY';
-  userDate: string = moment(new Date('09092020')).format('DD/MM/YYYY');
-  value: Date;
-
+  userDate: string = '';
+  value: string;
+  _format: string;
+  userFormat: string;
+  systemOverrideDate: Date;
+  userCulture: string;
+  userIgnoreSsnChecking: boolean;
 
   public onTouched: () => void = () => { };
   onChangeRegister = (val) => {
 
   }
 
-  constructor() {
+  constructor(private config: ConfigurationsetupService, private messageService: MessageService, private datePipe: DatePipe,
+
+    private _localStorageService: LocalStorageService, private helper : Helper) {
+    super();
     const currentYear = new Date().getFullYear();
-    this.min = new Date(currentYear - 100, 0, 1);
+    this.min = new Date(1900, 0, 1);
     this.max = new Date(currentYear + 100, 11, 31)
   }
 
   ngOnInit() {
+    this.userFormat = (this._format && this._format != '') ? this._format : 'MM/dd/yyyy';
+    //this.config.configservice.Settings.userlocal['dateFormat'];
+    this._format = this.userFormat;
+    //this.userIgnoreSsnChecking = this.config.configservice.Settings.userlocal['ignoreSSNChecking'];
+    //this.userCulture = this.config.configservice.Settings.userlocal['culture'];
+
   }
 
+  onKeyPress($event) {
+    var keyCode = $event.keyCode || $event.charCode;
+    var value = String.fromCharCode(keyCode);
+    if (!$event.ctrlKey && !value.match(/^[0-9\/]+$/) && keyCode != 9 && keyCode != 37 &&
+      keyCode != 39 && keyCode != 8 && keyCode != 46 && keyCode != 35 && keyCode != 36) {
+      $event.preventDefault();
+    }
+  }
+  onBlurHandler(event) {
+    if (event != '' && event != null) {
+      this.Date = event;
+    }
+    else {
+      this.Date = '';
+    }
+    this.onChangeRegister(this.Date);
+  }
   onChange(event: any) {
-    this.Date = event.stringValue;
-    // this.checkDate(event.dateValue);
+    if (event.dateValue instanceof Date) {
+      this.Date = this.datePipe.transform(event.dateValue, this.userFormat);
+    }
+
+    else if (event.stringValue.length > 10) {
+      this.Date = event.stringValue.substring(0, 10);
+    }
+    else if (event.stringValue.length == 0) {
+      this.Date = '';
+    }
+    else {
+      this.value = event.stringValue;
+      this.onChangeRegister(this.Date);
+      return false;
+    }
+    this.onChangeRegister(this.Date);
   }
 
   writeValue(val: any): void {
-    this.Date = val;
+    if (val && val != '') {
+      this.Date = this.helper.convertDateToControlFormat(val, this.userFormat);
+    }
+    else {
+      this.Date = null;
+    }
   }
 
   registerOnChange(fn: any): void {
@@ -85,29 +163,5 @@ export class DatepickerComponent implements
 
   setDisabledState(value): void {
     this.disabled = value;
-  }
-
-
-  private convertDateToControlFormat(date: string): Date {
-    let returnDate = new Date();
-    if (date && date !== '') {
-      const day = (date.substr(0, 2) === '' ? '00' : date.substr(0, 2));
-      const month = (date.substr(2, 2) === '' ? '00' : date.substr(2, 2));
-      const year = (date.substr(4, 4) === '' ? '0000' : date.substr(4, 4));
-      returnDate = new Date(parseInt(year), parseInt(month), parseInt(day), 0, 0, 0, 0);
-    }
-
-    return returnDate;
-  }
-
-  private convertDateToUserFormat(dateValue: Date): string {
-    let returnDate = '';
-    if (dateValue && dateValue != null) {
-      const month = dateValue.getMonth() < 10 ? '0' + dateValue.getMonth() : dateValue.getMonth();
-      const day = dateValue.getDate() < 10 ? '0' + dateValue.getDate() : dateValue.getDate();
-      const year = dateValue.getFullYear();
-      returnDate = `${day}${month}${year}`;
-    }
-    return returnDate;
   }
 }

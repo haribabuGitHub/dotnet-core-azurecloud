@@ -1,4 +1,5 @@
 import { CookieService } from 'ngx-cookie-service';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GridDemoComponent } from './grid-demo/grid-demo.component';
 import { ResizeService } from './../../../dxc-claims-lib/src/lib/components/size-detector.service';
 import { SizeDetectorComponent } from './../../../dxc-claims-lib/src/lib/components/size-detector/size-detector.component';
@@ -13,15 +14,22 @@ import { LabelModule } from './../../../dxc-claims-lib/src/lib/components/label/
 import { MatTabsModule, MatInputModule, MatIconModule, MatRadioButton, MatRadioModule, MatProgressSpinnerModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatSelectModule } from '@angular/material';
 import { AssureclaimsCommonModule } from '../../../dxc-claims-lib/src/lib/dxc-claims-lib.module';
 import { LocalStorageModule } from 'angular-2-local-storage';
+import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
+import {
+     DatepickerModule
+ } from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
+import { DatePickerComponent } from './date-picker/date-picker.component';
 @NgModule({
    declarations: [
       AppComponent,
       SizeDetectorComponent,
-      GridDemoComponent
+      GridDemoComponent,
+      DatePickerComponent
    ],
    imports: [
       BrowserModule,
       AppRoutingModule,
+      ReactiveFormsModule,
       MatInputModule,
       MatCheckboxModule,
       MatButtonModule,
@@ -35,6 +43,8 @@ import { LocalStorageModule } from 'angular-2-local-storage';
       LabelModule,
       LookupModule,
       GridModule,
+      NgxMatTimepickerModule,
+      DatepickerModule,
       LocalStorageModule.forRoot({
         prefix: 'rma.csc.com',
         storageType: 'localStorage'

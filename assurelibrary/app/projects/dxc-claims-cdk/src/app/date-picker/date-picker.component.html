@@ -1,0 +1,13 @@
+  
+<div class="container">
+    
+  
+    <form [formGroup]="formGroup" (ngSubmit)="onSubmit(formGroup.value)">
+        <dxc-claims-datepicker  id="useBRSd"  required="true" disableRipple="true" view="multi-year"        
+        (dateOnBlur)="getDbFormat($event)"         (defaultDateChange)="getDbFormat($event)"        
+         formControlName="datetest">
+              </dxc-claims-datepicker>
+             {{formGroup.get('datetest').value}} : database format YYYYMMDD
+         
+    </form>
+  </div>
