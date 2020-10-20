@@ -5,6 +5,7 @@
 namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
+    using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Common;
     using Claims.ExceptionTypes;
@@ -21,7 +22,7 @@ namespace Claims.UtilitiesAPI.Controllers
     /// <summary>
     /// LOBParameter Controller Class.
     /// </summary>
-    [Route("[controller]")]
+    [Route("lineofbusinesses")]
     [ApiController]
     public class LOBParameterController : NonFDMBaseController
     {
@@ -39,6 +40,11 @@ namespace Claims.UtilitiesAPI.Controllers
         /// Connection String List.
         /// </summary>
         private ConnectionStrings connectionStringKeys;
+
+        /// <summary>
+        /// the httpContextAccessor.
+        /// </summary>
+        private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LOBParameterController"/> class.
@@ -60,6 +66,7 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.httpContextAccessor = httpContextAccessor;
             this.logger = logger;
         }
 
@@ -137,7 +144,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="printerName">printer Name.</param>
         /// <returns>Printer Paper Source.</returns>
-        [Route("printerPaperSource")]
+        [Route("paperbins")]
         [HttpGet]
         public IActionResult GetPrinterPaperSource([FromQuery]string printerName)
         {
@@ -188,9 +195,15 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetDeductibleReserveMappings([FromRoute]int lobCode)
         {
+            string format = "all";
+            ReserveMapping objReserveMapping = new ReserveMapping();
+            List<DeductibleReserveMapping> lstDeductibleReserveMapping = new List<DeductibleReserveMapping>();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(objLobParameterHelper.GetDedResMappingDetails(lobCode, this.UserLogin, objCache));
+            lstDeductibleReserveMapping = objLobParameterHelper.GetDedResMappingDetails(lobCode, this.UserLogin, objCache);
+            objReserveMapping._embedded = new ReserveMappingList() { DeductibleReserves = lstDeductibleReserveMapping };
+            objReserveMapping._links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, objReserveMapping._embedded.DeductibleReserves.Count, this.httpContextAccessor, objReserveMapping._embedded.DeductibleReserves.Count, this.configKeys, format);
+            return new OkObjectResult(objReserveMapping);
         }
 
         /// <summary>
