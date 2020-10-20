@@ -720,7 +720,7 @@ export class GeneralsystemparameterService {
       this.messageService.Error(resources.msgselectUserFormailNotification.description);
       isValidForm = false;
     }
-	
+
     if (formgroup.controls.useProgressNotesUsingOutlook.value && (formgroup.controls.noteTypeForMail.value.id == undefined || formgroup.controls.noteTypeForMail.value.id <= 0)) {
       this.messageService.Error(resources.msgnoteTypeForMail.description);
       isValidForm = false;
@@ -733,7 +733,7 @@ export class GeneralsystemparameterService {
     }
 
     if (formgroup.controls.useDigital360.value && formgroup.controls.eventStatusCode360.value.id <= 0) {
-      this.messageService.Error(resources.selecteventStatusCode360);
+      this.messageService.Error(resources.selecteventStatusCode360.description);
       isValidForm = false;
     }
     if (formgroup.controls.useDigital360.value && formgroup.controls.departmentCode360.value.id <= 0) {
