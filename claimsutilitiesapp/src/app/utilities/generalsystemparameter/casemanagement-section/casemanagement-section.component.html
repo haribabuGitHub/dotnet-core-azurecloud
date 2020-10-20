@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-4">
-      <dxc-claims-label id="lbl_useCaseMgmt" [text]="resources.lblUseCaseMgmt"></dxc-claims-label>
+      <dxc-claims-label id="lbl_useCaseMgmt" [text]="resources | resource: 'lblUseCaseMgmt'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useCaseMgmt" arialabelledby="lbl_useCaseMgmt"
           formControlName="useCaseMgmt">

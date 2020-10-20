@@ -97,10 +97,10 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
         switch (this.selectedTab) {
           case EUserLookupOptions.MyUsers:
           case EUserLookupOptions.Users:
-            this.messageService.Error(this.resources.usersselectionerror);
+            this.messageService.Error(this.resources.usersselectionerror.description);
             break;
           case EUserLookupOptions.Groups:
-            this.messageService.Error(this.resources.groupsselectionerror);
+            this.messageService.Error(this.resources.groupsselectionerror.description);
             break;
         }
         break;
