@@ -54,18 +54,18 @@ namespace Claims.UtilitiesAPI.Helpers
                     while (objReader.Read())
                     {
                         objDeductibleReserveMapping = new DeductibleReserveMapping();
-                        objDeductibleReserveMapping.MappingRowId = objReader.GetInt16("ROW_ID");
-                        objDeductibleReserveMapping.ReserveTypeId = objReader.GetInt16("RESERVE_TYPE_CODE");
-                        objCache.GetCodeInfo(objReader.GetInt16("RESERVE_TYPE_CODE"), ref shortCode, ref description);
+                        objDeductibleReserveMapping.MappingRowId = objReader.GetInt32("ROW_ID");
+                        objDeductibleReserveMapping.ReserveTypeId = objReader.GetInt32("RESERVE_TYPE_CODE");
+                        objCache.GetCodeInfo(objReader.GetInt32("RESERVE_TYPE_CODE"), ref shortCode, ref description);
                         objDeductibleReserveMapping.ReserveType = shortCode + " " + description;
-                        objDeductibleReserveMapping.DeductibleReserveTypeId = objReader.GetInt16("DED_RESERVE_TYPE_CODE");
-                        objCache.GetCodeInfo(objReader.GetInt16("DED_RESERVE_TYPE_CODE"), ref shortCode, ref description);
+                        objDeductibleReserveMapping.DeductibleReserveTypeId = objReader.GetInt32("DED_RESERVE_TYPE_CODE");
+                        objCache.GetCodeInfo(objReader.GetInt32("DED_RESERVE_TYPE_CODE"), ref shortCode, ref description);
                         objDeductibleReserveMapping.DeductibleReserveType = shortCode + " " + description;
-                        objDeductibleReserveMapping.ReserveSubTypeId = objReader.GetInt16("RESERVE_SUB_TYPE_CODE");
-                        objCache.GetCodeInfo(objReader.GetInt16("RESERVE_SUB_TYPE_CODE"), ref shortCode, ref description);
+                        objDeductibleReserveMapping.ReserveSubTypeId = objReader.GetInt32("RESERVE_SUB_TYPE_CODE");
+                        objCache.GetCodeInfo(objReader.GetInt32("RESERVE_SUB_TYPE_CODE"), ref shortCode, ref description);
                         objDeductibleReserveMapping.ReserveSubType = shortCode + " " + description;
-                        objDeductibleReserveMapping.TransactionTypeId = objReader.GetInt16("DED_TRANS_TYPE_CODE");
-                        objCache.GetCodeInfo(objReader.GetInt16("DED_TRANS_TYPE_CODE"), ref shortCode, ref description);
+                        objDeductibleReserveMapping.TransactionTypeId = objReader.GetInt32("DED_TRANS_TYPE_CODE");
+                        objCache.GetCodeInfo(objReader.GetInt32("DED_TRANS_TYPE_CODE"), ref shortCode, ref description);
                         objDeductibleReserveMapping.TransactionType = shortCode + " " + description;
                         lstDeductibleReserveMapping.Add(objDeductibleReserveMapping);
                     }
