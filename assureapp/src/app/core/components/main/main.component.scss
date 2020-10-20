@@ -1,4 +1,4 @@
-.sidecontainer {  
+.sidecontainer {
   bottom: 0;
   left: 0;
   right: 0;
@@ -89,6 +89,15 @@
   margin-bottom: 12px !important;
 }
 
+.sidnav {
+  display: inline-block;
+  height: 100%;
+  visibility: visible;
+  transform: none;
+  visibility: visible;
+  padding: 10px;
+}
+
 .toolbar-space {
   padding: 1% 0% 1% 0%;
 }
@@ -127,14 +136,16 @@
   border-color: #d7d7d7;
 }
 
-.positionSideNav{
+.positionSideNav {
   margin-bottom: 4%;
   margin-top: 0%;
 }
-.mat-main-content{
+
+.mat-main-content {
   height: 100%;
-    padding: 10px;
+  padding: 10px;
 }
+
 /*
 .example-footer {
   position: fixed;

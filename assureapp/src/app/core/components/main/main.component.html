@@ -3,9 +3,7 @@
 <app-error *ngIf="error"></app-error>
 <app-header *ngIf="!error"></app-header>
 <mat-sidenav-container *ngIf="!error" class="sidecontainer">
-  <mat-sidenav
-    style="display: inline-block;  height: 100%;  visibility: visible;  transform: none;  visibility: visible;padding: 10px;"
-    #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
+  <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
     <app-sidenav></app-sidenav>
   </mat-sidenav>
   <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content mat-main-content">
