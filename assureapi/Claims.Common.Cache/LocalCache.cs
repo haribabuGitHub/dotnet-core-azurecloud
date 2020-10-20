@@ -3100,7 +3100,7 @@ namespace Claims.Common
                                reader.GetString("RESOURCE_KEY"), new Resource()
                                {
                                    Description = reader.GetString("RESOURCE_VALUE"),
-                                   Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                   Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                });
                         }
                         else
@@ -3111,7 +3111,7 @@ namespace Claims.Common
                                   reader.GetString("RESOURCE_KEY"), new Resource()
                                   {
                                       Description = $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}",
-                                      Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                      Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                   });
                             }
                             else
@@ -3120,7 +3120,7 @@ namespace Claims.Common
                                   reader.GetString("RESOURCE_KEY"), new Resource()
                                   {
                                       Description = reader.GetString("RESOURCE_VALUE"),
-                                      Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                      Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                   });
                             }
                         }
@@ -3140,7 +3140,7 @@ namespace Claims.Common
                               reader.GetString("RESOURCE_KEY"), new Resource()
                               {
                                   Description = reader.GetString("RESOURCE_VALUE"),
-                                  Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                  Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                               });
                             }
                             else
@@ -3150,7 +3150,7 @@ namespace Claims.Common
                               reader.GetString("RESOURCE_KEY"), new Resource()
                               {
                                   Description = strInvCmp.Equals(showErrorCode, "TRUE") ? $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}" : reader.GetString("RESOURCE_VALUE"),
-                                  Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                  Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                               });
                             }
                         }
@@ -3174,7 +3174,7 @@ namespace Claims.Common
                               reader.GetString("RESOURCE_KEY"), new Resource()
                               {
                                   Description = reader.GetString("RESOURCE_VALUE"),
-                                  Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                  Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                               });
                             }
                             else
@@ -3183,7 +3183,7 @@ namespace Claims.Common
                                  reader.GetString("RESOURCE_KEY"), new Resource()
                                  {
                                      Description = $"{AppendErrorCode(reader.GetInt32("GLOBAL_RESOURCE_ID").ToString())}:{reader.GetString("RESOURCE_VALUE")}",
-                                     Type = GetResourceType(Enums.ResType.LOCAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
+                                     Type = GetResourceType(Enums.ResType.GLOBAL.ToString(), reader.GetInt32("RESOURCE_TYPE").ToString()),
                                  });
                             }
                         }
