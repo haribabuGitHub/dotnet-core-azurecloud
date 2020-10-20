@@ -581,8 +581,8 @@ export class GeneralsystemparameterService {
 
   getThidPartySectionList(resource) {
     const thirdPartySectionList = List<any>([
-      { name: 'amalimodule', title: resource.amalimodule.description },
       { name: 'digital360module', title: resource.digital360module.description },
+      { name: 'amalimodule', title: resource.amalimodule.description },
       { name: 'odgmodule', title: resource.odgmodule.description },
       { name: 'scopemodule', title: resource.scopemodule.description },
       { name: 'stratawaremodule', title: resource.stratawaremodule.description },
@@ -624,7 +624,7 @@ export class GeneralsystemparameterService {
   }
 
   setFormBuilder(value) {
-     this.claimsForm.patchValue(value);
+    this.claimsForm.patchValue(value);
   }
 
   getSettings(): Observable<any> {
@@ -709,7 +709,7 @@ export class GeneralsystemparameterService {
     }
   }
 
-  validateform(formgroup: FormGroup, resources: any ): boolean {
+  validateform(formgroup: FormGroup, resources: any): boolean {
     let isValidForm = true;
     if (formgroup.controls.autoPopulateDpt.value && formgroup.controls.autoFillDpteid.value.id <= 0) {
       this.messageService.Error(resources.msgSelectDeptForAutoPopulation.description);
