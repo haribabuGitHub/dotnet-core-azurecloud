@@ -1,4 +1,4 @@
-import { Component, OnInit, Input , SimpleChanges, OnChanges} from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod } from 'dxc-claims-lib';
@@ -13,7 +13,7 @@ const resourceRequest: IRequest = {
   templateUrl: './premonition-section.component.html',
   styleUrls: ['./premonition-section.component.scss']
 })
-export class PremonitionSectionComponent implements OnInit, OnChanges {
+export class PremonitionSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -46,10 +46,4 @@ export class PremonitionSectionComponent implements OnInit, OnChanges {
     });
   }
   
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      
-    }
-  }
-
-}
+ }
