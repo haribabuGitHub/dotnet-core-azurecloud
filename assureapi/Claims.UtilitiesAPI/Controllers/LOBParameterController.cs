@@ -97,17 +97,18 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Saves LobParameter Setting.
         /// </summary>
-        /// <param name="lobParameter">LobParameter Instance.</param>
+        /// <param name="lobCode">Line of business code.</param>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
         /// <returns>LobParameter Setting.</returns>
-        [Route("")]
-        [HttpPost]
-        public IActionResult SaveLobParameter([FromBody]LOBParameter lobParameter)
+        [Route("{lobCode:int}")]
+        [HttpPut]
+        public IActionResult SaveLobParameter(int lobCode, [FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
-            string sreturnValue = string.Empty;
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = lobCode;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -153,6 +154,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
+
             return new OkObjectResult(objLobParameterHelper.LoadPaperBin(printerName));
         }
 

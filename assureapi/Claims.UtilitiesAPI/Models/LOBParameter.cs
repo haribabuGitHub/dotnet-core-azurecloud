@@ -14,6 +14,7 @@ namespace Claims.UtilitiesAPI.Models
         /// The LineOfBusiness.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/SelectedLineOfBusiness")]
+        [JsonIgnore]
         public int LineOfBusiness { get; set; }
 
         /// <summary>
