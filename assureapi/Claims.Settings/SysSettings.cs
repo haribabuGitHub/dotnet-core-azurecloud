@@ -1689,6 +1689,18 @@ namespace Claims.Settings
         private string m_sXybionDocumentRootFolder;
         private string m_sXybionThirdPartIdentifier;
         private bool m_bUseDocumentSearch;
+        private string m_sElasticIndexName;
+        private string m_sElasticSearchPWD;
+        private string m_sElasticSearchAPI;
+        private string m_sElasticSearchUser;
+        private int m_iElasticSearchLimit;
+        private string m_sElasticSearchURL;
+        private int m_iElasticSearchFileSize;
+        private bool m_bElasticSearchAllowOCR;
+        private string m_sElasticSearchTikaOCRUrl;
+        private string m_sElasticSearchTikaNonOCRUrl;
+        private int m_iElasticSearchFileUpdateLimit;
+        private int m_iElasticSearchFileReIndexLimit;
         private string m_bUseEvaluationExpirationDays;
         private string m_bDatacollectionTemplateModulenumber;
         private string m_bTemporaryAccessCount;
@@ -5458,6 +5470,175 @@ namespace Claims.Settings
                 m_bUseDocumentSearch = (Conversion.CastToType<Int32>(RetrieveSystemSettings("IS_ELASTIC_ENABLED"), out blnSuccess)) == 0 ? false : true;
                 if (blnSuccess)
                     return m_bUseDocumentSearch;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public string ElasticSearchURL
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticSearchURL = (Convert.ToString(RetrieveSystemSettings("ELASTC_SEARCH_URL"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTC_SEARCH_URL")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticSearchURL;
+            }
+        }
+        public string ElasticIndexName
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticIndexName = (Convert.ToString(RetrieveSystemSettings("ELASTIC_INDEX_NAME"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_INDEX_NAME")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticIndexName;
+            }
+        }
+        public string ElasticSearchPWD
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticSearchPWD = (Convert.ToString(RetrieveSystemSettings("ELASTIC_SEARCH_PWD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_SEARCH_PWD")) : string.Empty;
+                    if (!string.IsNullOrEmpty(m_sElasticSearchPWD))
+                    { m_sXybionDocumentPassword = Claims.Security.Encryption.RMCryptography.DecryptString(m_sElasticSearchPWD); }
+
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticSearchPWD;
+            }
+        }
+        public string ElasticSearchUser
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticSearchUser = (Convert.ToString(RetrieveSystemSettings("ELASTIC_USER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_USER")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticSearchUser;
+            }
+        }
+        public string ElasticSearchAPI
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticSearchAPI = (Convert.ToString(RetrieveSystemSettings("ELASTIC_SEARCH_API"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_SEARCH_API")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticSearchAPI;
+            }
+        }
+        public int ElasticSearchLimit
+        {
+            get
+            {
+                m_iElasticSearchLimit = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ELASTIC_LIMIT"), out blnSuccess));
+                if (blnSuccess)
+                    return m_iElasticSearchLimit;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+
+
+        public bool ElasticSearchAllowOCR
+        {
+            get
+            {
+                m_bElasticSearchAllowOCR = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ELASTIC_ALLOW_OCR"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_bElasticSearchAllowOCR;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+        public int ElasticSearchFileSize
+        {
+            get
+            {
+                m_iElasticSearchFileSize = Conversion.CastToType<Int32>(RetrieveSystemSettings("ELASTIC_FILE_SIZE"), out blnSuccess);
+                if (blnSuccess)
+                    return m_iElasticSearchFileSize;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+        public string ElasticSearchTikaOCRUrl
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticSearchTikaOCRUrl = (Convert.ToString(RetrieveSystemSettings("ELASTIC_TIKA_OCR"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_TIKA_OCR")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticSearchTikaOCRUrl;
+            }
+        }
+        public string ElasticSearchTikaNonOCRUrl
+        {
+            get
+            {
+                try
+                {
+                    m_sElasticSearchTikaNonOCRUrl = (Convert.ToString(RetrieveSystemSettings("ELASTIC_TIKA_NONOCR"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_TIKA_NONOCR")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_sElasticSearchTikaNonOCRUrl;
+            }
+        }
+
+        public int ElasticSearchFileUpdateLimit
+        {
+            get
+            {
+                m_iElasticSearchFileUpdateLimit = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ELASTIC_FILE_UPD_LT"), out blnSuccess));
+                if (blnSuccess)
+                    return m_iElasticSearchFileUpdateLimit;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int ElasticSearchFileReIndexLimit
+        {
+            get
+            {
+                m_iElasticSearchFileReIndexLimit = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ELASTIC_REINDEX_LT"), out blnSuccess));
+                if (blnSuccess)
+                    return m_iElasticSearchFileReIndexLimit;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
