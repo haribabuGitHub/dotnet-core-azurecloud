@@ -1704,6 +1704,25 @@ namespace Claims.UtilitiesAPI.Models
         public string XybionDocumentBaseUrl { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [XybioncommonUser].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [XybioncommonUser enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybioncommonUser']")]
+        public bool XybioncommonUser { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [XybionSSORedirect].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [XybionSSORedirect enabled]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='XybionSSORedirect']")]
+        public bool XybionSSORedirect { get; set; }
+
+
+        /// <summary>
         /// Gets or sets the XybionDocumentUserName.
         /// </summary>
         /// <value>

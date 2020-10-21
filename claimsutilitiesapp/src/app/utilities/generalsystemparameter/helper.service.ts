@@ -373,6 +373,8 @@ export class GeneralsystemparameterService {
       useXybionDocumentSystem: [false],  //doubt
       useXybionDocumentSystemActivationCode: [''],  //doubt
       xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
+      xybioncommonUser: [false],  //doubt
+      xybionSSORedirect: [false],  //doubt
       amaliEnable: [false],
       amaliClaimUrl: [{ value: '', disabled: true }, Validators.required],
       amaliTokenUrl: [{ value: '', disabled: true }, Validators.required],

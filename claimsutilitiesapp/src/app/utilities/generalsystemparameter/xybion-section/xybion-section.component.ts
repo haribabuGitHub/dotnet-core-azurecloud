@@ -90,9 +90,10 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
 
       this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
-
-      this.parentFormGroup.get('xybionDocumentUserName').enable();
-      this.parentFormGroup.get('xybionDocumentPassword').enable();
+      this.parentFormGroup.get('xybioncommonUser').enable();
+      this.parentFormGroup.get('xybionSSORedirect').enable();
+      //this.parentFormGroup.get('xybionDocumentUserName').enable();
+     // this.parentFormGroup.get('xybionDocumentPassword').enable();
       this.parentFormGroup.get('xybionDocumentQuery').enable();
       this.parentFormGroup.get('xybionDocumentRootFolder').enable();
       this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
@@ -104,18 +105,37 @@ export class XybionSectionComponent implements OnInit, OnChanges {
     else {
 
       this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
-
-      this.parentFormGroup.get('xybionDocumentUserName').disable();
-      this.parentFormGroup.get('xybionDocumentPassword').disable();
+      this.parentFormGroup.get('xybioncommonUser').disable();
+      this.parentFormGroup.get('xybionSSORedirect').disable();
+      this.parentFormGroup.get('xybionDocumentBaseUrl').setValue('');
+      this.parentFormGroup.get('xybioncommonUser').setValue(false);
+      this.parentFormGroup.get('xybionSSORedirect').setValue(false);
+      //this.parentFormGroup.get('xybionDocumentUserName').disable();
+      //this.parentFormGroup.get('xybionDocumentPassword').disable();
       this.parentFormGroup.get('xybionDocumentQuery').disable();
       this.parentFormGroup.get('xybionDocumentRootFolder').disable();
       this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
-
-
-
+      this.parentFormGroup.get('xybionDocumentQuery').setValue('');
+      this.parentFormGroup.get('xybionDocumentRootFolder').setValue('');
+      this.parentFormGroup.get('xybionThirdPartIdentifier').setValue('');
 
     }
+    
+    if (this.parentFormGroup.get('xybioncommonUser').value) {
+    
+    this.parentFormGroup.get('xybionDocumentUserName').enable();
+    this.parentFormGroup.get('xybionDocumentPassword').enable();
+    }
+    else {
 
+      this.parentFormGroup.get('xybionDocumentUserName').disable();
+      this.parentFormGroup.get('xybionDocumentPassword').disable();
+      if(this.parentFormGroup.get('useXybionDocumentSystem').value)
+      {
+      this.parentFormGroup.get('xybionDocumentUserName').setValue('');
+      this.parentFormGroup.get('xybionDocumentPassword').setValue('');
+      }
+    }      
     this.parentFormGroup.get('xybionMBREnable').valueChanges.subscribe((val) => {
       if (val) {
         this.noteText = this.resources.msgxybionactivation.description;
@@ -172,8 +192,10 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.label = "Use Xybion Document System";
         this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
 
-        this.parentFormGroup.get('xybionDocumentUserName').enable();
-        this.parentFormGroup.get('xybionDocumentPassword').enable();
+        this.parentFormGroup.get('xybioncommonUser').enable();
+        this.parentFormGroup.get('xybionSSORedirect').enable();
+        //this.parentFormGroup.get('xybionDocumentUserName').enable();
+        //this.parentFormGroup.get('xybionDocumentPassword').enable();
         this.parentFormGroup.get('xybionDocumentQuery').enable();
         this.parentFormGroup.get('xybionDocumentRootFolder').enable();
         this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
@@ -183,12 +205,25 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.activateValue = false;
         this.moduleName = '';
         this.parentFormGroup.get('xybionDocumentBaseUrl').disable();
-
-        this.parentFormGroup.get('xybionDocumentUserName').disable();
-        this.parentFormGroup.get('xybionDocumentPassword').disable();
+        this.parentFormGroup.get('xybioncommonUser').disable();
+        this.parentFormGroup.get('xybionSSORedirect').disable();
+        //this.parentFormGroup.get('xybionDocumentUserName').disable();
+        //this.parentFormGroup.get('xybionDocumentPassword').disable();
         this.parentFormGroup.get('xybionDocumentQuery').disable();
         this.parentFormGroup.get('xybionDocumentRootFolder').disable();
         this.parentFormGroup.get('xybionThirdPartIdentifier').disable();
+      }
+    });
+    this.parentFormGroup.get('xybioncommonUser').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('xybionDocumentUserName').enable();
+        this.parentFormGroup.get('xybionDocumentPassword').enable();
+       } 
+       else {
+
+        this.parentFormGroup.get('xybionDocumentUserName').disable();
+        this.parentFormGroup.get('xybionDocumentPassword').disable();
+      
       }
     });
   }
