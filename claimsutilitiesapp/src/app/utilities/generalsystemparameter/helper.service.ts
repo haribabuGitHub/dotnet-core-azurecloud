@@ -196,6 +196,18 @@ export class GeneralsystemparameterService {
       useMediaViewInterfaceActivationCode: [''],
       useDocumentSearch: [false],
       useDocumentSearchActivationCode: [''],
+      elasticSearchFileReIndexLimit:[{ value: 0, disabled: true },Validators.required],
+      elasticSearchURL:[{ value: '', disabled: true },Validators.required],
+      elasticSearchUser:[{ value: '', disabled: true }],
+      elasticSearchPWD:[{ value: '', disabled: true }],
+      elasticIndexName:[{ value: '', disabled: true},Validators.required],
+      elasticSearchLimit:[{ value: 0 ,disabled: true},Validators.required],
+      elasticSearchAPI:[{ value: '', disabled: true},Validators.required],
+      elasticSearchFileSize:[{ value: 0 ,disabled: true},Validators.required],
+      elasticSearchAllowOCR:[{ value: false, disabled: true }],
+      elasticSearchTikaOCRUrl:[{ value: '', disabled: true},Validators.required],
+      elasticSearchTikaNonOCRUrl:[{ value: '', disabled: true},Validators.required],
+      elasticSearchFileUpdateLimit:[{ value: 0 ,disabled: true},Validators.required],
       useOutlook: [false],
       billingFlag: [{ value: false, disabled: true }],
       // billingFlagActivationCode: [''],
@@ -361,8 +373,13 @@ export class GeneralsystemparameterService {
       useXybionDocumentSystem: [false],  //doubt
       useXybionDocumentSystemActivationCode: [''],  //doubt
       xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
+
       usePremonition: [false],  //doubt
       premonitionAppURL: [{ value: '', disabled: true }, Validators.required],//doubt
+
+      xybioncommonUser: [false],  //doubt
+      xybionSSORedirect: [false],  //doubt
+
       amaliEnable: [false],
       amaliClaimUrl: [{ value: '', disabled: true }, Validators.required],
       amaliTokenUrl: [{ value: '', disabled: true }, Validators.required],
