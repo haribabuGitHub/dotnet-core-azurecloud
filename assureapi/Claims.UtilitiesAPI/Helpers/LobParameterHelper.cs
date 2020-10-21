@@ -260,7 +260,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("pages/575/resources");
+                    var response = httpClient.GetAsync("pages/575/resources?format=all");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
