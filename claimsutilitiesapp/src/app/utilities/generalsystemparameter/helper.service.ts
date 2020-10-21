@@ -373,8 +373,13 @@ export class GeneralsystemparameterService {
       useXybionDocumentSystem: [false],  //doubt
       useXybionDocumentSystemActivationCode: [''],  //doubt
       xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
+
+      usePremonition: [false],  //doubt
+      premonitionAppURL: [{ value: '', disabled: true }, Validators.required],//doubt
+
       xybioncommonUser: [false],  //doubt
       xybionSSORedirect: [false],  //doubt
+
       amaliEnable: [false],
       amaliClaimUrl: [{ value: '', disabled: true }, Validators.required],
       amaliTokenUrl: [{ value: '', disabled: true }, Validators.required],
@@ -602,6 +607,7 @@ export class GeneralsystemparameterService {
       { name: 'stratawaremodule', title: resource.stratawaremodule.description },
       { name: 'viewpostmodule', title: resource.viewpostmodule.description },
       { name: 'xybionsettingmodule', title: resource.xybionsettingmodule.description },
+      { name: 'premonitionsettingmodule', title: resource.premonitionsettingmodule.description },
     ]);
     return thirdPartySectionList;
   }

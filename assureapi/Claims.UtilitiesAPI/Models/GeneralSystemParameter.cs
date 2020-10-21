@@ -1768,6 +1768,25 @@ namespace Claims.UtilitiesAPI.Models
         public string XybionThirdPartIdentifier { get; set; }
 
         /// <summary>
+        /// Gets or sets the UsePremonition.
+        /// </summary>
+        /// <value>
+        /// The UsePremonition.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UsePremonition']")]
+        public bool UsePremonition { get; set; }
+		
+		  /// <summary>
+        /// Gets or sets the PremonitionAppURL.
+        /// </summary>
+        /// <value>
+        /// The PremonitionAppURL.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PremonitionAppURL']")]
+        public string PremonitionAppURL { get; set; }
+		
+
+        /// <summary>
         /// Gets or sets a value indicating whether [ODGRTWEnable].
         /// </summary>
         /// <value>

@@ -342,6 +342,8 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("XybionDocumentQuery", "XYBION_DOC_QUERY_ID");
             arrSystemFields.Add("XybionDocumentRootFolder", "XYBION_DOC_ROOT_ID");
             arrSystemFields.Add("XybionThirdPartIdentifier", "XYBION_TP_IDENTIFIER");
+			arrSystemFields.Add("UsePremonition", "USE_PREMONITION");
+            arrSystemFields.Add("PremonitionAppURL", "PREMONITION_APP_URL");
             arrSystemFields.Add("UseEntityCleanUp", "USE_ENTITY_CLEANUP");
             arrSystemFields.Add("ChangePayeeName", "CHANGE_PAYEE_NAME");
             arrSystemFields.Add("ODGRTWEnable", "ODG_RTW_ENABLE");

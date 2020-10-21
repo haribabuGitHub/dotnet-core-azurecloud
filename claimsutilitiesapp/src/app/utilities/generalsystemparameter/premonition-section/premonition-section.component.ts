@@ -1,0 +1,49 @@
+import { Component, OnInit, Input } from '@angular/core';
+import { GeneralsystemparameterService } from './../helper.service';
+import { FormGroup } from '@angular/forms';
+import { IRequest, EMethod } from 'dxc-claims-lib';
+
+const resourceRequest: IRequest = {
+  url: '/RiskmasterAPI/resources/pages/9122',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-premonition-section',
+  templateUrl: './premonition-section.component.html',
+  styleUrls: ['./premonition-section.component.scss']
+})
+export class PremonitionSectionComponent implements OnInit {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+
+  resourceRequest = resourceRequest;
+
+  constructor(private helper: GeneralsystemparameterService) { }
+
+  ngOnInit() {
+
+    if (this.parentFormGroup.get('usePremonition').value) {
+        this.parentFormGroup.get('premonitionAppURL').enable();
+       
+         }
+         else {
+       this.parentFormGroup.get('premonitionAppURL').disable();
+       this.parentFormGroup.get('premonitionAppURL').setValue('');
+     }
+     
+     this.parentFormGroup.get('usePremonition').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('premonitionAppURL').enable();
+ 
+       } 
+       else {
+
+        this.parentFormGroup.get('premonitionAppURL').disable();
+      
+      }
+    });
+  }
+  
+ }

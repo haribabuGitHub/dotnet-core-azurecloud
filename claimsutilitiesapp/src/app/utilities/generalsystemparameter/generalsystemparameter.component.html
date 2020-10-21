@@ -355,6 +355,10 @@
                   <app-xybion-section [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-xybion-section>
                 </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'premonitionsettingmodule'">
+                  <app-premonition-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm"></app-premonition-section>
+                </ng-container>
               </div>
             </div>
           </div>

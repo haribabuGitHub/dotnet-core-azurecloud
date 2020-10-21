@@ -1900,6 +1900,9 @@ namespace Claims.Settings
 
         private int m_UseEntityCleanupTool;
         private bool m_bChangePayeeName = false;
+
+        private bool m_UsePremonition;
+        private string m_PremonitionAppURL;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -6402,6 +6405,37 @@ namespace Claims.Settings
                 }
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure"));
+            }
+
+        }
+        public bool UsePremonition
+        {
+            get
+            {
+                m_UsePremonition = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_PREMONITION"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return m_UsePremonition;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+
+
+        }
+
+
+        public string PremonitionAppURL
+        {
+            get
+            {
+                try
+                {
+                    m_PremonitionAppURL = (Convert.ToString(RetrieveSystemSettings("PREMONITION_APP_URL"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("PREMONITION_APP_URL")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_PremonitionAppURL;
             }
 
         }
