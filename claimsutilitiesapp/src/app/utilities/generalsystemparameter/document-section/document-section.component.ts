@@ -109,24 +109,16 @@ export class DocumentSectionComponent implements OnInit {
   }
 
   onChange = (name, value) => {
-    if(value !== '')
-    {
-      value = parseInt(value);
-    }
     if(name==='elasticSearchFileReIndexLimit')
     {
       if(value=='' || value<1)
       {
        this.parentFormGroup.get('elasticSearchFileReIndexLimit').setValue(1);
       }
-    else if(value>100)
-    {
-     this.parentFormGroup.get('elasticSearchFileReIndexLimit').setValue(100);
-      
-    }
-      else{
- 
-       this.parentFormGroup.get('elasticSearchFileReIndexLimit').setValue(value);
+      else if(value>100)
+      {
+      this.parentFormGroup.get('elasticSearchFileReIndexLimit').setValue(100);
+        
       }
     }
     if(name==='elasticSearchLimit')
@@ -135,14 +127,9 @@ export class DocumentSectionComponent implements OnInit {
       {
        this.parentFormGroup.get('elasticSearchLimit').setValue(10);
       }
-    else if(value>10000)
-    {
-     this.parentFormGroup.get('elasticSearchLimit').setValue(10000);
-      
-    }
-      else{
- 
-       this.parentFormGroup.get('elasticSearchLimit').setValue(value);
+      else if(value>10000)
+      {
+      this.parentFormGroup.get('elasticSearchLimit').setValue(10000);
       }
     }
     if(name==='elasticSearchFileSize')
@@ -151,14 +138,9 @@ export class DocumentSectionComponent implements OnInit {
       {
        this.parentFormGroup.get('elasticSearchFileSize').setValue(1);
       }
-    else if(value>35)
-    {
-     this.parentFormGroup.get('elasticSearchFileSize').setValue(35);
-      
-    }
-      else{
- 
-       this.parentFormGroup.get('elasticSearchFileSize').setValue(value);
+      else if(value>35)
+      {
+      this.parentFormGroup.get('elasticSearchFileSize').setValue(35);
       }
     }
     if(name==='elasticSearchFileUpdateLimit')
@@ -167,14 +149,9 @@ export class DocumentSectionComponent implements OnInit {
       {
        this.parentFormGroup.get('elasticSearchFileUpdateLimit').setValue(1);
       }
-    else if(value>100)
-    {
-     this.parentFormGroup.get('elasticSearchFileUpdateLimit').setValue(100);
-      
-    }
-      else{
- 
-       this.parentFormGroup.get('elasticSearchFileUpdateLimit').setValue(value);
+      else if(value>100)
+      {
+      this.parentFormGroup.get('elasticSearchFileUpdateLimit').setValue(100);
       }
     }
   }
