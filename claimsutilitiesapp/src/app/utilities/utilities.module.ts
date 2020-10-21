@@ -137,6 +137,7 @@ import { VoidSectionComponent } from './paymentparameter/void-section/void-secti
 import { DistributionTypeSectionComponent } from './paymentparameter/distribution-type-section/distribution-type-section.component';
 import { WorkLossSectionComponent } from './paymentparameter/work-loss-section/work-loss-section.component';
 import { TransTypeSectionComponent } from './paymentparameter/trans-type-section/trans-type-section.component';
+import { PremonitionSectionComponent } from './generalsystemparameter/premonition-section/premonition-section.component';
 
 
 @NgModule({
@@ -214,7 +215,8 @@ import { TransTypeSectionComponent } from './paymentparameter/trans-type-section
     VoidSectionComponent,
     DistributionTypeSectionComponent,
     WorkLossSectionComponent,
-    TransTypeSectionComponent
+    TransTypeSectionComponent,
+    PremonitionSectionComponent
   ],
   imports: [
     CommonModule,
