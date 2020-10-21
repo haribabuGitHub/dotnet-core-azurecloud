@@ -399,6 +399,8 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objLobParameter.PrinterList = lstItem;
 
+                objLobParameter.PaperBinList = this.LoadPaperBin(objLobParameter.PrinterName);
+
                 using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
                 {
                     objLobParameter.DeductibleReserveMappingList = this.GetDedResMappingDetails(objLobParameter.LineOfBusiness, objUserLogin, objCache);
