@@ -17,6 +17,8 @@ export class TextareaComponent implements ControlValueAccessor {
   @Input() public textareaAutosize = true;
   @Input() public value = '';
   @Output() public valueChange: EventEmitter<string> = new EventEmitter<string>();
+  @Input() arialabelledby: string;
+  @Input() public label: String;
   @Input() disabled = false;
   public onTouched: () => void = () => { };
   public onChangeRegister = (val) => { };
