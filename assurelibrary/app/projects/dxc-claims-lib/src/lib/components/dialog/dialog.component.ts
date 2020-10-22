@@ -6,7 +6,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, 
   styleUrls: ['./dialog.component.scss']
 })
 export class DialogComponent implements OnInit {
-  @Input() overlay: boolean;
+  @Input() overlay: boolean = true;
   @Input() isCloseVisible: boolean;
   @Input() padding: any;
   @Input() arialabelledby: string;

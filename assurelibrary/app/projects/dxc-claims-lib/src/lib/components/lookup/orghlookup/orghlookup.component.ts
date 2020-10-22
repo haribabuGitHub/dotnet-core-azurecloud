@@ -116,7 +116,7 @@ export class OrghlookupComponent extends BaseComponent
 
         }
         else {
-          this.currentLevel = this.resource.nonodeselect;
+          this.currentLevel = this.resource.nonodeselect.description;
         }
 
       }
@@ -464,7 +464,7 @@ export class OrghlookupComponent extends BaseComponent
         if (this.searchSpecificBranch) {
           if (this.currentSelectedNode !== undefined && this.currentSelectedNode.id > 0) {
           } else {
-            this.messageService.Error(this.resource.branchselection);
+            this.messageService.Error(this.resource.branchselection.description);
             setTimeout(() => {
               this.searchSpecificBranch = false;
             }, 0);

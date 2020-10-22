@@ -1,6 +1,17 @@
+import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { OnInit, EventEmitter } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
-export declare class DatepickerComponent implements OnInit, ControlValueAccessor {
+import { BaseComponent } from '../basecomponent';
+import { DatePipe } from '@angular/common';
+import { MessageService } from './../../services/toaster/message.service';
+import { Helper } from './../../helpers/date/helper';
+import { LocalStorageService } from 'angular-2-local-storage';
+export declare class DatepickerComponent extends BaseComponent implements OnInit, ControlValueAccessor {
+    private config;
+    private messageService;
+    private datePipe;
+    private _localStorageService;
+    private helper;
     disabled: boolean;
     view: string;
     seletiondisabled: boolean;
@@ -12,21 +23,28 @@ export declare class DatepickerComponent implements OnInit, ControlValueAccessor
     required: boolean;
     size: string;
     name: string;
+    disableRipple: boolean;
+    arialabelledby: string;
     defaultDateChange: EventEmitter<string>;
+    dateOnBlur: EventEmitter<string>;
     Date: string;
     format: string;
-    _format: string;
     userDate: string;
-    value: Date;
+    value: string;
+    _format: string;
+    userFormat: string;
+    systemOverrideDate: Date;
+    userCulture: string;
+    userIgnoreSsnChecking: boolean;
     onTouched: () => void;
     onChangeRegister: (val: any) => void;
-    constructor();
+    constructor(config: ConfigurationsetupService, messageService: MessageService, datePipe: DatePipe, _localStorageService: LocalStorageService, helper: Helper);
     ngOnInit(): void;
-    onChange(event: any): void;
+    onKeyPress($event: any): void;
+    onBlurHandler(event: any): void;
+    onChange(event: any): boolean;
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
     setDisabledState(value: any): void;
-    private convertDateToControlFormat;
-    private convertDateToUserFormat;
 }
