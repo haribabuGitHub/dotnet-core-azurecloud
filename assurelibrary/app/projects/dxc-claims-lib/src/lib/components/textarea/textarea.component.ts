@@ -1,9 +1,14 @@
-import { ControlValueAccessor } from '@angular/forms';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Component, Input, Output, EventEmitter, forwardRef } from '@angular/core';
 @Component({
   selector: 'dxc-claims-textarea',
   templateUrl: './textarea.component.html',
-  styleUrls: ['./textarea.component.scss']
+  styleUrls: ['./textarea.component.scss'],
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => TextareaComponent),
+    multi: true
+  }]
 })
 export class TextareaComponent implements ControlValueAccessor {
   @Input() public id: string;
