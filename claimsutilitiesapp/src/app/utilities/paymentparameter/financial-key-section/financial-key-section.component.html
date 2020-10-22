@@ -16,7 +16,7 @@
         <div class="col-md-12">
             <dxc-claims-crud-table formControlName="financialKeyList" [sourceRequest]="fkSourceRquest" [createRequest]="fkCreateRequest" [editRequest]="fkCreateRequest" 
                 [deleteRequest]="fkDeleteRequest"  [dateColumns]="[]" [columns]="columns" [editableColumns]="upsertFields" 
-                isAddRequired="true" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="rowid" 
+                isAddRequired="true" dataNodeName="financialKeys" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="rowid" 
                 (customColumnRenderer)="customColumnRenderer($event)" (formControlUpdater) = "formControlUpdater($event)"
                 [resource]="message"  [isDeleteRequired]="true" [isEditRequired]="true" [requiredField]="columns">
             </dxc-claims-crud-table>
