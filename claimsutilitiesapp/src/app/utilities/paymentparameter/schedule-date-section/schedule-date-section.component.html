@@ -35,7 +35,7 @@
         <div class="col-md-12">
             <dxc-claims-crud-table formControlName="scheduleDayList" [createRequest]="sdCreateRequest" [editRequest]="sdCreateRequest" 
                 [deleteRequest]="sdDeleteRequest"  [dateColumns]="[]" [columns]="['date','description','action']" [editableColumns]="upsertFields" 
-                isAddRequired="true" [dataNodeName]="scheduleDates" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="scheduleId" 
+                isAddRequired="true" dataNodeName="scheduleDates" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="scheduleId" 
                 [resource]="message"  [isDeleteRequired]="true" [isEditRequired]="true" [requiredField]="['date','description']">
             </dxc-claims-crud-table>
         </div>
