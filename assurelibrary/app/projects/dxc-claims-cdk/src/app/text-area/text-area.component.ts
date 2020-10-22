@@ -1,3 +1,4 @@
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 
 @Component({
@@ -7,9 +8,11 @@ import { Component, OnInit } from '@angular/core';
 })
 export class TextAreaComponent1 implements OnInit {
   value = 'tetstsss';
-  constructor() { }
+  public claimsForm: FormGroup;
+  constructor(private fb: FormBuilder) { }
 
   ngOnInit() {
+    this.claimsForm = this.fb.group({ value: 'tets' })
   }
 
 }
