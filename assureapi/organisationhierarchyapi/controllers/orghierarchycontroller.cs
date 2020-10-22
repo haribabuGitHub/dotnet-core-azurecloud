@@ -442,15 +442,8 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
 
                         OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
 
-                        if (orgHierarchyList.List.Count > 0)
-                        {
-                            start--;
-                            objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start, this.configKeys, pageSize);
-                        }
-                        else
-                        {
-                            objOrgHierarchyHelper.NoRecord(this.UserLogin, objOrganisationHierarchyData, orgHierarchyList, start, pageSize, this.httpContextAccessor, this.configKeys);
-                        }
+                        start--;
+                        objOrganisationHierarchyData = objOrgHierarchyHelper.FormatResponse(this.UserLogin, this.httpContextAccessor, requestParams, orgHierarchyList, start, this.configKeys, pageSize);
 
                         return new OkObjectResult(objOrganisationHierarchyData);
                     }
