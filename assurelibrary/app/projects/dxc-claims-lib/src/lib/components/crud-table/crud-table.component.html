@@ -82,8 +82,6 @@
                 <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dxcDate">
                   <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
                   <div>
-                    <!-- <dxc-date  formControlName="{{editField.name}}" iconSrc="editField.iconSrc" value="" format="{{editField.format}}" [attr.aria-disabled]="editField.disabled" size="fillParent" [className]="crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
-                    </dxc-date> -->
                     <dxc-claims-datepicker arialabelledby="cl_{{editField.name}}" [label]="resource[editField.label]" [format]="editField.format" id="{{editField.name}}" [required]="editField.required" disableRipple="true" view="multi-year" (dateOnBlur)="getDbFormat($event)" 
                       (defaultDateChange)="getDbFormat($event)" iconSrc="editField.iconSrc" formControlName="{{editField.name}}"></dxc-claims-datepicker>
                     <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>

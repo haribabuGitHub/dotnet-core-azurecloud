@@ -294,7 +294,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               this.crudOpertaionForm.addControl(col.name, new FormControl((col as ICheckboxProperties).checked,
               (col.required && col.required == true) ? Validators.required : null));
             }else if(col.fieldType == this.fieldsType.codeLookup){
-              crudFormModel[col.name] = { id: 0, shortCode: "", desc: "", codeTable: "", relatedShortCode: "" };
+              crudFormModel[col.name] = {};
               this.crudOpertaionForm.addControl(col.name, new FormControl(crudFormModel[col.name],
               (col.required && col.required == true) ? Validators.required : null));
             }else{
@@ -358,7 +358,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   rowsave = (row) => {
     if (this.crudOpertaionForm.invalid) {
-      (<any>Object).values(this.crudOpertaionForm.controls).forEach(control => {
+      Object.values(this.crudOpertaionForm.controls).forEach(control => {
         if(control.errors && control.errors.required)
           control.markAsTouched();
       });
