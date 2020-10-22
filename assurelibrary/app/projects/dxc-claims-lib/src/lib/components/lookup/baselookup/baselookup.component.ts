@@ -172,6 +172,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   }
 
   gridResponse = (ev) => {
+    this.calcWidth();
     switch (ev.eventtype) {
       case EventType.CLICK:
         // this.setResult(ev.data);
