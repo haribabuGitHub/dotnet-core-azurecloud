@@ -148,9 +148,9 @@
             </h3>
             <ul class="rma-service-list">
               <li class="rma-service-list-item" id="all-services-itemec2">
-                <a class="menuitem" (click)="open(utMenuResources[0].title,
-                utMenuResources[0].systemName, utMenuResources[0].href)" title="{{utMenuResources[0].title}}">
-                  <span class="service-name">{{utMenuResources[0].title}}</span>
+                <a class="menuitem" (click)="open(utMenuResources[0]?.title,
+                utMenuResources[0]?.systemName, utMenuResources[0]?.href)" title="{{utMenuResources[0]?.title}}">
+                  <span class="service-name">{{utMenuResources[0]?.title}}</span>
                 </a>
               </li>
             </ul>
@@ -164,8 +164,7 @@
           <mat-icon class="alignIcon">search</mat-icon>
         </span>
         <input [(ngModel)]="txtSearch" placeholder="Find a setting by name or feature.." id="search-box-input"
-          role="combobox" aria-autocomplete="list" autocomplete="off"
-          class="dropDownMenuInput txtInputControl"></div>
+          role="combobox" aria-autocomplete="list" autocomplete="off" class="dropDownMenuInput txtInputControl"></div>
       <section class="collapsible-section menu-section" id="style-7">
         <div class="collapsible-section-items">
           <div id="all-services" class="three-column-section">
@@ -182,11 +181,11 @@
                       </span>
                     </h3>
                     <ul class="rma-service-list">
-                      <li *ngFor="let utlink of utMenuResources | searchBy :'title' : txtSearch" class="rma-service-list-item"
-                        id="all-services-itemec2">
-                        <a class="menuitem" (click)="open(utlink.title,utlink.systemName, utlink.href)"
-                          title="{{utlink.title}}">
-                          <span class="service-name">{{utlink.title}}</span>
+                      <li *ngFor="let utlink of utMenuResources | searchBy :'title' : txtSearch"
+                        class="rma-service-list-item" id="all-services-itemec2">
+                        <a class="menuitem" (click)="open(utlink?.title,utlink?.systemName, utlink?.href)"
+                          title="{{utlink?.title}}">
+                          <span class="service-name">{{utlink?.title}}</span>
                         </a>
                       </li>
                     </ul>
