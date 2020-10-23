@@ -8,6 +8,7 @@ using System.Text;
 using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using Claims.Models;
+using Claims.Security.Encryption;
 
 namespace Claims.Settings
 {
