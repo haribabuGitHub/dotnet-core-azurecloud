@@ -82,7 +82,8 @@
                 <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dxcDate">
                   <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
                   <div>
-                    <dxc-claims-datepicker arialabelledby="cl_{{editField.name}}" [label]="resource[editField.label]" [format]="editField.format" id="{{editField.name}}" [required]="editField.required" disableRipple="true" view="multi-year" iconSrc="editField.iconSrc" formControlName="{{editField.name}}"></dxc-claims-datepicker>
+                    <dxc-claims-datepicker arialabelledby="cl_{{editField.name}}" [label]="resource[editField.label]" [format]="editField.format" id="{{editField.name}}" [required]="editField.required" disableRipple="true" view="multi-year" 
+                      iconSrc="editField.iconSrc" formControlName="{{editField.name}}"></dxc-claims-datepicker>
                     <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
                   </div>
                 </div>
@@ -100,6 +101,16 @@
                       [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE" 
                       [sourcerequest]="editField.codeRequest" [resourcerequest]="resourceRequest" [gridstaterequest]="gridStateRequest" 
                       formControlName="{{editField.name}}"></dxc-claims-code-lookup>
+                    <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textArea">
+                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
+                  <div>
+                    <dxc-claims-textarea  id="{{editField.id}}" formControlName="{{editField.name}}"  
+                    [attr.aria-disabled]="editField.disabled" autosizeMaxRows="{{editField.autosizeMaxRows}}"
+                    autosizeMinRows="{{editField.autosizeMinRows}}" textareaAutosize="{{editField.textareaAutosize}}">
+                    </dxc-claims-textarea>
                     <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
                   </div>
                 </div>
