@@ -8,6 +8,7 @@ using System.Text;
 using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using Claims.Models;
+using Claims.Security.Encryption;
 
 namespace Claims.Settings
 {
@@ -5307,6 +5308,32 @@ namespace Claims.Settings
                     return m_bUseProgressNoteUsingOutlook;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        /// <summary>
+        /// Property to access  draftvalue.
+        /// </summary>
+        public bool UseDraftNotes
+        {
+            get
+            {
+                string decryptedvalue = RMCryptography.DecryptString(RetrieveSystemSettings("USE_DRFTNOTE_SETTNGS"));
+                string draftvalue = decryptedvalue.Split(':')[0];
+
+                try
+                {
+                    if (!string.IsNullOrEmpty(draftvalue))
+                    {
+                        return Conversion.ConvertObjToBool(draftvalue, m_iClientId);
+                    }
+                }
+                catch
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+                }
+
+                return false;
             }
         }
 
