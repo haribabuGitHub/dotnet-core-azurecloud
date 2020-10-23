@@ -5516,7 +5516,7 @@ namespace Claims.Settings
                 {
                     m_sElasticSearchPWD = (Convert.ToString(RetrieveSystemSettings("ELASTIC_SEARCH_PWD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("ELASTIC_SEARCH_PWD")) : string.Empty;
                     if (!string.IsNullOrEmpty(m_sElasticSearchPWD))
-                    { m_sXybionDocumentPassword = Claims.Security.Encryption.RMCryptography.DecryptString(m_sElasticSearchPWD); }
+                    { m_sElasticSearchPWD = Claims.Security.Encryption.RMCryptography.DecryptString(m_sElasticSearchPWD); }
 
                 }
                 catch (Exception ee)
