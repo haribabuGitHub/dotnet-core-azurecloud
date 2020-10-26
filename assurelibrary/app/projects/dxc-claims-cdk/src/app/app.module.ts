@@ -21,6 +21,7 @@ import {
  } from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
 import { DatePickerComponent } from './date-picker/date-picker.component';
 import { TextAreaComponent1} from './text-area/text-area.component';
+import { InfoTextComponent } from './info-text/info-text.component';
 @NgModule({
    declarations: [
       AppComponent,
@@ -28,6 +29,7 @@ import { TextAreaComponent1} from './text-area/text-area.component';
       GridDemoComponent,
       DatePickerComponent,
       TextAreaComponent1,
+      InfoTextComponent
    ],
    imports: [
       BrowserModule,
