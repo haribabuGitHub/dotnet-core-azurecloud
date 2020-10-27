@@ -2067,4 +2067,10 @@
     <item id="view" funcid="420001" />
     <item id="update" funcid="420002" />
   </paymentparameter>
+  <lineofbusinesses>
+    <gc funcid="430000">
+      <item id="view" funcid="430001" />
+      <item id="update" funcid="420002" />
+    </gc>
+  </lineofbusinesses>
 </rm>

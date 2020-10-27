@@ -71,20 +71,297 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// Gets LobParameter Settings.
+        /// Gets General Claim Parameter Settings.
         /// </summary>
-        /// <param name="lobCode">LOB Code.</param>
-        /// <returns>LobParameter Settings.</returns>
-        [Route("{lobCode:int}")]
+        /// <returns>General Claim Parameter Settings.</returns>
+        [Route("GC", Name = "gcparameter_view")]
         [HttpGet]
-        public IActionResult GetLobParameter([FromRoute]int lobCode)
+        public IActionResult GetGeneralClaimParameter()
         {
             XElement xmlTemplate = null;
             string sreturnValue = string.Empty;
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
-            lobParameter.LineOfBusiness = lobCode;
+            lobParameter.LineOfBusiness = (int)LOBCode.GC;
             this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+
+        /// <summary>
+        /// Gets Health Claim Parameter Settings.
+        /// </summary>
+        /// <returns>Health Claim Parameter Settings.</returns>
+        [Route("HC", Name = "hcparameter_view")]
+        [HttpGet]
+        public IActionResult GetHealthClaimParameter()
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.HC;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Gets Life Claim Parameter Settings.
+        /// </summary>
+        /// <returns>Life Claim Parameter Settings.</returns>
+        [Route("LC", Name = "lcparameter_view")]
+        [HttpGet]
+        public IActionResult GetLifeClaimParameter()
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.LC;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Get Non-Occupational Parameter.
+        /// </summary>
+        /// <returns>Non-Occupational Parameter.</returns>
+        [Route("DI", Name = "diparameter_view")]
+        [HttpGet]
+        public IActionResult GetNonoccupationalParameter()
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.DI;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Gets Property Claim Parameter Settings.
+        /// </summary>
+        /// <returns>Property Claim Parameter Settings.</returns>
+        [Route("PC", Name = "pcparameter_view")]
+        [HttpGet]
+        public IActionResult GetPropertyClaimParameter()
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.PC;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Gets Vehicle Settings.
+        /// </summary>
+        /// <returns>Vehicle Settings.</returns>
+        [Route("VA", Name = "vaparameter_view")]
+        [HttpGet]
+        public IActionResult GetVehicleParameter()
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.VA;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Gets Worker's Compenstation Parameter Settings.
+        /// </summary>
+        /// <returns>Worker's Compenstation Parameter Settings.</returns>
+        [Route("WC", Name = "wcparameter_view")]
+        [HttpGet]
+        public IActionResult GetWorkerCompenstationParameter()
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.WC;
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+
+        /// <summary>
+        /// Saves General Claim Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>General Claim Parameter Setting.</returns>
+        [Route("GC", Name = "generalclaimparameter_update")]
+        [HttpPut]
+        public IActionResult SaveGeneralClaimParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.GC;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Saves Health Claim Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>Health Claim Parameter Setting.</returns>
+        [Route("HC", Name = "healthclaimparameter_update")]
+        [HttpPut]
+        public IActionResult SaveHealthClaimParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.HC;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Saves Life Claim Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>LobParameter Setting.</returns>
+        [Route("LC", Name = "lifeclaimparameter_update")]
+        [HttpPut]
+        public IActionResult SaveLifeClaimParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.LC;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Saves Non-Occuptional Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>LobParameter Setting.</returns>
+        [Route("DI", Name = "nonoccparameter_update")]
+        [HttpPut]
+        public IActionResult SaveNonOccuptionalParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.DI;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Saves Property Claim Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>LobParameter Setting.</returns>
+        [Route("PC", Name = "propertyclaimparameter_update")]
+        [HttpPut]
+        public IActionResult SavePropertyClaimParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.PC;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
+        /// Saves Worker's Compenstation Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>Worker's Compenstation Parameter Setting.</returns>
+        [Route("WC", Name = "wcparameter_update")]
+        [HttpPut]
+        public IActionResult SaveWorkerCompenstationParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.WC;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -117,6 +394,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
             return new OkObjectResult(lobParameter);
         }
+
 
         /// <summary>
         /// Saves ClaimTypeReserve.
