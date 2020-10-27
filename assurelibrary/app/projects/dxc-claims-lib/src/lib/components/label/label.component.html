@@ -4,6 +4,6 @@ requiredFormat === requiredFormatList.BORDER" [class.underlineformat]="required 
 requiredFormat === requiredFormatList.UNDERLINE">{{text}}</label>
 <span class="required" *ngIf="required && requiredFormat === requiredFormatList.STAR">*</span>
 <sup class="icon-dxc-wrapper" *ngIf="infoToolTip">
-  <mat-icon #tooltip1="matTooltip" class="mat-icon material-icons" [matTooltip]="infoToolTipText"
+  <mat-icon #tooltip1="matTooltip" class="mat-icon material-icons infoicon" [matTooltip]="infoToolTipText"
     [matTooltipPosition]="infoToolTipPos">info</mat-icon>
 </sup>
