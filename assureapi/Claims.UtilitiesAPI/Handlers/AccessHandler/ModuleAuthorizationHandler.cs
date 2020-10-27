@@ -200,7 +200,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             {
                 UtilitiesHelper utilityHelper = new UtilitiesHelper();
                 this.authorizeHelper = new ModuleAuthorizeHelper();
-                string controllerName = controllerActionDescriptor.ControllerName.ToLower();
+                string controllerName = string.IsNullOrEmpty(accessTypeAttribute.OverrideController) ? controllerActionDescriptor.ControllerName.ToLower() : accessTypeAttribute.OverrideController.ToLower();
                 string actionName = controllerActionDescriptor.ActionName.ToLower();
                 this.oSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
                 string funcName = string.Empty;
@@ -355,6 +355,12 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 if (string.IsNullOrEmpty(sFuncId))
                 {
                     return true;
+                }
+                
+                if (utilityHelper.GetSecuritySettings(controllerName, this.oSettings))
+                {
+                    await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
+                    return false;
                 }
 
                 if (utilityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))

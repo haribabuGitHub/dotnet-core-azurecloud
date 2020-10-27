@@ -2067,10 +2067,32 @@
     <item id="view" funcid="420001" />
     <item id="update" funcid="420002" />
   </paymentparameter>
-  <lineofbusinesses>
-    <gc funcid="430000">
-      <item id="view" funcid="430001" />
-      <item id="update" funcid="420002" />
-    </gc>
-  </lineofbusinesses>
+  <generalclaimparameter funcid="430000">
+    <item id="view" funcid="430001" />
+    <item id="update" funcid="430002" />
+  </generalclaimparameter>
+  <healthclaimparameter funcid="440000">
+    <item id="view" funcid="440001" />
+    <item id="update" funcid="440002" />
+  </healthclaimparameter>
+  <lifeclaimparameter funcid="450000">
+    <item id="view" funcid="450001" />
+    <item id="update" funcid="450002" />
+  </lifeclaimparameter>
+  <nonoccparameter funcid="460000">
+    <item id="view" funcid="460001" />
+    <item id="update" funcid="460002" />
+  </nonoccparameter>
+  <propertyclaimparameter funcid="470000">
+    <item id="view" funcid="470001" />
+    <item id="update" funcid="470002" />
+  </propertyclaimparameter>
+  <vehicleclaimparameter funcid="480000">
+    <item id="view" funcid="480001" />
+    <item id="update" funcid="480002" />
+  </vehicleclaimparameter>
+  <workercompparameter funcid="490000">
+    <item id="view" funcid="490001" />
+    <item id="update" funcid="490002" />
+  </workercompparameter>
 </rm>
