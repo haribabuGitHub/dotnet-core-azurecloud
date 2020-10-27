@@ -13,7 +13,7 @@ export class LabelComponent implements OnInit, OnChanges {
   @Input() text = '';
   @Input() id: string;
   @Input() required = false;
-  @Input('infotooltip') infoToolTip = true;
+  @Input('infotooltip') infoToolTip = false;
   @Input('infotooltiptext') infoToolTipText = '';
   @Input('infotooltippos') infoToolTipPos = 'right';
   @Input('showinfotooltip') showInfoToolTip = false;
