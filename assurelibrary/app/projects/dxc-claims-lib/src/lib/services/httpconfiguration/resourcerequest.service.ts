@@ -91,6 +91,9 @@ export class ResourceRequestService {
       case EMethod.PATCH:
         return this.serviceRequest.patch(request.url, request.body);
         break;
+      case EMethod.PUT:
+        return this.serviceRequest.put(request.url, request.body);
+        break;
       case EMethod.POST:
         return this.serviceRequest.post(request.url, request.body, request.params);
       case EMethod.DELETE:

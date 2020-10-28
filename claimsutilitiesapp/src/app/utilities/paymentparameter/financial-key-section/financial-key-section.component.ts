@@ -32,17 +32,6 @@ const financialKeyReq: IRequest = {
   methodtype: EMethod.GET
 };
 
-
-const CodeRequest: IRequest = {
-  url: '',
-  methodtype: EMethod.GET
-};
-
-const CodeRequest2: IRequest = {
-  url: '',
-  methodtype: EMethod.GET
-};
-
 @Component({
   selector: 'app-financial-key-section',
   templateUrl: './financial-key-section.component.html',
@@ -61,26 +50,14 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   financialKeyRequest: IRequest = financialKeyReq;
   columns: Array<string>;
   message: { [key: string]: string };
-
   financialKeyFilterList: List<any>;
-
-  codeRequest = CodeRequest;
-  codeRequest2 = CodeRequest2;
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
   ) {
     this.fkDeleteRequest.url = this.helper.getUtilityPath(financialkeydeleteURL);
-    this.fkCreateRequest.url = this.helper.getUtilityPath(financialkeyURL);
+    this.fkCreateRequest.url = this.helper.getUtilityPath(financiallistURL);
     this.fkSourceRquest.url = this.helper.getUtilityPath(financiallistURL);
     this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
-
-    let url = '';
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
-    this.codeRequest.url = url;
-
-    url = '';
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE'));
-    this.codeRequest2.url = url;
    }
 
   ngOnInit() {
@@ -88,8 +65,8 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     this.message = {
       deleteSuccess: this.resources.deleteSuccessMsg.description,
       saveSuccess: this.resources.saveSuccessMsg.description,
-      LOB: this.resources.lobHeaderTxt.description,
-      Financialcriteria: this.resources.financialcriteriaHeaderTxt.description,
+      lobColumn: this.resources.lobHeaderTxt.description,
+      financialCriteriaColumn: this.parentFormGroup.value.financialKeyHeadList[0].financialCriteriaColumn,
       useClaimaintColumn: this.resources.useClaimaintHeaderTxt.description,
       useReserveTypeColumn: this.resources.useReserveTypeHeaderTxt.description,
       useSubreserveTypeColumn: this.resources.useSubreserveTypeHeaderTxt.description,
@@ -105,10 +82,10 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     }
 
     this.lobField.options = [...this.parentFormGroup.value.financialLobList];
-    this.message.Financialcriteria = this.parentFormGroup.value.financialKeyHeadList[0].Financialcriteria;
+    //this.message.financialCriteriaColumn = this.parentFormGroup.value.financialKeyHeadList[0].financialCriteriaColumn;
     this.reserveTypeField.checked = true;
     this.reserveTypeField.disabled = true;
-    let toremoveColumns = ["hasreserve", "Links", "rowid"];
+    let toremoveColumns = ["hasReserve", "rowId"];
     this.columns = (Object.keys(this.parentFormGroup.value.financialKeyHeadList[0])).filter((item) => (!toremoveColumns.includes(item)));
     this.columns.push("action");
     
@@ -161,18 +138,18 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   lobField: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedLob',
-    viewValue: 'LOB',
+    valueProperty: 'lob',
+    viewValue: 'lobColumn',
     disableRipple: false,
     iconPosition: '',
     margin: '',
     disabled: false,
     readonly: false,
-    label: 'LOB',
+    label: 'lobColumn',
     style: '',
     visible: true,
     required: true,
-    name: 'selectedLob',
+    name: 'lob',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: true,
@@ -181,18 +158,18 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   policyLobField: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedPolicyLob',
-    viewValue: 'Financialcriteria',
+    valueProperty: 'financialCriteria',
+    viewValue: 'financialCriteriaColumn',
     disableRipple: false,
     iconPosition: '',
     margin: '',
     disabled: false,
     readonly: false,
-    label: 'Financialcriteria',
+    label: 'financialCriteriaColumn',
     style: '',
     visible: true,
     required: true,
-    name: 'selectedPolicyLob',
+    name: 'policyLob',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: false,
@@ -201,18 +178,18 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   claimTypeField: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedClaimType',
-    viewValue: 'Financialcriteria',
+    valueProperty: 'financialCriteria',
+    viewValue: 'financialCriteriaColumn',
     disableRipple: false,
     iconPosition: '',
     margin: '',
     disabled: false,
     readonly: false,
-    label: 'Financialcriteria',
+    label: 'financialCriteriaColumn',
     style: '',
     visible: true,
     required: true,
-    name: 'selectedClaimType',
+    name: 'claimType',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: false,
@@ -390,12 +367,14 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
 
       case EAction.EDIT:
         this.financialKeyRequest.url = this.helper.getUtilityPath(financialkeyURL);
+        
+        this.financialKeyRequest.url = this.financialKeyRequest.url.replace('{keyId}', obj.data.rowId).replace('{policySystemId}', "0");
         // As of now Policy system is not implmented so we are passing policysystemid as 0.
-        this.financialKeyRequest.params = new HttpParams().set("keyId", obj.data.rowid).set("policySystemId", "0");
+        //this.financialKeyRequest.params = new HttpParams().set("keyId", obj.data.rowid).set("policySystemId", "0");
 
         this.helper.getFinancialKey(this.financialKeyRequest).subscribe((response) => {
           //Disable lob fields
-          this.bindLobAndPolicyLob(response, editableColumns, form, true, obj.data.selectedLob);
+          this.bindLobAndPolicyLob(response, editableColumns, form, true, obj.data.lob);
         });
         break;
       case EAction.ADD:

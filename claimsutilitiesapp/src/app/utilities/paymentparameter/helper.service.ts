@@ -314,7 +314,7 @@ export class PaymentParameterService {
     save(setting): Observable<any> {
         const _request: IRequest = {
           url: 'paymentparameter/',
-          methodtype: EMethod.POST,
+          methodtype: EMethod.PUT,
           body: setting
         };
         return this._reqResource.utilityResource(_request);

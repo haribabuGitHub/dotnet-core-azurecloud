@@ -1,10 +1,14 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { IRequest, EMethod, IDateProperties, ITextInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
+import { IRequest, EMethod, IDateProperties, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
   scheduledateURL, scheduledatedeleteURL } from 'dxc-claims-lib';
 import { PaymentParameterService } from './../helper.service';
 
+const sdSourceReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
 
 const sdCreateReq: IRequest = {
   url: '',
@@ -28,11 +32,13 @@ export class ScheduleDateSectionComponent implements OnInit {
   @Input() onLoad: boolean;
 
   message:{ [key: string]: string };
+  sdSourceRquest: IRequest = sdSourceReq;
   sdCreateRequest: IRequest = sdCreateReq;
   sdDeleteRequest: IRequest = sdDeleteReq;
   schedulecheckList:List<any>;
 
   constructor(private helper: PaymentParameterService, private config: ConfigurationsetupService ) {
+    this.sdSourceRquest.url = this.helper.getUtilityPath(scheduledateURL);
     this.sdCreateRequest.url = this.helper.getUtilityPath(scheduledateURL);
     this.sdDeleteRequest.url = this.helper.getUtilityPath(scheduledatedeleteURL);
     this.upsertFields.filter(item => (item as IDateProperties).format).size > 0 ? (this.upsertFields.filter(item => (item as IDateProperties).format).get(0) as IDateProperties).format = this.config.configservice.Settings.userlocal["dateFormat"] : '';
@@ -65,14 +71,17 @@ export class ScheduleDateSectionComponent implements OnInit {
     name: 'date',
     fieldType: EFieldsType.dxcDate,
     invalid: false,
-    format:'mm/dd/yyyy',
-    iconSrc:'assets\images\calendar.svg'
+    format:'MM/dd/yyyy',
+    iconSrc:'assets/calendar.svg'
   };
 
-  descriptionField: ITextInputProperties = {
-    theme: 'light',
+  descriptionField: ITextAreaInputProperties = {
+    id: '',
+    autosizeMaxRows: 5,
+    autosizeMinRows: 2,
+    textareaAutosize: true,
+    value: '',
     valueProperty: 'description',
-    margin: '',
     disabled: false,
     readonly: false,
     label: 'description',
@@ -80,8 +89,7 @@ export class ScheduleDateSectionComponent implements OnInit {
     visible: true,
     required: true,
     name: 'description',
-    multiline : true,
-    fieldType: EFieldsType.textInput
+    fieldType: EFieldsType.textArea,
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
