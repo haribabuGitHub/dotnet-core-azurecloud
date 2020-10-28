@@ -5,6 +5,7 @@ import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLooku
   EFieldsType, EAction, ELookupType, Mode, GridMode,
   financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath } from 'dxc-claims-lib';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
 import { PaymentParameterService } from '../helper.service';
 
 const fkCreateReq: IRequest = {
@@ -51,6 +52,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   columns: Array<string>;
   message: { [key: string]: string };
   financialKeyFilterList: List<any>;
+  financialKeyControlDataSubscription:Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
   ) {
@@ -329,7 +331,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
       case EAction.CHANGE:
         const lobId = obj.data;
         if (obj.control && obj.control.name === this.lobField.name) {
-          this.helper.getFinancialKeyControlData(this.financialControlDataRequest, lobId).subscribe((response) => {
+          this.financialKeyControlDataSubscription =  this.helper.getFinancialKeyControlData(this.financialControlDataRequest, lobId).subscribe((response) => {
             this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
             this.bindLobAndPolicyLob(response, editableColumns, form, false, lobId);
           });
@@ -459,5 +461,9 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         form.get(this.policyUnitCoverageField.name).enable();
       }
     }
+  }
+
+  ngOnDestroy() {
+    this.financialKeyControlDataSubscription.unsubscribe();
   }
 }
