@@ -117,9 +117,9 @@ export class PaymentParameterService {
             orgLevelList: [[{ value: 0, label: '' }]],
             lssPaymentsOnHOLD: [false],
             enableVoidReasonComment: [false],
-            createUpdateEntity: [false],
+            //createUpdateEntity: [false],
             maxPayees: [0],
-            policylevelAccountforLSSpayments: [false],
+            //policylevelAccountforLSSpayments: [false],
             includePrefix: [false],
             includeSuffix: [false],
             printEOBDesc: [false],
@@ -248,10 +248,10 @@ export class PaymentParameterService {
             { name: 'checkoutput', title: resource.subtabCheckOutput.description },
             { name: 'eob', title: resource.subtabEob.description },
             { name: 'paymentnotification', title: resource.subtabPaymentNotification.description },
-            { name: 'scheduledate', title: resource.subtabScheduleDate.description },
             { name: 'printcheck', title: resource.subtabPrintCheck.description },
             { name: 'printer', title: resource.subtabPrinter.description },
             { name: 'rollup', title: resource.subtabRollup.description },
+            { name: 'scheduledate', title: resource.subtabScheduleDate.description },
         ]);
         return checkList;
     }
@@ -276,7 +276,7 @@ export class PaymentParameterService {
             { name: 'duplicatecheck', title: resource.subtabDuplicateCheck.description },
             { name: 'lss', title: resource.subtabLss.description },
             { name: 'payee', title: resource.subtabPayee.description },
-            { name: 'prefixsuffix', title: resource.subtabPrefixSuffix.description },
+            //{ name: 'prefixsuffix', title: resource.subtabPrefixSuffix.description },
             { name: 'readytoprint', title: resource.subtabReadyToPrint.description },
             { name: 'paymentsupapproval', title: resource.subtabPaymentSupApproval.description },
             { name: 'paymentsupapprovalnoti', title: resource.subtabPaymentSupApprovalNoti.description },
@@ -314,7 +314,7 @@ export class PaymentParameterService {
     save(setting): Observable<any> {
         const _request: IRequest = {
           url: 'paymentparameter/',
-          methodtype: EMethod.POST,
+          methodtype: EMethod.PUT,
           body: setting
         };
         return this._reqResource.utilityResource(_request);

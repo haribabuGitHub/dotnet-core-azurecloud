@@ -1,13 +1,14 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LabelComponent } from './label.component';
-import { MatTooltipModule } from '@angular/material';
+import { MatTooltipModule, MatIconModule } from '@angular/material';
 
 @NgModule({
   declarations: [LabelComponent],
   imports: [
     CommonModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatIconModule
   ],
   exports: [LabelComponent]
 })

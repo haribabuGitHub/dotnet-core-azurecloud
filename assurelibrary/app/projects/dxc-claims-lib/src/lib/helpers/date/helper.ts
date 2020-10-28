@@ -52,7 +52,7 @@ export class Helper {
         return returnDate;
       }
     
-      public dateLostFocus(dateValue: string, userFormat: string): string {
+      public dateLostFocus(dateValue: any, userFormat: string): string {
         var format = userFormat.replace('YYYY', 'yy').replace('yyyy', 'yy');
         var format1 = format.substr(0, 2).toUpperCase();
         var format2 = format.substr(3, 2).toUpperCase();
@@ -143,7 +143,7 @@ export class Helper {
             valid = false;
           else if (dArr[0] == 2 && dArr[2] % 100 == 0 && dArr[1] > 29)
             valid = false;
-          if (!valid) {
+          if (!valid || (dateValue instanceof Date && dateValue.getFullYear() < 1990 )) {
             var msg = 'Please enter a valid date greater than or equal to ' + this.datePipe.transform(new Date(1900, 0, 1), userFormat);
             this.messageService.Error(msg);
             return '';

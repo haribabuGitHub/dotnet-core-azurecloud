@@ -102,7 +102,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="objPaymentParameter">The Payment Parameter instance.</param>
         /// <returns>The saved Payment Parameter Setup.</returns>
         [Route("")]
-        [HttpPost]
+        [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SavePaymentParameter([FromBody]PaymentParameter objPaymentParameter)
         {
@@ -173,6 +173,29 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult AddScheduleDate([FromBody]ScheduleDate objScheduleDate)
         {
+            XElement xmlTemplate = PaymentMessageTemplate.GetMessageTemplate(objScheduleDate);
+            this.CallCWSService(xmlTemplate.ToString());
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+            else
+            {
+                return new OkObjectResult(true);
+            }
+        }
+
+        /// <summary>
+        /// Saves the Schedule Date.
+        /// </summary>
+        /// <param name="objScheduleDate">The Schedule Date instance.</param>
+        /// <param name="scheduleDateId">Schedule Date Id.</param>
+        /// <returns>The saved Schedule Date.</returns>
+        [Route("scheduledates/{scheduleDateId}")]
+        [HttpPut]
+        public IActionResult UpdateScheduleDate([FromBody]ScheduleDate objScheduleDate, [FromRoute] int scheduleDateId)
+        {
+            objScheduleDate.ScheduleId = scheduleDateId;
             XElement xmlTemplate = PaymentMessageTemplate.GetMessageTemplate(objScheduleDate);
             this.CallCWSService(xmlTemplate.ToString());
             if (this.Errors.Count > 0)
@@ -272,6 +295,29 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult AddFinancialKey([FromBody]FinancialKeySetup objFinancialKeySetup)
         {
+            PaymentParameterHelper objHelper = new PaymentParameterHelper();
+            this.CallCWSService(objHelper.GetMessageTemplateForSave(objFinancialKeySetup));
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+            else
+            {
+                return new OkObjectResult(true);
+            }
+        }
+
+        /// <summary>
+        /// Saves the Financial Key.
+        /// </summary>
+        /// <param name="objFinancialKeySetup">The Financial key setup instance.</param>
+        /// <param name="financialKeyId">The Financial Id.</param>
+        /// <returns>The The Financial key setup.</returns>
+        [Route("financialkeys/{financialKeyId:int}")]
+        [HttpPut]
+        public IActionResult UpdateFinancialKey([FromBody]FinancialKeySetup objFinancialKeySetup, [FromRoute] int financialKeyId)
+        {
+            objFinancialKeySetup.RowId = financialKeyId;
             PaymentParameterHelper objHelper = new PaymentParameterHelper();
             this.CallCWSService(objHelper.GetMessageTemplateForSave(objFinancialKeySetup));
             if (this.Errors.Count > 0)

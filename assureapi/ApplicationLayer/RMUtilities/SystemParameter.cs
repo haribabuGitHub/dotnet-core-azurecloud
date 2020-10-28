@@ -668,6 +668,19 @@ namespace Claims.Application.RMUtilities
                     }
 
                     objElm = null;
+                    string dataDraftNote = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DRFTNOTE_SETTNGS'");
+                    string draftdecryptedstring = RMCryptography.DecryptString(dataDraftNote);
+                    string draftvalue = draftdecryptedstring.Split(':')[0];
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDraftNotes']");
+                    if (objElm != null)
+                    {
+                        if (!string.IsNullOrEmpty(draftvalue))
+                            objElm.InnerText = draftvalue;
+                        else
+                            objElm.InnerText = "0";
+                    }
+
+                    objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CANVAS_DOCUMENT_TYPE'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='CanvasDocumentType']");
                     if (objElm != null)
@@ -1524,6 +1537,18 @@ namespace Claims.Application.RMUtilities
                             }
                         }
                     }
+                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
+                    {
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']");
+                        if (!string.IsNullOrEmpty(objElm.InnerText))
+                        {
+                            if ((string.IsNullOrEmpty(objSysSetting.ElasticSearchPWD))
+                                || (RMCryptography.EncryptString(objSysSetting.ElasticSearchPWD) != objElm.InnerText))
+                            {
+                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                            }
+                        }
+                    }
                     objElm = null;
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
                     {
@@ -1742,6 +1767,26 @@ namespace Claims.Application.RMUtilities
                             }
 
                         }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDraftNotes']");
+                        int draftlength = 8;
+                        string draftrandomNumber = RMUTIL.GenerateRandomKey(draftlength);
+                        string draftencryptedRandomNumber = string.Empty;
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                            {
+                                draftencryptedRandomNumber = RMCryptography.EncryptString("-1:" + draftrandomNumber);
+                                objCon.ExecuteNonQuery(sSQL + draftencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DRFTNOTE_SETTNGS'");
+                            }
+                            else
+                            {
+                                draftencryptedRandomNumber = RMCryptography.EncryptString("0:" + draftrandomNumber);
+                                objCon.ExecuteNonQuery(sSQL + draftencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DRFTNOTE_SETTNGS'");
+                            }
+                        }
+
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
                         if (objElm != null)
@@ -4396,6 +4441,56 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.UseProgressNoteOutlook.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
+
+        /// <summary>	
+        /// Draft Notes Settings Licensing	
+        /// </summary>	
+        /// <param name="p_objXmlDoc"></param>	
+        /// <param name="clientDsn"></param>	
+        /// <returns></returns> 	
+        public XmlDocument UseDraftNotes(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = "", sPwdKey = "";
+            XmlNode objNode = null;
+            XmlNode objSuccessNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath))
+                {
+                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                        IsUseMaster = true;
+                }
+                objSuccessNode = p_objXmlDoc.SelectSingleNode("//control[@name='Success']");
+                if (objSuccessNode != null)
+                {
+                    if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSDRFTNOTE", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                    {
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                    }
+                    else
+                    {
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                        p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Draft notes settings";
+                    }
+                }
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseDraftNotes.Err", m_iClientId), p_objEx);
             }
             finally
             {

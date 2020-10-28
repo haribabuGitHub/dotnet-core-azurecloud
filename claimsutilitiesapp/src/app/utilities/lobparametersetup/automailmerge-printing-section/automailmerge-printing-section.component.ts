@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import {LobparametersetupService} from './../helper.service';
 
 @Component({
@@ -10,20 +11,15 @@ import {LobparametersetupService} from './../helper.service';
 export class AutomailmergePrintingSectionComponent implements OnInit {
   printerList: any;
   paperBinList: any;
+  paperbinListSubscription:Subscription;
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  
   constructor(private helper: LobparametersetupService) { }
 
   ngOnInit() {
-  //   this.parentFormGroup.get('printerName').valueChanges.subscribe((val) => {
-  //   this.helper.getPaperbinList(val).subscribe((response) => {
-  //     this.paperBinList = response.lstP;
-  //   });
-  // });
-
-
     if(this.parentFormGroup.get('directToPrinter').value){
       this.parentFormGroup.get('printerName').enable();
       this.parentFormGroup.get('paperBinForLetters').enable();
@@ -47,11 +43,23 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
     });
   }
 
+  getPaperBin(val)
+  {
+    var printerName = this.printerList.filter(({ value }) => value == val)
+    this.paperbinListSubscription = this.helper.getPaperbinList(printerName[0].label).subscribe((response) => {
+        this.paperBinList = response;
+      });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.printerList = this.helper.printerList;
       this.paperBinList = this.helper.paperBinList;
     }
+  }
+
+  ngOnDestroy() {
+    this.paperbinListSubscription.unsubscribe();
   }
 
 }

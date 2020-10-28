@@ -358,6 +358,15 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
+            if (objGeneralSystemParameter.UseDraftNotes && this.GetEncryptedSetting("USE_DRFTNOTE_SETTNGS", userLogin.objRiskmasterDatabase.ConnectionString) != objGeneralSystemParameter.UseDraftNotes && this.CheckActivationCode("USEDRAFTNOTES", objGeneralSystemParameter.UseDraftNotesActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEDRAFTNOTES";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseDraftNotesActivationCode;
+                objGeneralSystemParameter.UseDraftNotesActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
             return lstLicenseModule;
         }
 
@@ -482,6 +491,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "USETNE":
                     methodName = "SysParmTnEAdaptor.SavePermission";
+                    break;
+                case "USEDRAFTNOTES":
+                    methodName = "SystemParameterAdaptor.UseDraftNotes";
                     break;
                 default:
                     break;

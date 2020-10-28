@@ -492,15 +492,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             OrganisationHierarchyData objOrganisationHierarchyData = new OrganisationHierarchyData();
             objOrganisationHierarchyData.Embedded = orgHierarchy;
             objOrganisationHierarchyData.Errortext = orgHierarchyList.Errortext;
-            if (orgHierarchyList.List.Count > 0)
-            {
-                objOrganisationHierarchyData.Links = CommonFunctions.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
-            }
-            else
-            {
-                objOrganisationHierarchyData.Links = this.NoNavigationPage(urlHelper, configuration);
-            }
-
+            objOrganisationHierarchyData.Links = CommonFunctions.GetNavigationLinks(requestParams, start, pageSize, urlHelper, orgHierarchyList.Total, configuration);
+            // objOrganisationHierarchyData.Links = this.NoNavigationPage(urlHelper, configuration);
             objOrganisationHierarchyData.OrgLevelList = this.GetOrgLevelList(userlogin.objRiskmasterDatabase.ConnectionString);
 
             return objOrganisationHierarchyData;

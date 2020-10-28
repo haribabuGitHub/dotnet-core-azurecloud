@@ -6,13 +6,13 @@ import { EventEmitter } from 'protractor';
 import { ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { LobparametersetupService } from './helper.service';
+import { Subscription } from 'rxjs';
 enum Tab {
   reserveOptions,
   claimOptions,
   autoCloseOptions,
   policyOptions,
   deductiblesOptions,
-  paymentOptions
 }
 
 @Component({
@@ -27,13 +27,13 @@ export class LobparametersetupComponent implements OnInit {
   toolbarList: Array<any>;
   isformValid = true;
   isFormDataLoaded = false;
+  settingsSubscription:Subscription;
 
   reserveOptionsList: List<any>;
   claimOptionsList: List<any>;
   autoCloseOptionsList: List<any>;
   policyOptionsList: List<any>;
   deductiblesOptionsList: List<any>;
-  paymentOptionsList: List<any>;
 
   tabList = Tab;
   lobCode = "241";
@@ -80,22 +80,16 @@ export class LobparametersetupComponent implements OnInit {
       this.bindControlOptions(this.resources);
     });
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
-    // this.routes.queryParamMap.subscribe((params) => {
-    //this.lobCode = params.get('claim-lob');
-    var lob = this.lobCode;
-    this.helper.getSettings(lob).subscribe((response) => {
+    this.settingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
       this.helper.setFormBuilder(response);
-      if (response._options && response._options.links) {
-        this.toolbarList = [];
-        response._options.links.forEach(link => {
-          this.toolbarList.push(link);
-        });
-      }
       this.bindControl(response);
       this.isFormDataLoaded = true;
     });
-    // });
     this.visible = true;
+  }
+
+  searchClick = (value) => {
+    this.searchTerm = value;
   }
 
   submit = (action) => {
@@ -120,7 +114,7 @@ export class LobparametersetupComponent implements OnInit {
         return false;
       }
       const setting = this.claimsForm.getRawValue();
-      this.helper.saveSettings(setting).subscribe((response) => {
+      this.helper.saveSettings(this.lobCode,setting).subscribe((response) => {
         if (response !== undefined && response !== null &&
           response.errors !== undefined && (response.errors === null ||
             response.errors.length === 0)) {
@@ -172,9 +166,6 @@ export class LobparametersetupComponent implements OnInit {
       case this.tabList.deductiblesOptions:
         this.currentSelectionSection = this.deductiblesOptionsList.get(0);
         break;
-      case this.tabList.paymentOptions:
-        this.currentSelectionSection = this.paymentOptionsList.get(0);
-        break;
       default:
         break;
     }
@@ -187,9 +178,12 @@ export class LobparametersetupComponent implements OnInit {
     this.autoCloseOptionsList = this.helper.getautoCloseOptionsList(resource);
     this.policyOptionsList = this.helper.getpolicyOptionsList(resource);
     this.deductiblesOptionsList = this.helper.getDeductiblesList(resource);
-    this.paymentOptionsList = this.helper.getPaymentOptionsList(resource);
     this.currentSelectionSection = this.reserveOptionsList.get(0);
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 
+  ngOnDestroy()
+  {
+    this.settingsSubscription.unsubscribe();
+  }
 }

@@ -1053,6 +1053,18 @@ namespace Claims.UtilitiesAPI.Models
         /// Activation code to enable ProgressNotes Using Outlook setting
         /// </summary>
         public string UseProgressNotesUsingOutlookActivationCode { get; set; }
+        /// <summary>	
+        /// Gets or Sets a value indicating whether [use Draft Notes ]	
+        /// </summary>	
+        /// <value>	
+        /// <c>true </c> if [Use Draft Notes]; otherwise,<c>false</c>.	
+        /// </value>	
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDraftNotes']")]
+        public bool UseDraftNotes { get; set; }
+        /// <summary>	
+        /// Activation code to enable Draft Notes setting	
+        /// </summary>	
+        public string UseDraftNotesActivationCode { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use MedicalManagement].

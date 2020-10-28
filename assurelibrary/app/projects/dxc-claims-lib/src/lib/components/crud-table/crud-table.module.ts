@@ -2,7 +2,8 @@ import { LabelModule } from './../label/label.module';
 import { TextinputModule } from './../textinput/textinput.module';
 import { DropdownModule } from './../dropdown/dropdown.module';
 import { LookupModule } from './../lookup/lookup.module';
-import { DxcDateModule } from 'dxc-ngx-cdk';
+import { DatepickerModule } from './../datepicker/datepicker.module';
+import { TextareaModule } from './../textarea/textarea.module';
 import { CheckboxModule } from './../checkbox/checkbox.module';
 import { ShowErrorsComponent } from './../error-template.component';
 import { ButtonModule } from './../button/button.module';
@@ -29,7 +30,8 @@ import {
     ButtonModule,
     TextinputModule,
     DropdownModule,
-    DxcDateModule,
+    DatepickerModule,
+    TextareaModule,
     LabelModule,
     LookupModule,
     CheckboxModule

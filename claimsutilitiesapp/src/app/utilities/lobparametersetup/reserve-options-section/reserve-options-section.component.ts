@@ -221,8 +221,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
       .subscribe(([prev, next]: [any, any]) => {
         if (!prev && next === true) {
           const options = {
-            title: this.resources.lblallocatefundsauto,
-            message: this.resources.lblallocatefundsautoMessage,
+            title: this.resources.lblallocatefundsauto.description,
+            message: this.resources.lblallocatefundsautoMessage.description,
             cancelText: this.config.configservice.Resource.cancelButtonText,
             confirmText: this.config.configservice.Resource.okayButtonText
           };
@@ -241,8 +241,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
       .subscribe(([prev, next]: [any, any]) => {
         if (!prev && next === true) {
           const options = {
-            title: this.resources.lblResClaimType,
-            message: this.resources.ValidConfirmSpecifyResByClmTypeOn,
+            title: this.resources.lblSpecifyResClaimType.description,
+            message: this.resources.msgConfirmSpecifyResByClmTypeOn.description,
             cancelText: this.config.configservice.Resource.cancelButtonText,
             confirmText: this.config.configservice.Resource.okayButtonText
           };
@@ -259,8 +259,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
         }
         else {
             const options = {
-              title: this.resources.lblResClaimType,
-              message: this.resources.ValidConfirmSpecifyResByClmTypeOff,
+              title: this.resources.lblSpecifyResClaimType.description,
+              message: this.resources.msgConfirmSpecifyResByClmTypeOff.description,
               cancelText: this.config.configservice.Resource.cancelButtonText,
               confirmText: this.config.configservice.Resource.okayButtonText
             };
