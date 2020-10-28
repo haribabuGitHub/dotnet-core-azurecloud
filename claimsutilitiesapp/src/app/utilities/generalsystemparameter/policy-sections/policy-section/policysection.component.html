@@ -1,7 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label  id="lbl_usePolicyLOBFilter" [text]="resources | resource: 'lblFltrPolicyOnLOB'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after"  id="usePolicyLOBFilter" arialabelledby="lbl_usePolicyLOBFilter"
@@ -9,7 +8,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
 
 	  <dxc-claims-label  id="lbl_useInsuredClaimDept" [text]="resources | resource: 'lblEnblInsureDept'"></dxc-claims-label>
 
@@ -19,7 +18,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_showJurisdiction" [text]="resources | resource: 'lblShowJurisinPolicyTrackg'"></dxc-claims-label>
       <div>
         <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="showJurisPolicyTracking"
@@ -27,9 +26,7 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_multipleInsurer" [text]="resources | resource: 'lblMultiInsurers'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="multipleInsurer" arialabelledby="lbl_multipleInsurer"
@@ -37,7 +34,9 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_multipleReInsurer" [text]="resources | resource: 'lblMultiReInsurers'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="multipleReInsurer" arialabelledby="lbl_multipleReInsurer"
@@ -45,7 +44,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_maxDiscTier" [text]="resources | resource: 'lblMaxDiscntTiers4StateNLOB'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput type="number" labelPosition="after" id="maxDiscTier" arialabelledby="lbl_maxDiscTier"
@@ -53,9 +52,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_maxDiscounts"  [text]="resources | resource: 'lblMaxDiscntAssocitd4StateNLOB'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput type="number" id="maxDiscounts" arialabelledby="lbl_maxDiscounts"

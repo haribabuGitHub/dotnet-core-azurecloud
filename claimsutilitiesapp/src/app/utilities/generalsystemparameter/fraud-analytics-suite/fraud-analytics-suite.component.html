@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enableFAS" [text]="resources | resource: 'lblUseFAS'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="enableFAS" arialabelledby="lbl_enableFAS" labelPosition="after"
@@ -10,7 +10,7 @@
     </div>
   </div>
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_fasSystem" [text]="resources | resource: 'lblFASSystem'"></dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="fasSystem" arialabelledby="lbl_fasSystem" sizes="fitContent" margin="small"
@@ -18,7 +18,7 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_fileLocationSelection" [text]="resources | resource: 'lblFASXmlFileLoc'">
       </dxc-claims-label>
       <div>
@@ -29,9 +29,8 @@
       </div>
     </div>
   </div>
-
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
-    <div class="col-md-4" *ngIf="isFTPLocation">
+    <div class="col-md-3" *ngIf="isFTPLocation">
       <dxc-claims-label id="lbl_fasServer" [text]="resources | resource: 'lblFASServer'">
       </dxc-claims-label>
       <div>
@@ -39,7 +38,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4" *ngIf="isFTPLocation">
+    <div class="col-md-3" *ngIf="isFTPLocation">
       <dxc-claims-label id="lbl_fasUserId" [text]="resources | resource: 'lblFASUserId'">
       </dxc-claims-label>
       <div>
@@ -47,7 +46,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4" *ngIf="isFTPLocation">
+    <div class="col-md-3" *ngIf="isFTPLocation">
       <dxc-claims-label id="lbl_fasPassword" [text]="resources | resource: 'lblFASPwd'">
       </dxc-claims-label>
       <div>
@@ -56,9 +55,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
-    <div class="col-md-4" *ngIf="isFTPLocation">
+    <div class="col-md-3" *ngIf="isFTPLocation">
       <dxc-claims-label id="lbl_fasFolder" [text]="resources | resource: 'lblFASFolder'">
       </dxc-claims-label>
       <div>
@@ -66,7 +63,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4" *ngIf="isSharedLocation">
+  </div>
+  <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
+    <div class="col-md-3" *ngIf="isSharedLocation">
       <dxc-claims-label id="lbl_sharedLocation" [text]="resources | resource: 'lblFASSharedLoc'">
       </dxc-claims-label>
       <div>

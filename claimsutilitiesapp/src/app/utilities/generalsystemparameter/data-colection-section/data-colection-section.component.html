@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useIncidentCollection" [text]="resources | resource: 'lblUseDataColl'">
       </dxc-claims-label>
       <div>
@@ -12,7 +12,7 @@
         {{resources | resource: 'lblEnding'}} {{parentFormGroup.get('incidentEvalDate').value}}
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useDataCollectionTemplates" [text]="resources | resource: 'lblUseDataCollTemplate'">
       </dxc-claims-label>
       <div>

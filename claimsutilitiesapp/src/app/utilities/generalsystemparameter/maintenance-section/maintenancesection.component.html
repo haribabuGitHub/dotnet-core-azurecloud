@@ -1,7 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_autoNumberVeh" [text]="resources | resource: 'lblAutoNumVeh'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="autoNumberVeh" arialabelledby="lbl_autoNumberVeh"
@@ -9,7 +8,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_physicianSearchFlag" [text]="resources | resource: 'lblInclPhyMednEmp'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="physicianSearchFlag" arialabelledby="lbl_physicianSearchFlag"
@@ -17,7 +16,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_orgTimeZoneLevel" [text]="resources | resource: 'lblOrgLvl4TimeZone'"></dxc-claims-label>
       <div>
         <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="orghLevel"
@@ -25,9 +24,7 @@
           formControlName="orgTimeZoneLevel"></dxc-claims-dropdown>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_autoNumPin" [text]="resources | resource: 'lblAutoNumPropId'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="autoNumPin" arialabelledby="lbl_autoNumPin"
@@ -35,7 +32,9 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useMultipleAddresses" [text]="resources | resource: 'lblEnblMultAdd4Entity'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after"  id="useMultipleAddresses" arialabelledby="lbl_useMultipleAddresses"
@@ -43,7 +42,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_addModifyAddress" [text]="resources | resource: 'lblEnblAddModfyAdd'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="addModifyAddress" arialabelledby="lbl_addModifyAddress"
@@ -51,9 +50,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_mulBodyInjIllMapping" [text]="resources | resource: 'lblUseMultiBodyParts'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="mulBodyInjIllMapping" arialabelledby="lbl_mulBodyInjIllMapping"
@@ -61,7 +58,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_filterEntityByDate" [text]="resources | resource: 'lblFltrEntityByEffDate'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="filterEntityByDate" arialabelledby="lbl_filterEntityByDate"

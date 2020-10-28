@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
     <div class="row">
-      <div class="col-md-4">
+      <div class="col-md-3">
         <dxc-claims-label id="lbl_useClientProgram" [text]="resources | resource: 'lblUseClientProgram'"></dxc-claims-label>
         <div>
           <dxc-claims-checkbox labelPosition="after" id="useClientProgram" arialabelledby="lbl_useClientProgram" formControlName="useClientProgram">
@@ -14,4 +14,4 @@
 
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
 [name]="moduleName"
-(onClose)="closeClick($event)"></app-activationcode>  
+(onClose)="closeClick($event)"></app-activationcode>

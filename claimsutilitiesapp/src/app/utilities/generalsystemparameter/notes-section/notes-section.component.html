@@ -1,7 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_freezeExistingNotes" [text]="resources | resource: 'lblFrzExistgNote'">
       </dxc-claims-label>
       <div>
@@ -10,7 +9,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhanceNotesPrintOrder1" [text]="resources | resource: 'lblSortFirst'">
       </dxc-claims-label>
       <div>
@@ -19,7 +18,7 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhanceNotesPrintOrder2" [text]="resources | resource: 'lblSortScnd'">
       </dxc-claims-label>
       <div>
@@ -28,9 +27,7 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhanceNotesPrintOrder3" [text]="resources | resource: 'lblSortThird'">
       </dxc-claims-label>
       <div>
@@ -39,31 +36,31 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhNoteTime" [text]="resources | resource: 'lblHrs4EnchNotes'">
       </dxc-claims-label>
       <div>
-	  
+
         <dxc-claims-textinput type="number"
           (onBlur)="onChange('enhNoteTime',this.parentFormGroup.get('enhNoteTime').value)" id="enhNoteTime"
           arialabelledby="lbl_enhNoteTime" min="0" max="1000" formControlName="enhNoteTime">
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
-     
+    <div class="col-md-3">
+
         <dxc-claims-label id="lbl_txtDaysnHours" [text]="">
         </dxc-claims-label>
-   
+
       <div class="inputhoursDisabled">
         <dxc-claims-textinput readOnly="true" id="txtDaysnHours" arialabelledby="lbl_txtDaysnHours"
           formControlName="txtDaysnHours">
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhNoteEditRight" [text]="resources | resource: 'lblGiveEditRights'">
       </dxc-claims-label>
       <div>
@@ -72,8 +69,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
-
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhNotePolicyInClaim" [text]="resources | resource: 'lblShwPolicyEnchNote'">
       </dxc-claims-label>
       <div>
@@ -82,7 +78,9 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
 
       <dxc-claims-label id="lbl_allowNotesAtClaimant" [text]="resources | resource: 'lblAllowNotesClmntLvl'">
       </dxc-claims-label>
@@ -92,10 +90,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
-
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_allowEditingOfEnhNotesPdfReport" [text]="resources | resource: 'lblAllowEditExpPdf'">
       </dxc-claims-label>
       <div>
@@ -104,8 +99,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
-
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhNotesPDFReportEditingPassword" [text]="resources | resource: 'lblPwd4EdtExpPdf'">
       </dxc-claims-label>
       <div>
@@ -117,7 +111,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhancedNotesThreshold" [text]="resources | resource: 'lblEnhcdNotesThrshld'">
       </dxc-claims-label>
       <div>
@@ -130,7 +124,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useProgressNotesUsingOutlook" [text]="resources | resource: 'lblEnhancdNoteUsingOutlk'">
       </dxc-claims-label>
       <div>
@@ -139,8 +133,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_noteTypeForMail" [text]="resources | resource: 'lblNoteType4Mail'"
 	  [required]="this.parentFormGroup.get('useProgressNotesUsingOutlook').value">
       </dxc-claims-label>
@@ -149,7 +142,7 @@
           arialabelledby="lbl_noteTypeForMail" [lookuptype]="lookupType.SINGLE" [sourcerequest]="noteTypeRequest" [label]="resources | resource: 'lblNoteType4Mail'"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="noteTypeForMail">
         </dxc-claims-code-lookup>
-		
+
       </div>
     </div>
   </div>

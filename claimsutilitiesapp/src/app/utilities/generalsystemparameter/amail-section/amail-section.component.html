@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_amaliEnable" [text]="resources | resource: 'lblEnblAmaliInf'">
       </dxc-claims-label>
       <div>
@@ -11,7 +11,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblAmlAddClmURL'" id="lbl_amaliClaimUrl"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
@@ -21,7 +21,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_amaliTokenUrl" [text]="resources | resource: 'lblAmlTokenURL'"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
@@ -31,19 +31,17 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_amaliUserName" [text]="resources | resource: 'lblAmaliUser'"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput type="text" id="amaliUserName" arialabelledby="lbl_amaliUserName"
-          labelPosition="after" formControlName="amaliUserName">
+        <dxc-claims-textinput type="text" id="amaliUserName" arialabelledby="lbl_amaliUserName" labelPosition="after"
+          formControlName="amaliUserName">
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_amaliPassword" [text]="resources | resource: 'lblAmaliPwd'"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
@@ -53,7 +51,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblAmlBnkAcc'" id="lbl_amaliBankAcc'"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
@@ -63,43 +63,43 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblReserveTypeCodeAml'" id="lbl_amaliReserveType"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [label]="resources | resource: 'lblReserveTypeCodeAml'"
-          [gridmode]="GridModeValues.MODAl" id="amaliReserveType" arialabelledby="lbl_eventTypeCode360"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest"
-          [resourcerequest]="resourceRequest" formControlName="amaliReserveType">
+        <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+          [label]="resources | resource: 'lblReserveTypeCodeAml'" [gridmode]="GridModeValues.MODAl"
+          id="amaliReserveType" arialabelledby="lbl_eventTypeCode360" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+          formControlName="amaliReserveType">
         </dxc-claims-code-lookup>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblTransTypeCodeAml'" id="lbl_amaliTransType"
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="amaliTransType" [label]="resources | resource: 'lblTransTypeCodeAml'"
-          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliTransType"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="transTypeRequest" [gridstaterequest]="gridStateRequest"
-          [resourcerequest]="resourceRequest" formControlName="amaliTransType">
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+          [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliTransType" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="transTypeRequest" [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+          formControlName="amaliTransType">
         </dxc-claims-code-lookup>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblAmlSubRsrvType'" id="lbl_amaliReserveSubType">
       </dxc-claims-label>
       <div>
         <dxc-claims-code-lookup id="amaliReserveSubType" [label]="resources | resource: 'lblAmlSubRsrvType'"
-          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliReserveSubType"
-          [lookuptype]="lookupType.SINGLE" [sourcerequest]="reserveSubTypeRequest" [gridstaterequest]="gridStateRequest"
+          [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+          [gridmode]="GridModeValues.MODAl" arialabelledby="lbl_amaliReserveSubType" [lookuptype]="lookupType.SINGLE"
+          [sourcerequest]="reserveSubTypeRequest" [gridstaterequest]="gridStateRequest"
           [resourcerequest]="resourceRequest" formControlName="amaliReserveSubType">
         </dxc-claims-code-lookup>
       </div>
     </div>
   </div>
-
 </div>

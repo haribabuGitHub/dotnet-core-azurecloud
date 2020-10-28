@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_codeList" [text]="resources | resource: 'lblCodeList'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput id="codeList" arialabelledby="lbl_codeList" type="number"
@@ -8,7 +8,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label id="lbl_resultEnhNot" [text]="resources | resource: 'lblEnhancedNotes'"></dxc-claims-label>
 
@@ -18,7 +18,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_resultLkpUp" [text]="resources | resource: 'lblSrchRsltnLkups'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput id="resultLkpUp" arialabelledby="lbl_resultLkpUp" type="number"
@@ -26,9 +26,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_resultQuickLkpUp" [text]="resources | resource: 'lblQuickLkUps'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput id="resultQuickLkpUp" arialabelledby="lbl_resultQuickLkpUp" type="number"
@@ -36,7 +34,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
 
       <dxc-claims-label id="lbl_resultPayeeCheckReview" [text]="resources | resource: 'lblPayeeChkReview'">
       </dxc-claims-label>
@@ -46,7 +46,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_docList" [text]="resources | resource: 'lblDocAttachList'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput id="docList" arialabelledby="lbl_docList" type="number"
@@ -54,10 +54,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_paymentHistory" [text]="resources | resource: 'lblPaymentHistLmt'">
       </dxc-claims-label>
 
@@ -67,7 +64,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_diaryList" [text]="resources | resource: 'lblDiaryList'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput id="diaryList" arialabelledby="lbl_diaryList" type="number" type="number"
@@ -75,7 +72,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_recentAttachmentsConversation" [text]="resources | resource: 'lblRcntConvAttachLmt'">
       </dxc-claims-label>
       <div>
@@ -85,19 +84,15 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
-
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_recentEvents" [text]="resources | resource: 'lblRecentEvtsLmt'"></dxc-claims-label>
-
       <div>
         <dxc-claims-textinput id="recentEvents" arialabelledby="lbl_recentEvents" type="number"
         (onBlur)="onChange('recentEvents',this.parentFormGroup.get('recentEvents').value)"  formControlName="recentEvents" min="10" max="50">
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_adjusterTransfer" [text]="resources | resource: 'lblAdjTransfer'">
       </dxc-claims-label>
       <div>
@@ -106,7 +101,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_recentNotesConversation" [text]="resources | resource: 'lblRcntConvEnchNoteLmt'">
       </dxc-claims-label>
       <div>

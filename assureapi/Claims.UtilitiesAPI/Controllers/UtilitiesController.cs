@@ -72,7 +72,7 @@
         [HttpGet]
         public async Task<IActionResult> GetMenuAsync()
         {
-            UtilitiesHelper objHelper = new UtilitiesHelper();
+            MenuHelper objHelper = new MenuHelper();
             MenuList menuList = null;
             try
             {

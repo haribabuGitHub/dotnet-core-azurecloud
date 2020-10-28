@@ -1,52 +1,50 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useGCLOB" [text]="resources | resource: 'lblUseGC'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="useGCLOB" arialabelledby="lbl_useGCLOB" labelPosition="after"  formControlName="useGCLOB">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useDILOB" [text]="resources | resource: 'lblUseNonOcc'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useDILOB" arialabelledby="lbl_useDILOB" formControlName="useDILOB">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useLCLOB" [text]="resources | resource: 'lblUseLF'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useLCLOB" arialabelledby="lbl_useLCLOB" formControlName="useLCLOB">
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_usePCLOB" [text]="resources | resource: 'lblUsePC'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="usePCLOB" arialabelledby="lbl_usePCLOB" formControlName="usePCLOB">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useVALOB" [text]="resources | resource: 'lblUseVA'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useVALOB" arialabelledby="lbl_useVALOB"  formControlName="useVALOB">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useWCLOB" [text]="resources | resource: 'lblUseWC'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useWCLOB" arialabelledby="lbl_useWCLOB"  formControlName="useWCLOB">
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useHCLOB" [text]="resources | resource: 'lblUseHC'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useHCLOB" arialabelledby="lbl_useHCLOB" formControlName="useHCLOB">
@@ -54,7 +52,6 @@
       </div>
     </div>
   </div>
-
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
 [name]="moduleName"

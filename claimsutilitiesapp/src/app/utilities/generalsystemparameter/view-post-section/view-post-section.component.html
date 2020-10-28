@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblEnblViewpostInf'" id="lbl_rmxVPEnable">
       </dxc-claims-label>
       <div>
@@ -11,7 +11,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_vpapiurl" [text]="resources | resource: 'lblVPAPIURL'"
         [required]="this.parentFormGroup.get('rmxVPEnable').value">
       </dxc-claims-label>
@@ -21,7 +21,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_vpAuthToken" [text]="resources | resource: 'lblVPAuthToken'"
         [required]="this.parentFormGroup.get('rmxVPEnable').value">
       </dxc-claims-label>
@@ -33,6 +33,4 @@
       </div>
     </div>
   </div>
-  
-
 </div>

@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
   <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionMBREnable" [text]="resources | resource: 'lblXybionMBREnable'">
       </dxc-claims-label>
       <div>
@@ -25,16 +25,16 @@
   </div>
 
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblXybionMBRURL'" id="lbl_xybionMBRURL"
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="xybionMBRURL" arialabelledby="lbl_xybionMBRURL"
-          formControlName="xybionMBRURL"></dxc-claims-textinput>
+        <dxc-claims-textinput id="xybionMBRURL" arialabelledby="lbl_xybionMBRURL" formControlName="xybionMBRURL">
+        </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label [text]="resources | resource: 'lblXybionMBRUserName'" id="lbl_xybionMBRUserName"
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
@@ -44,7 +44,7 @@
           formControlName="xybionMBRUserName"></dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label [text]="resources | resource: 'lblXybionMBRPassword'" id="lbl_xybionMBRPassword"
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
@@ -56,10 +56,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
-
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblXybionMBRDownloadStatus'" id="lbl_xybionMBRDownloadStatus"
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-claims-label>
@@ -69,7 +66,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblXybionMBRUploadStatus'" id="lbl_xybionMBRUploadStatus"
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-claims-label>
@@ -79,19 +78,18 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblXybionTPIName'" id="lbl_xybionTPIName"
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="xybionTPIName" arialabelledby="lbl_xybionTPIName"
-          formControlName="xybionTPIName">
+        <dxc-claims-textinput id="xybionTPIName" arialabelledby="lbl_xybionTPIName" formControlName="xybionTPIName">
         </dxc-claims-textinput>
       </div>
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label [text]="resources | resource: 'lblUseXybionDocInf'" id="lbl_useXybionDocumentSystem">
       </dxc-claims-label>
@@ -101,41 +99,38 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
-      <dxc-claims-label [text]="resources | resource: 'lblUseCommonUserForSignin'" id="lbl_useCommonUserForSignin" >
-        </dxc-claims-label>
-        <div>
-          <dxc-claims-checkbox id="xybioncommonUser" labelPosition="after"
-            arialabelledby="lbl_useCommonUserForSignin" formControlName="xybioncommonUser">
-          </dxc-claims-checkbox>
-        </div>
+    <div class="col-md-3">
+      <dxc-claims-label [text]="resources | resource: 'lblUseCommonUserForSignin'" id="lbl_useCommonUserForSignin">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="xybioncommonUser" labelPosition="after" arialabelledby="lbl_useCommonUserForSignin"
+          formControlName="xybioncommonUser">
+        </dxc-claims-checkbox>
       </div>
-  
-      <div class="col-md-4">
-  
-        <dxc-claims-label [text]="resources | resource: 'lblSSOToRedirectToXybion'" id="lbl_useSSOToRedirectToXybion">
-        </dxc-claims-label>
-        <div>
-          <dxc-claims-checkbox id="xybionSSORedirect" labelPosition="after"
-            arialabelledby="lbl_useSSOToRedirectToXybion" formControlName="xybionSSORedirect">
-          </dxc-claims-checkbox>
-        </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-claims-label [text]="resources | resource: 'lblSSOToRedirectToXybion'" id="lbl_useSSOToRedirectToXybion">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="xybionSSORedirect" labelPosition="after" arialabelledby="lbl_useSSOToRedirectToXybion"
+          formControlName="xybionSSORedirect">
+        </dxc-claims-checkbox>
       </div>
-   
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    </div>
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionDocumentBaseUrl" [text]="resources | resource: 'lblXybionDocBaseUrl'"
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-claims-label>
-
       <div>
         <dxc-claims-textinput id="xybionDocumentBaseUrl" arialabelledby="lbl_xybionDocumentBaseUrl"
           formControlName="xybionDocumentBaseUrl">
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionDocumentUserName" [text]="resources | resource: 'lblXybionDocUserName'"
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-claims-label>
@@ -146,20 +141,18 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionDocumentPassword" [text]="resources | resource: 'lblXybionDocPwd'"
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-claims-label>
 
       <div>
-        <dxc-claims-textinput type="password" id="xybionDocumentPassword"
-          arialabelledby="lbl_xybionDocumentPassword" formControlName="xybionDocumentPassword">
+        <dxc-claims-textinput type="password" id="xybionDocumentPassword" arialabelledby="lbl_xybionDocumentPassword"
+          formControlName="xybionDocumentPassword">
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionDocumentQuery" [text]="resources | resource: 'lblXybionDocQueryId'"
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-claims-label>
@@ -169,7 +162,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label id="lbl_xybionDocumentRootFolder" [text]="resources | resource: 'lblXybionDocRootFolder'"
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
@@ -180,7 +173,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
 
       <dxc-claims-label id="lbl_xybionThirdPartIdentifier" [text]="resources | resource: 'lblXybionThirdPartIdentifier'"
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
