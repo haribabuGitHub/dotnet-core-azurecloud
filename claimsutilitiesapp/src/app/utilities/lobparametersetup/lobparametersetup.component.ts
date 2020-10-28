@@ -6,6 +6,7 @@ import { EventEmitter } from 'protractor';
 import { ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { LobparametersetupService } from './helper.service';
+import { Subscription } from 'rxjs';
 enum Tab {
   reserveOptions,
   claimOptions,
@@ -26,6 +27,7 @@ export class LobparametersetupComponent implements OnInit {
   toolbarList: Array<any>;
   isformValid = true;
   isFormDataLoaded = false;
+  settingsSubscription:Subscription;
 
   reserveOptionsList: List<any>;
   claimOptionsList: List<any>;
@@ -78,7 +80,7 @@ export class LobparametersetupComponent implements OnInit {
       this.bindControlOptions(this.resources);
     });
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
-    this.helper.getSettings(this.lobCode).subscribe((response) => {
+    this.settingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
       this.helper.setFormBuilder(response);
       this.bindControl(response);
       this.isFormDataLoaded = true;
@@ -180,4 +182,8 @@ export class LobparametersetupComponent implements OnInit {
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 
+  ngOnDestroy()
+  {
+    this.settingsSubscription.unsubscribe();
+  }
 }

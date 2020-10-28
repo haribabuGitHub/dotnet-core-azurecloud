@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import {LobparametersetupService} from './../helper.service';
 
 @Component({
@@ -10,10 +11,12 @@ import {LobparametersetupService} from './../helper.service';
 export class AutomailmergePrintingSectionComponent implements OnInit {
   printerList: any;
   paperBinList: any;
+  paperbinListSubscription:Subscription;
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  
   constructor(private helper: LobparametersetupService) { }
 
   ngOnInit() {
@@ -43,7 +46,7 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
   getPaperBin(val)
   {
     var printerName = this.printerList.filter(({ value }) => value == val)
-      this.helper.getPaperbinList(printerName[0].label).subscribe((response) => {
+    this.paperbinListSubscription = this.helper.getPaperbinList(printerName[0].label).subscribe((response) => {
         this.paperBinList = response;
       });
   }
@@ -53,6 +56,10 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
       this.printerList = this.helper.printerList;
       this.paperBinList = this.helper.paperBinList;
     }
+  }
+
+  ngOnDestroy() {
+    this.paperbinListSubscription.unsubscribe();
   }
 
 }
