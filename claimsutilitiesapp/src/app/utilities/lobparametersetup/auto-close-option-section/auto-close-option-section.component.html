@@ -4,7 +4,7 @@
             <dxc-claims-label id="lbl_autoCloseTransTypeCodeList" [text]="resources | resource: 'lblAutoClsTransType'"></dxc-claims-label> 
             <div>
             <dxc-claims-code-lookup id="autoCloseTransTypeCodeList" arialabelledby="lbl_autoCloseTransTypeCodeList"
-                [label]="resources.lblAutoClsTransType" [mode]="lookupMode.GRID" [removeiconarialabel]="" [gridmode]="GridModeValues.MODAl"
+                [label]="resources | resource: 'lblAutoClsTransType'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
                 [lookuptype]="lookupType.MULTI" [sourcerequest]="autoCloseTransTypeRequest" [gridstaterequest]="gridStateRequest"
                 [resourcerequest]="resourceRequest" formControlName="autoCloseTransTypeCodeList">
             </dxc-claims-code-lookup>

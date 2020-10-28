@@ -97,7 +97,6 @@ export class LobparametersetupService {
       medicalReserveTypeCodeList: [[{ shortCode: '', desc: '', id: 0 }]],
       useReserveAnalytics: [false],
       claimType: [0],
-      lineOfBusiness: [0],
       errors: [],
       _options: [],
       deceasedPartyValidation: [false],
@@ -108,7 +107,8 @@ export class LobparametersetupService {
       printerName: [''],
       reserveSubTypeMapping: [''],
       toStoreMasterRecoveryCodeMapping: [0],
-      weeksPerMonth: [0]
+      weeksPerMonth: [0],
+      usePolicyInterface: false
     });
     return this.claimsForm;
   }
@@ -242,10 +242,10 @@ export class LobparametersetupService {
   //   return this._reqResource.utilityResource(request);
   // }
 
-  saveSettings(setting): Observable<any> {
+  saveSettings(lob, setting): Observable<any> {
     const request: IRequest = {
-      url: 'LOBParameter',
-      methodtype: EMethod.POST,
+      url: 'lineofbusinesses/' + lob,
+      methodtype: EMethod.PUT,
       body: setting
     };
     return this._reqResource.utilityResource(request);
@@ -253,7 +253,7 @@ export class LobparametersetupService {
 
   getSettings(lob: string): Observable<any> {
     const _request: IRequest = {
-      url: 'LOBParameter/' + lob,
+      url: 'lineofbusinesses/' + lob,
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);
@@ -261,7 +261,7 @@ export class LobparametersetupService {
 
   getPaperbinList(printerName: string): Observable<any> {
     const _request: IRequest = {
-      url: 'LOBParameter/printerPaperSource?printerName=Microsoft Print to PDF',
+      url: 'lineofbusinesses/paperbins?printerName=' + printerName,
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);
@@ -314,7 +314,8 @@ export class LobparametersetupService {
 
   getautoCloseOptionsList(resource) {
     const healthClaimList = List<any>([
-      { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description }
+      { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description },
+      { name: 'paymentOptions', title: resource.lblTABSPaymentDetailOptions.description }
     ]);
     return healthClaimList;
   }
@@ -332,12 +333,5 @@ export class LobparametersetupService {
       { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
     ]);
     return deductiblesList;
-  }
-
-  getPaymentOptionsList(resource) {
-    const paymentOptionsList = List<any>([
-      { name: 'paymentOptions', title: resource.lblTABSPaymentDetailOptions.description },
-    ]);
-    return paymentOptionsList;
   }
 }

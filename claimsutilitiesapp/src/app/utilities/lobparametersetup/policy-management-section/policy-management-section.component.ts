@@ -26,7 +26,7 @@ export class PolicyManagementSectionComponent implements OnInit {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useEnhPol';
-        this.label = this.resources.lblUseEnhPol;
+        this.label = this.resources.lblUseEnhPol.description;
       } else {
         this.isVisible = false;
         this.activateValue = false;

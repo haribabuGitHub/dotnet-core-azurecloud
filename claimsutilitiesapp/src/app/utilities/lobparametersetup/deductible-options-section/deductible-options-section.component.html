@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_calculateDeductiblePayments" [text]="resources | resource : 'lblCalcDedPayments'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="calculateDeductiblePayments"
@@ -8,7 +8,7 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_preventPrintZeroCheck" [text]="resources | resource : 'lblPreventPrintZeroChck'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="preventPrintZeroCheck"
@@ -16,7 +16,7 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_dedRecoveryIdentifierChar" [text]="resources | resource : 'lblAutoDedRecoveryIdChar'"></dxc-claims-label>
             <div>
                 <dxc-claims-textinput (input)="changetoUpperCase('dedRecoveryIdentifierChar')"  id="dedRecoveryIdentifierChar" maxLength="1"
@@ -24,9 +24,7 @@
                 </dxc-claims-textinput>
             </div>
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_manualDedRecoveryIdentifierChar" [text]="resources | resource : 'lblManualDedRecoveryIdChar'"></dxc-claims-label>
             <div>
                 <dxc-claims-textinput id="manualDedRecoveryIdentifierChar" (input)="changetoUpperCase('manualDedRecoveryIdentifierChar')" maxLength="2"
@@ -34,7 +32,9 @@
                 </dxc-claims-textinput>
             </div>
         </div>
-        <div class="col-md-4">
+    </div>
+    <div class="row">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_showRecoveryReserveRowWhenDeductibleIsOn" [text]="resources | resource : 'lblShwRecoveryResrvRowWhenDedIsOn'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="showRecoveryReserveRowWhenDeductibleIsOn"

@@ -1,10 +1,10 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_rsvCollRsvTypeCodeList" [text]="resources | resource : 'lblTABSResCollOptions'"></dxc-claims-label>
             <div>
                 <dxc-claims-code-lookup id="rsvCollRsvTypeCodeList" arialabelledby="lbl_rsvCollRsvTypeCodeList"
-                  [label]="resources | resource : 'lblTABSResCollOptions'" [mode]="lookupMode.GRID" [removeiconarialabel]="" [gridmode]="GridModeValues.MODAl"
+                  [label]="resources | resource : 'lblTABSResCollOptions'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
                   [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveCollectionRequest" [gridstaterequest]="gridStateRequest"
                   [resourcerequest]="resourceRequest" formControlName="rsvCollRsvTypeCodeList">
                 </dxc-claims-code-lookup>

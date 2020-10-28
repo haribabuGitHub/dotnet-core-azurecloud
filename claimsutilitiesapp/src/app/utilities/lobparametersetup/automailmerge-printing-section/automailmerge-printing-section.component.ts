@@ -17,13 +17,6 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
   constructor(private helper: LobparametersetupService) { }
 
   ngOnInit() {
-  //   this.parentFormGroup.get('printerName').valueChanges.subscribe((val) => {
-  //   this.helper.getPaperbinList(val).subscribe((response) => {
-  //     this.paperBinList = response.lstP;
-  //   });
-  // });
-
-
     if(this.parentFormGroup.get('directToPrinter').value){
       this.parentFormGroup.get('printerName').enable();
       this.parentFormGroup.get('paperBinForLetters').enable();
@@ -45,6 +38,14 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
         this.parentFormGroup.get('paperBinForLetters').disable();
       }
     });
+  }
+
+  getPaperBin(val)
+  {
+    var printerName = this.printerList.filter(({ value }) => value == val)
+      this.helper.getPaperbinList(printerName[0].label).subscribe((response) => {
+        this.paperBinList = response;
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {

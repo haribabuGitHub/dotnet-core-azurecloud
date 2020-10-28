@@ -1,14 +1,14 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-4">
-          <dxc-claims-label id="lbl_reservesByClaimType" [text]="resources | resource : 'lblResClaimType'"></dxc-claims-label>
+        <div class="col-md-3">
+          <dxc-claims-label id="lbl_reservesByClaimType" [text]="resources | resource : 'lblSpecifyResClaimType'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="reservesByClaimType"
                     arialabelledby="lbl_reservesByClaimType" formControlName="reservesByClaimType">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4" *ngIf="isClaimTypeVisible">
+        <div class="col-md-3" *ngIf="isClaimTypeVisible">
             <dxc-claims-label id="lbl_claimType" [text]="resources | resource : 'lblClaimType'"></dxc-claims-label>
             <div>
                 <dxc-claims-dropdown id="claimType" arialabelledby="lbl_claimType" sizes="fitContent" margin="small" [options]="claimTypeList"
@@ -16,91 +16,89 @@
                 </dxc-claims-dropdown>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblDedResrvType'"></dxc-claims-label>
             <div>
                 <dxc-claims-code-lookup id="reserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
-                [label]="resources | resource : 'lblDedResrvType'" [mode]="lookupMode.GRID" [removeiconarialabel]="" [gridmode]="GridModeValues.MODAl"
+                [label]="resources | resource : 'lblDedResrvType'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
                 [lookuptype]="lookupType.MULTI" [sourcerequest]="autoAdjustTransTypeRequest" [gridstaterequest]="gridStateRequest"
                 [resourcerequest]="resourceRequest" formControlName="reserveTypeCodeList">
               </dxc-claims-code-lookup>
             </div>
         </div>
+        <div class="col-md-3" *ngIf="ismedicalReserveTypesVisible && this.lobCode == '844'">
+            <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblMedReserves'"></dxc-claims-label>
+             <div>
+                 <dxc-claims-code-lookup id="medicalReserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
+                 [label]="resources | resource : 'lblMedReserves'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                 [lookuptype]="lookupType.MULTI" [sourcerequest]="medicalReserveTypeRequest" [gridstaterequest]="gridStateRequest"
+                 [resourcerequest]="resourceRequest" formControlName="medicalReserveTypeCodeList">
+               </dxc-claims-code-lookup>
+             </div>
+         </div>
     </div>
     <div class="row">
-        <div class="col-md-4" *ngIf="ismedicalReserveTypesVisible && this.lobCode == '844'">
-           <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblMedReserves'"></dxc-claims-label>
-            <div>
-                <dxc-claims-code-lookup id="medicalReserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
-                [label]="resources | resource : 'lblMedReserves'" [mode]="lookupMode.GRID" [removeiconarialabel]="" [gridmode]="GridModeValues.MODAl"
-                [lookuptype]="lookupType.MULTI" [sourcerequest]="medicalReserveTypeRequest" [gridstaterequest]="gridStateRequest"
-                [resourcerequest]="resourceRequest" formControlName="medicalReserveTypeCodeList">
-              </dxc-claims-code-lookup>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblAdjustReservesCheck'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblAdjustnegReserves'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="autoAdjustReserves"
                     arialabelledby="lbl_autoAdjustReserves" formControlName="autoAdjustReserves">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblAutoAdjustPerReserve'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblAutoAdjustNegPerReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="autoAdjustPerReserve"
                     arialabelledby="lbl_autoAdjustPerReserve" formControlName="autoAdjustPerReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>
+        <div class="col-md-3" *ngIf="isAutomaticVisible">
+            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-claims-label>
+           <div>
+               <dxc-claims-dropdown id="autoAdjustReserveOptions" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
+                   formControlName="autoAdjustReserveOptions">
+               </dxc-claims-dropdown>
+           </div>
+       </div>
+       <div class="col-md-3" *ngIf="isAutomaticVisible">
+           <dxc-claims-label id="lbl_autoAdjustReservePercent" [text]="resources | resource : 'autoAdjustReserve_option2'"></dxc-claims-label>
+           <div>
+               <dxc-claims-textinput id="autoAdjustReservePercent"
+                   arialabelledby="lbl_autoAdjustReservePercent" type="number"
+                   formControlName="autoAdjustReservePercent">
+               </dxc-claims-textinput>
+           </div>
+       </div>
     </div>
     <div class="row">
-        <div class="col-md-4" *ngIf="isAutomaticVisible">
-             <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-claims-label>
-            <div>
-                <dxc-claims-dropdown id="autoAdjustReserveOptions" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
-                    formControlName="autoAdjustReserveOptions">
-                </dxc-claims-dropdown>
-            </div>
-        </div>
-        <div class="col-md-4" *ngIf="isAutomaticVisible">
-            <dxc-claims-label id="lbl_autoAdjustReservePercent" [text]="resources | resource : 'autoAdjustReserve_option2'"></dxc-claims-label>
-            <div>
-                <dxc-claims-textinput id="autoAdjustReservePercent"
-                    arialabelledby="lbl_autoAdjustReservePercent" type="number"
-                    formControlName="autoAdjustReservePercent">
-                </dxc-claims-textinput>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_checkInsufficientReserve" [text]="resources | resource : 'lblchkInsuff'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_checkInsufficientReserve" [text]="resources | resource : 'lblchkInsuffReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="checkInsufficientReserve"
                     arialabelledby="lbl_checkInsufficientReserve" formControlName="checkInsufficientReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_enableDiaryForReserve" [text]="resources | resource : 'lblchkEnableDiary'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_enableDiaryForReserve" [text]="resources | resource : 'lblEnableDiaryInsuffReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="enableDiaryForReserve"
                     arialabelledby="lbl_enableDiaryForReserve" formControlName="enableDiaryForReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_enableDiaryForAutoChecks" [text]="resources | resource : 'lblchkEnableDiaryForAutoChecks'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_enableDiaryForAutoChecks" [text]="resources | resource : 'lblEnableDiaryAutoCheck'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="enableDiaryForAutoChecks"
                     arialabelledby="lbl_enableDiaryForAutoChecks" formControlName="enableDiaryForAutoChecks">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_checkInsufficientReserveAutoCheck" [text]="resources | resource : 'lblchkInsuffAutoPay'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_checkInsufficientReserveAutoCheck" [text]="resources | resource : 'lblchkInsuffAutoCheck'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="checkInsufficientReserveAutoCheck"
                     arialabelledby="lbl_checkInsufficientReserveAutoCheck"
@@ -110,24 +108,24 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_noNegativeReserve" [text]="resources | resource : 'lblNoResAdjBelowZero'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_noNegativeReserve" [text]="resources | resource : 'lbldoNotAllowNegReserveAdjustment'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="noNegativeReserve"
                     arialabelledby="lbl_noNegativeReserve" formControlName="noNegativeReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_preventCollectionsForReserve" [text]="resources | resource : 'lblPreventCollectionForAllRsvTypes'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_preventCollectionsForReserve" [text]="resources | resource : 'lblPreCollNonRecallClaims'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForReserve"
                     arialabelledby="lbl_preventCollectionsForReserve" formControlName="preventCollectionsForReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_preventCollectionsForPerReserve" [text]="resources | resource : 'lblPreventCollectionForPerRsvTypes'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_preventCollectionsForPerReserve" [text]="resources | resource : 'lblPreCollNonRecallClaimsPerRes'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForPerReserve"
                     arialabelledby="lbl_preventCollectionsForPerReserve"
@@ -135,18 +133,18 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_allocateAutoChecks" [text]="resources | resource : 'lblallocatefundsauto'"></dxc-claims-label>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_allocateAutoChecks" [text]="resources | resource : 'lblAllocateResAutoCheck'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="allocateAutoChecks"
                     arialabelledby="lbl_allocateAutoChecks" formControlName="allocateAutoChecks">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-4">
-            <dxc-claims-label id="lbl_displayReserveAllocation" [text]="resources | resource : 'lbldisplayallocation'"></dxc-claims-label>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_displayReserveAllocation" [text]="resources | resource : 'lbldisplayAlloSummary'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="displayReserveAllocation"
                     arialabelledby="lbl_displayReserveAllocation" formControlName="displayReserveAllocation">

@@ -868,5 +868,14 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/PaymentOptions/DisablePaymentDateValidation")]
         public bool DisablePaymentDateValidation { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether [DisablePaymentDateValidation].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [DisablePaymentDateValidation]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/UsePolicyInterface")]
+        public bool UsePolicyInterface { get; set; }
     }
 }

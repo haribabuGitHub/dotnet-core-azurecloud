@@ -1090,6 +1090,9 @@ namespace Claims.Application.RMUtilities
                             objElemTemp = objDOM.CreateElement("UseReserveAnalytics");
                             objElemTemp.InnerText = objSysSettings.ODGRCENABLE.ToString();
                             objElemParent.AppendChild(objElemTemp);
+                            objElemTemp = objDOM.CreateElement("UsePolicyInterface");
+                            objElemTemp.InnerText = objSysSettings.UsePolicyInterface.ToString();
+                            objElemParent.AppendChild(objElemTemp);
                             objElemTemp = objDOM.CreateElement("DirectToPrinter");
                             objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DIRECT_TO_PRINTER"));
                             objElemParent.AppendChild(objElemTemp);
