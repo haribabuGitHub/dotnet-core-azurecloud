@@ -28,14 +28,14 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
         /// <param name="defautlTableName">Defautl TableName.</param>
         /// <param name="tableName">TableName.</param>
         /// <param name="recordId">RecordId.</param>
-        /// <param name="overrideControllerName">overrideControllerName.</param>
-        public ModuleAuthorizeAttribute(string permissionType = "", string defautlTableName = "DefaultTableName", string tableName = "TableName", string recordId = "RecordId", string overrideControllerName = "")
+        /// <param name="smsFunctionName">smsFunctionName.</param>
+        public ModuleAuthorizeAttribute(string permissionType = "", string defautlTableName = "DefaultTableName", string tableName = "TableName", string recordId = "RecordId", string smsFunctionName = "")
         {
             this.PermissionType = permissionType;
             this.DefautlTableName = defautlTableName;
             this.TableName = tableName;
             this.RecordId = recordId;
-            this.OverrideControllerName = overrideControllerName;
+            this.SMSFunctionName = smsFunctionName;
         }
 
         /// <summary>
@@ -72,6 +72,6 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
         /// <summary>
         /// Gets or sets Override Controller Name.
         /// </summary>
-        public string OverrideControllerName { get; set; }
+        public string SMSFunctionName { get; set; }
     }
 }

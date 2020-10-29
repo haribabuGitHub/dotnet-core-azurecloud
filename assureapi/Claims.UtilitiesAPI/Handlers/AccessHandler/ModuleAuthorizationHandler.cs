@@ -200,7 +200,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             {
                 UtilitiesHelper utilityHelper = new UtilitiesHelper();
                 this.authorizeHelper = new ModuleAuthorizeHelper();
-                string smsFuncName = string.IsNullOrEmpty(accessTypeAttribute.OverrideControllerName) ? controllerActionDescriptor.ControllerName.ToLower() : accessTypeAttribute.OverrideControllerName.ToLower();
+                string smsFuncName = string.IsNullOrEmpty(accessTypeAttribute.SMSFunctionName) ? controllerActionDescriptor.ControllerName.ToLower() : accessTypeAttribute.SMSFunctionName.ToLower();
                 string actionName = controllerActionDescriptor.ActionName.ToLower();
                 this.oSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
                 string funcName = string.Empty;
