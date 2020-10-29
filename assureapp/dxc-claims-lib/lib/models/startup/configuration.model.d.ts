@@ -137,7 +137,8 @@ export declare enum EFieldsType {
     dropdown = 2,
     textInput = 3,
     dxcDate = 4,
-    checkbox = 5
+    checkbox = 5,
+    textArea = 6
 }
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;
@@ -179,6 +180,13 @@ export interface ITextInputProperties extends IFieldsBaseProperties {
     margin?: any;
     size?: string;
     type?: string;
+}
+export interface ITextAreaInputProperties extends IFieldsBaseProperties {
+    id: string;
+    autosizeMaxRows: number;
+    autosizeMinRows: number;
+    textareaAutosize?: boolean;
+    value: string;
 }
 export interface IDateProperties extends IFieldsBaseProperties {
     format: string;
