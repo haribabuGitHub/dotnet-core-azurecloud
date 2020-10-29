@@ -121,11 +121,6 @@ namespace Claims.UtilitiesAPI.Helpers
     }
 
     /// <summary>
-    /// LOB Code Values.
-    /// </summary>
-    
-
-    /// <summary>
     /// Helper Class for Utilities.
     /// </summary>
     internal class UtilitiesHelper

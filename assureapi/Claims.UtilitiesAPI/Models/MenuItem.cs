@@ -20,7 +20,6 @@
         /// </summary>
         public string SystemName { get; set; }
 
-
         /// <summary>
         /// Gets or sets System Module Name.
         /// </summary>

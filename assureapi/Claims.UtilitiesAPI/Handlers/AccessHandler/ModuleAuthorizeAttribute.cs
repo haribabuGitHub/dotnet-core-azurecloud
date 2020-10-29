@@ -28,14 +28,14 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
         /// <param name="defautlTableName">Defautl TableName.</param>
         /// <param name="tableName">TableName.</param>
         /// <param name="recordId">RecordId.</param>
-        /// <param name="overrideController">overrideController.</param>
-        public ModuleAuthorizeAttribute(string permissionType = "", string defautlTableName = "DefaultTableName", string tableName = "TableName", string recordId = "RecordId", string overrideController = "")
+        /// <param name="overrideControllerName">overrideControllerName.</param>
+        public ModuleAuthorizeAttribute(string permissionType = "", string defautlTableName = "DefaultTableName", string tableName = "TableName", string recordId = "RecordId", string overrideControllerName = "")
         {
             this.PermissionType = permissionType;
             this.DefautlTableName = defautlTableName;
             this.TableName = tableName;
             this.RecordId = recordId;
-            this.OverrideController = overrideController;
+            this.OverrideControllerName = overrideControllerName;
         }
 
         /// <summary>
@@ -72,6 +72,6 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
         /// <summary>
         /// Gets or sets Override Controller Name.
         /// </summary>
-        public string OverrideController { get; set; }
+        public string OverrideControllerName { get; set; }
     }
 }

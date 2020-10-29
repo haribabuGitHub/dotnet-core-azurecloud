@@ -77,7 +77,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>General Claim Parameter Settings.</returns>
         [Route("GC", Name = "generalclaimparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "generalclaimparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "generalclaimparameter")]
         public IActionResult GetGeneralClaimParameter()
         {
             XElement xmlTemplate = null;
@@ -102,7 +102,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Health Claim Parameter Settings.</returns>
         [Route("HC", Name = "healthclaimparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "healthclaimparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "healthclaimparameter")]
         public IActionResult GetHealthClaimParameter()
         {
             XElement xmlTemplate = null;
@@ -126,7 +126,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Life Claim Parameter Settings.</returns>
         [Route("LC", Name = "lifeclaimparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "lifeclaimparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "lifeclaimparameter")]
         public IActionResult GetLifeClaimParameter()
         {
             XElement xmlTemplate = null;
@@ -150,7 +150,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Non-Occupational Parameter.</returns>
         [Route("DI", Name = "nonoccparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "nonoccparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "nonoccparameter")]
         public IActionResult GetNonoccupationalParameter()
         {
             XElement xmlTemplate = null;
@@ -174,7 +174,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Property Claim Parameter Settings.</returns>
         [Route("PC", Name = "propertyclaimparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "propertyclaimparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "propertyclaimparameter")]
         public IActionResult GetPropertyClaimParameter()
         {
             XElement xmlTemplate = null;
@@ -198,7 +198,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Vehicle Settings.</returns>
         [Route("VA", Name = "vehicleclaimparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "vehicleclaimparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "vehicleclaimparameter")]
         public IActionResult GetVehicleParameter()
         {
             XElement xmlTemplate = null;
@@ -222,7 +222,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Worker's Compenstation Parameter Settings.</returns>
         [Route("WC", Name = "workercompparameter_view")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", overrideController: "workercompparameter")]
+        [ModuleAuthorize(permissionType: "view", overrideControllerName: "workercompparameter")]
         public IActionResult GetWorkerCompenstationParameter()
         {
             XElement xmlTemplate = null;
@@ -247,7 +247,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>General Claim Parameter Setting.</returns>
         [Route("GC", Name = "generalclaimparameter_update")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", overrideController: "generalclaimparameter")]
+        [ModuleAuthorize(permissionType: "update", overrideControllerName: "generalclaimparameter")]
         public IActionResult SaveGeneralClaimParameter([FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
@@ -271,7 +271,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Health Claim Parameter Setting.</returns>
         [Route("HC", Name = "healthclaimparameter_update")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", overrideController: "healthclaimparameter")]
+        [ModuleAuthorize(permissionType: "update", overrideControllerName: "healthclaimparameter")]
         public IActionResult SaveHealthClaimParameter([FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
@@ -295,7 +295,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>LobParameter Setting.</returns>
         [Route("LC", Name = "lifeclaimparameter_update")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", overrideController: "lifeclaimparameter")]
+        [ModuleAuthorize(permissionType: "update", overrideControllerName: "lifeclaimparameter")]
         public IActionResult SaveLifeClaimParameter([FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
@@ -319,7 +319,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>LobParameter Setting.</returns>
         [Route("DI", Name = "nonoccparameter_update")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", overrideController: "nonoccparameter")]
+        [ModuleAuthorize(permissionType: "update", overrideControllerName: "nonoccparameter")]
         public IActionResult SaveNonOccuptionalParameter([FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
@@ -343,7 +343,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>LobParameter Setting.</returns>
         [Route("PC", Name = "propertyclaimparameter_update")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", overrideController: "propertyclaimparameter")]
+        [ModuleAuthorize(permissionType: "update", overrideControllerName: "propertyclaimparameter")]
         public IActionResult SavePropertyClaimParameter([FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
@@ -367,7 +367,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Worker's Compenstation Parameter Setting.</returns>
         [Route("WC", Name = "workercompparameter_update")]
         [HttpPut]
-        [ModuleAuthorize(permissionType: "update", overrideController: "workercompparameter")]
+        [ModuleAuthorize(permissionType: "update", overrideControllerName: "workercompparameter")]
         public IActionResult SaveWorkerCompenstationParameter([FromBody]LOBParameter lobParameter)
         {
             XElement xmlTemplate = null;
