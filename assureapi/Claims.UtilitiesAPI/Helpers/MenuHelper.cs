@@ -64,9 +64,59 @@ namespace Claims.UtilitiesAPI.Helpers
     internal class MenuHelper
     {
         /// <summary>
+        /// General Claim Func Id.
+        /// </summary>
+        private const int GCFUNCID = 430000;
+
+        /// <summary>
+        /// Health Claim Function Id.
+        /// </summary>
+        private const int HCFUNCID = 440000;
+
+        /// <summary>
+        /// Life Claim Function Id.
+        /// </summary>
+        private const int LCFUNCID = 510000;
+
+        /// <summary>
+        /// Non Occ Claim Function Id.
+        /// </summary>
+        private const int DIFUNCID = 460000;
+
+        /// <summary>
+        /// Property Claim Function Id.
+        /// </summary>
+        private const int PCFUNCID = 470000;
+
+        /// <summary>
+        /// Vichle Accident Function Id.
+        /// </summary>
+        private const int VAFUNCID = 480000;
+
+        /// <summary>
+        /// Worker's Comp Function Id.
+        /// </summary>
+        private const int WCFUNCID = 490000;
+
+        /// <summary>
+        /// Payment Parameter Func Id.
+        /// </summary>
+        private const int PAYMENTFUNCID = 420000;
+
+        /// <summary>
+        /// General System Parameter Func Id.
+        /// </summary>
+        private const int GSPFUNCID = 410000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
+
+        /// <summary>
+        /// Hosting Env.
+        /// </summary>
+        private IWebHostEnvironment hostingEnv;
 
         /// <summary>
         /// xDoc.
@@ -74,60 +124,13 @@ namespace Claims.UtilitiesAPI.Helpers
         private XDocument xDoc = null;
 
         /// <summary>
-        /// General Claim Func Id.
+        /// Gets Menu List.
         /// </summary>
-        private const int GCFuncId = 430000;
-
-        /// <summary>
-        /// Health Claim Function Id.
-        /// </summary>
-        private const int HCFuncId = 440000;
-
-        /// <summary>
-        /// Life Claim Function Id.
-        /// </summary>
-        private const int LCFuncId = 450000;
-
-        /// <summary>
-        /// Non Occ Claim Function Id.
-        /// </summary>
-        private const int DIFuncId = 460000;
-
-        /// <summary>
-        /// Property Claim Function Id.
-        /// </summary>
-        private const int PCFuncId = 470000;
-
-        /// <summary>
-        /// Vichle Accident Function Id.
-        /// </summary>
-        private const int VAFuncId = 480000;
-
-        /// <summary>
-        /// Worker's Comp Function Id.
-        /// </summary>
-        private const int WCFuncId = 490000;
-
-        /// <summary>
-        /// Payment Parameter Func Id.
-        /// </summary>
-        private const int PaymentFuncId = 420000;
-
-        /// <summary>
-        /// General System Parameter Func Id.
-        /// </summary>
-        private const int GSPFuncId = 410000;
-
-        /// <summary>
-        /// Funds Function Id.
-        /// </summary>
-        private const int FUNDSFuncId = 420000;
-
-        /// <summary>
-        /// Hosting Env.
-        /// </summary>
-        private IWebHostEnvironment hostingEnv;
-
+        /// <param name="hosting">hosting.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configKeys">configKeys.</param>
+        /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <returns>Menu List.</returns>
         internal MenuList GetMenu(IWebHostEnvironment hosting, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             MenuList menuList = new MenuList();
@@ -173,9 +176,9 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// Is Allowed Permission.
         /// </summary>
-        /// <param name="systemModuleName"></param>
-        /// <param name="objSettings"></param>
-        /// <returns></returns>
+        /// <param name="systemModuleName">systemModuleName.</param>
+        /// <param name="objSettings">objSettings.</param>
+        /// <returns>Is Allowed.</returns>
         private bool IsAllowed(string systemModuleName, SysSettings objSettings, UserLogin userLogin)
         {
             bool isAllowed = default(bool);
@@ -184,31 +187,31 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 case "claimgc":
                     isAllowed = objSettings.UseGCLOB
-                        && objHelper.GetSecuritySettings(GCFuncId, 1, userLogin.ClientId, userLogin);
+                        && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "claimhc":
-                    isAllowed = objSettings.UseHCLOB && objHelper.GetSecuritySettings(HCFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objSettings.UseHCLOB && objHelper.GetSecuritySettings(HCFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "claimlc":
-                    isAllowed = objSettings.UseLCLOB && objHelper.GetSecuritySettings(LCFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objSettings.UseLCLOB && objHelper.GetSecuritySettings(LCFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "claimdi":
-                    isAllowed = objSettings.UseDILOB && objHelper.GetSecuritySettings(DIFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objSettings.UseDILOB && objHelper.GetSecuritySettings(DIFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "claimpc":
-                    isAllowed = objSettings.UsePCLOB && objHelper.GetSecuritySettings(PCFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objSettings.UsePCLOB && objHelper.GetSecuritySettings(PCFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "claimva":
-                    isAllowed = objSettings.UseVALOB && objHelper.GetSecuritySettings(VAFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objSettings.UseVALOB && objHelper.GetSecuritySettings(VAFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "claimwc":
-                    isAllowed = objSettings.UseWCLOB && objHelper.GetSecuritySettings(PCFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objSettings.UseWCLOB && objHelper.GetSecuritySettings(WCFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "paymentparametersetup":
-                    isAllowed = objHelper.GetSecuritySettings(PaymentFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objHelper.GetSecuritySettings(PAYMENTFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "generalsystemparametersetup":
-                    isAllowed = objHelper.GetSecuritySettings(GSPFuncId, 1, userLogin.ClientId, userLogin);
+                    isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 default:
                     isAllowed = true;

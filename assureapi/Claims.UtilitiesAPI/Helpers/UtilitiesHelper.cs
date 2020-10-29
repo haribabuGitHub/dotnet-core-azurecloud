@@ -131,21 +131,6 @@ namespace Claims.UtilitiesAPI.Helpers
     internal class UtilitiesHelper
     {
         /// <summary>
-        /// Lock Object.
-        /// </summary>
-        private static readonly object LockObject = new object();
-
-        /// <summary>
-        /// xDoc.
-        /// </summary>
-        private XDocument xDoc = null;
-
-        /// <summary>
-        /// Hosting Env.
-        /// </summary>
-        private IWebHostEnvironment hostingEnv;
-
-        /// <summary>
         /// Sets CodeList Details.
         /// </summary>
         /// <param name="sourceCode">Code Id List.</param>
