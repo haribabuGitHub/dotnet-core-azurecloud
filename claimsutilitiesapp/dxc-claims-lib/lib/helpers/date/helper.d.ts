@@ -12,7 +12,7 @@ export declare class Helper {
     convertDateToControlFormat(date: string, userFormat: string): string;
     convertDateToUserFormat(dateValue: Date): string;
     convertDateToUserFormatString(dateValue: string): string;
-    dateLostFocus(dateValue: string, userFormat: string): string;
+    dateLostFocus(dateValue: any, userFormat: string): string;
     private Get4DigitYear;
     getSystemOverrideDate(): Date;
 }

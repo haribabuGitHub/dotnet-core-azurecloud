@@ -26,6 +26,7 @@ export declare class TextinputComponent implements OnInit, ControlValueAccessor 
     type: string;
     id: string;
     arialabelledby: string;
+    allowDecimalValue: boolean;
     onClickSuffix: EventEmitter<any>;
     onClickPrefix: EventEmitter<any>;
     onChange: EventEmitter<any>;

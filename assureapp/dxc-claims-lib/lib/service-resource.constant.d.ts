@@ -5,11 +5,11 @@ export declare const baseUsersPath = "users";
 export declare const baseGroupsPath = "groups";
 export declare const tpacodemappingURL = "generalsystemparameter/tpacodemappings";
 export declare const tpacodemappingdeleteURL = "generalsystemparameter/tpacodemappings/{tpaId}";
-export declare const scheduledateURL = "paymentparameter/scheduledate";
-export declare const scheduledatedeleteURL = "paymentparameter/scheduledate/{scheduleId}";
-export declare const financialkeyURL = "paymentparameter/financialkey";
-export declare const financialkeyControlDataURL = "paymentparameter/financialkey/financialData/{lobId}";
-export declare const financialkeydeleteURL = "paymentparameter/financialkey/{rowid}";
+export declare const scheduledateURL = "paymentparameter/scheduledates";
+export declare const scheduledatedeleteURL = "paymentparameter/scheduledates/{scheduleId}";
+export declare const financialkeyURL = "paymentparameter/financialkeys/{keyId}";
+export declare const financialkeyControlDataURL = "paymentparameter/lineofbusiness/{lobId}/financialcriterias";
+export declare const financialkeydeleteURL = "paymentparameter/financialkeys/{rowId}";
 export declare const financiallistURL = "paymentparameter/financialkeys";
 export declare enum ServiceRequest {
     CLAIMSERVER = "CLAIMSERVER",

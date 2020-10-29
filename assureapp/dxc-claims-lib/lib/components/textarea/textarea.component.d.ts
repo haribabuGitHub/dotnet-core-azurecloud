@@ -7,6 +7,8 @@ export declare class TextareaComponent implements ControlValueAccessor {
     textareaAutosize: boolean;
     value: string;
     valueChange: EventEmitter<string>;
+    arialabelledby: string;
+    label: String;
     disabled: boolean;
     onTouched: () => void;
     onChangeRegister: (val: any) => void;

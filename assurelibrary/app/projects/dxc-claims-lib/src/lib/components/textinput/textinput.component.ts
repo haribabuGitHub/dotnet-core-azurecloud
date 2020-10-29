@@ -47,7 +47,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   @Input() public type = 'text';
   @Input() id: string;
   @Input() arialabelledby: string;
-
+  @Input() allowDecimalValue = false;
   @Output() public onClickSuffix: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onClickPrefix: EventEmitter<any> = new EventEmitter<any>();
   @Output() public onChange: EventEmitter<any> = new EventEmitter<any>();
