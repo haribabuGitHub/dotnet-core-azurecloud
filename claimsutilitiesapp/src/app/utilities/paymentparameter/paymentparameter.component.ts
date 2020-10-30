@@ -67,8 +67,15 @@ export class PaymentparameterComponent implements OnInit {
       this.resources = response._embedded.pageResources;
     });
     this.helper.getSettings().subscribe((response) => {
+      if (response._options && response._options.links) {
+        this.toolbarList = [];
+        response._options.links.forEach(link => {
+          this.toolbarList.push(link);
+        });
+      }
       this.bindControlOptions(this.resources);
       this.helper.setFormBuilder(response);
+
       this.bindControl(response);
       this.setControlCustomProperties();
       this.isFormDataLoaded = true

@@ -20,6 +20,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -374,8 +375,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="getControlData">is GetControlData.</param>
         /// <param name="setControlData">is SetControlData.</param>
         /// <param name="viewModel">viewModel.</param>
+        /// <param name="smsFunctionName">smsFunctionName.</param>
         /// <returns>true if success false is failure.</returns>
-        protected bool CallCWS(string functionName, XElement oMessageElement, out string sCWSresponse, bool getControlData, bool setControlData, ViewModel viewModel)
+        protected bool CallCWS(string functionName, XElement oMessageElement, out string sCWSresponse, bool getControlData, bool setControlData, ViewModel viewModel, string smsFunctionName = "")
         {
             sCWSresponse = string.Empty;
             if (oMessageElement == null)
@@ -401,7 +403,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 this.BindDataToControl(oMessageRespElement, viewModel);
             }
 
-            viewModel.Options = this.CreateAccessLinks();
+            viewModel.Options = this.CreateAccessLinks(smsFunctionName);
             return true;
         }
 
@@ -1311,7 +1313,7 @@ namespace Claims.UtilitiesAPI.Controllers
             return doc.OuterXml;
         }
 
-        private Claims.UtilitiesAPI.Models.Options CreateAccessLinks()
+        private Claims.UtilitiesAPI.Models.Options CreateAccessLinks(string smsFunctionName)
         {
             Claims.UtilitiesAPI.Models.Options options = new Claims.UtilitiesAPI.Models.Options();
             Link link = null;
@@ -1321,7 +1323,8 @@ namespace Claims.UtilitiesAPI.Controllers
 
             try
             {
-                var permissionNodeName = utilityHelper.GetSecurityPrefix(this.ControllerContext.ActionDescriptor.ControllerName, this.RouteData, this.UserLogin);
+                string smsFuncName = string.IsNullOrEmpty(smsFunctionName) ? this.ControllerContext.ActionDescriptor.ControllerName.ToLower() : smsFunctionName.ToLower();
+                var permissionNodeName = utilityHelper.GetSecurityPrefix(smsFuncName, this.RouteData, this.UserLogin);
                 var parentNode = this.SecurityPermissionsDoc.Descendants().Where(e => e.Attribute("funcid") != null && e.Name == permissionNodeName.ToLower()).Select(e => e);
                 var permissionNodes = parentNode.Descendants().Where(p => p.Name == "item").Select(q => q).ToDictionary(e => utilityHelper.Path(e), e => e.Attribute("funcid").Value);
 
@@ -1329,7 +1332,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 {
                     if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
                     {
-                        string httpVerb = this.actionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == this.ControllerContext.ActionDescriptor.ControllerName && p.AttributeRouteInfo.Name == entry.Key)
+                        string httpVerb = this.actionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == smsFuncName && p.AttributeRouteInfo.Name == entry.Key)
                                      .Select(a => new
                                      {
                                          HttpMethods = string.Join(", ", a.ActionConstraints?.OfType<HttpMethodActionConstraint>().SingleOrDefault()?.HttpMethods ?? new string[] { "any" }),
