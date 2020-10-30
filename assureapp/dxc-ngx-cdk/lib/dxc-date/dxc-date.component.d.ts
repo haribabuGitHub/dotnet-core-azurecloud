@@ -1,4 +1,4 @@
-import { OnChanges, EventEmitter, OnInit, SimpleChanges } from "@angular/core";
+import { OnChanges, EventEmitter, OnInit, SimpleChanges, ElementRef } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 import { CssUtils } from "../utils";
 import { MatCalendar } from '@angular/material/datepicker';
@@ -33,11 +33,12 @@ export declare class DxcDateComponent implements OnChanges, OnInit {
     calendarDynamicStyle: any;
     _dxcTrigger: MdePopoverTrigger;
     _dxcCalendar: MatCalendar<Moment>;
+    _calendarElemRef: ElementRef;
     private _sizes;
     private _isOpenClicked;
     private _isCalendarOpened;
     private _isSelectingDate;
-    constructor(utils: CssUtils);
+    constructor(utils: CssUtils, elem: ElementRef);
     private calculateComponentValues;
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
