@@ -131,30 +131,9 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
     isApplyChangeEvent: false
   };
 
-  /* printDistributionField: IDropdownProperties = {
-    theme: 'light',
-    multiple: false,
-    valueProperty: 'value',
-    viewValue: 'option',
-    disableRipple: false,
-    iconPosition: '',
-    margin: '',
-    disabled: false,
-    readonly: false,
-    label: 'option',
-    style: '',
-    visible: false,
-    required: true,
-    name: 'value',
-    options: [],
-    fieldType: EFieldsType.dropdown,
-    isApplyChangeEvent: false
-  }; */
-
   upsertFields: List<IFieldsBaseProperties> = List([
     this.distributionTypeField,
     this.printOptionField,
-    //this.printDistributionField
   ]);
 
   customColumnRenderer(data) {
