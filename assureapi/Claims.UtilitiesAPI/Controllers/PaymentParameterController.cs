@@ -11,6 +11,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Hosting;
@@ -75,8 +76,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// Gets the Payment Parameter Setup.
         /// </summary>
         /// <returns>The Payment Parameter Setup.</returns>
-        [Route("")]
+        [Route("", Name = "paymentparameter_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetPaymentParameter()
         {
             XElement xmlTemplate = null;
@@ -101,6 +103,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>The saved Payment Parameter Setup.</returns>
         [Route("")]
         [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SavePaymentParameter([FromBody]PaymentParameter objPaymentParameter)
         {
             XElement xmlTemplate = null;

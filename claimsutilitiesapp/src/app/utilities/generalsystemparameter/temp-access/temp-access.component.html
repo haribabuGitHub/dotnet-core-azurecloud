@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useTempAccess" [text]="resources | resource: 'lblUseTempAccess'"></dxc-claims-label>
       <span *ngIf= "tempAccessMode === -2" class="font-styling label-span-position">
         ({{resources | resource: 'lblRemaining'}} {{parentFormGroup.get('tempAccessCount').value.split(':')[0]}} {{resources | resource: 'lblOf'}}

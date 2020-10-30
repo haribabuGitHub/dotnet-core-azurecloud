@@ -1,17 +1,15 @@
 <div class="form-group" [formGroup]="parentFormGroup">
-
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblDteStmpFreeTxt'" id="lbl_dateStampText">
       </dxc-claims-label>
-
       <div>
         <dxc-claims-checkbox labelPosition="after" id="dateStampText" arialabelledby="lbl_dateStampText"
           formControlName="dateStampText">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblFrzFreeTxtEntrs'" id="lbl_freezeFreeText">
       </dxc-claims-label>
 
@@ -21,7 +19,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label [text]="resources | resource: 'lblRvkEdtDtStmpArea'" id="lbl_allowEditDateStamp">
       </dxc-claims-label>
@@ -32,18 +30,17 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblFrzEvtDesc'" id="lbl_freezEventDesc"></dxc-claims-label>
-
       <div>
         <dxc-claims-checkbox formControlName="freezEventDesc" labelPosition="after" id="freezEventDesc"
           arialabelledby="lbl_freezEventDesc">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
 
       <dxc-claims-label [text]="resources | resource: 'lblLocDesc'" id="lbl_dateEventDesc"></dxc-claims-label>
 
@@ -53,7 +50,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblFrzLocDesc'" id="lbl_freezLocDesc"></dxc-claims-label>
 
       <div>
@@ -62,19 +59,18 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblUseLgcyCommnts'" id="lbl_useLegacyComments">
       </dxc-claims-label>
-
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useLegacyComments"
           arialabelledby="lbl_useLegacyComments" formControlName="useLegacyComments">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
 
       <dxc-claims-label [text]="resources | resource: 'lblFrzSuppFreeTxt'" id="lbl_freezeSuppFreeText">
       </dxc-claims-label>
@@ -85,7 +81,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblFrzPay2theOrdof'" id="lbl_freezePayOrderFreeText">
       </dxc-claims-label>
 
@@ -95,9 +91,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblShwDteStmpOnHTML'" id="lbl_dateStampHTMLText">
       </dxc-claims-label>
 
@@ -107,7 +101,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblSetMemoHght'" id="lbl_memoHeight"></dxc-claims-label>
 
       <div class="displayrow">
@@ -125,5 +119,5 @@
     </div>
   </div>
 </div>
-<app-memoheight *ngIf="ismemoVisible" [memoresources]="memoresources"  [memoheightval]="memoheightval" 
+<app-memoheight *ngIf="ismemoVisible" [memoresources]="memoresources"  [memoheightval]="memoheightval"
   isCloseVisible="true"  (onClose)="closeClick($event)"></app-memoheight>

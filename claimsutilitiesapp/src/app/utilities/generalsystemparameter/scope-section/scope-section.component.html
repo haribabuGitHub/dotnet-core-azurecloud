@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
 
       <dxc-claims-label id="lbl_useScope" [text]="resources | resource: 'lblUseScope'">
       </dxc-claims-label>
@@ -12,7 +12,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_scopeUrl" [text]="resources | resource: 'lblScopeUrl'"
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-claims-label>
@@ -22,8 +22,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
-
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_eventTypeCode" [text]="resources | resource: 'lblEventType'"
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-claims-label>
@@ -35,7 +34,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblEventStatus'" id="lbl_eventStatusCode"
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-claims-label>
@@ -47,9 +46,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblDepartment'" id="lbl_departmentCode"
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-claims-label>
@@ -63,7 +60,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblCreateClaim'" id="lbl_createClaim">
       </dxc-claims-label>
       <div>
@@ -74,7 +71,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblClaimLob'" id="lbl_claimLob"
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-claims-label>
@@ -84,7 +81,7 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblPolicyLobCode'" id="lbl_policyLobCode"
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-claims-label>
@@ -96,7 +93,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblClaimTypeCode'" id="lbl_claimTypeCode"
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-claims-label>
@@ -108,9 +105,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblClaimStatus'" id="lbl_claimStatusCode"
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-claims-label>

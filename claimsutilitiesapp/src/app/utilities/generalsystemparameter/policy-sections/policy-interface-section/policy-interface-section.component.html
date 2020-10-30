@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
   <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_usePolicyInterface" [text]="resources | resource: 'lblUsePolicySysInf'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="usePolicyInterface" arialabelledby="lbl_usePolicyInterface"
@@ -9,17 +9,16 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_allowPolicySearch" [text]="resources | resource: 'lblAllowIntPolicySrch'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="allowPolicySearch" arialabelledby="lbl_allowPolicySearch"  formControlName="allowPolicySearch">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_noReqFieldsForPolicySearch" [text]="resources | resource: 'lblNoReqFields'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="noReqFieldsForPolicySearch" arialabelledby="lbl_noReqFieldsForPolicySearch"
@@ -27,7 +26,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_policySearchCount" [text]="resources | resource: 'lblFetchRcrdPolicySrch'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput type="number" (onBlur)="onChange('policySearchCount',this.parentFormGroup.get('policySearchCount').value)" min="1" max="999" labelPosition="after" id="policySearchCount" arialabelledby="lbl_policySearchCount"
@@ -35,31 +34,29 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_searchExternalPolicy" [text]="resources | resource: 'lblsearchExternalPolicy'"></dxc-claims-label>
       <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="getPolicySearchOptions"
       formControlName="searchExternalPolicy">
     </dxc-claims-dropdown>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useCodeMapping" [text]="resources | resource: 'lblUseCodeMapping'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useCodeMapping" arialabelledby="lbl_useCodeMapping"  formControlName="useCodeMapping">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_uploadCheckTotal" [text]="resources | resource: 'lblUpldChkTotal'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="uploadCheckTotal" arialabelledby="lbl_uploadCheckTotal"  formControlName="uploadCheckTotal">
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_showMediaViewButton" [text]="resources | resource: 'lblShwMediaViewBtn'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="showMediaViewButton" arialabelledby="lbl_showMediaViewButton"
@@ -67,23 +64,23 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_openPointPolicy" [text]="resources | resource: 'lblOpnExtPolicyInPoint'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="openPointPolicy" arialabelledby="lbl_openPointPolicy" formControlName="openPointPolicy">
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_allowAutoLogin" [text]="resources | resource: 'lblAllowAutoLogin'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after"  id="allowAutoLogin" arialabelledby="lbl_allowAutoLogin" formControlName="allowAutoLogin">
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enableTPAAccess" [text]="resources | resource: 'lblEnableTPAAccess'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="enableTPAAccess" arialabelledby="lbl_enableTPAAccess"  formControlName="enableTPAAccess">
@@ -91,14 +88,5 @@
       </div>
     </div>
   </div>
-  <!-- <div class="row">
-    <div class="col-md-4">
-      <dxc-claims-label id="lbl_fnolReserve" [text]="resources | resource: 'lblFNOLReserve'"></dxc-claims-label>
-      <div>
-        <dxc-claims-checkbox id="fnolReserve" arialabelledby="lbl_fnolReserve" labelPosition="after"
-           formControlName="fnolReserve">
-        </dxc-claims-checkbox>
-      </div>
-    </div>
-  </div> -->
+
 </div>

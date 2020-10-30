@@ -16,6 +16,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Routing;
 
     /// <summary>
@@ -513,6 +514,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                         break;
                     case "claimdi":
+                    case "nonoccparameter":
                         if (!settings.UseDILOB)
                         {
                             validFlag = true;
@@ -520,6 +522,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                         break;
                     case "claimlc":
+                    case "lifeclaimparameter":
                         if (!settings.UseLCLOB)
                         {
                             validFlag = true;
@@ -527,7 +530,36 @@ namespace Claims.UtilitiesAPI.Helpers
 
                         break;
                     case "claimpc":
+                    case "propertyclaimparameter":
                         if (!settings.UsePCLOB)
+                        {
+                            validFlag = true;
+                        }
+
+                        break;
+                    case "vehicleclaimparameter":
+                        if (!settings.UsePCLOB)
+                        {
+                            validFlag = true;
+                        }
+
+                        break;
+                    case "workercompparameter":
+                        if (!settings.UseWCLOB)
+                        {
+                            validFlag = true;
+                        }
+
+                        break;
+                    case "generalclaimparameter":
+                        if (!settings.UseGCLOB)
+                        {
+                            validFlag = true;
+                        }
+
+                        break;
+                    case "healthclaimparameter":
+                        if (!settings.UseHCLOB)
                         {
                             validFlag = true;
                         }

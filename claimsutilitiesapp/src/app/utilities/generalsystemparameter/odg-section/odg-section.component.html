@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgrtwEnable" [text]="resources | resource: 'lblODGRTWEnable'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="odgrtwEnable" labelPosition="after" arialabelledby="lbl_odgrtwEnable"
@@ -10,7 +10,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblODGRTWAPIURL'" id="lbl_odgrtwapiurl"
         [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
       </dxc-claims-label>
@@ -20,7 +20,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgrtwAuthToken" [text]="resources | resource: 'lblODGRTWAuthToken'"
         [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
       </dxc-claims-label>
@@ -30,7 +30,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblODGMTGuidelinesEnable'" id="lbl_odgRiskScoreEnable">
       </dxc-claims-label>
       <div>
@@ -39,10 +39,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblODGRMTURL'" id="lbl_odgrmturl"
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
       </dxc-claims-label>
@@ -52,8 +49,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
-
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgmtUserName" [text]="resources | resource: 'lblODGMTUserName'"
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
       </dxc-claims-label>
@@ -63,7 +61,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblODGMTPwd'" id="lbl_odgmtPwd"
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
       </dxc-claims-label>
@@ -74,9 +72,8 @@
       </div>
     </div>
   </div>
-
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgrcenable" [text]="resources | resource: 'lblODGRCENABLE'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="odgrcenable" labelPosition="after" arialabelledby="lbl_odgrcenable"
@@ -91,7 +88,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgrcapiurl" [text]="resources | resource: 'lblODGRCAPIURL'"
         [required]="this.parentFormGroup.get('odgrcenable').value">
       </dxc-claims-label>
@@ -101,7 +98,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgrcauthtoken" [text]="resources | resource: 'lblODGRCAUTHTOKEN'"
         [required]="this.parentFormGroup.get('odgrcenable').value">
       </dxc-claims-label>
@@ -111,9 +108,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_odgInterfaceName" [text]="resources | resource: 'lblODGInterfaceName'">
       </dxc-claims-label>
       <div>
@@ -123,6 +118,7 @@
       </div>
     </div>
   </div>
+
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
   (onClose)="closeClick($event)"></app-activationcode>

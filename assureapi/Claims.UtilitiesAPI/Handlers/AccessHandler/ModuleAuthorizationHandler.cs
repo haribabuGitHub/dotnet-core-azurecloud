@@ -200,7 +200,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             {
                 UtilitiesHelper utilityHelper = new UtilitiesHelper();
                 this.authorizeHelper = new ModuleAuthorizeHelper();
-                string controllerName = controllerActionDescriptor.ControllerName.ToLower();
+                string smsFuncName = string.IsNullOrEmpty(accessTypeAttribute.SMSFunctionName) ? controllerActionDescriptor.ControllerName.ToLower() : accessTypeAttribute.SMSFunctionName.ToLower();
                 string actionName = controllerActionDescriptor.ActionName.ToLower();
                 this.oSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
                 string funcName = string.Empty;
@@ -208,7 +208,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
 
                 if (string.IsNullOrEmpty(accessTypeAttribute.TableName))
                 {
-                    if (controllerName.Equals("mdi", StringComparison.InvariantCultureIgnoreCase))
+                    if (smsFuncName.Equals("mdi", StringComparison.InvariantCultureIgnoreCase))
                     {
                         if (this.httpContext.GetRouteData().Values.ContainsKey("zoneName"))
                         {
@@ -217,16 +217,16 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                         }
                         else
                         {
-                            sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(controllerName, this.httpContext.GetRouteData(), userLogin));
+                            sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), userLogin));
                         }
                     }
-                    else if (controllerName.Equals("common", StringComparison.InvariantCultureIgnoreCase) && actionName.Equals("getrestriction", StringComparison.InvariantCultureIgnoreCase))
+                    else if (smsFuncName.Equals("common", StringComparison.InvariantCultureIgnoreCase) && actionName.Equals("getrestriction", StringComparison.InvariantCultureIgnoreCase))
                     {
                         sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix("usesupervisory", this.httpContext.GetRouteData(), userLogin));
                     }
                     else
                     {
-                        sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(controllerName, this.httpContext.GetRouteData(), this.UserLogin));
+                        sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), this.UserLogin));
                     }
 
                     this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
@@ -236,19 +236,19 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                         funcName = utilityHelper.GetFunctionName(sFuncId, this.ClientId, this.connectionStringKeys.RMXSecurity);
                     }
 
-                    if (controllerName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
+                    if (smsFuncName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
                     {
                         await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
                         return false;
                     }
 
-                    if (utilityHelper.GetSecuritySettings(controllerName, this.oSettings))
+                    if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
                     {
                         await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
                         return false;
                     }
 
-                    if (controllerName.Equals("userprivilegessetup", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.UPSAccess)
+                    if (smsFuncName.Equals("userprivilegessetup", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.UPSAccess)
                     {
                         await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
                         return false;
@@ -279,7 +279,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                     screenFlag = string.Empty;
                 }
 
-                if (!(!string.IsNullOrEmpty(screenFlag) && screenFlag == "files" && controllerName == "attachment"))
+                if (!(!string.IsNullOrEmpty(screenFlag) && screenFlag == "files" && smsFuncName == "attachment"))
                 {
                     tableName = this.requestParams.TryGetValue(accessTypeAttribute.TableName, out tableName) ? tableName.ToLower() : string.Empty;
                     recordId = this.requestParams.TryGetValue(accessTypeAttribute.RecordId, out recordId) ? recordId : string.Empty;
@@ -301,7 +301,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                             recordId = string.Empty;
                         }
 
-                        if (controllerName == "search")
+                        if (smsFuncName == "search")
                         {
                             accessLevel = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(this.AccessLevel), null) ? objRequest.GetType().GetProperty(this.AccessLevel).GetValue(objRequest) : string.Empty);
                             if (!string.IsNullOrEmpty(accessLevel))
@@ -309,7 +309,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                                 this.AccessLevel = accessLevel;
                             }
 
-                            sSecParam = this.GetValidAccessLevel(controllerName);
+                            sSecParam = this.GetValidAccessLevel(smsFuncName);
                         }
 
                         if (recordId.Contains(","))
@@ -327,7 +327,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                     }
                 }
 
-                this.GetSecurityParameter(ref sSecParam, ref recordId, ref tableName, controllerName, this.UserLogin, ref sql, accessTypeAttribute);
+                this.GetSecurityParameter(ref sSecParam, ref recordId, ref tableName, smsFuncName, this.UserLogin, ref sql, accessTypeAttribute);
 
                 this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
 
@@ -337,7 +337,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 }
 
                 // search for admin tracking tables permission
-                if (string.IsNullOrEmpty(sFuncId) && controllerName == "attachment" && nonMCMFormName == "admintracking")
+                if (string.IsNullOrEmpty(sFuncId) && smsFuncName == "attachment" && nonMCMFormName == "admintracking")
                 {
                     sql = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = ~TABLENAME~";
                     Dictionary<string, string> objDictParms = new Dictionary<string, string>();
@@ -355,6 +355,12 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 if (string.IsNullOrEmpty(sFuncId))
                 {
                     return true;
+                }
+                
+                if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
+                {
+                    await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
+                    return false;
                 }
 
                 if (utilityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
@@ -450,7 +456,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             return returnvalue;
         }
 
-        private void GetSecurityParameter(ref string sSecParam, ref string recordId, ref string tableName, string controllerName, UserLogin userLogin, ref string sql, ModuleAuthorizeAttribute accessTypeAttribute)
+        private void GetSecurityParameter(ref string sSecParam, ref string recordId, ref string tableName, string smsFuncName, UserLogin userLogin, ref string sql, ModuleAuthorizeAttribute accessTypeAttribute)
         {
             sSecParam = this.authorizeHelper.GetImplicitSecurityPermissions(tableName);
             if (!string.IsNullOrEmpty(sSecParam))
@@ -462,14 +468,14 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             if (!string.IsNullOrEmpty(tableName) && !string.IsNullOrEmpty(recordId))
             {
                 tableName = this.GetProperTableName(tableName);
-                sql = this.authorizeHelper.GetQuery(ref tableName, recordId, controllerName, userLogin.objRiskmasterDatabase.ConnectionString);
-                sSecParam = this.GetValidAccessLevel(this.GetAccessLevel(recordId, userLogin, sql, tableName, controllerName));
+                sql = this.authorizeHelper.GetQuery(ref tableName, recordId, smsFuncName, userLogin.objRiskmasterDatabase.ConnectionString);
+                sSecParam = this.GetValidAccessLevel(this.GetAccessLevel(recordId, userLogin, sql, tableName, smsFuncName));
             }
             else if (!string.IsNullOrEmpty(recordId))
             {
                 // get the default tableName from controller
                 string sqlTableName = accessTypeAttribute.DefautlTableName;
-                switch (controllerName)
+                switch (smsFuncName)
                 {
                     case "attachment":
                         sql = "SELECT RECORD_ID,TABLE_NAME FROM " + sqlTableName + " WHERE DOCUMENT_ID=~DOCID~";
@@ -494,17 +500,17 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                     }
 
                     tableName = this.GetProperTableName(tableName);
-                    sql = this.authorizeHelper.GetQuery(ref tableName, recordId, controllerName, userLogin.objRiskmasterDatabase.ConnectionString);
-                    sSecParam = this.GetValidAccessLevel(this.GetAccessLevel(recordId, userLogin, sql, tableName, controllerName));
+                    sql = this.authorizeHelper.GetQuery(ref tableName, recordId, smsFuncName, userLogin.objRiskmasterDatabase.ConnectionString);
+                    sSecParam = this.GetValidAccessLevel(this.GetAccessLevel(recordId, userLogin, sql, tableName, smsFuncName));
                 }
                 else
                 {
-                    sSecParam = this.GetValidAccessLevel(controllerName);
+                    sSecParam = this.GetValidAccessLevel(smsFuncName);
                 }
             }
             else
             {
-                sSecParam = this.GetValidAccessLevel(controllerName);
+                sSecParam = this.GetValidAccessLevel(smsFuncName);
             }
         }
 
@@ -561,7 +567,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
             return returnValue;
         }
 
-        private string GetAccessLevel(string recordId, UserLogin userLogin, string sql, string formName, string controllerName)
+        private string GetAccessLevel(string recordId, UserLogin userLogin, string sql, string formName, string smsFuncName)
         {
             Dictionary<string, object> objDictParms = new Dictionary<string, object>();
             objDictParms.Add("RECORDID", recordId);
@@ -598,17 +604,17 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
                 }
             }
 
-            if (!string.IsNullOrEmpty(formName) && !excludeTables.Contains(formName) && module != formName && (controllerName != "notes" || (controllerName == "notes" && formName == "claimant")))
+            if (!string.IsNullOrEmpty(formName) && !excludeTables.Contains(formName) && module != formName && (smsFuncName != "notes" || (smsFuncName == "notes" && formName == "claimant")))
             {
-                level = module + "_" + formName + "_" + controllerName;
+                level = module + "_" + formName + "_" + smsFuncName;
             }
             else if (!string.IsNullOrEmpty(module))
             {
-                level = module + "_" + controllerName;
+                level = module + "_" + smsFuncName;
             }
             else
             {
-                level = controllerName;
+                level = smsFuncName;
             }
 
             return level;

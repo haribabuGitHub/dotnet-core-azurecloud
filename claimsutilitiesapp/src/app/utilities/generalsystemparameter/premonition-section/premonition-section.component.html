@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
           <dxc-claims-label [text]="resources | resource: 'lblUsePremonition'" id="lbl_usePremonition"
             [required]="this.parentFormGroup.get('xybionMBREnable').value">
           </dxc-claims-label>
@@ -11,7 +11,7 @@
         </div>
      </div>
      <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-3">
           <dxc-claims-label id="lbl_premonitionAppURL" [text]="resources | resource: 'lblPremonitionAppURL'">
           </dxc-claims-label>
           <div>
@@ -20,5 +20,5 @@
             </dxc-claims-textinput>
           </div>
         </div>
-      </div>    
+      </div>
 </div>

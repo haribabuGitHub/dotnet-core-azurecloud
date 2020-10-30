@@ -2,6 +2,7 @@ import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ModuleNames } from 'ag-grid-community';
+import { MenuConfigurationService } from './menu-configuration.service';
 
 @Component({
   selector: 'app-menu-configuration',
@@ -10,50 +11,18 @@ import { ModuleNames } from 'ag-grid-community';
 })
 export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
-  utMenuResources = [{
-    title: 'General System Parameter',
-    systemName: ClaimsModule.UTILITIES, href: '/utilities/systemparameter',
-    isHovered: false
-  },
-  {
-    title: 'Payment', systemName: ClaimsModule.UTILITIES,
-    href: '/utilities/paymentparameter', isHovered: false
-  },
-  {
-    title: 'General Claim',
-    systemName: ClaimsModule.UTILITIES, href: '/utilities/lineofbusiness/241',
-    isHovered: false
-  },
-  {
-    title: 'Health Claim',
-    systemName: ClaimsModule.UTILITIES, href: '/utilities/lineofbusiness/847',
-    isHovered: false
-  },
-  {
-    title: 'Life Claim',
-    systemName: ClaimsModule.UTILITIES, href: '/utilities/lineofbusiness/846',
-    isHovered: false
-  },
-  {
-    title: 'Non-Occ Claim',
-    systemName: ClaimsModule.UTILITIES, href: '/utilities/lineofbusiness/844',
-    isHovered: false
-  },
-  {
-    title: 'Property Claim',
-    systemName: ClaimsModule.UTILITIES, href: '',
-    isHovered: false
-  },
-  {
-    title: 'Workers Compensation',
-    systemName: ClaimsModule.UTILITIES, href: '/utilities/lineofbusiness/243',
-    isHovered: false
-  }];
+  utMenuResources = [];
   txtSearch = '';
   @Output() clickEvent = new EventEmitter<any>();
-  constructor(private router: Router, private routeNavigationService: RouteNavigationService) { }
+  constructor(private router: Router,
+    private routeNavigationService: RouteNavigationService,
+    private menuConfigService: MenuConfigurationService
+  ) { }
 
   ngOnInit() {
+    this.menuConfigService.getUtilityMenu().subscribe((response) => {
+      this.utMenuResources = response._embedded.menuList;
+    });
   }
 
   open = (title: string, moduleName: ClaimsModule, url: string) => {

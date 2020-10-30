@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useDigital360" [text]="resources | resource: 'lblUseDigital360'">
       </dxc-claims-label>
       <div>
@@ -11,7 +11,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblDigital360Url'" id="lbl_digital360Url"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -21,7 +21,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_digital360UserId" [text]="resources | resource: 'lblDigital360UserId'"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -32,7 +32,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_digital360Password" [text]="resources | resource: 'lblDigital360Pwd'"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -43,9 +43,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_digital360OrganizationId" [text]="resources | resource: 'lblDigital360OrgId'"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -56,7 +54,9 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblDigital360TemplateId'" id="lbl_digital360TemplateId"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -66,7 +66,7 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblEventType'" id="lbl_eventTypeCode360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -78,9 +78,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblEventStatus'" id="lbl_eventStatusCode360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -92,7 +90,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblDepartment'" id="lbl_departmentCode360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -104,7 +102,9 @@
         </dxc-claims-orghlookup>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblPolicyLobCodeGC360'" id="lbl_policyLobCodeGC360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -116,9 +116,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblClaimTypeCodeGC360'" id="lbl_claimTypeCodeGC360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -131,7 +129,7 @@
         </dxc-claims-code-lookup>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblPolicyLobCodeVA360'" id="lbl_policyLobCodeVA360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -150,7 +148,7 @@
         </dxc-claims-code-lookup> -->
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblClaimTypeCodeVA360'" id="lbl_claimTypeCodeVA360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>
@@ -164,7 +162,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label [text]="resources | resource: 'lblClaimStatus'" id="lbl_claimStatusCode360"
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-claims-label>

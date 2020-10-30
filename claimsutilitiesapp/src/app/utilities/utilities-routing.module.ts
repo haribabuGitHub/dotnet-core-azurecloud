@@ -10,13 +10,13 @@ const routes: Routes = [{
   path: '', component: UtilitiesComponent,
   children: [
     { path: 'systemparameter', component: GeneralsystemparameterComponent, data: { title: 'generalsystemparm' } },
-    { path: 'lineofbusiness/241', component: LobparametersetupComponent, data: { title: 'lobparametergc' }},
-    { path: 'lineofbusiness/847', component: LobparametersetupComponent, data: { title: 'lobparameterhc' }},
-    { path: 'lineofbusiness/846', component: LobparametersetupComponent, data: { title: 'lobparameterlc' }},
-    { path: 'lineofbusiness/844', component: LobparametersetupComponent, data: { title: 'lobparameterdi' }},
-    { path: 'lineofbusiness/845', component: LobparametersetupComponent, data: { title: 'lobparameterpc' }},
-    { path: 'lineofbusiness/242', component: LobparametersetupComponent, data: { title: 'lobparameterva' }},
-    { path: 'lineofbusiness/243', component: LobparametersetupComponent, data: { title: 'lobparameterwc' }},
+    { path: 'lineofbusiness/gc', component: LobparametersetupComponent, data: { title: 'lobparametergc' }},
+    { path: 'lineofbusiness/hc', component: LobparametersetupComponent, data: { title: 'lobparameterhc' }},
+    { path: 'lineofbusiness/lc', component: LobparametersetupComponent, data: { title: 'lobparameterlc' }},
+    { path: 'lineofbusiness/di', component: LobparametersetupComponent, data: { title: 'lobparameterdi' }},
+    { path: 'lineofbusiness/pc', component: LobparametersetupComponent, data: { title: 'lobparameterpc' }},
+    { path: 'lineofbusiness/va', component: LobparametersetupComponent, data: { title: 'lobparameterva' }},
+    { path: 'lineofbusiness/wc', component: LobparametersetupComponent, data: { title: 'lobparameterwc' }},
     { path: 'paymentparameter', component: PaymentparameterComponent, data: { title: 'paymentsetupparm' }}
    
    ]

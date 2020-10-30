@@ -1,10 +1,9 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_vpAuthToken" [text]="resources | resource: 'lblUseTPAImport'" id="lbl_useTPA">
       </dxc-claims-label>
-
       <div>
         <dxc-claims-checkbox id="useTPA" labelPosition="after" arialabelledby="lbl_useTPA"
           formControlName="useTPA">
@@ -15,10 +14,8 @@
   </div>
   <div class="row">
     <div class="col-md-12" *ngIf="this.parentFormGroup.get('useTPA').value">
-
       <dxc-claims-label [text]="resources | resource: 'lblAvailableTPA'">
       </dxc-claims-label>
-
       <div>
         <dxc-claims-crud-table [columns]="['tpaSystemName','tpaName']"
           [editableColumns]="['tpaSystemName', 'tpaName']" [dateColumns]="[]" isAddRequired="true"
@@ -30,5 +27,5 @@
       </div>
     </div>
   </div>
-  
+
 </div>

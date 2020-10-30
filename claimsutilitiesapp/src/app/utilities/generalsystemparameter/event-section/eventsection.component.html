@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_evPrefix" [text]="resources | resource: 'lblEvtNumPrefix'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput id="evPrefix" arialabelledby="lbl_evPrefix" formControlName="evPrefix"
@@ -8,14 +8,14 @@
         </dxc-claims-textinput>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_evCaptionLevel" [text]="resources | resource: 'lblOrgEvtCap'"></dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="evCaptionLevel" arialabelledby="lbl_evCaptionLevel" sizes="fitContent"
           margin="small" [options]="orghLevel" formControlName="evCaptionLevel"></dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_evIncludeYearFlag" [text]="resources | resource: 'lblInclYrInEvtNum'">
       </dxc-claims-label>
       <div>
@@ -24,9 +24,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_useQualityMgt" [text]="resources | resource: 'lblUseQltyMgmt4Evts'">
       </dxc-claims-label>
       <div>
@@ -35,7 +33,9 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_usePSOReportingSys" [text]="resources | resource: 'lblUsePSORepSys'">
       </dxc-claims-label>
       <div>
@@ -44,8 +44,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_psoEventTypes" [text]="resources | resource: 'lblExcludeEvtTypeInPSO'">
       </dxc-claims-label>
       <div>

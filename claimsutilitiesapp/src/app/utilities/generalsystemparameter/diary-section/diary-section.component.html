@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_attchDiaryVis" [text]="resources | resource: 'lblAttDiariesGblVisible'">
       </dxc-claims-label>
       <div>
@@ -9,7 +9,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_deleteAllClaimDiaries" [text]="resources | resource: 'lblDltDiary4ClsdClm'">
       </dxc-claims-label>
       <div>
@@ -18,7 +18,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_allowDiaryPeek" [text]="resources | resource: 'lblAllowGblPeek'">
       </dxc-claims-label>
       <div>
@@ -27,9 +27,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_diaryOrgLvl" [text]="resources | resource: 'lblLvlOrgHrchyDiary'">
       </dxc-claims-label>
       <div>
@@ -38,7 +36,9 @@
         </dxc-claims-dropdown>
       </div>
     </div>
-    <div class="col-md-4">
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_autoLaunchDiary" [text]="resources | resource: 'lblAutoLaunchDiary'">
       </dxc-claims-label>
       <div>
@@ -47,7 +47,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_allowTaskDescriptionFilter" [text]="resources | resource: 'lblAllowTaskDesc'">
       </dxc-claims-label>
       <div>
@@ -56,9 +56,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_defAssignedTo" [text]="resources | resource: 'lblDfltAssignDiary'">
       </dxc-claims-label>
       <div>
@@ -67,7 +65,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label  id="lbl_freezeDiaryCompletionDate" [text]="resources | resource: 'lblFrzDiaryCompDate'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="freezeDiaryCompletionDate" arialabelledby="lbl_freezeDiaryCompletionDate"
@@ -75,7 +73,10 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_adjAssignmentAutoDiary" [text]="resources | resource: 'lblAdjAssgnAutoDiary'">
       </dxc-claims-label>
       <div>
@@ -84,9 +85,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_currentDateForDiaries" [text]="resources | resource: 'lblCurrDate4CompltDiary'">
       </dxc-claims-label>
       <div>
@@ -95,7 +94,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_notifyAssignerOfCompletion" [text]="resources | resource: 'lblNotifyTskAssgner'">
       </dxc-claims-label>
       <div>
@@ -104,7 +103,7 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_adjAssignAutoDiaryClm" [text]="resources | resource: 'lblAdjAssgnAutoDryClm'">
       </dxc-claims-label>
       <div>
@@ -113,40 +112,9 @@
         </dxc-claims-checkbox>
       </div>
     </div>
-
   </div>
-  <!-- <div class="row">
-    <div class="col-md-4">
-      <dxc-claims-label id="lbl_execSummaryinOfflineMode" [text]="resources.lblExeSummInOfflineMode">
-      </dxc-claims-label>
-      <div>
-
-        <dxc-claims-checkbox id="execSummaryinOfflineMode" arialabelledby="lbl_execSummaryinOfflineMode"
-          labelPosition="after" formControlName="execSummaryinOfflineMode">
-
-        </dxc-claims-checkbox>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <dxc-claims-label [text]="resources.lblExeSummTrnsSplitThrshld"></dxc-claims-label>
-      <div>
-        <dxc-claims-textinput id="execSummaryinOfflineMode" arialabelledby="lbl_execSummaryinOfflineMode"
-          labelPosition="after" formControlName="execSummarySplitThreshold">
-        </dxc-claims-textinput>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <dxc-claims-label id="lbl_execSummaryNotesThreshold" [text]="resources.lblExeSummNotesThrshld">
-      </dxc-claims-label>
-      <div>
-        <dxc-claims-textinput id="execSummaryNotesThreshold" arialabelledby="lbl_execSummaryNotesThreshold"
-          labelPosition="after" formControlName="execSummaryNotesThreshold">
-        </dxc-claims-textinput>
-      </div>
-    </div>
-  </div> -->
-  <div class="row">
-    <div class="col-md-4">
+   <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_restrictRequiredDiary" [text]="resources | resource: 'lblRstrctReqDiaries'">
       </dxc-claims-label>
       <div>
