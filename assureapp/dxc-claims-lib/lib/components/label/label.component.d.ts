@@ -7,9 +7,16 @@ export declare class LabelComponent implements OnInit, OnChanges {
     text: string;
     id: string;
     required: boolean;
+    infoToolTip: boolean;
+    infoToolTipText: string;
+    infoToolTipPos: string;
+    showInfoToolTip: boolean;
+    matTooltip: any;
     requiredFormat: RequiredFormat;
     requiredFormatList: typeof RequiredFormat;
     constructor(changeDetecorRef: ChangeDetectorRef, configService: ConfigurationsetupService);
     ngOnInit(): void;
     ngOnChanges(change: SimpleChanges): void;
+    infoHide: () => void;
+    infoShow: () => void;
 }

@@ -3,12 +3,13 @@ import { ConfigurationsetupService } from './../../services/startup/configuratio
 import { FormGroup, FormBuilder, ControlValueAccessor } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
 import { IRequest, EFieldsType, IFieldsBaseProperties, IFormUpdateEventFormat } from './../../models/startup/configuration.model';
-import { OnInit, EventEmitter, AfterViewInit } from '@angular/core';
+import { OnInit, EventEmitter, ElementRef, AfterViewInit } from '@angular/core';
 import { MatPaginator, MatTableDataSource, MatDialog, MatSort } from '@angular/material';
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
 import { List } from 'immutable';
 import { ELookupType, Mode, GridMode, Code } from './../../models/lookup/lookup';
 import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
+import { Helper } from './../../helpers/date/helper';
 export declare class AssureCrudTableComponent implements OnInit, ControlValueAccessor, AfterViewInit {
     private fb;
     dialog: MatDialog;
@@ -17,6 +18,8 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     private confirmationDialogService;
     private config;
     private crudHelper;
+    private elRef;
+    private dateHelper;
     data: any;
     columns: any;
     editableColumns: List<IFieldsBaseProperties>;
@@ -39,6 +42,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     resource: {
         [key: string]: string;
     };
+    dataNodeName: string;
     action: EventEmitter<any>;
     customColumnRenderer: EventEmitter<any>;
     formControlUpdater: EventEmitter<any>;
@@ -77,7 +81,8 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     fieldOptions: List<IFieldsBaseProperties>;
     tableHeight: string;
     saveIconName: string;
-    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService, crudHelper: CrudGridHelper);
+    uniqueColumn: string;
+    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService, crudHelper: CrudGridHelper, elRef: ElementRef, dateHelper: Helper);
     ngOnInit(): void;
     ngAfterViewInit(): void;
     reload: () => void;
@@ -106,4 +111,6 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     getData: () => void;
     onBlur: (data: any) => void;
     registerFormValueChange(formGroup: FormGroup): void;
+    isToShowRow: (index: number, row: any) => boolean;
+    setFocus: () => void;
 }
