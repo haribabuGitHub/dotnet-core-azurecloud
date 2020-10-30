@@ -85,7 +85,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.GC;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "generalclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -110,7 +110,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.HC;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "healthclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -134,7 +134,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.LC;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "lifeclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -158,7 +158,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.DI;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "nonoccparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -182,7 +182,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.PC;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "propertyclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -206,7 +206,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.VA;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "vehicleclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -230,7 +230,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LOBParameter lobParameter = new LOBParameter();
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.WC;
-            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, lobParameter, "workercompparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -254,7 +254,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.GC;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "generalclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -278,7 +278,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.HC;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "healthclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -302,7 +302,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.LC;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "lifeclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -326,7 +326,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.DI;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "nonoccparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -350,7 +350,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.PC;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "propertyclaimparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {
@@ -374,7 +374,7 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             lobParameter.LineOfBusiness = (int)LOBCode.WC;
             objLobParameterHelper.PreSaveLobParameter(lobParameter);
-            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "workercompparameter");
             objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
             if (this.Errors.Count > 0)
             {

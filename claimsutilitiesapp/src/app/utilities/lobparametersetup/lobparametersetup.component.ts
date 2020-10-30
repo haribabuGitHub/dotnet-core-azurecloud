@@ -27,7 +27,7 @@ export class LobparametersetupComponent implements OnInit {
   toolbarList: Array<any>;
   isformValid = true;
   isFormDataLoaded = false;
-  settingsSubscription:Subscription;
+  settingsSubscription: Subscription;
 
   reserveOptionsList: List<any>;
   claimOptionsList: List<any>;
@@ -82,6 +82,12 @@ export class LobparametersetupComponent implements OnInit {
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
     this.settingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
       this.helper.setFormBuilder(response);
+      if (response._options && response._options.links) {
+        this.toolbarList = [];
+        response._options.links.forEach(link => {
+          this.toolbarList.push(link);
+        });
+      }
       this.bindControl(response);
       this.isFormDataLoaded = true;
     });
@@ -114,7 +120,7 @@ export class LobparametersetupComponent implements OnInit {
         return false;
       }
       const setting = this.claimsForm.getRawValue();
-      this.helper.saveSettings(this.lobCode,setting).subscribe((response) => {
+      this.helper.saveSettings(this.lobCode, setting).subscribe((response) => {
         if (response !== undefined && response !== null &&
           response.errors !== undefined && (response.errors === null ||
             response.errors.length === 0)) {
@@ -182,8 +188,7 @@ export class LobparametersetupComponent implements OnInit {
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 
-  ngOnDestroy()
-  {
+  ngOnDestroy() {
     this.settingsSubscription.unsubscribe();
   }
 }
