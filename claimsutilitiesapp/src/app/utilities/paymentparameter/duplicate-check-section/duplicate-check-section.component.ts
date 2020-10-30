@@ -25,8 +25,9 @@ export class DuplicateCheckSectionComponent implements OnInit, OnChanges {
       if (val) {
         this.parentFormGroup.get('dupCriteria').enable();
       } else {
+
         this.parentFormGroup.get('dupCriteria').disable();
-        this.parentFormGroup.get('dupCriteria').reset();
+        this.parentFormGroup.get('dupCriteria').setValue(0);
       }
     });
   }

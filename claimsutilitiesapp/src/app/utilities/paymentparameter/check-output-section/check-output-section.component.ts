@@ -3,6 +3,24 @@ import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { PaymentParameterService } from '../helper.service';
 import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction } from 'dxc-claims-lib';
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
+  baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
+
+const ResourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const CodeGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+
+};
+
+const GridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
 
 @Component({
   selector: 'app-check-output-section',
@@ -16,8 +34,29 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
 
   printOptionsList: any;
   message: { [key: string]: string };
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
+  resourceRequest = ResourceRequest;
+  gridCodeStateRequest = GridStateRequest;
+  defaultDistributionTypeRequest = CodeGridRequest;
+  dupCriteriaList: List<any>;
+  orgLevelList: List<any>;
 
-  constructor(private helper: PaymentParameterService) { }
+  constructor(private helper: PaymentParameterService) { 
+    let url = '';
+
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE'));
+    this.defaultDistributionTypeRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(baseResourcePath.replace('{pageid}', '9112'));
+    this.resourceRequest.url = url;
+
+    url = '';
+    url = this.helper.getResourcePath(baseGridStatePath.replace('{gridid}', 'codelookuptextnew'));
+    this.gridCodeStateRequest.url = url;
+  }
 
   ngOnInit() {
     this.message = {
@@ -28,14 +67,27 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
       option: this.resources.optionHeaderTxt.description,
       action: this.resources.ActionsHeaderTxt.description
     }
+
+    this.parentFormGroup.get('printAdjusterOnStub').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('rollUpChecks').disable();
+        this.parentFormGroup.get('useStopPayRollupChecks').disable();
+      } else {
+        this.parentFormGroup.get('rollUpChecks').enable();
+        this.parentFormGroup.get('useStopPayRollupChecks').enable();
+      }
+    });
+
   }
 
   onChange = () => { };
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+    if (changes.onLoad && changes.onLoad.currentValue && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.distributionTypeField.options = [...this.parentFormGroup.value.distributionTypeList];
       this.printOptionField.options = [...this.parentFormGroup.value.printCheckToFileList];
+      this.dupCriteriaList = this.helper.duplicateCriteriaOptions;
+      this.orgLevelList = this.helper.orgLevelOptions;
     }
   }
 
@@ -79,7 +131,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
     isApplyChangeEvent: false
   };
 
-  printDistributionField: IDropdownProperties = {
+  /* printDistributionField: IDropdownProperties = {
     theme: 'light',
     multiple: false,
     valueProperty: 'value',
@@ -97,12 +149,12 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: false
-  };
+  }; */
 
   upsertFields: List<IFieldsBaseProperties> = List([
     this.distributionTypeField,
     this.printOptionField,
-    this.printDistributionField
+    //this.printDistributionField
   ]);
 
   customColumnRenderer(data) {
@@ -123,11 +175,28 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
             if (action == EAction.ADD)
               col.options = col.options.filter(({ value }) => value !== rowData.distributionType);
             else if (action == EAction.DELETE)
-              col.options.push({ value: rowData.distributionType, label: rowData.distributionTypeName });
+              col.options.push({ value: parseInt(rowData.distributionType), label: rowData.distributionTypeName });
             break;
         }
       });
     }
   }
 
+  onNumberChange = (name, value) => {
+    if (value !== '') {
+      value = parseInt(value);
+    }
+
+    if (name.toLowerCase() === 'maxautochecksbatch') {
+      if (value == '' || value < 1) {
+        this.parentFormGroup.get('maxAutoChecksBatch').setValue(1);
+      }
+      else if (value > 99999) {
+        this.parentFormGroup.get('maxAutoChecksBatch').setValue(99999);
+      }
+      else {
+        this.parentFormGroup.get('maxAutoChecksBatch').setValue(value);
+      }
+    }
+  }
 }

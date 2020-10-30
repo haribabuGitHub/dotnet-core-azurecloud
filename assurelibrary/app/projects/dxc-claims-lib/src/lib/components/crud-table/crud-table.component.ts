@@ -246,7 +246,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.loaded = true;
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
     }
-    this.fieldOptions = this.editableColumns.map(obj => ({...obj}));
+    this.fieldOptions = this.editableFields.map(obj => ({...obj}));
   }
 
   registerOnChange(fn: any): void {
@@ -286,7 +286,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
                 const formControlUpdater = this.formControlUpdater;
                 this.crudOpertaionForm.get(col.name).valueChanges.subscribe((data) => {
                   this.onChangeRegister(this.dataSource.data);
-                  formControlUpdater.emit({action : EAction.CHANGE, columns : this.editableColumns, data : data, control: control, form : this.crudOpertaionForm });
+                  formControlUpdater.emit({action : EAction.CHANGE, columns : this.editableFields, data : data, control: control, form : this.crudOpertaionForm });
                 });
               }
 
@@ -343,7 +343,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
       this.onChangeRegister(this.dataSource.data);
       // After Delete Event Emitter
-      this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableColumns, data : row});
+      this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableFields, data : row});
     }
   }
 
@@ -367,11 +367,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     // Befor Save Event Emitter
     let objDataToEmit : IFormUpdateEventFormat  = {
       action : EAction.BEFORESAVE, 
-      columns : this.editableColumns, 
+      columns : this.editableFields, 
       data : this.crudOpertaionForm.getRawValue(), 
       error: { isError: false, msg:""},
       form :this.crudOpertaionForm,
-      control: this.editableColumns.get(0)
+      control: this.editableFields.get(0)
     }; 
 
     this.formControlUpdater.emit(objDataToEmit);
@@ -426,7 +426,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
             selectedRowIndex = -1;
             // After save Event Emitter
-            this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableColumns, data : this.expandedElement});
+            this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
             this.messageService.Success(this.resource.saveSuccess);
           }else{
             this.messageService.Error(response);
@@ -436,7 +436,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       else {
         this.dataSource.data = data;
         // After save Event Emitter
-        this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableColumns, data : this.expandedElement});
+        this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
         // For save and continue future implementation
         //this.addRow();
       }
@@ -522,11 +522,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     // Edit Event dispatcher
     let objDataToEmit : IFormUpdateEventFormat  = {
       action : EAction.EDIT, 
-      columns : this.editableColumns, 
+      columns : this.editableFields, 
       data : this.expandedElement, 
       error: { isError: false, msg:""},
       form :this.crudOpertaionForm,
-      control: this.editableColumns.get(0)
+      control: this.editableFields.get(0)
     }; 
     this.formControlUpdater.emit(objDataToEmit);
     this.setFocus();
@@ -535,7 +535,9 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   bindOptions = () => {
     this.displayedColumns = this.columns;
     //this.editableFields = this.editableColumns;
-    this.editableFields = this.fieldOptions;
+    
+    this.editableFields = this.fieldOptions.map(obj => ({...obj}));
+    this.editableColumns = this.fieldOptions.map(obj => ({...obj}));
     this.crudOpertaionForm = this.fb.group({});
 
     if (this.sourceRequest) {
@@ -571,11 +573,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       formGroup.valueChanges.subscribe(() => {
         let objDataToEmit : IFormUpdateEventFormat  = {
           action : EAction.FORMDIRTY, 
-          columns : this.editableColumns, 
+          columns : this.editableFields, 
           data : this.crudOpertaionForm.getRawValue(), 
           error: { isError: false, msg:""},
           form :this.crudOpertaionForm,
-          control: this.editableColumns.get(0)
+          control: this.editableFields.get(0)
         }; 
         this.formControlUpdater.emit(objDataToEmit);
       });

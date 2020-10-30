@@ -38,17 +38,17 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_timeFrame"></dxc-claims-label>
-            <div>
-                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="timeFrameList" formControlName="timeFrame" id="timeFrame" arialabelledby="lbl_timeFrame">
-                </dxc-claims-dropdown>
-            </div>
-        </div>
-        <div class="col-md-3">
             <dxc-claims-label [text]="resources | resource: 'lblDaysApproval'" id="lbl_daysForApproval"></dxc-claims-label>
             <div>
                 <dxc-claims-textinput type="number" formControlName="daysForApproval" min="0" max="99999" (onBlur)="onNumberChange('daysForApproval',this.parentFormGroup.get('maxAutoChecksBatch').value)" id="daysForApproval" arialabelledby="lbl_daysForApproval">
                 </dxc-claims-textinput>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_timeFrame"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="timeFrameList" formControlName="timeFrame" id="timeFrame" arialabelledby="lbl_timeFrame">
+                </dxc-claims-dropdown>
             </div>
         </div>
         <div class="col-md-3">
@@ -69,9 +69,9 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-12">
-            <div class="list-item-heading mb-3 truncate">{{resources | resource: 'lblHoldOnFundTrans'}}</div>
+    <div class="row mt-4">
+        <div class="row alert alert-info">
+          <p class="mb-0">{{resources | resource: 'lblHoldOnFundTrans'}}</p>
         </div>
     </div>
 

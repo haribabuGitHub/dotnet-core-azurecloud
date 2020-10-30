@@ -19,10 +19,10 @@ export class VoidSectionComponent implements OnInit {
     this.parentFormGroup.get('allowVoidClearedPmts').valueChanges.subscribe((val) => {
       if (val) {
         const options = {
-          title: this.resources.confirmHeaderText,
-          message: this.resources.confirmMsg,
-          cancelText: this.resources.cancelText,
-          confirmText: this.resources.confirmText
+          title: this.resources.confirmHeaderText.description,
+          message: this.resources.confirmMsg.description,
+          cancelText: this.resources.cancelText.description,
+          confirmText: this.resources.confirmText.description
         };
         this.confirmationDialogService.confirm(options);
         this.confirmationDialogService.confirmed().subscribe(confirmed => {

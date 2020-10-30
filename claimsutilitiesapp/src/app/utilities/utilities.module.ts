@@ -118,13 +118,12 @@ import { ReserveCollectionSectionComponent } from './lobparametersetup/reserve-c
 import { DeductiblesMappingSectionComponent } from './lobparametersetup/deductibles-mapping-section/deductibles-mapping-section.component';
 // import { ResourcePipe } from '../core/pipes/resource.pipe';
 
-import { EditReserveSectionComponent } from './paymentparameter/edit-reserve-section/edit-reserve-section.component';
+
 import { OrphanReserveSectionComponent } from './paymentparameter/orphan-reserve-section/orphan-reserve-section.component';
 import { SummarySectionComponent } from './paymentparameter/summary-section/summary-section.component';
 import { SupapprovalNotificationSectionComponent } from './paymentparameter/supapproval-notification-section/supapproval-notification-section.component';
 import { BankAccountSectionComponent } from './paymentparameter/bank-account-section/bank-account-section.component';
 import { BillReviewSectionComponent } from './paymentparameter/bill-review-section/bill-review-section.component';
-import { ClearCheckSectionComponent } from './paymentparameter/clear-check-section/clear-check-section.component';
 import { DuplicateCheckSectionComponent } from './paymentparameter/duplicate-check-section/duplicate-check-section.component';
 import { LssSectionComponent } from './paymentparameter/lss-section/lss-section.component';
 import { PayeeSectionComponent } from './paymentparameter/payee-section/payee-section.component';
@@ -137,6 +136,8 @@ import { VoidSectionComponent } from './paymentparameter/void-section/void-secti
 import { DistributionTypeSectionComponent } from './paymentparameter/distribution-type-section/distribution-type-section.component';
 import { WorkLossSectionComponent } from './paymentparameter/work-loss-section/work-loss-section.component';
 import { TransTypeSectionComponent } from './paymentparameter/trans-type-section/trans-type-section.component';
+import { OptionsPaymentSectionComponent } from './paymentparameter/options-payment-section/options-payment-section.component';
+import { OptionsReserveSectionComponent } from './paymentparameter/options-reserve-section/options-reserve-section.component';
 import { PremonitionSectionComponent } from './generalsystemparameter/premonition-section/premonition-section.component';
 
 
@@ -147,6 +148,8 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     CheckSetupSectionComponent,
     PrinterSectionComponent,
     CheckOutputSectionComponent,
+    OptionsPaymentSectionComponent,
+    OptionsReserveSectionComponent,
     SupApprovalSectionComponent,
     PaymentNotificationSectionComponent,
     ScheduleDateSectionComponent,
@@ -197,13 +200,11 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     PapervisionSectionComponent, MediainterfaceSectionComponent,
     ModalFormComponent,
 
-    EditReserveSectionComponent,
     OrphanReserveSectionComponent,
     SummarySectionComponent,
     SupapprovalNotificationSectionComponent,
     BankAccountSectionComponent,
     BillReviewSectionComponent,
-    ClearCheckSectionComponent,
     DuplicateCheckSectionComponent,
     LssSectionComponent,
     PayeeSectionComponent,

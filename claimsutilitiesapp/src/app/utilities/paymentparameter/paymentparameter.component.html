@@ -48,10 +48,6 @@
                   <app-schedule-date-section [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-schedule-date-section>
                 </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'printcheck'">
-                  <app-print-check-section [onLoad]="isFormDataLoaded" [resources]="resources"
-                    [parentFormGroup]="claimsForm"></app-print-check-section>
-                </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'printer'">
                   <app-printer-section [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-printer-section>
@@ -85,17 +81,9 @@
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
             <div class="card sys-content-section card-content-align">
               <div class="card-body">
-                <ng-container *ngIf="selectedSectionName === 'editreserve'">
-                  <app-edit-reserve-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-edit-reserve-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'orphanreserve'">
-                  <app-orphan-reserve-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-orphan-reserve-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'summary'">
-                  <app-summary-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-summary-section>
+                <ng-container *ngIf="selectedSectionName === 'reserveoptions'">
+                  <app-options-reserve-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                    [parentFormGroup]="claimsForm"></app-options-reserve-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'supapproval'">
                   <app-sup-approval-section [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -138,13 +126,9 @@
                   <app-bill-review-section [resources]="resources" [onLoad]="isFormDataLoaded"
                     [parentFormGroup]="claimsForm"></app-bill-review-section>
                 </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'clearcheck'">
-                  <app-clear-check-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-clear-check-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'distributiontype'">
-                  <app-distribution-type-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-distribution-type-section>
+                <ng-container *ngIf="selectedSectionName === 'paymentoptions'">
+                  <app-options-payment-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                    [parentFormGroup]="claimsForm"></app-options-payment-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'duplicatecheck'">
                   <app-duplicate-check-section [resources]="resources" [onLoad]="isFormDataLoaded"
@@ -158,10 +142,6 @@
                   <app-payee-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm">
                   </app-payee-section>
                 </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'readytoprint'">
-                  <app-readyto-print-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-readyto-print-section>
-                </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'paymentsupapproval'">
                   <app-payment-sup-approval-section [resources]="resources" [onLoad]="isFormDataLoaded"
                     [parentFormGroup]="claimsForm"></app-payment-sup-approval-section>
@@ -169,22 +149,6 @@
                 <ng-container *ngIf="selectedSectionName === 'paymentsupapprovalnoti'">
                   <app-payment-supapproval-notification-section [resources]="resources" [onLoad]="isFormDataLoaded"
                     [parentFormGroup]="claimsForm"></app-payment-supapproval-notification-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'prefixsuffix'">
-                  <app-prefixsuffix-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-prefixsuffix-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'splitpayment'">
-                  <app-split-payment-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-split-payment-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'transtypefilter'">
-                  <app-trans-type-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-trans-type-section>
-                </ng-container>
-                <ng-container *ngIf="selectedSectionName === 'worklossrestriction'">
-                  <app-work-loss-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                    [parentFormGroup]="claimsForm"></app-work-loss-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'void'">
                   <app-void-section [resources]="resources" [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm">

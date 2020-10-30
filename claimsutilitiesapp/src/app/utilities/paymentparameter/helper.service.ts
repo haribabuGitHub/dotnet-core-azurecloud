@@ -248,7 +248,6 @@ export class PaymentParameterService {
             { name: 'checkoutput', title: resource.subtabCheckOutput.description },
             { name: 'eob', title: resource.subtabEob.description },
             { name: 'paymentnotification', title: resource.subtabPaymentNotification.description },
-            { name: 'printcheck', title: resource.subtabPrintCheck.description },
             { name: 'printer', title: resource.subtabPrinter.description },
             { name: 'rollup', title: resource.subtabRollup.description },
             { name: 'scheduledate', title: resource.subtabScheduleDate.description },
@@ -258,9 +257,7 @@ export class PaymentParameterService {
 
     getReservesList(resource) {
         const reservesList = List<any>([
-            { name: 'editreserve', title: resource.subtabEditReserve.description },
-            { name: 'orphanreserve', title: resource.subtabOrphanReserve.description },
-            { name: 'summary', title: resource.subtabSummary.description },
+            { name: 'reserveoptions', title: resource.subtabOptions.description },
             { name: 'supapproval', title: resource.subtabSupApproval.description },
             { name: 'supapprovalnotification', title: resource.subtabSupApprovalNotification.description },
         ]);
@@ -271,19 +268,13 @@ export class PaymentParameterService {
         const paymentList = List<any>([
             { name: 'bankacount', title: resource.subtabBankAcount.description },
             { name: 'billreviewfee', title: resource.subtabBillReviewFee.description },
-            { name: 'clearcheck', title: resource.subtabClearCheck.description },
-            { name: 'distributiontype', title: resource.subtabDistributionType.description },
+            { name: 'paymentoptions', title: resource.subtabOptions.description },
             { name: 'duplicatecheck', title: resource.subtabDuplicateCheck.description },
             { name: 'lss', title: resource.subtabLss.description },
             { name: 'payee', title: resource.subtabPayee.description },
-            //{ name: 'prefixsuffix', title: resource.subtabPrefixSuffix.description },
-            { name: 'readytoprint', title: resource.subtabReadyToPrint.description },
             { name: 'paymentsupapproval', title: resource.subtabPaymentSupApproval.description },
             { name: 'paymentsupapprovalnoti', title: resource.subtabPaymentSupApprovalNoti.description },
-            { name: 'splitpayment', title: resource.subtabSplitPayment.description },
-            { name: 'transtypefilter', title: resource.subtabTransTypeFilter.description },
             { name: 'void', title: resource.subtabVoid.description },
-            { name: 'worklossrestriction', title: resource.subtabWorklossRestriction.description },
         ]);
         return paymentList;
     }

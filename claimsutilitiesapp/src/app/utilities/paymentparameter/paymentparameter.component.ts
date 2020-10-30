@@ -65,9 +65,9 @@ export class PaymentparameterComponent implements OnInit {
     this.claimsForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
-      this.bindControlOptions(this.resources);
     });
     this.helper.getSettings().subscribe((response) => {
+      this.bindControlOptions(this.resources);
       this.helper.setFormBuilder(response);
       this.bindControl(response);
       this.setControlCustomProperties();
