@@ -46,7 +46,7 @@
     </div>
   </div>
   <div class="menupanel" *ngIf="isMenuOpen">
-    <dxc-claims-button id="close" iconname="close" role="link" [border]="'false'" [title]="'close'" (onclick)="open()"
+    <dxc-claims-button id="close" iconname="close" role="link" [border]="false" [title]="'close'" (onclick)="open()"
       class="closeIcon">
     </dxc-claims-button>
     <app-menu-configuration style="width: 100%;" (clickEvent)="menuClick($event)"></app-menu-configuration>

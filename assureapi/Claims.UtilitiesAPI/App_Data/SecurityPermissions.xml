@@ -2075,9 +2075,9 @@
     <item id="view" funcid="440001" />
     <item id="update" funcid="440002" />
   </healthclaimparameter>
-  <lifeclaimparameter funcid="510000">
-    <item id="view" funcid="510001" />
-    <item id="update" funcid="510002" />
+  <lifeclaimparameter funcid="610000">
+    <item id="view" funcid="610001" />
+    <item id="update" funcid="610002" />
   </lifeclaimparameter>
   <nonoccparameter funcid="460000">
     <item id="view" funcid="460001" />

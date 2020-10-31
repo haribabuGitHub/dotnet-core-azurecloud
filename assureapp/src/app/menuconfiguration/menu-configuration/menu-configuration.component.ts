@@ -1,8 +1,11 @@
+import { ResizeService } from 'dxc-claims-lib';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
+import { delay } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-menu-configuration',
@@ -13,11 +16,20 @@ export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
   utMenuResources = [];
   txtSearch = '';
+  sizeIndicate;
   @Output() clickEvent = new EventEmitter<any>();
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
-    private menuConfigService: MenuConfigurationService
-  ) { }
+    private menuConfigService: MenuConfigurationService,
+    private resizeSvc: ResizeService
+  ) {
+    this.resizeSvc.onResize$
+    .pipe(delay(0))
+    .subscribe(x => {
+      this.sizeIndicate = x;
+    });
+
+  }
 
   ngOnInit() {
     this.menuConfigService.getUtilityMenu().subscribe((response) => {
