@@ -1332,7 +1332,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 {
                     if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
                     {
-                        string httpVerb = this.actionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == smsFuncName && p.AttributeRouteInfo.Name == entry.Key)
+                        string httpVerb = this.actionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == this.ControllerContext.ActionDescriptor.ControllerName && p.AttributeRouteInfo.Name == entry.Key)
                                      .Select(a => new
                                      {
                                          HttpMethods = string.Join(", ", a.ActionConstraints?.OfType<HttpMethodActionConstraint>().SingleOrDefault()?.HttpMethods ?? new string[] { "any" }),
