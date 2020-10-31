@@ -538,7 +538,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                         break;
                     case "vehicleclaimparameter":
-                        if (!settings.UsePCLOB)
+                        if (!settings.UseVALOB)
                         {
                             validFlag = true;
                         }
