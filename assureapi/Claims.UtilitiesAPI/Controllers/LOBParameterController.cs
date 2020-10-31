@@ -385,6 +385,30 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Saves Vehicle Parameter Setting.
+        /// </summary>
+        /// <param name="lobParameter">Line of business parameter instance.</param>
+        /// <returns>Vehicle Parameter Setting.</returns>
+        [Route("VA", Name = "vehicleclaimparameter_update")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "vehicleclaimparameter")]
+        public IActionResult SaveVehicleClaimParameter([FromBody]LOBParameter lobParameter)
+        {
+            XElement xmlTemplate = null;
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = (int)LOBCode.VA;
+            objLobParameterHelper.PreSaveLobParameter(lobParameter);
+            this.CallCWS("LOBParmsAdaptor.Save", xmlTemplate, out string sreturnValue, true, true, lobParameter, "vehicleclaimparameter");
+            objLobParameterHelper.LoadLobParameter(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter);
+        }
+
+        /// <summary>
         /// Saves ClaimTypeReserve.
         /// </summary>
         /// <param name="lobParameter">lobParameter instance.</param>
