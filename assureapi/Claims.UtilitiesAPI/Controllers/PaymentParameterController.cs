@@ -101,7 +101,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="objPaymentParameter">The Payment Parameter instance.</param>
         /// <returns>The saved Payment Parameter Setup.</returns>
-        [Route("")]
+        [Route("", Name = "paymentparameter_update")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SavePaymentParameter([FromBody]PaymentParameter objPaymentParameter)

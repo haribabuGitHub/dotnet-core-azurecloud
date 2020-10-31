@@ -76,7 +76,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// Life Claim Function Id.
         /// </summary>
-        private const int LCFUNCID = 510000;
+        private const int LCFUNCID = 610000;
 
         /// <summary>
         /// Non Occ Claim Function Id.
