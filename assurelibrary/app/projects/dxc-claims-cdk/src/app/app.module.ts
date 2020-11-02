@@ -22,6 +22,7 @@ import {
 import { DatePickerComponent } from './date-picker/date-picker.component';
 import { TextAreaComponent1} from './text-area/text-area.component';
 import { InfoTextComponent } from './info-text/info-text.component';
+import { TreeComponent1 } from './tree/tree.component';
 @NgModule({
    declarations: [
       AppComponent,
@@ -29,7 +30,8 @@ import { InfoTextComponent } from './info-text/info-text.component';
       GridDemoComponent,
       DatePickerComponent,
       TextAreaComponent1,
-      InfoTextComponent
+      InfoTextComponent,
+      TreeComponent1
    ],
    imports: [
       BrowserModule,

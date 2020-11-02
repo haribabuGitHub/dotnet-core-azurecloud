@@ -1,3 +1,4 @@
+import { TreeComponent1 } from './tree/tree.component';
 import { InfoTextComponent } from './info-text/info-text.component';
 import { TextAreaComponent1 } from './text-area/text-area.component';
 import { GridDemoComponent } from './grid-demo/grid-demo.component';
@@ -12,7 +13,8 @@ const routes: Routes = [
   { path: 'grid', component: GridDemoComponent },
   { path: 'datepick', component: DatePickerComponent },
   { path: 'textarea', component: TextAreaComponent1 },
-  { path: 'textinfo', component: InfoTextComponent }
+  { path: 'textinfo', component: InfoTextComponent },
+  { path: 'tree', component: TreeComponent1 },
 ];
 
 @NgModule({

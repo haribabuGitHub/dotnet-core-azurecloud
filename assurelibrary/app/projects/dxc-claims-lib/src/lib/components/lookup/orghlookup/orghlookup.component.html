@@ -20,10 +20,10 @@
       </dxc-claims-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left">
-          <dxc-claims-button id="treeview" iconname="account_tree" [title]="resource?.tttreeview.description"
+          <dxc-claims-button id="treeview" *ngIf="allowTreeView" iconname="account_tree" [title]="resource?.tttreeview.description"
             (onclick)="treeView(true)">
           </dxc-claims-button>
-          <dxc-claims-button id="gridview" iconname="view_module" [title]="resource?.ttgridview.description"
+          <dxc-claims-button id="gridview" *ngIf="allowTreeView" iconname="view_module" [title]="resource?.ttgridview.description"
             (onclick)="gridView(true)">
           </dxc-claims-button>
         </span>
@@ -43,7 +43,7 @@
                       [(state)]="state" [resource]="resource" [(orghZipCode)]="orghZipCode"
                       (searchClick)="searchClickFn($event)"
                       [searchSpecificBranchDisabled]="searchSpecificBranchDisabled"
-                      [defaultOrghLevelDisabled]="defaultOrghLevelDisabled">
+                      [defaultOrghLevelDisabled]="defaultOrghLevelDisabled" [orghLevelSearchDisabled]="orghLevelSearchDisabled">
                     </dxc-claims-orghlookup-search>
                   </div>
                 </div>

@@ -1,8 +1,6 @@
 import { MessageService } from './../../../services/toaster/message.service';
 import { OrghlookupService } from './orghlookup.service';
 import { EventType } from './../../../models/grid/grid.model';
-import { ConfigurationsetupService } from './../../../services/startup/configurationsetup.service';
-import { baseCodesPath, ServiceRequest } from './../../../service-resource.constant';
 import { HttpParams } from '@angular/common/http';
 import { ICodes } from './../../../models/lookup/lookup.model';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -89,6 +87,9 @@ export class OrghlookupComponent extends BaseComponent
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
+  @Input() disableDefaultLevel = false;
+  @Input() orghLevelSearchDisabled = false;
+  @Input() allowTreeView = true;
   @Input() gridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
   @Output() action = new EventEmitter<EAction>();
@@ -111,9 +112,8 @@ export class OrghlookupComponent extends BaseComponent
       if (val !== undefined) {
 
         if (val.name !== 'Organization Hierarchy') {
-
-          this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
-
+          this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ?
+            getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
         }
         else {
           this.currentLevel = this.resource.nonodeselect.description;
@@ -122,7 +122,7 @@ export class OrghlookupComponent extends BaseComponent
       }
       switch (this.lookupType) {
         case ELookupType.SINGLE:
-          let targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
+          const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
           if (val !== undefined && val.id >= 0) {
             targetValue.id = val.id;
             targetValue.desc = val.lastName;
@@ -137,7 +137,7 @@ export class OrghlookupComponent extends BaseComponent
     } else {
       switch (this.lookupType) {
         case ELookupType.SINGLE:
-          let targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
+          const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
           this.currentLevel = '';
           this.treeResultValue = targetValue;
           this.currentSelectedNode = null;
@@ -174,10 +174,11 @@ export class OrghlookupComponent extends BaseComponent
   treeResultValue;
   selectedIndex: number = 0;
   lisRequest: IRequest;
+  defaultParamsConfiguration = new HttpParams();
   params = new HttpParams();
   orghLevel = orghLevel;
   gridId = '';
-  defaultOrghLevel = 8;
+  defaultOrghLevel;
   isfromlookup = true;
   searchSpecificBranch = false;
   effdatefilter = false;
@@ -211,14 +212,25 @@ export class OrghlookupComponent extends BaseComponent
       icon: 'material-icons mdi mdi-file-tree icontree',
       state: { opened: true, disabled: true }
     }];
+    let keys = this.treeRequest.params.keys();
+    let parmasConfig = new HttpParams();
+    for (let i = 0; i < keys.length; i++) {
+      this.defaultParamsConfiguration = this.defaultParamsConfiguration.set(keys[i], this.treeRequest.params.get(keys[i]));
+    }
     this.initializeParams();
   }
 
   ngOnChanges(changes: SimpleChanges) {
-
   }
 
   initializeParams() {
+    if (this.allowTreeView) {
+      this.currentView = View.TREE;
+    } else {
+      this.currentView = View.GRID;
+    }
+
+    this.defaultOrghLevelDisabled = this.disableDefaultLevel;
     const defaultlevelCode = this.treeRequest.params.get('defaultlevel') !== null ?
       this.treeRequest.params.get('defaultlevel') : '';
 
@@ -274,7 +286,12 @@ export class OrghlookupComponent extends BaseComponent
         this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
         break;
       case EAction.PANELOPEN:
-        this.treeView();
+        if (this.allowTreeView) {
+          this.treeView();
+        } else {
+          this.gridView();
+        }
+
         this.resetSearch();
         this.helper.multiLingualResource(this.resourceRequest).subscribe((response) => {
           this.resource = response._embedded.pageResources;
@@ -387,7 +404,7 @@ export class OrghlookupComponent extends BaseComponent
       else {
         this.currentView = undefined;
         setTimeout(() => {
-          this.currentView = View.GRID
+          this.currentView = View.GRID;
         });
       }
       this.sidenav.close();
@@ -427,10 +444,32 @@ export class OrghlookupComponent extends BaseComponent
     this.orghCity = '';
     this.orghZipCode = '';
     this.textSearch = '';
-    this.orghLevelSearch = 1009;
-    this.defaultOrghLevel = 1009;
+    // this.orghLevelSearch = 1012;
+    // this.defaultOrghLevel = 1012;
+    const defaultlevelCode = this.defaultParamsConfiguration.get('defaultlevel') !== null ?
+      this.defaultParamsConfiguration.get('defaultlevel') : '';
+
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      const l = this.orghLevel[i];
+      if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+        this.defaultOrghLevel = l.value;
+        break;
+      }
+    }
+
+
+    const allowedlevelCode = this.defaultParamsConfiguration.get('allowedlevel') !== null ?
+      this.defaultParamsConfiguration.get('allowedlevel') : 'DT';
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      const l = this.orghLevel[i];
+      if (allowedlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+        this.allowedlevel = l.value;
+      }
+    }
     this.state = { id: 0, shortCode: '', desc: '' };
-    this.effdatefilter = false;
+    // this.effdatefilter = false;
     this.searchSpecificBranch = false;
   }
   searchClickFn = (event) => {
@@ -479,7 +518,7 @@ export class OrghlookupComponent extends BaseComponent
 
   treeView = (isSwitch: boolean = false) => {
     this.currentView = View.TREE;
-    this.defaultOrghLevelDisabled = false;
+    this.defaultOrghLevelDisabled = this.disableDefaultLevel;
     this.searchSpecificBranchDisabled = false;
     let params = new HttpParams();
     params = params.append('format', 'ux');

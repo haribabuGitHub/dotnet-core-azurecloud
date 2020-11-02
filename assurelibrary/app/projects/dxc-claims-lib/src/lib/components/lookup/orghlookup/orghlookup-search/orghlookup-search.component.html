@@ -43,8 +43,8 @@
       <div class="form-group col-md-3">
         <dxc-claims-label [text]="resource?.lblSearchSpecific.description"></dxc-claims-label>
         <div>
-          <dxc-claims-dropdown labelPosition="after" [value]="orghLevelSearch"
-            (onChange)="orghLevelSearchFn($event)" [options]="orghLevel">
+          <dxc-claims-dropdown labelPosition="after" [value]="orghLevelSearch" (onChange)="orghLevelSearchFn($event)"
+            [options]="orghLevel" [disabled]="orghLevelSearchDisabled">
           </dxc-claims-dropdown>
         </div>
       </div>
@@ -65,9 +65,10 @@
       <div class="form-group col-md-3">
         <dxc-claims-label [text]="resource?.lblState.description"></dxc-claims-label>
         <div>
-          <dxc-claims-code-lookup [mode]="lookupModeType.GRID" [label]="resource?.lblState.description" [gridmode]="GridModeValues.MODAl"
-            [lookuptype]="lookupType.SINGLE" [(result)]="state" [gridstaterequest]="gridStateRequest"
-            [sourcerequest]="stateCodeRequest" [resourcerequest]="resourceRequest"></dxc-claims-code-lookup>
+          <dxc-claims-code-lookup [mode]="lookupModeType.GRID" [label]="resource?.lblState.description"
+            [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE" [(result)]="state"
+            [gridstaterequest]="gridStateRequest" [sourcerequest]="stateCodeRequest"
+            [resourcerequest]="resourceRequest"></dxc-claims-code-lookup>
         </div>
       </div>
       <div class="form-group col-md-3">
