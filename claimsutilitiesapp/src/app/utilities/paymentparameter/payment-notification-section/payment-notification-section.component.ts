@@ -150,7 +150,7 @@ export class PaymentNotificationSectionComponent implements OnInit {
       case EAction.BEFORESAVE:
         if (Object.keys(form.value[this.userField.name]).length == 0 ) {
           obj.error.isError = true;
-          obj.error.msg = "Username field is required";
+          obj.error.msg = this.resources.userFieldRequired.description;
           return false;
         }
         break;
