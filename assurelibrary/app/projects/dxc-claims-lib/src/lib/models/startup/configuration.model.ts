@@ -3,6 +3,7 @@ import { HttpParams } from '@angular/common/http';
 import { List } from 'immutable';
 import { ELookupType, Mode, GridMode } from '../lookup/lookup';
 import { FormGroup } from '@angular/forms';
+import { EUserLookupOptions } from '../lookup/lookup'
 
 export interface IConfig {
   SERVER: { [key: string]: string };
@@ -156,6 +157,14 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   gridMode: GridMode,
   key: string,
   codeRequest: IRequest,
+}
+
+export interface IUserLookupProperties extends IFieldsBaseProperties {
+  lookupType: ELookupType,
+  mode: Mode,
+  gridMode: GridMode,
+  key: string,
+  userLookupOptions:Array<EUserLookupOptions>
 }
 
 export interface IDropdownProperties extends IFieldsBaseProperties {

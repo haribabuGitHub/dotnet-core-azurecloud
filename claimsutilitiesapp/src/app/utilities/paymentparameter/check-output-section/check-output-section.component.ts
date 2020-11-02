@@ -2,9 +2,10 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/cor
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { PaymentParameterService } from '../helper.service';
-import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction } from 'dxc-claims-lib';
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
+import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
+  IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
   baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
+import { Subscription} from 'rxjs'
 
 const ResourceRequest: IRequest = {
   url: '',
@@ -42,6 +43,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   defaultDistributionTypeRequest = CodeGridRequest;
   dupCriteriaList: List<any>;
   orgLevelList: List<any>;
+  printAdjusterOnStubSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService) { 
     let url = '';
@@ -68,7 +70,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
       action: this.resources.ActionsHeaderTxt.description
     }
 
-    this.parentFormGroup.get('printAdjusterOnStub').valueChanges.subscribe((val) => {
+    this.printAdjusterOnStubSubscription = this.parentFormGroup.get('printAdjusterOnStub').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('rollUpChecks').disable();
         this.parentFormGroup.get('useStopPayRollupChecks').disable();
@@ -153,8 +155,11 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
           case 'distributiontype':
             if (action == EAction.ADD)
               col.options = col.options.filter(({ value }) => value !== rowData.distributionType);
-            else if (action == EAction.DELETE)
-              col.options.push({ value: parseInt(rowData.distributionType), label: rowData.distributionTypeName });
+            else if (action == EAction.DELETE){
+              let options = [...col.options];
+              options.push({ value: parseInt(rowData.distributionType), label: rowData.distributionTypeName });
+              col.options = options;
+            }
             break;
         }
       });
@@ -178,4 +183,9 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
       }
     }
   }
+
+  ngOnDestroy() {
+    this.printAdjusterOnStubSubscription.unsubscribe();
+  }
+
 }

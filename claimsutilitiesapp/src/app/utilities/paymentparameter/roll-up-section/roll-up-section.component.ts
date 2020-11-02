@@ -1,6 +1,8 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
+
 import { PaymentParameterService } from './../helper.service';
 
 @Component({
@@ -12,11 +14,12 @@ export class RollUpSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  rollUpChecksSubscription:Subscription;
 
   constructor() { }
 
   ngOnInit() {
-    this.parentFormGroup.get('rollUpChecks').valueChanges.subscribe((val) => {
+    this.rollUpChecksSubscription = this.parentFormGroup.get('rollUpChecks').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('showcheckmemoofrolledupchecks').enable();
         this.parentFormGroup.get('useStopPayRollupChecks').enable();
@@ -31,5 +34,9 @@ export class RollUpSectionComponent implements OnInit {
   }
 
   onChange = () => { };
+
+  ngOnDestroy() {
+    this.rollUpChecksSubscription.unsubscribe();
+  }
 
 }

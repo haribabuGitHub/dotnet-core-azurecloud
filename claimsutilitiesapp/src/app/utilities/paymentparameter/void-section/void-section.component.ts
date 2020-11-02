@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription} from 'rxjs'
 
 import { ConfirmationDialogService } from 'dxc-claims-lib';
 
@@ -12,11 +13,13 @@ export class VoidSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+
+  allowVoidClearedPmtsSubscription:Subscription;
   
   constructor(private confirmationDialogService: ConfirmationDialogService) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('allowVoidClearedPmts').valueChanges.subscribe((val) => {
+    this.allowVoidClearedPmtsSubscription = this.parentFormGroup.get('allowVoidClearedPmts').valueChanges.subscribe((val) => {
       if (val) {
         const options = {
           title: this.resources.confirmHeaderText.description,
@@ -37,4 +40,9 @@ export class VoidSectionComponent implements OnInit {
   }
 
   onChange = () => { };
+
+  ngOnDestroy() {
+    this.allowVoidClearedPmtsSubscription.unsubscribe();
+  }
+
 }

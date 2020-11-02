@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription} from 'rxjs'
 
 import {
   baseCodesPath, baseResourcePath, baseGridStatePath,
@@ -40,6 +41,7 @@ export class OptionsPaymentSectionComponent implements OnInit {
   resourceRequest = ResourceRequest;
   gridCodeStateRequest = GridStateRequest;
   defaultDistributionTypeRequest = CodeGridRequest;
+  allowMultiSplitReserveSubscription:Subscription;
   
   constructor(private helper: PaymentParameterService, private confirmationDialogService: ConfirmationDialogService) {
     let url = '';
@@ -57,7 +59,7 @@ export class OptionsPaymentSectionComponent implements OnInit {
    }
 
   ngOnInit() {
-    this.parentFormGroup.get('allowMultiSplitReserve').valueChanges.subscribe((val) => {
+    this.allowMultiSplitReserveSubscription = this.parentFormGroup.get('allowMultiSplitReserve').valueChanges.subscribe((val) => {
       if (!val) {
         const options = {
           title: this.resources.confirmHeaderText.description,
@@ -78,4 +80,9 @@ export class OptionsPaymentSectionComponent implements OnInit {
   }
 
   onChange = () => { };
+
+  ngOnDestroy() {
+    this.allowMultiSplitReserveSubscription.unsubscribe();
+  }
+
 }

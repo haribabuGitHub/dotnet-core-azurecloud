@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
 
 import { PaymentParameterService } from '../helper.service';
 
@@ -15,11 +16,12 @@ export class BankAccountSectionComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
   
   orderBankAccountList:List<any>;
+  subBankAccSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('subBankAcc').valueChanges.subscribe((val) => {
+    this.subBankAccSubscription = this.parentFormGroup.get('subBankAcc').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('useMasterBankAcc').disable();
         this.parentFormGroup.get('useMasterBankAcc').setValue(false);
@@ -43,4 +45,8 @@ export class BankAccountSectionComponent implements OnInit, OnChanges {
   }
 
   onChange = () => { };
+
+  ngOnDestroy() {
+    this.subBankAccSubscription.unsubscribe();
+  }
 }

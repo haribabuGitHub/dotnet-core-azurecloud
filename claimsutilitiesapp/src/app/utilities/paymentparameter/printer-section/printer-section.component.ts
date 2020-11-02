@@ -1,6 +1,8 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
+
 import { PaymentParameterService } from './../helper.service';
 
 @Component({
@@ -15,11 +17,13 @@ export class PrinterSectionComponent implements OnInit, OnChanges {
 
   printerList: List<any>;
   printerPaperBinList: List<any>;
+  directToPrinterSubscription:Subscription;
+  localPrinterSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService ) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('directToPrinter').valueChanges.subscribe((val) => {
+    this.directToPrinterSubscription = this.parentFormGroup.get('directToPrinter').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('localPrinter').setValue(false);
         this.parentFormGroup.get('printerId').enable();
@@ -32,7 +36,7 @@ export class PrinterSectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('localPrinter').valueChanges.subscribe((val) => {
+    this.localPrinterSubscription = this.parentFormGroup.get('localPrinter').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('directToPrinter').setValue(false);
         this.parentFormGroup.get('printerId').disable();
@@ -47,6 +51,11 @@ export class PrinterSectionComponent implements OnInit, OnChanges {
       this.printerList = this.helper.printerOptions;
       this.printerPaperBinList = this.helper.printerPaperBinOptions;
     }
+  }
+
+  ngOnDestroy() {
+    this.directToPrinterSubscription.unsubscribe();
+    this.localPrinterSubscription.unsubscribe();
   }
 
 }

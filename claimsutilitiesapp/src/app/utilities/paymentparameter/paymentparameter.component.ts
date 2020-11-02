@@ -2,6 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
+import { Subscription} from 'rxjs'
 
 //import { GlobalSearchService } from './../../core/services/global-search.service';
 import { PaymentParameterService } from './helper.service';
@@ -39,6 +40,9 @@ export class PaymentparameterComponent implements OnInit {
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
   isformValid = true;
+  resourceSubscription:Subscription;
+  getPaymentDataSubscription:Subscription;
+  savePaymentDataSubscription:Subscription;
 
   constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
     private resizeSvc: ResizeService, private config: ConfigurationsetupService
@@ -63,10 +67,10 @@ export class PaymentparameterComponent implements OnInit {
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
 
     this.claimsForm = this.helper.createFormBuilder();
-    this.helper.getResource().subscribe((response) => {
+    this.resourceSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
     });
-    this.helper.getSettings().subscribe((response) => {
+    this.getPaymentDataSubscription = this.helper.getSettings().subscribe((response) => {
       if (response._options && response._options.links) {
         this.toolbarList = [];
         response._options.links.forEach(link => {
@@ -150,7 +154,7 @@ export class PaymentparameterComponent implements OnInit {
       }
 
       const setting = this.claimsForm.getRawValue();
-      this.helper.save(setting).subscribe((response) => {
+      this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
         if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
           this.claimsForm.markAsPristine();
           this.claimsForm.markAsUntouched();
@@ -245,5 +249,11 @@ export class PaymentparameterComponent implements OnInit {
     this.claimsForm.value.disabledControls.forEach((element) => {
       this.claimsForm.get(element.Item).disable()
     });
+  }
+
+  ngOnDestroy() {
+    this.resourceSubscription.unsubscribe();
+    this.getPaymentDataSubscription.unsubscribe();
+    this.savePaymentDataSubscription.unsubscribe();
   }
 }

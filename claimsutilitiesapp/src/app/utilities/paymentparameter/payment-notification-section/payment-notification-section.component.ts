@@ -2,7 +2,8 @@ import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 
-import { IDropdownProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
+import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, IUserLookupProperties,
+  ELookupType, Mode, GridMode, EUserLookupOptions, EAction } from 'dxc-claims-lib';
 
 
 @Component({
@@ -30,13 +31,30 @@ export class PaymentNotificationSectionComponent implements OnInit {
       action: this.resources.ActionsHeaderTxt.description
     }
 
-    this.userField.options = [...this.parentFormGroup.value.userNotifyList];
+    //this.userField.options = [...this.parentFormGroup.value.userNotifyList];
     this.lobField.options = [...this.parentFormGroup.value.lobList];
     this.notifyField.options = [...this.parentFormGroup.value.notifyPeriodList];
     this.dateField.options = [...this.parentFormGroup.value.dateCriteriaList];
   }
 
-  userField: IDropdownProperties = {
+  userField: IUserLookupProperties = {
+    lookupType: ELookupType.SINGLE,
+    mode: Mode.GRID,
+    gridMode: GridMode.MODAl,
+    key: "id",
+    disabled: false,
+    readonly: false,
+    label: 'userName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'user',
+    valueProperty: 'userId',
+    fieldType: EFieldsType.userLookup,
+    userLookupOptions: [EUserLookupOptions.Users]
+  }
+
+  /* userField: IDropdownProperties = {
     theme: 'light',
     multiple: false,
     valueProperty: 'userId',
@@ -54,7 +72,7 @@ export class PaymentNotificationSectionComponent implements OnInit {
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: false
-  };
+  }; */
 
   lobField: IDropdownProperties = {
     theme: 'light',
@@ -122,5 +140,21 @@ export class PaymentNotificationSectionComponent implements OnInit {
     this.notifyField,
     this.dateField
   ]);
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const editableColumns = obj.columns;
+    const form = obj.form;
+
+    switch (action) {
+      case EAction.BEFORESAVE:
+        if (Object.keys(form.value[this.userField.name]).length == 0 ) {
+          obj.error.isError = true;
+          obj.error.msg = "Username field is required";
+          return false;
+        }
+        break;
+    }
+  }
 
 }

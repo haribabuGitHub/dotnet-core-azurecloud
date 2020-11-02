@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
 
 import { PaymentParameterService } from '../helper.service';
 
@@ -15,13 +16,14 @@ export class DuplicateCheckSectionComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
   
   dupCriteriaList:List<any>;
+  dupPayCheckSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService) {}
 
   onChange = () => { };
   
   ngOnInit() {
-    this.parentFormGroup.get('dupPayCheck').valueChanges.subscribe((val) => {
+    this.dupPayCheckSubscription = this.parentFormGroup.get('dupPayCheck').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('dupCriteria').enable();
       } else {
@@ -38,4 +40,7 @@ export class DuplicateCheckSectionComponent implements OnInit, OnChanges {
     }
   }
 
+  ngOnDestroy() {
+    this.dupPayCheckSubscription.unsubscribe();
+  }
 }

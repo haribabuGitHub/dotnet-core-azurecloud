@@ -261,6 +261,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 this.GetPaymentNotificationList(objUserLogin, ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>(), ref objPaymentParameter);
                 objPaymentParameter.OrderBankAccountList = this.GetOrderBankAcctList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
                 objPaymentParameter.FinancialKeyList = this.ParseFinancialKeys(objPaymentParameter.FinancialKeyList);
+                objPaymentParameter.PaymentNotificationList = this.GetPaymentNotification(objPaymentParameter.PaymentNotificationList);
             }
             catch (Exception ex)
             {
@@ -397,6 +398,21 @@ namespace Claims.UtilitiesAPI.Helpers
                 });
             });
             return financialKeys;
+        }
+
+        /// <summary>
+        /// Get Payment Notification Data.
+        /// </summary>
+        /// <param name="paymentNotifications">Payment Notification list.</param>
+        /// <returns>Payment notification list.</returns>
+        internal List<Dictionary<string, object>> GetPaymentNotification(List<Dictionary<string, object>> paymentNotifications)
+        {
+            paymentNotifications.ForEach(item =>
+            {
+                var user = new { id = item["userId"], name = item["userName"], type = "User" };
+                item["user"] = user;
+            });
+            return paymentNotifications;
         }
 
         private void GetPaymentNotificationList(UserLogin objUserLogin, IDictionary<string, object> resoureItem, ref PaymentParameter objPaymentParameter)

@@ -1,6 +1,8 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
+
 import { PaymentParameterService } from '../helper.service';
 
 @Component({
@@ -14,13 +16,14 @@ export class SupApprovalSectionComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
 
   timeFrameList: List<any>;
+  useSupAppReservesSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService) { }
 
   onChange = () => { };
 
   ngOnInit() {
-    this.parentFormGroup.get('useSupAppReserves').valueChanges.subscribe((val) => {
+    this.useSupAppReservesSubscription = this.parentFormGroup.get('useSupAppReserves').valueChanges.subscribe((val) => {
       if (val)
         this.parentFormGroup.controls["accessGrpApprove"].enable();
       else{
@@ -54,4 +57,9 @@ export class SupApprovalSectionComponent implements OnInit, OnChanges {
       }
     }
   }
+
+  ngOnDestroy() {
+    this.useSupAppReservesSubscription.unsubscribe();
+  }
+
 }

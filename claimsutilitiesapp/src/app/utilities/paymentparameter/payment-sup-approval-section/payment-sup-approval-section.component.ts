@@ -1,6 +1,8 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
+
 import { PaymentParameterService } from '../helper.service';
 import { IRequest, EMethod, ELookupType, Mode, GridMode, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
 
@@ -37,6 +39,10 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
   gridCodeStateRequest = GridStateRequest;
   defaultDistributionTypeRequest = CodeGridRequest;
   timeFrameList: List<any>;
+  supervisoryApprovalSubscription:Subscription;
+  queuePaymentSubscription:Subscription;
+  useCurrentAdjSupervisorChainSubscription:Subscription;
+
   constructor(private helper: PaymentParameterService) {
     let url = '';
 
@@ -55,7 +61,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
   onChange = () => { };
 
   ngOnInit() {
-    this.parentFormGroup.get('queuePayment').valueChanges.subscribe((val) => {
+    this.queuePaymentSubscription = this.parentFormGroup.get('queuePayment').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.controls["supervisoryApproval"].setValue(true);
         this.parentFormGroup.controls["daysForApproval"].enable();
@@ -63,7 +69,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('supervisoryApproval').valueChanges.subscribe((val) => {
+    this.supervisoryApprovalSubscription = this.parentFormGroup.get('supervisoryApproval').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.controls["accessGrpApprove"].enable();
       }else{
@@ -72,7 +78,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('useCurrentAdjSupervisorChain').valueChanges.subscribe((val) => {
+    this.useCurrentAdjSupervisorChainSubscription = this.parentFormGroup.get('useCurrentAdjSupervisorChain').valueChanges.subscribe((val) => {
       if (!val)
         this.parentFormGroup.controls["queuePayment"].setValue(false);
     });
@@ -101,4 +107,11 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
       }
     }
   }  
+
+  ngOnDestroy() {
+    this.queuePaymentSubscription.unsubscribe();
+    this.supervisoryApprovalSubscription.unsubscribe();
+    this.useCurrentAdjSupervisorChainSubscription.unsubscribe();
+  }
+
 }
