@@ -10,6 +10,7 @@
         </li>
         <li class="item" style="display: flex;" *ngFor="let workScreen of workScreen; let i = index;">
           <a routerlinkactive="active" (click)="selected(workScreen)"
+            [class.ml-2]="workScreen?.screenId !== currentselectionId"
             [class.highlightsection]="workScreen?.screenId === currentselectionId" class="active"
             *ngIf="workScreen.title !== ''">
             <i class="iconsminds-digital-drawing"></i>{{workScreen.title}}
