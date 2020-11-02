@@ -44,7 +44,7 @@ export class OrghlookupSearchComponent implements OnInit {
   orghCityValue = '';
   stateValue: Code = { id: 0, desc: '', shortCode: '', table: '' };
   orghZipCodeValue = '';
-  defaultOrghLevelValue = 7;
+  defaultOrghLevelValue;
   lookupType = ELookupType;
   lookupModeType = Mode;
   GridModeValues = GridMode;
@@ -59,6 +59,7 @@ export class OrghlookupSearchComponent implements OnInit {
   @Input() resource: any;
   @Input() searchSpecificBranchDisabled = false;
   @Input() defaultOrghLevelDisabled = false;
+  @Input() orghLevelSearchDisabled = false;
   @Output() searchClick = new EventEmitter<any>();
 
   @Input() orghLevel;

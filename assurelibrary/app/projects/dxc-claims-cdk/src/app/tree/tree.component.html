@@ -1,0 +1,13 @@
+<form id="frmData" name="frmData" aria-describedby="header1" [formGroup]="claimsForm">
+
+
+<dxc-claims-orghlookup id="autoFillDpteid" [orghLevelSearchDisabled]="true"
+[disableDefaultLevel]="true"
+  arialabelledby="lbl_autoFillDpteid"
+  [treerequest]="treeSourceRequest"
+  [gridStateRequest]="gridOrghStateRequest"
+  [lookuptype]="lookupType.SINGLE"
+  [topnode]="topNode" formControlName="autoFillDpteid"
+  [resourcerequest]="orghResource">
+</dxc-claims-orghlookup>
+</form>
