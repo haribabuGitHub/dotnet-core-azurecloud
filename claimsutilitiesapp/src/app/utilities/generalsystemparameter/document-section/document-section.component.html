@@ -15,10 +15,10 @@
         id="lbl_elasticSearchFileReIndexLimit" [required]="this.parentFormGroup.get('useDocumentSearch').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="elasticSearchFileReIndexLimit" arialabelledby="lbl_elasticSearchFileReIndexLimit"
-          formControlName="elasticSearchFileReIndexLimit" type="number"
-          (onBlur)="onChange('elasticSearchFileReIndexLimit',this.parentFormGroup.get('elasticSearchFileReIndexLimit').value)"
-          min="1" max="100"></dxc-claims-textinput>
+    <dxc-claims-number id="elasticSearchFileReIndexLimit" arialabelledby="lbl_elasticSearchFileReIndexLimit"
+    formControlName="elasticSearchFileReIndexLimit" allowDecimalValue="false"  (onBlur)="onChange('elasticSearchFileReIndexLimit',this.parentFormGroup.get('elasticSearchFileReIndexLimit').value)"
+    minValue="1" maxValue="100">
+   </dxc-claims-number>  
       </div>
     </div>
     <div class="col-md-3">
@@ -28,7 +28,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="elasticSearchURL" arialabelledby="lbl_elasticSearchURL"
-          formControlName="elasticSearchURL"></dxc-claims-textinput>
+          formControlName="elasticSearchURL" maxLength="20"></dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-3">
@@ -38,7 +38,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="elasticIndexName" arialabelledby="lbl_elasticIndexName"
-          formControlName="elasticIndexName">
+          formControlName="elasticIndexName" maxLength="20">
 
         </dxc-claims-textinput>
       </div>
@@ -48,7 +48,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="elasticSearchUser" arialabelledby="lbl_elasticSearchUser"
-          formControlName="elasticSearchUser"></dxc-claims-textinput>
+          formControlName="elasticSearchUser" maxLength="20"></dxc-claims-textinput>
       </div>
     </div>
   </div>
@@ -59,7 +59,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput type="password" id="elasticSearchPWD" arialabelledby="lbl_elasticSearchPWD"
-          formControlName="elasticSearchPWD"></dxc-claims-textinput>
+          formControlName="elasticSearchPWD" maxLength="20"></dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-3">
@@ -68,12 +68,10 @@
         [required]="this.parentFormGroup.get('useDocumentSearch').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="elasticSearchLimit" arialabelledby="lbl_elasticSearchLimit"
-          formControlName="elasticSearchLimit" type="number"
-          (onBlur)="onChange('elasticSearchLimit',this.parentFormGroup.get('elasticSearchLimit').value)" min="10"
-          max="10000">
-
-        </dxc-claims-textinput>
+      <dxc-claims-number id="elasticSearchLimit" arialabelledby="lbl_elasticSearchLimit"
+        formControlName="elasticSearchLimit" allowDecimalValue="false" (onBlur)="onChange('elasticSearchLimit',this.parentFormGroup.get('elasticSearchLimit').value)"
+		minValue="10" maxValue="10000">
+     </dxc-claims-number>
       </div>
     </div>
     <div class="col-md-3">
@@ -82,7 +80,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="elasticSearchAPI" arialabelledby="lbl_elasticSearchAPI"
-          formControlName="elasticSearchAPI"></dxc-claims-textinput>
+          formControlName="elasticSearchAPI" maxLength="20"></dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-3">
@@ -90,10 +88,10 @@
         [required]="this.parentFormGroup.get('useDocumentSearch').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="elasticSearchFileSize" arialabelledby="lbl_elasticSearchFileSize"
-          formControlName="elasticSearchFileSize" type="number"
-          (onBlur)="onChange('elasticSearchFileSize',this.parentFormGroup.get('elasticSearchFileSize').value)" min="1"
-          max="35"></dxc-claims-textinput>
+      <dxc-claims-number id="elasticSearchFileSize" arialabelledby="lbl_elasticSearchFileSize"
+        formControlName="elasticSearchFileSize" allowDecimalValue="false" (onBlur)="onChange('elasticSearchFileSize',this.parentFormGroup.get('elasticSearchFileSize').value)"
+		    minValue="1" maxValue="35">
+     </dxc-claims-number>
       </div>
     </div>
   </div>
@@ -104,12 +102,10 @@
         id="lbl_elasticSearchFileUpdateLimit" [required]="this.parentFormGroup.get('useDocumentSearch').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-textinput id="elasticSearchLimit" arialabelledby="lbl_elasticSearchFileUpdateLimit"
-          formControlName="elasticSearchFileUpdateLimit" type="number"
-          (onBlur)="onChange('elasticSearchFileUpdateLimit',this.parentFormGroup.get('elasticSearchFileUpdateLimit').value)"
-          min="1" max="100">
-
-        </dxc-claims-textinput>
+      <dxc-claims-number id="elasticSearchFileUpdateLimit" arialabelledby="lbl_elasticSearchFileUpdateLimit"
+      formControlName="elasticSearchFileUpdateLimit" allowDecimalValue="false" (onBlur)="onChange('elasticSearchFileUpdateLimit',this.parentFormGroup.get('elasticSearchFileUpdateLimit').value)"
+	   minValue="1" maxValue="100">
+   </dxc-claims-number>
       </div>
     </div>
   </div>
@@ -131,7 +127,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="elasticSearchTikaOCRUrl" arialabelledby="lbl_elasticSearchTikaOCRUrl"
-          formControlName="elasticSearchTikaOCRUrl"></dxc-claims-textinput>
+          formControlName="elasticSearchTikaOCRUrl" maxLength="20"></dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-3">
@@ -141,7 +137,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-textinput id="elasticSearchTikaNonOCRUrl" arialabelledby="lbl_elasticSearchTikaNonOCRUrl"
-          formControlName="elasticSearchTikaNonOCRUrl"></dxc-claims-textinput>
+          formControlName="elasticSearchTikaNonOCRUrl" maxLength="20"></dxc-claims-textinput>
       </div>
     </div>
   </div>

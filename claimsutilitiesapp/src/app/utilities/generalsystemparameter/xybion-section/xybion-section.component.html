@@ -132,7 +132,7 @@
   <div class="row">
     <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionDocumentUserName" [text]="resources | resource: 'lblXybionDocUserName'"
-        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+        [required]="this.parentFormGroup.get('xybioncommonUser').value">
       </dxc-claims-label>
 
       <div>
@@ -143,7 +143,7 @@
     </div>
     <div class="col-md-3">
       <dxc-claims-label id="lbl_xybionDocumentPassword" [text]="resources | resource: 'lblXybionDocPwd'"
-        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+        [required]="this.parentFormGroup.get('xybioncommonUser').value">
       </dxc-claims-label>
 
       <div>
