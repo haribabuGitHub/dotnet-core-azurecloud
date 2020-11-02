@@ -337,6 +337,22 @@ if (false) {
 /**
  * @record
  */
+function IUserLookupProperties() { }
+if (false) {
+    /** @type {?} */
+    IUserLookupProperties.prototype.lookupType;
+    /** @type {?} */
+    IUserLookupProperties.prototype.mode;
+    /** @type {?} */
+    IUserLookupProperties.prototype.gridMode;
+    /** @type {?} */
+    IUserLookupProperties.prototype.key;
+    /** @type {?} */
+    IUserLookupProperties.prototype.userLookupOptions;
+}
+/**
+ * @record
+ */
 function IDropdownProperties() { }
 if (false) {
     /** @type {?|undefined} */
@@ -11949,8 +11965,12 @@ const ResourceRequest$1 = {
 /** @type {?} */
 const GridStateRequest$1 = {
     url: '',
+    methodtype: EMethod.GET
+};
+/** @type {?} */
+const UserGridRequest = {
+    url: '',
     methodtype: EMethod.GET,
-    params: new HttpParams().set('gridId', 'codelookuptext1').set('start', '0')
 };
 class AssureCrudTableComponent {
     /**
@@ -11963,8 +11983,9 @@ class AssureCrudTableComponent {
      * @param {?} crudHelper
      * @param {?} elRef
      * @param {?} dateHelper
+     * @param {?} _localStorageService
      */
-    constructor(fb, dialog, helper, messageService, confirmationDialogService, config, crudHelper, elRef, dateHelper) {
+    constructor(fb, dialog, helper, messageService, confirmationDialogService, config, crudHelper, elRef, dateHelper, _localStorageService) {
         this.fb = fb;
         this.dialog = dialog;
         this.helper = helper;
@@ -11974,6 +11995,7 @@ class AssureCrudTableComponent {
         this.crudHelper = crudHelper;
         this.elRef = elRef;
         this.dateHelper = dateHelper;
+        this._localStorageService = _localStorageService;
         this.allowpagination = false;
         this.allowserverSideRequest = false;
         this.isAddRequired = false;
@@ -11996,13 +12018,16 @@ class AssureCrudTableComponent {
         this.fieldsType = EFieldsType;
         this.isUnSavedData = false;
         this.gridStateRequest = GridStateRequest$1;
+        this.userGridStateRequest = GridStateRequest$1;
         this.resourceRequest = ResourceRequest$1;
+        this.lookupResourceRequest = ResourceRequest$1;
         this.lookupMode = Mode;
         this.GridModeValues = GridMode;
         this.lookupType = ELookupType;
         this.distributionValue = { id: 0, desc: '', shortCode: '', table: '' };
         this.isEditForm = false;
         this.fieldOptions = List();
+        this.userGridRequest = UserGridRequest;
         this.reload = (/**
          * @return {?}
          */
@@ -12026,13 +12051,13 @@ class AssureCrudTableComponent {
         () => {
             if (this.isAddRequired) {
                 this.isEditForm = false;
-                if (Object.keys(this.crudOpertaionForm.controls).length) {
+                if (Object.keys(this.claimsForm.controls).length) {
                     return;
                 }
                 /** @type {?} */
                 let crudFormModel = {};
                 crudFormModel[this.uniqueIdentifier] = "";
-                this.crudOpertaionForm = this.fb.group({});
+                this.claimsForm = this.fb.group({});
                 this.editableFields.forEach((/**
                  * @param {?} col
                  * @return {?}
@@ -12041,42 +12066,42 @@ class AssureCrudTableComponent {
                     if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
                         if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
                             crudFormModel[col.valueProperty] = 0;
-                            this.crudOpertaionForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
+                            this.claimsForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
                         }
                         else {
                             crudFormModel[col.name] = '';
                             if (col.fieldType == this.fieldsType.dropdown) {
                                 crudFormModel[((/** @type {?} */ (col))).viewValue] = '';
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
                                 if (((/** @type {?} */ (col))).isApplyChangeEvent) {
                                     /** @type {?} */
                                     const control = (/** @type {?} */ (col));
                                     /** @type {?} */
                                     const formControlUpdater = this.formControlUpdater;
-                                    this.crudOpertaionForm.get(col.name).valueChanges.subscribe((/**
+                                    this.claimsForm.get(col.name).valueChanges.subscribe((/**
                                      * @param {?} data
                                      * @return {?}
                                      */
                                     (data) => {
                                         this.onChangeRegister(this.dataSource.data);
-                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.crudOpertaionForm });
+                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
                                     }));
                                 }
                             }
                             else if (col.fieldType == this.fieldsType.checkbox) {
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
                             }
-                            else if (col.fieldType == this.fieldsType.codeLookup) {
+                            else if (col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.userLookup) {
                                 crudFormModel[col.name] = {};
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
                             }
                             else {
-                                this.crudOpertaionForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
                             }
                         }
                     }
                 }));
-                this.registerFormValueChange(this.crudOpertaionForm);
+                this.registerFormValueChange(this.claimsForm);
                 /** @type {?} */
                 const data = this.dataSource.data;
                 data.unshift(crudFormModel);
@@ -12149,8 +12174,8 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (row) => {
-            if (this.crudOpertaionForm.invalid) {
-                Object.values(this.crudOpertaionForm.controls).forEach((/**
+            if (this.claimsForm.invalid) {
+                Object.values(this.claimsForm.controls).forEach((/**
                  * @param {?} control
                  * @return {?}
                  */
@@ -12165,9 +12190,9 @@ class AssureCrudTableComponent {
             let objDataToEmit = {
                 action: EAction.BEFORESAVE,
                 columns: this.editableFields,
-                data: this.crudOpertaionForm.getRawValue(),
+                data: this.claimsForm.getRawValue(),
                 error: { isError: false, msg: "" },
-                form: this.crudOpertaionForm,
+                form: this.claimsForm,
                 control: this.editableFields.get(0)
             };
             this.formControlUpdater.emit(objDataToEmit);
@@ -12193,7 +12218,7 @@ class AssureCrudTableComponent {
                 (col) => {
                     if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase() && col.visible != false) {
                         /** @type {?} */
-                        let row = this.crudOpertaionForm.getRawValue();
+                        let row = this.claimsForm.getRawValue();
                         if (col.fieldType == EFieldsType.dropdown) {
                             /** @type {?} */
                             let dropdownFieldProp = ((/** @type {?} */ (col)));
@@ -12209,6 +12234,11 @@ class AssureCrudTableComponent {
                         else if (col.fieldType == EFieldsType.codeLookup) {
                             this.expandedElement[col.name] = row[col.name];
                             this.expandedElement[col.label] = row[col.name].shortCode + " " + row[col.name].desc;
+                        }
+                        else if (col.fieldType == EFieldsType.userLookup) {
+                            this.expandedElement[col.name] = row[col.name];
+                            this.expandedElement[col.label] = row[col.name].name;
+                            this.expandedElement[col.valueProperty] = row[col.name].id;
                         }
                         else if (col.fieldType == EFieldsType.dxcDate) {
                             this.expandedElement[col.name] = this.dateHelper.convertDateToControlFormat(row[col.name], ((/** @type {?} */ (col))).format);
@@ -12263,7 +12293,7 @@ class AssureCrudTableComponent {
                 // for Save
                 this.expandedElement = null;
                 this.onChangeRegister(data);
-                this.crudOpertaionForm = this.fb.group({});
+                this.claimsForm = this.fb.group({});
             }
             else {
                 this.messageService.Error(objDataToEmit.error.msg);
@@ -12277,7 +12307,7 @@ class AssureCrudTableComponent {
          */
         (row) => {
             this.expandedElement = null;
-            this.crudOpertaionForm = this.fb.group({});
+            this.claimsForm = this.fb.group({});
             if (!this.isEditForm) {
                 /** @type {?} */
                 let dataDef = [...this.dataSource.data];
@@ -12305,7 +12335,7 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (index, row) => {
-            if (Object.keys(this.crudOpertaionForm.controls).length) {
+            if (Object.keys(this.claimsForm.controls).length) {
                 /** @type {?} */
                 let dataDef = [...this.dataSource.data];
                 dataDef.splice(0, 1);
@@ -12314,9 +12344,9 @@ class AssureCrudTableComponent {
             this.isEditForm = true;
             this.selectedRowIndex = this.dataSource.filteredData.indexOf(row);
             this.expandedElement = this.expandedElement === row ? null : row;
-            this.crudOpertaionForm = this.fb.group({});
+            this.claimsForm = this.fb.group({});
             if (!(this.expandedElement === null)) {
-                this.crudOpertaionForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
+                this.claimsForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
                 this.editableFields.forEach((/**
                  * @param {?} col
                  * @return {?}
@@ -12325,7 +12355,7 @@ class AssureCrudTableComponent {
                     if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
                         if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
                             this.expandedElement[col.valueProperty] = 0;
-                            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                            this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
                         }
                         else {
                             if (col.fieldType == this.fieldsType.codeLookup && !(this.expandedElement[col.name] instanceof Object)) {
@@ -12339,17 +12369,17 @@ class AssureCrudTableComponent {
                             if (col.fieldType == this.fieldsType.dxcDate) {
                                 /** @type {?} */
                                 let date = this.dateHelper.convertDateToUserFormat(new Date(this.expandedElement[col.name]));
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(date, (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(date, (col.required && col.required == true) ? Validators.required : null));
                             }
                             else {
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
                             }
                         }
                     }
                 }));
                 this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
             }
-            this.registerFormValueChange(this.crudOpertaionForm);
+            this.registerFormValueChange(this.claimsForm);
             // Edit Event dispatcher
             /** @type {?} */
             let objDataToEmit = {
@@ -12357,7 +12387,7 @@ class AssureCrudTableComponent {
                 columns: this.editableFields,
                 data: this.expandedElement,
                 error: { isError: false, msg: "" },
-                form: this.crudOpertaionForm,
+                form: this.claimsForm,
                 control: this.editableFields.get(0)
             };
             this.formControlUpdater.emit(objDataToEmit);
@@ -12379,7 +12409,7 @@ class AssureCrudTableComponent {
              * @return {?}
              */
             obj => (Object.assign({}, obj))));
-            this.crudOpertaionForm = this.fb.group({});
+            this.claimsForm = this.fb.group({});
             if (this.sourceRequest) {
                 this.getData();
             }
@@ -12438,6 +12468,7 @@ class AssureCrudTableComponent {
                 this.elRef.nativeElement.querySelector('#saveBtn').focus();
             }), 0);
         });
+        this.userName = this._localStorageService.get('userName');
         /** @type {?} */
         let url = '';
         /** @type {?} */
@@ -12446,9 +12477,21 @@ class AssureCrudTableComponent {
         url = server + '/' + baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
         this.gridStateRequest.url = url;
         url = '';
+        url = server + '/' + baseGridStatePath.replace('{gridid}', 'userlookuptextnew');
+        this.userGridStateRequest.url = url;
+        url = '';
         server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
         url = server + '/' + baseResourcePath.replace('{pageid}', '9112');
         this.resourceRequest.url = url;
+        url = '';
+        url = server + '/' + baseResourcePath.replace('{pageid}', '559');
+        this.lookupResourceRequest.url = url;
+        url = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        url = server + '/' + baseUsersPath;
+        this.userGridRequest.url = url;
+        this.userGridRequest.params = new HttpParams()
+            .set('start', '0');
     }
     /**
      * @return {?}
@@ -12589,7 +12632,7 @@ class AssureCrudTableComponent {
     writeValue(val) {
         this.displayedColumns = this.columns;
         this.editableFields = this.editableColumns;
-        this.crudOpertaionForm = this.fb.group({});
+        this.claimsForm = this.fb.group({});
         if (this.sourceRequest) {
             this.getData();
         }
@@ -12647,9 +12690,9 @@ class AssureCrudTableComponent {
                 let objDataToEmit = {
                     action: EAction.FORMDIRTY,
                     columns: this.editableFields,
-                    data: this.crudOpertaionForm.getRawValue(),
+                    data: this.claimsForm.getRawValue(),
                     error: { isError: false, msg: "" },
-                    form: this.crudOpertaionForm,
+                    form: this.claimsForm,
                     control: this.editableFields.get(0)
                 };
                 this.formControlUpdater.emit(objDataToEmit);
@@ -12660,7 +12703,7 @@ class AssureCrudTableComponent {
 AssureCrudTableComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-crud-table',
-                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > \r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container button-margin\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td  mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p tabindex=\"0\" *ngIf=\"(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')\">\r\n        {{element[column]}} {{j}}\r\n      </p>\r\n      <button aria-label=\"true\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'\">\r\n        <mat-icon class=\"green-icon\">check</mat-icon>\r\n      </button>\r\n      <button tabindex=\"0\" aria-label=\"false\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'\">\r\n        <mat-icon class=\"red-icon\">close</mat-icon>\r\n      </button>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" [title]=\"globalResource.lookupTooltipEdit\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button name=\"saveBtn\" iconname=\"{{saveIconName}}\" [title]=\"saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a role=\"button\" href=\"javascript:void(0);\"  [matTooltip]=\"globalResource.closes\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4\" (click)=\"closeExpandRow(element)\">\r\n              <span class=\"closeIcon ng-star-inserted\">\r\n                <svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"></path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg>\r\n              </span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" formControlName=\"{{editField.name}}\"  [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown arialabelledby=\"cl_{{editField.name}}\" sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" formControlName=\"{{editField.name}}\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-datepicker arialabelledby=\"cl_{{editField.name}}\" [label]=\"resource[editField.label]\" [format]=\"editField.format\" id=\"{{editField.name}}\" [required]=\"editField.required\" disableRipple=\"true\" view=\"multi-year\" \r\n                      [iconSrc]=\"editField.iconSrc\" formControlName=\"{{editField.name}}\"></dxc-claims-datepicker>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textArea\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textarea  id=\"{{editField.id}}\" formControlName=\"{{editField.name}}\"  \r\n                    [attr.aria-disabled]=\"editField.disabled\" autosizeMaxRows=\"{{editField.autosizeMaxRows}}\"\r\n                    autosizeMinRows=\"{{editField.autosizeMinRows}}\" textareaAutosize=\"{{editField.textareaAutosize}}\">\r\n                    </dxc-claims-textarea>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns; when:isToShowRow\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
+                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > \r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container button-margin\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td  mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p tabindex=\"0\" *ngIf=\"(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')\">\r\n        {{element[column]}} {{j}}\r\n      </p>\r\n      <button aria-label=\"true\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'\">\r\n        <mat-icon class=\"green-icon\">check</mat-icon>\r\n      </button>\r\n      <button tabindex=\"0\" aria-label=\"false\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'\">\r\n        <mat-icon class=\"red-icon\">close</mat-icon>\r\n      </button>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" [title]=\"globalResource.lookupTooltipEdit\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"claimsForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button name=\"saveBtn\" iconname=\"{{saveIconName}}\" [title]=\"saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a role=\"button\" href=\"javascript:void(0);\"  [matTooltip]=\"globalResource.closes\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4\" (click)=\"closeExpandRow(element)\">\r\n              <span class=\"closeIcon ng-star-inserted\">\r\n                <svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"></path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg>\r\n              </span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" formControlName=\"{{editField.name}}\"  [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown arialabelledby=\"cl_{{editField.name}}\" sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" formControlName=\"{{editField.name}}\" [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-datepicker arialabelledby=\"cl_{{editField.name}}\" [label]=\"resource[editField.label]\" [format]=\"editField.format\" id=\"{{editField.name}}\" [required]=\"editField.required\" disableRipple=\"true\" view=\"multi-year\" \r\n                      [iconSrc]=\"editField.iconSrc\" formControlName=\"{{editField.name}}\"></dxc-claims-datepicker>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.userLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" id=\"lbl_{{editField.name}}\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-user-lookup [label]=\"resource[editField.label]\" [userlookupoptions]=\"editField.userLookupOptions\"\r\n                      id=\"{{editField.name}}\" [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [usergridrequest]=\"userGridRequest\" \r\n                      [lookupresourcerequest]=\"lookupResourceRequest\" [usergridstaterequest]=\"userGridStateRequest\" \r\n                      [resourcerequest]=\"resourceRequest\" formControlName=\"{{editField.name}}\">\r\n                    </dxc-claims-user-lookup>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textArea\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textarea  id=\"{{editField.id}}\" formControlName=\"{{editField.name}}\"  \r\n                    [attr.aria-disabled]=\"editField.disabled\" autosizeMaxRows=\"{{editField.autosizeMaxRows}}\"\r\n                    autosizeMinRows=\"{{editField.autosizeMinRows}}\" textareaAutosize=\"{{editField.textareaAutosize}}\">\r\n                    </dxc-claims-textarea>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"claimsForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"claimsForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns; when:isToShowRow\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
                 providers: [CrudTableService, {
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -12689,7 +12732,8 @@ AssureCrudTableComponent.ctorParameters = () => [
     { type: ConfigurationsetupService },
     { type: CrudGridHelper },
     { type: ElementRef },
-    { type: Helper$1 }
+    { type: Helper$1 },
+    { type: LocalStorageService }
 ];
 AssureCrudTableComponent.propDecorators = {
     data: [{ type: Input }],
@@ -12777,7 +12821,7 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.sort;
     /** @type {?} */
-    AssureCrudTableComponent.prototype.crudOpertaionForm;
+    AssureCrudTableComponent.prototype.claimsForm;
     /** @type {?} */
     AssureCrudTableComponent.prototype.displayedColumns;
     /** @type {?} */
@@ -12815,7 +12859,11 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.gridStateRequest;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.userGridStateRequest;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.resourceRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.lookupResourceRequest;
     /** @type {?} */
     AssureCrudTableComponent.prototype.lookupMode;
     /** @type {?} */
@@ -12836,6 +12884,10 @@ if (false) {
     AssureCrudTableComponent.prototype.saveIconName;
     /** @type {?} */
     AssureCrudTableComponent.prototype.uniqueColumn;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.userGridRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.userName;
     /** @type {?} */
     AssureCrudTableComponent.prototype.reload;
     /** @type {?} */
@@ -12909,6 +12961,11 @@ if (false) {
      * @private
      */
     AssureCrudTableComponent.prototype.dateHelper;
+    /**
+     * @type {?}
+     * @private
+     */
+    AssureCrudTableComponent.prototype._localStorageService;
 }
 
 /**

@@ -10,6 +10,7 @@ import { List } from 'immutable';
 import { ELookupType, Mode, GridMode, Code } from './../../models/lookup/lookup';
 import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
 import { Helper } from './../../helpers/date/helper';
+import { LocalStorageService } from 'angular-2-local-storage';
 export declare class AssureCrudTableComponent implements OnInit, ControlValueAccessor, AfterViewInit {
     private fb;
     dialog: MatDialog;
@@ -20,6 +21,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     private crudHelper;
     private elRef;
     private dateHelper;
+    private _localStorageService;
     data: any;
     columns: any;
     editableColumns: List<IFieldsBaseProperties>;
@@ -50,7 +52,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     state: Code;
     paginator: MatPaginator;
     sort: MatSort;
-    crudOpertaionForm: FormGroup;
+    claimsForm: FormGroup;
     displayedColumns: string[];
     editableFields: List<IFieldsBaseProperties>;
     dateFields: any[];
@@ -71,7 +73,9 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     };
     isUnSavedData: boolean;
     gridStateRequest: IRequest;
+    userGridStateRequest: IRequest;
     resourceRequest: IRequest;
+    lookupResourceRequest: IRequest;
     lookupMode: typeof Mode;
     GridModeValues: typeof GridMode;
     lookupType: typeof ELookupType;
@@ -82,7 +86,9 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     tableHeight: string;
     saveIconName: string;
     uniqueColumn: string;
-    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService, crudHelper: CrudGridHelper, elRef: ElementRef, dateHelper: Helper);
+    userGridRequest: IRequest;
+    userName: string;
+    constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService, crudHelper: CrudGridHelper, elRef: ElementRef, dateHelper: Helper, _localStorageService: LocalStorageService);
     ngOnInit(): void;
     ngAfterViewInit(): void;
     reload: () => void;
