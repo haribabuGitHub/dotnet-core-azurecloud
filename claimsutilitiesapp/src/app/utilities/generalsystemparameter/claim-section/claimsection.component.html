@@ -137,16 +137,14 @@
     <div class="col-md-3">
       <dxc-claims-label id="lbl_claimantProcFlag" [text]="resources | resource: 'lblUseClmtProcessg'">
       </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after"
+          formControlName="claimantProcFlag">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
 
-    </div>
-  </div>
-  <div class="row">
-    <div>
-      <dxc-claims-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after"
-        formControlName="claimantProcFlag">
-      </dxc-claims-checkbox>
-    </div>
-  </div>
   <div class="row">
     <div class="col-md-3">
       <dxc-claims-label id="lbl_cpUrl" [text]="resources | resource: 'lblClaimantProcessingURL'">

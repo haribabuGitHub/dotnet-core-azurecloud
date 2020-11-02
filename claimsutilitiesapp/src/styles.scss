@@ -997,4 +997,36 @@ height :auto !important;
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
     background-color: transparent !important;
-}
+    padding: 0px !important;
+  }
+  .css-1l0rf7v .mat-form-field input {
+        // min-height: 37px !important;
+        text-overflow: ellipsis;
+    }
+  
+  .mat-form-field-appearance-standard .mat-form-field-flex {
+      padding-top: 0px !important;
+  }
+  .mat-input-element .mat-form-field-autofill-control{
+    min-height: 0px !important
+   }
+  
+   .css-1jiueqy mat-checkbox label.mat-checkbox-layout .mat-checkbox-inner-container {
+    margin: 10px 0px !important;
+   }
+  
+   .mat-chip-list-wrapper .mat-standard-chip, .mat-chip-list-wrapper input.mat-input-element {
+    margin: 8px !important;
+  }
+  
+  .mat-form-field {
+    line-height: 1.395 !important;
+  }
+  
+  .mat-form-field-underline {
+    bottom: 0px !important;
+  }
+  
+  .mat-form-field-wrapper {
+    padding-bottom: 0px !important;
+  }
