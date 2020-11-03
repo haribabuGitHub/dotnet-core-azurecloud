@@ -1,3 +1,4 @@
+import { LandingPageComponent } from './components/landing-page/landing-page.component';
 import { MenuconfigurationModule } from './../menuconfiguration/menuconfiguration.module';
 import { IframerComponent } from './components/iframer/iframer.component';
 import { ErrorComponent } from './components/error/error.component';
@@ -30,7 +31,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective, ErrorComponent,
-    NavigationBarComponent, IframerComponent, SearchPipe
+    NavigationBarComponent, LandingPageComponent, IframerComponent, SearchPipe
     // MenuComponent
   ],
   imports: [

@@ -4,41 +4,50 @@
 }
 
 ::ng-deep.mat-tab-body {
-  height: 100%!important;
+  height: 100% !important;
 }
-.mat-tab-body-content{
+
+.mat-tab-body-content {
   max-height: inherit;
 }
-.card-body{
+
+.card-body {
   max-height: inherit;
 }
-.mat-tab-group-height{
+
+.mat-tab-group-height {
   height: calc(100% - 40px);
 }
-.card-body-main-content{
+
+.card-body-main-content {
   padding: 10px 0px 5px;
   height: 100% !important;
 }
-.card-body-left-content{
+
+.card-body-left-content {
   padding: 0px;
-  margin: 0px!important;
+  margin: 0px !important;
   max-height: 100%;
-  overflow-y: auto;
   height: 100%;
 }
-.card-body-right-content{
+
+.card-body-right-content {
   padding-left: 15px;
   padding-right: 0px;
   overflow-y: auto;
-  margin: 0px!important;
+  margin: 0px !important;
   height: 100%;
 }
-.card-body-padding{
+
+.card-body-padding {
   padding: 0px !important;
 }
-.card-content-align{
-  padding: 0px !important;height: 100% !important;
+
+.card-content-align {
+  padding: 0px !important;
+  height: 100% !important;
 }
+
 // .mat-raised-button {
 //   box-sizing: border-box;
 //   position: relative;
@@ -137,22 +146,18 @@
   text-align: center;
   vertical-align: middle;
 }
+
 .mat-button-wrapper {
   padding: unset !important;
   display: inline-block !important;
   line-height: 0 !important;
 }
-::-webkit-scrollbar {
-  width: 5px;
-}
-.claims-content-section {  
-  overflow-x: auto;
-}
-.mat-tab-body-wrapper{
+
+// .claims-content-section {
+//   overflow-x: auto;
+// }
+
+.mat-tab-body-wrapper {
   height: 100% !important;
-}
-.sys-content-section {
-  height: calc(100% - 80px); 
-  overflow-x: auto;
 }
 
