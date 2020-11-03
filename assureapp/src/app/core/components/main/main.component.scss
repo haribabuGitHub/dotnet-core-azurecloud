@@ -161,3 +161,9 @@
   display: inline-block;
   width: 100%;
 }
+
+.frame-position {
+  position: relative;
+  padding: 0px;
+  height: calc(100% - 62px);
+}

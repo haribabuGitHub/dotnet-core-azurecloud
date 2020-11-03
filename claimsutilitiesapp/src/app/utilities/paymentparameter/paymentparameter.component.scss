@@ -11,7 +11,6 @@
     padding: 0px;
     margin: 0px!important;
     max-height: 100%;
-    overflow-y: auto;
     height: 100%;
   }
 
@@ -31,23 +30,13 @@
     padding: 0px !important;height: 100% !important;
   }
 
-  ::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  .sys-content-section {
-    height: calc(100% - 80px); 
-    overflow-x: auto;
-  }
-
   .form-conatiner {
     margin: 0px;
     padding: 0px;
     height: 100%;
   }
 
-  .claims-content-section {  
-    overflow-x: auto;
-  }
+  // .claims-content-section {
+  //   overflow-x: auto;
+  // }
 
-  

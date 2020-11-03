@@ -1,3 +1,4 @@
+import { List } from 'immutable';
 import { ConfigurationsetupService, MessageService } from 'dxc-claims-lib';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute, Event, NavigationEnd } from '@angular/router';
@@ -13,6 +14,8 @@ export class IframerComponent implements OnInit {
   subscription: Subscription;
   reloadSubscription: Subscription;
   closeSubscription: Subscription;
+  workScreenSubscribe: Subscription;
+  workScreenList = [];
   currentSelectedScreen = '';
 
   constructor(private router: Router,
@@ -21,6 +24,10 @@ export class IframerComponent implements OnInit {
     private config: ConfigurationsetupService,
     private routeNavigationService:
       RouteNavigationService, private messageService: MessageService) {
+
+    this.workScreenSubscribe = this.routeNavigationService.getWorkScreen().subscribe(x => {
+      this.workScreenList = x;
+    });
 
     this.subscription = this.routeNavigationService.getscreenNavigate().subscribe((
       response) => {
@@ -147,6 +154,7 @@ export class IframerComponent implements OnInit {
     this.subscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
     this.closeSubscription.unsubscribe();
+    this.workScreenSubscribe.unsubscribe();
   }
 
 }
