@@ -18,6 +18,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Routing;
+    using Newtonsoft.Json.Linq;
 
     /// <summary>
     /// Constant Id.
@@ -608,14 +609,14 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
-        /// Get SecuritySettings.
+        /// Get Org Level List.
         /// </summary>
         /// <param name="resoureItem">Resoure Item.</param>
         /// <returns>OrgLevelList.</returns>
-        internal List<IDictionary<string, object>> GetOrgLevelList(Resources resoureItem)
+        internal List<IDictionary<string, object>> GetOrgLevelList(IDictionary<string, object> resoureItem)
         {
+            var filteredResoureItem = resoureItem.Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            Dictionary<string, string> filteredResoureItem = resoureItem._embedded.PageResources.Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
             dynamic objItem = null;
             foreach (var item in filteredResoureItem)
             {
@@ -623,48 +624,43 @@ namespace Claims.UtilitiesAPI.Helpers
                 switch (item.Key)
                 {
                     case "orgLevel:option1":
-                        objItem.value = 0;
-                        objItem.label = item.Value;
+                        objItem.value = 1012;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option2":
                         objItem.value = 1005;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option3":
                         objItem.value = 1006;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option4":
                         objItem.value = 1007;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option5":
                         objItem.value = 1008;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option6":
                         objItem.value = 1009;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option7":
                         objItem.value = 1010;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "orgLevel:option8":
                         objItem.value = 1011;
-                        objItem.label = item.Value;
-                        lstItem.Add(objItem);
-                        break;
-                    case "orgLevel:option9":
-                        objItem.value = 1012;
-                        objItem.label = item.Value;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     default:
