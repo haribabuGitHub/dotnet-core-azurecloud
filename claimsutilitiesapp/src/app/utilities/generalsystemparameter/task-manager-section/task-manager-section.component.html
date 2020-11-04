@@ -10,8 +10,8 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_tmEmailNotification" [text]="resources | resource: 'lblSndTskMgrEmail'">
-      </dxc-claims-label>
+    
+       <dxc-claims-label #lbl_tmEmailNotification id="lbl_tmEmailNotification" [text]="resources | resource: 'lblSndTskMgrEmail'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlSndTskMgrEmail'"></dxc-claims-label>
       <div>
         <dxc-claims-dropdown labelPosition="after" id="tmEmailNotification" arialabelledby="lbl_tmEmailNotification"
           formControlName="tmEmailNotification" [options]="taskManagerEmailOptions"

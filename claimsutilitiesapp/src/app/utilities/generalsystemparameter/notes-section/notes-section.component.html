@@ -91,7 +91,7 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_allowEditingOfEnhNotesPdfReport" [text]="resources | resource: 'lblAllowEditExpPdf'">
+      <dxc-claims-label  #lbl_allowEditingOfEnhNotesPdfReport id="lbl_allowEditingOfEnhNotesPdfReport" [text]="resources | resource: 'lblAllowEditExpPdf'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlAllowEditExpPdf'" >
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="allowEditingOfEnhNotesPdfReport"
@@ -125,7 +125,7 @@
   </div>
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_useProgressNotesUsingOutlook" [text]="resources | resource: 'lblEnhancdNoteUsingOutlk'">
+      <dxc-claims-label #lbl_useProgressNotesUsingOutlook id="lbl_useProgressNotesUsingOutlook" [text]="resources | resource: 'lblEnhancdNoteUsingOutlk'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlEnhancdNoteUsingOutlk'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="useProgressNotesUsingOutlook"

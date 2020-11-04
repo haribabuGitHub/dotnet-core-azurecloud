@@ -1,7 +1,7 @@
 import { MessageService } from './../../../message.service';
 import { HttpParams } from '@angular/common/http';
 import { FormGroup, FormBuilder } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { GeneralsystemparameterService } from './../helper.service';
 import {
@@ -11,6 +11,7 @@ import {
   ConfirmationDialogService, ConfigurationsetupService
 } from 'dxc-claims-lib';
 import { List } from 'immutable';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 
 const UserGridRequest: IRequest = {
@@ -60,7 +61,7 @@ const resourceRequest: IRequest = {
   styleUrls: ['./claim-deletion-section.component.scss']
 })
 export class ClaimDeletionSectionComponent implements OnInit {
-
+  @ViewChild('lbl_useClaimDelTool', {static: true}) useClaimDelTool: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -143,6 +144,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
     }
     this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
       if (val) {
+        this.useClaimDelTool.infoShow();
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useClaimDelTool';
@@ -150,6 +152,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
         this.isConfirmation = true;
         this.noteText = this.resources.useClaimDelToolMessage.description;
       } else {
+        this.useClaimDelTool.infoHide();
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';

@@ -2,7 +2,7 @@
 
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_usePolicyInterface" [text]="resources | resource: 'lblUsePolicySysInf'"></dxc-claims-label>
+      <dxc-claims-label #lbl_usePolicyInterface id="lbl_usePolicyInterface" [text]="resources | resource: 'lblUsePolicySysInf'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUsePolicySysInf'" ></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="usePolicyInterface" arialabelledby="lbl_usePolicyInterface"
           formControlName="usePolicyInterface">

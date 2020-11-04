@@ -1,9 +1,10 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 const ReseveTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
@@ -37,6 +38,7 @@ const GridStateRequest: IRequest = {
   styleUrls: ['./amail-section.component.scss']
 })
 export class AmailSectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_amaliEnable', {static: true}) amaliEnable: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -101,6 +103,7 @@ export class AmailSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('amaliEnable').valueChanges.subscribe((val) => {
       if (val) {
+        this.amaliEnable.infoShow();
         this.parentFormGroup.get('amaliClaimUrl').enable();
         this.parentFormGroup.get('amaliTokenUrl').enable();
         this.parentFormGroup.get('amaliUserName').enable();
@@ -110,6 +113,7 @@ export class AmailSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('amaliTransType').enable();
         this.parentFormGroup.get('amaliReserveSubType').enable();
       } else {
+        this.amaliEnable.infoHide();
         this.parentFormGroup.get('amaliClaimUrl').disable();
         this.parentFormGroup.get('amaliTokenUrl').disable();
         this.parentFormGroup.get('amaliUserName').disable();

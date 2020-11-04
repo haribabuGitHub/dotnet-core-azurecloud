@@ -1,9 +1,10 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType } from 'dxc-claims-lib';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const gridRequest: IRequest = {
   url: '/RiskmasterAPI/codes/list',
@@ -25,6 +26,8 @@ const resourceRequest: IRequest = {
   styleUrls: ['./xybion-section.component.scss']
 })
 export class XybionSectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_xybionMBREnable', {static: true}) xybionMBREnable: LabelComponent;
+  @ViewChild('lbl_useXybionDocumentSystem', {static: true}) useXybionDocumentSystem: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -88,7 +91,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
     if (this.parentFormGroup.get('useXybionDocumentSystem').value) {
 
-
+      
       this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
       this.parentFormGroup.get('xybioncommonUser').enable();
       this.parentFormGroup.get('xybionSSORedirect').enable();
@@ -138,6 +141,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
     }      
     this.parentFormGroup.get('xybionMBREnable').valueChanges.subscribe((val) => {
       if (val) {
+        this.xybionMBREnable.infoShow();
         this.noteText = this.resources.msgxybionactivation.description;
         this.isVisible = true;
         this.activateValue = true;
@@ -161,6 +165,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
 
       } else {
+        this.xybionMBREnable.infoHide();
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
@@ -185,6 +190,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('useXybionDocumentSystem').valueChanges.subscribe((val) => {
       if (val) {
+        this.useXybionDocumentSystem.infoShow();
         this.noteText = this.resources.msgxybiondocumentactivation.description;
         this.isVisible = true;
         this.activateValue = true;
@@ -201,6 +207,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('xybionThirdPartIdentifier').enable();
 
       } else {
+        this.useXybionDocumentSystem.infoHide();
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';

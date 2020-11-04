@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_useIncidentCollection" [text]="resources | resource: 'lblUseDataColl'">
+      <dxc-claims-label  #lbl_useIncidentCollection id="lbl_useIncidentCollection" [text]="resources | resource: 'lblUseDataColl'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseDataColl'" >
       </dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="useIncidentCollection" arialabelledby="lbl_useIncidentCollection"

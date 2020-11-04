@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 <div class="row">
   <div class="col-md-4">
-    <dxc-claims-label id="lbl_useEntityCleanUp" [text]="resources | resource: 'lblUseEntityCleanupTool'"></dxc-claims-label>
+    <dxc-claims-label #lbl_useEntityCleanUp id="lbl_useEntityCleanUp" [text]="resources | resource: 'lblUseEntityCleanupTool'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseEntityCleanupTool'"></dxc-claims-label>
     <div>
       <dxc-claims-checkbox id="useEntityCleanUp" arialabelledby="lbl_useEntityCleanUp" labelPosition="after"
         formControlName="useEntityCleanUp">

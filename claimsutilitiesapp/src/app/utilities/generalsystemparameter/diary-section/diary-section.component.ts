@@ -1,6 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges,ViewChild } from '@angular/core';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-diary-section',
@@ -8,6 +9,7 @@ import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/cor
   styleUrls: ['./diary-section.component.scss']
 })
 export class DiarySectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_currentDateForDiaries', {static: true}) currentDateForDiaries: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -16,6 +18,7 @@ export class DiarySectionComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
+    
 
     if (this.parentFormGroup.get('currentDateForDiaries').value) {
       this.parentFormGroup.get('notifyAssignerOfCompletion').enable();
@@ -30,8 +33,11 @@ export class DiarySectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('currentDateForDiaries').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
+        this.currentDateForDiaries.infoShow();
         this.parentFormGroup.get('notifyAssignerOfCompletion').enable();
+
       } else {
+        this.currentDateForDiaries.infoHide();
         this.parentFormGroup.get('notifyAssignerOfCompletion').setValue(false);
         this.parentFormGroup.get('notifyAssignerOfCompletion').disable();
       }

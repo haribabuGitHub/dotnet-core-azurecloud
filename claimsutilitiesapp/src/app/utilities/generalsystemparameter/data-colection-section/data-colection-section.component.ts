@@ -1,8 +1,9 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-data-colection-section',
@@ -10,6 +11,7 @@ import * as ActiveCode from '../../activationcode/activationcode/activation.inte
   styleUrls: ['./data-colection-section.component.scss']
 })
 export class DataColectionSectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_useIncidentCollection', {static: true}) useIncidentCollectionTextInfo: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -36,6 +38,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('useIncidentCollection').valueChanges.subscribe((val) => {
       if (val == -2) {
+        this.useIncidentCollectionTextInfo.infoShow();
        this.parentFormGroup.get('useDataCollectionTemplates').enable();
         this.isVisible = true;
         this.activateValue = true;
@@ -44,9 +47,11 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       }
       else if(val == -1)
       {
+        this.useIncidentCollectionTextInfo.infoShow();
         this.parentFormGroup.get('useDataCollectionTemplates').enable();
       }
        else {
+        this.useIncidentCollectionTextInfo.infoHide();
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';

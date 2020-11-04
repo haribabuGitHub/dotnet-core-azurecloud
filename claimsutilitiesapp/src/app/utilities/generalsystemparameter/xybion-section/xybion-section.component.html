@@ -2,7 +2,7 @@
 
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_xybionMBREnable" [text]="resources | resource: 'lblXybionMBREnable'">
+      <dxc-claims-label #lbl_xybionMBREnable id="lbl_xybionMBREnable" [text]="resources | resource: 'lblXybionMBREnable'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlXybionMBREnable'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="xybionMBREnable" labelPosition="after" arialabelledby="lbl_xybionMBREnable"
@@ -91,7 +91,7 @@
   <div class="row">
     <div class="col-md-3">
 
-      <dxc-claims-label [text]="resources | resource: 'lblUseXybionDocInf'" id="lbl_useXybionDocumentSystem">
+      <dxc-claims-label #lbl_useXybionDocumentSystem [text]="resources | resource: 'lblUseXybionDocInf'" id="lbl_useXybionDocumentSystem" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseXybionDocInf'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="useXybionDocumentSystem" labelPosition="after"

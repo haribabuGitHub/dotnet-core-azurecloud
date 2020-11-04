@@ -40,7 +40,7 @@
   </div>
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_autoPopulateDpt" [text]="resources | resource: 'lblAutoPopDept'">
+<dxc-claims-label  #lbl_autoPopulateDpt id="lbl_autoPopulateDpt" [text]="resources | resource: 'lblAutoPopDept'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlAutoPopDept'" >
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="autoPopulateDpt" arialabelledby="lbl_autoPopulateDpt" labelPosition="after"
@@ -135,7 +135,7 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_claimantProcFlag" [text]="resources | resource: 'lblUseClmtProcessg'">
+            <dxc-claims-label #lbl_claimantProcFlag id="lbl_claimantProcFlag" [text]="resources | resource: 'lblUseClmtProcessg'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseClmtProcessg'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after"

@@ -1,7 +1,8 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import {tpacodemappingURL, tpacodemappingdeleteURL, IRequest, EMethod } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const TPAReq: IRequest = {
   url: '',
@@ -43,6 +44,7 @@ const CUSTOMER_DATA: tableData[] = [
   styleUrls: ['./view-post-section.component.scss']
 })
 export class ViewPostSectionComponent implements OnInit {
+  @ViewChild('lbl_rmxVPEnable', {static: true}) rmxVPEnable: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
 
@@ -94,9 +96,11 @@ export class ViewPostSectionComponent implements OnInit {
 
     this.parentFormGroup.get('rmxVPEnable').valueChanges.subscribe((val) => {
       if (val) {
+        this.rmxVPEnable.infoShow();
         this.parentFormGroup.get('vpapiurl').enable();
         this.parentFormGroup.get('vpAuthToken').enable();
       } else {
+        this.rmxVPEnable.infoHide();
         this.parentFormGroup.get('vpapiurl').disable();
         this.parentFormGroup.get('vpAuthToken').disable();
 

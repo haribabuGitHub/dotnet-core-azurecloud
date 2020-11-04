@@ -5,9 +5,10 @@ import {
   GridMode, EUserLookupOptions, ConfigurationsetupService
 } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { GeneralsystemparameterService } from '../helper.service';
 import { LocalStorageService } from 'angular-2-local-storage';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 
 const resourceRequest: IRequest = {
@@ -56,6 +57,7 @@ const UserGridStateRequest: IRequest = {
   styleUrls: ['./strataware-section.component.scss']
 })
 export class StratawareSectionComponent implements OnInit {
+  @ViewChild('lbl_strataWare', {static: true}) strataWare: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -140,8 +142,10 @@ export class StratawareSectionComponent implements OnInit {
 
     this.parentFormGroup.get('strataWare').valueChanges.subscribe((val) => {
       if (val) {
+        this.strataWare.infoShow();
         this.parentFormGroup.get('enableSingleuser').enable();
       } else {
+        this.strataWare.infoHide();
         this.parentFormGroup.get('enableSingleuser').setValue(false);
         this.parentFormGroup.get('enableSingleuser').disable();
         this.parentFormGroup.get('stratawareUserName').disable();

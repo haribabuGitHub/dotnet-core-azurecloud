@@ -3,8 +3,9 @@ import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 const NoteTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
@@ -28,6 +29,8 @@ const gridStateRequest: IRequest = {
   styleUrls: ['./notes-section.component.scss']
 })
 export class NotesSectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_allowEditingOfEnhNotesPdfReport', {static: true}) allowEditingOfEnhNotesPdfReport: LabelComponent;
+  @ViewChild('lbl_useProgressNotesUsingOutlook', {static: true}) useProgressNotesUsingOutlook: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -86,8 +89,10 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('allowEditingOfEnhNotesPdfReport').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
+        this.allowEditingOfEnhNotesPdfReport.infoShow();
         this.parentFormGroup.get('enhNotesPDFReportEditingPassword').enable();
       } else {
+        this.allowEditingOfEnhNotesPdfReport.infoHide();
         this.parentFormGroup.get('enhNotesPDFReportEditingPassword').setValue(false);
         this.parentFormGroup.get('enhNotesPDFReportEditingPassword').disable();
       }
@@ -95,12 +100,14 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('useProgressNotesUsingOutlook').valueChanges.subscribe((val) => {
       if (val) {
+        this.useProgressNotesUsingOutlook.infoShow();
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useProgressNotesUsingOutlook';
         this.label = this.resources.lblEnhancdNoteUsingOutlk.description;
         this.parentFormGroup.get('noteTypeForMail').enable();
       } else {
+        this.useProgressNotesUsingOutlook.infoHide();
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';

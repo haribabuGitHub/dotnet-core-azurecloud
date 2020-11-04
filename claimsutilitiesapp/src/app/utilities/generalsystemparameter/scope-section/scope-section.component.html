@@ -2,7 +2,7 @@
   <div class="row">
     <div class="col-md-3">
 
-      <dxc-claims-label id="lbl_useScope" [text]="resources | resource: 'lblUseScope'">
+      <dxc-claims-label #lbl_useScope id="lbl_useScope" [text]="resources | resource: 'lblUseScope'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseScope'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="useScope" labelPosition="after" arialabelledby="lbl_useScope"
@@ -61,7 +61,7 @@
   </div>
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label [text]="resources | resource: 'lblCreateClaim'" id="lbl_createClaim">
+      <dxc-claims-label #lbl_createClaim [text]="resources | resource: 'lblCreateClaim'" id="lbl_createClaim" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlCreateClaim'" >
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="createClaim" labelPosition="after" arialabelledby="lbl_createClaim"

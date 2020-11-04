@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_strataWare" [text]="resources | resource: 'lblUseStrataWare'"></dxc-claims-label>
+      <dxc-claims-label #lbl_strataWare id="lbl_strataWare" [text]="resources | resource: 'lblUseStrataWare'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseStrataWare'" ></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="strataWare" labelPosition="after" arialabelledby="lbl_strataWare"
           formControlName="strataWare">

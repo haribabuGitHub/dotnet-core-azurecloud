@@ -1,9 +1,10 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const EventTypeRequest: IRequest = {
   url: '',
@@ -74,6 +75,8 @@ const GridStateRequest: IRequest = {
   styleUrls: ['./scope-section.component.scss']
 })
 export class ScopeSectionComponent implements OnInit {
+  @ViewChild('lbl_useScope', {static: true}) useScope: LabelComponent;
+  @ViewChild('lbl_createClaim', {static: true}) createClaim: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   allowMultipleSelection = true;
@@ -216,6 +219,7 @@ export class ScopeSectionComponent implements OnInit {
 
     this.parentFormGroup.get('useScope').valueChanges.subscribe((val) => {
       if (val) {
+        this.useScope.infoShow();
         //this.parentFormGroup.get('stratawareUserName').enable();
         this.parentFormGroup.get('scopeUrl').enable();
         this.parentFormGroup.get('eventTypeCode').enable();
@@ -224,6 +228,7 @@ export class ScopeSectionComponent implements OnInit {
         this.parentFormGroup.get('createClaim').enable();
       }
       else {
+        this.useScope.infoHide();
         this.parentFormGroup.get('scopeUrl').disable();
         this.parentFormGroup.get('eventTypeCode').disable();
         this.parentFormGroup.get('eventStatusCode').disable();
@@ -255,6 +260,7 @@ export class ScopeSectionComponent implements OnInit {
     }
     this.parentFormGroup.get('createClaim').valueChanges.subscribe((val) => {
       if (val) {
+        this.createClaim.infoShow();
         //this.parentFormGroup.get('enableSingleuser').enable();
         this.parentFormGroup.get('claimLob').enable();
         this.parentFormGroup.get('policyLobCode').enable();
@@ -262,6 +268,7 @@ export class ScopeSectionComponent implements OnInit {
         this.parentFormGroup.get('claimStatusCode').enable();
       }
       else {
+        this.createClaim.infoHide();
         this.parentFormGroup.get('claimLob').disable();
         this.parentFormGroup.get('policyLobCode').disable();
         this.parentFormGroup.get('claimTypeCode').disable();

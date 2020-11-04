@@ -1,9 +1,10 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { IRequest, EMethod, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
 import { HttpParams } from '@angular/common/http';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const TreeSourceRequest: IRequest = {
   url: '',
@@ -36,6 +37,8 @@ const GridStateRequest: IRequest = {
   styleUrls: ['./claimsection.component.scss']
 })
 export class ClaimsectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_autoPopulateDpt', {static: true}) autoPopulateDpt: LabelComponent;
+  @ViewChild('lbl_claimantProcFlag', {static: true}) claimantProcFlag: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
@@ -118,10 +121,12 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
       if (val) {
+        this.claimantProcFlag.infoShow();
         this.parentFormGroup.get('cpUrl').enable();
         this.parentFormGroup.get('cpUserID').enable();
         this.parentFormGroup.get('cpPass').enable();
       } else {
+        this.claimantProcFlag.infoHide();
         this.parentFormGroup.get('cpUrl').disable();
         this.parentFormGroup.get('cpUserID').disable();
         this.parentFormGroup.get('cpPass').disable();
@@ -138,8 +143,10 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
       if (val) {
+        this.autoPopulateDpt.infoShow();
         this.parentFormGroup.get('autoFillDpteid').enable();
       } else {
+        this.autoPopulateDpt.infoHide();
         this.parentFormGroup.get('autoFillDpteid').disable();
       }
     });

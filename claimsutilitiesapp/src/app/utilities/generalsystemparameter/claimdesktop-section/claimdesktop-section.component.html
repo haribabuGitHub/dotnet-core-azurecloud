@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-3">
-        <dxc-claims-label id="lbl_useCDTIntegration" [text]="resources | resource: 'lblUseCDTIntegration'">
+        <dxc-claims-label #lbl_useCDTIntegration id="lbl_useCDTIntegration" [text]="resources | resource: 'lblUseCDTIntegration'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseCDTIntegration'" >
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="useCDTIntegration" labelPosition="after"

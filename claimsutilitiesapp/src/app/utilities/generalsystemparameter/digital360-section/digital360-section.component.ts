@@ -1,9 +1,10 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 const EventTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
@@ -86,6 +87,7 @@ const GridStateRequest: IRequest = {
   styleUrls: ['./digital360-section.component.scss']
 })
 export class Digital360SectionComponent implements OnInit {
+  @ViewChild('lbl_useDigital360', {static: true}) useDigital360: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   allowMultipleSelection = true;
@@ -253,7 +255,7 @@ export class Digital360SectionComponent implements OnInit {
 
     this.parentFormGroup.get('useDigital360').valueChanges.subscribe((val) => {
       if (val) {
-
+        this.useDigital360.infoShow();
         this.parentFormGroup.get('digital360Url').enable();
         this.parentFormGroup.get('digital360UserId').enable();
         this.parentFormGroup.get('digital360Password').enable();
@@ -269,7 +271,7 @@ export class Digital360SectionComponent implements OnInit {
         this.parentFormGroup.get('claimStatusCode360').enable();
 
       } else {
-
+        this.useDigital360.infoHide();
         this.parentFormGroup.get('digital360Url').disable();
         this.parentFormGroup.get('digital360UserId').disable();
         this.parentFormGroup.get('digital360Password').disable();

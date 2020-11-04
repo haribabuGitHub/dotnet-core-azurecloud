@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_enableFAS" [text]="resources | resource: 'lblUseFAS'"></dxc-claims-label>
+      <dxc-claims-label #lbl_enableFAS id="lbl_enableFAS" [text]="resources | resource: 'lblUseFAS'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseFAS'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="enableFAS" arialabelledby="lbl_enableFAS" labelPosition="after"
           formControlName="enableFAS">
@@ -11,7 +11,7 @@
   </div>
   <div class="row" *ngIf="parentFormGroup.get('enableFAS').value">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_fasSystem" [text]="resources | resource: 'lblFASSystem'"></dxc-claims-label>
+      <dxc-claims-label   id="lbl_fasSystem" [text]="resources | resource: 'lblFASSystem'"  ></dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="fasSystem" arialabelledby="lbl_fasSystem" sizes="fitContent" margin="small"
           [options]="fasSystemList" formControlName="fasSystem" (onChange)="onChange($event, 'fasSystem')">
@@ -19,7 +19,7 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_fileLocationSelection" [text]="resources | resource: 'lblFASXmlFileLoc'">
+      <dxc-claims-label #lbl_fileLocationSelection id="lbl_fileLocationSelection" [text]="resources | resource: 'lblFASXmlFileLoc'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlFASXmlFileLoc'">
       </dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="fileLocationSelection" arialabelledby="lbl_fileLocationSelection" sizes="fitContent"

@@ -35,7 +35,7 @@
   </div>
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_useMultipleAddresses" [text]="resources | resource: 'lblEnblMultAdd4Entity'"></dxc-claims-label>
+      <dxc-claims-label #lbl_useMultipleAddresses id="lbl_useMultipleAddresses" [text]="resources | resource: 'lblEnblMultAdd4Entity'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlEnblMultAdd4Entity'" ></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after"  id="useMultipleAddresses" arialabelledby="lbl_useMultipleAddresses"
 		formControlName="useMultipleAddresses">

@@ -1,8 +1,9 @@
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-fraud-analytics-suite',
@@ -10,6 +11,9 @@ import * as ActiveCode from '../../activationcode/activationcode/activation.inte
   styleUrls: ['./fraud-analytics-suite.component.scss']
 })
 export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
+
+  @ViewChild('lbl_enableFAS', {static: true}) enableFAS: LabelComponent;
+  @ViewChild('lbl_fileLocationSelection', {static: false}) fileLocationSelection: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
@@ -40,14 +44,25 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('fileLocationSelection').valueChanges.subscribe((val) => {
       if (val === 2) {
+       this.fileLocationSelection.infoShow();
         this.isFTPLocation = false;
         this.isSharedLocation = true;
       } else if (val === 1) {
+        this.fileLocationSelection.infoShow();
         this.isFTPLocation = true;
         this.isSharedLocation = false;
       } else {
+        this.fileLocationSelection.infoHide();
         this.isFTPLocation = false;
         this.isSharedLocation = false;
+      }
+    });
+    this.parentFormGroup.get('enableFAS').valueChanges.subscribe((val) => {
+      if (val) {
+        this.enableFAS.infoShow();  
+        
+      } else {
+        this.enableFAS.infoHide();
       }
     });
 

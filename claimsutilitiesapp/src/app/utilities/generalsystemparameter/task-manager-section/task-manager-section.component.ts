@@ -1,11 +1,12 @@
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, EUserLookupOptions } from 'dxc-claims-lib';
 import { HttpParams } from '@angular/common/http';
 import { baseUsersPath, baseGroupsPath, ConfigurationsetupService } from 'dxc-claims-lib';
 import { LocalStorageService } from 'angular-2-local-storage';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const UserGridRequest: IRequest = {
   url: '',
@@ -55,6 +56,7 @@ const LookupResourceRequest: IRequest = {
   styleUrls: ['./task-manager-section.component.scss']
 })
 export class TaskManagerSectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_tmEmailNotification', {static: true}) tmEmailNotification: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -125,10 +127,12 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
 
     this.parentFormGroup.get('tmEmailNotification').valueChanges.subscribe((val) => {
       if (val !== undefined && parseInt(val) > 0) {
+        this.tmEmailNotification.infoShow();
         this.parentFormGroup.get('taskMgrJobFiles').enable();
         this.parentFormGroup.get('tmEmailUsersList').enable();
         // this.parentFormGroup.get('multipleReInsurer').enable();
       } else {
+        this.tmEmailNotification.infoHide();
         this.parentFormGroup.get('taskMgrJobFiles').setValue(false);
         this.parentFormGroup.get('tmEmailUsersList').disable();
         this.parentFormGroup.get('taskMgrJobFiles').disable();

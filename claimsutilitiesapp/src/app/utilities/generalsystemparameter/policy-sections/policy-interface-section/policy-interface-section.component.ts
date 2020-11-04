@@ -1,9 +1,10 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { pairwise, startWith } from 'rxjs/operators'
 import { Subscription} from 'rxjs'
 import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 
 @Component({
@@ -12,6 +13,7 @@ import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims
   styleUrls: ['./policy-interface-section.component.scss']
 })
 export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
+  @ViewChild('lbl_usePolicyInterface', {static: true}) usePolicyInterface: LabelComponent;
   getPolicySearchOptions: any;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -77,6 +79,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
           this.parentFormGroup.get('allowPolicySearch').disable();
           this.parentFormGroup.get('allowPolicySearch').setValue(false);
         }
+        this.usePolicyInterface.infoShow();
         this.parentFormGroup.get('noReqFieldsForPolicySearch').enable();
         // this.parentFormGroup.get('fnolReserve').enable();
         this.parentFormGroup.get('policySearchCount').enable();
@@ -86,6 +89,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('enableTPAAccess').enable();
         this.parentFormGroup.get('searchExternalPolicy').enable();
       } else {
+        this.usePolicyInterface.infoHide();
         this.parentFormGroup.get('allowPolicySearch').disable();
         this.parentFormGroup.get('noReqFieldsForPolicySearch').disable();
         this.parentFormGroup.get('policySearchCount').disable();

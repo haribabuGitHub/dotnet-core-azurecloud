@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
     <div class="col-md-3">
-      <dxc-claims-label [text]="resources | resource: 'lblEnblViewpostInf'" id="lbl_rmxVPEnable">
+      <dxc-claims-label #lbl_rmxVPEnable [text]="resources | resource: 'lblEnblViewpostInf'" id="lbl_rmxVPEnable" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlEnblViewpostInf'" >
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="rmxVPEnable" labelPosition="after" arialabelledby="lbl_rmxVPEnable"
