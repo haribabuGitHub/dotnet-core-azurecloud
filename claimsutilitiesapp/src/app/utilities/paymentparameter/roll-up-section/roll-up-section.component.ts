@@ -1,9 +1,8 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 
-import { PaymentParameterService } from './../helper.service';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-roll-up-section',
@@ -14,6 +13,8 @@ export class RollUpSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('lbl_rollUpChecks', {static: true}) lbl_rollUpChecks: LabelComponent;
+
   rollUpChecksSubscription:Subscription;
 
   constructor() { }
@@ -23,12 +24,14 @@ export class RollUpSectionComponent implements OnInit {
       if (val) {
         this.parentFormGroup.get('showcheckmemoofrolledupchecks').enable();
         this.parentFormGroup.get('useStopPayRollupChecks').enable();
+        this.lbl_rollUpChecks.infoShow();
       } else {
         this.parentFormGroup.get('showcheckmemoofrolledupchecks').disable();
         this.parentFormGroup.get('showcheckmemoofrolledupchecks').setValue(false);
 
         this.parentFormGroup.get('useStopPayRollupChecks').disable();
         this.parentFormGroup.get('useStopPayRollupChecks').setValue(false);
+        this.lbl_rollUpChecks.infoHide();
       }
     });
   }

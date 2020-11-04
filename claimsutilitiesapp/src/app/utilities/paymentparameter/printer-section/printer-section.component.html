@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label id="lbl_directToPrinter" [text]="resources | resource: 'lblDirectToPrinter'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_directToPrinter" #lbl_directToPrinter infotooltip="true" [infotooltiptext]="resources | resource: 'infoDirectToPrinter'" [text]="resources | resource: 'lblDirectToPrinter'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox id="directToPrinter" arialabelledby="lbl_directToPrinter" labelPosition="after" formControlName="directToPrinter">
                 </dxc-claims-checkbox>
@@ -33,7 +33,7 @@
     <div class="row">
         
         <div class="col-md-3">
-            <dxc-claims-label id="lbl_localPrinter" [text]="resources | resource: 'lblLocalPrinter'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_localPrinter" #lbl_localPrinter infotooltip="true" [infotooltiptext]="resources | resource: 'infoLocalPrinter'" [text]="resources | resource: 'lblLocalPrinter'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox id="localPrinter" arialabelledby="lbl_localPrinter" labelPosition="after" formControlName="localPrinter">
                 </dxc-claims-checkbox>

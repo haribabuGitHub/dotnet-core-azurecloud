@@ -1,8 +1,10 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
+
 import { IRequest, EMethod, IDateProperties, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
-  scheduledateURL, scheduledatedeleteURL } from 'dxc-claims-lib';
+  scheduledateURL, scheduledatedeleteURL, EAction, MessageService } from 'dxc-claims-lib';
 import { PaymentParameterService } from './../helper.service';
 
 const sdSourceReq: IRequest = {
@@ -36,8 +38,10 @@ export class ScheduleDateSectionComponent implements OnInit {
   sdCreateRequest: IRequest = sdCreateReq;
   sdDeleteRequest: IRequest = sdDeleteReq;
   schedulecheckList:List<any>;
+  isformValid = true;
+  savePaymentDataSubscription:Subscription;
 
-  constructor(private helper: PaymentParameterService, private config: ConfigurationsetupService ) {
+  constructor(private helper: PaymentParameterService, private config: ConfigurationsetupService, private messageService: MessageService ) {
     this.sdSourceRquest.url = this.helper.getUtilityPath(scheduledateURL);
     this.sdCreateRequest.url = this.helper.getUtilityPath(scheduledateURL);
     this.sdDeleteRequest.url = this.helper.getUtilityPath(scheduledatedeleteURL);
@@ -96,5 +100,48 @@ export class ScheduleDateSectionComponent implements OnInit {
     this.scheduleDateField,
     this.descriptionField,
   ]);
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const editableColumns = obj.columns;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        this.submit();
+        break;
+    }
+  }
+
+  submit = () => {
+    if (this.parentFormGroup.dirty) {
+      if (this.parentFormGroup.invalid) {
+        Object.keys(this.parentFormGroup.controls).forEach((key) => {
+          if (this.parentFormGroup.controls[key].status !== 'VALID' && this.parentFormGroup.controls[key].errors != null) {
+            if (this.parentFormGroup.controls[key].errors.required) {
+              this.isformValid = false;
+            }
+          }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const setting = this.parentFormGroup.getRawValue();
+      this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
+        if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+        }
+      });
+    }
+  }
+
+  ngOnDestroy() {
+    this.savePaymentDataSubscription.unsubscribe();
+  }
 
 }

@@ -8,7 +8,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblUseSubBnkAcc'" id="lbl_subBankAcc"></dxc-claims-label>
+            <dxc-claims-label #lbl_subBankAcc infotooltip="true" [infotooltiptext]="resources | resource: 'infoSubBankAcc'" [text]="resources | resource: 'lblUseSubBnkAcc'" id="lbl_subBankAcc"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="subBankAcc" id="subBankAcc" arialabelledby="lbl_subBankAcc">
                 </dxc-claims-checkbox>

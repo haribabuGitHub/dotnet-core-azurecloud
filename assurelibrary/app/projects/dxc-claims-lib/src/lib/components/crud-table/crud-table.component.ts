@@ -449,6 +449,9 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
         let selectedRowIndex = this.selectedRowIndex; 
         this.helper.saveData(serverRequest, this.expandedElement).subscribe((response) => {
           if (response == true) {
+            this.claimsForm.markAsPristine();
+            this.claimsForm.markAsUntouched();
+
             if (selectedRowIndex > -1)
               this.dataSource.data = data;
             else this.getData();
@@ -456,13 +459,13 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             selectedRowIndex = -1;
             // After save Event Emitter
             this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
-            this.messageService.Success(this.resource.saveSuccess);
           }else{
             this.messageService.Error(response);
           }
         });
       }
       else {
+        this.onChangeRegister(data);
         this.dataSource.data = data;
         // After save Event Emitter
         this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
@@ -471,7 +474,6 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       }
       // for Save
       this.expandedElement = null;
-      this.onChangeRegister(data);
       this.claimsForm = this.fb.group({});
     }else{
       this.messageService.Error(objDataToEmit.error.msg);
@@ -598,7 +600,6 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   onBlur = (data) => { }
 
   registerFormValueChange(formGroup: FormGroup){
-    if(!this.createRequest){
       formGroup.valueChanges.subscribe(() => {
         let objDataToEmit : IFormUpdateEventFormat  = {
           action : EAction.FORMDIRTY, 
@@ -609,8 +610,8 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
           control: this.editableFields.get(0)
         }; 
         this.formControlUpdater.emit(objDataToEmit);
+        this.onChangeRegister(this.dataSource.data);
       });
-    }
   }
 
   isToShowRow = (index: number, row: any) => {
