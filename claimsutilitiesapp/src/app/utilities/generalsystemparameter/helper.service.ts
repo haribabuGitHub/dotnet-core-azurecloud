@@ -609,7 +609,7 @@ export class GeneralsystemparameterService {
       { name: 'stratawaremodule', title: resource.stratawaremodule.description },
       { name: 'viewpostmodule', title: resource.viewpostmodule.description },
       { name: 'xybionsettingmodule', title: resource.xybionsettingmodule.description },
-      { name: 'premonitionsettingmodule', title: 'resource.premonitionsettingmodule.description' },
+      { name: 'premonitionsettingmodule', title: resource.premonitionsettingmodule.description },
     ]);
     return thirdPartySectionList;
   }
