@@ -13,7 +13,7 @@
   border-top: 2px solid #262626;
   background-color: #232f3e;
   position: absolute;
-  z-index: 1000;
+  z-index: 9999;
   display: -webkit-box;
   display: flex;
   -webkit-box-orient: vertical;
@@ -362,4 +362,12 @@
     max-height: 60px;
     min-height: 60px;
   }
+}
+
+.menuclose{
+  color: #fff;
+}
+.menuclose :hover{
+  color: #fff;
+  text-decoration-line: none;
 }

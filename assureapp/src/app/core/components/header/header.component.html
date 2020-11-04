@@ -1,7 +1,7 @@
 <nav class="navbar header-top">
   <!-- <mat-toolbar class="header">Header</mat-toolbar> -->
   <div class="d-flex align-items-center navbar-left">
-    <a target="_self" (click)="openClose()" class="menu-button-mobile d-xs-block d-sm-block d-md-none">
+    <a *ngIf="!isMenuOpen" target="_self" (click)="openClose()" class="menu-button-mobile d-xs-block d-sm-block d-md-none">
       <mat-icon _ngcontent-lae-c3="" class="mat-icon material-icons mat-icon-no-color notranslate" role="img"
         aria-hidden="true"> menu </mat-icon>
     </a>
@@ -46,9 +46,12 @@
     </div>
   </div>
   <div class="menupanel" *ngIf="isMenuOpen">
-    <dxc-claims-button id="close" iconname="close" role="link" [border]="false" [title]="'close'" (onclick)="open()"
-      class="closeIcon">
-    </dxc-claims-button>
+    <a href="javascript:void(0);" role="link" target="_self" class="mr-2 view-icon closeIcon menuclose"
+      matTooltip="Close" (click)="open()">
+      <mat-icon class="mat-icon material-icons mat-icon-no-color">
+        close
+      </mat-icon>
+    </a>
     <app-menu-configuration style="width: 100%;" (clickEvent)="menuClick($event)"></app-menu-configuration>
   </div>
 </nav>
