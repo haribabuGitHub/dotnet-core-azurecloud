@@ -10,6 +10,7 @@ export declare class TextareaComponent implements ControlValueAccessor {
     arialabelledby: string;
     label: String;
     disabled: boolean;
+    maxLength: number;
     onTouched: () => void;
     onChangeRegister: (val: any) => void;
     constructor();
