@@ -11,7 +11,7 @@
         <div class="col-md-3">
             <dxc-claims-label id="lbl_printerName" [text]="resources | resource: 'lblPrinterName'"></dxc-claims-label>
             <div>
-                <dxc-claims-dropdown id="printerName" arialabelledby="lbl_printerName" sizes="fitContent" margin="small" [options]="printerList" formControlName="printerId">
+                <dxc-claims-dropdown id="printerName" (onChange)="getPaperBin($event)" arialabelledby="lbl_printerName" sizes="fitContent" margin="small" [options]="printerList" formControlName="printerId">
                 </dxc-claims-dropdown>
             </div>
         </div>

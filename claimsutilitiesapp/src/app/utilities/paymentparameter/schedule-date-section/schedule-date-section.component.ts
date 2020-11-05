@@ -141,7 +141,8 @@ export class ScheduleDateSectionComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.savePaymentDataSubscription.unsubscribe();
+    if(this.savePaymentDataSubscription)
+      this.savePaymentDataSubscription.unsubscribe();
   }
 
 }

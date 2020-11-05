@@ -22,6 +22,7 @@ export class PrinterSectionComponent implements OnInit, OnChanges {
   printerPaperBinList: List<any>;
   directToPrinterSubscription:Subscription;
   localPrinterSubscription:Subscription;
+  paperbinListSubscription:Subscription = new Subscription();
 
   constructor(private helper: PaymentParameterService ) { }
 
@@ -52,16 +53,36 @@ export class PrinterSectionComponent implements OnInit, OnChanges {
     });
   }
 
+  getPaperBin(val)
+  {
+    let printerName = this.printerList.filter(({ value }) => value == val);
+    if((printerName as any).length > 0)
+      this.parentFormGroup.get('printerName').setValue(printerName[0].label);
+
+    this.paperbinListSubscription = this.helper.getPaperbinList(printerName[0].label).subscribe((response) => {
+        this.printerPaperBinList = response;
+        if(response.length > 0){
+          this.parentFormGroup.get('paperBinForChecks').setValue(response[0].value);
+          this.parentFormGroup.get('paperBinForEobs').setValue(response[0].value);
+        }
+      });
+  }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.printerList = this.helper.printerOptions;
       this.printerPaperBinList = this.helper.printerPaperBinOptions;
+      if((this.helper.printerPaperBinOptions as any).length > 0){
+        this.parentFormGroup.get('paperBinForChecks').setValue(this.helper.printerPaperBinOptions[0].value);
+        this.parentFormGroup.get('paperBinForEobs').setValue(this.helper.printerPaperBinOptions[0].value);
+      }
     }
   }
 
   ngOnDestroy() {
     this.directToPrinterSubscription.unsubscribe();
     this.localPrinterSubscription.unsubscribe();
+    this.paperbinListSubscription.unsubscribe();
   }
 
 }

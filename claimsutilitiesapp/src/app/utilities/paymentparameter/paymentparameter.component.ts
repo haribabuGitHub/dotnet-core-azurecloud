@@ -42,7 +42,7 @@ export class PaymentparameterComponent implements OnInit {
   isformValid = true;
   resourceSubscription:Subscription;
   getPaymentDataSubscription:Subscription;
-  savePaymentDataSubscription:Subscription;
+  savePaymentDataSubscription:Subscription = new Subscription();
 
   constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
     private resizeSvc: ResizeService, private config: ConfigurationsetupService

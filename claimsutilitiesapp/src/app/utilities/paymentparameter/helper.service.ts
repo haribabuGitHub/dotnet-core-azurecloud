@@ -294,6 +294,14 @@ export class PaymentParameterService {
         return this._reqResource.utilityResource(_request);
     }
 
+    getPaperbinList(printerName: string): Observable<any> {
+        const _request: IRequest = {
+          url: 'lineofbusinesses/paperbins?printerName=' + printerName,
+          methodtype: EMethod.GET
+        };
+        return this._reqResource.utilityResource(_request);
+      }
+
     getResource(): Observable<any> {
         const _request: IRequest = {
           url: baseResourcePath.replace('{pageid}', paymentParametersResourcePageId.toString()),
