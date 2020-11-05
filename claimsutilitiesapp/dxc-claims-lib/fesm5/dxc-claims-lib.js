@@ -14787,7 +14787,13 @@ var SortByPipe = /** @class */ (function () {
         } // no array
         // no array
         /** @type {?} */
-        var valueArray = value.toArray();
+        var valueArray;
+        if (List.isList(value)) {
+            valueArray = value.toArray();
+        }
+        else {
+            valueArray = value;
+        }
         if (valueArray.length <= 1) {
             return value;
         }

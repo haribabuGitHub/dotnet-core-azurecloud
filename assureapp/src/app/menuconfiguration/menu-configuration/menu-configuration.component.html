@@ -47,7 +47,7 @@
                       </span>
                     </h3>
                     <ul class="rma-service-list">
-                      <li *ngFor="let utlink of utMenuResources | searchBy :'title' : txtSearch"
+                      <li *ngFor="let utlink of utMenuResources | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch"
                         class="rma-service-list-item" id="all-services-itemec2">
                         <a href="javascript:void(0);" target="_self" class="menuitem"
                           (click)="open(utlink?.title,utlink?.systemName, utlink?.href)" title="{{utlink?.title}}">

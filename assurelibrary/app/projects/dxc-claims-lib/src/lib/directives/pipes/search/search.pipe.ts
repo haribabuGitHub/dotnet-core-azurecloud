@@ -1,10 +1,11 @@
+import { List } from 'immutable';
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'searchBy'
 })
 export class SearchPipe implements PipeTransform {
-  transform(items: any[], searchelement: string, term: string): any {
+  transform(items: List<any>, searchelement: string, term: string): any {
     return items.filter(item => item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1);
   }
 }
