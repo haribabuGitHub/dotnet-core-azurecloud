@@ -1,5 +1,5 @@
 <mat-form-field>
   <textarea matInput matTextareaAutosize [value]="value" (input)="onChanged($event)" [attr.id]="id"
-    [matAutosizeMaxRows]="autosizeMaxRows" [attr.aria-label]="label" [attr.aria-labelledby]="arialabelledby"
+    [matAutosizeMaxRows]="autosizeMaxRows" [attr.maxlength]="maxLength" [attr.aria-label]="label" [attr.aria-labelledby]="arialabelledby"
     [disabled]="disabled" [matAutosizeMinRows]="autosizeMinRows" [matTextareaAutosize]="textareaAutosize"></textarea>
 </mat-form-field>
