@@ -2557,7 +2557,7 @@ namespace Claims.Application.RMUtilities
                 XmlElement objDataElement = this.XMLDoc.CreateElement("GetData");
                 objDataElement.AppendChild(this.XMLDoc.CreateElement("GetPolicyLOBs"));
                 XmlElement objChildElement = this.XMLDoc.CreateElement("SelectedLOB");
-                objChildElement.InnerText = this.XMLDoc.SelectSingleNode("//GetLOBs").FirstChild.Attributes["value"].Value;
+                objChildElement.InnerText = this.XMLDoc.SelectSingleNode("//GetLOBs").FirstChild?.Attributes["value"].Value;
                 objDataElement.AppendChild(objChildElement);
                 objDataElement.AppendChild(this.XMLDoc.CreateElement("GetClaimTypes"));
                 objDataElement.AppendChild(this.XMLDoc.CreateElement("UsePolicyLOBFilter"));

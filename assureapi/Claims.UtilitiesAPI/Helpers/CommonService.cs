@@ -123,7 +123,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     Globalization.GetString("Riskmaster.WebService.Common.MalformedEnvelope", iClientId),
                     BusinessAdaptorErrorType.SystemError);
 
-                //ServiceLogger.LogErrors(string.Empty, systemErrors, iClientId);
 
                 return formatOutputXML(null, false, systemErrors);
             }
@@ -135,9 +134,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 systemErrors.Add("Riskmaster.WebService.Common.MalformedEnvelope",
                     Globalization.GetString("Riskmaster.WebService.Common.MalformedEnvelope", iClientId),
                     BusinessAdaptorErrorType.SystemError);
-
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
+                
                 return formatOutputXML(null, false, systemErrors);
             }
 
@@ -148,12 +145,10 @@ namespace Claims.UtilitiesAPI.Helpers
                     Globalization.GetString("Riskmaster.WebService.Common.MalformedEnvelope", iClientId),
                     BusinessAdaptorErrorType.SystemError);
 
-                //ServiceLogger.LogErrors(functionName, systemErrors, iClientId);
-
-                return formatOutputXML(null, false, systemErrors);
+                return this.formatOutputXML(null, false, systemErrors);
             }
 
-            ClaimsAdaptor adaptor = default;
+            ClaimsAdaptor adaptor;
 
             if (m_AdaptorCache.Contains(functionName))
             {
@@ -261,32 +256,26 @@ namespace Claims.UtilitiesAPI.Helpers
             }
 
             bool bResult = false;
-            try
-            {
-                errOut = new BusinessAdaptorErrors(m_userLogin, iClientId);
-                xmlOut = new XmlDocument();
-                XmlDocument xmlTmp = new XmlDocument();
-                xmlTmp.LoadXml(xmlIn.OuterXml);
+            errOut = new BusinessAdaptorErrors(m_userLogin, iClientId);
+            xmlOut = new XmlDocument();
+            XmlDocument xmlTmp = new XmlDocument();
+            xmlTmp.LoadXml(xmlIn.OuterXml);
 
-                bResult = methodDelegate(xmlTmp, ref xmlOut, ref errOut);
-            }
-            catch (Exception e)
+            bResult = methodDelegate(xmlTmp, ref xmlOut, ref errOut);
+            if (errOut.Count > 0)
             {
-                systemErrors.Add(e, BusinessAdaptorErrorType.SystemError);
-                return formatOutputXML(null, false, systemErrors);
+                throw errOut[0].oException;
             }
 
             try
             {
-                xmlOutEnvelope = formatOutputXML(xmlOut, bResult, errOut);
+                xmlOutEnvelope = this.formatOutputXML(xmlOut, bResult, errOut);
             }
             catch (Exception e)
             {
-                systemErrors.Add("Riskmaster.WebService.Common.ErrorFormattingResultEnvelope",
-                    Globalization.GetString("Riskmaster.WebService.Common.ErrorFormattingResultEnvelope", iClientId),
-                    BusinessAdaptorErrorType.SystemError);
+                systemErrors.Add("Riskmaster.WebService.Common.ErrorFormattingResultEnvelope", Globalization.GetString("Riskmaster.WebService.Common.ErrorFormattingResultEnvelope", iClientId), BusinessAdaptorErrorType.SystemError);
                 systemErrors.Add(e, BusinessAdaptorErrorType.SystemError);
-                return formatOutputXML(null, false, systemErrors);
+                return this.formatOutputXML(null, false, systemErrors);
             }
 
             return xmlOutEnvelope;
