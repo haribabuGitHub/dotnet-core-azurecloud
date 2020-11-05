@@ -13,6 +13,7 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
   printerList: any;
   paperBinList: any;
   paperbinListSubscription:Subscription;
+  directToPrinterSubscription:Subscription;
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -32,7 +33,7 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
       this.parentFormGroup.get('paperBinForLetters').disable();
     }
 
-    this.parentFormGroup.get('directToPrinter').valueChanges.subscribe((val) => {
+    this.directToPrinterSubscription = this.parentFormGroup.get('directToPrinter').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('printerName').enable();
         this.parentFormGroup.get('paperBinForLetters').enable();
@@ -63,7 +64,9 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    if(this.paperbinListSubscription)
     this.paperbinListSubscription.unsubscribe();
+    this.directToPrinterSubscription.unsubscribe();
   }
 
 }

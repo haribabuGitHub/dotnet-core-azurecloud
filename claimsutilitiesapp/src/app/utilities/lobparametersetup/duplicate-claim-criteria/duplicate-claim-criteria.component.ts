@@ -2,6 +2,7 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@
 import { FormGroup } from '@angular/forms';
 import {LobparametersetupService} from './../helper.service';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-duplicate-claim-criteria',
@@ -12,6 +13,8 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  checkDuplicateCriteriaSubscription: Subscription;
+  
   @ViewChild('lbl_checkDuplicateClaim', {static: true}) lbl_checkDuplicateClaim: LabelComponent;
   duplicateClaimCriteriaList: any;
 
@@ -27,7 +30,7 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
       this.parentFormGroup.get('duplicateNoOfDays').disable();
     }
 
-    this.parentFormGroup.get('checkDuplicateClaim').valueChanges.subscribe((val) => {
+    this.checkDuplicateCriteriaSubscription = this.parentFormGroup.get('checkDuplicateClaim').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('duplicateClaimCriteria').enable();
         this.parentFormGroup.get('duplicateClaimCriteria').setValue(0);
@@ -46,6 +49,10 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.duplicateClaimCriteriaList = this.helper.duplicateClaimCriteriaList;
     }
+  }
+
+  ngOnDestory(){
+    this.checkDuplicateCriteriaSubscription.unsubscribe();
   }
 
 }

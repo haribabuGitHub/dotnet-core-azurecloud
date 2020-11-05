@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { LobparametersetupService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import { Subscription } from 'rxjs';
 
 const ReserveCollectionRequest: IRequest = {
   url: '',
@@ -53,6 +54,11 @@ export class ReserveCollectionSectionComponent implements OnInit {
   reserveTypeReserveBalanceRequest = ReserveTypeReserveBalanceRequest;
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
+  preventCollectionsForPerReserveSubscription : Subscription;
+  calCollectionIncBalancePerResSubscription: Subscription;
+  calCollectionResBalancePerResSubscription: Subscription;
+  calculateCollectionInResBalSubscription: Subscription;
+  calculateCollectionInIncurredBalSubscription: Subscription;
   constructor(private helper: LobparametersetupService) {
     let url = '';
 
@@ -80,7 +86,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').disable();
     }
 
-    this.parentFormGroup.get('preventCollectionsForPerReserve').valueChanges.subscribe((val) => {
+    this.preventCollectionsForPerReserveSubscription = this.parentFormGroup.get('preventCollectionsForPerReserve').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
         this.lbl_preventCollectionsForPerReserve.infoShow();
@@ -107,7 +113,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       this.parentFormGroup.get('perReserveTypesBalance').disable();
     }
 
-    this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').valueChanges.subscribe((val) => {
+   this.calCollectionIncBalancePerResSubscription = this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('perReserveTypesIncurred').enable();
         this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
@@ -121,7 +127,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       }
     });
 
-    this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').valueChanges.subscribe((val) => {
+    this.calCollectionResBalancePerResSubscription = this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('perReserveTypesBalance').enable();
         this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
@@ -141,7 +147,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
     }
 
-    this.parentFormGroup.get('calculateCollectionInResBal').valueChanges.subscribe((val) => {
+    this.calculateCollectionInResBalSubscription = this.parentFormGroup.get('calculateCollectionInResBal').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
       this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').setValue(false);
       this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
@@ -160,7 +166,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
     }
 
-    this.parentFormGroup.get('calculateCollectionInIncurredBal').valueChanges.subscribe((val) => {
+    this.calculateCollectionInIncurredBalSubscription = this.parentFormGroup.get('calculateCollectionInIncurredBal').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
       this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').setValue(false);
       this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
@@ -172,5 +178,13 @@ export class ReserveCollectionSectionComponent implements OnInit {
         this.lbl_calculateCollectionInIncurredBal.infoHide();
       }
     });
+  }
+
+  ngOnDestory(){
+  this.preventCollectionsForPerReserveSubscription.unsubscribe();
+  this.calCollectionIncBalancePerResSubscription.unsubscribe();
+  this.calCollectionResBalancePerResSubscription.unsubscribe();
+  this.calculateCollectionInResBalSubscription.unsubscribe();
+  this.calculateCollectionInIncurredBalSubscription.unsubscribe();
   }
 }

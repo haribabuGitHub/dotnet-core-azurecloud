@@ -109,7 +109,6 @@ import { AutomailmergePrintingSectionComponent } from './lobparametersetup/autom
 import { AutomatedWorkDistSectionComponent } from './lobparametersetup/automated-work-dist-section/automated-work-dist-section.component';
 import { AutoCloseOptionSectionComponent } from './lobparametersetup/auto-close-option-section/auto-close-option-section.component';
 import { PolicyManagementSectionComponent } from './lobparametersetup/policy-management-section/policy-management-section.component';
-import { ReserveBalanceOptionSectionComponent } from './lobparametersetup/reserve-balance-option-section/reserve-balance-option-section.component';
 import { ReserveOptionsSectionComponent } from './lobparametersetup/reserve-options-section/reserve-options-section.component';
 import { ClaimOptionsSectionComponent } from './lobparametersetup/claim-options-section/claim-options-section.component';
 import { DeductibleOptionsSectionComponent } from './lobparametersetup/deductible-options-section/deductible-options-section.component';
@@ -182,7 +181,7 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     OnclaimClosedSectionComponent, IncludeinClaimidSectionComponent,
     AutoAdjustOptionsSectionComponent, AutomailmergePrintingSectionComponent,
     AutomatedWorkDistSectionComponent, AutoCloseOptionSectionComponent,
-    PolicyManagementSectionComponent, ReserveBalanceOptionSectionComponent,
+    PolicyManagementSectionComponent,
     ReserveOptionsSectionComponent, ClaimOptionsSectionComponent,
     DeductibleOptionsSectionComponent, PaymentOptionsSectionComponent,
     TokenAccessSectionComponent,

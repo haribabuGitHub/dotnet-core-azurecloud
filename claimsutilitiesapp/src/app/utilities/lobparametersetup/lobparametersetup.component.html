@@ -161,7 +161,7 @@
               <div class="card claims-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'policyManagement'">
-                    <app-policy-management-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                    <app-policy-management-section [lobCodeValue]="lobCodeValue" [resources]="resources" [onLoad]="isFormDataLoaded"
                       [parentFormGroup]="claimsForm"></app-policy-management-section>
                   </ng-container>
                 </div>
@@ -169,7 +169,7 @@
             </div>
           </div>
         </mat-tab>
-        <mat-tab [attr.aria-label]="resources | resource: 'lblTABSDeductibleOptions'">
+        <mat-tab *ngIf="this.lobCodeValue == 241 || this.lobCodeValue == 243" [attr.aria-label]="resources | resource: 'lblTABSDeductibleOptions'">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">payment</mat-icon> {{resources | resource: 'lblTABSDeductibleOptions'}}
             <a target="_self" (click)="changedisplay()">

@@ -55,6 +55,9 @@ export class ReserveOptionsSectionComponent implements OnInit {
   gridStateRequest = gridStateRequest;
   allowAutoChecksSubscription: Subscription;
   specifyReserveSubscription: Subscription;
+  noNegativeReserveSubscription: Subscription;
+  checkInsufficientReserveAutoCheckSubscription: Subscription;
+  checkInsufficientReserveSubscription: Subscription;
 
 
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
@@ -111,9 +114,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('noNegativeReserve').setValue(false);
     }
 
-    
-
-    this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
+   this.noNegativeReserveSubscription = this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val && this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0) {
        this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
@@ -123,7 +124,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       }
     });
 
-    this.parentFormGroup.get('checkInsufficientReserveAutoCheck').valueChanges.subscribe((val) => {
+   this.checkInsufficientReserveAutoCheckSubscription = this.parentFormGroup.get('checkInsufficientReserveAutoCheck').valueChanges.subscribe((val) => {
       if (val !== undefined && val && this.parentFormGroup.get('noNegativeReserve').value > 0) {
        this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
@@ -149,7 +150,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.isClaimTypeVisible = false;
     }
    
-    this.parentFormGroup.get('checkInsufficientReserve').valueChanges.subscribe((val) => {
+   this.checkInsufficientReserveSubscription = this.parentFormGroup.get('checkInsufficientReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('checkInsufficientReserveAutoCheck').enable();
         this.parentFormGroup.get('noNegativeReserve').enable();
@@ -227,5 +228,12 @@ export class ReserveOptionsSectionComponent implements OnInit {
       });
   }
 
+  ngOnDestory(){
+    this.specifyReserveSubscription.unsubscribe();
+    this.allowAutoChecksSubscription.unsubscribe();
+    this.checkInsufficientReserveAutoCheckSubscription.unsubscribe();
+    this.checkInsufficientReserveSubscription.unsubscribe();
+    this.noNegativeReserveSubscription.unsubscribe();
+    }
   
 }

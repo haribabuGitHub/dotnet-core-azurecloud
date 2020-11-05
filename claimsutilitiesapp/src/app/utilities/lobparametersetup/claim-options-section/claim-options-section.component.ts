@@ -25,6 +25,9 @@ export class ClaimOptionsSectionComponent implements OnInit {
   @ViewChild('lbl_useAdjusterText', {static: true}) lbl_useAdjusterText: LabelComponent;
   @ViewChild('lbl_useEnhancedNotes', {static: true}) lbl_useEnhancedNotes: LabelComponent;
   multipleDisablilitySubscription: Subscription;
+  useAdjusterTextSubscription: Subscription;
+  useEnhancedNotesSubscription: Subscription;
+
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) { }
 
@@ -48,7 +51,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('useClaimComments').enable();
     }
 
-    this.parentFormGroup.get('useAdjusterText').valueChanges.subscribe((val) => {
+   this.useAdjusterTextSubscription = this.parentFormGroup.get('useAdjusterText').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         if(this.parentFormGroup.get('useEnhancedNotes').value)
         {
@@ -79,7 +82,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
       }
     });
 
-    this.parentFormGroup.get('useEnhancedNotes').valueChanges.subscribe((val) => {
+    this.useEnhancedNotesSubscription = this.parentFormGroup.get('useEnhancedNotes').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         if(this.parentFormGroup.get('useAdjusterText').value)
         {
@@ -141,6 +144,8 @@ export class ClaimOptionsSectionComponent implements OnInit {
 
   ngOnDestroy() {
     this.multipleDisablilitySubscription.unsubscribe();
+    this.useAdjusterTextSubscription.unsubscribe();
+    this.useEnhancedNotesSubscription.unsubscribe();
   }
 
 }

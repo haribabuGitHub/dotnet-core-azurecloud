@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import {LobparametersetupService} from './../helper.service';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-policy-management-section',
@@ -15,6 +16,11 @@ export class PolicyManagementSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() lobCodeValue : string;
+
+  useEnhancedPolicySubscription:Subscription;
+  policyDuplicateCriteriaSubscription:Subscription;
+  
   @ViewChild('lbl_policyClaimDuplicate', {static: true}) lbl_policyClaimDuplicate: LabelComponent;
   isVisible = false;
   label = '';
@@ -23,7 +29,7 @@ export class PolicyManagementSectionComponent implements OnInit {
   constructor(private helper: LobparametersetupService) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('useEnhPol').valueChanges.subscribe((val) => {
+    this.useEnhancedPolicySubscription = this.parentFormGroup.get('useEnhPol').valueChanges.subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -46,7 +52,7 @@ export class PolicyManagementSectionComponent implements OnInit {
       this.parentFormGroup.get('polClaimDupNoOfDays').disable();
     }
 
-    this.parentFormGroup.get('policyClaimDuplicate').valueChanges.subscribe((val) => {
+    this.policyDuplicateCriteriaSubscription = this.parentFormGroup.get('policyClaimDuplicate').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('policyDuplicateCriteria').enable();
         this.parentFormGroup.get('polClaimDupNoOfDays').enable();
@@ -80,6 +86,11 @@ export class PolicyManagementSectionComponent implements OnInit {
     this.label = '';
     this.activateValue = false;
     this.isVisible = false;
+  }
+
+  ngOnDestory(){
+    this.useEnhancedPolicySubscription.unsubscribe();
+    this.policyDuplicateCriteriaSubscription.unsubscribe();
   }
 
 }

@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { LobparametersetupService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import { Subscription } from 'rxjs';
 
 const AutoAdjustTransTypeRequest: IRequest = {
   url: '',
@@ -42,6 +43,9 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
   autoAdjustReserveOptionsList: any;
+  autoAdjustReserveSubscription: Subscription;
+  autoAdjustPerReserveSubscription: Subscription;
+  autoAdjustOptionListSubscription: Subscription;
 
   constructor(private helper: LobparametersetupService) {
 
@@ -81,7 +85,7 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('checkInsufficientReserve').enable();
     }
 
-    this.parentFormGroup.get('autoAdjustReserves').valueChanges.subscribe((val) => {
+    this.autoAdjustReserveSubscription = this.parentFormGroup.get('autoAdjustReserves').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.isAutomaticVisible = true;
         this.parentFormGroup.get('autoAdjustPerReserve').setValue(false);
@@ -103,7 +107,7 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       }
     });
 
-    this.parentFormGroup.get('autoAdjustPerReserve').valueChanges.subscribe((val) => {
+   this.autoAdjustPerReserveSubscription = this.parentFormGroup.get('autoAdjustPerReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.isAutomaticVisible = true;
         this.parentFormGroup.get('autoAdjustReserves').setValue(false);
@@ -133,7 +137,7 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('autoAdjustReservePercent').disable();
     }
 
-    this.parentFormGroup.get('autoAdjustReserveOptions').valueChanges.subscribe((val) => {
+    this.autoAdjustOptionListSubscription = this.parentFormGroup.get('autoAdjustReserveOptions').valueChanges.subscribe((val) => {
       if (val !== undefined && val == 1) {
        this.parentFormGroup.get('autoAdjustReservePercent').enable();
       }
@@ -149,6 +153,12 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.autoAdjustReserveOptionsList = this.helper.autoAdjustReserveOptionsList;
     }
+  }
+
+  ngOnDestroy(){
+    this.autoAdjustPerReserveSubscription.unsubscribe();
+    this.autoAdjustReserveSubscription.unsubscribe();
+    this.autoAdjustOptionListSubscription.unsubscribe();
   }
 
 }
