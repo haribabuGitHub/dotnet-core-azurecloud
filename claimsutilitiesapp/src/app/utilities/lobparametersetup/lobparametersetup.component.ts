@@ -81,7 +81,7 @@ export class LobparametersetupComponent implements OnInit {
       this.bindControlOptions(this.resources);
     });
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
-    this.lobCodeValue = this.helper.getLobCodeValue(this.lobCode)
+    this.lobCodeValue = this.helper.getLobCodeValue(this.lobCode);
 
     this.settingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
       this.helper.setFormBuilder(response);
@@ -159,6 +159,7 @@ export class LobparametersetupComponent implements OnInit {
   }
 
   tabSelection = (currentTab) => {
+    if (this.size < 2) { this.hideSection = true; }
     switch (currentTab.index) {
       case this.tabList.reserveOptions:
         this.currentSelectionSection = this.reserveOptionsList.get(0);

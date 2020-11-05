@@ -13715,7 +13715,13 @@ class SortByPipe {
         } // no array
         // no array
         /** @type {?} */
-        const valueArray = value.toArray();
+        let valueArray;
+        if (List.isList(value)) {
+            valueArray = value.toArray();
+        }
+        else {
+            valueArray = value;
+        }
         if (valueArray.length <= 1) {
             return value;
         }

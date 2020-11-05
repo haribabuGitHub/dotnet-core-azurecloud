@@ -112,6 +112,7 @@ export class PaymentparameterComponent implements OnInit {
   }
 
   tabSelection = (tabInfo) => {
+    if (this.size < 2) { this.hideSection = true; }
     switch (tabInfo.index) {
       case this.tabList.check:
         this.currentSelectionSection = this.checkList.get(0);

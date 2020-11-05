@@ -5,7 +5,7 @@ import { MenuConfigurationComponent } from './menu-configuration/menu-configurat
 import { MatCardModule, MatIconModule } from '@angular/material';
 import { FormsModule } from '@angular/forms';
 import {
-  SearchModule
+  SearchModule, SortModule
 } from 'dxc-claims-lib';
 
 @NgModule({
@@ -16,7 +16,8 @@ import {
     MatCardModule,
     MatIconModule,
     AppRoutingModule,
-    SearchModule
+    SearchModule,
+    SortModule
   ],
   exports: [MenuConfigurationComponent]
 })

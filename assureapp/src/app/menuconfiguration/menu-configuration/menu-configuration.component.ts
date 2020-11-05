@@ -1,3 +1,4 @@
+import { List } from 'immutable';
 import { ResizeService } from 'dxc-claims-lib';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
@@ -14,7 +15,7 @@ import { Subscription } from 'rxjs';
 })
 export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
-  utMenuResources = [];
+  utMenuResources = List<[]>();
   txtSearch = '';
   sizeIndicate;
   @Output() clickEvent = new EventEmitter<any>();
@@ -24,16 +25,16 @@ export class MenuConfigurationComponent implements OnInit {
     private resizeSvc: ResizeService
   ) {
     this.resizeSvc.onResize$
-    .pipe(delay(0))
-    .subscribe(x => {
-      this.sizeIndicate = x;
-    });
+      .pipe(delay(0))
+      .subscribe(x => {
+        this.sizeIndicate = x;
+      });
 
   }
 
   ngOnInit() {
     this.menuConfigService.getUtilityMenu().subscribe((response) => {
-      this.utMenuResources = response._embedded.menuList;
+      this.utMenuResources = (response._embedded.menuList as List<any>);
     });
   }
 

@@ -7,7 +7,14 @@ export class SortByPipe implements PipeTransform {
 
   transform(value: List<any>, order = '', column: string = ''): List<any> {
     if (value === undefined || !value || order === '' || !order) { return value; } // no array
-    const valueArray = value.toArray();
+    let valueArray;
+    if (List.isList(value)) {
+      valueArray = value.toArray();
+    } else {
+      valueArray = value;
+    }
+
+
     if (valueArray.length <= 1) { return value; }
     if (!column || column === '') {
       if (order === 'asc') { return value.sort(); }

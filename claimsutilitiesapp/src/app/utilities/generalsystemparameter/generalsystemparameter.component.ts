@@ -167,6 +167,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   tabSelection = (currentTab) => {
+    if (this.size < 2) { this.hideSection = true; }
     switch (currentTab.index) {
       case this.tabList.system:
         this.currentSelectionSection = this.systemSectionList.get(0);
