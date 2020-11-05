@@ -9,6 +9,7 @@ import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
 import { LocalStorageModule } from 'angular-2-local-storage';
 import { ToastrModule } from 'ngx-toastr';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import {
   AssureclaimsCommonModule, SizeDetectorModule,
   ResizeService, ConfirmationDialogModule,
@@ -36,6 +37,7 @@ export function startupServiceFactory(startupService: AppInitializer) {
     ConfirmationDialogModule,
     SizeDetectorModule,
     HttpClientModule,
+    NgxMaterialTimepickerModule,
     LocalStorageModule.forRoot({
       prefix: 'rma.csc.com',
       storageType: 'localStorage'
