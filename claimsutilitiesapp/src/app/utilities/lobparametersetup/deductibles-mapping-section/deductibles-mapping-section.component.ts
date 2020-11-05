@@ -1,21 +1,196 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import {LobparametersetupService} from './../helper.service';
+import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL } from 'dxc-claims-lib';
+import { List } from 'immutable';
+import { LobparametersetupService } from '../helper.service';
+
+
+const DeductibleMappingCreateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.PUT
+};
+
+const DeductibleMappingDeleteRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.DELETE
+};
+
+const DeductibleReserveTypeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+}
+
+const ReserveSubTypeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+}
+
+const DeductibleTransactionTypeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+}
 
 @Component({
   selector: 'app-deductibles-mapping-section',
   templateUrl: './deductibles-mapping-section.component.html',
   styleUrls: ['./deductibles-mapping-section.component.scss']
 })
+
 export class DeductiblesMappingSectionComponent implements OnInit {
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() lobCodeValue: string;
 
-  constructor(private helper: LobparametersetupService) { }
+  deductibleReserveTypeRequest = DeductibleReserveTypeRequest;
+  reserveSubTypeRequest = ReserveSubTypeRequest;
+  deductibleTransactionTypeRequest = DeductibleTransactionTypeRequest;
+  selectedReserveTypeCode: any;
+  deductibleMappingCreateRequest = DeductibleMappingCreateRequest;
+  deductibleMappingDeleteRequest = DeductibleMappingDeleteRequest;
 
+  message: { [key: string]: string };
+
+  constructor(private helper: LobparametersetupService) {
+    this.deductibleMappingCreateRequest.url = this.helper.getUtilityPath(deductibleMappingURL);
+    this.deductibleMappingDeleteRequest.url = this.helper.getUtilityPath(deductibleMappingDeleteURL);
+
+    let url = '';
+
+    url = '';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'))
+    this.deductibleReserveTypeRequest.url = url;
+
+    url = '';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_SUB_TYPE'))
+    this.reserveSubTypeRequest.url = url;
+
+    url = '';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'TRANS_TYPES'))
+    this.deductibleTransactionTypeRequest.url = url;
+  }
   ngOnInit() {
+    this.deductibleReserveTypeRequest.params = new HttpParams()
+    .set('Filter', 'CODES.RELATED_CODE_ID IN('+ this.parentFormGroup.get('toStoreMasterRecoveryCodeMapping').value + ')')
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('formname','lobparameters')
+
+    this.message = {
+      deleteSuccess: this.resources.lblMsgDeletedSuccessfully.description,
+      saveSuccess: this.resources.lblMsgSavedSuccessfully.description,
+      reserveType: this.resources.lblDedResrvType.description,
+      deductibleReserveType: this.resources.lblDedRecReserveType.description,
+      reserveSubType: this.resources.lblReserveSubTypeMapping.description,
+      transactionType: this.resources.lblDedRecTransactionType.description,
+    }
+
+    this.reserveTypeField.options = [...this.parentFormGroup.value.deductibleReservesTypeList];
   }
 
+  reserveTypeField: IDropdownProperties = {
+    theme: 'light',
+    multiple: false,
+    valueProperty: 'reserveTypeId',
+    viewValue: 'reserveType',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'reserveType',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'reserveTypeId',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: false
+  };
+
+  deductibleReserveTypeField: ICodeLookupProperties = {
+    lookupType: ELookupType.SINGLE,
+    mode: Mode.GRID,
+    gridMode: GridMode.MODAl,
+    key: "deductibleReserveTypeId",
+    codeRequest: this.deductibleReserveTypeRequest,
+    disabled: false,
+    readonly: false,
+    label: 'deductibleReserveType',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'deductibleReserveType',
+    valueProperty: 'deductibleReserveType',
+    fieldType: EFieldsType.codeLookup,
+    isApplyChangeEvent: true
+  }
+
+  reserveSubTypeField: ICodeLookupProperties = {
+    lookupType: ELookupType.SINGLE,
+    mode: Mode.GRID,
+    gridMode: GridMode.MODAl,
+    key: "reserveSubTypeId",
+    codeRequest: this.reserveSubTypeRequest,
+    disabled: false,
+    readonly: false,
+    label: 'reserveSubType',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'reserveSubType',
+    valueProperty: 'reserveSubType',
+    fieldType: EFieldsType.codeLookup,
+    isApplyChangeEvent: false
+  }
+
+  transactionTypeField: ICodeLookupProperties = {
+    lookupType: ELookupType.SINGLE,
+    mode: Mode.GRID,
+    gridMode: GridMode.MODAl,
+    key: "transactionTypeId",
+    codeRequest: this.deductibleTransactionTypeRequest,
+    disabled: false,
+    readonly: false,
+    label: 'transactionType',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'transactionType',
+    valueProperty: 'transactionType',
+    fieldType: EFieldsType.codeLookup,
+    isApplyChangeEvent: false
+  }
+
+  upsertFields: List<IFieldsBaseProperties> = List([
+    this.reserveTypeField,
+    this.deductibleReserveTypeField,
+    this.reserveSubTypeField,
+    this.transactionTypeField
+  ]);
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    switch (action) {
+      case EAction.CHANGE:
+        this.selectedReserveTypeCode = obj.data.id;
+        this.deductibleTransactionTypeRequest.params = new HttpParams()
+          .set('Filter', 'CODES.RELATED_CODE_ID IN(' + this.selectedReserveTypeCode + ')')
+          .set('LOB', this.lobCodeValue)
+          .set('sPayCol', 'payment')
+          .set('formname', 'lobparameters')
+
+        this.reserveSubTypeRequest.params = new HttpParams()
+          .set('Filter', 'CODES.RELATED_CODE_ID IN(' + this.selectedReserveTypeCode + ')')
+          .set('LOB', this.lobCodeValue)
+          .set('sPayCol', 'payment')
+          .set('formname', 'lobparameters')
+        break;
+    }
+  }
 }

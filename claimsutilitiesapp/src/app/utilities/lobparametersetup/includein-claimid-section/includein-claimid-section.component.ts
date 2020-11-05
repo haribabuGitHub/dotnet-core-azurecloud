@@ -1,6 +1,7 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import {LobparametersetupService} from './../helper.service';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-includein-claimid-section',
@@ -12,6 +13,9 @@ export class IncludeinClaimidSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+
+  @ViewChild('lbl_orgLevel', {static: true}) lbl_orgLevel: LabelComponent;
+
   constructor(private helper: LobparametersetupService) { }
   claimOrEventYearList : any;
   orgLevelList: any;
@@ -28,10 +32,12 @@ export class IncludeinClaimidSectionComponent implements OnInit {
     this.parentFormGroup.get('includeOrg').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('orgLevel').enable();
+         this.lbl_orgLevel.infoShow();
       }
       else
       {
         this.parentFormGroup.get('orgLevel').disable();
+        this.lbl_orgLevel.infoHide();
       }
     });
   }

@@ -49,6 +49,7 @@ export enum LOBCode {
 @Injectable()
 export class LobparametersetupService {
   claimsForm: FormGroup;
+  LOBcode : any;
   private oncloseReserveOptionsList = List<any>();
   private onduplicateClaimCriteriaList = List<any>();
   private onclaimOrEventYearList = List<any>();
@@ -145,7 +146,9 @@ export class LobparametersetupService {
       reserveSubTypeMapping: [''],
       toStoreMasterRecoveryCodeMapping: [0],
       weeksPerMonth: [0],
-      usePolicyInterface: false
+      usePolicyInterface: false,
+      deductibleReserveMappingList:[[]],
+      deductibleReservesTypeList:[[]]
     });
     return this.claimsForm;
   }
@@ -312,6 +315,10 @@ export class LobparametersetupService {
     return this._reqResource.createResourcePath(href);
   }
 
+  getUtilityPath(href: string): string {
+    return this._reqResource.createUtiltyPath(href);
+  }
+
   validateform(formgroup: FormGroup, resources: { [key: string]: string }): boolean {
     let isValidForm = true;
 
@@ -332,9 +339,8 @@ export class LobparametersetupService {
     const reserveOptionsList = List<any>([
       { name: 'autoAdjustReserve', title: resource.lblTABSAutoAdjustOptions.description },
       { name: 'onclosedClaim', title: resource.lblOnClaimClosed.description },
-      { name: 'reserveSettings', title: resource.lblReserveOptionsTab.description },
-      { name: 'reserveCollection', title: resource.lblTABSResCollOptions.description },
-      { name: 'reserveIncurredBalance', title: resource.lblTABSReserveIncurredOptions.description }
+      { name: 'reserveSettings', title: resource.lblReserveSection.description },
+      { name: 'reserveCollection', title: resource.lblTABSCollOptions.description }
     ]);
     return reserveOptionsList;
   }
@@ -343,15 +349,16 @@ export class LobparametersetupService {
     const claimOptionsList = List<any>([
       { name: 'autoMailMergePrinting', title: resource.lblAutoMailMrgeOp.description },
       { name: 'automatedWorkDist', title: resource.lblAWD.description },
-      { name: 'claimOptions', title: resource.lblTABSClaimOptions.description },
-      { name: 'includeInClaimId', title: resource.lblInclClmId.description }
+      { name: 'claimOptions', title: resource.lblClaimSection.description },
+      { name: 'includeInClaimId', title: resource.lblInclClmId.description },
+      { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description },
+      { name: 'duplicateClaimCriteria', title: resource.lblDuplicateCriteriaSection.description },
     ]);
     return claimOptionsList;
   }
 
   getautoCloseOptionsList(resource) {
     const healthClaimList = List<any>([
-      { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description },
       { name: 'paymentOptions', title: resource.lblTABSPaymentDetailOptions.description }
     ]);
     return healthClaimList;
@@ -370,5 +377,32 @@ export class LobparametersetupService {
       { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
     ]);
     return deductiblesList;
+  }
+
+  getLobCodeValue(lob: string) {
+    switch (lob) {
+      case "gc":
+        this.LOBcode = LOBCode.GC;
+        break;
+      case "hc":
+        this.LOBcode = LOBCode.HC;
+        break;
+      case "pc":
+        this.LOBcode = LOBCode.PC;
+        break;
+      case "lc":
+        this.LOBcode = LOBCode.LC;
+        break;
+      case "wc":
+        this.LOBcode = LOBCode.WC;
+        break;
+      case "di":
+        this.LOBcode = LOBCode.DI;
+        break;
+      case "va":
+        this.LOBcode = LOBCode.VA;
+        break;
+    }
+    return this.LOBcode
   }
 }

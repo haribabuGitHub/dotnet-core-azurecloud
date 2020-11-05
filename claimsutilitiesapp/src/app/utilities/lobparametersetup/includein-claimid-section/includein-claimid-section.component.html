@@ -43,7 +43,7 @@
       </div>
   </div>
   <div class="col-md-3">
-      <dxc-claims-label id="lbl_orgLevel" [text]="resources | resource : 'lblLevelTypes'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_orgLevel" #lbl_orgLevel infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblEntityId'" [text]="resources | resource : 'lblLevelTypes'"></dxc-claims-label>
       <div>
           <dxc-claims-dropdown id="orgLevel" arialabelledby="lbl_orgLevel" sizes="fitContent" margin="small" [options]="orgLevelList"
               formControlName="orgLevel">

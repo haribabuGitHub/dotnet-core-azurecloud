@@ -174,7 +174,7 @@ namespace Claims.CodesAPI.Controllers
                 int res = 0;
                 if (!int.TryParse(p_objRequest.Filter, out res))
                 {
-                    p_objRequest.Filter = lookupSearchFilter;
+                    p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : ""); ;
                 }
 
                 int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);

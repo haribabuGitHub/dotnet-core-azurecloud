@@ -36,7 +36,8 @@ export class LobparametersetupComponent implements OnInit {
   deductiblesOptionsList: List<any>;
 
   tabList = Tab;
-  lobCode = "241";
+  lobCode = "gc";
+  lobCodeValue = 241;
   currentSelectionTab = '';
   currentSelectionSection;
   selectedSectionName = '';
@@ -80,6 +81,8 @@ export class LobparametersetupComponent implements OnInit {
       this.bindControlOptions(this.resources);
     });
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
+    this.lobCodeValue = this.helper.getLobCodeValue(this.lobCode)
+
     this.settingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
       this.helper.setFormBuilder(response);
       if (response._options && response._options.links) {

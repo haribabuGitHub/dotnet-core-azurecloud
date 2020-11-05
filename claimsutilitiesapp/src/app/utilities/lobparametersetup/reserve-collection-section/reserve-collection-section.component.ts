@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges,ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LobparametersetupService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const ReserveCollectionRequest: IRequest = {
   url: '',
@@ -20,6 +21,12 @@ const gridStateRequest: IRequest = {
   methodtype: EMethod.GET
 };
 
+const ReserveTypeReserveBalanceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+
+};
+
 @Component({
   selector: 'app-reserve-collection-section',
   templateUrl: './reserve-collection-section.component.html',
@@ -32,11 +39,18 @@ export class ReserveCollectionSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
 
+  @ViewChild('lbl_preventCollectionsForPerReserve', {static: true}) lbl_preventCollectionsForPerReserve: LabelComponent;
+  @ViewChild('lbl_calculateCollectionInResBal', {static: true}) lbl_calculateCollectionInResBal: LabelComponent;
+  @ViewChild('lbl_calculateCollectionReserveBalancePerRes', {static: true}) lbl_calculateCollectionReserveBalancePerRes: LabelComponent;
+  @ViewChild('lbl_calculateCollectionInIncurredBal', {static: true}) lbl_calculateCollectionInIncurredBal: LabelComponent;
+  @ViewChild('lbl_calculateCollectionIncurredBalancePerRes', {static: true}) lbl_calculateCollectionIncurredBalancePerRes: LabelComponent;
+
 
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
   reserveCollectionRequest = ReserveCollectionRequest;
+  reserveTypeReserveBalanceRequest = ReserveTypeReserveBalanceRequest;
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
   constructor(private helper: LobparametersetupService) {
@@ -44,6 +58,9 @@ export class ReserveCollectionSectionComponent implements OnInit {
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
     this.reserveCollectionRequest.url = url;
+
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
+    this.reserveTypeReserveBalanceRequest.url = url;
 
     url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
@@ -62,6 +79,98 @@ export class ReserveCollectionSectionComponent implements OnInit {
     else {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').disable();
     }
-  }
 
+    this.parentFormGroup.get('preventCollectionsForPerReserve').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
+        this.lbl_preventCollectionsForPerReserve.infoShow();
+      }
+      else {
+        this.parentFormGroup.get('rsvCollRsvTypeCodeList').disable();
+        this.lbl_preventCollectionsForPerReserve.infoHide();
+      }
+    });
+
+    if (this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value > 0) {
+      this.parentFormGroup.get('perReserveTypesIncurred').enable();
+      this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
+      this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
+    } else {
+      this.parentFormGroup.get('perReserveTypesIncurred').disable();
+    }
+
+    if (this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').value > 0) {
+      this.parentFormGroup.get('perReserveTypesBalance').enable();
+      this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
+      this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
+    } else {
+      this.parentFormGroup.get('perReserveTypesBalance').disable();
+    }
+
+    this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').valueChanges.subscribe((val) => {
+      if (val !== undefined && val) {
+        this.parentFormGroup.get('perReserveTypesIncurred').enable();
+        this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
+        this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
+        this.lbl_calculateCollectionIncurredBalancePerRes.infoShow();
+      }
+      else
+      {
+        this.parentFormGroup.get('perReserveTypesIncurred').disable();
+        this.lbl_calculateCollectionIncurredBalancePerRes.infoHide();
+      }
+    });
+
+    this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').valueChanges.subscribe((val) => {
+      if (val !== undefined && val) {
+        this.parentFormGroup.get('perReserveTypesBalance').enable();
+        this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
+        this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
+        this.lbl_calculateCollectionReserveBalancePerRes.infoShow();
+      }
+      else
+      {
+        this.parentFormGroup.get('perReserveTypesBalance').disable();
+        this.lbl_calculateCollectionReserveBalancePerRes.infoHide();
+      }
+    });
+
+    if (this.parentFormGroup.get('calculateCollectionInResBal').value > 0) {
+      this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').setValue(false);
+      this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
+      this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
+    }
+
+    this.parentFormGroup.get('calculateCollectionInResBal').valueChanges.subscribe((val) => {
+      if (val !== undefined && val) {
+      this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').setValue(false);
+      this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
+      this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
+      this.lbl_calculateCollectionInResBal.infoShow();
+      }
+      else
+      {
+        this.lbl_calculateCollectionInResBal.infoHide();
+      }
+    });
+
+    if (this.parentFormGroup.get('calculateCollectionInIncurredBal').value > 0) {
+      this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').setValue(false);
+      this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
+      this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
+    }
+
+    this.parentFormGroup.get('calculateCollectionInIncurredBal').valueChanges.subscribe((val) => {
+      if (val !== undefined && val) {
+      this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').setValue(false);
+      this.parentFormGroup.get('calculateCollectionInResBal').setValue(false);
+      this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
+      this.lbl_calculateCollectionInIncurredBal.infoShow();
+      }
+      else
+      {
+        this.lbl_calculateCollectionInIncurredBal.infoHide();
+      }
+    });
+  }
 }

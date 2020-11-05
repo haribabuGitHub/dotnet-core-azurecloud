@@ -116,6 +116,7 @@ import { DeductibleOptionsSectionComponent } from './lobparametersetup/deductibl
 import { PaymentOptionsSectionComponent } from './lobparametersetup/payment-options-section/payment-options-section.component';
 import { ReserveCollectionSectionComponent } from './lobparametersetup/reserve-collection-section/reserve-collection-section.component';
 import { DeductiblesMappingSectionComponent } from './lobparametersetup/deductibles-mapping-section/deductibles-mapping-section.component';
+import { DuplicateClaimCriteriaComponent } from './lobparametersetup/duplicate-claim-criteria/duplicate-claim-criteria.component';
 // import { ResourcePipe } from '../core/pipes/resource.pipe';
 
 
@@ -187,7 +188,7 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     TokenAccessSectionComponent,
     AmailSectionComponent,
     MedicalManagementSectionComponent,
-    ReserveCollectionSectionComponent, DeductiblesMappingSectionComponent,
+    ReserveCollectionSectionComponent, DeductiblesMappingSectionComponent,DuplicateClaimCriteriaComponent,
     // MenuComponent, IsRequired,
     TempAccessComponent, EvaluationDurationComponent,
     EntityCleanupUtilityComponent,

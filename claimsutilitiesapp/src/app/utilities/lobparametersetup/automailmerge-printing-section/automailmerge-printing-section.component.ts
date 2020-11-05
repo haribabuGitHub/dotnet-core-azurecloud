@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges,ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import {LobparametersetupService} from './../helper.service';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-automailmerge-printing-section',
@@ -16,6 +17,7 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('lbl_directToPrinter', {static: true}) lbl_directToPrinter: LabelComponent;
   
   constructor(private helper: LobparametersetupService) { }
 
@@ -34,11 +36,13 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
       if (val !== undefined && val) {
         this.parentFormGroup.get('printerName').enable();
         this.parentFormGroup.get('paperBinForLetters').enable();
+      this.lbl_directToPrinter.infoShow();
       }
       else
       {
         this.parentFormGroup.get('printerName').disable();
         this.parentFormGroup.get('paperBinForLetters').disable();
+      this.lbl_directToPrinter.infoHide();
       }
     });
   }

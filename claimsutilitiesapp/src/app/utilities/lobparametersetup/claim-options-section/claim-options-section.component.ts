@@ -1,8 +1,9 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges,ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
 import {LobparametersetupService} from './../helper.service';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
 
 @Component({
@@ -13,7 +14,6 @@ import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims
 export class ClaimOptionsSectionComponent implements OnInit {
   claimDurationList: any;
   orgForClaimCaptionLevelList: any;
-  duplicateClaimCriteriaList: any;
   isWeeksPerMonthVisible = false;
   currentLobCode : string
 
@@ -21,34 +21,16 @@ export class ClaimOptionsSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @Input() lobCode: string;
+  @Input() lobCodeValue: string;
+  @ViewChild('lbl_useAdjusterText', {static: true}) lbl_useAdjusterText: LabelComponent;
+  @ViewChild('lbl_useEnhancedNotes', {static: true}) lbl_useEnhancedNotes: LabelComponent;
   multipleDisablilitySubscription: Subscription;
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) { }
 
   ngOnInit() {
-    this.currentLobCode = this.lobCode;
-    if (this.parentFormGroup.get('checkDuplicateClaim').value) {
-      this.parentFormGroup.get('duplicateClaimCriteria').enable();
-      this.parentFormGroup.get('duplicateNoOfDays').enable();
-    }
-    else {
-      this.parentFormGroup.get('duplicateClaimCriteria').disable();
-      this.parentFormGroup.get('duplicateNoOfDays').disable();
-    }
-
-    this.parentFormGroup.get('checkDuplicateClaim').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) {
-        this.parentFormGroup.get('duplicateClaimCriteria').enable();
-        this.parentFormGroup.get('duplicateClaimCriteria').setValue(0);
-        this.parentFormGroup.get('duplicateNoOfDays').enable();
-      }
-      else {
-        this.parentFormGroup.get('duplicateClaimCriteria').disable();
-        this.parentFormGroup.get('duplicateNoOfDays').disable();
-      }
-    });
-
+    this.currentLobCode = this.lobCodeValue;
+    
       if (this.parentFormGroup.get('preventCollectionsForPerReserve').value) {
        this.isWeeksPerMonthVisible = true;
       }
@@ -81,6 +63,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
         {
           this.parentFormGroup.get('useClaimComments').enable();
         }
+        this.lbl_useAdjusterText.infoShow();
       }
       else {
         if(!this.parentFormGroup.get('useEnhancedNotes').value)
@@ -92,6 +75,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
         {
           this.parentFormGroup.get('useClaimComments').enable();
         }
+        this.lbl_useAdjusterText.infoHide();
       }
     });
 
@@ -105,6 +89,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
         else{
           this.parentFormGroup.get('useClaimComments').enable();
         }
+        this.lbl_useEnhancedNotes.infoShow();
       }
       else {
         if(this.parentFormGroup.get('useAdjusterText').value)
@@ -121,6 +106,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
         {
           this.parentFormGroup.get('useClaimComments').enable();
         }
+        this.lbl_useEnhancedNotes.infoHide();
       }
     });
 
@@ -150,7 +136,6 @@ export class ClaimOptionsSectionComponent implements OnInit {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.claimDurationList = this.helper.claimDurationList;
       this.orgForClaimCaptionLevelList = this.helper.orgForClaimCaptionLevelList;
-      this.duplicateClaimCriteriaList = this.helper.duplicateClaimCriteriaList;
     }
   }
 

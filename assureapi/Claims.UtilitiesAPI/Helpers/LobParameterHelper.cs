@@ -239,7 +239,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objLobParameter.RsvCollRsvTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.RsvCollRsvTypeCodeListIds, objCache);
                 objLobParameter.PerReserveTypesBalance = objUtilitiesHelper.SetCodeListInfo(objLobParameter.PerReserveTypesBalanceIds, objCache);
                 objLobParameter.PerReserveTypesIncurred = objUtilitiesHelper.SetCodeListInfo(objLobParameter.PerReserveTypesIncurredIds, objCache);
-                objLobParameter.DeductibleReservesTypeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.DeductibleReservesTypeIds, objCache);
+                objLobParameter.DeductibleReservesTypeList = this.GetDeductibleReserveTypeList(objLobParameter.DeductibleReservesTypeIds, objCache);
             }
 
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
@@ -725,6 +725,25 @@ namespace Claims.UtilitiesAPI.Helpers
                         break;
                     default:
                         break;
+                }
+            }
+
+            return lstItem;
+        }
+
+        private List<IDictionary<string, object>> GetDeductibleReserveTypeList(string sourceCode, LocalCache objCache)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            dynamic objItem;
+            string[] sourceCodeArray = sourceCode.Split(' ');
+            foreach (string codeId in sourceCodeArray)
+            {
+                if (!string.IsNullOrEmpty(codeId.Trim()))
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    objItem.value = Conversion.ConvertStrToInteger(codeId);
+                    objItem.label = objCache.GetShortCode(objItem.value) + objCache.GetCodeDesc(objItem.value);
+                    lstItem.Add(objItem);
                 }
             }
 

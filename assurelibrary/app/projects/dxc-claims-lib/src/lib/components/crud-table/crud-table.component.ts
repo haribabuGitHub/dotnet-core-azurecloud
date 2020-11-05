@@ -322,6 +322,16 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               crudFormModel[col.name] = {};
               this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name],
               (col.required && col.required == true) ? Validators.required : null));
+
+              if((col as ICodeLookupProperties).isApplyChangeEvent){
+                const control = col as ICodeLookupProperties;
+                const formControlUpdater = this.formControlUpdater;
+                this.claimsForm.get(col.name).valueChanges.subscribe((data) => {
+                  this.onChangeRegister(this.dataSource.data);
+                  formControlUpdater.emit({action : EAction.CHANGE, columns : this.editableFields, data : data, control: control, form : this.claimsForm });
+                });
+              }
+
             }else{
               this.claimsForm.addControl(col.name, new FormControl('',
               (col.required && col.required == true) ? Validators.required : null));

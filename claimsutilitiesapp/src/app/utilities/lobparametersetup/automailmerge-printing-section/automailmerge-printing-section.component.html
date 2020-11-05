@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label id="lbl_directToPrinter" [text]="resources | resource : 'lblPrntDrct2Prntr'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_directToPrinter" #lbl_directToPrinter infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblPrinter'" [text]="resources | resource : 'lblPrntDrct2Prntr'"></dxc-claims-label>
             <div>
               <dxc-claims-checkbox labelPosition="after" id="directToPrinter" arialabelledby="lbl_directToPrinter"  formControlName="directToPrinter">
               </dxc-claims-checkbox>

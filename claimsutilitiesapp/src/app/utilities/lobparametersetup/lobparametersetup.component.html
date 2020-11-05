@@ -4,13 +4,13 @@
     <div class="header">
       <div id="header1" tabindex="" class="iconPostionLft" role="heading"
         [attr.aria-label]="resources | resource: 'lblLOBSetup'">
-        <h5 *ngIf="this.lobCode=='241'">{{resources | resource : 'lblGeneralClaim'}}</h5>
-        <h5 *ngIf="this.lobCode=='847'">{{resources | resource : 'lblHealthClaim'}}</h5>
-        <h5 *ngIf="this.lobCode=='846'">{{resources | resource : 'lblLifeClaim'}}</h5>
-        <h5 *ngIf="this.lobCode=='845'">{{resources | resource : 'lblPropertyClaim'}}</h5>
-        <h5 *ngIf="this.lobCode=='844'">{{resources | resource : 'lblNonOccClaim'}}</h5>
-        <h5 *ngIf="this.lobCode=='242'">{{resources | resource : 'lblVehicleAccidentClaim'}}</h5>
-        <h5 *ngIf="this.lobCode=='243'">{{resources | resource : 'lblworkersClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='241'">{{resources | resource : 'lblGeneralClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='847'">{{resources | resource : 'lblHealthClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='846'">{{resources | resource : 'lblLifeClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='845'">{{resources | resource : 'lblPropertyClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='844'">{{resources | resource : 'lblNonOccClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='242'">{{resources | resource : 'lblVehicleAccidentClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue=='243'">{{resources | resource : 'lblworkersClaim'}}</h5>
       </div>
       <div class="iconPostionRght">
         <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)" (searchClick)="searchClick($event)">
@@ -41,11 +41,11 @@
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'autoAdjustReserve'">
-                    <app-auto-adjust-options-section [resources]="resources"
-                      [parentFormGroup]="claimsForm" [lobCode]= "lobCode"></app-auto-adjust-options-section>
+                    <app-auto-adjust-options-section [resources]="resources" [onLoad]="isFormDataLoaded" 
+                      [parentFormGroup]="claimsForm" [lobCodeValue]= "lobCodeValue"></app-auto-adjust-options-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'reserveSettings'">
-                    <app-reserve-options-section [lobCode]= "lobCode" [onLoad]="isFormDataLoaded" [resources]="resources"
+                    <app-reserve-options-section [lobCodeValue]= "lobCodeValue" [onLoad]="isFormDataLoaded" [resources]="resources"
                       [parentFormGroup]="claimsForm"></app-reserve-options-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'onclosedClaim'">
@@ -55,10 +55,6 @@
                   <ng-container *ngIf="selectedSectionName === 'reserveCollection'">
                     <app-reserve-collection-section [resources]="resources"
                       [parentFormGroup]="claimsForm"></app-reserve-collection-section>
-                  </ng-container>
-                  <ng-container *ngIf="selectedSectionName === 'reserveIncurredBalance'">
-                    <app-reserve-balance-option-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                      [parentFormGroup]="claimsForm"></app-reserve-balance-option-section>
                   </ng-container>
                 </div>
               </div>
@@ -87,7 +83,7 @@
               <div class="card h-100 card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'claimOptions'">
-                    <app-claim-options-section [resources]="resources" [lobCode]="lobCode" [onLoad]="isFormDataLoaded"
+                    <app-claim-options-section [resources]="resources" [lobCodeValue]="lobCodeValue" [onLoad]="isFormDataLoaded"
                       [parentFormGroup]="claimsForm"></app-claim-options-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'autoMailMergePrinting'">
@@ -101,6 +97,14 @@
                   <ng-container *ngIf="selectedSectionName === 'includeInClaimId'">
                     <app-includein-claimid-section [resources]="resources" [onLoad]="isFormDataLoaded"
                       [parentFormGroup]="claimsForm"></app-includein-claimid-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'automaticClaimClosed'">
+                    <app-auto-close-option-section [resources]="resources"
+                      [parentFormGroup]="claimsForm"></app-auto-close-option-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'duplicateClaimCriteria'">
+                    <app-duplicate-claim-criteria [resources]="resources" [onLoad]="isFormDataLoaded"
+                      [parentFormGroup]="claimsForm"></app-duplicate-claim-criteria>
                   </ng-container>
                 </div>
               </div>
@@ -127,10 +131,6 @@
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
               <div class="card h-100 card-content-align">
                 <div class="card-body">
-                  <ng-container *ngIf="selectedSectionName === 'automaticClaimClosed'">
-                    <app-auto-close-option-section [resources]="resources"
-                      [parentFormGroup]="claimsForm"></app-auto-close-option-section>
-                  </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'paymentOptions'">
                     <app-payment-options-section [resources]="resources"
                       [parentFormGroup]="claimsForm"></app-payment-options-section>
@@ -194,7 +194,7 @@
                       [parentFormGroup]="claimsForm"></app-deductible-options-section>
                     </ng-container>
                     <ng-container *ngIf="selectedSectionName === 'deductiblesMapping'">
-                    <app-deductibles-mapping-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                    <app-deductibles-mapping-section [lobCodeValue]="lobCodeValue" [resources]="resources" [onLoad]="isFormDataLoaded"
                       [parentFormGroup]="claimsForm"></app-deductibles-mapping-section>
                     </ng-container>
 

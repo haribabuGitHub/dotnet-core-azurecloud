@@ -9,7 +9,7 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_policyClaimDuplicate" [text]="resources | resource : 'lblPolClaimDuplicateFlag'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_policyClaimDuplicate" #lbl_policyClaimDuplicate infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblDuplicateClaimCriteria'" [text]="resources | resource : 'lblPolClaimDuplicateFlag'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="policyClaimDuplicate" arialabelledby="lbl_policyClaimDuplicate"
           formControlName="policyClaimDuplicate">

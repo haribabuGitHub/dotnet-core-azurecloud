@@ -1,6 +1,7 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges , ViewChild} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import {LobparametersetupService} from './../helper.service';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 @Component({
@@ -14,6 +15,7 @@ export class PolicyManagementSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('lbl_policyClaimDuplicate', {static: true}) lbl_policyClaimDuplicate: LabelComponent;
   isVisible = false;
   label = '';
   activateValue = false;
@@ -48,11 +50,13 @@ export class PolicyManagementSectionComponent implements OnInit {
       if (val !== undefined && val) {
         this.parentFormGroup.get('policyDuplicateCriteria').enable();
         this.parentFormGroup.get('polClaimDupNoOfDays').enable();
+        this.lbl_policyClaimDuplicate.infoShow();
       }
       else
       {
         this.parentFormGroup.get('policyDuplicateCriteria').disable();
         this.parentFormGroup.get('polClaimDupNoOfDays').disable(); 
+        this.lbl_policyClaimDuplicate.infoHide();
       }
     });
   }

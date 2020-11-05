@@ -1,24 +1,24 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { LobparametersetupService } from './../helper.service';
 import { ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
-
-
-const AutoAdjustTransTypeRequest: IRequest = {
-  url: '',
-  methodtype: EMethod.GET,
-
-};
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import { HttpParams } from '@angular/common/http';
 
 const MedicalReserveTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-
+  params: new HttpParams()
 };
 
+const ReserveTypeRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
+};
 
 const resourceRequest: IRequest = {
   url: '',
@@ -36,21 +36,21 @@ const gridStateRequest: IRequest = {
   styleUrls: ['./reserve-options-section.component.scss']
 })
 export class ReserveOptionsSectionComponent implements OnInit {
-  isAutomaticVisible = false;
   ismedicalReserveTypesVisible = false;
   isClaimTypeVisible = false;
-  autoAdjustReserveOptionsList: any;
   claimTypeList: any;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @Input() lobCode : string;
+  @Input() lobCodeValue : string;
+
+  @ViewChild('lbl_checkInsufficientReserve', {static: true}) lbl_checkInsufficientReserve: LabelComponent;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
-  autoAdjustTransTypeRequest = AutoAdjustTransTypeRequest;
   medicalReserveTypeRequest = MedicalReserveTypeRequest;
+  reserveTypeRequest = ReserveTypeRequest;
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
   allowAutoChecksSubscription: Subscription;
@@ -62,10 +62,9 @@ export class ReserveOptionsSectionComponent implements OnInit {
     let url = '';
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
-    this.autoAdjustTransTypeRequest.url = url;
+    this.reserveTypeRequest.url = url;
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
-    url = url + "?FieldName=lstMedicalReserveTypes_multicode";
     this.medicalReserveTypeRequest.url = url;
 
     url = '';
@@ -79,17 +78,17 @@ export class ReserveOptionsSectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    if ((this.parentFormGroup.get('autoAdjustReserves').value !== undefined &&
-      this.parentFormGroup.get('autoAdjustReserves').value) || (this.parentFormGroup.get('autoAdjustPerReserve').value !== undefined &&
-        this.parentFormGroup.get('autoAdjustPerReserve').value)) {
-      this.isAutomaticVisible = true;
-      this.parentFormGroup.get('checkInsufficientReserve').disable();
-      this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
-    }
-    else {
-      this.isAutomaticVisible = false;
-      this.parentFormGroup.get('checkInsufficientReserve').enable();
-    }
+    this.reserveTypeRequest.params = new HttpParams()
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('FormName','lobparameters')
+    .set('sFieldName','lstReserveTypes_multicode')
+
+    this.medicalReserveTypeRequest.params = new HttpParams()
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('FormName','lobparameters')
+    .set('sFieldName','lstMedicalReserveTypes_multicode')
 
     if (this.parentFormGroup.get('checkInsufficientReserve').value !== undefined &&
       this.parentFormGroup.get('checkInsufficientReserve').value) {
@@ -112,25 +111,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('noNegativeReserve').setValue(false);
     }
 
-    this.parentFormGroup.get('autoAdjustReserves').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) {
-        this.isAutomaticVisible = true;
-        this.parentFormGroup.get('autoAdjustPerReserve').setValue(false);
-        this.parentFormGroup.get('checkInsufficientReserve').disable();
-        this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
-      }
-      else {
-        if(this.parentFormGroup.get('autoAdjustPerReserve').value)
-        {
-        this.isAutomaticVisible = true;
-        }
-        else
-        {
-          this.isAutomaticVisible = false;
-        }
-        this.parentFormGroup.get('checkInsufficientReserve').enable();
-      }
-    });
+    
 
     this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val && this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0) {
@@ -152,24 +133,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       }
     });
 
-    this.parentFormGroup.get('autoAdjustPerReserve').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) {
-        this.isAutomaticVisible = true;
-        this.parentFormGroup.get('autoAdjustReserves').setValue(false);
-        this.parentFormGroup.get('checkInsufficientReserve').disable();
-        this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
-      }
-      else {
-        if(this.parentFormGroup.get('autoAdjustReserves').value)
-        {
-        this.isAutomaticVisible = true;
-        }
-        else{
-          this.isAutomaticVisible = false;
-        }
-        this.parentFormGroup.get('checkInsufficientReserve').enable();
-      }
-    });
+    
 
     if (this.parentFormGroup.get('useReserveAnalytics').value > 0) {
       this.ismedicalReserveTypesVisible = true;
@@ -184,34 +148,19 @@ export class ReserveOptionsSectionComponent implements OnInit {
     else {
       this.isClaimTypeVisible = false;
     }
-
-    if (this.parentFormGroup.get('autoAdjustReserveOptions').value > 0) {
-      this.parentFormGroup.get('autoAdjustReservePercent').enable();
-    }
-    else {
-      this.parentFormGroup.get('autoAdjustReservePercent').disable();
-    }
-
-
+   
     this.parentFormGroup.get('checkInsufficientReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('checkInsufficientReserveAutoCheck').enable();
         this.parentFormGroup.get('noNegativeReserve').enable();
+        this.lbl_checkInsufficientReserve.infoShow();
       }
       else {
         this.parentFormGroup.get('checkInsufficientReserveAutoCheck').disable();
         this.parentFormGroup.get('noNegativeReserve').disable();
         this.parentFormGroup.get('checkInsufficientReserveAutoCheck').setValue(false);
         this.parentFormGroup.get('noNegativeReserve').setValue(false);
-      }
-    });
-
-    this.parentFormGroup.get('autoAdjustReserveOptions').valueChanges.subscribe((val) => {
-      if (val !== undefined && val == 1) {
-       this.parentFormGroup.get('autoAdjustReservePercent').enable();
-      }
-      else {
-        this.parentFormGroup.get('autoAdjustReservePercent').disable();
+        this.lbl_checkInsufficientReserve.infoHide();
       }
     });
 
@@ -250,7 +199,6 @@ export class ReserveOptionsSectionComponent implements OnInit {
           this.confirmationDialogService.confirmed().subscribe(confirmed => {
             if (!confirmed) {
               this.parentFormGroup.get('reservesByClaimType').setValue(false);
-              this.isClaimTypeVisible = false;
             }
             else {
               this.isClaimTypeVisible = true;
@@ -279,10 +227,5 @@ export class ReserveOptionsSectionComponent implements OnInit {
       });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.autoAdjustReserveOptionsList = this.helper.autoAdjustReserveOptionsList;
-      this.claimTypeList = this.helper.lstClaimType;
-    }
-  }
+  
 }

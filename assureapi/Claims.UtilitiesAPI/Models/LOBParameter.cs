@@ -804,7 +804,7 @@ namespace Claims.UtilitiesAPI.Models
         ///   DeductibleReservesTypeList.
         /// </value>
         //[Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/DeductibleReserveMappingOptions/DedReserveType/DeductibleReserves", RowNodeName = "option")]
-        public List<Codes> DeductibleReservesTypeList { get; set; }
+        public List<IDictionary<string, object>> DeductibleReservesTypeList { get; set; }
 
         /// <summary>
         /// Gets or sets DeductibleReservesTypeIds.

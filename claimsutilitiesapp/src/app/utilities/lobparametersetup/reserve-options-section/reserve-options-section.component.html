@@ -1,80 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-3">
-          <dxc-claims-label id="lbl_reservesByClaimType" [text]="resources | resource : 'lblSpecifyResClaimType'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="reservesByClaimType"
-                    arialabelledby="lbl_reservesByClaimType" formControlName="reservesByClaimType">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
-        <div class="col-md-3" *ngIf="isClaimTypeVisible">
-            <dxc-claims-label id="lbl_claimType" [text]="resources | resource : 'lblClaimType'"></dxc-claims-label>
-            <div>
-                <dxc-claims-dropdown id="claimType" arialabelledby="lbl_claimType" sizes="fitContent" margin="small" [options]="claimTypeList"
-                    formControlName="claimType">
-                </dxc-claims-dropdown>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblDedResrvType'"></dxc-claims-label>
-            <div>
-                <dxc-claims-code-lookup id="reserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
-                [label]="resources | resource : 'lblDedResrvType'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
-                [lookuptype]="lookupType.MULTI" [sourcerequest]="autoAdjustTransTypeRequest" [gridstaterequest]="gridStateRequest"
-                [resourcerequest]="resourceRequest" formControlName="reserveTypeCodeList">
-              </dxc-claims-code-lookup>
-            </div>
-        </div>
-        <div class="col-md-3" *ngIf="ismedicalReserveTypesVisible && this.lobCode == '844'">
-            <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblMedReserves'"></dxc-claims-label>
-             <div>
-                 <dxc-claims-code-lookup id="medicalReserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
-                 [label]="resources | resource : 'lblMedReserves'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
-                 [lookuptype]="lookupType.MULTI" [sourcerequest]="medicalReserveTypeRequest" [gridstaterequest]="gridStateRequest"
-                 [resourcerequest]="resourceRequest" formControlName="medicalReserveTypeCodeList">
-               </dxc-claims-code-lookup>
-             </div>
-         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblAdjustnegReserves'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="autoAdjustReserves"
-                    arialabelledby="lbl_autoAdjustReserves" formControlName="autoAdjustReserves">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblAutoAdjustNegPerReserve'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="autoAdjustPerReserve"
-                    arialabelledby="lbl_autoAdjustPerReserve" formControlName="autoAdjustPerReserve">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
-        <div class="col-md-3" *ngIf="isAutomaticVisible">
-            <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-claims-label>
-           <div>
-               <dxc-claims-dropdown id="autoAdjustReserveOptions" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
-                   formControlName="autoAdjustReserveOptions">
-               </dxc-claims-dropdown>
-           </div>
-       </div>
-       <div class="col-md-3" *ngIf="isAutomaticVisible">
-           <dxc-claims-label id="lbl_autoAdjustReservePercent" [text]="resources | resource : 'autoAdjustReserve_option2'"></dxc-claims-label>
-           <div>
-               <dxc-claims-textinput id="autoAdjustReservePercent"
-                   arialabelledby="lbl_autoAdjustReservePercent" type="number"
-                   formControlName="autoAdjustReservePercent">
-               </dxc-claims-textinput>
-           </div>
-       </div>
-    </div>
-    <div class="row">
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_checkInsufficientReserve" [text]="resources | resource : 'lblchkInsuffReserve'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_checkInsufficientReserve" #lbl_checkInsufficientReserve infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblChckInsuffReserve'" [text]="resources | resource : 'lblchkInsuffReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="checkInsufficientReserve"
                     arialabelledby="lbl_checkInsufficientReserve" formControlName="checkInsufficientReserve">
@@ -116,23 +43,7 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_preventCollectionsForReserve" [text]="resources | resource : 'lblPreCollNonRecallClaims'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForReserve"
-                    arialabelledby="lbl_preventCollectionsForReserve" formControlName="preventCollectionsForReserve">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_preventCollectionsForPerReserve" [text]="resources | resource : 'lblPreCollNonRecallClaimsPerRes'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForPerReserve"
-                    arialabelledby="lbl_preventCollectionsForPerReserve"
-                    formControlName="preventCollectionsForPerReserve">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
+        
         <div class="col-md-3">
             <dxc-claims-label id="lbl_allocateAutoChecks" [text]="resources | resource : 'lblAllocateResAutoCheck'"></dxc-claims-label>
             <div>
@@ -151,5 +62,43 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+          <dxc-claims-label id="lbl_reservesByClaimType" [text]="resources | resource : 'lblSpecifyResClaimType'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="reservesByClaimType"
+                    arialabelledby="lbl_reservesByClaimType" formControlName="reservesByClaimType">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3" *ngIf="isClaimTypeVisible">
+            <dxc-claims-label id="lbl_claimType" [text]="resources | resource : 'lblClaimType'"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown id="claimType" arialabelledby="lbl_claimType" sizes="fitContent" margin="small" [options]="claimTypeList"
+                    formControlName="claimType">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblDedResrvType'"></dxc-claims-label>
+            <div>
+                <dxc-claims-code-lookup id="reserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
+                [label]="resources | resource : 'lblDedResrvType'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest"
+                [resourcerequest]="resourceRequest" formControlName="reserveTypeCodeList">
+              </dxc-claims-code-lookup>
+            </div>
+        </div>
+        <div class="col-md-3" *ngIf="ismedicalReserveTypesVisible && this.lobCodeValue == '844'">
+            <dxc-claims-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblMedReserves'"></dxc-claims-label>
+             <div>
+                 <dxc-claims-code-lookup id="medicalReserveTypeCodeList" arialabelledby="lbl_reserveTypeCodeList"
+                 [label]="resources | resource : 'lblMedReserves'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                 [lookuptype]="lookupType.MULTI" [sourcerequest]="medicalReserveTypeRequest" [gridstaterequest]="gridStateRequest"
+                 [resourcerequest]="resourceRequest" formControlName="medicalReserveTypeCodeList">
+               </dxc-claims-code-lookup>
+             </div>
+         </div>
     </div>
 </div>

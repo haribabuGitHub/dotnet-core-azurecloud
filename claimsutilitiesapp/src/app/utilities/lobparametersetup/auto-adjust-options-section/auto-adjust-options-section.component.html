@@ -1,4 +1,39 @@
 <div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+        <dxc-claims-label  id="lbl_autoAdjustReserves" #lbl_autoAdjustReserves infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblAutoAdjustReserve'" [text]="resources | resource : 'lblAdjustnegReserves'"></dxc-claims-label>
+        <div>
+            <dxc-claims-checkbox labelPosition="after" id="autoAdjustReserves"
+                arialabelledby="lbl_autoAdjustReserves" formControlName="autoAdjustReserves">
+            </dxc-claims-checkbox>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <dxc-claims-label id="lbl_autoAdjustPerReserves" #lbl_autoAdjustPerReserves infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblAutoAdjustPerReserve'" [text]="resources | resource : 'lblAutoAdjustNegPerReserve'"></dxc-claims-label>
+        <div>
+            <dxc-claims-checkbox labelPosition="after" id="autoAdjustPerReserve"
+                arialabelledby="lbl_autoAdjustPerReserve" formControlName="autoAdjustPerReserve">
+            </dxc-claims-checkbox>
+        </div>
+    </div>
+    <div class="col-md-3" *ngIf="isAutomaticVisible">
+        <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-claims-label>
+       <div>
+           <dxc-claims-dropdown id="autoAdjustReserveOptions" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
+               formControlName="autoAdjustReserveOptions">
+           </dxc-claims-dropdown>
+       </div>
+   </div>
+   <div class="col-md-3" *ngIf="isAutomaticVisible">
+       <dxc-claims-label id="lbl_autoAdjustReservePercent" [text]="resources | resource : 'autoAdjustReserve_option2'"></dxc-claims-label>
+       <div>
+           <dxc-claims-textinput id="autoAdjustReservePercent"
+               arialabelledby="lbl_autoAdjustReservePercent" type="number"
+               formControlName="autoAdjustReservePercent">
+           </dxc-claims-textinput>
+       </div>
+   </div>
+</div>
     <div class="row">
         <div class="col-md-3">
           <dxc-claims-label id="lbl_autoAdjustTransTypeCodeList" [text]="resources | resource: 'lblAutoAdjReserveType'"></dxc-claims-label>
