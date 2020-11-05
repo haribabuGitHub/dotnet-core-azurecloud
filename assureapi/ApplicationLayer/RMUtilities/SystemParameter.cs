@@ -1537,18 +1537,7 @@ namespace Claims.Application.RMUtilities
                             }
                         }
                     }
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if ((string.IsNullOrEmpty(objSysSetting.ElasticSearchPWD))
-                                || (RMCryptography.EncryptString(objSysSetting.ElasticSearchPWD) != objElm.InnerText))
-                            {
-                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
-                            }
-                        }
-                    }
+                   
                     objElm = null;
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
                     {
