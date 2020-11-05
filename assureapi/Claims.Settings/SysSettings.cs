@@ -1904,6 +1904,7 @@ namespace Claims.Settings
 
         private bool m_UsePremonition;
         private string m_PremonitionAppURL;
+        private int m_iEnhancedNotesThresholdExceeded = 0;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -6716,6 +6717,17 @@ namespace Claims.Settings
             }
         }
 
+        public int ScheduleEnhancedNotesThresholdExceeded
+        {
+            get
+            {
+                m_iEnhancedNotesThresholdExceeded = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENH_NOTE_LMT_EXCEED"), out blnSuccess);
+                if (blnSuccess)
+                    return m_iEnhancedNotesThresholdExceeded;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure"));
+            }
+        }
 
         /// <summary>
         ///Add adjuster as Person Involved

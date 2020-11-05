@@ -681,6 +681,14 @@ namespace Claims.Application.RMUtilities
                     }
 
                     objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENH_NOTE_LMT_EXCEED'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAttachNotesToClaimAndEmail");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = iDbData.ToString();
+                    }
+
+                    objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CANVAS_DOCUMENT_TYPE'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='CanvasDocumentType']");
                     if (objElm != null)
@@ -1537,7 +1545,18 @@ namespace Claims.Application.RMUtilities
                             }
                         }
                     }
-                   
+                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
+                    {
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']");
+                        if (!string.IsNullOrEmpty(objElm.InnerText))
+                        {
+                            if ((string.IsNullOrEmpty(objSysSetting.ElasticSearchPWD))
+                                || (RMCryptography.EncryptString(objSysSetting.ElasticSearchPWD) != objElm.InnerText))
+                            {
+                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                            }
+                        }
+                    }
                     objElm = null;
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
                     {
@@ -1776,6 +1795,22 @@ namespace Claims.Application.RMUtilities
                             }
                         }
 
+                        sParamValue = (0).ToString();
+                        dictParams.Clear();
+                        strSQL.Clear();
+                        strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAttachNotesToClaimAndEmail");
+                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
+                        {
+                            strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ENH_NOTE_LMT_EXCEED'", "~STR_PARM_VALUE~"));
+                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                            objCmd.CommandText = strSQL.ToString();
+                            objCmd.Parameters.Clear();
+                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+                        }
+                        dictParams.Clear();
+                        strSQL.Clear();
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
                         if (objElm != null)

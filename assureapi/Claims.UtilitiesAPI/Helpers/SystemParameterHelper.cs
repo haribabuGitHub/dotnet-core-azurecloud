@@ -620,6 +620,31 @@ namespace Claims.UtilitiesAPI.Helpers
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("enhancedNotesThresholdList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "enhancedNotesThresholdList:option1":
+                            objItem.value = 1;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "enhancedNotesThresholdList:option2":
+                            objItem.value = 2;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.EnhancedNotesThresholdList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
                 {

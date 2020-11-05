@@ -112,6 +112,17 @@
       </div>
     </div>
     <div class="col-md-3">
+      <dxc-claims-label id="lbl_useProgressNotesUsingOutlook" [text]="resources | resource: 'lblEnhancdNoteUsingOutlk'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox labelPosition="after" id="useProgressNotesUsingOutlook"
+          arialabelledby="lbl_useProgressNotesUsingOutlook" formControlName="useProgressNotesUsingOutlook">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
       <dxc-claims-label id="lbl_enhancedNotesThreshold" [text]="resources | resource: 'lblEnhcdNotesThrshld'">
       </dxc-claims-label>
       <div>
@@ -122,15 +133,14 @@
         </dxc-claims-textinput>
       </div>
     </div>
-  </div>
-  <div class="row">
+
     <div class="col-md-3">
-      <dxc-claims-label #lbl_useProgressNotesUsingOutlook id="lbl_useProgressNotesUsingOutlook" [text]="resources | resource: 'lblEnhancdNoteUsingOutlk'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlEnhancdNoteUsingOutlk'">
+      <dxc-claims-label id="lbl_rbAttachNotesToClaimAndEmail" [text]="resources | resource: 'lblEnhancedNotesThresholdMet'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-checkbox labelPosition="after" id="useProgressNotesUsingOutlook"
-          arialabelledby="lbl_useProgressNotesUsingOutlook" formControlName="useProgressNotesUsingOutlook">
-        </dxc-claims-checkbox>
+        <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="enhancedNotesThresholdOption" id="rbAttachNotesToClaimAndEmail"
+          arialabelledby="lbl_rbAttachNotesToClaimAndEmail" formControlName="rbAttachNotesToClaimAndEmail">
+        </dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-3">
@@ -145,6 +155,8 @@
 
       </div>
     </div>
+  </div>
+  <div class="row">
     <div class="col-md-4">
       <dxc-claims-label id="lbl_useDraftNotes" [text]="resources | resource: 'lblDraftNotes'">
       </dxc-claims-label>
