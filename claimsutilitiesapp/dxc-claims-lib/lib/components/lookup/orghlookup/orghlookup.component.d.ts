@@ -28,6 +28,9 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     gridMode: GridMode;
     key: string;
     required: boolean;
+    disableDefaultLevel: boolean;
+    orghLevelSearchDisabled: boolean;
+    allowTreeView: boolean;
     gridStateRequest: IRequest;
     resourceRequest: IRequest;
     action: EventEmitter<EAction>;
@@ -50,10 +53,11 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     treeResultValue: any;
     selectedIndex: number;
     lisRequest: IRequest;
+    defaultParamsConfiguration: HttpParams;
     params: HttpParams;
     orghLevel: OrghEntity[];
     gridId: string;
-    defaultOrghLevel: number;
+    defaultOrghLevel: any;
     isfromlookup: boolean;
     searchSpecificBranch: boolean;
     effdatefilter: boolean;

@@ -307,6 +307,8 @@
         ICodeLookupProperties.prototype.key;
         /** @type {?} */
         ICodeLookupProperties.prototype.codeRequest;
+        /** @type {?} */
+        ICodeLookupProperties.prototype.isApplyChangeEvent;
     }
     /**
      * @record
@@ -649,6 +651,10 @@
     var financialkeydeleteURL = 'paymentparameter/financialkeys/{rowId}';
     /** @type {?} */
     var financiallistURL = 'paymentparameter/financialkeys';
+    /** @type {?} */
+    var deductibleMappingURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings';
+    /** @type {?} */
+    var deductibleMappingDeleteURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings/{deductibleMappingId}';
     /** @enum {string} */
     var ServiceRequest = {
         CLAIMSERVER: "CLAIMSERVER",
@@ -9946,7 +9952,6 @@
             this.orghCityValue = '';
             this.stateValue = { id: 0, desc: '', shortCode: '', table: '' };
             this.orghZipCodeValue = '';
-            this.defaultOrghLevelValue = 7;
             this.lookupType = ELookupType;
             this.lookupModeType = Mode;
             this.GridModeValues = GridMode;
@@ -9958,6 +9963,7 @@
             this.resourceRequest = ResourceRequest;
             this.searchSpecificBranchDisabled = false;
             this.defaultOrghLevelDisabled = false;
+            this.orghLevelSearchDisabled = false;
             this.searchClick = new core.EventEmitter();
             this.searchSpecificBranchChange = new core.EventEmitter();
             this.sChkFilterChange = new core.EventEmitter();
@@ -10176,7 +10182,7 @@
         OrghlookupSearchComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'dxc-claims-orghlookup-search',
-                        template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\"\r\n            (onChange)=\"orghLevelSearchFn($event)\" [options]=\"orghLevel\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\" [gridmode]=\"GridModeValues.MODAl\"\r\n            [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\" [gridstaterequest]=\"gridStateRequest\"\r\n            [sourcerequest]=\"stateCodeRequest\" [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                        template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\" (onChange)=\"orghLevelSearchFn($event)\"\r\n            [options]=\"orghLevel\" [disabled]=\"orghLevelSearchDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\"\r\n            [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\"\r\n            [gridstaterequest]=\"gridStateRequest\" [sourcerequest]=\"stateCodeRequest\"\r\n            [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                         styles: [""]
                     }] }
         ];
@@ -10189,6 +10195,7 @@
             resource: [{ type: core.Input }],
             searchSpecificBranchDisabled: [{ type: core.Input }],
             defaultOrghLevelDisabled: [{ type: core.Input }],
+            orghLevelSearchDisabled: [{ type: core.Input }],
             searchClick: [{ type: core.Output }],
             orghLevel: [{ type: core.Input }],
             searchSpecificBranchChange: [{ type: core.Output }],
@@ -10253,6 +10260,8 @@
         OrghlookupSearchComponent.prototype.searchSpecificBranchDisabled;
         /** @type {?} */
         OrghlookupSearchComponent.prototype.defaultOrghLevelDisabled;
+        /** @type {?} */
+        OrghlookupSearchComponent.prototype.orghLevelSearchDisabled;
         /** @type {?} */
         OrghlookupSearchComponent.prototype.searchClick;
         /** @type {?} */
@@ -10355,6 +10364,9 @@
             _this.allowMultipleSelection = _this.lookupType === ELookupType.SINGLE ? false : true;
             _this.mode = Mode.GRID;
             _this.gridMode = GridMode.MODAl;
+            _this.disableDefaultLevel = false;
+            _this.orghLevelSearchDisabled = false;
+            _this.allowTreeView = true;
             _this.action = new core.EventEmitter();
             _this.resultChange = new core.EventEmitter();
             _this.treeresultChange = new core.EventEmitter();
@@ -10365,10 +10377,10 @@
             _this.ViewType = View;
             _this.currentView = View.TREE;
             _this.selectedIndex = 0;
+            _this.defaultParamsConfiguration = new http.HttpParams();
             _this.params = new http.HttpParams();
             _this.orghLevel = orghLevel;
             _this.gridId = '';
-            _this.defaultOrghLevel = 8;
             _this.isfromlookup = true;
             _this.searchSpecificBranch = false;
             _this.effdatefilter = false;
@@ -10417,7 +10429,12 @@
                         _this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
                         break;
                     case EAction.PANELOPEN:
-                        _this.treeView();
+                        if (_this.allowTreeView) {
+                            _this.treeView();
+                        }
+                        else {
+                            _this.gridView();
+                        }
                         _this.resetSearch();
                         _this.helper.multiLingualResource(_this.resourceRequest).subscribe((/**
                          * @param {?} response
@@ -10590,10 +10607,33 @@
                 _this.orghCity = '';
                 _this.orghZipCode = '';
                 _this.textSearch = '';
-                _this.orghLevelSearch = 1009;
-                _this.defaultOrghLevel = 1009;
+                // this.orghLevelSearch = 1012;
+                // this.defaultOrghLevel = 1012;
+                /** @type {?} */
+                var defaultlevelCode = _this.defaultParamsConfiguration.get('defaultlevel') !== null ?
+                    _this.defaultParamsConfiguration.get('defaultlevel') : '';
+                // tslint:disable-next-line: prefer-for-of
+                for (var i = 0; i < _this.orghLevel.length; i++) {
+                    /** @type {?} */
+                    var l = _this.orghLevel[i];
+                    if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+                        _this.defaultOrghLevel = l.value;
+                        break;
+                    }
+                }
+                /** @type {?} */
+                var allowedlevelCode = _this.defaultParamsConfiguration.get('allowedlevel') !== null ?
+                    _this.defaultParamsConfiguration.get('allowedlevel') : 'DT';
+                // tslint:disable-next-line: prefer-for-of
+                for (var i = 0; i < _this.orghLevel.length; i++) {
+                    /** @type {?} */
+                    var l = _this.orghLevel[i];
+                    if (allowedlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+                        _this.allowedlevel = l.value;
+                    }
+                }
                 _this.state = { id: 0, shortCode: '', desc: '' };
-                _this.effdatefilter = false;
+                // this.effdatefilter = false;
                 _this.searchSpecificBranch = false;
             });
             _this.searchClickFn = (/**
@@ -10659,7 +10699,7 @@
             function (isSwitch) {
                 if (isSwitch === void 0) { isSwitch = false; }
                 _this.currentView = View.TREE;
-                _this.defaultOrghLevelDisabled = false;
+                _this.defaultOrghLevelDisabled = _this.disableDefaultLevel;
                 _this.searchSpecificBranchDisabled = false;
                 /** @type {?} */
                 var params = new http.HttpParams();
@@ -10813,7 +10853,8 @@
                     this.treeResultValue = val;
                     if (val !== undefined) {
                         if (val.name !== 'Organization Hierarchy') {
-                            this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
+                            this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ?
+                                getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
                         }
                         else {
                             this.currentLevel = this.resource.nonodeselect.description;
@@ -10892,6 +10933,13 @@
                     icon: 'material-icons mdi mdi-file-tree icontree',
                     state: { opened: true, disabled: true }
                 }];
+            /** @type {?} */
+            var keys = this.treeRequest.params.keys();
+            /** @type {?} */
+            var parmasConfig = new http.HttpParams();
+            for (var i = 0; i < keys.length; i++) {
+                this.defaultParamsConfiguration = this.defaultParamsConfiguration.set(keys[i], this.treeRequest.params.get(keys[i]));
+            }
             this.initializeParams();
         };
         /**
@@ -10911,6 +10959,13 @@
          * @return {?}
          */
         function () {
+            if (this.allowTreeView) {
+                this.currentView = View.TREE;
+            }
+            else {
+                this.currentView = View.GRID;
+            }
+            this.defaultOrghLevelDisabled = this.disableDefaultLevel;
             /** @type {?} */
             var defaultlevelCode = this.treeRequest.params.get('defaultlevel') !== null ?
                 this.treeRequest.params.get('defaultlevel') : '';
@@ -10993,7 +11048,7 @@
         OrghlookupComponent.decorators = [
             { type: core.Component, args: [{
                         selector: 'dxc-claims-orghlookup',
-                        template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
+                        template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" *ngIf=\"allowTreeView\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" *ngIf=\"allowTreeView\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\" [orghLevelSearchDisabled]=\"orghLevelSearchDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
                         providers: [{
                                 provide: forms.NG_VALUE_ACCESSOR,
                                 useExisting: core.forwardRef((/**
@@ -11023,6 +11078,9 @@
             gridMode: [{ type: core.Input, args: ['gridmode',] }],
             key: [{ type: core.Input, args: ['key',] }],
             required: [{ type: core.Input, args: ['isrequired',] }],
+            disableDefaultLevel: [{ type: core.Input }],
+            orghLevelSearchDisabled: [{ type: core.Input }],
+            allowTreeView: [{ type: core.Input }],
             gridStateRequest: [{ type: core.Input }],
             resourceRequest: [{ type: core.Input, args: ['resourcerequest',] }],
             action: [{ type: core.Output }],
@@ -11059,6 +11117,12 @@
         OrghlookupComponent.prototype.key;
         /** @type {?} */
         OrghlookupComponent.prototype.required;
+        /** @type {?} */
+        OrghlookupComponent.prototype.disableDefaultLevel;
+        /** @type {?} */
+        OrghlookupComponent.prototype.orghLevelSearchDisabled;
+        /** @type {?} */
+        OrghlookupComponent.prototype.allowTreeView;
         /** @type {?} */
         OrghlookupComponent.prototype.gridStateRequest;
         /** @type {?} */
@@ -11099,6 +11163,8 @@
         OrghlookupComponent.prototype.selectedIndex;
         /** @type {?} */
         OrghlookupComponent.prototype.lisRequest;
+        /** @type {?} */
+        OrghlookupComponent.prototype.defaultParamsConfiguration;
         /** @type {?} */
         OrghlookupComponent.prototype.params;
         /** @type {?} */
@@ -12994,6 +13060,20 @@
                                 else if (col.fieldType == _this.fieldsType.codeLookup || col.fieldType == _this.fieldsType.userLookup) {
                                     crudFormModel_1[col.name] = {};
                                     _this.claimsForm.addControl(col.name, new forms.FormControl(crudFormModel_1[col.name], (col.required && col.required == true) ? forms.Validators.required : null));
+                                    if (((/** @type {?} */ (col))).isApplyChangeEvent) {
+                                        /** @type {?} */
+                                        var control_2 = (/** @type {?} */ (col));
+                                        /** @type {?} */
+                                        var formControlUpdater_2 = _this.formControlUpdater;
+                                        _this.claimsForm.get(col.name).valueChanges.subscribe((/**
+                                         * @param {?} data
+                                         * @return {?}
+                                         */
+                                        function (data) {
+                                            _this.onChangeRegister(_this.dataSource.data);
+                                            formControlUpdater_2.emit({ action: EAction.CHANGE, columns: _this.editableFields, data: data, control: control_2, form: _this.claimsForm });
+                                        }));
+                                    }
                                 }
                                 else {
                                     _this.claimsForm.addControl(col.name, new forms.FormControl('', (col.required && col.required == true) ? forms.Validators.required : null));
@@ -13169,6 +13249,8 @@
                          */
                         function (response) {
                             if (response == true) {
+                                _this.claimsForm.markAsPristine();
+                                _this.claimsForm.markAsUntouched();
                                 if (selectedRowIndex_1 > -1)
                                     _this.dataSource.data = data_1;
                                 else
@@ -13176,7 +13258,6 @@
                                 selectedRowIndex_1 = -1;
                                 // After save Event Emitter
                                 _this.formControlUpdater.emit({ action: EAction.ADD, columns: _this.editableFields, data: _this.expandedElement });
-                                _this.messageService.Success(_this.resource.saveSuccess);
                             }
                             else {
                                 _this.messageService.Error(response);
@@ -13184,6 +13265,7 @@
                         }));
                     }
                     else {
+                        _this.onChangeRegister(data_1);
                         _this.dataSource.data = data_1;
                         // After save Event Emitter
                         _this.formControlUpdater.emit({ action: EAction.ADD, columns: _this.editableFields, data: _this.expandedElement });
@@ -13192,7 +13274,6 @@
                     }
                     // for Save
                     _this.expandedElement = null;
-                    _this.onChangeRegister(data_1);
                     _this.claimsForm = _this.fb.group({});
                 }
                 else {
@@ -13660,23 +13741,22 @@
          */
         function (formGroup) {
             var _this = this;
-            if (!this.createRequest) {
-                formGroup.valueChanges.subscribe((/**
-                 * @return {?}
-                 */
-                function () {
-                    /** @type {?} */
-                    var objDataToEmit = {
-                        action: EAction.FORMDIRTY,
-                        columns: _this.editableFields,
-                        data: _this.claimsForm.getRawValue(),
-                        error: { isError: false, msg: "" },
-                        form: _this.claimsForm,
-                        control: _this.editableFields.get(0)
-                    };
-                    _this.formControlUpdater.emit(objDataToEmit);
-                }));
-            }
+            formGroup.valueChanges.subscribe((/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                var objDataToEmit = {
+                    action: EAction.FORMDIRTY,
+                    columns: _this.editableFields,
+                    data: _this.claimsForm.getRawValue(),
+                    error: { isError: false, msg: "" },
+                    form: _this.claimsForm,
+                    control: _this.editableFields.get(0)
+                };
+                _this.formControlUpdater.emit(objDataToEmit);
+                _this.onChangeRegister(_this.dataSource.data);
+            }));
         };
         AssureCrudTableComponent.decorators = [
             { type: core.Component, args: [{
@@ -14904,6 +14984,8 @@
     exports.baseGroupsPath = baseGroupsPath;
     exports.baseResourcePath = baseResourcePath;
     exports.baseUsersPath = baseUsersPath;
+    exports.deductibleMappingDeleteURL = deductibleMappingDeleteURL;
+    exports.deductibleMappingURL = deductibleMappingURL;
     exports.financialkeyControlDataURL = financialkeyControlDataURL;
     exports.financialkeyURL = financialkeyURL;
     exports.financialkeydeleteURL = financialkeydeleteURL;

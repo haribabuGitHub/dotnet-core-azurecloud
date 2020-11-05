@@ -4,13 +4,13 @@
     <div class="header">
       <div id="header1" tabindex="" class="iconPostionLft" role="heading"
         [attr.aria-label]="resources | resource: 'lblLOBSetup'">
-        <h5 *ngIf="this.lobCodeValue=='241'">{{resources | resource : 'lblGeneralClaim'}}</h5>
-        <h5 *ngIf="this.lobCodeValue=='847'">{{resources | resource : 'lblHealthClaim'}}</h5>
-        <h5 *ngIf="this.lobCodeValue=='846'">{{resources | resource : 'lblLifeClaim'}}</h5>
-        <h5 *ngIf="this.lobCodeValue=='845'">{{resources | resource : 'lblPropertyClaim'}}</h5>
-        <h5 *ngIf="this.lobCodeValue=='844'">{{resources | resource : 'lblNonOccClaim'}}</h5>
-        <h5 *ngIf="this.lobCodeValue=='242'">{{resources | resource : 'lblVehicleAccidentClaim'}}</h5>
-        <h5 *ngIf="this.lobCodeValue=='243'">{{resources | resource : 'lblworkersClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 241">{{resources | resource : 'lblGeneralClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 847">{{resources | resource : 'lblHealthClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 846">{{resources | resource : 'lblLifeClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 845">{{resources | resource : 'lblPropertyClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 844">{{resources | resource : 'lblNonOccClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 242">{{resources | resource : 'lblVehicleAccidentClaim'}}</h5>
+        <h5 *ngIf="this.lobCodeValue== 243">{{resources | resource : 'lblworkersClaim'}}</h5>
       </div>
       <div class="iconPostionRght">
         <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)" (searchClick)="searchClick($event)">

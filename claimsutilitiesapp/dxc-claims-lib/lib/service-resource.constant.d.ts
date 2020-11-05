@@ -11,6 +11,8 @@ export declare const financialkeyURL = "paymentparameter/financialkeys/{keyId}";
 export declare const financialkeyControlDataURL = "paymentparameter/lineofbusiness/{lobId}/financialcriterias";
 export declare const financialkeydeleteURL = "paymentparameter/financialkeys/{rowId}";
 export declare const financiallistURL = "paymentparameter/financialkeys";
+export declare const deductibleMappingURL = "lineofbusinesses/{lobCode}/deductibleReserveMappings";
+export declare const deductibleMappingDeleteURL = "lineofbusinesses/{lobCode}/deductibleReserveMappings/{deductibleMappingId}";
 export declare enum ServiceRequest {
     CLAIMSERVER = "CLAIMSERVER",
     CODESERVER = "CODESERVER",
