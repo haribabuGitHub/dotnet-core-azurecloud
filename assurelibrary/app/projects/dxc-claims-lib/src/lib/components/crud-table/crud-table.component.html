@@ -126,7 +126,7 @@
                   <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
                   <div>
                     <dxc-claims-textarea  id="{{editField.id}}" formControlName="{{editField.name}}"  
-                    [attr.aria-disabled]="editField.disabled" autosizeMaxRows="{{editField.autosizeMaxRows}}"
+                    [attr.aria-disabled]="editField.disabled" autosizeMaxRows="{{editField.autosizeMaxRows}}" maxLength={{editField.maxLength}}
                     autosizeMinRows="{{editField.autosizeMinRows}}" textareaAutosize="{{editField.textareaAutosize}}">
                     </dxc-claims-textarea>
                     <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>

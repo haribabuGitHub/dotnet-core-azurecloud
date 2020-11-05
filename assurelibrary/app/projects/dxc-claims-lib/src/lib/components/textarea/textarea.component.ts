@@ -20,6 +20,8 @@ export class TextareaComponent implements ControlValueAccessor {
   @Input() arialabelledby: string;
   @Input() public label: String;
   @Input() disabled = false;
+  @Input() public maxLength: number;
+  
   public onTouched: () => void = () => { };
   public onChangeRegister = (val) => { };
 
