@@ -2470,118 +2470,111 @@ namespace Claims.Application.RMUtilities
 
         private void GetLOB(int iCodeID)
         {
-            try
+            SysSettings objSettings = new SysSettings(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
+            LocalCache objCache = new LocalCache(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
+            DataSet objDs = UTILITY.GetCodeList(objCache.GetTableId("LINE_OF_BUSINESS").ToString(), this.ConnectString, this.m_clientId);
+            if (objDs.Tables[0] != null)
             {
-                SysSettings objSettings = new SysSettings(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
-                LocalCache objCache = new LocalCache(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
-                DataSet objDs = UTILITY.GetCodeList(objCache.GetTableId("LINE_OF_BUSINESS").ToString(), this.ConnectString, this.m_clientId);
-                if (objDs.Tables[0] != null)
+                XmlElement objFormXMLElement = (XmlElement)this.XMLDoc.SelectSingleNode("form");
+                XmlElement objXMLChildElement = (XmlElement)this.XMLDoc.ImportNode(this.GetNewElement("GetLOBs"), false);
+                objFormXMLElement.AppendChild(objXMLChildElement);
+                foreach (DataRow dr in objDs.Tables[0].Rows)
                 {
-                    XmlElement objFormXMLElement = (XmlElement)this.XMLDoc.SelectSingleNode("form");
-                    XmlElement objXMLChildElement = (XmlElement)this.XMLDoc.ImportNode(this.GetNewElement("GetLOBs"), false);
-                    objFormXMLElement.AppendChild(objXMLChildElement);
-                    foreach (DataRow dr in objDs.Tables[0].Rows)
+                    bool bAddLOB = false;
+                    if ((iCodeID > 0) && (Conversion.ConvertObjToInt(dr["CODE_ID"], this.m_clientId) == iCodeID))
                     {
-                        bool bAddLOB = false;
-                        if ((iCodeID > 0) && (Conversion.ConvertObjToInt(dr["CODE_ID"], this.m_clientId) == iCodeID))
+                        bAddLOB = true;
+                    }
+                    else if (iCodeID == 0)
+                    {
+                        switch (Conversion.ConvertObjToStr(dr["SHORT_CODE"]))
                         {
-                            bAddLOB = true;
-                        }
-                        else if (iCodeID == 0)
-                        {
-                            switch (Conversion.ConvertObjToStr(dr["SHORT_CODE"]))
-                            {
-                                case "GC":
-                                    if (objSettings.UseGCLOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                            case "GC":
+                                if (objSettings.UseGCLOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                                case "DI":
-                                    if (objSettings.UseDILOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                                break;
+                            case "DI":
+                                if (objSettings.UseDILOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                                case "PC":
-                                    if (objSettings.UsePCLOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                                break;
+                            case "PC":
+                                if (objSettings.UsePCLOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                                case "VA":
-                                    if (objSettings.UseVALOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                                break;
+                            case "VA":
+                                if (objSettings.UseVALOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                                case "WC":
-                                    if (objSettings.UseWCLOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                                break;
+                            case "WC":
+                                if (objSettings.UseWCLOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                                case "HC":
-                                    if (objSettings.UseHCLOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                                break;
+                            case "HC":
+                                if (objSettings.UseHCLOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                                case "LC":
-                                    if (objSettings.UseLCLOB)
-                                    {
-                                        bAddLOB = true;
-                                    }
+                                break;
+                            case "LC":
+                                if (objSettings.UseLCLOB)
+                                {
+                                    bAddLOB = true;
+                                }
 
-                                    break;
-                            }
-                        }
-
-                        if (bAddLOB)
-                        {
-                            XmlElement objXmlElement = this.XMLDoc.CreateElement("LOBData");
-                            objXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                            objXmlElement.SetAttribute("label", Conversion.ConvertObjToStr(dr["SHORT_CODE"]) + "- " + Conversion.ConvertObjToStr(dr["CODE_DESC"]));
-                            this.XMLDoc.SelectSingleNode("//GetLOBs").AppendChild(objXmlElement);
+                                break;
                         }
                     }
-                }
 
-                // Get Data
-                XmlElement objDataElement = this.XMLDoc.CreateElement("GetData");
-                objDataElement.AppendChild(this.XMLDoc.CreateElement("GetPolicyLOBs"));
-                XmlElement objChildElement = this.XMLDoc.CreateElement("SelectedLOB");
-                objChildElement.InnerText = this.XMLDoc.SelectSingleNode("//GetLOBs").FirstChild.Attributes["value"].Value;
-                objDataElement.AppendChild(objChildElement);
-                objDataElement.AppendChild(this.XMLDoc.CreateElement("GetClaimTypes"));
-                objDataElement.AppendChild(this.XMLDoc.CreateElement("UsePolicyLOBFilter"));
-                objDataElement.AppendChild(this.XMLDoc.CreateElement("DefaultKeyDefined"));
-                objDataElement.AppendChild(this.XMLDoc.CreateElement("UsePSI"));
-                this.XMLDoc.SelectSingleNode("form").AppendChild(objDataElement);
-
-                if (this.GetFinancialKeyFilter())
-                {
-                    this.GetPolicyLOB(0, Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText));
+                    if (bAddLOB)
+                    {
+                        XmlElement objXmlElement = this.XMLDoc.CreateElement("LOBData");
+                        objXmlElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                        objXmlElement.SetAttribute("label", Conversion.ConvertObjToStr(dr["SHORT_CODE"]) + "- " + Conversion.ConvertObjToStr(dr["CODE_DESC"]));
+                        this.XMLDoc.SelectSingleNode("//GetLOBs").AppendChild(objXmlElement);
+                    }
                 }
-                else
-                {
-                    this.GetClaimType(0, Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText));
-                }
-
-                this.XMLDoc.SelectSingleNode("//UsePolicyLOBFilter").InnerText = this.GetFinancialKeyFilter().ToString();
-                this.XMLDoc.SelectSingleNode("//DefaultKeyDefined").InnerText = this.IsDefaultKeyDefined(Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText)).ToString();
-                this.XMLDoc.SelectSingleNode("//UsePSI").InnerText = objSettings.UsePolicyInterface.ToString();
             }
-            catch (Exception e)
+
+            // Get Data
+            XmlElement objDataElement = this.XMLDoc.CreateElement("GetData");
+            objDataElement.AppendChild(this.XMLDoc.CreateElement("GetPolicyLOBs"));
+            XmlElement objChildElement = this.XMLDoc.CreateElement("SelectedLOB");
+            objChildElement.InnerText = this.XMLDoc.SelectSingleNode("//GetLOBs").FirstChild?.Attributes["value"].Value;
+            objDataElement.AppendChild(objChildElement);
+            objDataElement.AppendChild(this.XMLDoc.CreateElement("GetClaimTypes"));
+            objDataElement.AppendChild(this.XMLDoc.CreateElement("UsePolicyLOBFilter"));
+            objDataElement.AppendChild(this.XMLDoc.CreateElement("DefaultKeyDefined"));
+            objDataElement.AppendChild(this.XMLDoc.CreateElement("UsePSI"));
+            this.XMLDoc.SelectSingleNode("form").AppendChild(objDataElement);
+
+            if (this.GetFinancialKeyFilter())
             {
-                throw e;
+                this.GetPolicyLOB(0, Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText));
             }
+            else
+            {
+                this.GetClaimType(0, Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText));
+            }
+
+            this.XMLDoc.SelectSingleNode("//UsePolicyLOBFilter").InnerText = this.GetFinancialKeyFilter().ToString();
+            this.XMLDoc.SelectSingleNode("//DefaultKeyDefined").InnerText = this.IsDefaultKeyDefined(Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText)).ToString();
+            this.XMLDoc.SelectSingleNode("//UsePSI").InnerText = objSettings.UsePolicyInterface.ToString();
         }
 
         private void GetPolicyLOB(int iCodeId, int iLOB)
