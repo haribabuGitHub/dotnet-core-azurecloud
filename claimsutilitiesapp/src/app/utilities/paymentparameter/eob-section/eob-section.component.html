@@ -8,7 +8,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblPrintEOBStub'" id="lbl_printEOBStub"></dxc-claims-label>
+            <dxc-claims-label #lbl_printEOBStub infotooltip="true" [infotooltiptext]="resources | resource: 'infoPrintEobCheckStub'" [text]="resources | resource: 'lblPrintEOBStub'" id="lbl_printEOBStub"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="printEOBStub" id="printEOBStub" arialabelledby="lbl_printEOBStub">
                 </dxc-claims-checkbox>
