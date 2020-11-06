@@ -38,6 +38,7 @@ export class GeneralsystemparameterService {
   private finHistoryEvalList = List<any>();
   private bankAccountOptionList = List<any>();
   private claimDeletionUsers = List<any>();
+  private enhancedNotesThresholdOpt: List<any> = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -429,7 +430,9 @@ export class GeneralsystemparameterService {
       errors: [],
       _options: [],
       isFinancialkeyPolicyType: [false],
-      isOracleDataBase: [false]
+      isOracleDataBase: [false],
+      enhancedNotesThresholdList: [],
+      rbAttachNotesToClaimAndEmail: [0]
     });
 
     return this.claimsForm;
@@ -532,6 +535,13 @@ export class GeneralsystemparameterService {
   }
   set ClaimDeletionToolUsers(val: List<any>) {
     this.claimDeletionUsers = val;
+  }
+
+  get EnhancedNotesThresholdOption() {
+    return this.enhancedNotesThresholdOpt;
+  }
+  set EnhancedNotesThresholdOption(val: List<any>) {
+    this.enhancedNotesThresholdOpt = val;
   }
 
   getsystemSectionList(resource) {

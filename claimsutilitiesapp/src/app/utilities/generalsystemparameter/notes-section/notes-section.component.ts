@@ -41,6 +41,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
   noteSortOptions: List<any>;
+  enhancedNotesThresholdOption: List<any>;
   isVisible = false;
   label = '';
   activateValue = false;
@@ -127,6 +128,8 @@ export class NotesSectionComponent implements OnInit, OnChanges {
         this.moduleName = '';
       }
     });
+
+    this.enhancedNotesThresholdOption = this.helper.EnhancedNotesThresholdOption;
   }
 
   onChange = (name, value) => {
@@ -173,7 +176,12 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.noteSortOptions = this.helper.notesOptions;
+      this.enhancedNotesThresholdOption = this.helper.EnhancedNotesThresholdOption;
 
+    }
+    else
+    {
+      this.enhancedNotesThresholdOption = this.helper.EnhancedNotesThresholdOption;
     }
   }
 

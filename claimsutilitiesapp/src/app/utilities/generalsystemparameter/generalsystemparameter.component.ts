@@ -146,6 +146,7 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.taskEmailNotificationOption = response.taskManagerEmailList;
     this.helper.notesOptions = response.ehnNotesSortOrderList;
     this.helper.finHistoryEvalListOption = response.finHistoryEvalList;
+    this.helper.EnhancedNotesThresholdOption = response.enhancedNotesThresholdList;
   }
 
   searchClick = (value) => {

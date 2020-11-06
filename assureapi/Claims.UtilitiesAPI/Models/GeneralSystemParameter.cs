@@ -1066,6 +1066,16 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>	
         public string UseDraftNotesActivationCode { get; set; }
 
+        /// <summary>	
+        /// Gets or Sets a value indicating When Enhanced Notes Threshold Met	
+        /// </summary>	
+        /// <value>	
+        /// <c> 1 </c> Allow Attach Enhanced Notes to the Claim and Email as Attachment.	
+        /// <c> 2 </c> Allow Email as Attachment only.
+        /// </value>	
+        [Mapping(rmARef = "/Instance/Document/form/group/RBAttachNotesToClaimAndEmail")]
+        public int RBAttachNotesToClaimAndEmail { get; set; }
+
         /// <summary>
         /// Gets or sets a value indicating whether [use MedicalManagement].
         /// </summary>
@@ -2966,6 +2976,14 @@ namespace Claims.UtilitiesAPI.Models
         /// The AutoPopulateClaimList.
         /// </value>
         public List<IDictionary<string, object>> AutoPopulateClaimDateRptList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the EnhancedNotesThresholdList.
+        /// </summary>
+        /// <value>
+        /// The EnhancedNotesThresholdList.
+        /// </value>
+        public List<IDictionary<string, object>> EnhancedNotesThresholdList { get; set; }
 
         /// <summary>
         /// Gets or sets the SearchExternalPolicyList.
