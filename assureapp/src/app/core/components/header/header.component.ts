@@ -72,6 +72,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   logout = () => {
+    this.isMenuOpen = false;
     $(window).unbind();
     const options = {
       title: 'Logout Confirmation',
