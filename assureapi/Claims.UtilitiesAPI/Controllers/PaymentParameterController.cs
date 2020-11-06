@@ -117,7 +117,7 @@ namespace Claims.UtilitiesAPI.Controllers
             }
 
             objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
-
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin, this.configKeys, this.AuthenticationToken);
             return new OkObjectResult(objPaymentParameter);
         }
 

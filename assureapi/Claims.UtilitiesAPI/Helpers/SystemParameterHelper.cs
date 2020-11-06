@@ -137,19 +137,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             try
             {
-                using (var httpClient = new HttpClient())
-                {
-                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
-                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
-                    if (configKeys.GetValue<bool>("CloudDeployed"))
-                    {
-                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
-                    }
-
-                    var response = httpClient.DeleteAsync("riskmasterapi/syssettings/clear").Result;
-                }
+                new UtilitiesHelper().ClearSysSettings(objUserLogin, configKeys, authToken);
             }
             catch (Exception)
             {
