@@ -72,7 +72,7 @@ export class PrinterSectionComponent implements OnInit, OnChanges {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.printerList = this.helper.printerOptions;
       this.printerPaperBinList = this.helper.printerPaperBinOptions;
-      if((this.helper.printerPaperBinOptions as any).length > 0){
+      if((this.helper.printerPaperBinOptions as any).length == 1){
         this.parentFormGroup.get('paperBinForChecks').setValue(this.helper.printerPaperBinOptions[0].value);
         this.parentFormGroup.get('paperBinForEobs').setValue(this.helper.printerPaperBinOptions[0].value);
       }

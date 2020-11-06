@@ -235,11 +235,14 @@ export class PaymentparameterComponent implements OnInit {
 
     // Disable/Enable Master Bank Account
     if (this.claimsForm.value.subBankAcc) {
+      this.claimsForm.controls['assignSubAcc'].enable();
       this.claimsForm.controls["accDepositBal"].enable();
       this.claimsForm.controls["useMasterBankAcc"].disable();
       this.claimsForm.controls["useMasterBankAcc"].setValue(false);
     }
     else {
+      this.claimsForm.controls["assignSubAcc"].disable();
+      this.claimsForm.controls["assignSubAcc"].setValue(false);
       this.claimsForm.controls["useMasterBankAcc"].enable();
       this.claimsForm.controls["accDepositBal"].disable();
       this.claimsForm.controls["accDepositBal"].setValue(false);
