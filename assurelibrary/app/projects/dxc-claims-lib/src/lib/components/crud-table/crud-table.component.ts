@@ -88,6 +88,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
   @ViewChild(MatSort, { static: false }) sort: MatSort;
+  @ViewChild('search', { static: true }) searchInput: any;
   
   public claimsForm: FormGroup;
   displayedColumns: string[] = null;
@@ -367,6 +368,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               this.data = [...this.dataSource.data];
               this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
               this.messageService.Success(this.resource.deleteSuccess);
+              this.searchInput.nativeElement.focus();
             }else{
               this.messageService.Error(response);
             }
@@ -379,6 +381,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.onChangeRegister(this.dataSource.data);
       // After Delete Event Emitter
       this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableFields, data : row});
+      this.searchInput.nativeElement.focus();
     }
   }
 
@@ -469,6 +472,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             selectedRowIndex = -1;
             // After save Event Emitter
             this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
+            this.searchInput.nativeElement.focus();
           }else{
             this.messageService.Error(response);
           }
@@ -479,6 +483,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
         this.dataSource.data = data;
         // After save Event Emitter
         this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
+        this.searchInput.nativeElement.focus();
         // For save and continue future implementation
         //this.addRow();
       }

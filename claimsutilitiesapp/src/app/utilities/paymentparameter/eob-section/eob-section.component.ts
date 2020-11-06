@@ -25,6 +25,11 @@ export class EobSectionComponent implements OnInit {
       if (val) {
         this.parentFormGroup.get('rollUpChecks').disable();
         this.parentFormGroup.get('rollUpChecks').setValue(false);
+        this.parentFormGroup.get('showcheckmemoofrolledupchecks').disable();
+        this.parentFormGroup.get('showcheckmemoofrolledupchecks').setValue(false);
+
+        this.parentFormGroup.get('useStopPayRollupChecks').disable();
+        this.parentFormGroup.get('useStopPayRollupChecks').setValue(false);
         this.lbl_printEOBStub.infoShow();
       } else {
         this.parentFormGroup.get('rollUpChecks').enable();

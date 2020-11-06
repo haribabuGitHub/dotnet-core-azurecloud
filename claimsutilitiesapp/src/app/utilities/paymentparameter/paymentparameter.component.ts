@@ -109,6 +109,7 @@ export class PaymentparameterComponent implements OnInit {
     this.helper.printCheckOptions = response.printCheckList;
     this.helper.orderBankAccountOptions = response.orderBankAccountList;
     this.helper.financialKeyFilterOptions = response.financialKeyFilterList;
+    this.helper.orgBillReviewFeeOptions = response.orgBillReviewFeeList;
   }
 
   tabSelection = (tabInfo) => {
@@ -177,9 +178,10 @@ export class PaymentparameterComponent implements OnInit {
       rollUpChecks.disable();
       useStopPayRollupChecks.setValue(false)
       useStopPayRollupChecks.disable();
+      this.claimsForm.get('showcheckmemoofrolledupchecks').disable();
+      this.claimsForm.get('showcheckmemoofrolledupchecks').setValue(false);
     } else {
       rollUpChecks.enable();
-      useStopPayRollupChecks.enable();
     }
 
     // Disable/Enable Diary Manager
