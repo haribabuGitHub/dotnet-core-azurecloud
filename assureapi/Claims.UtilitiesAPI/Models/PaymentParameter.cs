@@ -277,6 +277,14 @@ namespace Claims.UtilitiesAPI.Models
         public List<IDictionary<string, object>> OrgLevelList { get; set; }
 
         /// <summary>
+        /// Gets or sets the OrgLevel List.
+        /// </summary>
+        /// <value>
+        ///   The Printer OrgLevel List.
+        /// </value>
+        public List<IDictionary<string, object>> OrgBillReviewFeeList { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [LSSPaymentsOnHOLD].
         /// </summary>
         /// <value>

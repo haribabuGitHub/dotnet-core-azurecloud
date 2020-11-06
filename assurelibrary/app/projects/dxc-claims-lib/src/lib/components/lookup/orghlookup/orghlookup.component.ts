@@ -283,7 +283,12 @@ export class OrghlookupComponent extends BaseComponent
         lstParams = this.lisRequest.params;
         if (lstParams.has('defaultlevel'))
           lstParams = lstParams.delete('defaultlevel');
-        this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
+        //this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
+        for (let i = 0; i < this.orghLevel.length; i++) {
+          if (this.allowedlevel === this.orghLevel[i].value) {
+            this.lisRequest.params = lstParams.append('defaultlevel', this.orghLevel[i].shortCode);
+          }
+        }
         break;
       case EAction.PANELOPEN:
         if (this.allowTreeView) {
