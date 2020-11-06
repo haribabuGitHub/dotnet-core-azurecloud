@@ -252,6 +252,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   }
 
   selected(event: MatAutocompleteSelectedEvent): void {
+    this.calcWidth();
     let selectedOption: Array<T> | T = [];
     this.lookupType === ELookupType.MULTI ? selectedOption.push(event.option.value) : selectedOption = event.option.value;
     if (this.resultFormatfn) {

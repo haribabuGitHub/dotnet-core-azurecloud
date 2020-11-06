@@ -86,7 +86,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
-
+                objPaymentParameter.OrgBillReviewFeeList = objUtilitiesHelper.LoadOrgHierarchy(objUserLogin.objRiskmasterDatabase.ConnectionString);
                 objPaymentParameter.OrgLevelList = objUtilitiesHelper.GetOrgLevelList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
 
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printCheck")).ToDictionary(x => x.Key, x => x.Value);

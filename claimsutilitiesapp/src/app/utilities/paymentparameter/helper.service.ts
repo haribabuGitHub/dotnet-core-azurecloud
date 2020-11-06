@@ -17,6 +17,7 @@ export class PaymentParameterService {
     private printCheckOptionList:List<any> = List<any>();
     private orderBankAccountList:List<any> =  List<any>();
     private financialKeyFilterList:List<any> =  List<any>();
+    private orgBillReviewFeeList:List<any> =  List<any>();
 
     constructor(private _reqResource: ResourceRequestService,
         private fb: FormBuilder) { }
@@ -33,6 +34,13 @@ export class PaymentParameterService {
     }
     set orgLevelOptions(val: List<any>) {
         this.orgLevelList = val
+    }
+
+    get orgBillReviewFeeOptions() {
+        return this.orgBillReviewFeeList;
+    }
+    set orgBillReviewFeeOptions(val: List<any>) {
+        this.orgBillReviewFeeList = val
     }
 
     get financialKeyFilterOptions() {
@@ -115,6 +123,7 @@ export class PaymentParameterService {
             dupCriteriaList: [[{}]],
             preCheckOrgLevel: [0],
             orgLevelList: [[{ value: 0, label: '' }]],
+            orgBillReviewFeeList:[[{value: 0, label: ''}]],
             lssPaymentsOnHOLD: [false],
             enableVoidReasonComment: [false],
             //createUpdateEntity: [false],

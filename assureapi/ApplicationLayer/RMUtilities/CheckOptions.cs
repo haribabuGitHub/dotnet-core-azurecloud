@@ -651,7 +651,15 @@ namespace Claims.Application.RMUtilities
                     objCache.GetCodeInfo(defDstrbnType, ref defDstrbnTypeScode, ref defDstrbnTypeDesc);
                     objNode.Attributes["codeid"].Value = defDstrbnType.ToString();
                     objNode.InnerText = String.Format("{0} {1}", defDstrbnTypeScode, defDstrbnTypeDesc);
-                    
+
+                    string orgBillLevelScode = string.Empty;
+                    string orgBillLevelDesc = string.Empty;
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='OrgBillLevelEntityId']");
+                    int orgBillLevelEntityId = Conversion.ConvertStrToInteger(objNode.InnerText);
+                    objCache.GetOrgInfo(orgBillLevelEntityId, ref orgBillLevelScode, ref orgBillLevelDesc);
+                    objNode.Attributes["codeid"].Value = orgBillLevelEntityId.ToString();
+                    objNode.InnerText = string.Format("{0} {1}", orgBillLevelScode, orgBillLevelDesc);
+
                     sbSql = new StringBuilder();
                     sbSql.Append(" SELECT TRANS_TYPE_CODE FROM SUP_HOLD_TRANS ");
                     string strTransCodes = string.Empty;

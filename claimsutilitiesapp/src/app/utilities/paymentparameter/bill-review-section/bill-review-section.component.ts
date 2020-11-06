@@ -16,7 +16,7 @@ export class BillReviewSectionComponent implements OnInit, OnChanges {
   @Input() resources: any;
   @Input() onLoad: boolean;
   
-  orgLevelList:List<any>;
+  orgBillReviewFeeList:List<any>;
   treeSourceRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -69,7 +69,7 @@ export class BillReviewSectionComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.orgLevelList = this.helper.orgLevelOptions;
+      this.orgBillReviewFeeList = this.helper.orgBillReviewFeeOptions;
     }
   }
 
