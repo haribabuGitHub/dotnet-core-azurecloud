@@ -28,10 +28,47 @@
 }
 
 
-sup{
-  top: -.8rem !important;
+// sup {
+//   top: -.8rem !important;
+// }
+
+.infoicon {
+  font-size: 17px !important;
 }
 
-.infoicon{
-  font-size: 17px !important;
+.label-mx-width {
+  max-width: calc(100% - 30px) !important;
+  float: left;
+}
+
+.padding-zero {
+  padding: 0px !important;
+}
+
+.label-accociate {
+  position: relative;
+  float: left;
+  margin: 0px !important;
+  width: 30px;
+}
+
+.label-accociate .label-required-icon,
+.label-accociate .label-help-container {
+  position: absolute !important;
+
+}
+
+.label-accociate .label-required-icon {
+  top: -4px !important;
+  left: 0px !important;
+}
+
+.label-accociate .label-help-container {
+  left: 10px !important;
+  top: -1px !important;
+}
+
+.label-accociate .label-icon {
+  height: 16px !important;
+  width: 16px !important;
 }
