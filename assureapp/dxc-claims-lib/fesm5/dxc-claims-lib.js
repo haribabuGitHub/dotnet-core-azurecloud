@@ -7167,9 +7167,9 @@ var LabelComponent = /** @class */ (function () {
     LabelComponent.decorators = [
         { type: Component, args: [{
                     selector: 'dxc-claims-label',
-                    template: "  <label id=\"cl_{{id}}\" for=\"{{text}}\" class=\"control-label text-decoration\" matTooltip=\"{{text}}\"\r\n    attr.aria-label=\"{{text}}\" [class.borderlineformat]=\"required &&\r\nrequiredFormat === requiredFormatList.BORDER\" [class.underlineformat]=\"required &&\r\nrequiredFormat === requiredFormatList.UNDERLINE\">{{text}}</label>\r\n<span class=\"required\" *ngIf=\"required && requiredFormat === requiredFormatList.STAR\">*</span>\r\n<sup id=\"info_{{id}}\" class=\"icon-dxc-wrapper\" *ngIf=\"infoToolTip\" tabindex=\"0\" [attr.aria-label]=\"infoToolTipText\"\r\n  role=\"info\">\r\n  <mat-icon #tooltip1=\"matTooltip\" class=\"mat-icon material-icons infoicon\" [matTooltip]=\"infoToolTipText\"\r\n    [matTooltipPosition]=\"infoToolTipPos\">info</mat-icon>\r\n</sup>\r\n",
+                    template: "<div class=\"row\">\r\n  <span class=\"col-md col-sm padding-zero\">\r\n    <label id=\"cl_{{id}}\" for=\"{{text}}\" class=\"control-label text-decoration label-mx-width\" matTooltip=\"{{text}}\"\r\n      attr.aria-label=\"{{text}}\" [class.borderlineformat]=\"required && requiredFormat === requiredFormatList.BORDER\"\r\n      [class.underlineformat]=\"required && requiredFormat === requiredFormatList.UNDERLINE\">{{text}}</label>\r\n    <span class=\"col-md col-sm label-accociate padding-zero\">\r\n      <span class=\"required label-required-icon\" *ngIf=\"required && requiredFormat === requiredFormatList.STAR\">*</span>\r\n      <span class=\"label-help-container\">\r\n        <sup id=\"info_{{id}}\" class=\"icon-dxc-wrapper\" *ngIf=\"infoToolTip\" tabindex=\"0\"\r\n          [attr.aria-label]=\"infoToolTipText\" role=\"info\">\r\n          <mat-icon #tooltip1=\"matTooltip\" class=\"mat-icon material-icons infoicon label-icon\"\r\n            [matTooltip]=\"infoToolTipText\" [matTooltipPosition]=\"infoToolTipPos\">info</mat-icon>\r\n        </sup>\r\n      </span>\r\n    </span>\r\n  </span>\r\n\r\n</div>\r\n",
                     changeDetection: ChangeDetectionStrategy.OnPush,
-                    styles: [".text-decoration{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.underlineformat{text-decoration:underline;font-weight:800}.borderlineformat{border-left:5px solid red}.required{vertical-align:top;color:red;font-size:100%;font-weight:700}.tooltip{vertical-align:top;font-size:100%;font-weight:700}sup{top:-.8rem!important}.infoicon{font-size:17px!important}"]
+                    styles: [".text-decoration{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.underlineformat{text-decoration:underline;font-weight:800}.borderlineformat{border-left:5px solid red}.required{vertical-align:top;color:red;font-size:100%;font-weight:700}.tooltip{vertical-align:top;font-size:100%;font-weight:700}.infoicon{font-size:17px!important}.label-mx-width{max-width:calc(100% - 30px)!important;float:left}.padding-zero{padding:0!important}.label-accociate{position:relative;float:left;margin:0!important;width:30px}.label-accociate .label-help-container,.label-accociate .label-required-icon{position:absolute!important}.label-accociate .label-required-icon{top:-4px!important;left:0!important}.label-accociate .label-help-container{left:10px!important;top:-1px!important}.label-accociate .label-icon{height:16px!important;width:16px!important}"]
                 }] }
     ];
     /** @nocollapse */
@@ -8719,6 +8719,7 @@ var BaselookupComponent = /** @class */ (function () {
      * @return {?}
      */
     function (event) {
+        this.calcWidth();
         /** @type {?} */
         var selectedOption = [];
         this.lookupType === ELookupType.MULTI ? selectedOption.push(event.option.value) : selectedOption = event.option.value;
@@ -10455,7 +10456,12 @@ var OrghlookupComponent = /** @class */ (function (_super) {
                     lstParams = _this.lisRequest.params;
                     if (lstParams.has('defaultlevel'))
                         lstParams = lstParams.delete('defaultlevel');
-                    _this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
+                    //this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
+                    for (var i = 0; i < _this.orghLevel.length; i++) {
+                        if (_this.allowedlevel === _this.orghLevel[i].value) {
+                            _this.lisRequest.params = lstParams.append('defaultlevel', _this.orghLevel[i].shortCode);
+                        }
+                    }
                     break;
                 case EAction.PANELOPEN:
                     if (_this.allowTreeView) {
@@ -13153,6 +13159,7 @@ var AssureCrudTableComponent = /** @class */ (function () {
                                 _this.data = __spread(_this.dataSource.data);
                                 _this.tableHeight = _this.crudHelper.calculateTableHeight(_this.dataSource.data);
                                 _this.messageService.Success(_this.resource.deleteSuccess);
+                                _this.searchInput.nativeElement.focus();
                             }
                             else {
                                 _this.messageService.Error(response);
@@ -13167,6 +13174,7 @@ var AssureCrudTableComponent = /** @class */ (function () {
                 _this.onChangeRegister(_this.dataSource.data);
                 // After Delete Event Emitter
                 _this.formControlUpdater.emit({ action: EAction.DELETE, columns: _this.editableFields, data: row });
+                _this.searchInput.nativeElement.focus();
             }
         });
         this.removeRowFromDataSource = (/**
@@ -13290,6 +13298,7 @@ var AssureCrudTableComponent = /** @class */ (function () {
                             selectedRowIndex_1 = -1;
                             // After save Event Emitter
                             _this.formControlUpdater.emit({ action: EAction.ADD, columns: _this.editableFields, data: _this.expandedElement });
+                            _this.searchInput.nativeElement.focus();
                         }
                         else {
                             _this.messageService.Error(response);
@@ -13301,6 +13310,7 @@ var AssureCrudTableComponent = /** @class */ (function () {
                     _this.dataSource.data = data_1;
                     // After save Event Emitter
                     _this.formControlUpdater.emit({ action: EAction.ADD, columns: _this.editableFields, data: _this.expandedElement });
+                    _this.searchInput.nativeElement.focus();
                     // For save and continue future implementation
                     //this.addRow();
                 }
@@ -13853,7 +13863,8 @@ var AssureCrudTableComponent = /** @class */ (function () {
         stateChange: [{ type: Output }],
         state: [{ type: Input }],
         paginator: [{ type: ViewChild, args: [MatPaginator, { static: false },] }],
-        sort: [{ type: ViewChild, args: [MatSort, { static: false },] }]
+        sort: [{ type: ViewChild, args: [MatSort, { static: false },] }],
+        searchInput: [{ type: ViewChild, args: ['search', { static: true },] }]
     };
     return AssureCrudTableComponent;
 }());
@@ -13912,6 +13923,8 @@ if (false) {
     AssureCrudTableComponent.prototype.paginator;
     /** @type {?} */
     AssureCrudTableComponent.prototype.sort;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.searchInput;
     /** @type {?} */
     AssureCrudTableComponent.prototype.claimsForm;
     /** @type {?} */

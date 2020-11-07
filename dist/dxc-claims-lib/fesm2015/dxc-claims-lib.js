@@ -4,7 +4,7 @@ import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientMod
 import { trigger, state, style, transition, animate, keyframes } from '@angular/animations';
 import { Toast, ToastrService, ToastPackage, ToastrModule, ToastContainerModule } from 'ngx-toastr';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder } from '@angular/forms';
 import { tap, startWith, map, distinctUntilChanged, delay, debounceTime, switchMap, finalize, take } from 'rxjs/operators';
 import { Subject, BehaviorSubject, Observable, of } from 'rxjs';
@@ -12,7 +12,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { CognitoUserPool, CognitoIdToken, CognitoAccessToken, CognitoUserSession, CognitoUser, CognitoRefreshToken } from 'amazon-cognito-identity-js';
 import { MdePopoverModule } from '@material-extended/mde';
-import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatTableDataSource, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
+import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MAT_DATE_LOCALE, DateAdapter, MAT_DATE_FORMATS, MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatTableDataSource, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
 import { ENTER, COMMA } from '@angular/cdk/keycodes';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { List, fromJS, Map } from 'immutable';
@@ -27,9 +27,11 @@ import { css } from 'emotion';
 import { AutofocusModule } from 'angular-autofocus-fix';
 import '@angular/material/select';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import { MomentDateAdapter } from '@angular/material-moment-adapter';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
+import * as moment_ from 'moment';
 import { MatDialog as MatDialog$1 } from '@angular/material/dialog';
 import { orderBy } from 'lodash';
-import * as moment_ from 'moment';
 
 /**
  * @fileoverview added by tsickle
@@ -307,6 +309,7 @@ const EFieldsType = {
     textInput: 3,
     dxcDate: 4,
     checkbox: 5,
+    textArea: 6,
 };
 EFieldsType[EFieldsType.codeLookup] = 'codeLookup';
 EFieldsType[EFieldsType.userLookup] = 'userLookup';
@@ -314,6 +317,7 @@ EFieldsType[EFieldsType.dropdown] = 'dropdown';
 EFieldsType[EFieldsType.textInput] = 'textInput';
 EFieldsType[EFieldsType.dxcDate] = 'dxcDate';
 EFieldsType[EFieldsType.checkbox] = 'checkbox';
+EFieldsType[EFieldsType.textArea] = 'textArea';
 /**
  * @record
  */
@@ -329,6 +333,24 @@ if (false) {
     ICodeLookupProperties.prototype.key;
     /** @type {?} */
     ICodeLookupProperties.prototype.codeRequest;
+    /** @type {?} */
+    ICodeLookupProperties.prototype.isApplyChangeEvent;
+}
+/**
+ * @record
+ */
+function IUserLookupProperties() { }
+if (false) {
+    /** @type {?} */
+    IUserLookupProperties.prototype.lookupType;
+    /** @type {?} */
+    IUserLookupProperties.prototype.mode;
+    /** @type {?} */
+    IUserLookupProperties.prototype.gridMode;
+    /** @type {?} */
+    IUserLookupProperties.prototype.key;
+    /** @type {?} */
+    IUserLookupProperties.prototype.userLookupOptions;
 }
 /**
  * @record
@@ -403,6 +425,24 @@ if (false) {
     ITextInputProperties.prototype.size;
     /** @type {?|undefined} */
     ITextInputProperties.prototype.type;
+}
+/**
+ * @record
+ */
+function ITextAreaInputProperties() { }
+if (false) {
+    /** @type {?} */
+    ITextAreaInputProperties.prototype.id;
+    /** @type {?} */
+    ITextAreaInputProperties.prototype.autosizeMaxRows;
+    /** @type {?} */
+    ITextAreaInputProperties.prototype.autosizeMinRows;
+    /** @type {?|undefined} */
+    ITextAreaInputProperties.prototype.textareaAutosize;
+    /** @type {?} */
+    ITextAreaInputProperties.prototype.value;
+    /** @type {?} */
+    ITextAreaInputProperties.prototype.maxLength;
 }
 /**
  * @record
@@ -600,17 +640,21 @@ const tpacodemappingURL = 'generalsystemparameter/tpacodemappings';
 /** @type {?} */
 const tpacodemappingdeleteURL = 'generalsystemparameter/tpacodemappings/{tpaId}';
 /** @type {?} */
-const scheduledateURL = 'paymentparameter/scheduledate';
+const scheduledateURL = 'paymentparameter/scheduledates';
 /** @type {?} */
-const scheduledatedeleteURL = 'paymentparameter/scheduledate/{scheduleId}';
+const scheduledatedeleteURL = 'paymentparameter/scheduledates/{scheduleId}';
 /** @type {?} */
-const financialkeyURL = 'paymentparameter/financialkey';
+const financialkeyURL = 'paymentparameter/financialkeys/{keyId}';
 /** @type {?} */
-const financialkeyControlDataURL = 'paymentparameter/financialkey/financialData/{lobId}';
+const financialkeyControlDataURL = 'paymentparameter/lineofbusiness/{lobId}/financialcriterias';
 /** @type {?} */
-const financialkeydeleteURL = 'paymentparameter/financialkey/{rowid}';
+const financialkeydeleteURL = 'paymentparameter/financialkeys/{rowId}';
 /** @type {?} */
 const financiallistURL = 'paymentparameter/financialkeys';
+/** @type {?} */
+const deductibleMappingURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings';
+/** @type {?} */
+const deductibleMappingDeleteURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings/{deductibleMappingId}';
 /** @enum {string} */
 const ServiceRequest = {
     CLAIMSERVER: "CLAIMSERVER",
@@ -807,6 +851,9 @@ class ResourceRequestService {
                 break;
             case EMethod.PATCH:
                 return this.serviceRequest.patch(request.url, request.body);
+                break;
+            case EMethod.PUT:
+                return this.serviceRequest.put(request.url, request.body);
                 break;
             case EMethod.POST:
                 return this.serviceRequest.post(request.url, request.body, request.params);
@@ -1492,7 +1539,8 @@ class AssureclaimsCommonModule {
 AssureclaimsCommonModule.decorators = [
     { type: NgModule, args: [{
                 declarations: [
-                    MessageToast,
+                    MessageToast
+                    // SortByPipe, ResourcePipe, SearchPipe
                 ],
                 entryComponents: [MessageToast],
                 imports: [
@@ -1546,7 +1594,7 @@ class ButtonComponent {
 ButtonComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-button',
-                template: "<button type=\"button\" id=\"name\" [class.disabled]=\"disabled\" mat-mini-fab class=\"icon-dxc icon-dxc-border icon-primary\"\r\n  [ngStyle]=\"{'border': !border? 'none': ''}\" attr.aria-label=\"{{title}}\" [matTooltip]=\"title\" [matTooltipPosition]=\"position\" (click)=\"onClick()\"\r\n  [disabled]=\"disabled\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n",
+                template: "<button type=\"button\" id=\"{{name}}\" [class.disabled]=\"disabled\" mat-mini-fab class=\"icon-dxc icon-dxc-border icon-primary\"\r\n  [ngStyle]=\"{'border': !border? 'none': ''}\" attr.aria-label=\"{{title}}\" [matTooltip]=\"title\" [matTooltipPosition]=\"position\" (click)=\"onClick()\"\r\n  [disabled]=\"disabled\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n",
                 styles: [".btnIcon{background-color:rgba(0,0,0,.18)!important}.icon-dxc{box-sizing:flex;position:relative;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;cursor:pointer;outline:0;border:none;-webkit-tap-highlight-color:transparent;display:inline-block;white-space:nowrap;text-decoration:none;vertical-align:baseline;text-align:center;margin:0;min-width:64px;line-height:36px;padding:0;box-shadow:0 1px 2px 0 rgba(34,36,38,.15);min-height:2.85714286em;background:#fff;font-weight:400;overflow:visible;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);min-width:0;width:37px;height:37px;flex-shrink:0}.icon-dxc-border{border:1px solid rgba(34,36,38,.15);border-radius:.4rem}.icon-dxc .icon-dxc-wrapper{padding:unset;display:inline-block}.mat-icon{background-repeat:no-repeat;display:inline-block;fill:currentColor;color:#776d6d!important;height:22px;width:24px;text-align:center;vertical-align:middle;font-weight:800}.mat-button-wrapper{padding:unset!important;display:inline-block!important;line-height:0!important}.disabled{cursor:not-allowed;pointer-events:none;opacity:.3;color:rgba(0,0,0,.26)}"]
             }] }
 ];
@@ -4756,6 +4804,7 @@ class TextinputComponent {
         this.toolTip = '';
         this.toolTipPosition = 'below';
         this.type = 'text';
+        this.allowDecimalValue = false;
         this.onClickSuffix = new EventEmitter();
         this.onClickPrefix = new EventEmitter();
         this.onChange = new EventEmitter();
@@ -4868,7 +4917,7 @@ class TextinputComponent {
 TextinputComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-textinput',
-                template: "\r\n<dxc-input-text id=\"cl_{{id}}\" [name]=\"'cl_'+id\" [arialabelledby]=\"arialabelledby\" label=\"\"\r\n  [assistiveText]=\"assistiveText\" [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\" [prefix]=\"prefix\"\r\n  [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\" [size]=\"'fillParent'\" [type]=\"type\" (onChange)=\"onChanges($event)\"\r\n  (onBlur)=\"onBlurs($event)\" (onClickSuffix)=\"onClickSuffixs()\" (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\"\r\n  [required]=\"required\" [tooltip]=\"toolTip\" [tooltipposition]=\"toolTipPosition\" [disabled]=\"disabled\"\r\n  [maxLength]=\"maxLength\" [minLength]=\"minLength\" [min]=\"min\" [max]=\"max\">\r\n</dxc-input-text>\r\n<dxc-claims-button *ngIf=\"allowVisibility\" [border]=\"false\" [iconname]=\"visibleIconName\"\r\n  (onclick)=\"changeVisible()\" [disabled]=\"disabled\">\r\n</dxc-claims-button>\r\n<!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
+                template: "<dxc-input-text id=\"cl_{{id}}\" [name]=\"'cl_'+id\" [arialabelledby]=\"arialabelledby\" label=\"\"\r\n  [assistiveText]=\"assistiveText\" [suffixIconSrc]=\"suffixIconSrc\" [suffix]=\"suffix\" [prefix]=\"prefix\"\r\n  [prefixIconSrc]=\"prefixIconSrc\" [(value)]=\"value\" [size]=\"'fillParent'\" [type]=\"type\" (onChange)=\"onChanges($event)\"\r\n  (onBlur)=\"onBlurs($event)\" (onClickSuffix)=\"onClickSuffixs()\" (onClickPrefix)=\"onClickPrefixs()\" [size]=\"size\"\r\n  [required]=\"required\" [tooltip]=\"toolTip\" [tooltipposition]=\"toolTipPosition\" [disabled]=\"disabled\"\r\n  [maxLength]=\"maxLength\" [minLength]=\"minLength\" [min]=\"min\" [max]=\"max\">\r\n</dxc-input-text>\r\n<dxc-claims-button *ngIf=\"allowVisibility\" [border]=\"false\" [iconname]=\"visibleIconName\"\r\n  (onclick)=\"changeVisible()\" [disabled]=\"disabled\">\r\n</dxc-claims-button>\r\n<!-- <mat-form-field [class.disabled]=\"disabled\" appearance=\"standard\">\r\n      <span\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefix && !prefixIconSrc\">\r\n        {{ prefix }}</span\r\n      >\r\n      <img\r\n        matPrefix\r\n        (click)=\"onClickPrefixHandler($event)\"\r\n        class=\"prefixElement\"\r\n        *ngIf=\"prefixIconSrc\"\r\n        src=\"{{ prefixIconSrc }}\"\r\n      />\r\n      <mat-label *ngIf=\"label\">{{ label }}</mat-label>\r\n      <input\r\n        *ngIf=\"!multiline\"\r\n        matInput\r\n        #dxcSingleInput\r\n        [value]=\"renderedValue\"\r\n        (input)=\"onChanged($event)\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"type\"\r\n        [placeholder]=\"placeholder\"\r\n        />\r\n      <textarea\r\n        *ngIf=\"multiline\"\r\n        matInput\r\n        #dxcMultiInput\r\n        [value]=\"renderedValue\"\r\n        [required]=\"required\"\r\n        [name]=\"name\"\r\n        [type]=\"'text'\"\r\n        [errorStateMatcher]=\"matcher\"\r\n        (blur)=\"onBlurHandle($event)\"\r\n        (input)=\"onChanged($event)\"\r\n        (click)=\"onClickHandle($event)\"\r\n        [placeholder]=\"placeholder\"\r\n        >\r\n      </textarea>\r\n      <span\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffix && !suffixIconSrc\"\r\n        >{{ suffix }}</span\r\n      >\r\n      <img\r\n        matSuffix\r\n        (click)=\"onClickSuffixHandler($event)\"\r\n        class=\"suffixElement\"\r\n        *ngIf=\"suffixIconSrc\"\r\n        src=\"{{ suffixIconSrc }}\"\r\n      />\r\n      <mat-hint *ngIf=\"assistiveText\">{{ assistiveText }}</mat-hint>\r\n    </mat-form-field> -->\r\n",
                 providers: [
                     {
                         provide: NG_VALUE_ACCESSOR,
@@ -4910,6 +4959,7 @@ TextinputComponent.propDecorators = {
     type: [{ type: Input }],
     id: [{ type: Input }],
     arialabelledby: [{ type: Input }],
+    allowDecimalValue: [{ type: Input }],
     onClickSuffix: [{ type: Output }],
     onClickPrefix: [{ type: Output }],
     onChange: [{ type: Output }],
@@ -4967,6 +5017,8 @@ if (false) {
     TextinputComponent.prototype.id;
     /** @type {?} */
     TextinputComponent.prototype.arialabelledby;
+    /** @type {?} */
+    TextinputComponent.prototype.allowDecimalValue;
     /** @type {?} */
     TextinputComponent.prototype.onClickSuffix;
     /** @type {?} */
@@ -6476,6 +6528,7 @@ RadioModule.decorators = [
  */
 class DialogComponent {
     constructor() {
+        this.overlay = true;
         this.closeTitle = 'Close';
         this.onCloseClick = new EventEmitter();
         this.onBackgroundClick = new EventEmitter();
@@ -6534,7 +6587,7 @@ DialogComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-dialog',
                 template: "<dxc-dialog [overlay]=\"overlay\" [padding]=\"padding\" [isCloseVisible]=\"false\" (onCloseClick)=\"onCloseHandler($event)\"\r\n  (onBackgroundClick)=\"onBackgroundClickHandler($event)\">\r\n  <div #dialogstart (keydown)=\"startKeyPress($event)\" tabindex=\"0\" role=\"dialog\"\r\n    attr.aria-labelledby=\"{{arialabelledby}}\" attr.aria-describedby=\"{{ariadescribedby}}\" attr.aria-modal='true'\r\n    autofocus=\"true\">\r\n    <dxc-claims-button id=\"close\" *ngIf=\"isCloseVisible\" iconname=\"close\" role=\"link\" [border]=\"false\" [title]=\"closeTitle\" (onclick)=\"onCloseHandler($event)\" class=\"closeIcon\">\r\n    </dxc-claims-button>\r\n    <ng-content></ng-content>\r\n    <span #returntoend tabindex=\"-1\" (onblur)=\"returnFocusOut($event)\"></span>\r\n    <span #dialogend tabindex=\"0\" (focus)=\"endFocus($event)\"></span>\r\n  </div>\r\n</dxc-dialog>\r\n",
-                styles: [""]
+                styles: ["::ng-deep .dialog .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;background-color:rgba(0,0,0,.37)!important;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1)}::ng-deep .dialogContainer{max-height:calc(100% - 32px)!important}"]
             }] }
 ];
 /** @nocollapse */
@@ -6622,8 +6675,28 @@ class LabelComponent {
         this.configService = configService;
         this.text = '';
         this.required = false;
+        this.infoToolTip = false;
+        this.infoToolTipText = '';
+        this.infoToolTipPos = 'right';
+        this.showInfoToolTip = false;
         this.requiredFormat = RequiredFormat.STAR;
         this.requiredFormatList = RequiredFormat;
+        this.infoHide = (/**
+         * @return {?}
+         */
+        () => {
+            if (this.matTooltip) {
+                this.matTooltip.hide();
+            }
+        });
+        this.infoShow = (/**
+         * @return {?}
+         */
+        () => {
+            if (this.matTooltip) {
+                this.matTooltip.show();
+            }
+        });
         this.requiredFormat = this.configService.configservice !== undefined ? this.configService.configservice.REQUIRED : 0;
     }
     /**
@@ -6645,9 +6718,9 @@ class LabelComponent {
 LabelComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-label',
-                template: "<label id=\"cl_{{id}}\" for=\"{{text}}\" class=\"control-label text-decoration\" matTooltip=\"{{text}}\"\r\n  attr.aria-label=\"{{text}}\" [class.borderlineformat]=\"required &&\r\nrequiredFormat === requiredFormatList.BORDER\" [class.underlineformat]=\"required &&\r\nrequiredFormat === requiredFormatList.UNDERLINE\">{{text}}</label>\r\n<span class=\"required\" *ngIf=\"required && requiredFormat === requiredFormatList.STAR\">*</span>\r\n",
+                template: "<div class=\"row\">\r\n  <span class=\"col-md col-sm padding-zero\">\r\n    <label id=\"cl_{{id}}\" for=\"{{text}}\" class=\"control-label text-decoration label-mx-width\" matTooltip=\"{{text}}\"\r\n      attr.aria-label=\"{{text}}\" [class.borderlineformat]=\"required && requiredFormat === requiredFormatList.BORDER\"\r\n      [class.underlineformat]=\"required && requiredFormat === requiredFormatList.UNDERLINE\">{{text}}</label>\r\n    <span class=\"col-md col-sm label-accociate padding-zero\">\r\n      <span class=\"required label-required-icon\" *ngIf=\"required && requiredFormat === requiredFormatList.STAR\">*</span>\r\n      <span class=\"label-help-container\">\r\n        <sup id=\"info_{{id}}\" class=\"icon-dxc-wrapper\" *ngIf=\"infoToolTip\" tabindex=\"0\"\r\n          [attr.aria-label]=\"infoToolTipText\" role=\"info\">\r\n          <mat-icon #tooltip1=\"matTooltip\" class=\"mat-icon material-icons infoicon label-icon\"\r\n            [matTooltip]=\"infoToolTipText\" [matTooltipPosition]=\"infoToolTipPos\">info</mat-icon>\r\n        </sup>\r\n      </span>\r\n    </span>\r\n  </span>\r\n\r\n</div>\r\n",
                 changeDetection: ChangeDetectionStrategy.OnPush,
-                styles: [".text-decoration{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.underlineformat{text-decoration:underline;font-weight:800}.borderlineformat{border-left:5px solid red}.required{vertical-align:top;color:red;font-size:100%;font-weight:700}"]
+                styles: [".text-decoration{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.underlineformat{text-decoration:underline;font-weight:800}.borderlineformat{border-left:5px solid red}.required{vertical-align:top;color:red;font-size:100%;font-weight:700}.tooltip{vertical-align:top;font-size:100%;font-weight:700}.infoicon{font-size:17px!important}.label-mx-width{max-width:calc(100% - 30px)!important;float:left}.padding-zero{padding:0!important}.label-accociate{position:relative;float:left;margin:0!important;width:30px}.label-accociate .label-help-container,.label-accociate .label-required-icon{position:absolute!important}.label-accociate .label-required-icon{top:-4px!important;left:0!important}.label-accociate .label-help-container{left:10px!important;top:-1px!important}.label-accociate .label-icon{height:16px!important;width:16px!important}"]
             }] }
 ];
 /** @nocollapse */
@@ -6658,7 +6731,12 @@ LabelComponent.ctorParameters = () => [
 LabelComponent.propDecorators = {
     text: [{ type: Input }],
     id: [{ type: Input }],
-    required: [{ type: Input }]
+    required: [{ type: Input }],
+    infoToolTip: [{ type: Input, args: ['infotooltip',] }],
+    infoToolTipText: [{ type: Input, args: ['infotooltiptext',] }],
+    infoToolTipPos: [{ type: Input, args: ['infotooltippos',] }],
+    showInfoToolTip: [{ type: Input, args: ['showinfotooltip',] }],
+    matTooltip: [{ type: ViewChild, args: ['tooltip1', { static: false },] }]
 };
 if (false) {
     /** @type {?} */
@@ -6668,9 +6746,23 @@ if (false) {
     /** @type {?} */
     LabelComponent.prototype.required;
     /** @type {?} */
+    LabelComponent.prototype.infoToolTip;
+    /** @type {?} */
+    LabelComponent.prototype.infoToolTipText;
+    /** @type {?} */
+    LabelComponent.prototype.infoToolTipPos;
+    /** @type {?} */
+    LabelComponent.prototype.showInfoToolTip;
+    /** @type {?} */
+    LabelComponent.prototype.matTooltip;
+    /** @type {?} */
     LabelComponent.prototype.requiredFormat;
     /** @type {?} */
     LabelComponent.prototype.requiredFormatList;
+    /** @type {?} */
+    LabelComponent.prototype.infoHide;
+    /** @type {?} */
+    LabelComponent.prototype.infoShow;
     /**
      * @type {?}
      * @private
@@ -6703,7 +6795,8 @@ LabelModule.decorators = [
                 declarations: [LabelComponent],
                 imports: [
                     CommonModule,
-                    MatTooltipModule
+                    MatTooltipModule,
+                    MatIconModule
                 ],
                 exports: [LabelComponent]
             },] }
@@ -7754,6 +7847,7 @@ class BaselookupComponent {
          * @return {?}
          */
         (ev) => {
+            this.calcWidth();
             switch (ev.eventtype) {
                 case EventType.CLICK:
                     // this.setResult(ev.data);
@@ -8026,6 +8120,7 @@ class BaselookupComponent {
      * @return {?}
      */
     selected(event) {
+        this.calcWidth();
         /** @type {?} */
         let selectedOption = [];
         this.lookupType === ELookupType.MULTI ? selectedOption.push(event.option.value) : selectedOption = event.option.value;
@@ -8675,10 +8770,10 @@ class UserLookupComponent extends BaseComponent {
                     switch (this.selectedTab) {
                         case EUserLookupOptions.MyUsers:
                         case EUserLookupOptions.Users:
-                            this.messageService.Error(this.resources.usersselectionerror);
+                            this.messageService.Error(this.resources.usersselectionerror.description);
                             break;
                         case EUserLookupOptions.Groups:
-                            this.messageService.Error(this.resources.groupsselectionerror);
+                            this.messageService.Error(this.resources.groupsselectionerror.description);
                             break;
                     }
                     break;
@@ -9201,7 +9296,6 @@ class OrghlookupSearchComponent {
         this.orghCityValue = '';
         this.stateValue = { id: 0, desc: '', shortCode: '', table: '' };
         this.orghZipCodeValue = '';
-        this.defaultOrghLevelValue = 7;
         this.lookupType = ELookupType;
         this.lookupModeType = Mode;
         this.GridModeValues = GridMode;
@@ -9213,6 +9307,7 @@ class OrghlookupSearchComponent {
         this.resourceRequest = ResourceRequest;
         this.searchSpecificBranchDisabled = false;
         this.defaultOrghLevelDisabled = false;
+        this.orghLevelSearchDisabled = false;
         this.searchClick = new EventEmitter();
         this.searchSpecificBranchChange = new EventEmitter();
         this.sChkFilterChange = new EventEmitter();
@@ -9397,7 +9492,7 @@ class OrghlookupSearchComponent {
 OrghlookupSearchComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-orghlookup-search',
-                template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\"\r\n            (onChange)=\"orghLevelSearchFn($event)\" [options]=\"orghLevel\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\" [gridmode]=\"GridModeValues.MODAl\"\r\n            [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\" [gridstaterequest]=\"gridStateRequest\"\r\n            [sourcerequest]=\"stateCodeRequest\" [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown labelPosition=\"after\" [value]=\"orghLevelSearch\" (onChange)=\"orghLevelSearchFn($event)\"\r\n            [options]=\"orghLevel\" [disabled]=\"orghLevelSearchDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\"\r\n            [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\"\r\n            [gridstaterequest]=\"gridStateRequest\" [sourcerequest]=\"stateCodeRequest\"\r\n            [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                 styles: [""]
             }] }
 ];
@@ -9410,6 +9505,7 @@ OrghlookupSearchComponent.propDecorators = {
     resource: [{ type: Input }],
     searchSpecificBranchDisabled: [{ type: Input }],
     defaultOrghLevelDisabled: [{ type: Input }],
+    orghLevelSearchDisabled: [{ type: Input }],
     searchClick: [{ type: Output }],
     orghLevel: [{ type: Input }],
     searchSpecificBranchChange: [{ type: Output }],
@@ -9472,6 +9568,8 @@ if (false) {
     OrghlookupSearchComponent.prototype.searchSpecificBranchDisabled;
     /** @type {?} */
     OrghlookupSearchComponent.prototype.defaultOrghLevelDisabled;
+    /** @type {?} */
+    OrghlookupSearchComponent.prototype.orghLevelSearchDisabled;
     /** @type {?} */
     OrghlookupSearchComponent.prototype.searchClick;
     /** @type {?} */
@@ -9577,6 +9675,9 @@ class OrghlookupComponent extends BaseComponent {
         this.allowMultipleSelection = this.lookupType === ELookupType.SINGLE ? false : true;
         this.mode = Mode.GRID;
         this.gridMode = GridMode.MODAl;
+        this.disableDefaultLevel = false;
+        this.orghLevelSearchDisabled = false;
+        this.allowTreeView = true;
         this.action = new EventEmitter();
         this.resultChange = new EventEmitter();
         this.treeresultChange = new EventEmitter();
@@ -9587,10 +9688,10 @@ class OrghlookupComponent extends BaseComponent {
         this.ViewType = View;
         this.currentView = View.TREE;
         this.selectedIndex = 0;
+        this.defaultParamsConfiguration = new HttpParams();
         this.params = new HttpParams();
         this.orghLevel = orghLevel;
         this.gridId = '';
-        this.defaultOrghLevel = 8;
         this.isfromlookup = true;
         this.searchSpecificBranch = false;
         this.effdatefilter = false;
@@ -9636,10 +9737,20 @@ class OrghlookupComponent extends BaseComponent {
                     lstParams = this.lisRequest.params;
                     if (lstParams.has('defaultlevel'))
                         lstParams = lstParams.delete('defaultlevel');
-                    this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
+                    //this.lisRequest.params = lstParams.append('defaultlevel', 'DT');
+                    for (let i = 0; i < this.orghLevel.length; i++) {
+                        if (this.allowedlevel === this.orghLevel[i].value) {
+                            this.lisRequest.params = lstParams.append('defaultlevel', this.orghLevel[i].shortCode);
+                        }
+                    }
                     break;
                 case EAction.PANELOPEN:
-                    this.treeView();
+                    if (this.allowTreeView) {
+                        this.treeView();
+                    }
+                    else {
+                        this.gridView();
+                    }
                     this.resetSearch();
                     this.helper.multiLingualResource(this.resourceRequest).subscribe((/**
                      * @param {?} response
@@ -9812,10 +9923,33 @@ class OrghlookupComponent extends BaseComponent {
             this.orghCity = '';
             this.orghZipCode = '';
             this.textSearch = '';
-            this.orghLevelSearch = 1009;
-            this.defaultOrghLevel = 1009;
+            // this.orghLevelSearch = 1012;
+            // this.defaultOrghLevel = 1012;
+            /** @type {?} */
+            const defaultlevelCode = this.defaultParamsConfiguration.get('defaultlevel') !== null ?
+                this.defaultParamsConfiguration.get('defaultlevel') : '';
+            // tslint:disable-next-line: prefer-for-of
+            for (let i = 0; i < this.orghLevel.length; i++) {
+                /** @type {?} */
+                const l = this.orghLevel[i];
+                if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+                    this.defaultOrghLevel = l.value;
+                    break;
+                }
+            }
+            /** @type {?} */
+            const allowedlevelCode = this.defaultParamsConfiguration.get('allowedlevel') !== null ?
+                this.defaultParamsConfiguration.get('allowedlevel') : 'DT';
+            // tslint:disable-next-line: prefer-for-of
+            for (let i = 0; i < this.orghLevel.length; i++) {
+                /** @type {?} */
+                const l = this.orghLevel[i];
+                if (allowedlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+                    this.allowedlevel = l.value;
+                }
+            }
             this.state = { id: 0, shortCode: '', desc: '' };
-            this.effdatefilter = false;
+            // this.effdatefilter = false;
             this.searchSpecificBranch = false;
         });
         this.searchClickFn = (/**
@@ -9859,7 +9993,7 @@ class OrghlookupComponent extends BaseComponent {
                         if (this.currentSelectedNode !== undefined && this.currentSelectedNode.id > 0) {
                         }
                         else {
-                            this.messageService.Error(this.resource.branchselection);
+                            this.messageService.Error(this.resource.branchselection.description);
                             setTimeout((/**
                              * @return {?}
                              */
@@ -9880,7 +10014,7 @@ class OrghlookupComponent extends BaseComponent {
          */
         (isSwitch = false) => {
             this.currentView = View.TREE;
-            this.defaultOrghLevelDisabled = false;
+            this.defaultOrghLevelDisabled = this.disableDefaultLevel;
             this.searchSpecificBranchDisabled = false;
             /** @type {?} */
             let params = new HttpParams();
@@ -10031,16 +10165,17 @@ class OrghlookupComponent extends BaseComponent {
             this.treeResultValue = val;
             if (val !== undefined) {
                 if (val.name !== 'Organization Hierarchy') {
-                    this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ? getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
+                    this.currentLevel = getNodeLevelName(this.orghLevel, val.code, 'code') ?
+                        getNodeLevelName(this.orghLevel, val.code, 'code').label : '';
                 }
                 else {
-                    this.currentLevel = this.resource.nonodeselect;
+                    this.currentLevel = this.resource.nonodeselect.description;
                 }
             }
             switch (this.lookupType) {
                 case ELookupType.SINGLE:
                     /** @type {?} */
-                    let targetValue = { shortCode: '', desc: '', id: -1, table: '' };
+                    const targetValue = { shortCode: '', desc: '', id: -1, table: '' };
                     if (val !== undefined && val.id >= 0) {
                         targetValue.id = val.id;
                         targetValue.desc = val.lastName;
@@ -10057,7 +10192,7 @@ class OrghlookupComponent extends BaseComponent {
             switch (this.lookupType) {
                 case ELookupType.SINGLE:
                     /** @type {?} */
-                    let targetValue = { shortCode: '', desc: '', id: -1, table: '' };
+                    const targetValue = { shortCode: '', desc: '', id: -1, table: '' };
                     this.currentLevel = '';
                     this.treeResultValue = targetValue;
                     this.currentSelectedNode = null;
@@ -10100,6 +10235,13 @@ class OrghlookupComponent extends BaseComponent {
                 icon: 'material-icons mdi mdi-file-tree icontree',
                 state: { opened: true, disabled: true }
             }];
+        /** @type {?} */
+        let keys = this.treeRequest.params.keys();
+        /** @type {?} */
+        let parmasConfig = new HttpParams();
+        for (let i = 0; i < keys.length; i++) {
+            this.defaultParamsConfiguration = this.defaultParamsConfiguration.set(keys[i], this.treeRequest.params.get(keys[i]));
+        }
         this.initializeParams();
     }
     /**
@@ -10112,6 +10254,13 @@ class OrghlookupComponent extends BaseComponent {
      * @return {?}
      */
     initializeParams() {
+        if (this.allowTreeView) {
+            this.currentView = View.TREE;
+        }
+        else {
+            this.currentView = View.GRID;
+        }
+        this.defaultOrghLevelDisabled = this.disableDefaultLevel;
         /** @type {?} */
         const defaultlevelCode = this.treeRequest.params.get('defaultlevel') !== null ?
             this.treeRequest.params.get('defaultlevel') : '';
@@ -10179,7 +10328,7 @@ class OrghlookupComponent extends BaseComponent {
 OrghlookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-orghlookup',
-                template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
+                template: "<dxc-claims-baselookup [id]=\"gridId\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" *ngIf=\"allowTreeView\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" *ngIf=\"allowTreeView\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\" [orghLevelSearchDisabled]=\"orghLevelSearchDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -10209,6 +10358,9 @@ OrghlookupComponent.propDecorators = {
     gridMode: [{ type: Input, args: ['gridmode',] }],
     key: [{ type: Input, args: ['key',] }],
     required: [{ type: Input, args: ['isrequired',] }],
+    disableDefaultLevel: [{ type: Input }],
+    orghLevelSearchDisabled: [{ type: Input }],
+    allowTreeView: [{ type: Input }],
     gridStateRequest: [{ type: Input }],
     resourceRequest: [{ type: Input, args: ['resourcerequest',] }],
     action: [{ type: Output }],
@@ -10243,6 +10395,12 @@ if (false) {
     OrghlookupComponent.prototype.key;
     /** @type {?} */
     OrghlookupComponent.prototype.required;
+    /** @type {?} */
+    OrghlookupComponent.prototype.disableDefaultLevel;
+    /** @type {?} */
+    OrghlookupComponent.prototype.orghLevelSearchDisabled;
+    /** @type {?} */
+    OrghlookupComponent.prototype.allowTreeView;
     /** @type {?} */
     OrghlookupComponent.prototype.gridStateRequest;
     /** @type {?} */
@@ -10283,6 +10441,8 @@ if (false) {
     OrghlookupComponent.prototype.selectedIndex;
     /** @type {?} */
     OrghlookupComponent.prototype.lisRequest;
+    /** @type {?} */
+    OrghlookupComponent.prototype.defaultParamsConfiguration;
     /** @type {?} */
     OrghlookupComponent.prototype.params;
     /** @type {?} */
@@ -10679,6 +10839,861 @@ TimepickerModule.decorators = [
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/components/datepicker/date.validator.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+const AppDateFormat = {
+    parse: {
+        dateInput: 'DD/MM/YYYY',
+    },
+    display: {
+        dateInput: 'DD/MM/YYYY',
+        monthYearLabel: 'MMM YYYY',
+        dateA11yLabel: 'LL',
+        monthYearA11yLabel: 'MMMM YYYY',
+    },
+};
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/helpers/date/helper.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+const moment = moment_;
+class Helper$1 {
+    /**
+     * @param {?} config
+     * @param {?} messageService
+     * @param {?} datePipe
+     * @param {?} _localStorageService
+     * @param {?} helpe
+     */
+    constructor(config, messageService, datePipe, _localStorageService, helpe) {
+        this.config = config;
+        this.messageService = messageService;
+        this.datePipe = datePipe;
+        this._localStorageService = _localStorageService;
+        this.helpe = helpe;
+    }
+    /**
+     * @param {?} date
+     * @param {?} userFormat
+     * @return {?}
+     */
+    convertDateToControlFormat(date, userFormat) {
+        /** @type {?} */
+        let returnDate;
+        if (date && date != '') {
+            /** @type {?} */
+            let year = date.substring(0, 4);
+            /** @type {?} */
+            let month = (parseInt(date.substring(4, 6)) - 1).toString();
+            /** @type {?} */
+            let day = date.substring(6, 8);
+            /** @type {?} */
+            let dateDbDate = new Date(parseInt(year), parseInt(month), parseInt(day));
+            returnDate = this.datePipe.transform(dateDbDate, userFormat);
+        }
+        return returnDate;
+    }
+    /**
+     * @param {?} dateValue
+     * @return {?}
+     */
+    convertDateToUserFormat(dateValue) {
+        /** @type {?} */
+        let returnDate = '';
+        if (dateValue && dateValue != null) {
+            /** @type {?} */
+            let monthYear = dateValue.getMonth() + 1;
+            /** @type {?} */
+            let month = monthYear < 10 ? '0' + monthYear : monthYear;
+            /** @type {?} */
+            let day = dateValue.getDate() < 10 ? '0' + dateValue.getDate() : dateValue.getDate();
+            /** @type {?} */
+            let year = dateValue.getFullYear();
+            returnDate = `${year}${month}${day}`;
+        }
+        return returnDate;
+    }
+    /**
+     * @param {?} dateValue
+     * @return {?}
+     */
+    convertDateToUserFormatString(dateValue) {
+        /** @type {?} */
+        let returnDate = '';
+        if (dateValue && dateValue != null) {
+            /** @type {?} */
+            let year = dateValue.substring(6, 10);
+            /** @type {?} */
+            let month = dateValue.substring(3, 5);
+            /** @type {?} */
+            let day = dateValue.substring(0, 2);
+            return `${year}${month}${day}`;
+        }
+        return returnDate;
+    }
+    /**
+     * @param {?} dateValue
+     * @param {?} userFormat
+     * @return {?}
+     */
+    dateLostFocus(dateValue, userFormat) {
+        /** @type {?} */
+        var format = userFormat.replace('YYYY', 'yy').replace('yyyy', 'yy');
+        /** @type {?} */
+        var format1 = format.substr(0, 2).toUpperCase();
+        /** @type {?} */
+        var format2 = format.substr(3, 2).toUpperCase();
+        /** @type {?} */
+        var format3 = format.substr(6, 4).toUpperCase();
+        /** @type {?} */
+        var sDateSeparator = format.substr(2, 1);
+        /** @type {?} */
+        var iDayPos = 0;
+        /** @type {?} */
+        var iMonthPos = 0;
+        /** @type {?} */
+        var d = new Date(1999, 11, 22);
+        /** @type {?} */
+        var s = d.toLocaleString();
+        /** @type {?} */
+        var sRet = '';
+        /** @type {?} */
+        var sDate = dateValue;
+        if (sDate == '') {
+            return '';
+        }
+        if (sDate.length == 4 && sDate.indexOf('/') == -1) {
+            sDate = '0' + sDate.substr(0, 1) + '/' + '0' + sDate.substr(1, 1) + '/' + sDate.substr(2, 2);
+        }
+        else if (sDate.length == 6 && sDate.indexOf('/') == -1) {
+            sDate = sDate.substr(0, 2) + '/' + sDate.substr(2, 2) + '/' + sDate.substr(4, 4);
+        }
+        else if (sDate.length == 8 && sDate.indexOf('/') == -1) {
+            if (format1 != 'YY') {
+                sDate = sDate.substr(0, 2) + '/' + sDate.substr(2, 2) + '/' + sDate.substr(4, 4);
+            }
+            else {
+                if (format2 == 'MM' || format2 == 'mm')
+                    sDate = sDate.substr(0, 4) + '/' + sDate.substr(4, 2) + '/' + sDate.substr(6, 2);
+                else
+                    sDate = sDate.substr(0, 4) + '/' + sDate.substr(6, 2) + '/' + sDate.substr(4, 2);
+            }
+        }
+        else if (sDate.length == 10 && sDate.indexOf('/') == -1) {
+            /** @type {?} */
+            var re = new RegExp('\\' + sDateSeparator, 'g');
+            /** @type {?} */
+            var stringSep = '/';
+            sDate = sDate.replace(re, stringSep);
+        }
+        /** @type {?} */
+        var iMonth = 0;
+        /** @type {?} */
+        var iDay = 0;
+        /** @type {?} */
+        var iYear = 0;
+        /** @type {?} */
+        var monthDays = new Array(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+        iDayPos = s.indexOf('22');
+        iMonthPos = s.indexOf('11');
+        sDateSeparator = '/';
+        /** @type {?} */
+        var sArr = sDate.split(sDateSeparator);
+        /** @type {?} */
+        var dArr = new Array();
+        if (sArr.length == 3) {
+            //Rakhel - Modified for ML - Start
+            if (format1.substring(0, 1) === 'D') {
+                dArr[1] = new String(parseInt(sArr[0], 10));
+                if (format3.substring(0, 1) === 'Y') {
+                    // ddmmyy
+                    dArr[0] = new String(parseInt(sArr[1], 10));
+                    dArr[2] = new String(parseInt(sArr[2], 10));
+                }
+                else {
+                    //ddyymm
+                    dArr[0] = new String(parseInt(sArr[2], 10));
+                    dArr[2] = new String(parseInt(sArr[1], 10));
+                }
+            }
+            if (format1.substring(0, 1) === 'M') {
+                dArr[0] = new String(parseInt(sArr[0], 10));
+                if (format3.substring(0, 1) === 'Y') {
+                    // mmddyy
+                    dArr[1] = new String(parseInt(sArr[1], 10));
+                    dArr[2] = new String(parseInt(sArr[2], 10));
+                }
+                else {
+                    //mmyydd
+                    dArr[1] = new String(parseInt(sArr[2], 10));
+                    dArr[2] = new String(parseInt(sArr[1], 10));
+                }
+            }
+            if (format1.substring(0, 1) === 'Y') {
+                dArr[2] = new String(parseInt(sArr[0], 10));
+                if (format3.substring(0, 1) === 'M') {
+                    // yyddmm
+                    dArr[1] = new String(parseInt(sArr[1], 10));
+                    dArr[0] = new String(parseInt(sArr[2], 10));
+                }
+                else {
+                    //yymmdd
+                    dArr[1] = new String(parseInt(sArr[2], 10));
+                    dArr[0] = new String(parseInt(sArr[1], 10));
+                }
+            }
+            dArr[2] = this.Get4DigitYear(dArr[2]);
+            /** @type {?} */
+            var valid = true;
+            if (dArr[0] < 1 || dArr[0] > 12)
+                valid = false;
+            else if (dArr[1] < 1 || dArr[1] > 31)
+                valid = false;
+            else if (dArr[2] < 1900 || dArr[2] > 9999)
+                valid = false;
+            else if ((dArr[0] == 4 || dArr[0] == 6 || dArr[0] == 9 || dArr[0] == 11) && dArr[1] > 30)
+                valid = false;
+            else if (dArr[0] == 2 && (dArr[2] % 400 == 0 || dArr[2] % 4 == 0) && dArr[2] % 100 != 0 && dArr[1] > 29)
+                valid = false;
+            else if (dArr[0] == 2 && dArr[2] % 100 == 0 && dArr[1] > 29)
+                valid = false;
+            if (!valid || (dateValue instanceof Date && dateValue.getFullYear() < 1990)) {
+                /** @type {?} */
+                var msg = 'Please enter a valid date greater than or equal to ' + this.datePipe.transform(new Date(1900, 0, 1), userFormat);
+                this.messageService.Error(msg);
+                return '';
+            }
+            /** @type {?} */
+            var inst = Object();
+            inst.currentDay = parseInt(dArr[1]);
+            inst.currentMonth = parseInt(dArr[0]) - 1;
+            inst.currentYear = parseInt(dArr[2]);
+            if (isNaN(inst.currentDay) || isNaN(inst.currentMonth) || isNaN(inst.currentYear)) {
+                return '';
+            }
+            if (inst.currentDay < 10) {
+                inst.currentDay = '0' + inst.currentDay;
+            }
+            if (inst.currentMonth < 10) {
+                inst.currentMonth = '0' + inst.currentMonth;
+            }
+            /** @type {?} */
+            var newDate = new Date(inst.currentYear, inst.currentMonth, inst.currentDay);
+            /** @type {?} */
+            var dateStr = this.datePipe.transform(newDate, userFormat);
+            return dateStr;
+        }
+        else {
+            return '';
+        }
+    }
+    /**
+     * @private
+     * @param {?} sInputYear
+     * @return {?}
+     */
+    Get4DigitYear(sInputYear) {
+        /** @type {?} */
+        var sGuessedYear = sInputYear;
+        /** @type {?} */
+        var dCurrentDate = this.getSystemOverrideDate();
+        //var dCurrentDate = new Date();
+        /** @type {?} */
+        var iCurrentYear = dCurrentDate.getFullYear();
+        /** @type {?} */
+        var sCurrentYear = new String(iCurrentYear);
+        if (sInputYear.length == 1) {
+            sInputYear = '0' + sInputYear;
+        }
+        if (sInputYear.length < 3) {
+            sGuessedYear = sCurrentYear.substr(0, 4 - sInputYear.length) + sInputYear;
+            /** @type {?} */
+            var iGuessedYear = parseInt(sGuessedYear);
+            if (iGuessedYear - iCurrentYear > 20) {
+                iGuessedYear = iGuessedYear - 100;
+                sGuessedYear = new String(iGuessedYear);
+            }
+        }
+        return sGuessedYear;
+    }
+    /**
+     * @return {?}
+     */
+    getSystemOverrideDate() {
+        /** @type {?} */
+        var dCurrentDateTime = new Date();
+        /** @type {?} */
+        let sSystemDate = this._localStorageService.get('systemOverrideDate');
+        if (!sSystemDate) {
+            return dCurrentDateTime;
+        }
+        else {
+            /** @type {?} */
+            var overrideDate = new Date(sSystemDate.toString());
+            if (!(overrideDate instanceof Date && overrideDate)) {
+                return dCurrentDateTime;
+            }
+            else {
+                /** @type {?} */
+                var _dSystemDate = new Date(sSystemDate.toString());
+                _dSystemDate.setHours(dCurrentDateTime.getHours());
+                _dSystemDate.setMinutes(dCurrentDateTime.getMinutes());
+                _dSystemDate.setSeconds(dCurrentDateTime.getSeconds());
+                _dSystemDate.setMilliseconds(dCurrentDateTime.getMilliseconds());
+                return _dSystemDate;
+            }
+        }
+    }
+}
+Helper$1.decorators = [
+    { type: Injectable, args: [{
+                providedIn: 'root'
+            },] }
+];
+/** @nocollapse */
+Helper$1.ctorParameters = () => [
+    { type: ConfigurationsetupService },
+    { type: MessageService },
+    { type: DatePipe },
+    { type: LocalStorageService },
+    { type: Helper$1 }
+];
+/** @nocollapse */ Helper$1.ngInjectableDef = ɵɵdefineInjectable({ factory: function Helper_Factory() { return new Helper$1(ɵɵinject(ConfigurationsetupService), ɵɵinject(MessageService), ɵɵinject(DatePipe), ɵɵinject(LocalStorageService), ɵɵinject(Helper$1)); }, token: Helper$1, providedIn: "root" });
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    Helper$1.prototype.config;
+    /**
+     * @type {?}
+     * @private
+     */
+    Helper$1.prototype.messageService;
+    /**
+     * @type {?}
+     * @private
+     */
+    Helper$1.prototype.datePipe;
+    /**
+     * @type {?}
+     * @private
+     */
+    Helper$1.prototype._localStorageService;
+    /**
+     * @type {?}
+     * @private
+     */
+    Helper$1.prototype.helpe;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/datepicker/datepicker.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+const moment$1 = moment_;
+class DatepickerComponent extends BaseComponent {
+    /**
+     * @param {?} config
+     * @param {?} messageService
+     * @param {?} datePipe
+     * @param {?} _localStorageService
+     * @param {?} helper
+     */
+    constructor(config, messageService, datePipe, _localStorageService, helper) {
+        super();
+        this.config = config;
+        this.messageService = messageService;
+        this.datePipe = datePipe;
+        this._localStorageService = _localStorageService;
+        this.helper = helper;
+        this.disabled = false;
+        this.view = 'month';
+        this.seletiondisabled = false;
+        this.startDate = new Date();
+        this.label = '';
+        this.iconSrc = '';
+        this.size = 'fillParent';
+        this.name = '';
+        this.disableRipple = false;
+        this.defaultDateChange = new EventEmitter();
+        this.dateOnBlur = new EventEmitter();
+        this.userDate = '';
+        this.onTouched = (/**
+         * @return {?}
+         */
+        () => { });
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        (val) => {
+        });
+        /** @type {?} */
+        const currentYear = new Date().getFullYear();
+        this.min = new Date(1900, 0, 1);
+        this.max = new Date(currentYear + 100, 11, 31);
+    }
+    /**
+     * @return {?}
+     */
+    get Date() {
+        return this.userDate;
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    set Date(val) {
+        if (val && val != '') {
+            this.value = this.helper.dateLostFocus(val, this.userFormat); // "MM/DD/YYYY"
+            if (this.value == '') {
+                this.userDate = '';
+                this.value = null;
+            }
+            /** @type {?} */
+            let ustDate = '';
+            if (this.value && this.value != null) {
+                if (this.userFormat == 'dd/MM/yyyy' || this.userFormat == "dd-MM-yyyy" || this.userFormat == 'dd.MM.yyyy') {
+                    ustDate = this.helper.convertDateToUserFormatString(this.value);
+                }
+                else {
+                    ustDate = this.helper.convertDateToUserFormat(new Date(this.value));
+                }
+            }
+            this.userDate = ustDate; // "plain"
+            //this.defaultDateChange.emit(ustDate);
+            //this.dateOnBlur.emit(ustDate);
+        }
+        else {
+            this.value = null;
+            this.userDate = '';
+        }
+    }
+    /**
+     * @return {?}
+     */
+    get format() {
+        return this._format;
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    set format(val) {
+        this._format = val;
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+        this.userFormat = (this._format && this._format != '') ? this._format : 'MM/dd/yyyy';
+        //this.config.configservice.Settings.userlocal['dateFormat'];
+        this._format = this.userFormat;
+        //this.userIgnoreSsnChecking = this.config.configservice.Settings.userlocal['ignoreSSNChecking'];
+        //this.userCulture = this.config.configservice.Settings.userlocal['culture'];
+    }
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
+    onKeyPress($event) {
+        /** @type {?} */
+        var keyCode = $event.keyCode || $event.charCode;
+        /** @type {?} */
+        var value = String.fromCharCode(keyCode);
+        if (!$event.ctrlKey && !value.match(/^[0-9\/]+$/) && keyCode != 9 && keyCode != 37 &&
+            keyCode != 39 && keyCode != 8 && keyCode != 46 && keyCode != 35 && keyCode != 36) {
+            $event.preventDefault();
+        }
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    onBlurHandler(event) {
+        if (event != '' && event != null) {
+            this.Date = event;
+        }
+        else {
+            this.Date = '';
+        }
+        this.onChangeRegister(this.Date);
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    onChange(event) {
+        if (event.dateValue instanceof Date) {
+            this.Date = this.datePipe.transform(event.dateValue, this.userFormat);
+        }
+        else if (event.stringValue.length > 10) {
+            this.Date = event.stringValue.substring(0, 10);
+        }
+        else if (event.stringValue.length == 0) {
+            this.Date = '';
+        }
+        else {
+            this.value = event.stringValue;
+            this.onChangeRegister(this.Date);
+            return false;
+        }
+        this.onChangeRegister(this.Date);
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    writeValue(val) {
+        if (val && val != '') {
+            this.Date = this.helper.convertDateToControlFormat(val, this.userFormat);
+        }
+        else {
+            this.Date = null;
+        }
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnChange(fn) {
+        this.onChangeRegister = fn;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnTouched(fn) {
+        this.onTouched = fn;
+    }
+    /**
+     * @param {?} value
+     * @return {?}
+     */
+    setDisabledState(value) {
+        this.disabled = value;
+    }
+}
+DatepickerComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'dxc-claims-datepicker',
+                template: "<dxc-date  [format]='_format' [iconSrc]=\"iconSrc\" [name]=\"name\"\r\n[disabled]=\"disabled\" [required]=\"required\" \u00A0[disableRipple]=\"disableRipple\"\r\n[label]=\"label\" \r\n(keypress)=\"onKeyPress($event)\" [size]=\"size\" [value]='value'\r\n(onBlur)=\"onBlurHandler($event)\"\r\n(onInputChange)=\"onChange($event)\">\r\n</dxc-date>",
+                providers: [{
+                        provide: NG_VALUE_ACCESSOR,
+                        useExisting: forwardRef((/**
+                         * @return {?}
+                         */
+                        () => DatepickerComponent)),
+                        multi: true
+                    }],
+                styles: [""]
+            }] }
+];
+/** @nocollapse */
+DatepickerComponent.ctorParameters = () => [
+    { type: ConfigurationsetupService },
+    { type: MessageService },
+    { type: DatePipe },
+    { type: LocalStorageService },
+    { type: Helper$1 }
+];
+DatepickerComponent.propDecorators = {
+    disabled: [{ type: Input }],
+    view: [{ type: Input }],
+    seletiondisabled: [{ type: Input }],
+    startDate: [{ type: Input }],
+    min: [{ type: Input }],
+    max: [{ type: Input }],
+    label: [{ type: Input }],
+    iconSrc: [{ type: Input }],
+    required: [{ type: Input }],
+    size: [{ type: Input }],
+    name: [{ type: Input }],
+    disableRipple: [{ type: Input }],
+    arialabelledby: [{ type: Input }],
+    defaultDateChange: [{ type: Output }],
+    dateOnBlur: [{ type: Output }],
+    Date: [{ type: Input }],
+    format: [{ type: Input }]
+};
+if (false) {
+    /** @type {?} */
+    DatepickerComponent.prototype.disabled;
+    /** @type {?} */
+    DatepickerComponent.prototype.view;
+    /** @type {?} */
+    DatepickerComponent.prototype.seletiondisabled;
+    /** @type {?} */
+    DatepickerComponent.prototype.startDate;
+    /** @type {?} */
+    DatepickerComponent.prototype.min;
+    /** @type {?} */
+    DatepickerComponent.prototype.max;
+    /** @type {?} */
+    DatepickerComponent.prototype.label;
+    /** @type {?} */
+    DatepickerComponent.prototype.iconSrc;
+    /** @type {?} */
+    DatepickerComponent.prototype.required;
+    /** @type {?} */
+    DatepickerComponent.prototype.size;
+    /** @type {?} */
+    DatepickerComponent.prototype.name;
+    /** @type {?} */
+    DatepickerComponent.prototype.disableRipple;
+    /** @type {?} */
+    DatepickerComponent.prototype.arialabelledby;
+    /** @type {?} */
+    DatepickerComponent.prototype.defaultDateChange;
+    /** @type {?} */
+    DatepickerComponent.prototype.dateOnBlur;
+    /** @type {?} */
+    DatepickerComponent.prototype.userDate;
+    /** @type {?} */
+    DatepickerComponent.prototype.value;
+    /** @type {?} */
+    DatepickerComponent.prototype._format;
+    /** @type {?} */
+    DatepickerComponent.prototype.userFormat;
+    /** @type {?} */
+    DatepickerComponent.prototype.systemOverrideDate;
+    /** @type {?} */
+    DatepickerComponent.prototype.userCulture;
+    /** @type {?} */
+    DatepickerComponent.prototype.userIgnoreSsnChecking;
+    /** @type {?} */
+    DatepickerComponent.prototype.onTouched;
+    /** @type {?} */
+    DatepickerComponent.prototype.onChangeRegister;
+    /**
+     * @type {?}
+     * @private
+     */
+    DatepickerComponent.prototype.config;
+    /**
+     * @type {?}
+     * @private
+     */
+    DatepickerComponent.prototype.messageService;
+    /**
+     * @type {?}
+     * @private
+     */
+    DatepickerComponent.prototype.datePipe;
+    /**
+     * @type {?}
+     * @private
+     */
+    DatepickerComponent.prototype._localStorageService;
+    /**
+     * @type {?}
+     * @private
+     */
+    DatepickerComponent.prototype.helper;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/datepicker/datepicker.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+const ɵ0 = { appearance: 'fill' }, ɵ1 = AppDateFormat;
+class DatepickerModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: DatepickerModule
+        };
+    }
+}
+DatepickerModule.decorators = [
+    { type: NgModule, args: [{
+                declarations: [DatepickerComponent],
+                imports: [
+                    CommonModule,
+                    FormsModule,
+                    DxcDateModule
+                ],
+                exports: [DatepickerComponent],
+                providers: [DatePipe,
+                    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: ɵ0 },
+                    { provide: MAT_DATE_LOCALE, useValue: "en-GB" },
+                    {
+                        provide: DateAdapter,
+                        useClass: MomentDateAdapter,
+                        deps: [MAT_DATE_LOCALE]
+                    },
+                    { provide: MAT_DATE_FORMATS, useValue: ɵ1 }
+                ]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/textarea/textarea.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class TextareaComponent {
+    constructor() {
+        this.autosizeMaxRows = 5;
+        this.autosizeMinRows = 2;
+        this.textareaAutosize = true;
+        this.value = '';
+        this.valueChange = new EventEmitter();
+        this.disabled = false;
+        this.onTouched = (/**
+         * @return {?}
+         */
+        () => { });
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        (val) => { });
+        this.onChanges = (/**
+         * @param {?} value
+         * @return {?}
+         */
+        (value) => {
+            this.value = value;
+            this.valueChange.emit(value);
+            this.onChangeRegister(value);
+        });
+    }
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
+    onChanged($event) {
+        this.value = $event.target.value;
+        this.valueChange.emit(this.value);
+        this.onChangeRegister(this.value);
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    writeValue(val) {
+        this.value = val;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnChange(fn) {
+        this.onChangeRegister = fn;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnTouched(fn) {
+        this.onTouched = fn;
+    }
+    /**
+     * @param {?} boolv
+     * @return {?}
+     */
+    setDisabledState(boolv) {
+        this.disabled = boolv;
+    }
+}
+TextareaComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'dxc-claims-textarea',
+                template: "<mat-form-field>\r\n  <textarea matInput matTextareaAutosize [value]=\"value\" (input)=\"onChanged($event)\" [attr.id]=\"id\"\r\n    [matAutosizeMaxRows]=\"autosizeMaxRows\" [attr.maxlength]=\"maxLength\" [attr.aria-label]=\"label\" [attr.aria-labelledby]=\"arialabelledby\"\r\n    [disabled]=\"disabled\" [matAutosizeMinRows]=\"autosizeMinRows\" [matTextareaAutosize]=\"textareaAutosize\"></textarea>\r\n</mat-form-field>\r\n",
+                providers: [{
+                        provide: NG_VALUE_ACCESSOR,
+                        useExisting: forwardRef((/**
+                         * @return {?}
+                         */
+                        () => TextareaComponent)),
+                        multi: true
+                    }],
+                styles: [""]
+            }] }
+];
+/** @nocollapse */
+TextareaComponent.ctorParameters = () => [];
+TextareaComponent.propDecorators = {
+    id: [{ type: Input }],
+    autosizeMaxRows: [{ type: Input }],
+    autosizeMinRows: [{ type: Input }],
+    textareaAutosize: [{ type: Input }],
+    value: [{ type: Input }],
+    valueChange: [{ type: Output }],
+    arialabelledby: [{ type: Input }],
+    label: [{ type: Input }],
+    disabled: [{ type: Input }],
+    maxLength: [{ type: Input }]
+};
+if (false) {
+    /** @type {?} */
+    TextareaComponent.prototype.id;
+    /** @type {?} */
+    TextareaComponent.prototype.autosizeMaxRows;
+    /** @type {?} */
+    TextareaComponent.prototype.autosizeMinRows;
+    /** @type {?} */
+    TextareaComponent.prototype.textareaAutosize;
+    /** @type {?} */
+    TextareaComponent.prototype.value;
+    /** @type {?} */
+    TextareaComponent.prototype.valueChange;
+    /** @type {?} */
+    TextareaComponent.prototype.arialabelledby;
+    /** @type {?} */
+    TextareaComponent.prototype.label;
+    /** @type {?} */
+    TextareaComponent.prototype.disabled;
+    /** @type {?} */
+    TextareaComponent.prototype.maxLength;
+    /** @type {?} */
+    TextareaComponent.prototype.onTouched;
+    /** @type {?} */
+    TextareaComponent.prototype.onChangeRegister;
+    /** @type {?} */
+    TextareaComponent.prototype.onChanges;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/textarea/textarea.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class TextareaModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: TextareaModule
+        };
+    }
+}
+TextareaModule.decorators = [
+    { type: NgModule, args: [{
+                declarations: [TextareaComponent],
+                imports: [
+                    CommonModule,
+                    MatInputModule
+                ],
+                exports: [TextareaComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: lib/components/error-template.component.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -11027,8 +12042,12 @@ const ResourceRequest$1 = {
 /** @type {?} */
 const GridStateRequest$1 = {
     url: '',
+    methodtype: EMethod.GET
+};
+/** @type {?} */
+const UserGridRequest = {
+    url: '',
     methodtype: EMethod.GET,
-    params: new HttpParams().set('gridId', 'codelookuptext1').set('start', '0')
 };
 class AssureCrudTableComponent {
     /**
@@ -11039,8 +12058,11 @@ class AssureCrudTableComponent {
      * @param {?} confirmationDialogService
      * @param {?} config
      * @param {?} crudHelper
+     * @param {?} elRef
+     * @param {?} dateHelper
+     * @param {?} _localStorageService
      */
-    constructor(fb, dialog, helper, messageService, confirmationDialogService, config, crudHelper) {
+    constructor(fb, dialog, helper, messageService, confirmationDialogService, config, crudHelper, elRef, dateHelper, _localStorageService) {
         this.fb = fb;
         this.dialog = dialog;
         this.helper = helper;
@@ -11048,6 +12070,9 @@ class AssureCrudTableComponent {
         this.confirmationDialogService = confirmationDialogService;
         this.config = config;
         this.crudHelper = crudHelper;
+        this.elRef = elRef;
+        this.dateHelper = dateHelper;
+        this._localStorageService = _localStorageService;
         this.allowpagination = false;
         this.allowserverSideRequest = false;
         this.isAddRequired = false;
@@ -11070,13 +12095,16 @@ class AssureCrudTableComponent {
         this.fieldsType = EFieldsType;
         this.isUnSavedData = false;
         this.gridStateRequest = GridStateRequest$1;
+        this.userGridStateRequest = GridStateRequest$1;
         this.resourceRequest = ResourceRequest$1;
+        this.lookupResourceRequest = ResourceRequest$1;
         this.lookupMode = Mode;
         this.GridModeValues = GridMode;
         this.lookupType = ELookupType;
         this.distributionValue = { id: 0, desc: '', shortCode: '', table: '' };
         this.isEditForm = false;
         this.fieldOptions = List();
+        this.userGridRequest = UserGridRequest;
         this.reload = (/**
          * @return {?}
          */
@@ -11100,13 +12128,13 @@ class AssureCrudTableComponent {
         () => {
             if (this.isAddRequired) {
                 this.isEditForm = false;
-                if (Object.keys(this.crudOpertaionForm.controls).length) {
+                if (Object.keys(this.claimsForm.controls).length) {
                     return;
                 }
                 /** @type {?} */
                 let crudFormModel = {};
                 crudFormModel[this.uniqueIdentifier] = "";
-                this.crudOpertaionForm = this.fb.group({});
+                this.claimsForm = this.fb.group({});
                 this.editableFields.forEach((/**
                  * @param {?} col
                  * @return {?}
@@ -11115,38 +12143,56 @@ class AssureCrudTableComponent {
                     if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
                         if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
                             crudFormModel[col.valueProperty] = 0;
-                            this.crudOpertaionForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
+                            this.claimsForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
                         }
                         else {
                             crudFormModel[col.name] = '';
                             if (col.fieldType == this.fieldsType.dropdown) {
                                 crudFormModel[((/** @type {?} */ (col))).viewValue] = '';
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
                                 if (((/** @type {?} */ (col))).isApplyChangeEvent) {
                                     /** @type {?} */
                                     const control = (/** @type {?} */ (col));
                                     /** @type {?} */
                                     const formControlUpdater = this.formControlUpdater;
-                                    this.crudOpertaionForm.get(col.name).valueChanges.subscribe((/**
+                                    this.claimsForm.get(col.name).valueChanges.subscribe((/**
                                      * @param {?} data
                                      * @return {?}
                                      */
                                     (data) => {
                                         this.onChangeRegister(this.dataSource.data);
-                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableColumns, data: data, control: control, form: this.crudOpertaionForm });
+                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
                                     }));
                                 }
                             }
                             else if (col.fieldType == this.fieldsType.checkbox) {
-                                this.crudOpertaionForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
+                            }
+                            else if (col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.userLookup) {
+                                crudFormModel[col.name] = {};
+                                this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
+                                if (((/** @type {?} */ (col))).isApplyChangeEvent) {
+                                    /** @type {?} */
+                                    const control = (/** @type {?} */ (col));
+                                    /** @type {?} */
+                                    const formControlUpdater = this.formControlUpdater;
+                                    this.claimsForm.get(col.name).valueChanges.subscribe((/**
+                                     * @param {?} data
+                                     * @return {?}
+                                     */
+                                    (data) => {
+                                        this.onChangeRegister(this.dataSource.data);
+                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
+                                    }));
+                                }
                             }
                             else {
-                                this.crudOpertaionForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
+                                this.claimsForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
                             }
                         }
                     }
                 }));
-                this.registerFormValueChange(this.crudOpertaionForm);
+                this.registerFormValueChange(this.claimsForm);
                 /** @type {?} */
                 const data = this.dataSource.data;
                 data.unshift(crudFormModel);
@@ -11154,6 +12200,7 @@ class AssureCrudTableComponent {
                 this.dataSource.data = [...data];
                 this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
             }
+            this.setFocus();
         });
         this.deleteRow = (/**
          * @param {?} row
@@ -11185,6 +12232,7 @@ class AssureCrudTableComponent {
                                 this.data = [...this.dataSource.data];
                                 this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
                                 this.messageService.Success(this.resource.deleteSuccess);
+                                this.searchInput.nativeElement.focus();
                             }
                             else {
                                 this.messageService.Error(response);
@@ -11198,7 +12246,8 @@ class AssureCrudTableComponent {
                 this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
                 this.onChangeRegister(this.dataSource.data);
                 // After Delete Event Emitter
-                this.formControlUpdater.emit({ action: EAction.DELETE, columns: this.editableColumns, data: row });
+                this.formControlUpdater.emit({ action: EAction.DELETE, columns: this.editableFields, data: row });
+                this.searchInput.nativeElement.focus();
             }
         });
         this.removeRowFromDataSource = (/**
@@ -11218,18 +12267,26 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (row) => {
-            if (this.crudOpertaionForm.invalid) {
+            if (this.claimsForm.invalid) {
+                Object.values(this.claimsForm.controls).forEach((/**
+                 * @param {?} control
+                 * @return {?}
+                 */
+                control => {
+                    if (control.errors && control.errors.required)
+                        control.markAsTouched();
+                }));
                 return false;
             }
             // Befor Save Event Emitter
             /** @type {?} */
             let objDataToEmit = {
                 action: EAction.BEFORESAVE,
-                columns: this.editableColumns,
-                data: this.crudOpertaionForm.getRawValue(),
+                columns: this.editableFields,
+                data: this.claimsForm.getRawValue(),
                 error: { isError: false, msg: "" },
-                form: this.crudOpertaionForm,
-                control: this.editableColumns.get(0)
+                form: this.claimsForm,
+                control: this.editableFields.get(0)
             };
             this.formControlUpdater.emit(objDataToEmit);
             if (!objDataToEmit.error.isError) {
@@ -11254,7 +12311,7 @@ class AssureCrudTableComponent {
                 (col) => {
                     if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase() && col.visible != false) {
                         /** @type {?} */
-                        let row = this.crudOpertaionForm.getRawValue();
+                        let row = this.claimsForm.getRawValue();
                         if (col.fieldType == EFieldsType.dropdown) {
                             /** @type {?} */
                             let dropdownFieldProp = ((/** @type {?} */ (col)));
@@ -11266,6 +12323,18 @@ class AssureCrudTableComponent {
                             option => { return option.value == row[dropdownFieldProp.name]; }));
                             this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
                             this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
+                        }
+                        else if (col.fieldType == EFieldsType.codeLookup) {
+                            this.expandedElement[col.name] = row[col.name];
+                            this.expandedElement[col.label] = row[col.name].shortCode + " " + row[col.name].desc;
+                        }
+                        else if (col.fieldType == EFieldsType.userLookup) {
+                            this.expandedElement[col.name] = row[col.name];
+                            this.expandedElement[col.label] = row[col.name].name;
+                            this.expandedElement[col.valueProperty] = row[col.name].id;
+                        }
+                        else if (col.fieldType == EFieldsType.dxcDate) {
+                            this.expandedElement[col.name] = this.dateHelper.convertDateToControlFormat(row[col.name], ((/** @type {?} */ (col))).format);
                         }
                         else {
                             this.expandedElement[col.name] = row[col.name];
@@ -11293,14 +12362,16 @@ class AssureCrudTableComponent {
                      */
                     (response) => {
                         if (response == true) {
+                            this.claimsForm.markAsPristine();
+                            this.claimsForm.markAsUntouched();
                             if (selectedRowIndex > -1)
                                 this.dataSource.data = data;
                             else
                                 this.getData();
                             selectedRowIndex = -1;
                             // After save Event Emitter
-                            this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableColumns, data: this.expandedElement });
-                            this.messageService.Success(this.resource.saveSuccess);
+                            this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableFields, data: this.expandedElement });
+                            this.searchInput.nativeElement.focus();
                         }
                         else {
                             this.messageService.Error(response);
@@ -11308,16 +12379,17 @@ class AssureCrudTableComponent {
                     }));
                 }
                 else {
+                    this.onChangeRegister(data);
                     this.dataSource.data = data;
                     // After save Event Emitter
-                    this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableColumns, data: this.expandedElement });
+                    this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableFields, data: this.expandedElement });
+                    this.searchInput.nativeElement.focus();
                     // For save and continue future implementation
                     //this.addRow();
                 }
                 // for Save
                 this.expandedElement = null;
-                this.onChangeRegister(data);
-                this.crudOpertaionForm = this.fb.group({});
+                this.claimsForm = this.fb.group({});
             }
             else {
                 this.messageService.Error(objDataToEmit.error.msg);
@@ -11331,7 +12403,7 @@ class AssureCrudTableComponent {
          */
         (row) => {
             this.expandedElement = null;
-            this.crudOpertaionForm = this.fb.group({});
+            this.claimsForm = this.fb.group({});
             if (!this.isEditForm) {
                 /** @type {?} */
                 let dataDef = [...this.dataSource.data];
@@ -11359,7 +12431,7 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (index, row) => {
-            if (Object.keys(this.crudOpertaionForm.controls).length) {
+            if (Object.keys(this.claimsForm.controls).length) {
                 /** @type {?} */
                 let dataDef = [...this.dataSource.data];
                 dataDef.splice(0, 1);
@@ -11368,9 +12440,9 @@ class AssureCrudTableComponent {
             this.isEditForm = true;
             this.selectedRowIndex = this.dataSource.filteredData.indexOf(row);
             this.expandedElement = this.expandedElement === row ? null : row;
-            this.crudOpertaionForm = this.fb.group({});
+            this.claimsForm = this.fb.group({});
             if (!(this.expandedElement === null)) {
-                this.crudOpertaionForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
+                this.claimsForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
                 this.editableFields.forEach((/**
                  * @param {?} col
                  * @return {?}
@@ -11379,31 +12451,43 @@ class AssureCrudTableComponent {
                     if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
                         if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
                             this.expandedElement[col.valueProperty] = 0;
-                            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                            this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
                         }
                         else {
-                            this.expandedElement[col.name] = this.expandedElement[col.name];
+                            if (col.fieldType == this.fieldsType.codeLookup && !(this.expandedElement[col.name] instanceof Object)) {
+                                this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
+                            }
+                            else
+                                this.expandedElement[col.name] = this.expandedElement[col.name];
                             if (col.fieldType == this.fieldsType.dropdown) {
                                 this.expandedElement[((/** @type {?} */ (col))).viewValue] = this.expandedElement[((/** @type {?} */ (col))).viewValue];
                             }
-                            this.crudOpertaionForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                            if (col.fieldType == this.fieldsType.dxcDate) {
+                                /** @type {?} */
+                                let date = this.dateHelper.convertDateToUserFormat(new Date(this.expandedElement[col.name]));
+                                this.claimsForm.addControl(col.name, new FormControl(date, (col.required && col.required == true) ? Validators.required : null));
+                            }
+                            else {
+                                this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                            }
                         }
                     }
                 }));
                 this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
             }
-            this.registerFormValueChange(this.crudOpertaionForm);
+            this.registerFormValueChange(this.claimsForm);
             // Edit Event dispatcher
             /** @type {?} */
             let objDataToEmit = {
                 action: EAction.EDIT,
-                columns: this.editableColumns,
+                columns: this.editableFields,
                 data: this.expandedElement,
                 error: { isError: false, msg: "" },
-                form: this.crudOpertaionForm,
-                control: this.editableColumns.get(0)
+                form: this.claimsForm,
+                control: this.editableFields.get(0)
             };
             this.formControlUpdater.emit(objDataToEmit);
+            this.setFocus();
         });
         this.bindOptions = (/**
          * @return {?}
@@ -11411,8 +12495,17 @@ class AssureCrudTableComponent {
         () => {
             this.displayedColumns = this.columns;
             //this.editableFields = this.editableColumns;
-            this.editableFields = this.fieldOptions;
-            this.crudOpertaionForm = this.fb.group({});
+            this.editableFields = this.fieldOptions.map((/**
+             * @param {?} obj
+             * @return {?}
+             */
+            obj => (Object.assign({}, obj))));
+            this.editableColumns = this.fieldOptions.map((/**
+             * @param {?} obj
+             * @return {?}
+             */
+            obj => (Object.assign({}, obj))));
+            this.claimsForm = this.fb.group({});
             if (this.sourceRequest) {
                 this.getData();
             }
@@ -11440,7 +12533,7 @@ class AssureCrudTableComponent {
              * @return {?}
              */
             (response) => {
-                this.dataSource.data = response;
+                this.dataSource.data = response._embedded[this.dataNodeName];
                 this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
             }));
         });
@@ -11449,6 +12542,29 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (data) => { });
+        this.isToShowRow = (/**
+         * @param {?} index
+         * @param {?} row
+         * @return {?}
+         */
+        (index, row) => {
+            if (!(row[this.uniqueColumn])) {
+                return false;
+            }
+            return true;
+        });
+        this.setFocus = (/**
+         * @return {?}
+         */
+        () => {
+            setTimeout((/**
+             * @return {?}
+             */
+            () => {
+                this.elRef.nativeElement.querySelector('#saveBtn').focus();
+            }), 0);
+        });
+        this.userName = this._localStorageService.get('userName');
         /** @type {?} */
         let url = '';
         /** @type {?} */
@@ -11457,9 +12573,21 @@ class AssureCrudTableComponent {
         url = server + '/' + baseGridStatePath.replace('{gridid}', 'codelookuptextnew');
         this.gridStateRequest.url = url;
         url = '';
+        url = server + '/' + baseGridStatePath.replace('{gridid}', 'userlookuptextnew');
+        this.userGridStateRequest.url = url;
+        url = '';
         server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
         url = server + '/' + baseResourcePath.replace('{pageid}', '9112');
         this.resourceRequest.url = url;
+        url = '';
+        url = server + '/' + baseResourcePath.replace('{pageid}', '559');
+        this.lookupResourceRequest.url = url;
+        url = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        url = server + '/' + baseUsersPath;
+        this.userGridRequest.url = url;
+        this.userGridRequest.params = new HttpParams()
+            .set('start', '0');
     }
     /**
      * @return {?}
@@ -11484,6 +12612,7 @@ class AssureCrudTableComponent {
         this.dataSource.data = [];
         this.globalResource = this.config.configservice.Resource;
         this.saveIconName = this.createRequest ? 'save' : 'done';
+        this.uniqueColumn = this.uniqueIdentifier;
     }
     /**
      * @return {?}
@@ -11599,7 +12728,7 @@ class AssureCrudTableComponent {
     writeValue(val) {
         this.displayedColumns = this.columns;
         this.editableFields = this.editableColumns;
-        this.crudOpertaionForm = this.fb.group({});
+        this.claimsForm = this.fb.group({});
         if (this.sourceRequest) {
             this.getData();
         }
@@ -11610,7 +12739,7 @@ class AssureCrudTableComponent {
             this.loaded = true;
             this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
         }
-        this.fieldOptions = this.editableColumns.map((/**
+        this.fieldOptions = this.editableFields.map((/**
          * @param {?} obj
          * @return {?}
          */
@@ -11648,29 +12777,28 @@ class AssureCrudTableComponent {
      * @return {?}
      */
     registerFormValueChange(formGroup) {
-        if (!this.createRequest) {
-            formGroup.valueChanges.subscribe((/**
-             * @return {?}
-             */
-            () => {
-                /** @type {?} */
-                let objDataToEmit = {
-                    action: EAction.FORMDIRTY,
-                    columns: this.editableColumns,
-                    data: this.crudOpertaionForm.getRawValue(),
-                    error: { isError: false, msg: "" },
-                    form: this.crudOpertaionForm,
-                    control: this.editableColumns.get(0)
-                };
-                this.formControlUpdater.emit(objDataToEmit);
-            }));
-        }
+        formGroup.valueChanges.subscribe((/**
+         * @return {?}
+         */
+        () => {
+            /** @type {?} */
+            let objDataToEmit = {
+                action: EAction.FORMDIRTY,
+                columns: this.editableFields,
+                data: this.claimsForm.getRawValue(),
+                error: { isError: false, msg: "" },
+                form: this.claimsForm,
+                control: this.editableFields.get(0)
+            };
+            this.formControlUpdater.emit(objDataToEmit);
+            this.onChangeRegister(this.dataSource.data);
+        }));
     }
 }
 AssureCrudTableComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-crud-table',
-                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > \r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container button-margin\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td tabindex=\"0\" mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{element[column]}} {{j}}</p>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"crudOpertaionForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button iconname=\"{{this.saveIconName}}\" [title]=\"this.saveIconName ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a href=\"javascript:void(0);\" [matTooltip]=\"globalResource.close\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4\"\r\n              (click)=\"closeExpandRow(element)\" >\r\n              <span class=\"closeIcon ng-star-inserted\"><svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"\r\n                  xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path\r\n                    d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\">\r\n                  </path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg></span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput formControlName=\"{{editField.name}}\" [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" [formControlName]=\"editField.name\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-date formControlName=\"{{editField.name}}\" iconSrc=\"editField.iconSrc\" value=\"\" format=\"{{editField.format}}\" [attr.aria-disabled]=\"editField.disabled\" size=\"fillParent\" [className]=\"crudOpertaionForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-date>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [text]=\"resource[editField.label]\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"crudOpertaionForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"crudOpertaionForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns;\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
+                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef > \r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container button-margin\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td  mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus\">\r\n      <p tabindex=\"0\" *ngIf=\"(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')\">\r\n        {{element[column]}} {{j}}\r\n      </p>\r\n      <button aria-label=\"true\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'\">\r\n        <mat-icon class=\"green-icon\">check</mat-icon>\r\n      </button>\r\n      <button tabindex=\"0\" aria-label=\"false\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'\">\r\n        <mat-icon class=\"red-icon\">close</mat-icon>\r\n      </button>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container button-margin\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" [title]=\"globalResource.lookupTooltipEdit\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"claimsForm\" (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"group-button\">\r\n            <div>\r\n              <dxc-claims-button name=\"saveBtn\" iconname=\"{{saveIconName}}\" [title]=\"saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <a role=\"button\" href=\"javascript:void(0);\"  [matTooltip]=\"globalResource.closes\" class=\"tpa-closeicon-border icon-dxc icon-dxc-border icon-primary float-left ml-4\" (click)=\"closeExpandRow(element)\">\r\n              <span class=\"closeIcon ng-star-inserted\">\r\n                <svg height=\"24\" viewBox=\"0 0 24 24\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\">\r\n                  <path d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"></path>\r\n                  <path d=\"M0 0h24v24H0z\" fill=\"none\"></path>\r\n                </svg>\r\n              </span>\r\n            </a>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" formControlName=\"{{editField.name}}\"  [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown arialabelledby=\"cl_{{editField.name}}\" sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" formControlName=\"{{editField.name}}\" [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-datepicker arialabelledby=\"cl_{{editField.name}}\" [label]=\"resource[editField.label]\" [format]=\"editField.format\" id=\"{{editField.name}}\" [required]=\"editField.required\" disableRipple=\"true\" view=\"multi-year\" \r\n                      [iconSrc]=\"editField.iconSrc\" formControlName=\"{{editField.name}}\"></dxc-claims-datepicker>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.userLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" id=\"lbl_{{editField.name}}\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-user-lookup [label]=\"resource[editField.label]\" [userlookupoptions]=\"editField.userLookupOptions\"\r\n                      id=\"{{editField.name}}\" [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [usergridrequest]=\"userGridRequest\" \r\n                      [lookupresourcerequest]=\"lookupResourceRequest\" [usergridstaterequest]=\"userGridStateRequest\" \r\n                      [resourcerequest]=\"resourceRequest\" formControlName=\"{{editField.name}}\">\r\n                    </dxc-claims-user-lookup>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textArea\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textarea  id=\"{{editField.id}}\" formControlName=\"{{editField.name}}\"  \r\n                    [attr.aria-disabled]=\"editField.disabled\" autosizeMaxRows=\"{{editField.autosizeMaxRows}}\" maxLength={{editField.maxLength}}\r\n                    autosizeMinRows=\"{{editField.autosizeMinRows}}\" textareaAutosize=\"{{editField.textareaAutosize}}\">\r\n                    </dxc-claims-textarea>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"claimsForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"claimsForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns; when:isToShowRow\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
                 providers: [CrudTableService, {
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -11686,7 +12814,7 @@ AssureCrudTableComponent.decorators = [
                         transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
                     ]),
                 ],
-                styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative!important}.form-width{width:100%}.form-height{max-height:290px}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;width:10%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:5px;height:5px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}td.mat-cell:last-of-type,td.mat-footer-cell:last-of-type,th.mat-header-cell:last-of-type{padding-right:2%}"]
+                styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative!important}.form-width{width:100%}.form-height{max-height:290px}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;width:10%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:5px;height:5px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}td.mat-cell:last-of-type,td.mat-footer-cell:last-of-type,th.mat-header-cell:last-of-type{padding-right:2%}.cellIcon{border:none;background:0 0}.green-icon{color:green}.red-icon{color:red}"]
             }] }
 ];
 /** @nocollapse */
@@ -11697,7 +12825,10 @@ AssureCrudTableComponent.ctorParameters = () => [
     { type: MessageService },
     { type: ConfirmationDialogService },
     { type: ConfigurationsetupService },
-    { type: CrudGridHelper }
+    { type: CrudGridHelper },
+    { type: ElementRef },
+    { type: Helper$1 },
+    { type: LocalStorageService }
 ];
 AssureCrudTableComponent.propDecorators = {
     data: [{ type: Input }],
@@ -11720,13 +12851,15 @@ AssureCrudTableComponent.propDecorators = {
     isDeleteRequired: [{ type: Input }],
     uniqueIdentifier: [{ type: Input }],
     resource: [{ type: Input }],
+    dataNodeName: [{ type: Input }],
     action: [{ type: Output }],
     customColumnRenderer: [{ type: Output }],
     formControlUpdater: [{ type: Output }],
     stateChange: [{ type: Output }],
     state: [{ type: Input }],
     paginator: [{ type: ViewChild, args: [MatPaginator, { static: false },] }],
-    sort: [{ type: ViewChild, args: [MatSort, { static: false },] }]
+    sort: [{ type: ViewChild, args: [MatSort, { static: false },] }],
+    searchInput: [{ type: ViewChild, args: ['search', { static: true },] }]
 };
 if (false) {
     /** @type {?} */
@@ -11770,6 +12903,8 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.resource;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.dataNodeName;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.action;
     /** @type {?} */
     AssureCrudTableComponent.prototype.customColumnRenderer;
@@ -11782,7 +12917,9 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.sort;
     /** @type {?} */
-    AssureCrudTableComponent.prototype.crudOpertaionForm;
+    AssureCrudTableComponent.prototype.searchInput;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.claimsForm;
     /** @type {?} */
     AssureCrudTableComponent.prototype.displayedColumns;
     /** @type {?} */
@@ -11820,7 +12957,11 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.gridStateRequest;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.userGridStateRequest;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.resourceRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.lookupResourceRequest;
     /** @type {?} */
     AssureCrudTableComponent.prototype.lookupMode;
     /** @type {?} */
@@ -11839,6 +12980,12 @@ if (false) {
     AssureCrudTableComponent.prototype.tableHeight;
     /** @type {?} */
     AssureCrudTableComponent.prototype.saveIconName;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.uniqueColumn;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.userGridRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.userName;
     /** @type {?} */
     AssureCrudTableComponent.prototype.reload;
     /** @type {?} */
@@ -11866,6 +13013,10 @@ if (false) {
     AssureCrudTableComponent.prototype.getData;
     /** @type {?} */
     AssureCrudTableComponent.prototype.onBlur;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.isToShowRow;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.setFocus;
     /**
      * @type {?}
      * @private
@@ -11898,6 +13049,21 @@ if (false) {
      * @private
      */
     AssureCrudTableComponent.prototype.crudHelper;
+    /**
+     * @type {?}
+     * @private
+     */
+    AssureCrudTableComponent.prototype.elRef;
+    /**
+     * @type {?}
+     * @private
+     */
+    AssureCrudTableComponent.prototype.dateHelper;
+    /**
+     * @type {?}
+     * @private
+     */
+    AssureCrudTableComponent.prototype._localStorageService;
 }
 
 /**
@@ -11928,7 +13094,8 @@ CrudTableModule.decorators = [
                     ButtonModule,
                     TextinputModule,
                     DropdownModule,
-                    DxcDateModule,
+                    DatepickerModule,
+                    TextareaModule,
                     LabelModule,
                     LookupModule,
                     CheckboxModule
@@ -12566,7 +13733,13 @@ class SortByPipe {
         } // no array
         // no array
         /** @type {?} */
-        const valueArray = value.toArray();
+        let valueArray;
+        if (List.isList(value)) {
+            valueArray = value.toArray();
+        }
+        else {
+            valueArray = value;
+        }
         if (valueArray.length <= 1) {
             return value;
         }
@@ -12704,246 +13877,6 @@ ConfirmationDialogModule.decorators = [
 
 /**
  * @fileoverview added by tsickle
- * Generated from: lib/components/datepicker/datepicker.component.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-/** @type {?} */
-const moment = moment_;
-class DatepickerComponent {
-    constructor() {
-        this.disabled = false;
-        this.view = 'month';
-        this.seletiondisabled = false;
-        this.startDate = new Date();
-        this.label = '';
-        this.iconSrc = '';
-        this.size = 'fillParent';
-        this.name = '';
-        this.defaultDateChange = new EventEmitter();
-        this._format = 'DD/MM/YYYY';
-        this.userDate = moment(new Date('09092020')).format('DD/MM/YYYY');
-        this.onTouched = (/**
-         * @return {?}
-         */
-        () => { });
-        this.onChangeRegister = (/**
-         * @param {?} val
-         * @return {?}
-         */
-        (val) => {
-        });
-        /** @type {?} */
-        const currentYear = new Date().getFullYear();
-        this.min = new Date(currentYear - 100, 0, 1);
-        this.max = new Date(currentYear + 100, 11, 31);
-    }
-    /**
-     * @return {?}
-     */
-    get Date() {
-        return this.userDate;
-    }
-    /**
-     * @param {?} val
-     * @return {?}
-     */
-    set Date(val) {
-        this.userDate = (!val ? '' : val);
-        // this.value = this.convertDateToControlFormat(val);
-        this.defaultDateChange.emit(this.Date);
-    }
-    /**
-     * @return {?}
-     */
-    get format() {
-        return this._format;
-    }
-    /**
-     * @param {?} val
-     * @return {?}
-     */
-    set format(val) {
-        this._format = val;
-    }
-    /**
-     * @return {?}
-     */
-    ngOnInit() {
-    }
-    /**
-     * @param {?} event
-     * @return {?}
-     */
-    onChange(event) {
-        this.Date = event.stringValue;
-        // this.checkDate(event.dateValue);
-    }
-    /**
-     * @param {?} val
-     * @return {?}
-     */
-    writeValue(val) {
-        this.Date = val;
-    }
-    /**
-     * @param {?} fn
-     * @return {?}
-     */
-    registerOnChange(fn) {
-        this.onChangeRegister = fn;
-    }
-    /**
-     * @param {?} fn
-     * @return {?}
-     */
-    registerOnTouched(fn) {
-        this.onTouched = fn;
-    }
-    /**
-     * @param {?} value
-     * @return {?}
-     */
-    setDisabledState(value) {
-        this.disabled = value;
-    }
-    /**
-     * @private
-     * @param {?} date
-     * @return {?}
-     */
-    convertDateToControlFormat(date) {
-        /** @type {?} */
-        let returnDate = new Date();
-        if (date && date !== '') {
-            /** @type {?} */
-            const day = (date.substr(0, 2) === '' ? '00' : date.substr(0, 2));
-            /** @type {?} */
-            const month = (date.substr(2, 2) === '' ? '00' : date.substr(2, 2));
-            /** @type {?} */
-            const year = (date.substr(4, 4) === '' ? '0000' : date.substr(4, 4));
-            returnDate = new Date(parseInt(year), parseInt(month), parseInt(day), 0, 0, 0, 0);
-        }
-        return returnDate;
-    }
-    /**
-     * @private
-     * @param {?} dateValue
-     * @return {?}
-     */
-    convertDateToUserFormat(dateValue) {
-        /** @type {?} */
-        let returnDate = '';
-        if (dateValue && dateValue != null) {
-            /** @type {?} */
-            const month = dateValue.getMonth() < 10 ? '0' + dateValue.getMonth() : dateValue.getMonth();
-            /** @type {?} */
-            const day = dateValue.getDate() < 10 ? '0' + dateValue.getDate() : dateValue.getDate();
-            /** @type {?} */
-            const year = dateValue.getFullYear();
-            returnDate = `${day}${month}${year}`;
-        }
-        return returnDate;
-    }
-}
-DatepickerComponent.decorators = [
-    { type: Component, args: [{
-                selector: 'dxc-claims-datepicker',
-                template: "<dxc-date [format]='_format' [iconSrc]=\"iconSrc\" [name]=\"name\"\r\n[disabled]=\"disabled\" [required]=\"required\" [size]=\"size\" [value]='Date' (onInputChange)=\"onChange($event)\">\r\n</dxc-date>\r\n",
-                providers: [{
-                        provide: NG_VALUE_ACCESSOR,
-                        useExisting: forwardRef((/**
-                         * @return {?}
-                         */
-                        () => DatepickerComponent)),
-                        multi: true
-                    }],
-                styles: [""]
-            }] }
-];
-/** @nocollapse */
-DatepickerComponent.ctorParameters = () => [];
-DatepickerComponent.propDecorators = {
-    disabled: [{ type: Input }],
-    view: [{ type: Input }],
-    seletiondisabled: [{ type: Input }],
-    startDate: [{ type: Input }],
-    min: [{ type: Input }],
-    max: [{ type: Input }],
-    label: [{ type: Input }],
-    iconSrc: [{ type: Input }],
-    required: [{ type: Input }],
-    size: [{ type: Input }],
-    name: [{ type: Input }],
-    defaultDateChange: [{ type: Output }],
-    Date: [{ type: Input }],
-    format: [{ type: Input }]
-};
-if (false) {
-    /** @type {?} */
-    DatepickerComponent.prototype.disabled;
-    /** @type {?} */
-    DatepickerComponent.prototype.view;
-    /** @type {?} */
-    DatepickerComponent.prototype.seletiondisabled;
-    /** @type {?} */
-    DatepickerComponent.prototype.startDate;
-    /** @type {?} */
-    DatepickerComponent.prototype.min;
-    /** @type {?} */
-    DatepickerComponent.prototype.max;
-    /** @type {?} */
-    DatepickerComponent.prototype.label;
-    /** @type {?} */
-    DatepickerComponent.prototype.iconSrc;
-    /** @type {?} */
-    DatepickerComponent.prototype.required;
-    /** @type {?} */
-    DatepickerComponent.prototype.size;
-    /** @type {?} */
-    DatepickerComponent.prototype.name;
-    /** @type {?} */
-    DatepickerComponent.prototype.defaultDateChange;
-    /** @type {?} */
-    DatepickerComponent.prototype._format;
-    /** @type {?} */
-    DatepickerComponent.prototype.userDate;
-    /** @type {?} */
-    DatepickerComponent.prototype.value;
-    /** @type {?} */
-    DatepickerComponent.prototype.onTouched;
-    /** @type {?} */
-    DatepickerComponent.prototype.onChangeRegister;
-}
-
-/**
- * @fileoverview added by tsickle
- * Generated from: lib/components/datepicker/datepicker.module.ts
- * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
- */
-class DatepickerModule {
-    /**
-     * @return {?}
-     */
-    static forRoot() {
-        return {
-            ngModule: DatepickerModule
-        };
-    }
-}
-DatepickerModule.decorators = [
-    { type: NgModule, args: [{
-                declarations: [DatepickerComponent],
-                imports: [
-                    CommonModule,
-                    FormsModule,
-                    DxcDateModule
-                ],
-                exports: [DatepickerComponent]
-            },] }
-];
-
-/**
- * @fileoverview added by tsickle
  * Generated from: public-api.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -12954,5 +13887,5 @@ DatepickerModule.decorators = [
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 
-export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SearchModule, SearchPipe, ServiceRequest, SizeDetectorModule, SortByPipe, SortModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, scheduledateURL, scheduledatedeleteURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DropdownComponent as ɵba, LabelComponent as ɵbb, TimepickerComponent as ɵbc, AssureCrudTableComponent as ɵbd, CrudTableService as ɵbe, CrudGridHelper as ɵbf, ShowErrorsComponent as ɵbg, AssurespinnerComponent as ɵbh, SizeDetectorComponent as ɵbi, ToolbarComponent as ɵbj, DatepickerComponent as ɵbk, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, BaselookupComponent as ɵr, LookupService as ɵs, OrghlookupComponent as ɵt, OrghlookupService as ɵu, OrghlookupSearchComponent as ɵv, UserLookupComponent as ɵw, TreeComponent as ɵx, OrgTreeService as ɵy, DialogComponent as ɵz };
+export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SearchModule, SearchPipe, ServiceRequest, SizeDetectorModule, SortByPipe, SortModule, TextareaModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, deductibleMappingDeleteURL, deductibleMappingURL, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, scheduledateURL, scheduledatedeleteURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DropdownComponent as ɵba, LabelComponent as ɵbb, TimepickerComponent as ɵbc, AssureCrudTableComponent as ɵbd, CrudTableService as ɵbe, CrudGridHelper as ɵbf, Helper$1 as ɵbg, ShowErrorsComponent as ɵbh, DatepickerComponent as ɵbi, AppDateFormat as ɵbj, TextareaComponent as ɵbk, AssurespinnerComponent as ɵbl, SizeDetectorComponent as ɵbm, ToolbarComponent as ɵbn, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, BaselookupComponent as ɵr, LookupService as ɵs, OrghlookupComponent as ɵt, OrghlookupService as ɵu, OrghlookupSearchComponent as ɵv, UserLookupComponent as ɵw, TreeComponent as ɵx, OrgTreeService as ɵy, DialogComponent as ɵz };
 //# sourceMappingURL=dxc-claims-lib.js.map
