@@ -11,7 +11,7 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)">
+    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
       <mat-tab name="check" [attr.aria-label]="tabList.check">
         <ng-template mat-tab-label>
           <mat-icon style="margin-right: 10px;">note</mat-icon> {{resources | resource: 'tabCheck'}}

@@ -137,19 +137,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             try
             {
-                using (var httpClient = new HttpClient())
-                {
-                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
-                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
-                    if (configKeys.GetValue<bool>("CloudDeployed"))
-                    {
-                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
-                    }
-
-                    var response = httpClient.DeleteAsync("riskmasterapi/syssettings/clear").Result;
-                }
+                new UtilitiesHelper().ClearSysSettings(objUserLogin, configKeys, authToken);
             }
             catch (Exception)
             {
@@ -617,6 +605,31 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("enhancedNotesThresholdList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "enhancedNotesThresholdList:option1":
+                            objItem.value = 1;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "enhancedNotesThresholdList:option2":
+                            objItem.value = 2;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.EnhancedNotesThresholdList = lstItem;
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 

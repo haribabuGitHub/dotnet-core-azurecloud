@@ -8,16 +8,20 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Collections.Generic;
     using System.Dynamic;
     using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Text;
     using System.Xml.Linq;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Routing;
+    using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json.Linq;
 
     /// <summary>
@@ -669,6 +673,29 @@ namespace Claims.UtilitiesAPI.Helpers
             }
 
             return lstItem;
+        }
+
+        /// <summary>
+        ///  ClearSysSettings.
+        /// </summary>
+        /// <param name="objUserLogin">ModuleName.</param>
+        /// <param name="configKeys">AccessLevel.</param>
+        /// <param name="authToken">clientId.</param>
+        internal void ClearSysSettings(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        {
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                if (configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
+                }
+
+                var response = httpClient.DeleteAsync("riskmasterapi/syssettings/clear").Result;
+            }
         }
 
         private string ClaimantCode(int formId, UserLogin userLogin)

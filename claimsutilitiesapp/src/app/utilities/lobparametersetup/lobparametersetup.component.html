@@ -17,7 +17,7 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-      <mat-tab-group animationDuration="900ms" class="mat-tab-group-height" (selectedTabChange)="tabSelection($event)">
+      <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
         <mat-tab name="claims" [attr.aria-label]="resources | resource: 'lblReserveOptionsTab'">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
@@ -41,7 +41,7 @@
               <div class="card sys-content-section card-content-align">
                 <div class="card-body">
                   <ng-container *ngIf="selectedSectionName === 'autoAdjustReserve'">
-                    <app-auto-adjust-options-section [resources]="resources" [onLoad]="isFormDataLoaded" 
+                    <app-auto-adjust-options-section [resources]="resources" [onLoad]="isFormDataLoaded"
                       [parentFormGroup]="claimsForm" [lobCodeValue]= "lobCodeValue"></app-auto-adjust-options-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'reserveSettings'">
