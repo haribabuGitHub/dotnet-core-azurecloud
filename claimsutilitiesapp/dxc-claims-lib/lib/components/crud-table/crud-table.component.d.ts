@@ -52,6 +52,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     state: Code;
     paginator: MatPaginator;
     sort: MatSort;
+    searchInput: any;
     claimsForm: FormGroup;
     displayedColumns: string[];
     editableFields: List<IFieldsBaseProperties>;

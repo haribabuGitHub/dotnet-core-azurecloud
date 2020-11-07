@@ -3,6 +3,7 @@ import { HttpParams } from '@angular/common/http';
 import { List } from 'immutable';
 import { ELookupType, Mode, GridMode } from '../lookup/lookup';
 import { FormGroup } from '@angular/forms';
+import { EUserLookupOptions } from '../lookup/lookup';
 export interface IConfig {
     SERVER: {
         [key: string]: string;
@@ -137,7 +138,8 @@ export declare enum EFieldsType {
     dropdown = 2,
     textInput = 3,
     dxcDate = 4,
-    checkbox = 5
+    checkbox = 5,
+    textArea = 6
 }
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;
@@ -145,6 +147,14 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
     gridMode: GridMode;
     key: string;
     codeRequest: IRequest;
+    isApplyChangeEvent: boolean;
+}
+export interface IUserLookupProperties extends IFieldsBaseProperties {
+    lookupType: ELookupType;
+    mode: Mode;
+    gridMode: GridMode;
+    key: string;
+    userLookupOptions: Array<EUserLookupOptions>;
 }
 export interface IDropdownProperties extends IFieldsBaseProperties {
     theme?: string;
@@ -179,6 +189,14 @@ export interface ITextInputProperties extends IFieldsBaseProperties {
     margin?: any;
     size?: string;
     type?: string;
+}
+export interface ITextAreaInputProperties extends IFieldsBaseProperties {
+    id: string;
+    autosizeMaxRows: number;
+    autosizeMinRows: number;
+    textareaAutosize?: boolean;
+    value: string;
+    maxLength: number;
 }
 export interface IDateProperties extends IFieldsBaseProperties {
     format: string;

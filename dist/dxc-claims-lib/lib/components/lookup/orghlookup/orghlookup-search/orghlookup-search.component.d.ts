@@ -15,7 +15,7 @@ export declare class OrghlookupSearchComponent implements OnInit {
     orghCityValue: string;
     stateValue: Code;
     orghZipCodeValue: string;
-    defaultOrghLevelValue: number;
+    defaultOrghLevelValue: any;
     lookupType: typeof ELookupType;
     lookupModeType: typeof Mode;
     GridModeValues: typeof GridMode;
@@ -29,6 +29,7 @@ export declare class OrghlookupSearchComponent implements OnInit {
     resource: any;
     searchSpecificBranchDisabled: boolean;
     defaultOrghLevelDisabled: boolean;
+    orghLevelSearchDisabled: boolean;
     searchClick: EventEmitter<any>;
     orghLevel: any;
     searchSpecificBranchChange: EventEmitter<boolean>;
@@ -46,7 +47,7 @@ export declare class OrghlookupSearchComponent implements OnInit {
     orghZipCodeChange: EventEmitter<string>;
     orghZipCode: string;
     defaultOrghLevelChange: EventEmitter<string | number>;
-    defaultOrghLevel: number;
+    defaultOrghLevel: any;
     constructor(config: ConfigurationsetupService);
     ngOnInit(): void;
     clonetoNext: () => void;
