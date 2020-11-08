@@ -30,7 +30,7 @@
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4  card-body-right-content">
-            <div class="card sys-content-section card-content-align">
+            <div class="card sys-content-section card-content-align"  #scrollMe [scrollTop]="scrollMe.scrollHeight">
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'checkoutput'">
                   <app-check-output-section [onLoad]="isFormDataLoaded" [resources]="resources"

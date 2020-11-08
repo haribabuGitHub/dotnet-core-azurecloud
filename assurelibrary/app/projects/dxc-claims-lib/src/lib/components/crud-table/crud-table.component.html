@@ -1,5 +1,5 @@
 <mat-form-field *ngIf="isSearchable" class="col-md-12">
-  <input matInput #search (keyup)="applyFilter($event.target.value)" placeholder="Search here....">
+  <input matInput #search id="searchInput" (keyup)="applyFilter($event.target.value)" placeholder="Search here....">
 </mat-form-field>
 
 <!--  Add row -->

@@ -70,6 +70,9 @@ export class BillReviewSectionComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.orgBillReviewFeeList = this.helper.orgBillReviewFeeOptions;
+      if(this.helper.getOrgHierarchyIds().indexOf(this.parentFormGroup.controls["orgBillRevFee"].value) < 0){
+        this.parentFormGroup.controls["orgBillRevFee"].setValue(1005);
+      }
     }
   }
 
