@@ -56,7 +56,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() allowpagination = false;
   @Input() pageSizeOptions: [string];
   @Input() notification: any;
-  @Input() searchable: boolean;
+  @Input() searchable: boolean = true;
   @Input() maxChar: number;
   @Input() sourceRequest: IRequest;
   @Input() deleteRequest: IRequest;
@@ -88,7 +88,6 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   @ViewChild(MatPaginator, { static: false }) paginator: MatPaginator;
   @ViewChild(MatSort, { static: false }) sort: MatSort;
-  @ViewChild('search', { static: true }) searchInput: any;
   
   public claimsForm: FormGroup;
   displayedColumns: string[] = null;
@@ -368,9 +367,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               this.data = [...this.dataSource.data];
               this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
               this.messageService.Success(this.resource.deleteSuccess);
-              if(this.searchInput){
-                this.searchInput.nativeElement.focus();
-              }
+              this.setFocus('searchInput');
             }else{
               this.messageService.Error(response);
             }
@@ -383,9 +380,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.onChangeRegister(this.dataSource.data);
       // After Delete Event Emitter
       this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableFields, data : row});
-      if(this.searchInput){
-        this.searchInput.nativeElement.focus();
-      }
+      this.setFocus('searchInput');
     }
   }
 
@@ -476,9 +471,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             selectedRowIndex = -1;
             // After save Event Emitter
             this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
-            if(this.searchInput){
-              this.searchInput.nativeElement.focus();
-            }
+            this.setFocus('searchInput');
           }else{
             this.messageService.Error(response);
           }
@@ -489,9 +482,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
         this.dataSource.data = data;
         // After save Event Emitter
         this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
-        if(this.searchInput){
-          this.searchInput.nativeElement.focus();
-        }
+        this.setFocus('searchInput');
         // For save and continue future implementation
         //this.addRow();
       }
@@ -644,9 +635,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     return true;
   }
 
-  setFocus = () => {
+  setFocus = (id:string = "saveBtn" ) => {
     setTimeout(() => {
-      this.elRef.nativeElement.querySelector('#saveBtn').focus();
+      let element = this.elRef.nativeElement.querySelector('#'+id);
+      if(element)
+        this.elRef.nativeElement.querySelector('#'+id).focus();
     }, 0);
   }
 
