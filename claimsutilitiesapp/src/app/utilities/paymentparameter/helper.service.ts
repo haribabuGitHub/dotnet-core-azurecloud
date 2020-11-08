@@ -4,6 +4,7 @@ import { IRequest, EMethod, baseResourcePath, ResourceRequestService } from 'dxc
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 const paymentParametersResourcePageId = 576;
+const orgHierarchyIds = [1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012];
 
 @Injectable()
 export class PaymentParameterService {
@@ -92,6 +93,7 @@ export class PaymentParameterService {
     set printCheckOptions(val: List<any>) {
         this.printCheckOptionList = val
     }
+
 
     createFormBuilder() {
         this.claimsForm = this.fb.group({
@@ -317,6 +319,10 @@ export class PaymentParameterService {
           methodtype: EMethod.GET
         };
         return this._reqResource.multiLingualResource(_request);
+    }
+
+    getOrgHierarchyIds(){
+        return orgHierarchyIds;
     }
 
     save(setting): Observable<any> {
