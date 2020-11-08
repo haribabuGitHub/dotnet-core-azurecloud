@@ -52,7 +52,6 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     state: Code;
     paginator: MatPaginator;
     sort: MatSort;
-    searchInput: any;
     claimsForm: FormGroup;
     displayedColumns: string[];
     editableFields: List<IFieldsBaseProperties>;
@@ -119,5 +118,5 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     onBlur: (data: any) => void;
     registerFormValueChange(formGroup: FormGroup): void;
     isToShowRow: (index: number, row: any) => boolean;
-    setFocus: () => void;
+    setFocus: (id?: string) => void;
 }
