@@ -229,7 +229,6 @@ export class LobparametersetupService {
     this.onlstClaimType = val;
   }
 
-
   get claimDurationList() {
     return this.onclaimDurationList;
   }
@@ -346,7 +345,7 @@ export class LobparametersetupService {
   }
 
   getClaimOptionsList(resource) {
-    const claimOptionsList = List<any>([
+    var claimOptionList = List<any>([
       { name: 'autoMailMergePrinting', title: resource.lblAutoMailMrgeOp.description },
       { name: 'automatedWorkDist', title: resource.lblAWD.description },
       { name: 'claimOptions', title: resource.lblClaimSection.description },
@@ -354,7 +353,12 @@ export class LobparametersetupService {
       { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description },
       { name: 'duplicateClaimCriteria', title: resource.lblDuplicateCriteriaSection.description },
     ]);
-    return claimOptionsList;
+
+    if(this.LOBcode != 846)
+    {
+      claimOptionList = claimOptionList.splice(1, 1);
+    }
+    return claimOptionList;
   }
 
   getautoCloseOptionsList(resource) {
@@ -366,14 +370,14 @@ export class LobparametersetupService {
 
   getpolicyOptionsList(resource) {
     const policyOptionsList = List<any>([
-      { name: 'policyManagement', title: resource.lblTABSPolicyOptions.description }
+      { name: 'policyManagement', title: resource.sectionPolicyManagement.description }
     ]);
     return policyOptionsList;
   }
 
   getDeductiblesList(resource) {
     const deductiblesList = List<any>([
-      { name: 'deductibleSettings', title: resource.lblTABSDeductibleOptions.description },
+      { name: 'deductibleSettings', title: resource.sectionDeductibleOptions.description },
       { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
     ]);
     return deductiblesList;

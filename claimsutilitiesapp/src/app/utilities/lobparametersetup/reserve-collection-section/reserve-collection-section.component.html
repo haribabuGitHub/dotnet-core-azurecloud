@@ -1,15 +1,18 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_preventCollectionsForReserve" [text]="resources | resource : 'lblPreCollNonRecallClaims'"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_preventCollectionsForReserve"
+                [text]="resources | resource : 'lblPreCollNonRecallClaims'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForReserve"
                     arialabelledby="lbl_preventCollectionsForReserve" formControlName="preventCollectionsForReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_preventCollectionsForPerReserve" #lbl_preventCollectionsForPerReserve infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblReserveCollection'" [text]="resources | resource : 'lblPreCollNonRecallClaimsPerRes'"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_preventCollectionsForPerReserve" #lbl_preventCollectionsForPerReserve
+                infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblReserveCollection'"
+                [text]="resources | resource : 'lblPreCollNonRecallClaimsPerRes'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForPerReserve"
                     arialabelledby="lbl_preventCollectionsForPerReserve"
@@ -17,20 +20,11 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_rsvCollRsvTypeCodeList" [text]="resources | resource : 'lblTABSResCollOptions'"></dxc-claims-label>
-            <div>
-                <dxc-claims-code-lookup id="rsvCollRsvTypeCodeList" arialabelledby="lbl_rsvCollRsvTypeCodeList"
-                  [label]="resources | resource : 'lblTABSResCollOptions'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
-                  [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveCollectionRequest" [gridstaterequest]="gridStateRequest"
-                  [resourcerequest]="resourceRequest" formControlName="rsvCollRsvTypeCodeList">
-                </dxc-claims-code-lookup>
-            </div>
-        </div>
     </div>
     <div class="row">
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_addRecoveryReservetoTotalBalanceAmount" [text]="resources | resource : 'lblCalRecTotalResBal'"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_addRecoveryReservetoTotalBalanceAmount"
+                [text]="resources | resource : 'lblCalRecTotalResBal'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="addRecoveryReservetoTotalBalanceAmount"
                     arialabelledby="lbl_addRecoveryReservetoTotalBalanceAmount"
@@ -38,16 +32,23 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_calculateCollectionInResBal" #lbl_calculateCollectionInResBal infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblCalCollecResBal'" [text]="resources | resource : 'lblCalCollecResBal'"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_calculateCollectionInResBal" #lbl_calculateCollectionInResBal infotooltip="true"
+                [infotooltiptext]="resources | resource: 'helpLblCalCollecResBal'"
+                [text]="resources | resource : 'lblCalCollecResBal'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="calculateCollectionInResBal"
                     arialabelledby="lbl_calculateCollectionInResBal" formControlName="calculateCollectionInResBal">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_calculateCollectionReserveBalancePerRes" #lbl_calculateCollectionReserveBalancePerRes infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblCalCollecResBalPerReserve'" [text]="resources | resource : 'lblCalCollecResBalPerReserve'"></dxc-claims-label>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_calculateCollectionReserveBalancePerRes"
+                #lbl_calculateCollectionReserveBalancePerRes infotooltip="true"
+                [infotooltiptext]="resources | resource: 'helpLblCalCollecResBalPerReserve'"
+                [text]="resources | resource : 'lblCalCollecResBalPerReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="calculateCollectionReserveBalancePerRes"
                     arialabelledby="lbl_calculateCollectionReserveBalancePerRes"
@@ -55,20 +56,25 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_perReserveTypesBalance" [text]="resources | resource : 'lblResforResbalCal'" [required]="this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').value"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_perReserveTypesBalance" [text]="resources | resource : 'lblResforResbalCal'"
+                [required]="this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').value">
+            </dxc-claims-label>
             <div>
                 <dxc-claims-code-lookup id="perReserveTypesBalance" arialabelledby="lbl_perReserveTypesBalance"
-                [label]="resources | resource : 'lblResforResbalCal'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
-                [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest" [gridstaterequest]="gridStateRequest"
-                [resourcerequest]="resourceRequest" formControlName="perReserveTypesBalance">
-              </dxc-claims-code-lookup>
+                    [label]="resources | resource : 'lblResforResbalCal'" [mode]="lookupMode.GRID"
+                    [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
+                    [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+                    formControlName="perReserveTypesBalance">
+                </dxc-claims-code-lookup>
             </div>
         </div>
     </div>
     <div class="row">
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_addRecoveryReservetoTotalIncurredAmount" [text]="resources | resource : 'lblCalRecTotalIncBal'"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_addRecoveryReservetoTotalIncurredAmount"
+                [text]="resources | resource : 'lblCalRecTotalIncBal'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="addRecoveryReservetoTotalIncurredAmount"
                     arialabelledby="lbl_addRecoveryReservetoTotalIncurredAmount"
@@ -76,16 +82,24 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_calculateCollectionInIncurredBal" #lbl_calculateCollectionInIncurredBal infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblCalCollecIncBal'" [text]="resources | resource : 'lblCalCollecIncBal'"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_calculateCollectionInIncurredBal" #lbl_calculateCollectionInIncurredBal
+                infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblCalCollecIncBal'"
+                [text]="resources | resource : 'lblCalCollecIncBal'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="calculateCollectionInIncurredBal"
-                    arialabelledby="lbl_calculateCollectionInIncurredBal" formControlName="calculateCollectionInIncurredBal">
+                    arialabelledby="lbl_calculateCollectionInIncurredBal"
+                    formControlName="calculateCollectionInIncurredBal">
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_calculateCollectionIncurredBalancePerRes" #lbl_calculateCollectionIncurredBalancePerRes infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblCalCollecIncBal'" [text]="resources | resource : 'lblCalCollecResIncPerReserve'"></dxc-claims-label>
+        </div>
+        <div class="row">
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_calculateCollectionIncurredBalancePerRes"
+                #lbl_calculateCollectionIncurredBalancePerRes infotooltip="true"
+                [infotooltiptext]="resources | resource: 'helpLblCalCollecIncBal'"
+                [text]="resources | resource : 'lblCalCollecResIncPerReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="calculateCollectionIncurredBalancePerRes"
                     arialabelledby="lbl_calculateCollectionIncurredBalancePerRes"
@@ -93,14 +107,34 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_perReserveTypesIncurred" [text]="resources | resource : 'helpLblCalCollecIncBalPerRes'" [required]="this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value"></dxc-claims-label>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_perReserveTypesIncurred"
+                [text]="resources | resource : 'lblResforIncbalCal'"
+                [required]="this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value">
+            </dxc-claims-label>
             <div>
                 <dxc-claims-code-lookup id="perReserveTypesIncurred" arialabelledby="lbl_perReserveTypesIncurred"
-                [label]="resources | resource : 'lblResforIncbalCal'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
-                [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest" [gridstaterequest]="gridStateRequest"
-                [resourcerequest]="resourceRequest" formControlName="perReserveTypesIncurred">
-              </dxc-claims-code-lookup>
+                    [label]="resources | resource : 'lblResforIncbalCal'" [mode]="lookupMode.GRID"
+                    [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
+                    [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+                    formControlName="perReserveTypesIncurred">
+                </dxc-claims-code-lookup>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_rsvCollRsvTypeCodeList" [text]="resources | resource : 'lblTABSResCollOptions'">
+            </dxc-claims-label>
+            <div>
+                <dxc-claims-code-lookup id="rsvCollRsvTypeCodeList" arialabelledby="lbl_rsvCollRsvTypeCodeList"
+                    [label]="resources | resource : 'lblTABSResCollOptions'" [mode]="lookupMode.GRID"
+                    [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveCollectionRequest"
+                    [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+                    formControlName="rsvCollRsvTypeCodeList">
+                </dxc-claims-code-lookup>
             </div>
         </div>
     </div>
