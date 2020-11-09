@@ -6,6 +6,8 @@ namespace Claims.CommonAPI
     using Serilog;
     using System;
     using Steeltoe.Management.Endpoint;
+    using Microsoft.AspNetCore;
+
     public class Program
     {
         public static void Main(string[] args)
@@ -21,7 +23,8 @@ namespace Claims.CommonAPI
             try
             {
                 Log.Information("The Claims CommonAPI starting up.");
-                CreateHostBuilder(args).Build().Run();
+                //CreateHostBuilder(args).Build().Run();
+                CreateWebHostBuilder(args).Build().Run();
             }
             catch (Exception ex)
             {
@@ -32,7 +35,10 @@ namespace Claims.CommonAPI
                 Log.CloseAndFlush();
             }
         }
-
+        public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
+            WebHost.CreateDefaultBuilder(args)
+                .UseStartup<Startup>()
+                .UseSerilog().AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
             .UseSerilog()
