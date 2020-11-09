@@ -370,14 +370,14 @@ export class LobparametersetupService {
 
   getpolicyOptionsList(resource) {
     const policyOptionsList = List<any>([
-      { name: 'policyManagement', title: resource.lblTABSPolicyOptions.description }
+      { name: 'policyManagement', title: resource.sectionPolicyManagement.description }
     ]);
     return policyOptionsList;
   }
 
   getDeductiblesList(resource) {
     const deductiblesList = List<any>([
-      { name: 'deductibleSettings', title: resource.lblTABSDeductibleOptions.description },
+      { name: 'deductibleSettings', title: resource.sectionDeductibleOptions.description },
       { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
     ]);
     return deductiblesList;
