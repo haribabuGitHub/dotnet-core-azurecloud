@@ -10,7 +10,7 @@
     <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
     <ProjectReference Include="..\Claims.UtilitiesAPI\Claims.UtilitiesAPI.csproj" />
-    <ProjectReference Include="..\OrganisationHierarchyAPI\Claims.OrganisationHierarchyAPI.csproj" />
+    <ProjectReference Include="..\organisationhierarchyapi\Claims.OrganisationHierarchyAPI.csproj" />
     <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
   </ItemGroup>
   
