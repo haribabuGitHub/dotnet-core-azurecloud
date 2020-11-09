@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <UserSecretsId>0ce46fa2-25d7-4912-aa62-d41ae69414e0</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
