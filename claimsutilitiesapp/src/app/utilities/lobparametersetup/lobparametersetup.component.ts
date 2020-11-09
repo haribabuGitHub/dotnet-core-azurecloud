@@ -197,6 +197,9 @@ export class LobparametersetupComponent implements OnInit {
   ngOnDestroy() {
     this.getsettingsSubscription.unsubscribe();
     this.getResourcesSubscription.unsubscribe();
+    if(this.saveSettingSubscription != null)
+    {
     this.saveSettingSubscription.unsubscribe();
+    }
   }
 }

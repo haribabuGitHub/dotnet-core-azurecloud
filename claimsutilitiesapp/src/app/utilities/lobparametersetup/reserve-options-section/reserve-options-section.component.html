@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-3">
+        <div class="col-md-6">
             <dxc-claims-label id="lbl_checkInsufficientReserve" #lbl_checkInsufficientReserve infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblChckInsuffReserve'" [text]="resources | resource : 'lblchkInsuffReserve'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="checkInsufficientReserve"
@@ -8,23 +8,7 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_enableDiaryForReserve" [text]="resources | resource : 'lblEnableDiaryInsuffReserve'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="enableDiaryForReserve"
-                    arialabelledby="lbl_enableDiaryForReserve" formControlName="enableDiaryForReserve">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <dxc-claims-label id="lbl_enableDiaryForAutoChecks" [text]="resources | resource : 'lblEnableDiaryAutoCheck'"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" id="enableDiaryForAutoChecks"
-                    arialabelledby="lbl_enableDiaryForAutoChecks" formControlName="enableDiaryForAutoChecks">
-                </dxc-claims-checkbox>
-            </div>
-        </div>
-        <div class="col-md-3">
+        <div class="col-md-6">
             <dxc-claims-label id="lbl_checkInsufficientReserveAutoCheck" [text]="resources | resource : 'lblchkInsuffAutoCheck'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="checkInsufficientReserveAutoCheck"
@@ -35,7 +19,25 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-md-3">
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_enableDiaryForReserve" [text]="resources | resource : 'lblEnableDiaryInsuffReserve'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="enableDiaryForReserve"
+                    arialabelledby="lbl_enableDiaryForReserve" formControlName="enableDiaryForReserve">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_enableDiaryForAutoChecks" [text]="resources | resource : 'lblEnableDiaryAutoCheck'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="enableDiaryForAutoChecks"
+                    arialabelledby="lbl_enableDiaryForAutoChecks" formControlName="enableDiaryForAutoChecks">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
             <dxc-claims-label id="lbl_noNegativeReserve" [text]="resources | resource : 'lbldoNotAllowNegReserveAdjustment'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="noNegativeReserve"
@@ -43,8 +45,7 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-        
-        <div class="col-md-3">
+        <div class="col-md-4">
             <dxc-claims-label id="lbl_allocateAutoChecks" [text]="resources | resource : 'lblAllocateResAutoCheck'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="allocateAutoChecks"
@@ -52,9 +53,7 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
-    </div>
-    <div class="row">
-        <div class="col-md-3">
+        <div class="col-md-4">
             <dxc-claims-label id="lbl_displayReserveAllocation" [text]="resources | resource : 'lbldisplayAlloSummary'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="displayReserveAllocation"

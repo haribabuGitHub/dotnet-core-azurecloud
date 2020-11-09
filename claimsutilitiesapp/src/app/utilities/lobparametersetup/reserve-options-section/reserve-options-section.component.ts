@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild} from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
@@ -42,9 +42,9 @@ export class ReserveOptionsSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @Input() lobCodeValue : string;
+  @Input() lobCodeValue: string;
 
-  @ViewChild('lbl_checkInsufficientReserve', {static: true}) lbl_checkInsufficientReserve: LabelComponent;
+  @ViewChild('lbl_checkInsufficientReserve', { static: true }) lbl_checkInsufficientReserve: LabelComponent;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -58,7 +58,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
   noNegativeReserveSubscription: Subscription;
   checkInsufficientReserveAutoCheckSubscription: Subscription;
   checkInsufficientReserveSubscription: Subscription;
-
+  confrimDialogOffsubscriber: Subscription;
+  confirmationDialoServiceSubscriber: Subscription;
 
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) {
@@ -82,27 +83,25 @@ export class ReserveOptionsSectionComponent implements OnInit {
 
   ngOnInit() {
     this.reserveTypeRequest.params = new HttpParams()
-    .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('FormName','lobparameters')
-    .set('sFieldName','lstReserveTypes_multicode')
+      .set('LOB', this.lobCodeValue)
+      .set('sPayCol', 'payment')
+      .set('FormName', 'lobparameters')
+      .set('sFieldName', 'lstReserveTypes_multicode')
 
     this.medicalReserveTypeRequest.params = new HttpParams()
-    .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('FormName','lobparameters')
-    .set('sFieldName','lstMedicalReserveTypes_multicode')
+      .set('LOB', this.lobCodeValue)
+      .set('sPayCol', 'payment')
+      .set('FormName', 'lobparameters')
+      .set('sFieldName', 'lstMedicalReserveTypes_multicode')
 
     if (this.parentFormGroup.get('checkInsufficientReserve').value !== undefined &&
       this.parentFormGroup.get('checkInsufficientReserve').value) {
       this.parentFormGroup.get('checkInsufficientReserveAutoCheck').enable();
       this.parentFormGroup.get('noNegativeReserve').enable();
-      if(this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0 && this.parentFormGroup.get('noNegativeReserve').value > 0)
-      {
+      if (this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0 && this.parentFormGroup.get('noNegativeReserve').value > 0) {
         this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
-      else
-      {
+      else {
         this.parentFormGroup.get('enableDiaryForReserve').disable();
         this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
       }
@@ -114,9 +113,9 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('noNegativeReserve').setValue(false);
     }
 
-   this.noNegativeReserveSubscription = this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
+    this.noNegativeReserveSubscription = this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val && this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0) {
-       this.parentFormGroup.get('enableDiaryForReserve').enable();
+        this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
       else {
         this.parentFormGroup.get('enableDiaryForReserve').disable();
@@ -124,9 +123,9 @@ export class ReserveOptionsSectionComponent implements OnInit {
       }
     });
 
-   this.checkInsufficientReserveAutoCheckSubscription = this.parentFormGroup.get('checkInsufficientReserveAutoCheck').valueChanges.subscribe((val) => {
+    this.checkInsufficientReserveAutoCheckSubscription = this.parentFormGroup.get('checkInsufficientReserveAutoCheck').valueChanges.subscribe((val) => {
       if (val !== undefined && val && this.parentFormGroup.get('noNegativeReserve').value > 0) {
-       this.parentFormGroup.get('enableDiaryForReserve').enable();
+        this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
       else {
         this.parentFormGroup.get('enableDiaryForReserve').disable();
@@ -134,7 +133,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       }
     });
 
-    
+
 
     if (this.parentFormGroup.get('useReserveAnalytics').value > 0) {
       this.ismedicalReserveTypesVisible = true;
@@ -149,8 +148,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
     else {
       this.isClaimTypeVisible = false;
     }
-   
-   this.checkInsufficientReserveSubscription = this.parentFormGroup.get('checkInsufficientReserve').valueChanges.subscribe((val) => {
+
+    this.checkInsufficientReserveSubscription = this.parentFormGroup.get('checkInsufficientReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('checkInsufficientReserveAutoCheck').enable();
         this.parentFormGroup.get('noNegativeReserve').enable();
@@ -185,55 +184,79 @@ export class ReserveOptionsSectionComponent implements OnInit {
         }
       });
 
-    this.specifyReserveSubscription = this.parentFormGroup.get('reservesByClaimType')
-      .valueChanges
-      .pipe(startWith(null), pairwise())
-      .subscribe(([prev, next]: [any, any]) => {
-        if (!prev && next === true) {
-          const options = {
-            title: this.resources.lblSpecifyResClaimType.description,
-            message: this.resources.msgConfirmSpecifyResByClmTypeOn.description,
-            cancelText: this.config.configservice.Resource.cancelButtonText,
-            confirmText: this.config.configservice.Resource.okayButtonText
-          };
-          this.confirmationDialogService.confirm(options);
-          this.confirmationDialogService.confirmed().subscribe(confirmed => {
-            if (!confirmed) {
-              this.parentFormGroup.get('reservesByClaimType').setValue(false);
-            }
-            else {
-              this.isClaimTypeVisible = true;
-            }
-          });
-        }
-        else {
-            const options = {
-              title: this.resources.lblSpecifyResClaimType.description,
-              message: this.resources.msgConfirmSpecifyResByClmTypeOff.description,
-              cancelText: this.config.configservice.Resource.cancelButtonText,
-              confirmText: this.config.configservice.Resource.okayButtonText
-            };
-            this.confirmationDialogService.confirm(options);
-            this.confirmationDialogService.confirmed().subscribe(confirmed => {
-              if (!confirmed) {
-                this.parentFormGroup.get('reservesByClaimType').setValue(true);
-                this.isClaimTypeVisible = true;
-              }
-              else {
-                this.parentFormGroup.get('reservesByClaimType').setValue(false);
-                this.isClaimTypeVisible = false;
-              }
-            });
-          }
-      });
+      this.subscribeReservesByClaimType();
   }
 
-  ngOnDestory(){
+  private unsubscribe(subscriber: Subscription) {
+    if (subscriber != null) {
+      subscriber.unsubscribe();
+    }
+  }
+
+  private subscribeReservesByClaimType()
+  {
+    this.specifyReserveSubscription = this.parentFormGroup.get('reservesByClaimType')
+    .valueChanges
+    .pipe(startWith(null), pairwise())
+    .subscribe(([prev, next]: [any, any]) => {
+      if (!prev && next === true) {
+        const options = {
+          title: this.resources.lblSpecifyResClaimType.description,
+          message: this.resources.msgConfirmSpecifyResByClmTypeOn.description,
+          cancelText: this.config.configservice.Resource.cancelButtonText,
+          confirmText: this.config.configservice.Resource.okayButtonText
+        };
+        this.confirmationDialogService.confirm(options);
+        this.confirmationDialoServiceSubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          this.unsubscribe(this.confirmationDialoServiceSubscriber);
+          this.unsubscribe(this.confrimDialogOffsubscriber);
+          if (!confirmed) {
+            this.unsubscribe(this.specifyReserveSubscription);
+            this.parentFormGroup.get('reservesByClaimType').setValue(false);
+            this.subscribeReservesByClaimType();
+          }
+          else {
+            this.isClaimTypeVisible = true;
+          }
+        });
+      }
+      else {
+        const options = {
+          title: this.resources.lblSpecifyResClaimType.description,
+          message: this.resources.msgConfirmSpecifyResByClmTypeOff.description,
+          cancelText: this.config.configservice.Resource.cancelButtonText,
+          confirmText: this.config.configservice.Resource.okayButtonText
+        };
+        this.confirmationDialogService.confirm(options);
+        this.confrimDialogOffsubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          this.unsubscribe(this.confirmationDialoServiceSubscriber);
+          this.unsubscribe(this.confrimDialogOffsubscriber);
+          if (!confirmed) {
+            this.unsubscribe(this.specifyReserveSubscription);
+            this.parentFormGroup.get('reservesByClaimType').setValue(true);
+            this.isClaimTypeVisible = true;
+            this.subscribeReservesByClaimType();
+          }
+          else {
+            this.isClaimTypeVisible = false;
+          }
+        });
+      }
+    });
+  }
+
+  ngOnDestory() {
     this.specifyReserveSubscription.unsubscribe();
     this.allowAutoChecksSubscription.unsubscribe();
     this.checkInsufficientReserveAutoCheckSubscription.unsubscribe();
     this.checkInsufficientReserveSubscription.unsubscribe();
     this.noNegativeReserveSubscription.unsubscribe();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.claimTypeList = this.helper.lstClaimType;
     }
-  
+  }
+
 }
