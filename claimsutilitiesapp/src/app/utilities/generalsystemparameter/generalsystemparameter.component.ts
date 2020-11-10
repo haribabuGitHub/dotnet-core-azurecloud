@@ -42,7 +42,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   size;
   hideSection = false;
   searchTerm = '';
-  searchConfig = { separateWordSearch: false };
+  searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
 
@@ -156,11 +156,11 @@ export class GeneralsystemparameterComponent implements OnInit {
   selectedSection = (item) => {
     this.selectedSectionName = item.name;
     if (this.size < 2) { this.hideSection = true; }
-    const value = this.searchTerm;
-    this.searchTerm = '';
-    setTimeout(() => {
-      this.searchTerm = value;
-    }, 0);
+    // const value = this.searchTerm;
+    // this.searchTerm = '';
+    // setTimeout(() => {
+    //   this.searchTerm = value;
+    // }, 0);
   }
 
   onChange = () => {
@@ -189,11 +189,11 @@ export class GeneralsystemparameterComponent implements OnInit {
         break;
     }
     this.selectedSectionName = this.currentSelectionSection.name;
-    const value = this.searchTerm;
-    this.searchTerm = '';
-    setTimeout(() => {
-      this.searchTerm = value;
-    }, 0);
+    // const value = this.searchTerm;
+    // this.searchTerm = '';
+    // setTimeout(() => {
+    //   this.searchTerm = value;
+    // }, 0);
   }
 
   bindControlOptions = (resource: any) => {

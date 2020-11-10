@@ -12,7 +12,7 @@ export class TextAreaComponent1 implements OnInit {
   constructor(private fb: FormBuilder) { }
 
   ngOnInit() {
-    this.claimsForm = this.fb.group({ value: 'tets' })
+    this.claimsForm = this.fb.group({ value: 'tets' });
   }
 
 }

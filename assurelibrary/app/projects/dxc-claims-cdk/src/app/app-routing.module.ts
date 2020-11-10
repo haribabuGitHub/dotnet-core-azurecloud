@@ -1,3 +1,4 @@
+import { EditorComponent } from './editor/editor.component';
 import { TreeComponent1 } from './tree/tree.component';
 import { InfoTextComponent } from './info-text/info-text.component';
 import { TextAreaComponent1 } from './text-area/text-area.component';
@@ -15,6 +16,7 @@ const routes: Routes = [
   { path: 'textarea', component: TextAreaComponent1 },
   { path: 'textinfo', component: InfoTextComponent },
   { path: 'tree', component: TreeComponent1 },
+  { path: 'editor', component: EditorComponent },
 ];
 
 @NgModule({

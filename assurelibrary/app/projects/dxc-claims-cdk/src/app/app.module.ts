@@ -1,3 +1,4 @@
+import { FroalaEditorModule } from 'angular-froala-wysiwyg';
 import { TextareaModule } from './../../../dxc-claims-lib/src/lib/components/textarea/textarea.module';
 import { CookieService } from 'ngx-cookie-service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -23,15 +24,18 @@ import { DatePickerComponent } from './date-picker/date-picker.component';
 import { TextAreaComponent1} from './text-area/text-area.component';
 import { InfoTextComponent } from './info-text/info-text.component';
 import { TreeComponent1 } from './tree/tree.component';
+import { TextEditorModule } from 'projects/dxc-claims-lib/src/public-api';
+import { EditorComponent } from './editor/editor.component';
 @NgModule({
-   declarations: [
+   declarations: [	
       AppComponent,
       SizeDetectorComponent,
       GridDemoComponent,
       DatePickerComponent,
       TextAreaComponent1,
       InfoTextComponent,
-      TreeComponent1
+      TreeComponent1,
+      EditorComponent
    ],
    imports: [
       BrowserModule,
@@ -40,12 +44,14 @@ import { TreeComponent1 } from './tree/tree.component';
       MatInputModule,
       MatCheckboxModule,
       MatButtonModule,
+      FroalaEditorModule.forRoot(),
       MatTabsModule,
       MatIconModule,
       MatSelectModule,
       MatRadioModule,
       MatProgressSpinnerModule,
       MatCardModule,
+      TextEditorModule,
       AssureclaimsCommonModule.forRoot(),
       LabelModule,
       LookupModule,

@@ -1,4 +1,4 @@
-import { SizeDetectorModule, ResizeService, ConfirmationDialogModule, AssurespinnerModule } from 'dxc-claims-lib';
+import { SizeDetectorModule, ResizeService, ConfirmationDialogModule, AssurespinnerModule, TextEditorModule } from 'dxc-claims-lib';
 // import { ResizeService } from 'dxc-claims-lib';
 import { ClaimdesktopSectionComponent } from './generalsystemparameter/claimdesktop-section/claimdesktop-section.component';
 // import { IsRequired } from './../core/validators/validation';
@@ -155,7 +155,7 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     ScheduleDateSectionComponent,
     OrderBankAcoountSectionComponent,
     FinancialKeySectionComponent,
-    RollUpSectionComponent, 
+    RollUpSectionComponent,
     EobSectionComponent, PrintCheckSectionComponent,
     ListComponent, ClaimsectionComponent,
     EmailsectionComponent, EventsectionComponent,
@@ -253,7 +253,8 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     TimepickerModule,
     MatCardModule,
     DatepickerModule,
-    ResourceModule
+    ResourceModule,
+    TextEditorModule
   ],
   providers: [{
     provide: 'ThemeService', useClass:

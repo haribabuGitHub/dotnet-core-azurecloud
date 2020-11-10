@@ -70,9 +70,12 @@
             ],
             "styles": [
               "./node_modules/bootstrap/dist/css/bootstrap.css",
+              "./node_modules/froala-editor/css/froala_editor.pkgd.min.css",
+              "./node_modules/froala-editor/css/froala_style.min.css",
               "projects/dxc-claims-cdk/src/styles.scss"
             ],
             "scripts": ["../app/node_modules/jquery/dist/jquery.min.js",
+              "./node_modules/froala-editor/js/froala_editor.pkgd.min.js",
               "./node_modules/bootstrap/dist/js/bootstrap.js"
             ]
           },
