@@ -104,7 +104,7 @@
       </ng-container>
     </ng-container>
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
-      <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
+      <div class="lookup-mode-container">
         <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search" [attr.aria-label]="label" #searchInput
           [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
 
@@ -178,7 +178,8 @@
   isCloseVisible="true" (onCloseClick)="isPanelOpen = !isPanelOpen">
   <div class="modal-content" style="position: inherit;" class="base-lookup-dialog">
     <div class="modal-header">
-      <dxc-claims-label id="lblBaseLookupDialogHeader" [text]="label"></dxc-claims-label>
+      <h6 class="modal-title ml-2">
+      <dxc-claims-label id="lblBaseLookupDialogHeader" [text]="label"></dxc-claims-label></h6>
     </div>
   </div>
   <div class="modal-body baselookup-modal-body">

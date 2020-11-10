@@ -259,3 +259,9 @@ dxc-claims-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper 
 .baselookup-modal-body {
   padding: 0px !Important;
 }
+
+.lookup-mode-container
+{
+  display: flex; 
+  border-bottom: .001em solid;
+}
