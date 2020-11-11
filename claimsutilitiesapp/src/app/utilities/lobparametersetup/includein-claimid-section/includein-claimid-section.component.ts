@@ -16,7 +16,7 @@ export class IncludeinClaimidSectionComponent implements OnInit {
   @Input() onLoad: boolean;
   includeOrgLevelSubscription: Subscription;
 
-  @ViewChild('lbl_orgLevel', {static: true}) lbl_orgLevel: LabelComponent;
+  @ViewChild('lbl_includeOrg', {static: true}) lbl_includeOrg: LabelComponent;
 
   constructor(private helper: LobparametersetupService) { }
   claimOrEventYearList : any;
@@ -34,12 +34,12 @@ export class IncludeinClaimidSectionComponent implements OnInit {
     this.includeOrgLevelSubscription = this.parentFormGroup.get('includeOrg').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('orgLevel').enable();
-         this.lbl_orgLevel.infoShow();
+         this.lbl_includeOrg.infoShow();
       }
       else
       {
         this.parentFormGroup.get('orgLevel').disable();
-        this.lbl_orgLevel.infoHide();
+        this.lbl_includeOrg.infoHide();
       }
     });
   }

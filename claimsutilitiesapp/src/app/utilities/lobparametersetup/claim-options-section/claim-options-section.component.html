@@ -69,7 +69,7 @@
             </div>
           </div>
           <div class="col-md-3" *ngIf="this.lobCodeValue == '846'">
-            <dxc-claims-label id="lbl_deceasedPartyValidation" [text]="resources | resource : 'lblshowdeceasedparty'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_deceasedPartyValidation" [text]="resources | resource : 'lblDeceasPartyValid'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="deceasedPartyValidation"
                     arialabelledby="lbl_deceasedPartyValidation" formControlName="deceasedPartyValidation">
@@ -77,7 +77,7 @@
             </div>
         </div>
         <div class="col-md-3" *ngIf="this.lobCodeValue == '846'">
-            <dxc-claims-label id="lbl_isPolicyFilter" [text]="resources | resource : 'lblpolicyfilter'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_isPolicyFilter" [text]="resources | resource : 'lblPolicyFilter'"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="isPolicyFilter"
                     arialabelledby="lbl_isPolicyFilter" formControlName="isPolicyFilter">

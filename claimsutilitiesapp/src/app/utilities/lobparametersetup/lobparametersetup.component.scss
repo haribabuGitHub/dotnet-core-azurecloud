@@ -1,38 +1,52 @@
 .device-section {
-    position: absolute !important;
-    z-index: 3 !important;
-  }
-  
-  ::ng-deep.mat-tab-body {
-    height: 100vh !important;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    position: absolute;
-    display: block;
-    overflow: hidden;
-    flex-basis: 100%;
-  }
+  position: absolute !important;
+  z-index: 3 !important;
+}
 
-  .form-height{
-    height: 100%;
-  }
+::ng-deep.mat-tab-body {
+  height: 100% !important;
+}
 
-  .form-design{
-    padding: 1.2em;
-    margin: 0px;
-    padding: 0px;
-    height: 100%;
-  }
+.mat-tab-body-content {
+  max-height: inherit;
+}
 
-  .form-margin{
-    margin:0px;
-  }
-  
-  .form-margin-right{
-    margin-right: 10px;
-  }
+.card-body {
+  max-height: inherit;
+}
+
+.mat-tab-group-height {
+  height: calc(100% - 40px);
+}
+
+.card-body-main-content {
+  padding: 10px 0px 5px;
+  height: 100% !important;
+}
+
+.card-body-left-content {
+  padding: 0px;
+  margin: 0px !important;
+  max-height: 100%;
+  height: 100%;
+}
+
+.card-body-right-content {
+  padding-left: 15px;
+  padding-right: 0px;
+  overflow-y: auto;
+  margin: 0px !important;
+  height: 100%;
+}
+
+.card-body-padding {
+  padding: 0px !important;
+}
+
+.card-content-align {
+  padding: 0px !important;
+  height: 100% !important;
+}
 
   .btnIcon {
     background-color: rgba(0, 0, 0, 0.18) !important;
@@ -100,4 +114,14 @@
   }
   
 
-  
+.mat-tab-body-wrapper {
+  height: 100% !important;
+}
+
+.form-conatiner{
+  padding: 1.2em;
+  margin: 0px;
+  padding: 0px;
+  height: 100%;
+}
+
