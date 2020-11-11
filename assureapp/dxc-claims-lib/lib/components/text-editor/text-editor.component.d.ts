@@ -10,6 +10,7 @@ export declare class TextEditorComponent implements OnInit, ControlValueAccessor
         charCounterCount: boolean;
         autofocus: boolean;
         tabSpaces: boolean;
+        attribution: boolean;
         height: string;
         key: string;
         htmlAllowedTags: string[];

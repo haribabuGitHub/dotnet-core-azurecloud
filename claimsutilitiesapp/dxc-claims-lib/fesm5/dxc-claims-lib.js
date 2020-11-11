@@ -15018,6 +15018,7 @@ var TextEditorComponent = /** @class */ (function () {
             charCounterCount: true,
             autofocus: true,
             tabSpaces: false,
+            attribution: false,
             height: '265',
             key: 'mPD4tE1C1E1G2I2B1sGXd1WWTDSGXYOUKh1KINLb1OG1g1H-8D1B3D3C1E6D1G2B4D4A3==',
             htmlAllowedTags: ['font', 'a', 'abbr', "address",
