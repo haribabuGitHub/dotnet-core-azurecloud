@@ -53,7 +53,7 @@
                       [parentFormGroup]="claimsForm"></app-onclaim-closed-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'reserveCollection'">
-                    <app-reserve-collection-section [resources]="resources"
+                    <app-reserve-collection-section [resources]="resources" [lobCodeValue]= "lobCodeValue"
                       [parentFormGroup]="claimsForm"></app-reserve-collection-section>
                   </ng-container>
                 </div>
@@ -99,7 +99,7 @@
                       [parentFormGroup]="claimsForm"></app-includein-claimid-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'automaticClaimClosed'">
-                    <app-auto-close-option-section [resources]="resources"
+                    <app-auto-close-option-section [resources]="resources" [lobCodeValue]= "lobCodeValue"
                       [parentFormGroup]="claimsForm"></app-auto-close-option-section>
                   </ng-container>
                   <ng-container *ngIf="selectedSectionName === 'duplicateClaimCriteria'">
