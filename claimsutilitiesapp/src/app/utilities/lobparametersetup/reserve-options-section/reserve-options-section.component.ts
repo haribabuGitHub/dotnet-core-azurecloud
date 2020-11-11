@@ -45,7 +45,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
   @Input() lobCodeValue: string;
 
   @ViewChild('lbl_checkInsufficientReserve', { static: true }) lbl_checkInsufficientReserve: LabelComponent;
-
+  @ViewChild('lbl_noNegativeReserve', {static : true}) lbl_noNegativeReserve: LabelComponent;
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -60,6 +60,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
   checkInsufficientReserveSubscription: Subscription;
   confrimDialogOffsubscriber: Subscription;
   confirmationDialoServiceSubscriber: Subscription;
+  doNotAllowNegativeResSubscription: Subscription;
 
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) {
@@ -114,17 +115,19 @@ export class ReserveOptionsSectionComponent implements OnInit {
     }
 
     this.noNegativeReserveSubscription = this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
-      if (val !== undefined && val && this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0) {
+      if (val !== undefined && val) {
         this.parentFormGroup.get('enableDiaryForReserve').enable();
+        this.lbl_noNegativeReserve.infoShow();
       }
       else {
         this.parentFormGroup.get('enableDiaryForReserve').disable();
         this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
+        this.lbl_noNegativeReserve.infoHide();
       }
     });
 
     this.checkInsufficientReserveAutoCheckSubscription = this.parentFormGroup.get('checkInsufficientReserveAutoCheck').valueChanges.subscribe((val) => {
-      if (val !== undefined && val && this.parentFormGroup.get('noNegativeReserve').value > 0) {
+      if (val !== undefined && val) {
         this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
       else {
@@ -132,8 +135,6 @@ export class ReserveOptionsSectionComponent implements OnInit {
         this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
       }
     });
-
-
 
     if (this.parentFormGroup.get('useReserveAnalytics').value > 0) {
       this.ismedicalReserveTypesVisible = true;
