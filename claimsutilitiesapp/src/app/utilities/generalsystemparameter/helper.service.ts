@@ -379,6 +379,7 @@ export class GeneralsystemparameterService {
 
       usePremonition: [false],  //doubt
       premonitionAppURL: [{ value: '', disabled: true }, Validators.required],//doubt
+      premonitionTPInd: [{ value: '', disabled: true }, Validators.required],
 
       xybioncommonUser: [false],  //doubt
       xybionSSORedirect: [false],  //doubt

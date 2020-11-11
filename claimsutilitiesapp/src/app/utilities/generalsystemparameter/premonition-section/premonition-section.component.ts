@@ -26,21 +26,26 @@ export class PremonitionSectionComponent implements OnInit {
 
     if (this.parentFormGroup.get('usePremonition').value) {
         this.parentFormGroup.get('premonitionAppURL').enable();
+        this.parentFormGroup.get('premonitionTPInd').enable();
        
          }
          else {
        this.parentFormGroup.get('premonitionAppURL').disable();
        this.parentFormGroup.get('premonitionAppURL').setValue('');
+       this.parentFormGroup.get('premonitionTPInd').disable();
+       this.parentFormGroup.get('premonitionTPInd').setValue('');
      }
      
      this.parentFormGroup.get('usePremonition').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('premonitionAppURL').enable();
+        this.parentFormGroup.get('premonitionTPInd').enable();
  
        } 
        else {
 
         this.parentFormGroup.get('premonitionAppURL').disable();
+        this.parentFormGroup.get('premonitionTPInd').disable();
       
       }
     });
