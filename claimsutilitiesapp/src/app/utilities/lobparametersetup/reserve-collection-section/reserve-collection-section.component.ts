@@ -4,11 +4,12 @@ import { LobparametersetupService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import { Subscription } from 'rxjs';
+import { HttpParams } from '@angular/common/http';
 
 const ReserveCollectionRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-
+  params: new HttpParams()
 };
 
 
@@ -25,7 +26,13 @@ const gridStateRequest: IRequest = {
 const ReserveTypeReserveBalanceRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
+  params: new HttpParams()
+};
 
+const ReserveIncurredBalanceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+  params: new HttpParams()
 };
 
 @Component({
@@ -39,6 +46,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() lobCodeValue: string;
 
   @ViewChild('lbl_preventCollectionsForPerReserve', {static: true}) lbl_preventCollectionsForPerReserve: LabelComponent;
   @ViewChild('lbl_calculateCollectionInResBal', {static: true}) lbl_calculateCollectionInResBal: LabelComponent;
@@ -52,6 +60,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
   lookupType = ELookupType;
   reserveCollectionRequest = ReserveCollectionRequest;
   reserveTypeReserveBalanceRequest = ReserveTypeReserveBalanceRequest;
+  reserveIncurredBalanceRequest = ReserveIncurredBalanceRequest;
   resourceRequest = resourceRequest;
   gridStateRequest = gridStateRequest;
   preventCollectionsForPerReserveSubscription : Subscription;
@@ -65,8 +74,13 @@ export class ReserveCollectionSectionComponent implements OnInit {
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
     this.reserveCollectionRequest.url = url;
 
+    url = '';
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
     this.reserveTypeReserveBalanceRequest.url = url;
+
+    url = '';
+    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
+    this.reserveIncurredBalanceRequest.url = url;
 
     url = '';
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '9112'));
@@ -79,6 +93,28 @@ export class ReserveCollectionSectionComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.reserveCollectionRequest.params = new HttpParams()
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('FormName', 'lobparameters')
+    .set('sFieldName', 'lstRsvColl_multicode')
+    .set('sessionLOB', '0')
+
+    this.reserveTypeReserveBalanceRequest.params = new HttpParams()
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('FormName', 'lobparameters')
+    .set('sFieldName', 'lstPerRsvTypeRecovery_multicode')
+    .set('sessionLOB', '0')
+
+    
+    this.reserveIncurredBalanceRequest.params = new HttpParams()
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('FormName', 'lobparameters')
+    .set('sFieldName', 'lstPerRsvTypeIncurred_multicode')
+    .set('sessionLOB', '0')
+
     if (this.parentFormGroup.get('preventCollectionsForPerReserve').value > 0) {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
     }

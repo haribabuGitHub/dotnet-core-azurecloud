@@ -4,11 +4,12 @@ import { LobparametersetupService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import { Subscription } from 'rxjs';
+import { HttpParams } from '@angular/common/http';
 
 const AutoAdjustTransTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-
+  params: new HttpParams()
 };
 
 const resourceRequest: IRequest = {
@@ -48,10 +49,6 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
   autoAdjustOptionListSubscription: Subscription;
 
   constructor(private helper: LobparametersetupService) {
-
-  }
-
-  ngOnInit() {
     let url = '';
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
@@ -63,8 +60,17 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
 
     url = '';
     url = this.helper.getResourcePath(
-      this.helper.BaseGridStateURL.replace('{gridid}', 'codelookuptextnew'));
+    this.helper.BaseGridStateURL.replace('{gridid}', 'codelookuptextnew'));
     this.gridStateRequest.url = url;
+  }
+
+  ngOnInit() {
+    this.autoAdjustTransTypeRequest.params = new HttpParams()
+      .set('LOB', this.lobCodeValue)
+      .set('sPayCol', 'payment')
+      .set('FormName', 'lobparameters')
+      .set('sFieldName', 'lstAutoAdj_multicode')
+      .set('sessionLOB', '0')
 
     if (this.parentFormGroup.get('autoAdjustPerReserve').value > 0) {
       this.parentFormGroup.get('autoAdjustTransTypeCodeList').enable();

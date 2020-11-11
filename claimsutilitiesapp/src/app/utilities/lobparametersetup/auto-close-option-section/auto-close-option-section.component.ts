@@ -5,11 +5,12 @@ import {
   baseCodesPath, IRequest,
   EMethod, ELookupType, Mode, GridMode
 } from 'dxc-claims-lib';
+import { HttpParams } from '@angular/common/http';
 
 const AutoCloseTransTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-
+  params: new HttpParams()
 };
 
 const resourceRequest: IRequest = {
@@ -31,6 +32,7 @@ const gridStateRequest: IRequest = {
 export class AutoCloseOptionSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
+  @Input() lobCodeValue: string;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -58,6 +60,12 @@ export class AutoCloseOptionSectionComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.autoCloseTransTypeRequest.params = new HttpParams()
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('FormName', 'lobparameters')
+    .set('sFieldName', 'lstAutoClose_multicode')
+    .set('sessionLOB', '0')
   }
 
 }
