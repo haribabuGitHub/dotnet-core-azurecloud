@@ -318,16 +318,16 @@ export class LobparametersetupService {
     return this._reqResource.createUtiltyPath(href);
   }
 
-  validateform(formgroup: FormGroup, resources: { [key: string]: string }): boolean {
+  validateform(formgroup: FormGroup, resources: any): boolean {
     let isValidForm = true;
 
-    if (formgroup.controls.calculateCollectionReserveBalancePerRes.value && formgroup.controls.perReserveTypesBalance.value.id <= 0) {
-      this.messageService.Error(resources.msgSelectDeptForAutoPopulation);
+    if (formgroup.controls.calculateCollectionReserveBalancePerRes.value && formgroup.controls.perReserveTypesBalance.value.length == 0) {
+      this.messageService.Error(resources.msgPleaseSpecifyResType.description);
       isValidForm = false;
     }
 
-    if (formgroup.controls.calculateCollectionIncurredBalancePerRes.value && formgroup.controls.perReserveTypesIncurred.value.id <= 0) {
-      this.messageService.Error(resources.msgSelectDeptForAutoPopulation);
+    if (formgroup.controls.calculateCollectionIncurredBalancePerRes.value && formgroup.controls.perReserveTypesIncurred.value.length == 0) {
+      this.messageService.Error(resources.msgPleaseSpecifyResType.description);
       isValidForm = false;
     }
 
