@@ -5,10 +5,10 @@
     <item title="General Claim" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>
     <item title="Health Claim" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc"/>
     <item title="Life Claim" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc"/>
-    <item title="Non-occupational" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" />
+    <item title="Non-Occupational" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" />
     <item title="Property Claim" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc"/>
     <item title="Vehicle Accident" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va"/>
-    <item title="Workers Comp." visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
+    <item title="Worker's Compensation" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
     <item title='Payment Parameter' visible='True' active='True'  sysName='UTILITIES' sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
   </item>
 </MDIMenu>

@@ -112,6 +112,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('noNegativeReserve').disable();
       this.parentFormGroup.get('checkInsufficientReserveAutoCheck').setValue(false);
       this.parentFormGroup.get('noNegativeReserve').setValue(false);
+      this.parentFormGroup.get('enableDiaryForReserve').disable();
+      this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
     }
 
     this.noNegativeReserveSubscription = this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {

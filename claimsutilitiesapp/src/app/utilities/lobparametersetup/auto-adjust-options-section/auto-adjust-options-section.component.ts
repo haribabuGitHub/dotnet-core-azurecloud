@@ -36,7 +36,6 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
   @ViewChild('lbl_autoAdjustPerReserves', {static: true}) lbl_autoAdjustPerReserves: LabelComponent;
 
   lookupMode = Mode;
-  isAutomaticVisible = false;
   GridModeValues = GridMode;
   lookupType = ELookupType;
   autoAdjustTransTypeRequest = AutoAdjustTransTypeRequest;
@@ -76,18 +75,22 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
     if ((this.parentFormGroup.get('autoAdjustReserves').value !== undefined &&
       this.parentFormGroup.get('autoAdjustReserves').value) || (this.parentFormGroup.get('autoAdjustPerReserve').value !== undefined &&
         this.parentFormGroup.get('autoAdjustPerReserve').value)) {
-      this.isAutomaticVisible = true;
+      this.parentFormGroup.get('autoAdjustReserveOptions').enable();
+      if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+      this.parentFormGroup.get('autoAdjustReservePercent').enable();
       this.parentFormGroup.get('checkInsufficientReserve').disable();
       this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
     }
     else {
-      this.isAutomaticVisible = false;
+      this.parentFormGroup.get('autoAdjustReserveOptions').disable();
+      this.parentFormGroup.get('autoAdjustReservePercent').disable();
       this.parentFormGroup.get('checkInsufficientReserve').enable();
     }
 
     this.autoAdjustReserveSubscription = this.parentFormGroup.get('autoAdjustReserves').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
-        this.isAutomaticVisible = true;
+        this.parentFormGroup.get('autoAdjustReserveOptions').enable();
+        this.parentFormGroup.get('autoAdjustReservePercent').disable();
         this.parentFormGroup.get('autoAdjustPerReserve').setValue(false);
         this.parentFormGroup.get('checkInsufficientReserve').disable();
         this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
@@ -96,11 +99,13 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       else {
         if(this.parentFormGroup.get('autoAdjustPerReserve').value)
         {
-        this.isAutomaticVisible = true;
+          this.parentFormGroup.get('autoAdjustReserveOptions').enable();
+          this.parentFormGroup.get('autoAdjustReservePercent').disable();
         }
         else
         {
-          this.isAutomaticVisible = false;
+          this.parentFormGroup.get('autoAdjustReserveOptions').disable();
+          this.parentFormGroup.get('autoAdjustReservePercent').disable();
         }
         this.parentFormGroup.get('checkInsufficientReserve').enable();
         this.lbl_autoAdjustReserves.infoHide();
@@ -109,7 +114,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
 
    this.autoAdjustPerReserveSubscription = this.parentFormGroup.get('autoAdjustPerReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
-        this.isAutomaticVisible = true;
+        this.parentFormGroup.get('autoAdjustReserveOptions').enable();
+        this.parentFormGroup.get('autoAdjustReservePercent').disable();
         this.parentFormGroup.get('autoAdjustReserves').setValue(false);
         this.parentFormGroup.get('checkInsufficientReserve').disable();
         this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
@@ -120,10 +126,12 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
         this.parentFormGroup.get('autoAdjustTransTypeCodeList').disable();
         if(this.parentFormGroup.get('autoAdjustReserves').value)
         {
-        this.isAutomaticVisible = true;
+          this.parentFormGroup.get('autoAdjustReserveOptions').enable();
+          this.parentFormGroup.get('autoAdjustReservePercent').disable();
         }
         else{
-          this.isAutomaticVisible = false;
+          this.parentFormGroup.get('autoAdjustReserveOptions').disable();
+          this.parentFormGroup.get('autoAdjustReservePercent').disable();
         }
         this.parentFormGroup.get('checkInsufficientReserve').enable();
         this.lbl_autoAdjustPerReserves.infoHide();
