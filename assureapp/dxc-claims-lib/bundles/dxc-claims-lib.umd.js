@@ -1,8 +1,8 @@
 (function (global, factory) {
-    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('@angular/core'), require('angular-2-local-storage'), require('@angular/common/http'), require('tslib'), require('@angular/animations'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('rxjs/operators'), require('rxjs'), require('ngx-cookie-service'), require('@angular/router'), require('amazon-cognito-identity-js'), require('@material-extended/mde'), require('@angular/material'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('ngx-infinite-scroll'), require('emotion'), require('angular-autofocus-fix'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material-moment-adapter'), require('@angular/material/form-field'), require('moment'), require('@angular/material/dialog'), require('lodash')) :
-    typeof define === 'function' && define.amd ? define('dxc-claims-lib', ['exports', '@angular/core', 'angular-2-local-storage', '@angular/common/http', 'tslib', '@angular/animations', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', 'rxjs/operators', 'rxjs', 'ngx-cookie-service', '@angular/router', 'amazon-cognito-identity-js', '@material-extended/mde', '@angular/material', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', 'ngx-infinite-scroll', 'emotion', 'angular-autofocus-fix', '@angular/material/select', 'ngx-material-timepicker', '@angular/material-moment-adapter', '@angular/material/form-field', 'moment', '@angular/material/dialog', 'lodash'], factory) :
-    (global = global || self, factory(global['dxc-claims-lib'] = {}, global.ng.core, global.angular2LocalStorage, global.ng.common.http, global.tslib, global.ng.animations, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.rxjs.operators, global.rxjs, global.ngxCookieService, global.ng.router, global.amazonCognitoIdentityJs, global.mde, global.ng.material, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ngxInfiniteScroll, global.emotion, global.angularAutofocusFix, global.ng.material.select, global.ngxMaterialTimepicker, global.ng['material-moment-adapter'], global.ng.material['form-field'], global.moment_, global.ng.material.dialog, global.lodash));
-}(this, (function (exports, core, angular2LocalStorage, http, tslib, animations, ngxToastr, animations$1, common, forms, operators, rxjs, ngxCookieService, router, amazonCognitoIdentityJs, mde, material, keycodes, autocomplete, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, ngxInfiniteScroll, emotion, angularAutofocusFix, select, ngxMaterialTimepicker, materialMomentAdapter, formField, moment_, dialog, lodash) { 'use strict';
+    typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports, require('@angular/core'), require('angular-2-local-storage'), require('@angular/common/http'), require('tslib'), require('@angular/animations'), require('ngx-toastr'), require('@angular/platform-browser/animations'), require('@angular/common'), require('@angular/forms'), require('rxjs/operators'), require('rxjs'), require('ngx-cookie-service'), require('@angular/router'), require('amazon-cognito-identity-js'), require('@material-extended/mde'), require('@angular/material'), require('@angular/cdk/keycodes'), require('@angular/material/autocomplete'), require('immutable'), require('file-saver'), require('pdfmake/build/pdfmake'), require('pdfmake/build/vfs_fonts'), require('xlsx'), require('ag-grid-angular'), require('dxc-ngx-cdk'), require('ngx-infinite-scroll'), require('emotion'), require('angular-autofocus-fix'), require('@angular/material/select'), require('ngx-material-timepicker'), require('@angular/material-moment-adapter'), require('@angular/material/form-field'), require('moment'), require('@angular/material/dialog'), require('lodash'), require('angular-froala-wysiwyg'), require('froala-editor/js/plugins/align.min.js'), require('froala-editor/js/plugins/char_counter.min.js'), require('froala-editor/js/plugins/code_beautifier.min.js'), require('froala-editor/js/plugins/code_view.min.js'), require('froala-editor/js/plugins/colors.min.js'), require('froala-editor/js/plugins/entities.min.js'), require('froala-editor/js/plugins/font_family.min.js'), require('froala-editor/js/plugins/font_size.min.js'), require('froala-editor/js/plugins/fullscreen.min.js'), require('froala-editor/js/plugins/inline_style.min.js'), require('froala-editor/js/plugins/line_breaker.min.js'), require('froala-editor/js/plugins/link.min.js'), require('froala-editor/js/plugins/lists.min.js'), require('froala-editor/js/plugins/paragraph_format.min.js'), require('froala-editor/js/plugins/quote.min.js'), require('froala-editor/js/plugins/save.min.js'), require('froala-editor/js/plugins/table.min.js'), require('froala-editor/js/plugins/url.min.js'), require('froala-editor/js/plugins/word_paste.min.js')) :
+    typeof define === 'function' && define.amd ? define('dxc-claims-lib', ['exports', '@angular/core', 'angular-2-local-storage', '@angular/common/http', 'tslib', '@angular/animations', 'ngx-toastr', '@angular/platform-browser/animations', '@angular/common', '@angular/forms', 'rxjs/operators', 'rxjs', 'ngx-cookie-service', '@angular/router', 'amazon-cognito-identity-js', '@material-extended/mde', '@angular/material', '@angular/cdk/keycodes', '@angular/material/autocomplete', 'immutable', 'file-saver', 'pdfmake/build/pdfmake', 'pdfmake/build/vfs_fonts', 'xlsx', 'ag-grid-angular', 'dxc-ngx-cdk', 'ngx-infinite-scroll', 'emotion', 'angular-autofocus-fix', '@angular/material/select', 'ngx-material-timepicker', '@angular/material-moment-adapter', '@angular/material/form-field', 'moment', '@angular/material/dialog', 'lodash', 'angular-froala-wysiwyg', 'froala-editor/js/plugins/align.min.js', 'froala-editor/js/plugins/char_counter.min.js', 'froala-editor/js/plugins/code_beautifier.min.js', 'froala-editor/js/plugins/code_view.min.js', 'froala-editor/js/plugins/colors.min.js', 'froala-editor/js/plugins/entities.min.js', 'froala-editor/js/plugins/font_family.min.js', 'froala-editor/js/plugins/font_size.min.js', 'froala-editor/js/plugins/fullscreen.min.js', 'froala-editor/js/plugins/inline_style.min.js', 'froala-editor/js/plugins/line_breaker.min.js', 'froala-editor/js/plugins/link.min.js', 'froala-editor/js/plugins/lists.min.js', 'froala-editor/js/plugins/paragraph_format.min.js', 'froala-editor/js/plugins/quote.min.js', 'froala-editor/js/plugins/save.min.js', 'froala-editor/js/plugins/table.min.js', 'froala-editor/js/plugins/url.min.js', 'froala-editor/js/plugins/word_paste.min.js'], factory) :
+    (global = global || self, factory(global['dxc-claims-lib'] = {}, global.ng.core, global.angular2LocalStorage, global.ng.common.http, global.tslib, global.ng.animations, global.ngxToastr, global.ng.platformBrowser.animations, global.ng.common, global.ng.forms, global.rxjs.operators, global.rxjs, global.ngxCookieService, global.ng.router, global.amazonCognitoIdentityJs, global.mde, global.ng.material, global.ng.cdk.keycodes, global.ng.material.autocomplete, global.immutable, global.fileSaver, global.pdfMake, global.pdfFonts, global.xlsx, global.agGridAngular, global.dxcNgxCdk, global.ngxInfiniteScroll, global.emotion, global.angularAutofocusFix, global.ng.material.select, global.ngxMaterialTimepicker, global.ng['material-moment-adapter'], global.ng.material['form-field'], global.moment_, global.ng.material.dialog, global.lodash, global.angularFroalaWysiwyg));
+}(this, (function (exports, core, angular2LocalStorage, http, tslib, animations, ngxToastr, animations$1, common, forms, operators, rxjs, ngxCookieService, router, amazonCognitoIdentityJs, mde, material, keycodes, autocomplete, immutable, fileSaver, pdfMake, pdfFonts, xlsx, agGridAngular, dxcNgxCdk, ngxInfiniteScroll, emotion, angularAutofocusFix, select, ngxMaterialTimepicker, materialMomentAdapter, formField, moment_, dialog, lodash, angularFroalaWysiwyg) { 'use strict';
 
     pdfMake = pdfMake && pdfMake.hasOwnProperty('default') ? pdfMake['default'] : pdfMake;
     pdfFonts = pdfFonts && pdfFonts.hasOwnProperty('default') ? pdfFonts['default'] : pdfFonts;
@@ -14954,6 +14954,213 @@
         return ConfirmationDialogModule;
     }());
 
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/text-editor/text-editor.component.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TextEditorComponent = /** @class */ (function () {
+        function TextEditorComponent() {
+            var _this = this;
+            this.id = '';
+            this.result = '';
+            this.disabled = false;
+            this.resultChange = new core.EventEmitter();
+            this.onChange = new core.EventEmitter();
+            this.froalaOptions = {
+                charCounterCount: true,
+                autofocus: true,
+                tabSpaces: false,
+                height: '265',
+                key: 'mPD4tE1C1E1G2I2B1sGXd1WWTDSGXYOUKh1KINLb1OG1g1H-8D1B3D3C1E6D1G2B4D4A3==',
+                htmlAllowedTags: ['font', 'a', 'abbr', "address",
+                    "area", "article", "aside", "audio", "b", "base",
+                    "bdi", "bdo", "blockquote", "br", "button", "canvas",
+                    "caption", "cite", "code", "col", "colgroup", "datalist", "dd", "del", "details", "dfn", "dialog", "div", "dl", "dt", "em", "embed", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "i", "iframe", "img", "input", "ins", "kbd", "keygen", "label", "legend", "li", "link", "main", "map", "mark", "menu", "menuitem", "meter", "nav", "noscript", "object", "ol", "optgroup", "option", "output", "p", "param", "pre", "progress", "queue", "rp", "rt", "ruby", "s", "samp", "script", "style", "section", "select", "small", "source", "span", "strike", "strong", "sub", "summary", "sup", "table", "tbody", "td", "textarea", "tfoot", "th", "thead", "time", "tr", "track", "u", "ul", "var", "video", "wbr"],
+                htmlAllowedAttrs: ["face", "style", "class", "data", "dir", "accept", "accept-charset", "accesskey", "action", "align", "allowfullscreen", "allowtransparency", "alt", "async", "autocomplete", "autofocus", "autoplay", "autosave", "background", "bgcolor", "border", "charset", "cellpadding", "cellspacing", "checked", "cite", "color", "cols", "colspan", "content", "contenteditable", "contextmenu", "controls", "coords", "datetime", "default", "defer", "dirname", "disabled", "download", "draggable", "dropzone", "enctype", "for", "form", "formaction", "frameborder", "headers", "height", "hidden", "high", "href", "hreflang", "http-equiv", "icon", "id", "ismap", "itemprop", "keytype", "kind", "label", "lang", "language", "list", "loop", "low", "max", "maxlength", "media", "method", "min", "mozallowfullscreen", "multiple", "muted", "name", "novalidate", "open", "optimum", "pattern", "ping", "placeholder", "playsinline", "poster", "preload", "pubdate", "radiogroup", "readonly", "rel", "required", "reversed", "rows", "rowspan", "sandbox", "scope", "scoped", "scrolling", "seamless", "selected", "shape", "size", "sizes", "span", "src", "srcdoc", "srclang", "srcset", "start", "step", "summary", "spellcheck", "tabindex", "target", "title", "type", "translate", "usemap", "value", "valign", "webkitallowfullscreen", "width", "wrap"],
+                pasteDeniedAttrs: ["id"],
+                events: {
+                    contentChanged: (/**
+                     * @param {?} e
+                     * @param {?} editor
+                     * @return {?}
+                     */
+                    function (e, editor) {
+                        setTimeout((/**
+                         * @return {?}
+                         */
+                        function () {
+                            _this.onChanges(_this.result);
+                        }));
+                    }),
+                    'froalaEditor.html.set': (/**
+                     * @return {?}
+                     */
+                    function () { }),
+                    'froalaEditor.paste.after': (/**
+                     * @return {?}
+                     */
+                    function () { }),
+                    'froalaEditor.paste.beforeCleanup': (/**
+                     * @param {?} e
+                     * @param {?} editor
+                     * @param {?} clipboard_html
+                     * @return {?}
+                     */
+                    function (e, editor, clipboard_html) {
+                    })
+                },
+            };
+            this.onTouched = (/**
+             * @return {?}
+             */
+            function () { });
+            this.onChangeRegister = (/**
+             * @param {?} val
+             * @return {?}
+             */
+            function (val) { });
+            this.onChanges = (/**
+             * @param {?} value
+             * @return {?}
+             */
+            function (value) {
+                _this.resultChange.emit(value);
+                _this.onChangeRegister(value);
+                _this.onChange.emit(value);
+            });
+        }
+        /**
+         * @return {?}
+         */
+        TextEditorComponent.prototype.ngOnInit = /**
+         * @return {?}
+         */
+        function () {
+        };
+        /**
+         * @param {?} val
+         * @return {?}
+         */
+        TextEditorComponent.prototype.writeValue = /**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) {
+            this.result = val;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TextEditorComponent.prototype.registerOnChange = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onChangeRegister = fn;
+        };
+        /**
+         * @param {?} fn
+         * @return {?}
+         */
+        TextEditorComponent.prototype.registerOnTouched = /**
+         * @param {?} fn
+         * @return {?}
+         */
+        function (fn) {
+            this.onTouched = fn;
+        };
+        /**
+         * @param {?} boolv
+         * @return {?}
+         */
+        TextEditorComponent.prototype.setDisabledState = /**
+         * @param {?} boolv
+         * @return {?}
+         */
+        function (boolv) {
+            this.disabled = boolv;
+        };
+        TextEditorComponent.decorators = [
+            { type: core.Component, args: [{
+                        selector: 'dxc-claims-text-editor',
+                        template: "<div tabindex=\"0\" [froalaEditor]=\"froalaOptions\" [(froalaModel)]=\"result\"></div>\n",
+                        providers: [CssUtils, {
+                                provide: forms.NG_VALUE_ACCESSOR,
+                                useExisting: core.forwardRef((/**
+                                 * @return {?}
+                                 */
+                                function () { return TextEditorComponent; })),
+                                multi: true
+                            }],
+                        styles: [""]
+                    }] }
+        ];
+        /** @nocollapse */
+        TextEditorComponent.ctorParameters = function () { return []; };
+        TextEditorComponent.propDecorators = {
+            id: [{ type: core.Input }],
+            result: [{ type: core.Input }],
+            disabled: [{ type: core.Input }],
+            resultChange: [{ type: core.Output }],
+            onChange: [{ type: core.Output }]
+        };
+        return TextEditorComponent;
+    }());
+    if (false) {
+        /** @type {?} */
+        TextEditorComponent.prototype.id;
+        /** @type {?} */
+        TextEditorComponent.prototype.result;
+        /** @type {?} */
+        TextEditorComponent.prototype.disabled;
+        /** @type {?} */
+        TextEditorComponent.prototype.resultChange;
+        /** @type {?} */
+        TextEditorComponent.prototype.onChange;
+        /** @type {?} */
+        TextEditorComponent.prototype.froalaOptions;
+        /** @type {?} */
+        TextEditorComponent.prototype.onTouched;
+        /** @type {?} */
+        TextEditorComponent.prototype.onChangeRegister;
+        /** @type {?} */
+        TextEditorComponent.prototype.onChanges;
+    }
+
+    /**
+     * @fileoverview added by tsickle
+     * Generated from: lib/components/text-editor/text-editor.module.ts
+     * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+     */
+    var TextEditorModule = /** @class */ (function () {
+        function TextEditorModule() {
+        }
+        /**
+         * @return {?}
+         */
+        TextEditorModule.forRoot = /**
+         * @return {?}
+         */
+        function () {
+            return {
+                ngModule: TextEditorModule
+            };
+        };
+        TextEditorModule.decorators = [
+            { type: core.NgModule, args: [{
+                        declarations: [TextEditorComponent],
+                        imports: [
+                            common.CommonModule,
+                            angularFroalaWysiwyg.FroalaEditorModule.forRoot()
+                        ],
+                        exports: [TextEditorComponent]
+                    },] }
+        ];
+        return TextEditorModule;
+    }());
+
     exports.AssureclaimsCommonModule = AssureclaimsCommonModule;
     exports.AssurespinnerModule = AssurespinnerModule;
     exports.ButtonModule = ButtonModule;
@@ -15001,6 +15208,7 @@
     exports.SizeDetectorModule = SizeDetectorModule;
     exports.SortByPipe = SortByPipe;
     exports.SortModule = SortModule;
+    exports.TextEditorModule = TextEditorModule;
     exports.TextareaModule = TextareaModule;
     exports.TextinputModule = TextinputModule;
     exports.TimepickerModule = TimepickerModule;
@@ -15037,6 +15245,7 @@
     exports.ɵbl = AssurespinnerComponent;
     exports.ɵbm = SizeDetectorComponent;
     exports.ɵbn = ToolbarComponent;
+    exports.ɵbo = TextEditorComponent;
     exports.ɵc = BaseComponent;
     exports.ɵd = GridService;
     exports.ɵe = Helper;

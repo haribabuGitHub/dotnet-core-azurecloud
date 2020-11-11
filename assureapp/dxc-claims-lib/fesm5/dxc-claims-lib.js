@@ -33,6 +33,26 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import * as moment_ from 'moment';
 import { MatDialog as MatDialog$1 } from '@angular/material/dialog';
 import { orderBy } from 'lodash';
+import { FroalaEditorModule } from 'angular-froala-wysiwyg';
+import 'froala-editor/js/plugins/align.min.js';
+import 'froala-editor/js/plugins/char_counter.min.js';
+import 'froala-editor/js/plugins/code_beautifier.min.js';
+import 'froala-editor/js/plugins/code_view.min.js';
+import 'froala-editor/js/plugins/colors.min.js';
+import 'froala-editor/js/plugins/entities.min.js';
+import 'froala-editor/js/plugins/font_family.min.js';
+import 'froala-editor/js/plugins/font_size.min.js';
+import 'froala-editor/js/plugins/fullscreen.min.js';
+import 'froala-editor/js/plugins/inline_style.min.js';
+import 'froala-editor/js/plugins/line_breaker.min.js';
+import 'froala-editor/js/plugins/link.min.js';
+import 'froala-editor/js/plugins/lists.min.js';
+import 'froala-editor/js/plugins/paragraph_format.min.js';
+import 'froala-editor/js/plugins/quote.min.js';
+import 'froala-editor/js/plugins/save.min.js';
+import 'froala-editor/js/plugins/table.min.js';
+import 'froala-editor/js/plugins/url.min.js';
+import 'froala-editor/js/plugins/word_paste.min.js';
 
 /**
  * @fileoverview added by tsickle
@@ -14983,6 +15003,213 @@ var ConfirmationDialogModule = /** @class */ (function () {
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/components/text-editor/text-editor.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var TextEditorComponent = /** @class */ (function () {
+    function TextEditorComponent() {
+        var _this = this;
+        this.id = '';
+        this.result = '';
+        this.disabled = false;
+        this.resultChange = new EventEmitter();
+        this.onChange = new EventEmitter();
+        this.froalaOptions = {
+            charCounterCount: true,
+            autofocus: true,
+            tabSpaces: false,
+            height: '265',
+            key: 'mPD4tE1C1E1G2I2B1sGXd1WWTDSGXYOUKh1KINLb1OG1g1H-8D1B3D3C1E6D1G2B4D4A3==',
+            htmlAllowedTags: ['font', 'a', 'abbr', "address",
+                "area", "article", "aside", "audio", "b", "base",
+                "bdi", "bdo", "blockquote", "br", "button", "canvas",
+                "caption", "cite", "code", "col", "colgroup", "datalist", "dd", "del", "details", "dfn", "dialog", "div", "dl", "dt", "em", "embed", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "i", "iframe", "img", "input", "ins", "kbd", "keygen", "label", "legend", "li", "link", "main", "map", "mark", "menu", "menuitem", "meter", "nav", "noscript", "object", "ol", "optgroup", "option", "output", "p", "param", "pre", "progress", "queue", "rp", "rt", "ruby", "s", "samp", "script", "style", "section", "select", "small", "source", "span", "strike", "strong", "sub", "summary", "sup", "table", "tbody", "td", "textarea", "tfoot", "th", "thead", "time", "tr", "track", "u", "ul", "var", "video", "wbr"],
+            htmlAllowedAttrs: ["face", "style", "class", "data", "dir", "accept", "accept-charset", "accesskey", "action", "align", "allowfullscreen", "allowtransparency", "alt", "async", "autocomplete", "autofocus", "autoplay", "autosave", "background", "bgcolor", "border", "charset", "cellpadding", "cellspacing", "checked", "cite", "color", "cols", "colspan", "content", "contenteditable", "contextmenu", "controls", "coords", "datetime", "default", "defer", "dirname", "disabled", "download", "draggable", "dropzone", "enctype", "for", "form", "formaction", "frameborder", "headers", "height", "hidden", "high", "href", "hreflang", "http-equiv", "icon", "id", "ismap", "itemprop", "keytype", "kind", "label", "lang", "language", "list", "loop", "low", "max", "maxlength", "media", "method", "min", "mozallowfullscreen", "multiple", "muted", "name", "novalidate", "open", "optimum", "pattern", "ping", "placeholder", "playsinline", "poster", "preload", "pubdate", "radiogroup", "readonly", "rel", "required", "reversed", "rows", "rowspan", "sandbox", "scope", "scoped", "scrolling", "seamless", "selected", "shape", "size", "sizes", "span", "src", "srcdoc", "srclang", "srcset", "start", "step", "summary", "spellcheck", "tabindex", "target", "title", "type", "translate", "usemap", "value", "valign", "webkitallowfullscreen", "width", "wrap"],
+            pasteDeniedAttrs: ["id"],
+            events: {
+                contentChanged: (/**
+                 * @param {?} e
+                 * @param {?} editor
+                 * @return {?}
+                 */
+                function (e, editor) {
+                    setTimeout((/**
+                     * @return {?}
+                     */
+                    function () {
+                        _this.onChanges(_this.result);
+                    }));
+                }),
+                'froalaEditor.html.set': (/**
+                 * @return {?}
+                 */
+                function () { }),
+                'froalaEditor.paste.after': (/**
+                 * @return {?}
+                 */
+                function () { }),
+                'froalaEditor.paste.beforeCleanup': (/**
+                 * @param {?} e
+                 * @param {?} editor
+                 * @param {?} clipboard_html
+                 * @return {?}
+                 */
+                function (e, editor, clipboard_html) {
+                })
+            },
+        };
+        this.onTouched = (/**
+         * @return {?}
+         */
+        function () { });
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        function (val) { });
+        this.onChanges = (/**
+         * @param {?} value
+         * @return {?}
+         */
+        function (value) {
+            _this.resultChange.emit(value);
+            _this.onChangeRegister(value);
+            _this.onChange.emit(value);
+        });
+    }
+    /**
+     * @return {?}
+     */
+    TextEditorComponent.prototype.ngOnInit = /**
+     * @return {?}
+     */
+    function () {
+    };
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    TextEditorComponent.prototype.writeValue = /**
+     * @param {?} val
+     * @return {?}
+     */
+    function (val) {
+        this.result = val;
+    };
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    TextEditorComponent.prototype.registerOnChange = /**
+     * @param {?} fn
+     * @return {?}
+     */
+    function (fn) {
+        this.onChangeRegister = fn;
+    };
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    TextEditorComponent.prototype.registerOnTouched = /**
+     * @param {?} fn
+     * @return {?}
+     */
+    function (fn) {
+        this.onTouched = fn;
+    };
+    /**
+     * @param {?} boolv
+     * @return {?}
+     */
+    TextEditorComponent.prototype.setDisabledState = /**
+     * @param {?} boolv
+     * @return {?}
+     */
+    function (boolv) {
+        this.disabled = boolv;
+    };
+    TextEditorComponent.decorators = [
+        { type: Component, args: [{
+                    selector: 'dxc-claims-text-editor',
+                    template: "<div tabindex=\"0\" [froalaEditor]=\"froalaOptions\" [(froalaModel)]=\"result\"></div>\n",
+                    providers: [CssUtils, {
+                            provide: NG_VALUE_ACCESSOR,
+                            useExisting: forwardRef((/**
+                             * @return {?}
+                             */
+                            function () { return TextEditorComponent; })),
+                            multi: true
+                        }],
+                    styles: [""]
+                }] }
+    ];
+    /** @nocollapse */
+    TextEditorComponent.ctorParameters = function () { return []; };
+    TextEditorComponent.propDecorators = {
+        id: [{ type: Input }],
+        result: [{ type: Input }],
+        disabled: [{ type: Input }],
+        resultChange: [{ type: Output }],
+        onChange: [{ type: Output }]
+    };
+    return TextEditorComponent;
+}());
+if (false) {
+    /** @type {?} */
+    TextEditorComponent.prototype.id;
+    /** @type {?} */
+    TextEditorComponent.prototype.result;
+    /** @type {?} */
+    TextEditorComponent.prototype.disabled;
+    /** @type {?} */
+    TextEditorComponent.prototype.resultChange;
+    /** @type {?} */
+    TextEditorComponent.prototype.onChange;
+    /** @type {?} */
+    TextEditorComponent.prototype.froalaOptions;
+    /** @type {?} */
+    TextEditorComponent.prototype.onTouched;
+    /** @type {?} */
+    TextEditorComponent.prototype.onChangeRegister;
+    /** @type {?} */
+    TextEditorComponent.prototype.onChanges;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/text-editor/text-editor.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+var TextEditorModule = /** @class */ (function () {
+    function TextEditorModule() {
+    }
+    /**
+     * @return {?}
+     */
+    TextEditorModule.forRoot = /**
+     * @return {?}
+     */
+    function () {
+        return {
+            ngModule: TextEditorModule
+        };
+    };
+    TextEditorModule.decorators = [
+        { type: NgModule, args: [{
+                    declarations: [TextEditorComponent],
+                    imports: [
+                        CommonModule,
+                        FroalaEditorModule.forRoot()
+                    ],
+                    exports: [TextEditorComponent]
+                },] }
+    ];
+    return TextEditorModule;
+}());
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: public-api.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -14993,5 +15220,5 @@ var ConfirmationDialogModule = /** @class */ (function () {
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 
-export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SearchModule, SearchPipe, ServiceRequest, SizeDetectorModule, SortByPipe, SortModule, TextareaModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, deductibleMappingDeleteURL, deductibleMappingURL, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, scheduledateURL, scheduledatedeleteURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DropdownComponent as ɵba, LabelComponent as ɵbb, TimepickerComponent as ɵbc, AssureCrudTableComponent as ɵbd, CrudTableService as ɵbe, CrudGridHelper as ɵbf, Helper$1 as ɵbg, ShowErrorsComponent as ɵbh, DatepickerComponent as ɵbi, AppDateFormat as ɵbj, TextareaComponent as ɵbk, AssurespinnerComponent as ɵbl, SizeDetectorComponent as ɵbm, ToolbarComponent as ɵbn, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, BaselookupComponent as ɵr, LookupService as ɵs, OrghlookupComponent as ɵt, OrghlookupService as ɵu, OrghlookupSearchComponent as ɵv, UserLookupComponent as ɵw, TreeComponent as ɵx, OrgTreeService as ɵy, DialogComponent as ɵz };
+export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SearchModule, SearchPipe, ServiceRequest, SizeDetectorModule, SortByPipe, SortModule, TextEditorModule, TextareaModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, deductibleMappingDeleteURL, deductibleMappingURL, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, scheduledateURL, scheduledatedeleteURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DropdownComponent as ɵba, LabelComponent as ɵbb, TimepickerComponent as ɵbc, AssureCrudTableComponent as ɵbd, CrudTableService as ɵbe, CrudGridHelper as ɵbf, Helper$1 as ɵbg, ShowErrorsComponent as ɵbh, DatepickerComponent as ɵbi, AppDateFormat as ɵbj, TextareaComponent as ɵbk, AssurespinnerComponent as ɵbl, SizeDetectorComponent as ɵbm, ToolbarComponent as ɵbn, TextEditorComponent as ɵbo, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, BaselookupComponent as ɵr, LookupService as ɵs, OrghlookupComponent as ɵt, OrghlookupService as ɵu, OrghlookupSearchComponent as ɵv, UserLookupComponent as ɵw, TreeComponent as ɵx, OrgTreeService as ɵy, DialogComponent as ɵz };
 //# sourceMappingURL=dxc-claims-lib.js.map
