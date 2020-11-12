@@ -1806,7 +1806,16 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PremonitionAppURL']")]
         public string PremonitionAppURL { get; set; }
-		
+
+        /// <summary>
+        /// Gets or sets the PremonitionTPInd.
+        /// </summary>
+        /// <value>
+        /// The PremonitionTPInd.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PremonitionTPInd']")]
+        public string PremonitionTPInd { get; set; }
+
 
         /// <summary>
         /// Gets or sets a value indicating whether [ODGRTWEnable].
