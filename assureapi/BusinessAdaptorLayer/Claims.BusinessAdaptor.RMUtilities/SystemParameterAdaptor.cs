@@ -849,27 +849,6 @@ namespace Claims.BusinessAdaptor.RMUtilities
                 return false;
             }
         }
-
-        public bool UseDraftNotes(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
-        {
-            SystemParameter objSys = null;
-            try
-            {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSys.UseDraftNotes(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
-                return true;
-            }
-            catch (RMAppException p_objException)
-            {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
-                return false;
-            }
-            catch (Exception p_objException)
-            {
-                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseDraftNotes.Error", base.ClientId), BusinessAdaptorErrorType.Error);
-                return false;
-            }
-        }
         /// <summary>
         /// RMA-78412 mahmed37 starts
         /// ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseClientProgram() method.	

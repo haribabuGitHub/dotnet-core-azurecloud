@@ -116,19 +116,6 @@ export class NotesSectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('useDraftNotes').valueChanges.subscribe((val) => {
-      if (val) {
-        this.isVisible = true;
-        this.activateValue = true;
-        this.moduleName = 'useDraftNotes';
-        this.label = this.resources.lblDraftNotes.description;
-      } else {
-        this.isVisible = false;
-        this.activateValue = false;
-        this.moduleName = '';
-      }
-    });
-
     this.enhancedNotesThresholdOption = this.helper.EnhancedNotesThresholdOption;
   }
 
