@@ -1904,7 +1904,7 @@ namespace Claims.Settings
 
         private bool m_UsePremonition;
         private string m_PremonitionAppURL;
-        private string m_PremonitionTPInd;
+        private string premonitionTPInd;
         private int m_iEnhancedNotesThresholdExceeded = 0;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
@@ -6475,13 +6475,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    m_PremonitionTPInd = (Convert.ToString(RetrieveSystemSettings("PREMONITION_TP_IND"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("PREMONITION_TP_IND")) : string.Empty;
+                    premonitionTPInd = (Convert.ToString(RetrieveSystemSettings("PREMONITION_TP_IND"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("PREMONITION_TP_IND")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
-                return m_PremonitionTPInd;
+                return premonitionTPInd;
             }
 
         }
