@@ -96,7 +96,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
     this.autoAdjustReserveSubscription = this.parentFormGroup.get('autoAdjustReserves').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('autoAdjustReserveOptions').enable();
-        this.parentFormGroup.get('autoAdjustReservePercent').disable();
+        if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+        this.parentFormGroup.get('autoAdjustReservePercent').enable();
         this.parentFormGroup.get('autoAdjustPerReserve').setValue(false);
         this.parentFormGroup.get('checkInsufficientReserve').disable();
         this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
@@ -106,7 +107,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
         if(this.parentFormGroup.get('autoAdjustPerReserve').value)
         {
           this.parentFormGroup.get('autoAdjustReserveOptions').enable();
-          this.parentFormGroup.get('autoAdjustReservePercent').disable();
+          if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+        this.parentFormGroup.get('autoAdjustReservePercent').enable();
         }
         else
         {
@@ -121,7 +123,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
    this.autoAdjustPerReserveSubscription = this.parentFormGroup.get('autoAdjustPerReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('autoAdjustReserveOptions').enable();
-        this.parentFormGroup.get('autoAdjustReservePercent').disable();
+        if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+        this.parentFormGroup.get('autoAdjustReservePercent').enable();
         this.parentFormGroup.get('autoAdjustReserves').setValue(false);
         this.parentFormGroup.get('checkInsufficientReserve').disable();
         this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
@@ -133,7 +136,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
         if(this.parentFormGroup.get('autoAdjustReserves').value)
         {
           this.parentFormGroup.get('autoAdjustReserveOptions').enable();
-          this.parentFormGroup.get('autoAdjustReservePercent').disable();
+          if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+          this.parentFormGroup.get('autoAdjustReservePercent').enable();
         }
         else{
           this.parentFormGroup.get('autoAdjustReserveOptions').disable();
