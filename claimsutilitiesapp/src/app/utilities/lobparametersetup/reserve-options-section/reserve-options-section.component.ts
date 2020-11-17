@@ -61,6 +61,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
   confrimDialogOffsubscriber: Subscription;
   confirmationDialoServiceSubscriber: Subscription;
   doNotAllowNegativeResSubscription: Subscription;
+  allowCheckconfrimDialogOffsubscriber: Subscription;
+  allowCheckconfrimDialogOnsubscriber: Subscription;
 
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) {
@@ -167,6 +169,18 @@ export class ReserveOptionsSectionComponent implements OnInit {
       }
     });
 
+    this.subscribeAllowChecks();
+    this.subscribeReservesByClaimType();
+  }
+
+  private unsubscribe(subscriber: Subscription) {
+    if (subscriber != null) {
+      subscriber.unsubscribe();
+    }
+  }
+
+  private subscribeAllowChecks()
+  {
     this.allowAutoChecksSubscription = this.parentFormGroup.get('allocateAutoChecks')
       .valueChanges
       .pipe(startWith(null), pairwise())
@@ -179,21 +193,35 @@ export class ReserveOptionsSectionComponent implements OnInit {
             confirmText: this.config.configservice.Resource.okayButtonText
           };
           this.confirmationDialogService.confirm(options);
-          this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          this.allowCheckconfrimDialogOnsubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
+            this.unsubscribe(this.allowCheckconfrimDialogOnsubscriber);
+            this.unsubscribe(this.allowCheckconfrimDialogOffsubscriber);
             if (!confirmed) {
+              this.unsubscribe(this.allowAutoChecksSubscription);
               this.parentFormGroup.get('allocateAutoChecks').setValue(false);
+              this.subscribeAllowChecks();
+            }
+          });
+        }
+        else {
+        const options = {
+            title: this.resources.lblallocatefundsauto.description,
+            message: this.resources.lblallocatefundsautoMessage.description,
+            cancelText: this.config.configservice.Resource.cancelButtonText,
+            confirmText: this.config.configservice.Resource.okayButtonText
+          };
+          this.confirmationDialogService.confirm(options);
+          this.allowCheckconfrimDialogOffsubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
+            this.unsubscribe(this.allowCheckconfrimDialogOnsubscriber);
+            this.unsubscribe(this.allowCheckconfrimDialogOffsubscriber);
+            if (!confirmed) {
+              this.unsubscribe(this.allowAutoChecksSubscription);
+              this.parentFormGroup.get('allocateAutoChecks').setValue(true);
+              this.subscribeAllowChecks();
             }
           });
         }
       });
-
-      this.subscribeReservesByClaimType();
-  }
-
-  private unsubscribe(subscriber: Subscription) {
-    if (subscriber != null) {
-      subscriber.unsubscribe();
-    }
   }
 
   private subscribeReservesByClaimType()
