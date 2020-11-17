@@ -84,6 +84,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('autoAdjustReserveOptions').enable();
       if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
       this.parentFormGroup.get('autoAdjustReservePercent').enable();
+      else 
+      this.parentFormGroup.get('autoAdjustReservePercent').disable();
       this.parentFormGroup.get('checkInsufficientReserve').disable();
       this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
     }
@@ -148,6 +150,8 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       }
     });
 
+   
+
     if (this.parentFormGroup.get('autoAdjustReserveOptions').value > 0) {
       this.parentFormGroup.get('autoAdjustReservePercent').enable();
     }
@@ -155,6 +159,11 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('autoAdjustReservePercent').disable();
     }
 
+
+  }
+
+  OnPercentDropdownChange()
+  {
     this.autoAdjustOptionListSubscription = this.parentFormGroup.get('autoAdjustReserveOptions').valueChanges.subscribe((val) => {
       if (val !== undefined && val == 1) {
        this.parentFormGroup.get('autoAdjustReservePercent').enable();
@@ -163,8 +172,6 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
         this.parentFormGroup.get('autoAdjustReservePercent').disable();
       }
     });
-
-
   }
   
   ngOnChanges(changes: SimpleChanges) {

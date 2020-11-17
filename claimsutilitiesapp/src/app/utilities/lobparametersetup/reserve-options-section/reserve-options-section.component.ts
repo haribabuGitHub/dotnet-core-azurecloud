@@ -101,7 +101,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('checkInsufficientReserve').value) {
       this.parentFormGroup.get('checkInsufficientReserveAutoCheck').enable();
       this.parentFormGroup.get('noNegativeReserve').enable();
-      if (this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value > 0 && this.parentFormGroup.get('noNegativeReserve').value > 0) {
+      if ( this.parentFormGroup.get('noNegativeReserve').value > 0) {
         this.parentFormGroup.get('enableDiaryForReserve').enable();
       }
       else {

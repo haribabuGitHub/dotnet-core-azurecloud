@@ -21,7 +21,7 @@
         <div class="col-md-4">
             <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-claims-label>
            <div>
-               <dxc-claims-dropdown id="autoAdjustReserveOptions" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
+               <dxc-claims-dropdown id="autoAdjustReserveOptions" (onChange)="OnPercentDropdownChange($event)" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
                    formControlName="autoAdjustReserveOptions">
                </dxc-claims-dropdown>
            </div>
