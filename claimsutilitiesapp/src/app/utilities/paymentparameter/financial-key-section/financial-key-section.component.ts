@@ -52,7 +52,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   columns: Array<string>;
   message: { [key: string]: string };
   financialKeyFilterList: List<any>;
-  financialKeyControlDataSubscription:Subscription;
+  financialKeyControlDataSubscription:Subscription = new Subscription();
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
   ) {
@@ -120,10 +120,10 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
 
     if (this.parentFormGroup.value.usePolicyLOBFilter) {
       this.claimTypeField.visible = false;
-      this.policyLobField.options = [...this.parentFormGroup.value.policyLobList];
+      this.policyLobField.options = this.parentFormGroup.value.defaultKeyDefined ? [...this.parentFormGroup.value.policyLobList] : [{ value: -1, label: this.message.defaultKey }];
     } else {
       this.policyLobField.visible = false;
-      this.claimTypeField.options = [...this.parentFormGroup.value.claimTypesList];
+      this.claimTypeField.options = this.parentFormGroup.value.defaultKeyDefined ? [...this.parentFormGroup.value.claimTypesList] : [{ value: -1, label: this.message.defaultKey }];
     }
   }
 
@@ -314,6 +314,12 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   ]);
 
   customColumnRenderer = (data) => {
+    data.useLossType = (data.useLossType == undefined || data.useLossType == '') ? false : data.useLossType;
+    data.usePolicyCoverage = (data.usePolicyCoverage == undefined || data.usePolicyCoverage == '') ? false : data.usePolicyCoverage;
+    data.useReserveType = (data.useReserveType == undefined || data.useReserveType == '') ? false : data.useReserveType;
+    data.useSubreserveType = (data.useSubreserveType == undefined || data.useSubreserveType) == '' ? false : data.useSubreserveType;
+    data.useClaimaint = (data.useClaimaint == undefined || data.useClaimaint == '') ? false : data.useClaimaint;
+
     data.usePolicyLOBFilter = this.parentFormGroup.value.usePolicyLOBFilter;
     data.useClaimaintColumn = data.useClaimaint.toString().charAt(0).toUpperCase() + data.useClaimaint.toString().slice(1);
     data.useLossTypeColumn = data.useLossType.toString().charAt(0).toUpperCase() + data.useLossType.toString().slice(1);
@@ -337,7 +343,12 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           });
         }
         break;
-
+      case EAction.ONLOAD:
+        this.financialKeyControlDataSubscription =  this.helper.getFinancialKeyControlData(this.financialControlDataRequest, form.getRawValue().lob).subscribe((response) => {
+          this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
+          this.bindLobAndPolicyLob(response, editableColumns, form, false, form.getRawValue().lob);
+        });
+        break;
       case EAction.BEFORESAVE:
         if (this.parentFormGroup.value.usePolicyLOBFilter == false) {
           if (form.value.cmbClaimType == 0 || form.value.cmbClaimType == "") {
@@ -347,20 +358,20 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           }
         }
         else {
-          if (obj.data.selectedPolicyLob === "0" || obj.data.selectedPolicyLob == "") {
+          if (form.getRawValue().policyLob === "0" || form.getRawValue().policyLob == "") {
             obj.error.isError = true;
             obj.error.msg = this.message.policyLobValidationMsg;
             return false;
           }
         }
 
-        if (!obj.data.useClaimaint && obj.data.usePolicyCoverage) {
+        if (!form.getRawValue().useClaimaint && form.getRawValue().usePolicyCoverage) {
           obj.error.isError = true;
           obj.error.msg = this.message.claimaintValidationMsg;
           return false;
         }
 
-        if (!obj.data.usePolicyCoverage && obj.data.useLossType) {
+        if (!form.getRawValue().usePolicyCoverage && form.getRawValue().useLossType) {
           obj.error.isError = true;
           obj.error.msg = this.message.policyUnitValidationMsg;
           return false;
@@ -437,7 +448,6 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     if (currentColumn.count() > 0 && (data.usePSI != null && data.usePSI == false) || (lobId == "845" || lobId == "242")) {
       currentColumn.get(0).visible = false;
       lossType.get(0).visible = false;
-      form.get(this.lossDisabilityTypeField.name).setValue(false);
     } else if (currentColumn.count() > 0) {
       currentColumn.get(0).visible = true;
       lossType.count() > 0 ? lossType.get(0).visible = true : '';

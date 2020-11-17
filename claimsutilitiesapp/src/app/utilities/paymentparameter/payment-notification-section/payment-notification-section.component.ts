@@ -153,6 +153,14 @@ export class PaymentNotificationSectionComponent implements OnInit {
           obj.error.msg = this.resources.userFieldRequired.description;
           return false;
         }
+
+        let duplicateData = obj.data.filter((item) => item.lobCode == form.value.lobCode && item.criteriaDateId == form.value.criteriaDateId 
+        && item.notifyPeriodId == form.value.notifyPeriodId && item.userId && item.userId == form.value.user.id );
+        if(duplicateData.length > 0){
+          obj.error.isError = true;
+          obj.error.msg = this.resources.duplicateSetting.description;
+          return false;
+        }
         break;
     }
   }

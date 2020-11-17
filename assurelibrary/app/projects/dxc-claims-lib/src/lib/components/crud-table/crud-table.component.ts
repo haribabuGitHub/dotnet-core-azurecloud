@@ -346,6 +346,15 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.expandedElement = crudFormModel;
       this.dataSource.data = [...data];
       this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
+      const dataToEmit : IFormUpdateEventFormat = {
+        action : EAction.ONLOAD,
+        columns : this.editableFields,
+        data : this.dataSource.data,
+        error: { isError: false, msg:""},
+        form :this.claimsForm,
+        control: this.editableFields.get(0)
+      };
+      this.formControlUpdater.emit(dataToEmit);
     }
     this.setFocus();
   }
@@ -402,10 +411,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       return false;
     }
     // Befor Save Event Emitter
-    let objDataToEmit : IFormUpdateEventFormat  = {
+    let objDataToEmit : IFormUpdateEventFormat;
+    objDataToEmit  = {
       action : EAction.BEFORESAVE, 
       columns : this.editableFields, 
-      data : this.claimsForm.getRawValue(), 
+      data : this.dataSource.data,
       error: { isError: false, msg:""},
       form :this.claimsForm,
       control: this.editableFields.get(0)
@@ -428,6 +438,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
           if (col.fieldType == EFieldsType.dropdown) {
             let dropdownFieldProp = (col as IDropdownProperties);
             let filteredRecord = (dropdownFieldProp.options as Array<{ label: '', value: '', iconSrc: '' }>).filter(option => { return option.value == row[dropdownFieldProp.name] });
+            this.expandedElement[col.name] = row[col.name];
             this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
             this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
           }else if(col.fieldType == EFieldsType.codeLookup){
@@ -459,23 +470,30 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
       if (serverRequest != null && this.expandedElement) {
         let selectedRowIndex = this.selectedRowIndex; 
-        this.helper.saveData(serverRequest, this.expandedElement).subscribe((response) => {
-          if (response == true) {
-            this.claimsForm.markAsPristine();
-            this.claimsForm.markAsUntouched();
+        this.helper.saveData(serverRequest, this.expandedElement).subscribe(
+          (response) => {
+            if (response == true) {
+              this.claimsForm.markAsPristine();
+              this.claimsForm.markAsUntouched();
 
-            if (selectedRowIndex > -1)
-              this.dataSource.data = data;
-            else this.getData();
+              if (selectedRowIndex > -1)
+                this.dataSource.data = data;
+              else this.getData();
 
-            selectedRowIndex = -1;
-            // After save Event Emitter
-            this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
-            this.setFocus('searchInput');
-          }else{
-            this.messageService.Error(response);
+              selectedRowIndex = -1;
+              // After save Event Emitter
+              this.formControlUpdater.emit({action : EAction.ADD, columns : this.editableFields, data : this.expandedElement});
+              this.setFocus('searchInput');
+            }else{
+              this.messageService.Error(response);
+            }
+          },
+          (err) => {
+            let dataDef = [...this.dataSource.data];
+            dataDef.splice(0, 1);
+            this.dataSource.data = [...dataDef];
           }
-        });
+        );
       }
       else {
         this.onChangeRegister(data);
