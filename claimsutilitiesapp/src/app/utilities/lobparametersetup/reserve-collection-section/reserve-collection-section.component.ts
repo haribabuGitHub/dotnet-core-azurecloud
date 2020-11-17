@@ -68,6 +68,9 @@ export class ReserveCollectionSectionComponent implements OnInit {
   calCollectionResBalancePerResSubscription: Subscription;
   calculateCollectionInResBalSubscription: Subscription;
   calculateCollectionInIncurredBalSubscription: Subscription;
+  preventCollectionsForReserveSubscription: Subscription;
+
+
   constructor(private helper: LobparametersetupService) {
     let url = '';
 
@@ -125,6 +128,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
     this.preventCollectionsForPerReserveSubscription = this.parentFormGroup.get('preventCollectionsForPerReserve').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
+        this.parentFormGroup.get('preventCollectionsForReserve').setValue(false)
         this.lbl_preventCollectionsForPerReserve.infoShow();
       }
       else {
@@ -132,6 +136,13 @@ export class ReserveCollectionSectionComponent implements OnInit {
         this.lbl_preventCollectionsForPerReserve.infoHide();
       }
     });
+
+    this.preventCollectionsForReserveSubscription = this.parentFormGroup.get('preventCollectionsForReserve').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('preventCollectionsForPerReserve').setValue(false)
+      }
+    });
+
 
     if (this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value > 0) {
       this.parentFormGroup.get('perReserveTypesIncurred').enable();
