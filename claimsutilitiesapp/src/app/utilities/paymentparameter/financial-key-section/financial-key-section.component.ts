@@ -52,7 +52,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   columns: Array<string>;
   message: { [key: string]: string };
   financialKeyFilterList: List<any>;
-  financialKeyControlDataSubscription:Subscription = new Subscription();
+  financialKeyControlDataSubscription:Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
   ) {
@@ -474,6 +474,8 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   }
 
   ngOnDestroy() {
-    this.financialKeyControlDataSubscription.unsubscribe();
+    if(this.financialKeyControlDataSubscription){
+      this.financialKeyControlDataSubscription.unsubscribe();
+    }
   }
 }
