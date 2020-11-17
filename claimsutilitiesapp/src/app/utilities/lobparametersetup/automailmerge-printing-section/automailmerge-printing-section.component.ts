@@ -51,8 +51,13 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
   getPaperBin(val)
   {
     var printerName = this.printerList.filter(({ value }) => value == val)
+    if((printerName as any).length > 0)
+    this.parentFormGroup.get('printerName').setValue(printerName[0].label);
     this.paperbinListSubscription = this.helper.getPaperbinList(printerName[0].label).subscribe((response) => {
         this.paperBinList = response;
+        if(response.length > 0){
+          this.parentFormGroup.get('paperBinForLetters').setValue(response[0].value);
+        }
       });
   }
 
