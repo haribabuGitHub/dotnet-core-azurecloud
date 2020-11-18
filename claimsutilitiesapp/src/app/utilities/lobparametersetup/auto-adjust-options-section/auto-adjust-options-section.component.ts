@@ -83,9 +83,13 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
         this.parentFormGroup.get('autoAdjustPerReserve').value)) {
       this.parentFormGroup.get('autoAdjustReserveOptions').enable();
       if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+      {
       this.parentFormGroup.get('autoAdjustReservePercent').enable();
+      }
       else 
+      {
       this.parentFormGroup.get('autoAdjustReservePercent').disable();
+      }
       this.parentFormGroup.get('checkInsufficientReserve').disable();
       this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
     }
@@ -99,7 +103,9 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       if (val !== undefined && val) {
         this.parentFormGroup.get('autoAdjustReserveOptions').enable();
         if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+        {
         this.parentFormGroup.get('autoAdjustReservePercent').enable();
+        }
         this.parentFormGroup.get('autoAdjustPerReserve').setValue(false);
         this.parentFormGroup.get('checkInsufficientReserve').disable();
         this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
