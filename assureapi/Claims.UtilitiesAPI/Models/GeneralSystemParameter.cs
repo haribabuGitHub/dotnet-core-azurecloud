@@ -1062,11 +1062,6 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseDraftNotes']")]
         public bool UseDraftNotes { get; set; }
         /// <summary>	
-        /// Activation code to enable Draft Notes setting	
-        /// </summary>	
-        public string UseDraftNotesActivationCode { get; set; }
-
-        /// <summary>	
         /// Gets or Sets a value indicating When Enhanced Notes Threshold Met	
         /// </summary>	
         /// <value>	
