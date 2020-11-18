@@ -484,7 +484,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   saveSetting = (value) => {
     this.showFinancialGrid = false;
     this.financialKeySettingRequest.url = this.helper.getUtilityPath(financialKeySetingURL);
-    this.financialKeySettingRequest.url = this.financialKeySettingRequest.url.replace('{keyId}', this.parentFormGroup.value.filterfinancialkeywithPolicyLOB);
+    this.financialKeySettingRequest.url = this.financialKeySettingRequest.url.replace('{financialkeytypeId}', this.parentFormGroup.value.filterfinancialkeywithPolicyLOB);
     this.helper.saveFinancialSetting(this.financialKeySettingRequest).subscribe((response) => {
       if(response.length > 0){
         if (this.parentFormGroup.value.filterfinancialkeywithPolicyLOB === -1) {

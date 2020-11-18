@@ -357,16 +357,16 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Saves the Financial criteria.
         /// </summary>
-        /// <param name="keyId">The setting id.</param>
+        /// <param name="financialkeytypeId">The setting id.</param>
         /// <returns>The The Financial key setup.</returns>
-        [Route("financialkeys/financialsettings/{keyId}")]
+        [Route("financialkeytypes/{financialKeyTypeId}")]
         [HttpPut]
-        public IActionResult SaveFinancialSetting(int keyId)
+        public IActionResult SaveFinancialSetting(int financialkeytypeId)
         {
-            if (keyId < 1)
+            if (financialkeytypeId < 1)
             {
                 PaymentParameterHelper objHelper = new PaymentParameterHelper();
-                this.CallCWSService(PaymentMessageTemplate.GetMessageTemplateForSaveSetting(keyId));
+                this.CallCWSService(PaymentMessageTemplate.GetMessageTemplateForSaveSetting(financialkeytypeId));
             }
 
             if (this.Errors.Count > 0)
