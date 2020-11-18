@@ -110,6 +110,23 @@ namespace Claims.UtilitiesAPI.Helpers
             return oTemplate;
         }
 
+        /// <summary>
+        /// Get Message Template for Saving financial settings.
+        /// </summary>
+        /// <param name="settingId">Setting Id.</param>
+        /// <returns>XElement.</returns>
+        internal static string GetMessageTemplateForSaveSetting(int settingId)
+        {
+            StringBuilder sXml = new StringBuilder("<Message>");
+            sXml = sXml.Append("<Authorization>772f8091-0f7e-4360-9477-c2ebdd98baae</Authorization>");
+            sXml = sXml.Append("<Call><Function>");
+            sXml = sXml.Append("FinancialKeyAdaptor.SaveSetting");
+            sXml = sXml.Append("</Function></Call><Document><Document><FunctionToCall/>");
+            sXml = sXml.Append("<SaveSetting>" + settingId + "</SaveSetting>");
+            sXml = sXml.Append("</Document></Document></Message>");
+            return sXml.ToString();
+        }
+
         private static XElement GetFinancialKeyListMessageTemplate()
         {
             StringBuilder sXml = new StringBuilder("<Message>");

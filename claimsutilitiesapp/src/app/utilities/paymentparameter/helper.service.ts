@@ -354,4 +354,8 @@ export class PaymentParameterService {
     getFinancialKey(request: IRequest): Observable<any> {
         return this._reqResource.utilityResource(request, true);
     }
+
+    saveFinancialSetting(request: IRequest): Observable<any> {
+        return this._reqResource.utilityResource(request, true);
+    }
 }

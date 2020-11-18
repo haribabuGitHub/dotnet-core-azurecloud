@@ -353,5 +353,33 @@ namespace Claims.UtilitiesAPI.Controllers
                 return new OkObjectResult(true);
             }
         }
+
+        /// <summary>
+        /// Saves the Financial criteria.
+        /// </summary>
+        /// <param name="financialkeytypeId">The setting id.</param>
+        /// <returns>The The Financial key setup.</returns>
+        [Route("financialkeytypes/{financialKeyTypeId}")]
+        [HttpPut]
+        public IActionResult SaveFinancialSetting(int financialkeytypeId)
+        {
+            if (financialkeytypeId < 1)
+            {
+                PaymentParameterHelper objHelper = new PaymentParameterHelper();
+                this.CallCWSService(PaymentMessageTemplate.GetMessageTemplateForSaveSetting(financialkeytypeId));
+            }
+
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+            else
+            {
+                XElement xmlTemplate = null;
+                FinancialKeyDataModel objFinancialKeyDataModel = new FinancialKeyDataModel();
+                this.CallCWS("CheckOptionsAdaptor.GetFinancialKeys", xmlTemplate, out string sreturnValue, true, true, objFinancialKeyDataModel);
+                return new OkObjectResult(objFinancialKeyDataModel.FinancialKeyHeadList);
+            }
+        }
     }
 }

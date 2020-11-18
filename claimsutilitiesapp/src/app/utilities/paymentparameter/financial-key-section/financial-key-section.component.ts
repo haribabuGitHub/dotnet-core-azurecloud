@@ -3,7 +3,7 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectorRef, 
 import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, 
   EFieldsType, EAction, ELookupType, Mode, GridMode,
-  financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath } from 'dxc-claims-lib';
+  financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL } from 'dxc-claims-lib';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 import { PaymentParameterService } from '../helper.service';
@@ -33,6 +33,11 @@ const financialKeyReq: IRequest = {
   methodtype: EMethod.GET
 };
 
+const financialKeySettingReq: IRequest = {
+  url: '',
+  methodtype: EMethod.PUT
+};
+
 @Component({
   selector: 'app-financial-key-section',
   templateUrl: './financial-key-section.component.html',
@@ -53,6 +58,8 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   message: { [key: string]: string };
   financialKeyFilterList: List<any>;
   financialKeyControlDataSubscription:Subscription;
+  showFinancialGrid:boolean = true;
+  financialKeySettingRequest: IRequest = financialKeySettingReq;
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
   ) {
@@ -392,6 +399,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         break;
       case EAction.ADD:
         this.parentFormGroup.markAsPristine();
+        this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
         break;
     }
 
@@ -471,6 +479,31 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         form.get(this.policyUnitCoverageField.name).enable();
       }
     }
+  }
+
+  saveSetting = (value) => {
+    this.showFinancialGrid = false;
+    this.financialKeySettingRequest.url = this.helper.getUtilityPath(financialKeySetingURL);
+    this.financialKeySettingRequest.url = this.financialKeySettingRequest.url.replace('{financialkeytypeId}', this.parentFormGroup.value.filterfinancialkeywithPolicyLOB);
+    this.helper.saveFinancialSetting(this.financialKeySettingRequest).subscribe((response) => {
+      if(response.length > 0){
+        if (this.parentFormGroup.value.filterfinancialkeywithPolicyLOB === -1) {
+          this.claimTypeField.visible = false;
+          this.policyLobField.visible = true;
+        } else {
+          this.policyLobField.visible = false;
+          this.claimTypeField.visible = true;
+        }
+        this.parentFormGroup.get('financialKeyHeadList').setValue(response);
+        this.message.financialCriteriaColumn = response[0].financialCriteriaColumn;
+        let toremoveColumns = ["hasReserve", "rowId"];
+        this.columns = (Object.keys(response[0])).filter((item) => (!toremoveColumns.includes(item)));
+        this.columns.push("action");
+      }else{
+        this.parentFormGroup.get('filterfinancialkeywithPolicyLOB').setValue(this.parentFormGroup.value.filterfinancialkeywithPolicyLOB === -1 ? 0 : -1);
+      }
+      this.showFinancialGrid = true;
+    });
   }
 
   ngOnDestroy() {
