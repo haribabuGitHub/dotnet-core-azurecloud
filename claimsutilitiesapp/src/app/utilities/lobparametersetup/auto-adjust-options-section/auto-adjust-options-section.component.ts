@@ -150,8 +150,6 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
       }
     });
 
-   
-
     if (this.parentFormGroup.get('autoAdjustReserveOptions').value > 0) {
       this.parentFormGroup.get('autoAdjustReservePercent').enable();
     }
