@@ -490,7 +490,7 @@ namespace Claims.Application.RMUtilities
                 {
                     objXmlElement = objXmlDoc.CreateElement("ClaimTypeData");
                     objXmlElement.SetAttribute("value", iCodeID.ToString());
-                    objXmlElement.SetAttribute("text", getMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
+                    objXmlElement.SetAttribute("label", getMLHeaderText("default", Globalization.GetPageId("FinancialKeySetup.aspx", m_iClientID)));
 
                     objXmlDoc.SelectSingleNode("//GetClaimTypes").AppendChild(objXmlElement);
                 }

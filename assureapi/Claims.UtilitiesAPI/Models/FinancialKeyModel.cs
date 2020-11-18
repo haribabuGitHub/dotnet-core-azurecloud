@@ -35,7 +35,7 @@ namespace Claims.UtilitiesAPI.Models
         ///   The Policy Lob List value.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LoadFinancialKey/GetClaimTypes", RowNodeName = "ClaimTypeData")]
-        public List<Dictionary<string, object>> ClaimTypesList { get; set; }
+        public List<Dictionary<string, string>> ClaimTypesList { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether gets or sets a value of Use Policy LOB Filter.

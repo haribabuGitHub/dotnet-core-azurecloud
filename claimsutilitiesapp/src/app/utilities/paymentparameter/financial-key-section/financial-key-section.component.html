@@ -11,8 +11,13 @@
                 </dxc-claims-dropdown>
             </div>
         </div>
+        <div class="col-md-3" *ngIf="financialKeyListData.length < 1">
+            <div>
+                <dxc-claims-button iconname="save" [title]="'Save'" (click)="saveSetting($event)"></dxc-claims-button>
+            </div>
+        </div>
     </div>
-    <div class="row">
+    <div class="row" *ngIf="showFinancialGrid">
         <div class="col-md-12">
             <dxc-claims-crud-table formControlName="financialKeyList" [sourceRequest]="fkSourceRquest" [createRequest]="fkCreateRequest" [editRequest]="fkCreateRequest" 
                 [deleteRequest]="fkDeleteRequest"  [dateColumns]="[]" [columns]="columns" [editableColumns]="upsertFields" 
