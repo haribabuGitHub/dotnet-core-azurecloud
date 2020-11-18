@@ -87,7 +87,8 @@ export class CodeLookupComponent extends BaseComponent implements
   }
 
   writeValue(val: any): void {
-    this.resultValue = val;
+    // this.resultValue = val;
+    this.result = val;
   }
   ngOnDestroy() {
     this.codeRequest = null;
