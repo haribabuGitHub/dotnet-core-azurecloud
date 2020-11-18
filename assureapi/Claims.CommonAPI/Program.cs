@@ -23,8 +23,9 @@ namespace Claims.CommonAPI
             try
             {
                 Log.Information("The Claims CommonAPI starting up.");
-                //CreateHostBuilder(args).Build().Run();
-                CreateWebHostBuilder(args).Build().Run();
+                CreateHostBuilder(args).Build().Run();
+                
+                // CreateWebHostBuilder(args).Build().Run();
             }
             catch (Exception ex)
             {

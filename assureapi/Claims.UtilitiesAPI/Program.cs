@@ -27,8 +27,9 @@ namespace Claims.UtilitiesAPI
             {
                 Log.Information("The Utilities application starting up.");
 
-                // CreateHostBuilder(args).Build().Run();
-                CreateWebHostBuilder(args).Build().Run();
+                CreateHostBuilder(args).Build().Run();
+                
+                // CreateWebHostBuilder(args).Build().Run();
             }
             catch (Exception ex)
             {
