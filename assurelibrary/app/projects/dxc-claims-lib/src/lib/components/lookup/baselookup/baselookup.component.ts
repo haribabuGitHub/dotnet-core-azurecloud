@@ -378,6 +378,9 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
                 this.lookupDisplayFn(element);
               }
             });
+            if (val.length === 0) {
+              this.resultValue = [];
+            }
           } else {
             const filteredValue = this.resultValue.filter((x) => x.id === val.id);
             if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {

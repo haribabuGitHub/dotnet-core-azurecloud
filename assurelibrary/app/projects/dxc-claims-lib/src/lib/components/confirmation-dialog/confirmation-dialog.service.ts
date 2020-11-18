@@ -22,7 +22,8 @@ export class ConfirmationDialogService {
         confirmText: options.confirmText
       },
       ariaLabel: options.title + ' ' + options.message,
-      autoFocus: false
+      autoFocus: false,
+      width: '60vw'
     });
   }
 
