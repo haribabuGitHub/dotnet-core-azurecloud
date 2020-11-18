@@ -162,8 +162,6 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
     else {
       this.parentFormGroup.get('autoAdjustReservePercent').disable();
     }
-
-
   }
 
   OnPercentDropdownChange()
