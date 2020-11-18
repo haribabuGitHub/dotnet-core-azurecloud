@@ -173,6 +173,20 @@ export class ReserveOptionsSectionComponent implements OnInit {
     this.subscribeReservesByClaimType();
   }
 
+  ngOnDestroy() {
+    this.unsubscribe(this.specifyReserveSubscription);
+    this.unsubscribe(this.allowAutoChecksSubscription);
+    this.unsubscribe(this.checkInsufficientReserveAutoCheckSubscription);
+    this.unsubscribe(this.checkInsufficientReserveSubscription);
+    this.unsubscribe(this.noNegativeReserveSubscription);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.claimTypeList = this.helper.lstClaimType;
+    }
+  }
+
   private unsubscribe(subscriber: Subscription) {
     if (subscriber != null) {
       subscriber.unsubscribe();
@@ -275,19 +289,4 @@ export class ReserveOptionsSectionComponent implements OnInit {
       }
     });
   }
-
-  ngOnDestroy() {
-    this.unsubscribe(this.specifyReserveSubscription);
-    this.unsubscribe(this.allowAutoChecksSubscription);
-    this.unsubscribe(this.checkInsufficientReserveAutoCheckSubscription);
-    this.unsubscribe(this.checkInsufficientReserveSubscription);
-    this.unsubscribe(this.noNegativeReserveSubscription);
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.claimTypeList = this.helper.lstClaimType;
-    }
-  }
-
 }
