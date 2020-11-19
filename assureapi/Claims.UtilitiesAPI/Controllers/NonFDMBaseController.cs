@@ -6,6 +6,7 @@ namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Reflection;
     using System.Web;
@@ -302,7 +303,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 {
                     if (object.ReferenceEquals(this.xDoc, null))
                     {
-                        this.xDoc = XDocument.Load(System.IO.Path.Combine(this.hostingEnv.ContentRootPath, "App_Data\\SecurityPermissions.xml"));
+                        this.xDoc = XDocument.Load(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
                     }
 
                     return this.xDoc;
