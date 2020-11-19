@@ -550,6 +550,9 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     if(this.financialKeyControlDataSubscription){
       this.financialKeyControlDataSubscription.unsubscribe();
     }
-    this.savePaymentDataSubscription ? this.savePaymentDataSubscription.unsubscribe() : '';
+
+    if(this.savePaymentDataSubscription){
+      this.savePaymentDataSubscription.unsubscribe();
+    }
   }
 }
