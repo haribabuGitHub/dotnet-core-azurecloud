@@ -1,7 +1,8 @@
+import { MessageService } from './../../../message.service';
 import { Component, OnInit, Input, OnChanges, SimpleChanges,ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LobparametersetupService } from './../helper.service';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
+import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, EAction } from 'dxc-claims-lib';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import { Subscription } from 'rxjs';
 import { HttpParams } from '@angular/common/http';
@@ -71,7 +72,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
   preventCollectionsForReserveSubscription: Subscription;
 
 
-  constructor(private helper: LobparametersetupService) {
+  constructor(private helper: LobparametersetupService, private messageService: MessageService) {
     let url = '';
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
@@ -110,7 +111,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
     .set('sFieldName', 'lstPerRsvTypeRecovery_multicode')
     .set('sessionLOB', '0')
 
-    
+
     this.reserveIncurredBalanceRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
     .set('sPayCol', 'payment')
@@ -226,6 +227,43 @@ export class ReserveCollectionSectionComponent implements OnInit {
       }
     });
   }
+
+  resultIncurredChange = (eAction: EAction) => {​​​​​​​
+    if(eAction === EAction.ONREADY || eAction === EAction.ADD){
+      let codesToBeAdded = [];
+      const currentSelectedValue = [...this.parentFormGroup.get('perReserveTypesIncurred').value];
+      const ReserveTypesBalValue = [... this.parentFormGroup.get('perReserveTypesBalance').value];
+      let counter = 0;
+      if (currentSelectedValue != null && currentSelectedValue.length > 0
+        && ReserveTypesBalValue != null) {​​​​​​​
+        const reserveTypeBalanceCode = [...ReserveTypesBalValue];
+        const addedIncurredTypeCode = [...currentSelectedValue];
+        for (let i = 0; i < reserveTypeBalanceCode.length; i++) {​​​​​​​
+          let isFound = false;
+          let newlyadded;
+          for (let k = 0; k < addedIncurredTypeCode.length; k++) {​​​​​​​
+            newlyadded = addedIncurredTypeCode[k];
+            if (addedIncurredTypeCode[k].id == reserveTypeBalanceCode[i].id) {​​​​​​​
+              isFound = true;
+              counter++;
+              break;
+            }​​​​​​​
+          }​​​​​​​
+          if (isFound) {​​​​​​​
+            this.messageService.Error(reserveTypeBalanceCode[i].shortCode + ' ' +
+              reserveTypeBalanceCode[i].desc + ' ' +
+              this.resources.msgResaddReserveBalance.description);
+          }​​​​​​​ else {​​​​​​​
+            codesToBeAdded.push(newlyadded);
+          }​​​​​​​
+        }​​​​​​​
+        if (counter > 0) {​​​​​​​
+          this.parentFormGroup.get('perReserveTypesIncurred').setValue(codesToBeAdded);
+        }​​​​​​​
+      }​​​​​​​
+    }
+
+  }​​​​​​​
 
   ngOnDestory(){
   this.preventCollectionsForPerReserveSubscription.unsubscribe();
