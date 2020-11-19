@@ -5,6 +5,6 @@ services:
     image: ${DOCKER_REGISTRY-}claimsorganisationhierarchyapi
     build:
       context: .
-      dockerfile: organisationhierarchyapi/Dockerfile
+      dockerfile: OrganisationHierarchyAPI/Dockerfile
     ports:
       - "8080:80"

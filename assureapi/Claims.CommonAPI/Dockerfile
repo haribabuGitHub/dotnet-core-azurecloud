@@ -32,7 +32,7 @@ COPY ["Claims.JwtAuthenticator/Claims.JwtAuthenticator.csproj", "Claims.JwtAuthe
 COPY ["Claims.CodesAPI/Claims.CodesAPI.csproj", "Claims.CodesAPI/"]
 COPY ["Claims.Application.CodeList/Claims.Application.CodeList.csproj", "Claims.Application.CodeList/"]
 COPY ["Claims.ResourceAPI/Claims.ResourceAPI.csproj", "Claims.ResourceAPI/"]
-COPY ["organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj", "organisationhierarchyapi/"]
+COPY ["OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj", "OrganisationHierarchyAPI/"]
 RUN dotnet restore "Claims.CommonAPI/Claims.CommonAPI.csproj"
 COPY . .
 WORKDIR "/src/Claims.CommonAPI"
