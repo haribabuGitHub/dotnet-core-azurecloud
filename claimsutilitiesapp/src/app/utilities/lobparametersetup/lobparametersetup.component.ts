@@ -80,12 +80,12 @@ export class LobparametersetupComponent implements OnInit {
     this.claimsForm = this.helper.createFormBuilder();
    this.getResourcesSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
-      this.bindControlOptions(this.resources);
     });
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
     this.lobCodeValue = this.helper.getLobCodeValue(this.lobCode);
 
     this.getsettingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
+      this.bindControlOptions(this.resources);
       this.helper.setFormBuilder(response);
       if (response._options && response._options.links) {
         this.toolbarList = [];
@@ -134,7 +134,6 @@ export class LobparametersetupComponent implements OnInit {
           this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
         }
       });
-
     }
 
   }
