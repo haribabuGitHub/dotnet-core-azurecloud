@@ -322,12 +322,12 @@ export class LobparametersetupService {
     let isValidForm = true;
 
     if (formgroup.controls.calculateCollectionReserveBalancePerRes.value && formgroup.controls.perReserveTypesBalance.value.length == 0) {
-      this.messageService.Error(resources.msgPleaseSpecifyResType.description);
+      this.messageService.Error(resources.msgPleaseSpecifyResTypeReserve.description);
       isValidForm = false;
     }
 
     if (formgroup.controls.calculateCollectionIncurredBalancePerRes.value && formgroup.controls.perReserveTypesIncurred.value.length == 0) {
-      this.messageService.Error(resources.msgPleaseSpecifyResType.description);
+      this.messageService.Error(resources.msgPleaseSpecifyResTypeIncurred.description);
       isValidForm = false;
     }
 
