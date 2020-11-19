@@ -100,7 +100,7 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
     }
 
     this.autoAdjustReserveSubscription = this.parentFormGroup.get('autoAdjustReserves').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) {
+    if (val !== undefined && val) {
         this.parentFormGroup.get('autoAdjustReserveOptions').enable();
         if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
         {
@@ -129,39 +129,32 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
     });
 
    this.autoAdjustPerReserveSubscription = this.parentFormGroup.get('autoAdjustPerReserve').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) {
+    if (val !== undefined && val) {
+      this.parentFormGroup.get('autoAdjustReserveOptions').enable();
+      if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
+      this.parentFormGroup.get('autoAdjustReservePercent').enable();
+      this.parentFormGroup.get('autoAdjustReserves').setValue(false);
+      this.parentFormGroup.get('checkInsufficientReserve').disable();
+      this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
+    this.parentFormGroup.get('autoAdjustTransTypeCodeList').enable();
+    this.lbl_autoAdjustPerReserves.infoShow();
+    }
+    else {
+      this.parentFormGroup.get('autoAdjustTransTypeCodeList').disable();
+      if(this.parentFormGroup.get('autoAdjustReserves').value)
+      {
         this.parentFormGroup.get('autoAdjustReserveOptions').enable();
         if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
         this.parentFormGroup.get('autoAdjustReservePercent').enable();
-        this.parentFormGroup.get('autoAdjustReserves').setValue(false);
-        this.parentFormGroup.get('checkInsufficientReserve').disable();
-        this.parentFormGroup.get('checkInsufficientReserve').setValue(false);
-      this.parentFormGroup.get('autoAdjustTransTypeCodeList').enable();
-      this.lbl_autoAdjustPerReserves.infoShow();
       }
-      else {
-        this.parentFormGroup.get('autoAdjustTransTypeCodeList').disable();
-        if(this.parentFormGroup.get('autoAdjustReserves').value)
-        {
-          this.parentFormGroup.get('autoAdjustReserveOptions').enable();
-          if(this.parentFormGroup.get('autoAdjustReserveOptions').value > 0)
-          this.parentFormGroup.get('autoAdjustReservePercent').enable();
-        }
-        else{
-          this.parentFormGroup.get('autoAdjustReserveOptions').disable();
-          this.parentFormGroup.get('autoAdjustReservePercent').disable();
-        }
-        this.parentFormGroup.get('checkInsufficientReserve').enable();
-        this.lbl_autoAdjustPerReserves.infoHide();
+      else{
+        this.parentFormGroup.get('autoAdjustReserveOptions').disable();
+        this.parentFormGroup.get('autoAdjustReservePercent').disable();
       }
-    });
-
-    if (this.parentFormGroup.get('autoAdjustReserveOptions').value > 0) {
-      this.parentFormGroup.get('autoAdjustReservePercent').enable();
+      this.parentFormGroup.get('checkInsufficientReserve').enable();
+      this.lbl_autoAdjustPerReserves.infoHide();
     }
-    else {
-      this.parentFormGroup.get('autoAdjustReservePercent').disable();
-    }
+  });
   }
 
   OnPercentDropdownChange()
@@ -185,6 +178,7 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
   ngOnDestroy(){
     this.autoAdjustPerReserveSubscription.unsubscribe();
     this.autoAdjustReserveSubscription.unsubscribe();
+    if(this.autoAdjustOptionListSubscription != null)
     this.autoAdjustOptionListSubscription.unsubscribe();
   }
 

@@ -21,16 +21,16 @@
         <div class="col-md-4">
             <dxc-claims-label id="lbl_autoAdjustReserves" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-claims-label>
            <div>
-               <dxc-claims-dropdown id="autoAdjustReserveOptions" (onChange)="OnPercentDropdownChange($event)" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
+               <dxc-claims-dropdown id="autoAdjustReserveOptions" (onChange)="OnPercentDropdownChange()" arialabelledby="lbl_autoAdjustReserves" sizes="fitContent" margin="small" [options]="autoAdjustReserveOptionsList"
                    formControlName="autoAdjustReserveOptions">
                </dxc-claims-dropdown>
            </div>
        </div>
        <div class="col-md-4">
-           <dxc-claims-label id="lbl_autoAdjustReservePercent" [text]="resources | resource : 'autoAdjustReserve_option2'"></dxc-claims-label>
+           <dxc-claims-label id="lbl_autoAdjustReservePercent" [text]="resources | resource : 'rdbPercent'"></dxc-claims-label>
            <div>
                <dxc-claims-textinput id="autoAdjustReservePercent"
-                   arialabelledby="lbl_autoAdjustReservePercent" type="number"
+                   arialabelledby="lbl_autoAdjustReservePercent" type="number" allowDecimalValue="true"
                    formControlName="autoAdjustReservePercent">
                </dxc-claims-textinput>
            </div>
