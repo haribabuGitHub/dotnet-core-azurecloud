@@ -249,6 +249,14 @@ export class PaymentparameterComponent implements OnInit {
       this.claimsForm.controls["accDepositBal"].disable();
       this.claimsForm.controls["accDepositBal"].setValue(false);
     }
+
+    // Disable/Enable Trans codes
+    if (this.claimsForm.value.specTranTypeCodes) {
+      this.claimsForm.controls['transactionTypeCodesList'].enable();
+    }
+    else {
+      this.claimsForm.controls["transactionTypeCodesList"].disable();
+    }
   }
 
   private disableControls = (): void => {

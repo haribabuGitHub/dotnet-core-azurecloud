@@ -121,10 +121,17 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblSpecTranTypeCodes'" id="lbl_specTranTypeCodes"></dxc-claims-label>
+            <dxc-claims-label #lbl_specTranTypeCodesChbk infotooltip="true" [infotooltiptext]="resources | resource: 'infoSpecTranTypeCodes'" [text]="resources | resource: 'lblSpecTranTypeCodes'" id="lbl_specTranTypeCodesChbk"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="specTranTypeCodes" id="specTranTypeCodes" arialabelledby="lbl_specTranTypeCodesChbk">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblTranTypeCodeId'" id="lbl_tranTypeCodeId"></dxc-claims-label>
             <div>
                 <dxc-claims-code-lookup id="transactionTypeCodesList" arialabelledby="lbl_transactionTypeCodesList"
-                    [mode]="lookupMode.GRID" [label]="resources | resource: 'lblSpecTranTypeCodes'" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.MULTI"
+                    [mode]="lookupMode.GRID" [label]="resources | resource: 'lblTranTypeCodeId'" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.MULTI"
                     [sourcerequest]="defaultDistributionTypeRequest" [resourcerequest]="resourceRequest"
                     [gridstaterequest]="gridCodeStateRequest" formControlName="transactionTypeCodesList">
                 </dxc-claims-code-lookup>

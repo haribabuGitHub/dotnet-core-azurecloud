@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 
 import { PaymentParameterService } from '../helper.service';
 import { IRequest, EMethod, ELookupType, Mode, GridMode, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const ResourceRequest: IRequest = {
   url: '',
@@ -31,6 +32,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('lbl_specTranTypeCodesChbk', {static: true}) lbl_specTranTypeCodesChbk: LabelComponent;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -42,6 +44,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
   supervisoryApprovalSubscription:Subscription;
   queuePaymentSubscription:Subscription;
   useCurrentAdjSupervisorChainSubscription:Subscription;
+  specTranTypeCodesSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService) {
     let url = '';
@@ -82,6 +85,17 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
       if (!val)
         this.parentFormGroup.controls["queuePayment"].setValue(false);
     });
+
+    this.specTranTypeCodesSubscription = this.parentFormGroup.get('specTranTypeCodes').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.controls['transactionTypeCodesList'].enable();
+        this.lbl_specTranTypeCodesChbk.infoShow();
+      }
+      else {
+        this.parentFormGroup.controls["transactionTypeCodesList"].disable();
+        this.lbl_specTranTypeCodesChbk.infoHide();
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -112,6 +126,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
     this.queuePaymentSubscription.unsubscribe();
     this.supervisoryApprovalSubscription.unsubscribe();
     this.useCurrentAdjSupervisorChainSubscription.unsubscribe();
+    this.specTranTypeCodesSubscription.unsubscribe();
   }
 
 }

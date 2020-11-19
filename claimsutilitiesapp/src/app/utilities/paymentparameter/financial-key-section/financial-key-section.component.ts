@@ -3,7 +3,8 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectorRef, 
 import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, 
   EFieldsType, EAction, ELookupType, Mode, GridMode,
-  financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL } from 'dxc-claims-lib';
+  financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL,
+  MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 import { PaymentParameterService } from '../helper.service';
@@ -60,8 +61,11 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   financialKeyControlDataSubscription:Subscription;
   showFinancialGrid:boolean = true;
   financialKeySettingRequest: IRequest = financialKeySettingReq;
+  isformValid = true;
+  savePaymentDataSubscription:Subscription;
 
-  constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService
+  constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService, private messageService: MessageService
+    , private config: ConfigurationsetupService
   ) {
     this.fkDeleteRequest.url = this.helper.getUtilityPath(financialkeydeleteURL);
     this.fkCreateRequest.url = this.helper.getUtilityPath(financiallistURL);
@@ -351,6 +355,14 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         }
         break;
       case EAction.ONLOAD:
+        let currentColumn = editableColumns.filter(({ name }) => name === this.lobField.name);
+        if (currentColumn.count() > 0) {
+          currentColumn.get(0).options = [...this.parentFormGroup.value.financialLobList];
+          if (currentColumn.get(0).options.length > 0 && this.parentFormGroup.value.usePolicyLOBFilter) {
+            form.get(this.lobField.name).setValue(currentColumn.get(0).options[0].value);
+          }
+        }
+
         this.financialKeyControlDataSubscription =  this.helper.getFinancialKeyControlData(this.financialControlDataRequest, form.getRawValue().lob).subscribe((response) => {
           this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
           this.bindLobAndPolicyLob(response, editableColumns, form, false, form.getRawValue().lob);
@@ -398,7 +410,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         });
         break;
       case EAction.ADD:
-        this.parentFormGroup.markAsPristine();
+        this.submit();
         this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
         break;
     }
@@ -506,9 +518,38 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     });
   }
 
+  submit = () => {
+    if (this.parentFormGroup.dirty) {
+      if (this.parentFormGroup.invalid) {
+        Object.keys(this.parentFormGroup.controls).forEach((key) => {
+          if (this.parentFormGroup.controls[key].status !== 'VALID' && this.parentFormGroup.controls[key].errors != null) {
+            if (this.parentFormGroup.controls[key].errors.required) {
+              this.isformValid = false;
+            }
+          }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const setting = this.parentFormGroup.getRawValue();
+      this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
+        if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+        }
+      });
+    }
+  }
+
   ngOnDestroy() {
     if(this.financialKeyControlDataSubscription){
       this.financialKeyControlDataSubscription.unsubscribe();
     }
+    this.savePaymentDataSubscription ? this.savePaymentDataSubscription.unsubscribe() : '';
   }
 }
