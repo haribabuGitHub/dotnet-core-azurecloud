@@ -40,6 +40,8 @@ export class CodeLookupComponent extends BaseComponent implements
   @Input('resourcerequest') resourceRequest: IRequest;
   @Input('disabled') disabled: false;
   @Input('typeaheadlength') typeAheadLength = 0;
+  @Output('lookupeventaction')
+  lookupEventAction: EventEmitter<EAction> = new EventEmitter<EAction>();
   @Output()
   resultChange: EventEmitter<ICodes | Array<ICodes>> = new EventEmitter<ICodes | Array<ICodes>>();
 
@@ -120,6 +122,7 @@ export class CodeLookupComponent extends BaseComponent implements
       default:
         break;
     }
+    this.lookupEventAction.emit(action);
   }
 
 }
