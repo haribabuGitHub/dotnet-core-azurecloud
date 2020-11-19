@@ -46,6 +46,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
 
   @ViewChild('lbl_checkInsufficientReserve', { static: true }) lbl_checkInsufficientReserve: LabelComponent;
   @ViewChild('lbl_noNegativeReserve', {static : true}) lbl_noNegativeReserve: LabelComponent;
+  @ViewChild('lbl_checkInsufficientReserveAutoCheck', {static: true}) lbl_checkInsufficientReserveAutoCheck: LabelComponent;
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -103,10 +104,16 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('noNegativeReserve').enable();
       if ( this.parentFormGroup.get('noNegativeReserve').value > 0) {
         this.parentFormGroup.get('enableDiaryForReserve').enable();
+        if(this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value)
+        {
+        this.parentFormGroup.get('enableDiaryForAutoChecks').enable();
+        }
       }
       else {
         this.parentFormGroup.get('enableDiaryForReserve').disable();
         this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
+        this.parentFormGroup.get('enableDiaryForAutoChecks').disable();
+        this.parentFormGroup.get('enableDiaryForAutoChecks').setValue(false);
       }
     }
     else {
@@ -116,27 +123,50 @@ export class ReserveOptionsSectionComponent implements OnInit {
       this.parentFormGroup.get('noNegativeReserve').setValue(false);
       this.parentFormGroup.get('enableDiaryForReserve').disable();
       this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
+      this.parentFormGroup.get('enableDiaryForAutoChecks').disable();
+      this.parentFormGroup.get('enableDiaryForAutoChecks').setValue(false);
     }
 
     this.noNegativeReserveSubscription = this.parentFormGroup.get('noNegativeReserve').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('enableDiaryForReserve').enable();
+        if(this.parentFormGroup.get('checkInsufficientReserveAutoCheck').value)
+        {
+        this.parentFormGroup.get('enableDiaryForAutoChecks').enable();
+        }
+        else
+        {
+          this.parentFormGroup.get('enableDiaryForAutoChecks').disable();
+          this.parentFormGroup.get('enableDiaryForAutoChecks').setValue(false);
+        }
         this.lbl_noNegativeReserve.infoShow();
       }
       else {
         this.parentFormGroup.get('enableDiaryForReserve').disable();
         this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
+        this.parentFormGroup.get('enableDiaryForAutoChecks').disable();
+        this.parentFormGroup.get('enableDiaryForAutoChecks').setValue(false);
         this.lbl_noNegativeReserve.infoHide();
       }
     });
 
     this.checkInsufficientReserveAutoCheckSubscription = this.parentFormGroup.get('checkInsufficientReserveAutoCheck').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
-        this.parentFormGroup.get('enableDiaryForReserve').enable();
+        if(this.parentFormGroup.get('noNegativeReserve').value)
+        {
+        this.parentFormGroup.get('enableDiaryForAutoChecks').enable();
+        }
+        else
+        {
+          this.parentFormGroup.get('enableDiaryForAutoChecks').disable();
+          this.parentFormGroup.get('enableDiaryForAutoChecks').setValue(false);
+        }
+        this.lbl_checkInsufficientReserveAutoCheck.infoShow();
       }
       else {
-        this.parentFormGroup.get('enableDiaryForReserve').disable();
-        this.parentFormGroup.get('enableDiaryForReserve').setValue(false);
+        this.parentFormGroup.get('enableDiaryForAutoChecks').disable();
+        this.parentFormGroup.get('enableDiaryForAutoChecks').setValue(false);
+        this.lbl_checkInsufficientReserveAutoCheck.infoHide();
       }
     });
 
