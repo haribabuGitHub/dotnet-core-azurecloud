@@ -628,7 +628,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
 
         private Dictionary<string, string> LoadSecurityPermissions()
         {
-            XDocument document = XDocument.Load(System.IO.Path.Combine(this.env.ContentRootPath, "App_Data\\SecurityPermissions.xml"));
+            XDocument document = XDocument.Load(Path.Combine(this.env.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
             var leaves = document.Descendants().Where(e => e.Attribute("funcid") != null).Select(e => e);
             return leaves.ToDictionary(e => this.authorizeHelper.Path(e), e => e.Attribute("funcid").Value);
         }
