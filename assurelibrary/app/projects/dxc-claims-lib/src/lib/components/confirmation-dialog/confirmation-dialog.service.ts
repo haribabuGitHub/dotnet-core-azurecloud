@@ -14,6 +14,7 @@ export class ConfirmationDialogService {
   dialogRef: MatDialogRef<ConfirmationDialogComponent>;
 
   public confirm(options) {
+    const dialogwidth = '40vw';
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: {
         title: options.title,
@@ -23,7 +24,7 @@ export class ConfirmationDialogService {
       },
       ariaLabel: options.title + ' ' + options.message,
       autoFocus: false,
-      width: '60vw'
+      width: options.dialogwidth ? options.dialogwidth : dialogwidth
     });
   }
 
