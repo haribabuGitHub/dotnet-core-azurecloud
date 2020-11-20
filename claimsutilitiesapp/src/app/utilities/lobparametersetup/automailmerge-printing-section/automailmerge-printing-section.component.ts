@@ -24,24 +24,24 @@ export class AutomailmergePrintingSectionComponent implements OnInit {
 
   ngOnInit() {
     if(this.parentFormGroup.get('directToPrinter').value){
-      this.parentFormGroup.get('printerName').enable();
+      this.parentFormGroup.get('printerId').enable();
       this.parentFormGroup.get('paperBinForLetters').enable();
     }
     else
     {
-      this.parentFormGroup.get('printerName').disable();
+      this.parentFormGroup.get('printerId').disable();
       this.parentFormGroup.get('paperBinForLetters').disable();
     }
 
     this.directToPrinterSubscription = this.parentFormGroup.get('directToPrinter').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
-        this.parentFormGroup.get('printerName').enable();
+        this.parentFormGroup.get('printerId').enable();
         this.parentFormGroup.get('paperBinForLetters').enable();
       this.lbl_directToPrinter.infoShow();
       }
       else
       {
-        this.parentFormGroup.get('printerName').disable();
+        this.parentFormGroup.get('printerId').disable();
         this.parentFormGroup.get('paperBinForLetters').disable();
       this.lbl_directToPrinter.infoHide();
       }
