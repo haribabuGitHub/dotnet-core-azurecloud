@@ -71,7 +71,7 @@ label {
   display: inline-block;
   max-width: 100%;
   margin-bottom: 5px;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .button-row button {
@@ -985,28 +985,28 @@ input::-webkit-input-placeholder {
   display: flow-root;
 }
 
-.css-1ur3frn {
-  background: transparent !important;
-}
+// .css-1ur3frn {
+//   background: transparent !important;
+// }
 
-.css-1m9m0ll {
-  background: #fff !important;
-  width: 100% !important;
-}
+// .css-1m9m0ll {
+//   background: #fff !important;
+//   width: 100% !important;
+// }
 
-.mat-input-element {
-  height: auto !important;
-}
+// .mat-input-element {
+//   height: auto !important;
+// }
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
   background-color: transparent !important;
   padding: 0px !important;
 }
 
-.css-1l0rf7v .mat-form-field input {
-  // min-height: 37px !important;
-  text-overflow: ellipsis;
-}
+// .css-1l0rf7v .mat-form-field input {
+//   // min-height: 37px !important;
+//   text-overflow: ellipsis;
+// }
 
 .mat-form-field-appearance-standard .mat-form-field-flex {
   padding-top: 0px !important;
@@ -1020,22 +1020,22 @@ input::-webkit-input-placeholder {
   margin: 10px 0px !important;
 }
 
-.mat-chip-list-wrapper .mat-standard-chip,
-.mat-chip-list-wrapper input.mat-input-element {
-  margin: 8px !important;
-}
+// .mat-chip-list-wrapper .mat-standard-chip,
+// .mat-chip-list-wrapper input.mat-input-element {
+//   margin: 8px !important;
+// }
 
 .mat-form-field {
-  line-height: 1.395 !important;
+  line-height: 1.125 !important;
 }
 
 .mat-form-field-underline {
-  bottom: 0px !important;
+  bottom: 1.25em !important;
 }
 
-.mat-form-field-wrapper {
-  padding-bottom: 0px !important;
-}
+// .mat-form-field-wrapper {
+//   padding-bottom: 0px !important;
+// }
 
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
@@ -1088,7 +1088,18 @@ input::-webkit-input-placeholder {
   height: 100%;
 }
 
-.mat-select-value {
-  position: relative !important;
-  top: -10px !important;
+// .mat-select-value {
+//   position: relative !important;
+//   top: -10px !important;
+// }
+.mat-form-field-disabled .mat-form-field-wrapper .mat-form-field-underline {
+  background-image: linear-gradient(to right,rgba(0,0,0,.42) 0,rgba(0,0,0,.42) 33%,transparent 0);
+  background-size: 4px 100%;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+
+.mat-tab-label .mat-tab-label-content{
+  font-weight: 700;
 }

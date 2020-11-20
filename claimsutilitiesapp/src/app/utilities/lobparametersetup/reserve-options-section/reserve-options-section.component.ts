@@ -234,7 +234,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
             title: this.resources.lblallocatefundsauto.description,
             message: this.resources.lblallocatefundsautoMessage.description,
             cancelText: this.config.configservice.Resource.cancelButtonText,
-            confirmText: this.config.configservice.Resource.okayButtonText
+            confirmText: this.config.configservice.Resource.okayButtonText,
+            dialogwidth: '60vw'
           };
           this.confirmationDialogService.confirm(options);
           this.allowCheckconfrimDialogOnsubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
@@ -252,7 +253,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
             title: this.resources.lblallocatefundsauto.description,
             message: this.resources.lblallocatefundsautoMessage.description,
             cancelText: this.config.configservice.Resource.cancelButtonText,
-            confirmText: this.config.configservice.Resource.okayButtonText
+            confirmText: this.config.configservice.Resource.okayButtonText,
+            dialogwidth: '60vw'
           };
           this.confirmationDialogService.confirm(options);
           this.allowCheckconfrimDialogOffsubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
@@ -279,7 +281,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
           title: this.resources.lblSpecifyResClaimType.description,
           message: this.resources.msgConfirmSpecifyResByClmTypeOn.description,
           cancelText: this.config.configservice.Resource.cancelButtonText,
-          confirmText: this.config.configservice.Resource.okayButtonText
+          confirmText: this.config.configservice.Resource.okayButtonText,
+          dialogwidth: '60vw'
         };
         this.confirmationDialogService.confirm(options);
         this.confirmationDialoServiceSubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
@@ -300,7 +303,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
           title: this.resources.lblSpecifyResClaimType.description,
           message: this.resources.msgConfirmSpecifyResByClmTypeOff.description,
           cancelText: this.config.configservice.Resource.cancelButtonText,
-          confirmText: this.config.configservice.Resource.okayButtonText
+          confirmText: this.config.configservice.Resource.okayButtonText,
+          dialogwidth: '60vw'
         };
         this.confirmationDialogService.confirm(options);
         this.confrimDialogOffsubscriber = this.confirmationDialogService.confirmed().subscribe(confirmed => {
