@@ -8,10 +8,10 @@
 <div class="crud-scroll" [style.max-height]="tableHeight">
 <table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
   <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
-    <th tabindex="0" mat-header-cell *matHeaderCellDef > 
+    <th tabindex="0" mat-header-cell *matHeaderCellDef class="px-3"> 
       <p *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>
       <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && last">
-        <div class="example-button-container button-margin">
+        <div class="example-button-container mr-2">
           <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
           </dxc-claims-button>
         </div>
@@ -33,7 +33,7 @@
       </button>
       <div class="example-button-row float-right cell-position">
         <div class="example-flex-container display-flex-d" *ngIf="last">
-          <div class="example-button-container button-margin" *ngIf="isEditRequired && element[uniqueIdentifier] != '' && !isEditForm">
+          <div class="example-button-container mr-2" *ngIf="isEditRequired && element[uniqueIdentifier] != '' && !isEditForm">
             <dxc-claims-button iconname="create" [title]="globalResource.lookupTooltipEdit" (onclick)="expandRow(j, element)"></dxc-claims-button>
           </div>
           <div class="example-button-container" *ngIf="isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm">
