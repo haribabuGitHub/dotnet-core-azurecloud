@@ -2,22 +2,26 @@
   <div class="main-menu default-transition">
     <div class="scroll ps ps--active-y">
       <ul class="list-unstyled">
-        <li class="active">
+        <li class="item" role="tablist">
           <a>
             <i class="iconsminds-shop-4"></i>
             <span>Work in Progress</span>
           </a>
         </li>
-        <li class="item" style="display: flex;" *ngFor="let workScreen of workScreen; let i = index;">
-          <a href="javascript:void(0);" target="_self" routerlinkactive="active" (click)="selected(workScreen)"
-            [class.highlightsection]="workScreen?.screenId === currentselectionId" class="active"
-            *ngIf="workScreen.title !== ''">
-            <i class="iconsminds-digital-drawing"></i>
-            <span>{{workScreen.title}}</span>
-          </a>
-          <mat-icon *ngIf="workScreen.dirty" class="material-icons left-material-icons-fdm">create</mat-icon>
-        </li>
       </ul>
+      <div tabindex="0" aria-label="Work in Progress" role="tabpanel">
+        <ul class="list-unstyled">
+          <li class="item" style="display: flex;" *ngFor="let workScreen of workScreen; let i = index;">
+            <a href="javascript:void(0);" target="_self" routerlinkactive="active" (click)="selected(workScreen)"
+              [class.highlightsection]="workScreen?.screenId === currentselectionId" class="active"
+              *ngIf="workScreen.title !== ''">
+              <i class="iconsminds-digital-drawing"></i>
+              <span>{{workScreen.title}}</span>
+            </a>
+            <mat-icon *ngIf="workScreen.dirty" class="material-icons left-material-icons-fdm">create</mat-icon>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 </div>
