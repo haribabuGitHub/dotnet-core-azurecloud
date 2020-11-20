@@ -1,9 +1,9 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblUseSupAppReserves'" id="lbl_useSupAppReserves"></dxc-claims-label>
+            <dxc-claims-label #lbl_useSupAppReserves infotooltip="true" [infotooltiptext]="resources | resource: 'infoSupervisoryApproval'" [text]="resources | resource: 'lblUseSupAppReserves'" id="lbl_useSupAppReserves"></dxc-claims-label>
             <div>
-                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useSupAppReserves" id="useSupAppReserves" arialabelledby="lbl_useSupAppReserves" formControlName="useHoldReserve">
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useSupAppReserves" id="useSupAppReserves" arialabelledby="lbl_useSupAppReserves" formControlName="useSupAppReserves">
                 </dxc-claims-checkbox>
             </div>
         </div>
@@ -15,9 +15,9 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblAccessGrpApprove'" id="lbl_accessGrpApprove"></dxc-claims-label>
+            <dxc-claims-label [text]="resources | resource: 'lblAccessGrpApprove'" id="lbl_accessGroupApproveReserve"></dxc-claims-label>
             <div>
-                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" id="accessGrpApprove" arialabelledby="lbl_accessGrpApprove" formControlName="accessGrpApprove">
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" id="accessGroupApproveReserve" arialabelledby="lbl_accessGroupApproveReserve" formControlName="accessGroupApproveReserve">
                 </dxc-claims-checkbox>
             </div>
         </div>

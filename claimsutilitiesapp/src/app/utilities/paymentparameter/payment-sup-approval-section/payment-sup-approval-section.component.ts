@@ -33,6 +33,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @ViewChild('lbl_specTranTypeCodesChbk', {static: true}) lbl_specTranTypeCodesChbk: LabelComponent;
+  @ViewChild('lbl_supervisoryApproval', {static: true}) lbl_supervisoryApproval: LabelComponent;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -45,6 +46,7 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
   queuePaymentSubscription:Subscription;
   useCurrentAdjSupervisorChainSubscription:Subscription;
   specTranTypeCodesSubscription:Subscription;
+  
 
   constructor(private helper: PaymentParameterService) {
     let url = '';
@@ -75,9 +77,11 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
     this.supervisoryApprovalSubscription = this.parentFormGroup.get('supervisoryApproval').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.controls["accessGrpApprove"].enable();
+        this.lbl_supervisoryApproval.infoShow();
       }else{
         this.parentFormGroup.controls["accessGrpApprove"].disable();
         this.parentFormGroup.controls["accessGrpApprove"].setValue(false);
+        this.lbl_supervisoryApproval.infoHide();
       }
     });
 

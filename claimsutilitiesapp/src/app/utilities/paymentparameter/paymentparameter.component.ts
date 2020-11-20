@@ -225,7 +225,21 @@ export class PaymentparameterComponent implements OnInit {
 
     // Disbale/Enable PaySupChain
     let accessGrpApprove = this.claimsForm.controls["accessGrpApprove"];
-    this.claimsForm.value.supervisoryApproval ? accessGrpApprove.enable() : accessGrpApprove.disable(); accessGrpApprove.setValue(false);
+    if(this.claimsForm.value.supervisoryApproval) {
+      accessGrpApprove.enable()
+    }else{
+      accessGrpApprove.disable();
+      accessGrpApprove.setValue(false);
+    }
+
+    // Disbale/Enable suppervisory approval group
+    let accessGroupApproveReserve = this.claimsForm.controls["accessGroupApproveReserve"];
+    if(this.claimsForm.value.useSupAppReserves){
+      accessGroupApproveReserve.enable()
+    }else{
+      accessGroupApproveReserve.disable();
+      accessGroupApproveReserve.setValue(false);
+    }
 
     // Disbale/Enable Queue Payment
     if (this.claimsForm.value.queuePayment) {

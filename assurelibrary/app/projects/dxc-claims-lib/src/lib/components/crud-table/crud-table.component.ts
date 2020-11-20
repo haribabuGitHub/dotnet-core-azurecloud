@@ -178,6 +178,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   // Search
   applyFilter(filterValue: string) {
+    this.filterPredicate();
     this.dataSource.filter = filterValue.trim().toLowerCase();
   }
 
@@ -272,6 +273,15 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
     }
     this.fieldOptions = this.editableFields.map(obj => ({...obj}));
+  }
+
+  filterPredicate(){
+    var columnNames = this.columns;
+    this.dataSource.filterPredicate = function(data:any, filter: string): boolean {
+      const filteredColumns = columnNames.reduce((obj, key) => { obj[key] = data[key];return obj;}, {});
+      let dataList = (Object.values(filteredColumns)).filter((item) => (item && (item.toString().toLowerCase().indexOf(filter.toLowerCase()) > -1)));
+      return dataList.length > 0 ? true : false;
+    };
   }
 
   registerOnChange(fn: any): void {

@@ -119,7 +119,7 @@ td {
 }
 
 .button-margin {
-  margin-right: 20%;
+  margin-right: 6%;
 }
 
 .cell-position {
@@ -188,4 +188,12 @@ td.mat-cell:last-of-type, td.mat-footer-cell:last-of-type, th.mat-header-cell:la
 
 .red-icon {
   color: red;
+}
+
+th.mat-header-cell:first-of-type {
+  padding-left: 24px !important;
+}
+
+th.mat-header-cell{
+  padding: 0px 8px !important;
 }

@@ -1,9 +1,10 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 
 import { PaymentParameterService } from '../helper.service';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-sup-approval-section',
@@ -14,6 +15,7 @@ export class SupApprovalSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('lbl_useSupAppReserves', {static: true}) lbl_useSupAppReserves: LabelComponent;
 
   timeFrameList: List<any>;
   useSupAppReservesSubscription:Subscription;
@@ -24,11 +26,13 @@ export class SupApprovalSectionComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.useSupAppReservesSubscription = this.parentFormGroup.get('useSupAppReserves').valueChanges.subscribe((val) => {
-      if (val)
-        this.parentFormGroup.controls["accessGrpApprove"].enable();
-      else{
-        this.parentFormGroup.controls["accessGrpApprove"].disable();
-        this.parentFormGroup.controls["accessGrpApprove"].setValue(false);
+      if (val){
+        this.parentFormGroup.controls["accessGroupApproveReserve"].enable();
+        this.lbl_useSupAppReserves.infoShow();
+      }else{
+        this.parentFormGroup.controls["accessGroupApproveReserve"].disable();
+        this.parentFormGroup.controls["accessGroupApproveReserve"].setValue(false);
+        this.lbl_useSupAppReserves.infoHide();
       }
       this.parentFormGroup.controls["daysToApproveReserves"].setValue(0);
     });
