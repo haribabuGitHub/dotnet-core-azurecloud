@@ -97,11 +97,6 @@ export class ReserveCollectionSectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    if(this.lobCodeValue == '844' || this.lobCodeValue == '847')
-    {
-      this.resources.helpLblReserveCollection.description = this.resources.helpLblReserveCollection.description + ' ' + this.resources.helpLblReserveCollection2.description;
-    }
-
     this.reserveCollectionRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
     .set('sPayCol', 'payment')
