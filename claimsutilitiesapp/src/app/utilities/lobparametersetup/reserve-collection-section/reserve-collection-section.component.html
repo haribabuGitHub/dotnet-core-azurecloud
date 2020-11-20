@@ -77,7 +77,7 @@
           [label]="resources | resource : 'lblResforResbalCal'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
-          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+          [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" (lookupeventaction)="lookupResultChange($event,'perReserveTypesBalance','perReserveTypesIncurred')"
           formControlName="perReserveTypesBalance">
         </dxc-claims-code-lookup>
       </div>
@@ -92,7 +92,7 @@
           [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
-          formControlName="perReserveTypesIncurred" (lookupeventaction)="resultIncurredChange($event)">
+          formControlName="perReserveTypesIncurred" (lookupeventaction)="lookupResultChange($event,'perReserveTypesIncurred','perReserveTypesBalance')">
         </dxc-claims-code-lookup>
       </div>
     </div>

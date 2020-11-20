@@ -228,42 +228,51 @@ export class ReserveCollectionSectionComponent implements OnInit {
     });
   }
 
-  resultIncurredChange = (eAction: EAction) => {​​​​​​​
-    if(eAction === EAction.ONREADY || eAction === EAction.ADD){
-      let codesToBeAdded = [];
-      const currentSelectedValue = [...this.parentFormGroup.get('perReserveTypesIncurred').value];
-      const ReserveTypesBalValue = [... this.parentFormGroup.get('perReserveTypesBalance').value];
+  lookupResultChange = (eAction: EAction, destination: string, source: string) => {
+    if (eAction === EAction.ADD) {
+      let codesToBeRemoved = [];
+      const currentSelectedValue = [...this.parentFormGroup.get(destination).value];
+      const ReserveTypesBalValue = [... this.parentFormGroup.get(source).value];
       let counter = 0;
       if (currentSelectedValue != null && currentSelectedValue.length > 0
-        && ReserveTypesBalValue != null) {​​​​​​​
+        && ReserveTypesBalValue != null) {
         const reserveTypeBalanceCode = [...ReserveTypesBalValue];
-        const addedIncurredTypeCode = [...currentSelectedValue];
-        for (let i = 0; i < reserveTypeBalanceCode.length; i++) {​​​​​​​
+        var addedIncurredTypeCode = [...currentSelectedValue];
+        for (let i = 0; i < reserveTypeBalanceCode.length; i++) {
           let isFound = false;
           let newlyadded;
-          for (let k = 0; k < addedIncurredTypeCode.length; k++) {​​​​​​​
+          for (let k = 0; k < addedIncurredTypeCode.length; k++) {
             newlyadded = addedIncurredTypeCode[k];
-            if (addedIncurredTypeCode[k].id == reserveTypeBalanceCode[i].id) {​​​​​​​
+            if (addedIncurredTypeCode[k].id == reserveTypeBalanceCode[i].id) {
               isFound = true;
               counter++;
               break;
-            }​​​​​​​
-          }​​​​​​​
-          if (isFound) {​​​​​​​
-            this.messageService.Error(reserveTypeBalanceCode[i].shortCode + ' ' +
-              reserveTypeBalanceCode[i].desc + ' ' +
-              this.resources.msgResaddReserveBalance.description);
-          }​​​​​​​ else {​​​​​​​
-            codesToBeAdded.push(newlyadded);
-          }​​​​​​​
-        }​​​​​​​
-        if (counter > 0) {​​​​​​​
-          this.parentFormGroup.get('perReserveTypesIncurred').setValue(codesToBeAdded);
-        }​​​​​​​
-      }​​​​​​​
+            }
+          }
+          if (isFound) {
+            if (source == 'perReserveTypesBalance') {
+              this.messageService.Error(reserveTypeBalanceCode[i].shortCode + ' ' +
+                reserveTypeBalanceCode[i].desc + ' ' +
+                this.resources.msgResaddReserveBalance.description);
+              codesToBeRemoved.push(newlyadded);
+            }
+            else {
+              this.messageService.Error(reserveTypeBalanceCode[i].shortCode + ' ' +
+                reserveTypeBalanceCode[i].desc + ' ' +
+                this.resources.msgResaddIncurredBalance.description);
+              codesToBeRemoved.push(newlyadded);
+            }
+          }
+        }
+        if (counter > 0) {
+          codesToBeRemoved.forEach(element => {
+            addedIncurredTypeCode = addedIncurredTypeCode.filter(((item) => (element.id != item.id)))
+          });
+          this.parentFormGroup.get(destination).setValue(addedIncurredTypeCode);
+        }
+      }
     }
-
-  }​​​​​​​
+  }
 
   ngOnDestory(){
   this.preventCollectionsForPerReserveSubscription.unsubscribe();

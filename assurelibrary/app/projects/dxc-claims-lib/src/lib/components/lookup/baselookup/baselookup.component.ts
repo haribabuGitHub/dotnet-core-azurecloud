@@ -371,6 +371,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
       switch (this.lookupType) {
         case ELookupType.MULTI:
           if (val && val.constructor === Array) {
+            this.resultValue = [];
             val.forEach(element => {
               const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
               if (!filteredValue || filteredValue.length === 0) {
