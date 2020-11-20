@@ -7,13 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { LobparametersetupService } from './helper.service';
 import { Subscription } from 'rxjs';
-enum Tab {
-  reserveOptions,
-  claimOptions,
-  autoCloseOptions,
-  policyOptions,
-  deductiblesOptions,
-}
+
 
 @Component({
   selector: 'app-lobparametersetup',
@@ -37,7 +31,7 @@ export class LobparametersetupComponent implements OnInit {
   policyOptionsList: List<any>;
   deductiblesOptionsList: List<any>;
 
-  tabList = Tab;
+  tabList;
   lobCode = "gc";
   lobCodeValue = 241;
   currentSelectionTab = '';
@@ -59,6 +53,8 @@ export class LobparametersetupComponent implements OnInit {
     private resizeSvc: ResizeService,
     // private globalSearchService: GlobalSearchService
   ) {
+    this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
+    this.initTab();
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -71,6 +67,18 @@ export class LobparametersetupComponent implements OnInit {
       });
   }
 
+  initTab = () => {
+    let lob = this.lobCode;
+    enum Tab {
+      reserveOptions = lob == "lc"? -1 : 0,
+      claimOptions = lob == "lc"? 0 : 1,
+      autoCloseOptions = lob == "lc"? 1 : 2,
+      policyOptions = lob == "lc"? 2 : 3,
+      deductiblesOptions = lob == "lc"? 3 : 4,
+    }
+    this.tabList = Tab;
+  }
+
   changedisplay = () => {
     this.hideSection = !this.hideSection;
   }
@@ -81,7 +89,7 @@ export class LobparametersetupComponent implements OnInit {
    this.getResourcesSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
     });
-    this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
+   
     this.lobCodeValue = this.helper.getLobCodeValue(this.lobCode);
 
     this.getsettingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
@@ -161,25 +169,25 @@ export class LobparametersetupComponent implements OnInit {
 
   tabSelection = (currentTab) => {
     if (this.size < 2) { this.hideSection = true; }
-    switch (currentTab.index) {
-      case this.tabList.reserveOptions:
-        this.currentSelectionSection = this.reserveOptionsList.get(0);
-        break;
-      case this.tabList.claimOptions:
-        this.currentSelectionSection = this.claimOptionsList.get(0);
-        break;
-      case this.tabList.autoCloseOptions:
-        this.currentSelectionSection = this.autoCloseOptionsList.get(0);
-        break;
-      case this.tabList.policyOptions:
-        this.currentSelectionSection = this.policyOptionsList.get(0);
-        break;
-      case this.tabList.deductiblesOptions:
-        this.currentSelectionSection = this.deductiblesOptionsList.get(0);
-        break;
-      default:
-        break;
-    }
+      switch (currentTab.index) {
+        case this.tabList.reserveOptions:
+          this.currentSelectionSection = this.reserveOptionsList.get(0);
+          break;
+        case this.tabList.claimOptions:
+          this.currentSelectionSection = this.claimOptionsList.get(0);
+          break;
+        case this.tabList.autoCloseOptions:
+          this.currentSelectionSection = this.autoCloseOptionsList.get(0);
+          break;
+        case this.tabList.policyOptions:
+          this.currentSelectionSection = this.policyOptionsList.get(0);
+          break;
+        case this.tabList.deductiblesOptions:
+          this.currentSelectionSection = this.deductiblesOptionsList.get(0);
+          break;
+        default:
+          break;
+      }
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 
@@ -190,6 +198,10 @@ export class LobparametersetupComponent implements OnInit {
     this.policyOptionsList = this.helper.getpolicyOptionsList(resource);
     this.deductiblesOptionsList = this.helper.getDeductiblesList(resource);
     this.currentSelectionSection = this.reserveOptionsList.get(0);
+    if(this.lobCode == "lc")
+    {
+      this.currentSelectionSection = this.claimOptionsList.get(0);
+    }
     this.selectedSectionName = this.currentSelectionSection.name;
   }
 

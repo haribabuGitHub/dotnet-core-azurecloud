@@ -18,7 +18,7 @@
       </div>
     </div>
       <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
-        <mat-tab name="claims" [attr.aria-label]="resources | resource: 'lblReserveOptionsTab'">
+        <mat-tab name="claims" *ngIf="this.lobCodeValue != 846" [attr.aria-label]="resources | resource: 'lblReserveOptionsTab'">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
               payments</mat-icon> {{resources | resource: 'lblReserveOptionsTab'}}
