@@ -881,8 +881,7 @@ namespace Claims.Application.CodeList.CodesManager
                             }
                             p_objRequest.Filter = "";
                         }
-                        //if (p_objRequest.SessionLOB.Equals(string.Empty) || p_objRequest.SessionLOB.Equals("0"))
-                        if (p_objRequest.LOB.Equals(string.Empty) || p_objRequest.LOB.Equals("0"))
+                        if (p_objRequest.SkipLobCheck)
                             sSQL.Append(" ");
                         else
                         {

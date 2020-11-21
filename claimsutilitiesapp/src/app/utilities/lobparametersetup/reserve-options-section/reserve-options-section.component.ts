@@ -88,9 +88,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
   ngOnInit() {
     this.reserveTypeRequest.params = new HttpParams()
       .set('LOB', this.lobCodeValue)
-      .set('sPayCol', 'payment')
-      .set('FormName', 'lobparameters')
-      .set('sFieldName', 'lstReserveTypes_multicode')
+      .set('SkipLobCheck', "true")
 
     this.medicalReserveTypeRequest.params = new HttpParams()
       .set('LOB', this.lobCodeValue)
