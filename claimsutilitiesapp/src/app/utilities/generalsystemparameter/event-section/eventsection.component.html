@@ -51,7 +51,7 @@
         <dxc-claims-code-lookup id="psoEventTypes" arialabelledby="lbl_psoEventTypes"
           [label]="resources | resource: 'lblExcludeEvtTypeInPSO'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
-          [resourcerequest]="resourceRequest" formControlName="psoEventTypes" (resultChange)="resultChange($event)">
+          [resourcerequest]="resourceRequest" formControlName="psoEventTypes">
         </dxc-claims-code-lookup>
       </div>
     </div>
