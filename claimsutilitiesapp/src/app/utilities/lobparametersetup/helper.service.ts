@@ -6,6 +6,7 @@ import {
   baseCodesPath, ResourceRequestService, baseResourcePath,
   baseGridStatePath, IRequest, EMethod, MessageService
 } from 'dxc-claims-lib';
+import { HttpParams } from '@angular/common/http';
 
 const utilitiesResourcePageId = 575;
 
@@ -308,8 +309,9 @@ export class LobparametersetupService {
 
   getReserveTypes(lobCode:number,claimType:string,reserveType:boolean): Observable<any> {
     const _request: IRequest = {
-      url: 'lineofbusinesses/' + lobCode + '/claimtype/' + claimType + '/reserveType/' + reserveType + '/claimTypeReserve',
-      methodtype: EMethod.GET
+      url: 'lineofbusinesses/' + lobCode + '/claimTypes/' + claimType + '/Reserves',
+      methodtype: EMethod.GET,
+      params: new HttpParams().set('specifyReserveByClaimType', reserveType.toString())
     };
     return this._reqResource.utilityResource(_request);
   }
