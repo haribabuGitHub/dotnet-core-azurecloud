@@ -66,10 +66,7 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
   ngOnInit() {
     this.autoAdjustTransTypeRequest.params = new HttpParams()
       .set('LOB', this.lobCodeValue)
-      .set('sPayCol', 'payment')
-      .set('FormName', 'lobparameters')
-      .set('sFieldName', 'lstAutoAdj_multicode')
-      .set('sessionLOB', '0')
+      .set('SkipLobCheck', "true")
 
     if (this.parentFormGroup.get('autoAdjustPerReserve').value > 0) {
       this.parentFormGroup.get('autoAdjustTransTypeCodeList').enable();

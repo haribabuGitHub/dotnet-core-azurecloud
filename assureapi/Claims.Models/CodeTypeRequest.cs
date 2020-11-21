@@ -162,7 +162,7 @@ namespace Claims.Models
         /// <value>
         /// The session lob.
         /// </value>
-        //public string SessionLOB { get; set; }
+        public bool SkipLobCheck { get; set; }
 
         /// <summary>
         /// Gets or sets the show CheckBox.
