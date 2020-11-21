@@ -64,6 +64,8 @@ export class ReserveOptionsSectionComponent implements OnInit {
   doNotAllowNegativeResSubscription: Subscription;
   allowCheckconfrimDialogOffsubscriber: Subscription;
   allowCheckconfrimDialogOnsubscriber: Subscription;
+  claimTypeSubscription: Subscription;
+  list: any;
 
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) {
@@ -199,6 +201,19 @@ export class ReserveOptionsSectionComponent implements OnInit {
 
     this.subscribeAllowChecks();
     this.subscribeReservesByClaimType();
+  }
+
+  getReserveTypes(val)
+  {
+    let claimType = this.parentFormGroup.get('claimType').value; 
+    let specifyResByClaimType =  this.parentFormGroup.get('reservesByClaimType').value;
+    let lobCode = Number(this.lobCodeValue);
+    this.claimTypeSubscription = this.helper.getReserveTypes(lobCode,claimType,specifyResByClaimType).subscribe((response) => {
+        if(response)
+        {
+          this.parentFormGroup.get('reserveTypeCodeList').setValue(response);
+        }
+      });
   }
 
   ngOnDestroy() {

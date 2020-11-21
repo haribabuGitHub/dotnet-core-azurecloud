@@ -206,15 +206,31 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
-        /// Loads LobParameter Details.
+        /// Loads ReserveType 
         /// </summary>
         /// <param name="objLobParameter">LobParameter Instance.</param>
         /// <param name="objUserLogin">UserLogin  Instance.</param>
         /// <param name="configKeys">Appsetting keys.</param>
         /// <param name="connectionStringKeys">connectionString List.</param>
-        /// <param name="authToken">Authentication Token.</param>
-        /// <param name="logger">Logger.</param>
-        internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
+        internal void LoadReserveType(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        {
+            UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
+            using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
+            {
+                objLobParameter.ReserveTypeCodeList = objUtilitiesHelper.SetCodeListInfo(objLobParameter.ReserveTypeCodeIds, objCache);
+            }
+        }
+
+            /// <summary>
+            /// Loads LobParameter Details.
+            /// </summary>
+            /// <param name="objLobParameter">LobParameter Instance.</param>
+            /// <param name="objUserLogin">UserLogin  Instance.</param>
+            /// <param name="configKeys">Appsetting keys.</param>
+            /// <param name="connectionStringKeys">connectionString List.</param>
+            /// <param name="authToken">Authentication Token.</param>
+            /// <param name="logger">Logger.</param>
+            internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
         {
             if (objLobParameter.DoNothingFlag == -1)
             {
