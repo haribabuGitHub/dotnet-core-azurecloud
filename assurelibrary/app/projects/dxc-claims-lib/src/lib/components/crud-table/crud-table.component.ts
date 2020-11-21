@@ -294,12 +294,12 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   addRow = () => {
     if (this.isAddRequired) {
-      
-      this.isEditForm = false;
       if (Object.keys(this.claimsForm.controls).length) {
         return;
       }
 
+      this.isEditForm = false;
+      this.selectedRowIndex = -1;
       let crudFormModel = {};
       crudFormModel[this.uniqueIdentifier] = "";
       this.claimsForm = this.fb.group({});
@@ -499,9 +499,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             }
           },
           (err) => {
-            let dataDef = [...this.dataSource.data];
-            dataDef.splice(0, 1);
-            this.dataSource.data = [...dataDef];
+            this.getData();
           }
         );
       }

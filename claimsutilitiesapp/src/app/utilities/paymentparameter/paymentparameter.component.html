@@ -180,7 +180,7 @@
             <div class="card h-100 card-content-align sys-content-section">
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'financialkeysetup'">
-                  <app-financial-key-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                  <app-financial-key-section #financialComp [resources]="resources" [onLoad]="isFormDataLoaded"
                     [parentFormGroup]="claimsForm">
                   </app-financial-key-section>
                 </ng-container>

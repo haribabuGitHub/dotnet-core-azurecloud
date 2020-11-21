@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
@@ -7,6 +7,7 @@ import { Subscription} from 'rxjs'
 //import { GlobalSearchService } from './../../core/services/global-search.service';
 import { PaymentParameterService } from './helper.service';
 import { MessageService, ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { FinancialKeySectionComponent } from './financial-key-section/financial-key-section.component';
 
 enum Tab {
   check,
@@ -23,6 +24,7 @@ enum Tab {
 })
 export class PaymentparameterComponent implements OnInit {
   @Input() functionToCall: Function;
+  @ViewChild('financialComp', {static: false}) financialComp: FinancialKeySectionComponent;
 
   public claimsForm: FormGroup;
   resources: any;
@@ -158,9 +160,13 @@ export class PaymentparameterComponent implements OnInit {
       const setting = this.claimsForm.getRawValue();
       this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
         if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
-          this.claimsForm.markAsPristine();
-          this.claimsForm.markAsUntouched();
-          this.messageService.Success(this.resources.saveSuccessMsg.description);
+          if(this.financialComp)
+            this.financialComp.saveFKGrid();
+          else{
+            this.claimsForm.markAsPristine();
+            this.claimsForm.markAsUntouched();
+            this.messageService.Success(this.resources.saveSuccessMsg.description);
+          }
         }
       });
     }

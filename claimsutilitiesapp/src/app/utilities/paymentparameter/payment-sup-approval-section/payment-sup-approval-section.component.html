@@ -40,7 +40,7 @@
         <div class="col-md-3">
             <dxc-claims-label [text]="resources | resource: 'lblDaysApproval'" id="lbl_daysForApproval"></dxc-claims-label>
             <div>
-                <dxc-claims-textinput type="number" formControlName="daysForApproval" min="0" max="99999" (onBlur)="onNumberChange('daysForApproval',this.parentFormGroup.get('maxAutoChecksBatch').value)" id="daysForApproval" arialabelledby="lbl_daysForApproval">
+                <dxc-claims-textinput type="number" formControlName="daysForApproval" min="0" max="99999" (onBlur)="onNumberChange('daysForApproval',this.parentFormGroup.get('daysForApproval').value)" id="daysForApproval" arialabelledby="lbl_daysForApproval">
                 </dxc-claims-textinput>
             </div>
         </div>

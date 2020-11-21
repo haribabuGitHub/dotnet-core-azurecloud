@@ -3,7 +3,7 @@
         <div class="col-md-3">
             <dxc-claims-label [text]="resources | resource: 'lblMaxPayees'" id="lbl_maxPayees"></dxc-claims-label>
             <div>
-                <dxc-claims-textinput type="number"  id="maxPayees" arialabelledby="lbl_maxPayees" (onBlur)="onNumberChange('maxAutoChecksBatch',this.parentFormGroup.get('maxPayees').value)" formControlName="maxPayees" min="0" max="99999">
+                <dxc-claims-textinput type="number"  id="maxPayees" arialabelledby="lbl_maxPayees" (onBlur)="onNumberChange('maxPayees',this.parentFormGroup.get('maxPayees').value)" formControlName="maxPayees" min="0" max="99999">
                 </dxc-claims-textinput>
             </div>
         </div>

@@ -1,10 +1,11 @@
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, 
   EFieldsType, EAction, ELookupType, Mode, GridMode,
   financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL,
   MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 import { PaymentParameterService } from '../helper.service';
@@ -48,6 +49,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('financialkeygrid', {static: false}) financialKeyCrudGrid: AssureCrudTableComponent;
 
   financialKeyListData: any;
   fkCreateRequest: IRequest = fkCreateReq;
@@ -63,6 +65,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   financialKeySettingRequest: IRequest = financialKeySettingReq;
   isformValid = true;
   savePaymentDataSubscription:Subscription;
+  isFromSaveFKGrid = false;
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService, private messageService: MessageService
     , private config: ConfigurationsetupService
@@ -373,6 +376,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           if (form.value.cmbClaimType == 0 || form.value.cmbClaimType == "") {
             obj.error.isError = true;
             obj.error.msg = this.message.claimTypeValidationMsg;
+            this.isFromSaveFKGrid = false;
             return false;
           }
         }
@@ -380,6 +384,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           if (form.getRawValue().policyLob === "0" || form.getRawValue().policyLob == "") {
             obj.error.isError = true;
             obj.error.msg = this.message.policyLobValidationMsg;
+            this.isFromSaveFKGrid = false;
             return false;
           }
         }
@@ -387,12 +392,14 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         if (!form.getRawValue().useClaimaint && form.getRawValue().usePolicyCoverage) {
           obj.error.isError = true;
           obj.error.msg = this.message.claimaintValidationMsg;
+          this.isFromSaveFKGrid = false;
           return false;
         }
 
         if (!form.getRawValue().usePolicyCoverage && form.getRawValue().useLossType) {
           obj.error.isError = true;
           obj.error.msg = this.message.policyUnitValidationMsg;
+          this.isFromSaveFKGrid = false;
           return false;
         }
         break;
@@ -410,8 +417,15 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         });
         break;
       case EAction.ADD:
-        this.submit();
-        this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
+        if(!this.isFromSaveFKGrid){
+          this.submit();
+          this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
+        }else{
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+          this.isFromSaveFKGrid = false;
+        }
         break;
     }
 
@@ -490,7 +504,18 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         form.get(this.policyUnitCoverageField.name).setValue(false);
         form.get(this.policyUnitCoverageField.name).enable();
       }
-    }
+    }else{
+      if (lobId === "844" || lobId === "243")
+      {
+        form.get(this.claimantField.name).disable();
+      }else {
+        form.get(this.claimantField.name).enable();
+      }
+
+      if (lobId === "846"){
+        form.get(this.policyUnitCoverageField.name).disable();
+      }
+}
   }
 
   saveSetting = (value) => {
@@ -543,6 +568,13 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           this.messageService.Success(this.resources.saveSuccessMsg.description);
         }
       });
+    }
+  }
+
+  saveFKGrid(){
+    if (Object.keys(this.financialKeyCrudGrid.claimsForm.controls).length && (this.financialKeyCrudGrid.claimsForm as FormGroup).dirty) {
+      this.isFromSaveFKGrid = true;
+      this.financialKeyCrudGrid.rowsave({});
     }
   }
 

@@ -33,7 +33,7 @@
         <div class="col-md-3">
             <dxc-claims-label [text]="resources | resource: 'lblDaysApprovalReserves'" id="lbl_daysToApproveReserves"></dxc-claims-label>
             <div>
-                <dxc-claims-textinput type="number" formControlName="daysToApproveReserves" min="0" max="99999" (onBlur)="onNumberChange('daysToApproveReserves',this.parentFormGroup.get('maxAutoChecksBatch').value)" id="daysToApproveReserves" arialabelledby="lbl_daysToApproveReserves">
+                <dxc-claims-textinput type="number" formControlName="daysToApproveReserves" min="0" max="99999" (onBlur)="onNumberChange('daysToApproveReserves',this.parentFormGroup.get('daysToApproveReserves').value)" id="daysToApproveReserves" arialabelledby="lbl_daysToApproveReserves">
                 </dxc-claims-textinput>
             </div>
         </div>
