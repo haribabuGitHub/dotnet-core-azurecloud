@@ -306,6 +306,14 @@ export class LobparametersetupService {
     return this._reqResource.utilityResource(_request);
   }
 
+  getReserveTypes(lobCode:number,claimType:string,reserveType:boolean): Observable<any> {
+    const _request: IRequest = {
+      url: 'lineofbusinesses/' + lobCode + '/claimtype/' + claimType + '/reserveType/' + reserveType + '/claimTypeReserve',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
   getCodesPath(href: string): string {
     return this._reqResource.createCodePath(href);
   }

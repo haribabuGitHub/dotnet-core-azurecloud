@@ -74,7 +74,7 @@
         <div class="col-md-3" *ngIf="isClaimTypeVisible">
             <dxc-claims-label id="lbl_claimType" [text]="resources | resource : 'lblClaimType'"></dxc-claims-label>
             <div>
-                <dxc-claims-dropdown id="claimType" arialabelledby="lbl_claimType" sizes="fitContent" margin="small" [options]="claimTypeList"
+                <dxc-claims-dropdown id="claimType" (onChange)="getReserveTypes($event)" arialabelledby="lbl_claimType" sizes="fitContent" margin="small" [options]="claimTypeList"
                     formControlName="claimType">
                 </dxc-claims-dropdown>
             </div>

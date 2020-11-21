@@ -187,14 +187,16 @@ namespace Claims.Application.RMUtilities
             XmlElement objElemParent = null;
             XmlElement objElemChild = null;
             XmlElement objElemTemp = null;
+            XmlElement objElem = null;
             string sSQL = "";
             string sLobCode = "";
             string sReserveByClaim = "";
             string sClaimCode = "";
+            string strCodeId = string.Empty;
             DbReader objReader = null;
             try
             {
-                objNode = p_objDOC.SelectSingleNode(".//LineOfBusiness");
+                objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
                 if (objNode != null)
                 {
                     if (objNode.InnerText != null)
@@ -215,10 +217,14 @@ namespace Claims.Application.RMUtilities
                     }
                 }
                 objDOM = new XmlDocument();
+                objElem = objDOM.CreateElement("LOB");
+                objDOM.AppendChild(objElem);
                 objElemParent = objDOM.CreateElement("LOBParms");
-                objDOM.AppendChild(objElemParent);
-                objElemChild = objDOM.CreateElement("Reserves");
-                objDOM.FirstChild.AppendChild(objElemChild);
+                objDOM.FirstChild.AppendChild(objElemParent);
+                objElemChild = objDOM.CreateElement("Options");
+                objDOM.FirstChild.FirstChild.AppendChild(objElemChild);
+                objElemParent = objDOM.CreateElement("ReserveOptions");
+                objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
                 if (Conversion.ConvertStrToBool(sReserveByClaim.Trim()))
                 {
                     sSQL = "SELECT SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_CLM_TYPE_RES, CODES_TEXT, CODES " +
@@ -239,13 +245,12 @@ namespace Claims.Application.RMUtilities
                 {
                     while (objReader.Read())
                     {
-                        objElemTemp = objDOM.CreateElement("Reserve");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("RESERVE_TYPE_CODE")));
-
-                        objElemTemp.InnerText = objReader.GetString("SHORT_CODE") + " " + objReader.GetString("CODE_DESC");
-                        objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
+                        strCodeId = strCodeId + " " + Conversion.ConvertObjToStr(objReader.GetValue(0));
                     }
                 }
+                objElemTemp = objDOM.CreateElement("ReserveTypeIds");
+                objElemTemp.InnerText = strCodeId;
+                objElemParent.AppendChild(objElemTemp);
                 return objDOM;
             }
             catch (RMAppException p_objEx)
@@ -255,14 +260,6 @@ namespace Claims.Application.RMUtilities
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objDOM = null;
-                objNode = null;
-                objElemParent = null;
-                objElemChild = null;
-                objElemTemp = null;
             }
         }
 

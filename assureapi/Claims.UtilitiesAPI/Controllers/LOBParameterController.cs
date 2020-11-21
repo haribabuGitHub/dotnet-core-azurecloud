@@ -525,5 +525,33 @@ namespace Claims.UtilitiesAPI.Controllers
             LobParameterHelper objLobParameterHelper = new LobParameterHelper();
             return new OkObjectResult(objLobParameterHelper.DeleteDedReserveMapping(lobCode, deductibleMappingId, this.UserLogin));
         }
+
+        /// <summary>
+        /// Gets Vehicle Settings.
+        /// </summary>
+        /// <param name="lobCode">LOB Code.</param>
+        /// <param name="claimtype">claimtype</param>
+        /// <param name="reservetype">reservetype.</param>
+        /// <returns>Vehicle Settings.</returns>
+        [Route("{lobCode:int}/claimType/{claimType:int}/reserveType/{reserveType:bool}/claimTypeReserve")]
+        [HttpGet]
+        public IActionResult GetReserveTypes([FromRoute]int lobCode, [FromRoute]int claimtype, [FromRoute]bool reservetype)
+        {
+            XElement xmlTemplate = null;
+            string sreturnValue = string.Empty;
+            LOBParameter lobParameter = new LOBParameter();
+            LobParameterHelper objLobParameterHelper = new LobParameterHelper();
+            lobParameter.LineOfBusiness = lobCode;
+            lobParameter.ClaimType = claimtype;
+            lobParameter.ReservesByClaimType = reservetype;
+            this.CallCWS("LOBParmsAdaptor.GetReserveType", xmlTemplate, out sreturnValue, true, true, lobParameter);
+            objLobParameterHelper.LoadReserveType(lobParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            if (this.Errors.Count > 0)
+            {
+                throw new RMAppException(this.Errors[0].ErrorDescription);
+            }
+
+            return new OkObjectResult(lobParameter.ReserveTypeCodeList);
+        }
     }
 }
