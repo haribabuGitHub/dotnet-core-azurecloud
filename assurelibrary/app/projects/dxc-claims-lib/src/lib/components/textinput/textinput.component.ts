@@ -100,6 +100,9 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   }
 
   onBlurs = (value) => {
+    if (this.type === 'number') {
+      value = parseFloat(value);
+    }
     this.value = value;
     this.valueChange.emit(value);
     this.onChangeRegister(value);
