@@ -1,12 +1,19 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-3">
-          <dxc-claims-label id="lbl_usePremonition" [text]="resources | resource: 'lblUsePremonition'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUsePremonition'"
-          [required]="this.parentFormGroup.get('xybionMBREnable').value">
+        <div class="col-md-4">
+          <dxc-claims-label id="lbl_usePremonition" [text]="resources | resource: 'lblUsePremonition'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUsePremonition'">
           </dxc-claims-label>
           <div>
             <dxc-claims-checkbox id="usePremonition"  labelPosition="after" arialabelledby="lbl_usePremonition"
               formControlName="usePremonition"></dxc-claims-checkbox>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <dxc-claims-label id="lbl_useCountyOfOrigin" [text]="resources | resource: 'lblUseCountyOfOrigin'">
+          </dxc-claims-label>
+          <div>
+            <dxc-claims-checkbox id="useCountyOfOriginforPrem"  labelPosition="after" arialabelledby="lbl_useCountyOfOrigin"
+              formControlName="useCountyOfOriginforPrem"></dxc-claims-checkbox>
           </div>
         </div>
      </div>
