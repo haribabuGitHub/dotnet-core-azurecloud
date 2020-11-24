@@ -1792,8 +1792,17 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UsePremonition']")]
         public bool UsePremonition { get; set; }
-		
-		  /// <summary>
+
+        /// <summary>
+        /// Gets or sets the UseCountyOfOriginforPremonition.
+        /// </summary>
+        /// <value>
+        /// The UseCountyOfOriginforPremonition.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCountyOfOriginforPrem']")]
+        public bool UseCountyOfOriginforPrem { get; set; }
+
+        /// <summary>
         /// Gets or sets the PremonitionAppURL.
         /// </summary>
         /// <value>

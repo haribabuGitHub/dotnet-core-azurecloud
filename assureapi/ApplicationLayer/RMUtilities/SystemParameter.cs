@@ -383,6 +383,8 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ElasticSearchTikaNonOCRUrl", "ELASTIC_TIKA_NONOCR");
             arrSystemFields.Add("ElasticSearchFileUpdateLimit", "ELASTIC_FILE_UPD_LT");
             arrSystemFields.Add("ElasticSearchFileReIndexLimit", "ELASTIC_REINDEX_LT");
+
+            arrSystemFields.Add("UseCountyOfOriginforPrem", "USE_EVENTCOUNTY_PREM");
         }
 
         /// <summary>
