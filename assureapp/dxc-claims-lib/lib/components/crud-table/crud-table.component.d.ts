@@ -102,6 +102,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     removeFromArray(elementToBeDeleted: string): void;
     highlight(row: any): void;
     writeValue(val: any): void;
+    filterPredicate(): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
     onChangeRegister: (val: any) => void;

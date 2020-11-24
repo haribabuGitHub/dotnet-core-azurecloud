@@ -25,6 +25,7 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     resourceRequest: IRequest;
     disabled: false;
     typeAheadLength: number;
+    lookupEventAction: EventEmitter<EAction>;
     resultChange: EventEmitter<ICodes | Array<ICodes>>;
     result: ICodes | ICodes[];
     isPanelOpen: boolean;
