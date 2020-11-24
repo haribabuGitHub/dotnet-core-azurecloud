@@ -1021,6 +1021,7 @@ namespace Claims.Application.CodeList.CodesManager
                         {
                             Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
                             sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
 
                         if (!string.IsNullOrEmpty(p_objRequest.Filter.Trim()) && (p_objRequest.Filter == "LOBSetUp_lstRsvColl"))
@@ -1096,7 +1097,6 @@ namespace Claims.Application.CodeList.CodesManager
                         sSQL.Append(" ORDER BY CODES.SHORT_CODE");
                         sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                         sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
-                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         break;
                     #endregion reserve_type
 
