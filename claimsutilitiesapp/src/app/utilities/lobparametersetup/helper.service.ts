@@ -98,6 +98,7 @@ export class LobparametersetupService {
       useAWD: [false],
       includeScheduledChecks: [false],
       useEnhPol: [false],
+      useEnhPolActivationCode:[''],
       policyClaimDuplicate: [false],
       policyDuplicateCriteria: [0],
       checkDuplicateClaim: [false],
