@@ -361,7 +361,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         let currentColumn = editableColumns.filter(({ name }) => name === this.lobField.name);
         if (currentColumn.count() > 0) {
           currentColumn.get(0).options = [...this.parentFormGroup.value.financialLobList];
-          if (currentColumn.get(0).options.length > 0 && this.parentFormGroup.value.usePolicyLOBFilter) {
+          if (currentColumn.get(0).options.length > 0) {
             form.get(this.lobField.name).setValue(currentColumn.get(0).options[0].value);
           }
         }
@@ -440,8 +440,8 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
       if (currentColumn.count() > 0) {
         currentColumn.get(0).visible = true;
         currentColumn.get(0).options = [...response.lobList];
-        if (currentColumn.get(0).options.length > 0 && response.usePolicyLOBFilter) {
-          form.get(this.policyLobField.name).setValue(currentColumn.get(0).options[0].value);
+        if (currentColumn.get(0).options.length > 0) {
+          form.get(this.lobField.name).setValue(currentColumn.get(0).options[0].value);
         }
       }
     }

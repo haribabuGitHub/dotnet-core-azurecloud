@@ -114,8 +114,8 @@ export class PaymentSupApprovalSectionComponent implements OnInit, OnChanges {
     }
 
     if (name === 'daysForApproval') {
-      if (value == '' || value < 1) {
-        this.parentFormGroup.get('daysForApproval').setValue(1);
+      if (value == '') {
+        this.parentFormGroup.get('daysForApproval').setValue(0);
       }
       else if (value > 99999) {
         this.parentFormGroup.get('daysForApproval').setValue(99999);

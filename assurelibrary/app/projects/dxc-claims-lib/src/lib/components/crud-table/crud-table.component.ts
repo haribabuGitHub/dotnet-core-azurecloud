@@ -25,6 +25,11 @@ const GridStateRequest: IRequest = {
   methodtype: EMethod.GET
 };
 
+const UserGridStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
 const UserGridRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET,
@@ -108,7 +113,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   globalResource: { [key: string]: string };
   isUnSavedData = false;
   gridStateRequest: IRequest = GridStateRequest;
-  userGridStateRequest: IRequest = GridStateRequest;
+  userGridStateRequest: IRequest = UserGridStateRequest;
   resourceRequest: IRequest = ResourceRequest;
   lookupResourceRequest: IRequest = ResourceRequest;
   lookupMode = Mode;

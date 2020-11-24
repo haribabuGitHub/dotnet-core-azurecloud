@@ -1103,3 +1103,26 @@ input::-webkit-input-placeholder {
 .mat-tab-label .mat-tab-label-content{
   font-weight: 700;
 }
+
+.link--btn-next:before { 
+  content: "";
+  width: 25px;
+  height: 25px;
+  background: #6F2C91;
+  position: relative;
+  border-radius: 50%;
+  position: absolute;
+  left: 17px;
+}
+
+.link--btn-next:after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 6.5px 0 6.5px 11px;
+  border-color: transparent transparent transparent #fff;
+  position: absolute;
+  left: 26px;
+  margin: -1.1rem 0rem -1.1rem 0rem;
+}

@@ -50,8 +50,8 @@ export class SupApprovalSectionComponent implements OnInit, OnChanges {
     }
 
     if (name === 'daysToApproveReserves') {
-      if (value == '' || value < 1) {
-        this.parentFormGroup.get('daysToApproveReserves').setValue(1);
+      if (value == '') {
+        this.parentFormGroup.get('daysToApproveReserves').setValue(0);
       }
       else if (value > 99999) {
         this.parentFormGroup.get('daysToApproveReserves').setValue(99999);
