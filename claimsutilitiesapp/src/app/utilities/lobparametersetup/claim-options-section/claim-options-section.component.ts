@@ -27,6 +27,7 @@ export class ClaimOptionsSectionComponent implements OnInit {
   multipleDisablilitySubscription: Subscription;
   useAdjusterTextSubscription: Subscription;
   useEnhancedNotesSubscription: Subscription;
+  confirmationDialogSubscription: Subscription;
 
   constructor(private helper: LobparametersetupService, private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService) { }
@@ -117,22 +118,22 @@ export class ClaimOptionsSectionComponent implements OnInit {
       .valueChanges
       .pipe(startWith(null), pairwise())
       .subscribe(([prev, next]: [any, any]) => {
-        if (!prev && next === true) {
+        if ((prev || prev == null) && next === false) {
           const options = {
-            title: this.resources.lblMultipleClass,
-            message: this.resources.useDisabilityMessage,
+            title: this.resources.lblMultipleClass.description,
+            message: this.resources.useDisabilityMessage.description,
             cancelText: this.config.configservice.Resource.cancelButtonText,
             confirmText: this.config.configservice.Resource.okayButtonText
           };
           this.confirmationDialogService.confirm(options);
-          this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          this.confirmationDialogSubscription = this.confirmationDialogService.confirmed().subscribe(confirmed => {
+            this.unsubscribe(this.confirmationDialogSubscription);
             if (!confirmed) {
-              this.parentFormGroup.get('useMultipleClasses').setValue(false);
+              this.parentFormGroup.get('useMultipleClasses').setValue(true);
             }
           });
         }
       });
-
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -143,9 +144,14 @@ export class ClaimOptionsSectionComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.multipleDisablilitySubscription.unsubscribe();
-    this.useAdjusterTextSubscription.unsubscribe();
-    this.useEnhancedNotesSubscription.unsubscribe();
+    this.unsubscribe(this.multipleDisablilitySubscription);
+    this.unsubscribe(this.useAdjusterTextSubscription);
+    this.unsubscribe(this.useEnhancedNotesSubscription);
   }
 
+  private unsubscribe(subscriber: Subscription) {
+    if (subscriber != null) {
+      subscriber.unsubscribe();
+    }
+  }
 }
