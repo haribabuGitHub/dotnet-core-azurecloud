@@ -1906,7 +1906,7 @@ namespace Claims.Settings
         private string m_PremonitionAppURL;
         private string premonitionTPInd;
         private int m_iEnhancedNotesThresholdExceeded = 0;
-        private bool m_bUseCountyOfOriginforPrem;
+        private bool useCountyOfOriginForPrem;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -6488,7 +6488,7 @@ namespace Claims.Settings
         }
 
         /// <summary>
-        ///Property to access m_bUseCountyOfOriginforPrem.
+        ///Property to access useCountyOfOriginForPrem.
         /// </summary>
         public bool UseCountyOfOriginforPrem
         {
@@ -6497,14 +6497,14 @@ namespace Claims.Settings
                 try
                 {
 
-                    m_bUseCountyOfOriginforPrem = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_EVENTCOUNTY_PREM"), out blnSuccess)) == 0 ? false : true;
+                    useCountyOfOriginForPrem = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_EVENTCOUNTY_PREM"), out blnSuccess)) == 0 ? false : true;
                 }
                 catch (Exception ee)
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
 
-                return m_bUseCountyOfOriginforPrem;
+                return useCountyOfOriginForPrem;
             }
         }
 
