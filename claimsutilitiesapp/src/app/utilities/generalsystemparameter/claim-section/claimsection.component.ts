@@ -119,19 +119,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('cpPass').disable();
     }
 
-    this.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
-      if (val) {
-        this.claimantProcFlag.infoShow();
-        this.parentFormGroup.get('cpUrl').enable();
-        this.parentFormGroup.get('cpUserID').enable();
-        this.parentFormGroup.get('cpPass').enable();
-      } else {
-        this.claimantProcFlag.infoHide();
-        this.parentFormGroup.get('cpUrl').disable();
-        this.parentFormGroup.get('cpUserID').disable();
-        this.parentFormGroup.get('cpPass').disable();
-      }
-    });
+   
 
     
     if (this.parentFormGroup.get('autoPopulateDpt').value) {
@@ -141,15 +129,10 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('autoFillDpteid').disable();
     }
 
-    this.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
-      if (val) {
-        this.autoPopulateDpt.infoShow();
-        this.parentFormGroup.get('autoFillDpteid').enable();
-      } else {
-        this.autoPopulateDpt.infoHide();
-        this.parentFormGroup.get('autoFillDpteid').disable();
-      }
-    });
+   
+    if(this.onLoad == true){
+      this.onDataLoad(this);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -158,6 +141,9 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       this.assignAdjusterOption = this.helper.assignAdjusterOption;
       this.orghLevel = this.helper.orghLevelOptions;
     }
+    if(changes.onLoad && changes.onLoad.currentValue == true && changes.onLoad.previousValue == false ){
+		  this.onDataLoad(this);
+	}
   }
 
   get fileSizeCtrl() {
@@ -193,4 +179,29 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
     });
 
   }
+  private onDataLoad(compObj: this){
+    compObj.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
+     if (val) {
+       compObj.claimantProcFlag.infoShow();
+       compObj.parentFormGroup.get('cpUrl').enable();
+       compObj.parentFormGroup.get('cpUserID').enable();
+       compObj.parentFormGroup.get('cpPass').enable();
+     } else {
+       compObj.claimantProcFlag.infoHide();
+       compObj.parentFormGroup.get('cpUrl').disable();
+       compObj.parentFormGroup.get('cpUserID').disable();
+       compObj.parentFormGroup.get('cpPass').disable();
+     }
+   });
+ 
+   compObj.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
+     if (val) {
+       compObj.autoPopulateDpt.infoShow();
+       compObj.parentFormGroup.get('autoFillDpteid').enable();
+     } else {
+       compObj.autoPopulateDpt.infoHide();
+       compObj.parentFormGroup.get('autoFillDpteid').disable();
+     }
+   });
+ }
 }
