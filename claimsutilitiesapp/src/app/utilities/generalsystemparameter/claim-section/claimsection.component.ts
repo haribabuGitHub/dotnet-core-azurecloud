@@ -133,7 +133,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       }
     });
 
-    //check for autopopulate  dept
+    
     if (this.parentFormGroup.get('autoPopulateDpt').value) {
       this.parentFormGroup.get('autoFillDpteid').enable();
     }
