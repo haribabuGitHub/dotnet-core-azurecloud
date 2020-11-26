@@ -334,7 +334,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("VPAuthToken", "VP_AUTH_TOKEN");
             arrSystemFields.Add("VPAPIURL", "VP_API_URL");
             arrSystemFields.Add("UseToken", "USE_TOKEN");
-            arrSystemFields.Add("AddEmailInToken", "ADD_EMAIL_TOKEN");
+            arrSystemFields.Add("IsEmailIdInToken", "ADD_EMAIL_TOKEN");
             arrSystemFields.Add("UseIncidentCollection", "USE_INCIDENT_DATA");
             arrSystemFields.Add("UseCDTIntegration", "USE_CDTIntegration");
             arrSystemFields.Add("CDTIntegrationURL", "CDTIntegrationURL");

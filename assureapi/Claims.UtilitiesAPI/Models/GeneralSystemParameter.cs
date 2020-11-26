@@ -915,8 +915,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   <c>true</c> if [Add Email in Token]; otherwise, <c>false</c>.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddEmailInToken']")]
-        public int AddEmailInToken { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='IsEmailIdInToken']")]
+        public bool IsEmailIdInToken { get; set; }
 
         /// <summary>
         /// Gets or sets the Canvas DocumentType.
