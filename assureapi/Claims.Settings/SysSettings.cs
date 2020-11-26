@@ -1651,6 +1651,7 @@ namespace Claims.Settings
         private int m_iOracleCaseIns;
         private bool m_bUseAcrosoftInterface;
         private bool m_bUseToken;
+        private bool addEmailInToken;
         private int m_bUseIncidentCollection;
         private bool m_bUseCDTIntegration;
         private string m_sCDTIntegrationURL;
@@ -6731,6 +6732,17 @@ namespace Claims.Settings
             }
         }
 
+        public bool AddEmailInToken
+        {
+            get
+            {
+                addEmailInToken = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ADD_EMAIL_TOKEN"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return addEmailInToken;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
 
         public int UseIncidentCollection
         {

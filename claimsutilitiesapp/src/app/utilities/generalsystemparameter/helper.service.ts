@@ -339,6 +339,7 @@ export class GeneralsystemparameterService {
       autoFillDpteid: [{ value: { shortCode: '', desc: '', id: 0 } }, Validators.required],
       useToken: [0], // doubt
       useTokenActivationCode: [''], // doubt
+      addEmailInToken:[false],
       tokenApiHit: [0],
       tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt

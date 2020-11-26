@@ -14,6 +14,14 @@
           formControlName="useToken"></dxc-claims-dropdown>
       </div>
     </div>
+    <div class="col-md-3">
+      <dxc-claims-label id="lbl_addEmailInToken" [text]="resources | resource: 'lblAddEmailInToken'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="addEmailInToken"  labelPosition="after" arialabelledby="lbl_addEmailInToken"
+          formControlName="addEmailInToken"></dxc-claims-checkbox>
+      </div>
+    </div>
   </div>
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"

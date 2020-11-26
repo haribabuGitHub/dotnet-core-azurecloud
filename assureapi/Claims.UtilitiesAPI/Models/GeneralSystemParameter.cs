@@ -910,6 +910,15 @@ namespace Claims.UtilitiesAPI.Models
         public string UseTokenActivationCode { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [Add Email in Token].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [Add Email in Token]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='AddEmailInToken']")]
+        public int AddEmailInToken { get; set; }
+
+        /// <summary>
         /// Gets or sets the Canvas DocumentType.
         /// </summary>
         /// <value>
