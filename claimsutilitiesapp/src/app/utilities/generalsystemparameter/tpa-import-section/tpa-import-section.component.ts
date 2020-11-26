@@ -52,14 +52,7 @@ export class TpaImportSectionComponent implements OnInit {
   tpaReq: IRequest = TPAReq;
   tpaCreateReq: IRequest = TPACreateReq;
   tpadeleteRequest: IRequest = TPADeleteRequest;
-
-  message = {
-    deleteSuccess: 'Deleted Successfully',
-    saveSuccess: 'Saved Successfully',
-    tpaSystemName: 'TPA System Name',
-    tpaName: 'TPA Name',
-    action: 'Actions'
-  };
+  message:{ [key: string]: string };
 
   private dataLoaded: boolean;
   private tableData: any;
@@ -80,7 +73,13 @@ export class TpaImportSectionComponent implements OnInit {
   ngOnInit() {
     this.tableData = CUSTOMER_DATA;
     this.dataLoaded = true;
-
+    this.message = {
+      deleteSuccess: this.resources.deleteSuccessMsg.description,
+      saveSuccess: this.resources.saveSuccessMsg.description,
+      tpaSystemName:this.resources.tpaSystemName.description,
+      tpaName:this.resources.tpaName.description,
+      action: this.resources.action.description
+    }
   }
 
   tpaSystemNameField: ITextInputProperties = {
