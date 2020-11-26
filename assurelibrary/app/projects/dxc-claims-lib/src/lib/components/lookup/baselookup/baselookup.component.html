@@ -21,14 +21,14 @@
         (removed)="remove(result)" (mouseenter)="chipmouseEnter()" (focus)="chipmouseEnter()"
         (mouseleave)="chipmouseLeave()">
         <span [attr.tabindex]="disabled ? -1 : 0"
-          [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(result)">
+          [attr.aria-label]="removeiconarialabel + ', ' + lookupDisplayFn(result)" class="w-75 float-left">
           <label class="text-truncate">
             {{lookupDisplayFn(result)}}
           </label>
-          <mat-icon matChipRemove class="close-chip-icon" *ngIf="removable" [style.float]="'right'">cancel</mat-icon>
         </span>
-
-
+        <span *ngIf="removable">
+          <mat-icon matChipRemove class="close-chip-icon" [style.float]="'right'">cancel</mat-icon>
+        </span>
       </mat-chip>
       <ng-container *ngTemplateOutlet="modeSingleTemplate">
       </ng-container>

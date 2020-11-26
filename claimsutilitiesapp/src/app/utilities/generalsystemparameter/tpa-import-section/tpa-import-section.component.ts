@@ -1,7 +1,9 @@
 import { GeneralsystemparameterService } from './../helper.service';
-import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL } from 'dxc-claims-lib';
+import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
+  ITextInputProperties } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
+import { List } from 'immutable';
 
 const TPAReq: IRequest = {
   url: '',
@@ -50,14 +52,7 @@ export class TpaImportSectionComponent implements OnInit {
   tpaReq: IRequest = TPAReq;
   tpaCreateReq: IRequest = TPACreateReq;
   tpadeleteRequest: IRequest = TPADeleteRequest;
-
-  message = {
-    deleteSuccess: 'Deleted Successfully',
-    saveSuccess: 'Saved Successfully',
-    tpaSystemName: 'TPA System Name',
-    tpaName: 'TPA Name',
-    Actions: 'Actions'
-  };
+  message:{ [key: string]: string };
 
   private dataLoaded: boolean;
   private tableData: any;
@@ -78,9 +73,51 @@ export class TpaImportSectionComponent implements OnInit {
   ngOnInit() {
     this.tableData = CUSTOMER_DATA;
     this.dataLoaded = true;
-
+    this.message = {
+      deleteSuccess: this.resources.deleteSuccessMsg.description,
+      saveSuccess: this.resources.saveSuccessMsg.description,
+      tpaSystemName:this.resources.tpaSystemName.description,
+      tpaName:this.resources.tpaName.description,
+      action: this.resources.action.description
+    }
   }
 
+  tpaSystemNameField: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'tpaSystemName',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'tpaSystemName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'tpaSystemName',
+    fieldType: EFieldsType.textInput,
+    invalid: false,
+    multiline:false
+  };
+
+  tpaNameField: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'tpaName',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'tpaName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'tpaName',
+    fieldType: EFieldsType.textInput,
+    invalid: false,
+    multiline:false
+  };
+
+  upsertFields: List<IFieldsBaseProperties> = List([
+    this.tpaSystemNameField,
+    this.tpaNameField,
+  ]);
 
   private action(row: any) {
     if (row.operation === 'updated') {

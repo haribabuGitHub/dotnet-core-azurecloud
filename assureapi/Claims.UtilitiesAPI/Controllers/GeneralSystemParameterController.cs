@@ -38,6 +38,11 @@ namespace Claims.UtilitiesAPI.Controllers
         private readonly ILogger<GeneralSystemParameterController> logger;
 
         /// <summary>
+        /// Connection String List.
+        /// </summary>
+        private readonly IHttpContextAccessor httpContextAccessor;
+
+        /// <summary>
         /// AppSetting keys.
         /// </summary>
         private IConfiguration configKeys;
@@ -68,6 +73,7 @@ namespace Claims.UtilitiesAPI.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
+            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>
@@ -204,7 +210,16 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetTPACodeMappings()
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.LoadTPACodeMappings(this.UserLogin));
+            string format = "all";
+            TPACodeList tpaCodeList = new TPACodeList();
+            tpaCodeList.TPACodeMappings = objTPAHelper.LoadTPACodeMappings(this.UserLogin);
+            TPACodeModel tpaCodes = new TPACodeModel
+            {
+                Embedded = tpaCodeList,
+            };
+            short start = 0;
+            tpaCodes.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, tpaCodeList.TPACodeMappings.Count, this.httpContextAccessor, tpaCodeList.TPACodeMappings.Count, this.configKeys, format);
+            return new OkObjectResult(tpaCodes);
         }
 
         /// <summary>
@@ -217,7 +232,8 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult AddTPACodeMappings([FromBody]TPACodeMapping tpaCodeMapping)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(true);
         }
 
         /// <summary>
