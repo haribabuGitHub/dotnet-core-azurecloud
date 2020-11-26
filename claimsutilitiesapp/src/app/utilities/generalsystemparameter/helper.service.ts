@@ -433,7 +433,8 @@ export class GeneralsystemparameterService {
       isFinancialkeyPolicyType: [false],
       isOracleDataBase: [false],
       enhancedNotesThresholdList: [],
-      rbAttachNotesToClaimAndEmail: [0]
+      rbAttachNotesToClaimAndEmail: [0],
+      tpaCodeList: [[]],
     });
 
     return this.claimsForm;

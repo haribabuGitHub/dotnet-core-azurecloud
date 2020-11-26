@@ -1,7 +1,9 @@
 import { GeneralsystemparameterService } from './../helper.service';
-import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL } from 'dxc-claims-lib';
+import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
+  ITextInputProperties } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
+import { List } from 'immutable';
 
 const TPAReq: IRequest = {
   url: '',
@@ -56,7 +58,7 @@ export class TpaImportSectionComponent implements OnInit {
     saveSuccess: 'Saved Successfully',
     tpaSystemName: 'TPA System Name',
     tpaName: 'TPA Name',
-    Actions: 'Actions'
+    action: 'Actions'
   };
 
   private dataLoaded: boolean;
@@ -81,6 +83,42 @@ export class TpaImportSectionComponent implements OnInit {
 
   }
 
+  tpaSystemNameField: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'tpaSystemName',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'tpaSystemName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'tpaSystemName',
+    fieldType: EFieldsType.textInput,
+    invalid: false,
+    multiline:false
+  };
+
+  tpaNameField: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'tpaName',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'tpaName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'tpaName',
+    fieldType: EFieldsType.textInput,
+    invalid: false,
+    multiline:false
+  };
+
+  upsertFields: List<IFieldsBaseProperties> = List([
+    this.tpaSystemNameField,
+    this.tpaNameField,
+  ]);
 
   private action(row: any) {
     if (row.operation === 'updated') {
