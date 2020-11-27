@@ -100,7 +100,7 @@ export class TextinputComponent implements OnInit, ControlValueAccessor {
   }
 
   onBlurs = (value) => {
-    if (this.type === 'number' && this.allowDecimalValue) {
+    if (this.type === 'number' && this.allowDecimalValue && value) {
       value = parseFloat(value);
     }
     this.value = value;
