@@ -138,4 +138,13 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblUseEntityApproval'" id="lbl_useEntityApproval"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="useEntityApproval" id="useEntityApproval" arialabelledby="lbl_useEntityApproval">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
 </div>

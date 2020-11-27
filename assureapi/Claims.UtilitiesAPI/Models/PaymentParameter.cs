@@ -1262,5 +1262,32 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/control[@name='ClearEftPymt']")]
         public bool ClearEftPymt { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to FNOLReserve.
+        /// </summary>
+        /// <value>
+        ///   The FNOL Reserve value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name='FNOLReserve']")]
+        public bool FnolReserve { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to UseEntityApproval.
+        /// </summary>
+        /// <value>
+        ///   The Use Entity Approval value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name='UseEntityApproval']")]
+        public bool UseEntityApproval { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to IncludeColToCovg.
+        /// </summary>
+        /// <value>
+        ///   The Include Collection To Covgerage value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='PolicyDropDown']")]
+        public bool IncludeColToCovg { get; set; }
     }
 }

@@ -243,6 +243,9 @@ export class PaymentParameterService {
             useSubreserveType:[false],
             usePolicyCoverage:[false],
             useLossType:[false],
+            fnolReserve:[false],
+            useEntityApproval:[false],
+            includeColToCovg:[false],
             errors: [],
             _options: []
 

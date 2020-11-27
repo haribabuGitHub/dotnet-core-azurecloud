@@ -45,6 +45,7 @@ namespace Claims.Application.RMUtilities
 		private void InitSystemFields()
 		{
 			arrSystemFields = new Hashtable();
+			arrSystemFields.Add("UseEntityApproval", "USE_ENTITY_APPROVAL");
 			arrSystemFields.Add("ShowLSSInvoice", "SHOW_LSS_INVOICE");
 			arrSystemFields.Add("AllowVoidClearedPmts", "ALLOW_VOID_CLRD_PMTS");
 			arrSystemFields.Add("LSSChecksOnHold", "LSS_CHECKS_ON_HOLD");
@@ -56,6 +57,7 @@ namespace Claims.Application.RMUtilities
 			arrSystemFields.Add("AddPersonInvolvedAsPayeeType", "PI_AS_PAYEE_TYPE");
 			arrSystemFields.Add("AutoReadyToPrint", "AUTO_READY_TO_PRINT");
 			arrSystemFields.Add("AllowMultiSplitReserve", "ALLOW_MSPLIT_RESERVE");
+			arrSystemFields.Add("FNOLReserve", "FNOL_RESERVE");
 		}
 
 		#endregion
@@ -153,6 +155,9 @@ namespace Claims.Application.RMUtilities
             {"OrgBillRevFee","ORG_BILL_REV_FEE"},
             {"OrgBillLevelEntityId","ORG_BILL_REV_FEE_EID"},
             {"AutoCrtWrkLossRest","CREATE_WL_RES_RCDS"},
+
+            // System fields
+            { "PolicyDropDown", "POLICY_DROP_DOWN" },
         };
 
         /// <summary>
