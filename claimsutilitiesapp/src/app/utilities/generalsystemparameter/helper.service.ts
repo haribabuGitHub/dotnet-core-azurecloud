@@ -39,6 +39,8 @@ export class GeneralsystemparameterService {
   private bankAccountOptionList = List<any>();
   private claimDeletionUsers = List<any>();
   private enhancedNotesThresholdOpt: List<any> = List<any>();
+  private createDiaryAttachmentList = List<any>();
+  private assignDiaryAdjusterList = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -67,6 +69,8 @@ export class GeneralsystemparameterService {
       // useAutoAdj: [false],
       rbAutoAssignAdj: [0],
       smtpSvr: ['fsff'],
+      emailSubjectFormat: [''],
+      emailBodyFormat: [''],
       evPrefix: [''],
       fileSizeLimitForOutlook: [0],
       evCaptionLevel: [0],
@@ -327,6 +331,8 @@ export class GeneralsystemparameterService {
       enableSingleuser: [{ value: false, disabled: true }],
       stratawareUserName: [[{}]],
       stratawareUserID: [0],
+      createDiaryAttachUserName: [[{}]],
+      createDiaryAttachUserID: [0],
       useEntityRole: [false],
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''],
@@ -347,6 +353,8 @@ export class GeneralsystemparameterService {
       // useMediaViewInterface: [false],
       // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
+      createDiaryAttachment: [0],
+      assignDiaryAdjuster:[0],
       isMulticurrency: [0],
       isEnhancedPolicy: [0],
       p2Login: [''],//doubt
@@ -436,6 +444,8 @@ export class GeneralsystemparameterService {
       enhancedNotesThresholdList: [],
       rbAttachNotesToClaimAndEmail: [0],
       tpaCodeList: [[]],
+      createDiaryAttachmentList:[],
+      assignDiaryAdjusterList:[]
     });
 
     return this.claimsForm;
@@ -656,6 +666,20 @@ export class GeneralsystemparameterService {
   }
   set finHistoryEvalListOption(val) {
     this.finHistoryEvalList = val;
+  }
+
+  get createDiaryAttachmentListOption() {
+    return this.createDiaryAttachmentList;
+  }
+  set createDiaryAttachmentListOption(val) {
+    this.createDiaryAttachmentList = val;
+  }
+
+  get assignDiaryAdjusterListOption() {
+    return this.assignDiaryAdjusterList;
+  }
+  set assignDiaryAdjusterListOption(val) {
+    this.assignDiaryAdjusterList = val;
   }
 
   setFormBuilder(value) {

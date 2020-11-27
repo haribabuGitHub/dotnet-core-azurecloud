@@ -386,6 +386,9 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ElasticSearchFileReIndexLimit", "ELASTIC_REINDEX_LT");
 
             arrSystemFields.Add("UseCountyOfOriginforPrem", "USE_EVENTCOUNTY_PREM");
+			arrSystemFields.Add("CreateDiaryAttachUserID", "CR_DIRY_ATTH_USERID");
+            arrSystemFields.Add("EmailSubjectFormat", "EMAIL_SUB_FORMAT");
+            arrSystemFields.Add("EmailBodyFormat", "EMAIL_BODY_FORMAT");
         }
 
         /// <summary>
@@ -582,6 +585,27 @@ namespace Claims.Application.RMUtilities
                         objElm.InnerText = urlData;
                     }
 
+                    objElm = null;
+                    string bodyFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EMAIL_BODY_FORMAT'");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EmailBodyFormat']");
+                    if (objElm != null)
+                    {                       
+
+                        if (!String.IsNullOrEmpty(bodyFormatData))
+                        {
+                            string formatString = bodyFormatData.Replace("&amp;", "&").Replace("&lt;", "<").Replace("&gt;",">");                           
+                            objElm.InnerText = formatString;
+                        }
+                    }
+
+                    objElm = null;
+                    string subFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EMAIL_SUB_FORMAT'");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EmailSubjectFormat']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = subFormatData;
+                    }
+
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TOKEN'"));
@@ -738,6 +762,59 @@ namespace Claims.Application.RMUtilities
                             default:
                                 objElm.SetAttribute("value", "Off");
                                 objElm.InnerText = "0";
+                                break;
+                        }
+                    }
+
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CREATE_DIARY_ATTACH'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/CreateDiaryAttachment");
+                    if (objElm != null)
+                    {
+                        switch (iDbData)
+                        {
+                            case 0:
+                                objElm.SetAttribute("value", "None");
+                                objElm.InnerText = "0";
+                                break;
+                            case 1:
+                                objElm.SetAttribute("value", "Diary");
+                                objElm.InnerText = "1";
+                                break;
+                            case 2:
+                                objElm.SetAttribute("value", "E-Mail");
+                                objElm.InnerText = "2";
+                                break;
+                            case 3:
+                                objElm.SetAttribute("value", "Both");
+                                objElm.InnerText = "3";
+                                break;
+                            default:
+                                objElm.SetAttribute("value", "None");
+                                objElm.InnerText = "0";
+                                break;
+                        }
+                    }
+
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ASSIGN_DIARY_ADJUS'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/AssignDiaryAdjuster");
+                    if (objElm != null)
+                    {
+                        switch (iDbData)
+                        {
+                            
+                            case 1:
+                                objElm.SetAttribute("value", "Notify Current Adjuster");
+                                objElm.InnerText = "1";
+                                break;
+                            case 2:
+                                objElm.SetAttribute("value", "Notify All Adjusters");
+                                objElm.InnerText = "2";
+                                break;                           
+                            default:
+                                objElm.SetAttribute("value", "Notify Current Adjuster");
+                                objElm.InnerText = "1";
                                 break;
                         }
                     }
@@ -1583,6 +1660,17 @@ namespace Claims.Application.RMUtilities
                         }
 
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EmailBodyFormat']");
+                        if (objElm != null)
+                        {
+                            if(!String.IsNullOrEmpty(objElm.InnerText))
+                            {
+                                string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
+                                objCon.ExecuteNonQuery(sSQL + formatString +"' WHERE PARM_NAME = 'EMAIL_BODY_FORMAT'");
+                            }                            
+                        }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
                         int templatelength = 8;
                         string templaterandomNumber = RMUTIL.GenerateRandomKey(templatelength);
@@ -1631,6 +1719,49 @@ namespace Claims.Application.RMUtilities
                                     break;
                             }
                         }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";                       
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/CreateDiaryAttachment");
+                        if (objElm != null)
+                        {
+                            switch (objElm.InnerXml)
+                            {
+                                case "0":
+                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CREATE_DIARY_ATTACH'");
+                                    break;
+                                case "1":
+                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'CREATE_DIARY_ATTACH'");                                   
+                                    break;
+                                case "2":
+                                    objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'CREATE_DIARY_ATTACH'");
+                                    break;
+                                case "3":
+                                    objCon.ExecuteNonQuery(sSQL + "3' WHERE PARM_NAME = 'CREATE_DIARY_ATTACH'");
+                                    break;
+                                default:
+                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CREATE_DIARY_ATTACH'");
+                                    break;
+                            }
+                        }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";                       
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/AssignDiaryAdjuster");
+                        if (objElm != null)
+                        {
+                            switch (objElm.InnerXml)
+                            {                               
+                                case "1":
+                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'ASSIGN_DIARY_ADJUS'");
+                                    break;
+                                case "2":
+                                    objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'ASSIGN_DIARY_ADJUS'");
+                                    break;                             
+                                default:
+                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'ASSIGN_DIARY_ADJUS'");
+                                    break;
+                            }
+                        }
+
 
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
@@ -2261,6 +2392,18 @@ namespace Claims.Application.RMUtilities
                             if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
+                            }
+
+
+                        }
+
+                        objElm = null;
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/CreateDiaryAttachment");
+                        if (objElm != null)
+                        {
+                            if (objElm.InnerText == "0")
+                            {
+                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='CR_DIRY_ATTH_USERID'");
                             }
 
 

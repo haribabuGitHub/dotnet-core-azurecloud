@@ -741,7 +741,24 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StratawareUserID']")]
         public int StratawareUserID { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the Create Diary Attach User Name.
+        /// </summary>
+        /// <value>
+        /// The Create Diary Attach User Name.
+        /// </value>
+        public Users CreateDiaryAttachUserName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Create Diary Attach User ID.
+        /// </summary>
+        /// <value>
+        /// The Create Diary Attach User ID.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CreateDiaryAttachUserID']")]
+        public int CreateDiaryAttachUserID { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [Use EntityRole].
         /// </summary>
         /// <value>
@@ -804,7 +821,25 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignClaimReported")]
         public int RBAutoAssignClaimReported { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets createDiaryAttachment.
+        /// </summary>
+        /// <value>
+        /// The CreateDiaryAttachment.
+        /// </value>		
+        [Mapping(rmARef = "/Instance/Document/form/group/CreateDiaryAttachment")]
+        public int CreateDiaryAttachment { get; set; }
+
+        /// <summary>
+        /// Gets or sets AssignDiaryAdjuster.
+        /// </summary>
+        /// <value>
+        /// The AssignDiaryAdjuster.
+        /// </value>		
+        [Mapping(rmARef = "/Instance/Document/form/group/AssignDiaryAdjuster")]
+        public int AssignDiaryAdjuster { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use UnitStat].
         /// </summary>
         /// <value>
@@ -1135,7 +1170,25 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='SmtpSvr']")]
         public string SmtpSvr { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the E-Mail Body Format.
+        /// </summary>
+        /// <value>
+        /// E-Mail Body Format.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EmailBodyFormat']")]
+        public string EmailBodyFormat { get; set; }
+
+        /// <summary>
+        /// Gets or sets the E-Mail Subject Format.
+        /// </summary>
+        /// <value>
+        /// E-Mail Subject Format.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EmailSubjectFormat']")]
+        public string EmailSubjectFormat { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [Do OfacCheck].
         /// </summary>
         /// <value>
@@ -3038,5 +3091,21 @@ namespace Claims.UtilitiesAPI.Models
         /// The AutoAssignAdjusterList.
         /// </value>
         public List<IDictionary<string, object>> AutoAssignAdjusterList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CreateDiaryAttachmentList.
+        /// </summary>
+        /// <value>
+        /// The CreateDiaryAttachmentList.
+        /// </value>
+        public List<IDictionary<string, object>> CreateDiaryAttachmentList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the AssignDiaryAdjusterList.
+        /// </summary>
+        /// <value>
+        /// The AssignDiaryAdjusterList.
+        /// </value>
+        public List<IDictionary<string, object>> AssignDiaryAdjusterList { get; set; }
     }
 }

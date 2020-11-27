@@ -309,6 +309,27 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
+        /// Sets Create Diary Attachment User Information.
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">GeneralSystemParameter instance.</param>
+        /// <param name="createDiaryAttachUserId">CreateDiaryAttach UserId.</param>
+        /// <param name="dsnId">dsn Id.</param>
+        /// <param name="secConStr">Security connnection string.</param>
+        /// <param name="objCache">LocalCache instance.</param>
+        internal void SetCreateDiaryAttachUserInfo(GeneralSystemParameter objGeneralSystemParameter, int createDiaryAttachUserId, int dsnId, string secConStr, LocalCache objCache)
+        {
+            Users userCode = new Users();
+            if (createDiaryAttachUserId > 0)
+            {
+                userCode.Id = Convert.ToInt32(createDiaryAttachUserId);
+                userCode.Name = objCache.GetSystemUserFullName(createDiaryAttachUserId, secConStr);
+                userCode.LoginName = objCache.GetSystemLoginName(createDiaryAttachUserId, dsnId, secConStr);
+            }
+
+            objGeneralSystemParameter.CreateDiaryAttachUserName = userCode;
+        }
+
+        /// <summary>
         /// GetSecurityPrefix.
         /// </summary>
         /// <param name="formName">formName.</param>

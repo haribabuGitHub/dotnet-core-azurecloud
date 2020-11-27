@@ -1908,6 +1908,12 @@ namespace Claims.Settings
         private string premonitionTPInd;
         private int m_iEnhancedNotesThresholdExceeded = 0;
         private bool useCountyOfOriginForPrem;
+		private int m_CreateDiaryAttachUserID;
+        private int m_CreateDiaryAttachment;
+        private int m_AssignDiaryAdjuster;
+        private string m_EmailBodyFormat;
+        private string m_EmailSubjectFormat;
+		
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -6471,6 +6477,39 @@ namespace Claims.Settings
 
         }
 
+        public string EmailSubjectFormat
+        {
+            get
+            {
+                try
+                {
+                    m_EmailSubjectFormat = (Convert.ToString(RetrieveSystemSettings("EMAIL_SUB_FORMAT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("EMAIL_SUB_FORMAT")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_EmailSubjectFormat;
+            }
+
+        }
+
+        public string EmailBodyFormat
+        {
+            get
+            {
+                try
+                {
+                    m_EmailBodyFormat = (Convert.ToString(RetrieveSystemSettings("EMAIL_BODY_FORMAT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("EMAIL_BODY_FORMAT")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_EmailBodyFormat;
+            }
+
+        }
         public string PremonitionTPInd
         {
             get
@@ -7047,6 +7086,42 @@ namespace Claims.Settings
                 m_StratawareUserID = (Conversion.CastToType<Int32>(RetrieveSystemSettings("STRATAWARE_USER_ID"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("STRATAWARE_USER_ID")) : 0;
                 if (blnSuccess)
                     return m_StratawareUserID;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int CreateDiaryAttachUserID
+        {
+            get
+            {
+                m_CreateDiaryAttachUserID = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CR_DIRY_ATTH_USERID"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("CR_DIRY_ATTH_USERID")) : 0;
+                if (blnSuccess)
+                    return m_CreateDiaryAttachUserID;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int CreateDiaryAttachment
+        {
+            get
+            {
+                m_CreateDiaryAttachment = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CREATE_DIARY_ATTACH"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("CREATE_DIARY_ATTACH")) : 0;
+                if (blnSuccess)
+                    return m_CreateDiaryAttachment;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int AssignDiaryAdjuster
+        {
+            get
+            {
+                m_AssignDiaryAdjuster = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ASSIGN_DIARY_ADJUS"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("ASSIGN_DIARY_ADJUS")) : 0;
+                if (blnSuccess)
+                    return m_AssignDiaryAdjuster;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }

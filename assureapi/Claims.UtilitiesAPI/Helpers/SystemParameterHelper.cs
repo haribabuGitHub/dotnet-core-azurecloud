@@ -70,6 +70,7 @@ namespace Claims.UtilitiesAPI.Helpers
             generalSystemParameter.PSOEventTypes = objHelper.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
 
             objHelper.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
+            objHelper.SetCreateDiaryAttachUserInfo(generalSystemParameter, generalSystemParameter.CreateDiaryAttachUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);            
             this.LoadTandEBankAcc(generalSystemParameter, userLogin);
             this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken, logger);
         }
@@ -653,6 +654,66 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objGeneralSystemParameter.FASSystemList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("createDiaryAttachmentList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "createDiaryAttachmentList:option0":
+                            objItem.value = 0;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "createDiaryAttachmentList:option1":
+                            objItem.value = 1;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "createDiaryAttachmentList:option2":
+                            objItem.value = 2;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "createDiaryAttachmentList:option3":
+                            objItem.value = 3;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.CreateDiaryAttachmentList = lstItem;
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("assignDiaryAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+                    switch (item.Key)
+                    {
+                        case "assignDiaryAdjusterList:option1":
+                            objItem.value = 1;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
+                        case "assignDiaryAdjusterList:option2":
+                            objItem.value = 2;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;                       
+                        default:
+                            break;
+                    }
+                }
+
+                objGeneralSystemParameter.AssignDiaryAdjusterList = lstItem;
                 lstItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
 

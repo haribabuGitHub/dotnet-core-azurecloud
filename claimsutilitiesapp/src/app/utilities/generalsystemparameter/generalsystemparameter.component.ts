@@ -147,6 +147,8 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.notesOptions = response.ehnNotesSortOrderList;
     this.helper.finHistoryEvalListOption = response.finHistoryEvalList;
     this.helper.EnhancedNotesThresholdOption = response.enhancedNotesThresholdList;
+    this.helper.createDiaryAttachmentListOption = response.createDiaryAttachmentList;
+    this.helper.assignDiaryAdjusterListOption = response.assignDiaryAdjusterList;
   }
 
   searchClick = (value) => {

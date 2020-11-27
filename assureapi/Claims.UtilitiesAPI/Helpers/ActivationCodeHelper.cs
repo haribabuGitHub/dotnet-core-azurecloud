@@ -52,6 +52,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 objGeneralSystemParameter.StratawareUserID = objGeneralSystemParameter.StratawareUserName.Id;
             }
 
+            objGeneralSystemParameter.CreateDiaryAttachUserID = 0;
+            if (!object.ReferenceEquals(objGeneralSystemParameter.CreateDiaryAttachUserName, null))
+            {
+                objGeneralSystemParameter.CreateDiaryAttachUserID = objGeneralSystemParameter.CreateDiaryAttachUserName.Id;
+            }
+
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
             ActivationCodeParams objActivationCodeParams;
             if (objGeneralSystemParameter.UseGCLOB && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_GC_LOB")) != objGeneralSystemParameter.UseGCLOB && this.CheckActivationCode("UseGCLOB", objGeneralSystemParameter.UseGCLobActivationCode, userLogin))
