@@ -88,6 +88,15 @@ export class PolicyManagementSectionComponent implements OnInit {
     this.isVisible = false;
   }
 
+  onChange = (name, value) => {
+    if (name == 'polClaimDupNoOfDays') {
+      if (value !== '') {
+          value =  parseInt(value);
+          this.parentFormGroup.get(name).setValue(value);
+      }
+    }
+  }
+
   ngOnDestory(){
     this.useEnhancedPolicySubscription.unsubscribe();
     this.policyDuplicateCriteriaSubscription.unsubscribe();

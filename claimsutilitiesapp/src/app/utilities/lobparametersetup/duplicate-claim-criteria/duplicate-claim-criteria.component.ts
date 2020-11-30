@@ -51,6 +51,15 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
     }
   }
 
+  onChange = (name, value) => {
+    if (name == 'duplicateNoOfDays') {
+      if (value !== '') {
+          value =  parseInt(value);
+          this.parentFormGroup.get(name).setValue(value);
+      }
+    }
+  }
+
   ngOnDestory(){
     this.checkDuplicateCriteriaSubscription.unsubscribe();
   }
