@@ -51,7 +51,7 @@ export class IncludeinClaimidSectionComponent implements OnInit {
     }
   }
 
-  ngOnDestory(){
+  ngOnDestroy(){
     this.includeOrgLevelSubscription.unsubscribe();
   }
 
