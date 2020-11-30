@@ -208,7 +208,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
     let claimType = this.parentFormGroup.get('claimType').value; 
     let specifyResByClaimType =  this.parentFormGroup.get('reservesByClaimType').value;
     let lobCode = Number(this.lobCodeValue);
-    this.claimTypeSubscription = this.helper.getReserveTypes(lobCode,claimType,specifyResByClaimType).subscribe((response) => {
+    this.claimTypeSubscription = this.helper.getReserveTypes(lobCode,val,specifyResByClaimType).subscribe((response) => {
         if(response)
         {
           this.parentFormGroup.get('reserveTypeCodeList').setValue(response);
