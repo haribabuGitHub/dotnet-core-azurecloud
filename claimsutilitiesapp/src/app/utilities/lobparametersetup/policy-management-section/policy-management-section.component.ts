@@ -88,7 +88,7 @@ export class PolicyManagementSectionComponent implements OnInit {
     this.isVisible = false;
   }
 
-  ngOnDestory(){
+  ngOnDestroy(){
     this.useEnhancedPolicySubscription.unsubscribe();
     this.policyDuplicateCriteriaSubscription.unsubscribe();
   }

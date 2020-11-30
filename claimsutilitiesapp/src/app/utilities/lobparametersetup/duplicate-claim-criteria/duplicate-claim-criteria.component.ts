@@ -51,7 +51,7 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
     }
   }
 
-  ngOnDestory(){
+  ngOnDestroy(){
     this.checkDuplicateCriteriaSubscription.unsubscribe();
   }
 
