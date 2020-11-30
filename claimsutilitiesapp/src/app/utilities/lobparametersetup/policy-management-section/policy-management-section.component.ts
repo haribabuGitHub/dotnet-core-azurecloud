@@ -50,18 +50,23 @@ export class PolicyManagementSectionComponent implements OnInit {
     {
       this.parentFormGroup.get('policyDuplicateCriteria').disable();
       this.parentFormGroup.get('polClaimDupNoOfDays').disable();
+      this.parentFormGroup.get('policyDuplicateCriteria').setValue(-1);
+      this.parentFormGroup.get('polClaimDupNoOfDays').setValue(0);
     }
 
     this.policyDuplicateCriteriaSubscription = this.parentFormGroup.get('policyClaimDuplicate').valueChanges.subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('policyDuplicateCriteria').enable();
         this.parentFormGroup.get('polClaimDupNoOfDays').enable();
+        this.parentFormGroup.get('policyDuplicateCriteria').setValue(0);
         this.lbl_policyClaimDuplicate.infoShow();
       }
       else
       {
         this.parentFormGroup.get('policyDuplicateCriteria').disable();
         this.parentFormGroup.get('polClaimDupNoOfDays').disable(); 
+        this.parentFormGroup.get('polClaimDupNoOfDays').setValue(0);
+        this.parentFormGroup.get('policyDuplicateCriteria').setValue(-1);
         this.lbl_policyClaimDuplicate.infoHide();
       }
     });
