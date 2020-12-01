@@ -51,8 +51,9 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
     }
   }
 
-  onChange = (name, value) => {
-    if (name == 'duplicateNoOfDays') {
+  oninputBlur = (name) => {
+    var value = this.parentFormGroup.get('duplicateNoOfDays').value;
+    if (name.toLowerCase() == 'duplicatenoofdays') {
       if (value !== '') {
           value =  parseInt(value);
           this.parentFormGroup.get(name).setValue(value);

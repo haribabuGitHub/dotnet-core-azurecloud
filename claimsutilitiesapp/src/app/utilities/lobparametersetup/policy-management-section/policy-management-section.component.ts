@@ -88,8 +88,9 @@ export class PolicyManagementSectionComponent implements OnInit {
     this.isVisible = false;
   }
 
-  onChange = (name, value) => {
-    if (name == 'polClaimDupNoOfDays') {
+  oninputBlur = (name) => {
+    var value = this.parentFormGroup.get('polClaimDupNoOfDays').value;
+    if (name.toLowerCase()  == 'polclaimdupnoofdays') {
       if (value !== '') {
           value =  parseInt(value);
           this.parentFormGroup.get(name).setValue(value);
