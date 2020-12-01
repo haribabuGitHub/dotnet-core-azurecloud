@@ -54,7 +54,8 @@ export class ReserveCollectionSectionComponent implements OnInit {
   @ViewChild('lbl_calculateCollectionReserveBalancePerRes', {static: true}) lbl_calculateCollectionReserveBalancePerRes: LabelComponent;
   @ViewChild('lbl_calculateCollectionInIncurredBal', {static: true}) lbl_calculateCollectionInIncurredBal: LabelComponent;
   @ViewChild('lbl_calculateCollectionIncurredBalancePerRes', {static: true}) lbl_calculateCollectionIncurredBalancePerRes: LabelComponent;
-
+  @ViewChild('perReserveTypesBalance', { static: true }) perReserveTypesBalanceRef;
+  @ViewChild('perReserveTypesIncurred', { static: true }) perReserveTypesIncurredRef;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -97,8 +98,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    if(this.lobCodeValue == '844' || this.lobCodeValue == '847')
-    {
+    if (this.lobCodeValue == '844' || this.lobCodeValue == '847') {
       this.resources.helpLblReserveCollection.description = this.resources.helpLblReserveCollection.description + ' ' + this.resources.helpLblReserveCollection2.description;
     }
     
@@ -173,8 +173,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
         this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
         this.lbl_calculateCollectionIncurredBalancePerRes.infoShow();
       }
-      else
-      {
+      else {
         this.parentFormGroup.get('perReserveTypesIncurred').disable();
         this.lbl_calculateCollectionIncurredBalancePerRes.infoHide();
       }
@@ -187,8 +186,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
         this.parentFormGroup.get('calculateCollectionInIncurredBal').setValue(false);
         this.lbl_calculateCollectionReserveBalancePerRes.infoShow();
       }
-      else
-      {
+      else {
         this.parentFormGroup.get('perReserveTypesBalance').disable();
         this.lbl_calculateCollectionReserveBalancePerRes.infoHide();
       }
@@ -207,8 +205,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
       this.lbl_calculateCollectionInResBal.infoShow();
       }
-      else
-      {
+      else {
         this.lbl_calculateCollectionInResBal.infoHide();
       }
     });
@@ -226,8 +223,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
       this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').setValue(false);
       this.lbl_calculateCollectionInIncurredBal.infoShow();
       }
-      else
-      {
+      else {
         this.lbl_calculateCollectionInIncurredBal.infoHide();
       }
     });
@@ -273,6 +269,11 @@ export class ReserveCollectionSectionComponent implements OnInit {
           codesToBeRemoved.forEach(element => {
             addedIncurredTypeCode = addedIncurredTypeCode.filter(((item) => (element.id != item.id)))
           });
+          if (destination.toLowerCase() === 'perreservetypesincurred') {
+            this.perReserveTypesIncurredRef.clearLookup();
+          } else if (destination.toLowerCase() === 'perreservetypesbalance') {
+            this.perReserveTypesBalanceRef.clearLookup();
+          }
           this.parentFormGroup.get(destination).setValue(addedIncurredTypeCode);
         }
       }

@@ -288,9 +288,21 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
     }
   }
 
-
+  clearLookup = () => {
+    switch (this.lookupType) {
+      case ELookupType.SINGLE:
+        this.resultValue = {} as T;
+        // this.result = {} as T;
+        break;
+      case ELookupType.MULTI:
+        this.resultValue = [];
+        break;
+    }
+    this.lookupEvent.emit(EAction.CLEAR);
+  }
 
   rowSelection = () => {
+    debugger;
     const selectedRows = this.commonServiceEvent.gridSelectedRows.toJS();
     if (selectedRows == null || selectedRows.length <= 0) {
       this.lookupEvent.emit(Action.NOSELECTEDROW);
@@ -326,15 +338,19 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   private _filter(val: string): Observable<T[]> {
 
     // Add Querystring parms for Auto-complete
-    if (!this.enableQuickLookup)
+    if (!this.enableQuickLookup) {
       return of(undefined)
         .pipe(finalize(() => { }));
-    let request = undefined;
+    }
+
+    let request;
     this.lookupEvent.emit(EAction.AUTOCOMPLETEINIT);
-    if (this.quickLookupRequest)
+    if (this.quickLookupRequest) {
       request = Object.assign({}, this.quickLookupRequest);
-    else
+    } else {
       request = Object.assign({}, this.codeRequest);
+    }
+
     if (val) {
       request.params = (!request.params) ? new HttpParams().set("lookupstring", val) : request.params.append("lookupstring", val);
     }
@@ -371,7 +387,6 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
       switch (this.lookupType) {
         case ELookupType.MULTI:
           if (val && val.constructor === Array) {
-            this.resultValue = [];
             val.forEach(element => {
               const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
               if (!filteredValue || filteredValue.length === 0) {
