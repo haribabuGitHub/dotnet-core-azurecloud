@@ -89,6 +89,7 @@ export enum EAction {
   NOSELECTEDROW,
   BEFORESAVE,
   EDIT,
+  CLEAR,
   FORMDIRTY
 }
 
