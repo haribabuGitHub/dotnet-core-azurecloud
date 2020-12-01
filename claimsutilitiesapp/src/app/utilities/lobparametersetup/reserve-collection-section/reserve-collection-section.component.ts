@@ -279,7 +279,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
     }
   }
 
-  ngOnDestory(){
+  ngOnDestroy(){
   this.preventCollectionsForPerReserveSubscription.unsubscribe();
   this.calCollectionIncBalancePerResSubscription.unsubscribe();
   this.calCollectionResBalancePerResSubscription.unsubscribe();

@@ -62,10 +62,7 @@ export class AutoCloseOptionSectionComponent implements OnInit {
   ngOnInit() {
     this.autoCloseTransTypeRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('FormName', 'lobparameters')
-    .set('sFieldName', 'lstAutoClose_multicode')
-    .set('sessionLOB', '0')
+    .set('SkipLobCheck', "true")
   }
 
 }
