@@ -1,7 +1,7 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL } from 'dxc-claims-lib';
+import { IRequest,MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL } from 'dxc-claims-lib';
 import { List } from 'immutable';
 import { LobparametersetupService } from '../helper.service';
 
@@ -9,6 +9,11 @@ import { LobparametersetupService } from '../helper.service';
 const DeductibleMappingCreateRequest: IRequest = {
   url: '',
   methodtype: EMethod.PUT
+};
+
+const DeductibleMappingGetRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
 };
 
 const DeductibleMappingDeleteRequest: IRequest = {
@@ -53,12 +58,15 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   selectedReserveTypeCode: any;
   deductibleMappingCreateRequest = DeductibleMappingCreateRequest;
   deductibleMappingDeleteRequest = DeductibleMappingDeleteRequest;
+  deductibleMappingGetRequest = DeductibleMappingGetRequest;
 
   message: { [key: string]: string };
 
-  constructor(private helper: LobparametersetupService) {
+  constructor(private helper: LobparametersetupService, private messageService: MessageService)  {
+    
     this.deductibleMappingCreateRequest.url = this.helper.getUtilityPath(deductibleMappingURL);
     this.deductibleMappingDeleteRequest.url = this.helper.getUtilityPath(deductibleMappingDeleteURL);
+    this.deductibleMappingGetRequest.url = this.helper.getUtilityPath(deductibleMappingURL);
 
     let url = '';
 
@@ -80,6 +88,10 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     .set('LOB', this.lobCodeValue)
     .set('sPayCol', 'payment')
     .set('formname','lobparameters')
+
+    this.deductibleMappingGetRequest.url =  this.deductibleMappingGetRequest.url .replace("{lobCode}",this.lobCodeValue);
+    this.deductibleMappingCreateRequest.url =  this.deductibleMappingCreateRequest.url .replace("{lobCode}",this.lobCodeValue);
+    this.deductibleMappingDeleteRequest.url = this.deductibleMappingDeleteRequest.url.replace("{lobCode}",this.lobCodeValue);
 
     this.message = {
       deleteSuccess: this.resources.lblMsgDeletedSuccessfully.description,
@@ -126,7 +138,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     visible: true,
     required: true,
     name: 'deductibleReserveType',
-    valueProperty: 'deductibleReserveType',
+    valueProperty: 'deductibleReserveTypeId',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: true
   }
@@ -144,7 +156,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     visible: true,
     required: false,
     name: 'reserveSubType',
-    valueProperty: 'reserveSubType',
+    valueProperty: 'reserveSubTypeId',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: false
   }
@@ -162,7 +174,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     visible: true,
     required: true,
     name: 'transactionType',
-    valueProperty: 'transactionType',
+    valueProperty: 'transactionTypeId',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: false
   }
@@ -177,6 +189,11 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   formControlUpdater = (obj) => {
     const action = obj.action;
     switch (action) {
+    case EAction.ADD:
+      this.parentFormGroup.markAsPristine();
+      this.parentFormGroup.markAsUntouched();
+      this.messageService.Success(this.resources.saveSuccessMsg.description);
+        break;
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
         this.deductibleTransactionTypeRequest.params = new HttpParams()
