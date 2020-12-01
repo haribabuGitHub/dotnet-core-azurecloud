@@ -292,7 +292,6 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
     switch (this.lookupType) {
       case ELookupType.SINGLE:
         this.resultValue = {} as T;
-        // this.result = {} as T;
         break;
       case ELookupType.MULTI:
         this.resultValue = [];
@@ -302,7 +301,6 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   }
 
   rowSelection = () => {
-    debugger;
     const selectedRows = this.commonServiceEvent.gridSelectedRows.toJS();
     if (selectedRows == null || selectedRows.length <= 0) {
       this.lookupEvent.emit(Action.NOSELECTEDROW);
