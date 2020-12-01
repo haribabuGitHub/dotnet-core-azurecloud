@@ -105,7 +105,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
                 sql.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE = ~DedResCODE~ AND LOB_CODE = ~LOBCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE~");
                 dictParams.Add("LOBCODE", lobCode);
-                dictParams.Add("DedResCODE", objDeductibleReserveMapping.DeductibleReserveType);
+                dictParams.Add("DedResCODE", objDeductibleReserveMapping.DeductibleReserveTypeId);
                 using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (objReader.Read())
@@ -198,6 +198,10 @@ namespace Claims.UtilitiesAPI.Helpers
                 DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQLLob, dictParams);
 
                 return true;
+            }
+            catch (RMAppException p_objRMExp)
+            {
+                throw p_objRMExp;
             }
             catch (Exception p_objEx)
             {

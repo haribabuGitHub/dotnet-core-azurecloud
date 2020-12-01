@@ -13,7 +13,7 @@ export const financialkeydeleteURL = 'paymentparameter/financialkeys/{rowId}';
 export const financiallistURL = 'paymentparameter/financialkeys';
 export const financialKeySetingURL = 'paymentparameter/financialkeytypes/{financialkeytypeId}';
 export const deductibleMappingURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings';
-export const deductibleMappingDeleteURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings/{deductibleMappingId}';
+export const deductibleMappingDeleteURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings/{mappingRowId}';
 
 export enum ServiceRequest {
   CLAIMSERVER = 'CLAIMSERVER',
