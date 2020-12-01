@@ -94,8 +94,8 @@ export class PolicyManagementSectionComponent implements OnInit {
   }
 
   oninputBlur = (name) => {
-    var value = this.parentFormGroup.get('polClaimDupNoOfDays').value;
     if (name.toLowerCase()  == 'polclaimdupnoofdays') {
+    var value = this.parentFormGroup.get('polClaimDupNoOfDays').value;
       if (value !== '') {
           value =  parseInt(value);
           this.parentFormGroup.get(name).setValue(value);
