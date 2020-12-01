@@ -39,8 +39,8 @@ export class GeneralsystemparameterService {
   private bankAccountOptionList = List<any>();
   private claimDeletionUsers = List<any>();
   private enhancedNotesThresholdOpt: List<any> = List<any>();
-  private createDiaryAttachmentList = List<any>();
-  private assignDiaryAdjusterList = List<any>();
+  private docAttachNotificationListOption = List<any>();
+  private notifyAdjusterListOption = List<any>();
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -69,8 +69,8 @@ export class GeneralsystemparameterService {
       // useAutoAdj: [false],
       rbAutoAssignAdj: [0],
       smtpSvr: ['fsff'],
-      emailSubjectFormat: [''],
-      emailBodyFormat: [''],
+      docAttachEmailSubjectFormat: [''],
+      docAttachEmailBodyFormat: [''],
       evPrefix: [''],
       fileSizeLimitForOutlook: [0],
       evCaptionLevel: [0],
@@ -331,8 +331,8 @@ export class GeneralsystemparameterService {
       enableSingleuser: [{ value: false, disabled: true }],
       stratawareUserName: [[{}]],
       stratawareUserID: [0],
-      createDiaryAttachUserName: [[{}]],
-      createDiaryAttachUserID: [0],
+      docAttachNotficationDefaultUserName: [[{}]],
+      docAttachNotficationDefaultUser: [0],
       useEntityRole: [false],
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''],
@@ -353,8 +353,8 @@ export class GeneralsystemparameterService {
       // useMediaViewInterface: [false],
       // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
-      createDiaryAttachment: [0],
-      assignDiaryAdjuster:[0],
+      documentAttachNotificationOption: [0],
+      notifyAdjuterOption:[0],
       isMulticurrency: [0],
       isEnhancedPolicy: [0],
       p2Login: [''],//doubt
@@ -444,8 +444,8 @@ export class GeneralsystemparameterService {
       enhancedNotesThresholdList: [],
       rbAttachNotesToClaimAndEmail: [0],
       tpaCodeList: [[]],
-      createDiaryAttachmentList:[],
-      assignDiaryAdjusterList:[]
+      docAttachNotificationListOption:[],
+      notifyAdjusterListOption:[]
     });
 
     return this.claimsForm;
@@ -667,19 +667,19 @@ export class GeneralsystemparameterService {
   set finHistoryEvalListOption(val) {
     this.finHistoryEvalList = val;
   }
+  
+  get docAttachNotificationOptionList() {
+    return this.docAttachNotificationListOption;
+  }
+  set docAttachNotificationOptionList(val) {
+    this.docAttachNotificationListOption = val;
+  }
 
-  get createDiaryAttachmentListOption() {
-    return this.createDiaryAttachmentList;
+  get notifyAdjusterOptionList() {
+    return this.notifyAdjusterListOption;
   }
-  set createDiaryAttachmentListOption(val) {
-    this.createDiaryAttachmentList = val;
-  }
-
-  get assignDiaryAdjusterListOption() {
-    return this.assignDiaryAdjusterList;
-  }
-  set assignDiaryAdjusterListOption(val) {
-    this.assignDiaryAdjusterList = val;
+  set notifyAdjusterOptionList(val) {
+    this.notifyAdjusterListOption = val;
   }
 
   setFormBuilder(value) {

@@ -10,50 +10,50 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-claims-label id="lbl_createDiaryAttachment" [text]="resources | resource: 'lblCreateDiaryAttachment'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_documentAttachNotificationOption" [text]="resources | resource: 'lblDocumentAttachNotificationOption'"></dxc-claims-label>
       <div>
           <dxc-claims-dropdown labelPosition="after"
-          id="createDiaryAttachment" arialabelledby="lbl_createDiaryAttachment" formControlName="createDiaryAttachment" [options]="createDiaryAttachmentListOption" >
+          id="documentAttachNotificationOption" arialabelledby="lbl_documentAttachNotificationOption" formControlName="documentAttachNotificationOption" [options]="docAttachNotificationOptionList" >
           </dxc-claims-dropdown>
       </div>
 
   </div>
   <div class="col-md-3">
-    <dxc-claims-label id="lbl_assignDiaryAdjuster" [text]="resources | resource: 'lblAssignDiaryAdjuster'"></dxc-claims-label>
+    <dxc-claims-label id="lbl_notifyAdjuterOption" [text]="resources | resource: 'lblNotifyAdjuterOption'"></dxc-claims-label>
     <div>
         <dxc-claims-dropdown labelPosition="after"
-        id="assignDiaryAdjuster" arialabelledby="lbl_sssignDiaryAdjuster" formControlName="assignDiaryAdjuster" [options]="assignDiaryAdjusterListOption" >
+        id="notifyAdjuterOption" arialabelledby="lbl_notifyAdjuterOption" formControlName="notifyAdjuterOption" [options]="notifyAdjusterOptionList" >
         </dxc-claims-dropdown>
     </div>
     
 </div>
 <div class="col-md-3">
 
-  <dxc-claims-label id="lbl_CreateDiaryAttachUserName" [text]="resources | resource: 'lblcreateDiaryAttachUserName'"></dxc-claims-label>
+  <dxc-claims-label id="lbl_DocAttachNotficationDefaultUserName" [text]="resources | resource: 'lbldocAttachNotficationDefaultUserName'"></dxc-claims-label>
   <div>
-    <dxc-claims-user-lookup [label]="resources | resource: 'lblcreateDiaryAttachUserName'"
-    [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]" id="createDiaryAttachUserName"
-    arialabelledby="lbl_CreateDiaryAttachUserName" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"  [gridmode]="GridModeValues.MODAl"
+    <dxc-claims-user-lookup [label]="resources | resource: 'lbldocAttachNotficationDefaultUserName'"
+    [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users]" id="docAttachNotficationDefaultUserName"
+    arialabelledby="lbl_DocAttachNotficationDefaultUserName" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"  [gridmode]="GridModeValues.MODAl"
     [lookuptype]="lookupType.SINGLE" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest"
     [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest"
     [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
-    [resourcerequest]="resourceRequest" formControlName="createDiaryAttachUserName">
+    [resourcerequest]="resourceRequest" formControlName="docAttachNotficationDefaultUserName">
   </dxc-claims-user-lookup>
   </div>
 </div>
   </div>
   <div class="row">
     <div class="col-md-12">
-      <dxc-claims-label id="lbl_EmailSubjectFormat" [text]="resources | resource: 'lblEmailSubjectFormat'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_DocAttachEmailSubjectFormat" [text]="resources | resource: 'lbldocAttachEmailSubjectFormat'"></dxc-claims-label>
       <div>
-        <dxc-claims-textinput type="text" id="emailSubjectFormat" arialabelledby="lbl_emailSubjectFormat" formControlName="emailSubjectFormat">
+        <dxc-claims-textinput type="text" id="docAttachEmailSubjectFormat" arialabelledby="lbl_docAttachEmailSubjectFormat" formControlName="docAttachEmailSubjectFormat">
         </dxc-claims-textinput>
       </div>
     </div>
     <div class="col-md-12">
-      <dxc-claims-label id="lbl_EmailBodyFormat" [text]="resources | resource: 'lblEmailBodyFormat'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_DocAttachEmailBodyFormat" [text]="resources | resource: 'lblDocAttachEmailBodyFormat'"></dxc-claims-label>
       <div>
-        <dxc-claims-text-editor id="emailBodyFormat" arialabelledby="lbl_emailBodyFormat" formControlName="emailBodyFormat" (onChange)="onchange()"></dxc-claims-text-editor>
+        <dxc-claims-text-editor id="docAttachEmailBodyFormat" arialabelledby="lbl_docAttachEmailBodyFormat" formControlName="docAttachEmailBodyFormat" (onChange)="onchange()"></dxc-claims-text-editor>
       </div>
     </div>
 

@@ -309,24 +309,24 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
-        /// Sets Create Diary Attachment User Information.
+        /// Sets Default user to notify information for new document attach..
         /// </summary>
         /// <param name="objGeneralSystemParameter">GeneralSystemParameter instance.</param>
         /// <param name="createDiaryAttachUserId">CreateDiaryAttach UserId.</param>
         /// <param name="dsnId">dsn Id.</param>
         /// <param name="secConStr">Security connnection string.</param>
         /// <param name="objCache">LocalCache instance.</param>
-        internal void SetCreateDiaryAttachUserInfo(GeneralSystemParameter objGeneralSystemParameter, int createDiaryAttachUserId, int dsnId, string secConStr, LocalCache objCache)
+        internal void SetDocAttachmentDeafultUserInfo(GeneralSystemParameter objGeneralSystemParameter, int docAttachNotficationDefaultUser, UserLogin userlogin, string secConStr, LocalCache objCache)
         {
             Users userCode = new Users();
-            if (createDiaryAttachUserId > 0)
+            if (docAttachNotficationDefaultUser > 0)
             {
-                userCode.Id = Convert.ToInt32(createDiaryAttachUserId);
-                userCode.Name = objCache.GetSystemUserFullName(createDiaryAttachUserId, secConStr);
-                userCode.LoginName = objCache.GetSystemLoginName(createDiaryAttachUserId, dsnId, secConStr);
+                userCode.Id = Conversion.ConvertObjToInt(docAttachNotficationDefaultUser, userlogin.ClientId);
+                userCode.Name = objCache.GetSystemUserFullName(docAttachNotficationDefaultUser, secConStr);
+                userCode.LoginName = objCache.GetSystemLoginName(docAttachNotficationDefaultUser, userlogin.DatabaseId, secConStr);
             }
 
-            objGeneralSystemParameter.CreateDiaryAttachUserName = userCode;
+            objGeneralSystemParameter.DocAttachNotficationDefaultUserName = userCode;
         }
 
         /// <summary>

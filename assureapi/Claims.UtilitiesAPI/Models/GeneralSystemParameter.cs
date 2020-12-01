@@ -742,21 +742,21 @@ namespace Claims.UtilitiesAPI.Models
         public int StratawareUserID { get; set; }
 
         /// <summary>
-        /// Gets or sets the Create Diary Attach User Name.
+        /// Gets or sets the Default user name for new document attached.
         /// </summary>
         /// <value>
-        /// The Create Diary Attach User Name.
+        /// The Default user name for new document attached.
         /// </value>
-        public Users CreateDiaryAttachUserName { get; set; }
+        public Users DocAttachNotficationDefaultUserName { get; set; }
 
         /// <summary>
-        /// Gets or sets the Create Diary Attach User ID.
+        /// Gets or sets the Default user ID for new document attached.
         /// </summary>
         /// <value>
-        /// The Create Diary Attach User ID.
+        /// The Default user ID for new document attached.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CreateDiaryAttachUserID']")]
-        public int CreateDiaryAttachUserID { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DocAttachNotficationDefaultUser']")]
+        public int DocAttachNotficationDefaultUser { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [Use EntityRole].
@@ -822,22 +822,22 @@ namespace Claims.UtilitiesAPI.Models
         public int RBAutoAssignClaimReported { get; set; }
 
         /// <summary>
-        /// Gets or sets createDiaryAttachment.
+        /// Gets or sets Document Attach Notification Option.
         /// </summary>
         /// <value>
-        /// The CreateDiaryAttachment.
+        /// The Document Attach Notification Option.
         /// </value>		
-        [Mapping(rmARef = "/Instance/Document/form/group/CreateDiaryAttachment")]
-        public int CreateDiaryAttachment { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/group/DocumentAttachNotificationOption")]
+        public int DocumentAttachNotificationOption { get; set; }
 
         /// <summary>
-        /// Gets or sets AssignDiaryAdjuster.
+        /// Gets or sets Adjuster notification setting when new document is attached..
         /// </summary>
         /// <value>
-        /// The AssignDiaryAdjuster.
+        /// The Adjuster notification setting when new document is attached..
         /// </value>		
-        [Mapping(rmARef = "/Instance/Document/form/group/AssignDiaryAdjuster")]
-        public int AssignDiaryAdjuster { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/group/NotifyAdjuterOption")]
+        public int NotifyAdjuterOption { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use UnitStat].
@@ -1171,22 +1171,22 @@ namespace Claims.UtilitiesAPI.Models
         public string SmtpSvr { get; set; }
 
         /// <summary>
-        /// Gets or sets the E-Mail Body Format.
+        /// Gets or sets the Document Attach Email Body Format.
         /// </summary>
         /// <value>
-        /// E-Mail Body Format.
+        /// Document Attach Email Body Format.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EmailBodyFormat']")]
-        public string EmailBodyFormat { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DocAttachEmailBodyFormat']")]
+        public string DocAttachEmailBodyFormat { get; set; }
 
         /// <summary>
-        /// Gets or sets the E-Mail Subject Format.
+        /// Gets or sets the Document Attach Email Subject Format.
         /// </summary>
         /// <value>
-        /// E-Mail Subject Format.
+        /// Document Attach Email Subject Format.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EmailSubjectFormat']")]
-        public string EmailSubjectFormat { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DocAttachEmailSubjectFormat']")]
+        public string DocAttachEmailSubjectFormat { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [Do OfacCheck].
@@ -3093,19 +3093,19 @@ namespace Claims.UtilitiesAPI.Models
         public List<IDictionary<string, object>> AutoAssignAdjusterList { get; set; }
 
         /// <summary>
-        /// Gets or sets the CreateDiaryAttachmentList.
+        /// Gets or sets the Document Attach Notification Option List.
         /// </summary>
         /// <value>
-        /// The CreateDiaryAttachmentList.
+        /// The Document Attach Notification Option List.
         /// </value>
-        public List<IDictionary<string, object>> CreateDiaryAttachmentList { get; set; }
+        public List<IDictionary<string, object>> DocAttachNotificationOptionList { get; set; }
 
         /// <summary>
-        /// Gets or sets the AssignDiaryAdjusterList.
+        /// Gets or sets the Notify Adjuster Option List.
         /// </summary>
         /// <value>
-        /// The AssignDiaryAdjusterList.
+        /// The Notify Adjuster Option List.
         /// </value>
-        public List<IDictionary<string, object>> AssignDiaryAdjusterList { get; set; }
+        public List<IDictionary<string, object>> NotifyAdjusterOptionList { get; set; }
     }
 }

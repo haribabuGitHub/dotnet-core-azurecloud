@@ -1908,11 +1908,11 @@ namespace Claims.Settings
         private string premonitionTPInd;
         private int m_iEnhancedNotesThresholdExceeded = 0;
         private bool useCountyOfOriginForPrem;
-		private int m_CreateDiaryAttachUserID;
-        private int m_CreateDiaryAttachment;
-        private int m_AssignDiaryAdjuster;
-        private string m_EmailBodyFormat;
-        private string m_EmailSubjectFormat;
+		private int m_DocAttachNotficationDefaultUser;
+        private int m_DocAttachNotficationOption;
+        private int m_NotifyAdjusterOption;
+        private string m_DocAttachEmailBodyFormat;
+        private string m_DocAttachEmailSubjectFormat;
 		
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
@@ -6477,36 +6477,36 @@ namespace Claims.Settings
 
         }
 
-        public string EmailSubjectFormat
+        public string DocAttachEmailSubjectFormat
         {
             get
             {
                 try
                 {
-                    m_EmailSubjectFormat = (Convert.ToString(RetrieveSystemSettings("EMAIL_SUB_FORMAT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("EMAIL_SUB_FORMAT")) : string.Empty;
+                    m_DocAttachEmailSubjectFormat = (Conversion.ConvertObjToStr(RetrieveSystemSettings("DOC_ATT_EML_SUB_FMT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DOC_ATT_EML_SUB_FMT")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
-                return m_EmailSubjectFormat;
+                return m_DocAttachEmailSubjectFormat;
             }
 
         }
 
-        public string EmailBodyFormat
+        public string DocAttachEmailBodyFormat
         {
             get
             {
                 try
                 {
-                    m_EmailBodyFormat = (Convert.ToString(RetrieveSystemSettings("EMAIL_BODY_FORMAT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("EMAIL_BODY_FORMAT")) : string.Empty;
+                    m_DocAttachEmailBodyFormat = (Conversion.ConvertObjToStr(RetrieveSystemSettings("DOC_ATT_EML_BDY_FMT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DOC_ATT_EML_BDY_FMT")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
-                return m_EmailBodyFormat;
+                return m_DocAttachEmailBodyFormat;
             }
 
         }
@@ -7091,37 +7091,37 @@ namespace Claims.Settings
             }
         }
 
-        public int CreateDiaryAttachUserID
+        public int DocAttachNotficationDefaultUser
         {
             get
             {
-                m_CreateDiaryAttachUserID = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CR_DIRY_ATTH_USERID"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("CR_DIRY_ATTH_USERID")) : 0;
+                m_DocAttachNotficationDefaultUser = (Conversion.CastToType<Int32>(RetrieveSystemSettings("DOC_ATT_NTY_DLT_USR"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("DOC_ATT_NTY_DLT_USR")) : 0;
                 if (blnSuccess)
-                    return m_CreateDiaryAttachUserID;
+                    return m_DocAttachNotficationDefaultUser;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
 
-        public int CreateDiaryAttachment
+        public int DocAttachNotficationOption
         {
             get
             {
-                m_CreateDiaryAttachment = (Conversion.CastToType<Int32>(RetrieveSystemSettings("CREATE_DIARY_ATTACH"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("CREATE_DIARY_ATTACH")) : 0;
+                m_DocAttachNotficationOption = (Conversion.CastToType<Int32>(RetrieveSystemSettings("DOC_ATTCH_NTFY_OPT"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("DOC_ATTCH_NTFY_OPT")) : 0;
                 if (blnSuccess)
-                    return m_CreateDiaryAttachment;
+                    return m_DocAttachNotficationOption;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
 
-        public int AssignDiaryAdjuster
+        public int NotifyAdjusterOption
         {
             get
             {
-                m_AssignDiaryAdjuster = (Conversion.CastToType<Int32>(RetrieveSystemSettings("ASSIGN_DIARY_ADJUS"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("ASSIGN_DIARY_ADJUS")) : 0;
+                m_NotifyAdjusterOption = (Conversion.CastToType<Int32>(RetrieveSystemSettings("NOTIFY_ADJU_OPTION"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("NOTIFY_ADJU_OPTION")) : 0;
                 if (blnSuccess)
-                    return m_AssignDiaryAdjuster;
+                    return m_NotifyAdjusterOption;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }

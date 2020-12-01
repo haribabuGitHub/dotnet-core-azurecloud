@@ -8,6 +8,7 @@ import {
 } from 'dxc-claims-lib';
 import { HttpParams } from '@angular/common/http';
 import { LocalStorageService } from 'angular-2-local-storage';
+import { Subscription } from 'rxjs';
 
 
 const resourceRequest: IRequest = {
@@ -59,8 +60,9 @@ const UserGridStateRequest: IRequest = {
 export class AdjusterTextSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
-  createDiaryAttachmentListOption: List<any>;
-  assignDiaryAdjusterListOption: List<any>;
+  docAttachNotificationOptionList: List<any>;
+  notifyAdjusterOptionList: List<any>;
+  documentAttachNotificationOptionSubscription: Subscription;
 
   isVisible = false;
   label = '';
@@ -121,27 +123,33 @@ export class AdjusterTextSectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.createDiaryAttachmentListOption = this.helper.createDiaryAttachmentListOption;
-    this.assignDiaryAdjusterListOption = this.helper.assignDiaryAdjusterListOption;
+    this.notifyAdjusterOptionList = this.helper.notifyAdjusterOptionList;
+    this.docAttachNotificationOptionList = this.helper.docAttachNotificationOptionList;
 
-    if (this.parentFormGroup.get('createDiaryAttachment').value==0) {
-      this.parentFormGroup.get('assignDiaryAdjuster').disable();
-      this.parentFormGroup.get('createDiaryAttachUserName').disable();
+    if (this.parentFormGroup.get('documentAttachNotificationOption').value==0) {
+      this.parentFormGroup.get('notifyAdjuterOption').disable();
+      this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
     } else {      
-      this.parentFormGroup.get('assignDiaryAdjuster').enable();
-      this.parentFormGroup.get('createDiaryAttachUserName').enable();
+      this.parentFormGroup.get('notifyAdjuterOption').enable();
+      this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
     }
 
-    this.parentFormGroup.get('createDiaryAttachment').valueChanges.subscribe((val) => {
+    this.documentAttachNotificationOptionSubscription = this.parentFormGroup.get('documentAttachNotificationOption').valueChanges.subscribe((val) => {
       if (val==0) {
-        this.parentFormGroup.get('assignDiaryAdjuster').disable();
-        this.parentFormGroup.get('createDiaryAttachUserName').disable();
+        this.parentFormGroup.get('notifyAdjuterOption').disable();
+        this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
       } else {
-        this.parentFormGroup.get('assignDiaryAdjuster').enable();
-        this.parentFormGroup.get('createDiaryAttachUserName').enable();
+        this.parentFormGroup.get('notifyAdjuterOption').enable();
+        this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
       }
     });
   }
+
+  ngOnDistroy()
+  {
+    this.documentAttachNotificationOptionSubscription.unsubscribe();
+  }
+  
   onchange = () => {    
   }
 }

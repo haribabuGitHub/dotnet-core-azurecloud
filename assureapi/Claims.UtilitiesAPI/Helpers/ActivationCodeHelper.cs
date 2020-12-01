@@ -52,10 +52,10 @@ namespace Claims.UtilitiesAPI.Helpers
                 objGeneralSystemParameter.StratawareUserID = objGeneralSystemParameter.StratawareUserName.Id;
             }
 
-            objGeneralSystemParameter.CreateDiaryAttachUserID = 0;
-            if (!object.ReferenceEquals(objGeneralSystemParameter.CreateDiaryAttachUserName, null))
+            objGeneralSystemParameter.DocAttachNotficationDefaultUser = 0;
+            if (!object.ReferenceEquals(objGeneralSystemParameter.DocAttachNotficationDefaultUserName, null))
             {
-                objGeneralSystemParameter.CreateDiaryAttachUserID = objGeneralSystemParameter.CreateDiaryAttachUserName.Id;
+                objGeneralSystemParameter.DocAttachNotficationDefaultUser = objGeneralSystemParameter.DocAttachNotficationDefaultUserName.Id;
             }
 
             List<ActivationCodeParams> lstLicenseModule = new List<ActivationCodeParams>();
