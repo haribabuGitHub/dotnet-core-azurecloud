@@ -192,7 +192,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     case EAction.ADD:
       this.parentFormGroup.markAsPristine();
       this.parentFormGroup.markAsUntouched();
-      this.messageService.Success(this.resources.saveSuccessMsg.description);
+      this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
         break;
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
