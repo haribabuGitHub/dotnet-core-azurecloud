@@ -1104,7 +1104,7 @@ input::-webkit-input-placeholder {
   font-weight: 700;
 }
 
-.link--btn-next:before { 
+.link--btn-next:before {
   content: "";
   width: 25px;
   height: 25px;
@@ -1130,4 +1130,21 @@ input::-webkit-input-placeholder {
 .area-description .mat-form-field-infix {
   padding: 0 !important;
   border: 0 !important;
+}
+.mat-input-element {
+  animation: cdk-text-field-autofill-end 0s 1ms;
+  margin-top: -0.0625em;
+  -webkit-appearance: none;
+  font: inherit;
+  background: transparent;
+  color: currentColor;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  height: 36px;
+  width: 100%;
+  max-width: 100%;
+  vertical-align: bottom;
+  text-align: inherit
 }
