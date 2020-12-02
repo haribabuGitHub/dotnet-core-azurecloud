@@ -29,6 +29,7 @@ export class IncludeinClaimidSectionComponent implements OnInit {
     else
     {
       this.parentFormGroup.get('orgLevel').disable();
+      this.parentFormGroup.get('orgLevel').setValue(-1);
     }
 
     this.includeOrgLevelSubscription = this.parentFormGroup.get('includeOrg').valueChanges.subscribe((val) => {
@@ -39,6 +40,7 @@ export class IncludeinClaimidSectionComponent implements OnInit {
       else
       {
         this.parentFormGroup.get('orgLevel').disable();
+        this.parentFormGroup.get('orgLevel').setValue(-1);
         this.lbl_includeOrg.infoHide();
       }
     });
@@ -51,7 +53,7 @@ export class IncludeinClaimidSectionComponent implements OnInit {
     }
   }
 
-  ngOnDestory(){
+  ngOnDestroy(){
     this.includeOrgLevelSubscription.unsubscribe();
   }
 

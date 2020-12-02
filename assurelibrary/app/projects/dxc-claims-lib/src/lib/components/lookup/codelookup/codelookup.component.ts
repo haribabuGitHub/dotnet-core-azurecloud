@@ -25,7 +25,7 @@ export class CodeLookupComponent extends BaseComponent implements
   ControlValueAccessor, OnInit, OnDestroy {
   resultValue: ICodes | Array<ICodes>;
   defaulttoolbar = true;
-  @ViewChild('appFoo', { static: false }) appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
+  @ViewChild('coderef', { static: false }) codeLookRef: BaselookupComponent<ICodes | Array<ICodes>>;
 
   @Input('id') id: string;
   @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
@@ -123,6 +123,20 @@ export class CodeLookupComponent extends BaseComponent implements
         break;
     }
     this.lookupEventAction.emit(action);
+  }
+
+
+  clearLookup = () => {
+    switch (this.lookupType) {
+      case ELookupType.SINGLE:
+        this.result = {} as ICodes;
+        break;
+      case ELookupType.MULTI:
+        this.result = [];
+        break;
+    }
+    this.codeLookRef.clearLookup();
+    this.lookupEventAction.emit(EAction.CLEAR);
   }
 
 }

@@ -222,6 +222,7 @@ export class ReserveOptionsSectionComponent implements OnInit {
     this.unsubscribe(this.checkInsufficientReserveAutoCheckSubscription);
     this.unsubscribe(this.checkInsufficientReserveSubscription);
     this.unsubscribe(this.noNegativeReserveSubscription);
+    this.unsubscribe(this.claimTypeSubscription);
   }
 
   ngOnChanges(changes: SimpleChanges) {

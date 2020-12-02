@@ -28,6 +28,8 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
     else {
       this.parentFormGroup.get('duplicateClaimCriteria').disable();
       this.parentFormGroup.get('duplicateNoOfDays').disable();
+      this.parentFormGroup.get('duplicateClaimCriteria').setValue(-1);
+      this.parentFormGroup.get('duplicateNoOfDays').setValue(0);
     }
 
     this.checkDuplicateCriteriaSubscription = this.parentFormGroup.get('checkDuplicateClaim').valueChanges.subscribe((val) => {
@@ -40,6 +42,8 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
       else {
         this.parentFormGroup.get('duplicateClaimCriteria').disable();
         this.parentFormGroup.get('duplicateNoOfDays').disable();
+        this.parentFormGroup.get('duplicateClaimCriteria').setValue(-1);
+        this.parentFormGroup.get('duplicateNoOfDays').setValue(0);
         this.lbl_checkDuplicateClaim.infoHide();
       }
     });
@@ -51,7 +55,17 @@ export class DuplicateClaimCriteriaComponent implements OnInit {
     }
   }
 
-  ngOnDestory(){
+  oninputBlur = (name) => {
+    if (name.toLowerCase() == 'duplicatenoofdays') {
+    var value = this.parentFormGroup.get('duplicateNoOfDays').value;
+      if (value !== '') {
+          value =  parseInt(value);
+          this.parentFormGroup.get(name).setValue(value);
+      }
+    }
+  }
+
+  ngOnDestroy(){
     this.checkDuplicateCriteriaSubscription.unsubscribe();
   }
 

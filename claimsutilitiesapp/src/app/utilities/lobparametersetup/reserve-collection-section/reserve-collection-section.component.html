@@ -73,7 +73,7 @@
         [required]="this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup id="perReserveTypesBalance" arialabelledby="lbl_perReserveTypesBalance"
+        <dxc-claims-code-lookup #perReserveTypesBalance id="perReserveTypesBalance" arialabelledby="lbl_perReserveTypesBalance"
           [label]="resources | resource : 'lblResforResbalCal'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
@@ -87,7 +87,7 @@
         [required]="this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value">
       </dxc-claims-label>
       <div>
-        <dxc-claims-code-lookup id="perReserveTypesIncurred" arialabelledby="lbl_perReserveTypesIncurred"
+        <dxc-claims-code-lookup #perReserveTypesIncurred id="perReserveTypesIncurred" arialabelledby="lbl_perReserveTypesIncurred"
           [label]="resources | resource : 'lblResforIncbalCal'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
