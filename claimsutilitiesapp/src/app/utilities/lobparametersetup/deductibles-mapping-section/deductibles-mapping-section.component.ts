@@ -89,6 +89,18 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     .set('sPayCol', 'payment')
     .set('formname','lobparameters')
 
+    this.deductibleTransactionTypeRequest.params = new HttpParams()
+    .set('Filter', 'CODES.RELATED_CODE_ID IN(0)')
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('formname', 'lobparameters')
+
+    this.reserveSubTypeRequest.params = new HttpParams()
+    .set('Filter', 'CODES.RELATED_CODE_ID IN(0)')
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('formname', 'lobparameters')
+
     this.deductibleMappingGetRequest.url =  this.deductibleMappingGetRequest.url .replace("{lobCode}",this.lobCodeValue);
     this.deductibleMappingCreateRequest.url =  this.deductibleMappingCreateRequest.url .replace("{lobCode}",this.lobCodeValue);
     this.deductibleMappingDeleteRequest.url = this.deductibleMappingDeleteRequest.url.replace("{lobCode}",this.lobCodeValue);
