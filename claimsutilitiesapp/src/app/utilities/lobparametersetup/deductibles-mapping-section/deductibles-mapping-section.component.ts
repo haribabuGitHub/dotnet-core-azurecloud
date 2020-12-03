@@ -188,12 +188,24 @@ export class DeductiblesMappingSectionComponent implements OnInit {
 
   formControlUpdater = (obj) => {
     const action = obj.action;
+    const form = obj.form;
     switch (action) {
     case EAction.ADD:
       this.parentFormGroup.markAsPristine();
       this.parentFormGroup.markAsUntouched();
       this.messageService.Success(this.resources.saveSuccessMsg.description);
-        break;
+        break; 
+    case EAction.BEFORESAVE:
+        if (Object.keys(form.value[this.deductibleReserveTypeField.name]).length == 0 ) {
+          obj.error.isError = true;
+          obj.error.msg = this.resources.lblDedRecReserveTypeRequired.description;
+          return false;
+        }
+        else if(Object.keys(form.value[this.transactionTypeField.name]).length == 0 ) {
+          obj.error.isError = true;
+          obj.error.msg = this.resources.lblDedTransactionTypeRequired.description;
+          return false;
+        }
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
         this.deductibleTransactionTypeRequest.params = new HttpParams()
