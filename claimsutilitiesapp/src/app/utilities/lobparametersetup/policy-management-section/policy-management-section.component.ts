@@ -93,6 +93,16 @@ export class PolicyManagementSectionComponent implements OnInit {
     this.isVisible = false;
   }
 
+  oninputBlur = (name) => {
+    if (name.toLowerCase()  == 'polclaimdupnoofdays') {
+    var value = this.parentFormGroup.get('polClaimDupNoOfDays').value;
+      if (value !== '') {
+          value =  parseInt(value);
+          this.parentFormGroup.get(name).setValue(value);
+      }
+    }
+  }
+  
   ngOnDestroy(){
     this.useEnhancedPolicySubscription.unsubscribe();
     this.policyDuplicateCriteriaSubscription.unsubscribe();

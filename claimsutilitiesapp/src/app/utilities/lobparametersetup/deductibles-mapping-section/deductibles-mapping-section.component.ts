@@ -89,6 +89,18 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     .set('sPayCol', 'payment')
     .set('formname','lobparameters')
 
+    this.deductibleTransactionTypeRequest.params = new HttpParams()
+    .set('Filter', 'CODES.RELATED_CODE_ID IN(0)')
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('formname', 'lobparameters')
+
+    this.reserveSubTypeRequest.params = new HttpParams()
+    .set('Filter', 'CODES.RELATED_CODE_ID IN(0)')
+    .set('LOB', this.lobCodeValue)
+    .set('sPayCol', 'payment')
+    .set('formname', 'lobparameters')
+
     this.deductibleMappingGetRequest.url =  this.deductibleMappingGetRequest.url .replace("{lobCode}",this.lobCodeValue);
     this.deductibleMappingCreateRequest.url =  this.deductibleMappingCreateRequest.url .replace("{lobCode}",this.lobCodeValue);
     this.deductibleMappingDeleteRequest.url = this.deductibleMappingDeleteRequest.url.replace("{lobCode}",this.lobCodeValue);
@@ -193,7 +205,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     case EAction.ADD:
       this.parentFormGroup.markAsPristine();
       this.parentFormGroup.markAsUntouched();
-      this.messageService.Success(this.resources.saveSuccessMsg.description);
+      this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
         break; 
     case EAction.BEFORESAVE:
         if (Object.keys(form.value[this.deductibleReserveTypeField.name]).length == 0 ) {
@@ -206,6 +218,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
           obj.error.msg = this.resources.lblDedTransactionTypeRequired.description;
           return false;
         }
+        break;
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
         this.deductibleTransactionTypeRequest.params = new HttpParams()

@@ -23,7 +23,7 @@
             <dxc-claims-label id="lbl_duplicateNoOfDays" [text]="resources | resource : 'lblDuplicateCriteriaDays'">
             </dxc-claims-label>
             <div>
-                <dxc-claims-textinput type="number" maxLength="4" labelPosition="after" id="duplicateNoOfDays"
+                <dxc-claims-textinput type="number" (onBlur)="oninputBlur('duplicateNoOfDays')" maxLength="4" labelPosition="after" id="duplicateNoOfDays"
                     arialabelledby="lbl_duplicateNoOfDays" formControlName="duplicateNoOfDays">
                 </dxc-claims-textinput>
             </div>
