@@ -342,6 +342,16 @@ export class LobparametersetupService {
       isValidForm = false;
     }
 
+    if (formgroup.controls.calculateDeductiblePayments.value && formgroup.controls.manualDedRecoveryIdentifierChar.value.length == 0) {
+      this.messageService.Error(resources.msgmanualIdentifier.description);
+      isValidForm = false;
+    }
+
+    if (formgroup.controls.calculateDeductiblePayments.value && formgroup.controls.dedRecoveryIdentifierChar.value.length == 0) {
+      this.messageService.Error(resources.msgdedIdentifier.description);
+      isValidForm = false;
+    }
+
     return isValidForm;
   }
 
