@@ -187,6 +187,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 if (columnData.Count > 0)
                 {
+                    throw new RMAppException(Globalization.GetString("RMUtilities.DeletionOfRecoveryReserveTypeAlreadyMapped.Error", objUserLogin.ClientId));
                 }
 
                 string sSQL = "DELETE FROM DED_RESERVE_MAPPING WHERE ROW_ID IN(~RowID~) AND LOB_CODE= ~LOBCODE~ ";
