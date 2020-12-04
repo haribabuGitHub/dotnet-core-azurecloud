@@ -175,8 +175,8 @@ namespace Claims.UtilitiesAPI.Helpers
                 sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
                 sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0)");
                 sql.Append(" WHERE RESERVE_TYPE_CODE IN (SELECT RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE ROW_ID = ~RowID~ AND LOB_CODE = ~LOBCODE~ )");
-                dictParams.Add("LOBCODE", lobCode);
                 dictParams.Add("RowID", mappingRowId);
+                dictParams.Add("LOBCODE", lobCode);
                 using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (objReader.Read())
@@ -190,7 +190,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     throw new RMAppException(Globalization.GetString("RMUtilities.DeletionOfRecoveryReserveTypeAlreadyMapped.Error", objUserLogin.ClientId));
                 }
 
-                string sSQL = "DELETE FROM DED_RESERVE_MAPPING  WHERE LOB_CODE= ~LOBCODE~ AND ROW_ID IN(~RowID~)";
+                string sSQL = "DELETE FROM DED_RESERVE_MAPPING WHERE ROW_ID IN(~RowID~) AND LOB_CODE= ~LOBCODE~ ";
                 DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams);
 
                 dictParams.Remove("RowID");
@@ -762,7 +762,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     objItem.value = Conversion.ConvertStrToInteger(codeId);
-                    objItem.label = objCache.GetShortCode(objItem.value) + objCache.GetCodeDesc(objItem.value);
+                    objItem.label = objCache.GetShortCode(objItem.value) + " " + objCache.GetCodeDesc(objItem.value);
                     lstItem.Add(objItem);
                 }
             }
