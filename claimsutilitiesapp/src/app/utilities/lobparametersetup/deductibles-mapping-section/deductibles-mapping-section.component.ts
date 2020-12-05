@@ -84,22 +84,19 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   }
   ngOnInit() {
     this.deductibleReserveTypeRequest.params = new HttpParams()
-    .set('Filter', 'CODES.RELATED_CODE_ID IN('+ this.parentFormGroup.get('toStoreMasterRecoveryCodeMapping').value + ')')
+    .set('RelatedCodeId', this.parentFormGroup.get('toStoreMasterRecoveryCodeMapping').value)
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('formname','lobparameters')
+  
 
     this.deductibleTransactionTypeRequest.params = new HttpParams()
-    .set('Filter', 'CODES.RELATED_CODE_ID IN(0)')
+    .set('RelatedCodeId', '0')
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('formname', 'lobparameters')
+    .set('SkipLobCheck', "true")
 
     this.reserveSubTypeRequest.params = new HttpParams()
-    .set('Filter', 'CODES.RELATED_CODE_ID IN(0)')
+    .set('RelatedCodeId', '0')
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('formname', 'lobparameters')
+    .set('SkipLobCheck', "true")
 
     this.deductibleMappingGetRequest.url =  this.deductibleMappingGetRequest.url .replace("{lobCode}",this.lobCodeValue);
     this.deductibleMappingCreateRequest.url =  this.deductibleMappingCreateRequest.url .replace("{lobCode}",this.lobCodeValue);
@@ -221,17 +218,19 @@ export class DeductiblesMappingSectionComponent implements OnInit {
         break;
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
+        if(this.selectedReserveTypeCode == undefined)
+        {
+          this.selectedReserveTypeCode = 0;
+        }
         this.deductibleTransactionTypeRequest.params = new HttpParams()
-          .set('Filter', 'CODES.RELATED_CODE_ID IN(' + this.selectedReserveTypeCode + ')')
+          .set('RelatedCodeId', this.selectedReserveTypeCode)
           .set('LOB', this.lobCodeValue)
-          .set('sPayCol', 'payment')
-          .set('formname', 'lobparameters')
+          .set('SkipLobCheck', "true")
 
         this.reserveSubTypeRequest.params = new HttpParams()
-          .set('Filter', 'CODES.RELATED_CODE_ID IN(' + this.selectedReserveTypeCode + ')')
+          .set('RelatedCodeId', this.selectedReserveTypeCode)
           .set('LOB', this.lobCodeValue)
-          .set('sPayCol', 'payment')
-          .set('formname', 'lobparameters')
+          .set('SkipLobCheck', "true")
         break;
     }
   }

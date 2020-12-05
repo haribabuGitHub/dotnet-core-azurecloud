@@ -814,6 +814,10 @@ namespace Claims.Application.CodeList.CodesManager
                             else
                                 sSQL.Append(" AND " + p_objRequest.Filter);
                         }
+                        if(!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
+                        {
+                            sSQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
+                        }
                         sSQL.Append(" ORDER BY CODES.SHORT_CODE");
                         break;
                     #endregion trans_type
@@ -1093,7 +1097,10 @@ namespace Claims.Application.CodeList.CodesManager
                                 sSQL.Append(" AND Codes.CODE_ID IN(select RESERVE_TYPE_CODE from Sys_lob_reserves where LINE_OF_BUS_CODE=~p_sLOB~) ");
                             }
                         }
-
+                        if(!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
+                        {
+                            sSQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
+                        }
                         sSQL.Append(" ORDER BY CODES.SHORT_CODE");
                         sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                         sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
@@ -1132,6 +1139,10 @@ namespace Claims.Application.CodeList.CodesManager
                             }
                             else
                                 sSQL.Append(" AND " + p_objRequest.Filter);
+                        }
+                        if (!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
+                        {
+                            sSQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
 
                         if (!string.IsNullOrEmpty(p_objRequest.ParentCodeID) && string.Equals(p_objRequest.FieldName, "ReserveSubTypeCodeXyb", StringComparison.InvariantCultureIgnoreCase) && string.Equals(p_objRequest.FormName, "generalsystemparameter", StringComparison.InvariantCultureIgnoreCase))
