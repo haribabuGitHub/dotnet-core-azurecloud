@@ -548,6 +548,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       }
       dataDef.splice(index, 1);
       this.dataSource.data = [...dataDef];
+      this.onChangeRegister(this.dataSource.data);
     }else{
       this.isEditForm = false;
     }
@@ -640,6 +641,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     this.helper.getData(this.sourceRequest).subscribe((response) => {
       this.dataSource.data = response._embedded[this.dataNodeName];
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+      this.onChangeRegister(this.dataSource.data);
     });
   }
 
