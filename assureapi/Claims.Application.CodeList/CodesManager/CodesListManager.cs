@@ -1,15 +1,15 @@
-﻿using System;
+﻿using Claims.Common;
+using Claims.Common.Financials;
+using Claims.Db;
+using Claims.ExceptionTypes;
+using Claims.Models;
+using Claims.Security;
+using Claims.Settings;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Xml;
-using System.Collections.Generic;
-using Microsoft.Extensions.Configuration;
-using Claims.ExceptionTypes;
-using Claims.Security;
-using Claims.Models;
-using Claims.Common.Financials;
-using Claims.Settings;
-using Claims.Common;
-using Claims.Db;
 
 
 namespace Claims.Application.CodeList.CodesManager
@@ -225,7 +225,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                 sToday = DateTime.Now.Year.ToString();
                 objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
-                
+
                 objFinancialData = new FinancialData(m_iClientId, m_sConnectionString);
                 objFinancialData.GetFinancialKeyForClaim(sessionClaimId, Conversion.ConvertStrToBool(sysSettings.FilterfinancialkeywithPolicyLOB.ToString()));
                 p_objRequest.PolicyDate = helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB,
@@ -564,7 +564,7 @@ namespace Claims.Application.CodeList.CodesManager
                     #region trans_type
                     case "trans_types":
                         if (!string.IsNullOrEmpty(p_objRequest.TransId) && Conversion.ConvertStrToInteger(p_objRequest.TransId) > 0)
-                             helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
+                            helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
                         bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
                         this.CodesTable = true;
                         sSQL.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC,C2.SHORT_CODE");
@@ -646,7 +646,7 @@ namespace Claims.Application.CodeList.CodesManager
                                 if (!iClaimTypeCode.Equals(default(int)))
                                 {
                                     //sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.SessionLOB, iClaimTypeCode);
-                                    sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.LOB , iClaimTypeCode);
+                                    sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.LOB, iClaimTypeCode);
                                 }
 
                             }
@@ -814,7 +814,7 @@ namespace Claims.Application.CodeList.CodesManager
                             else
                                 sSQL.Append(" AND " + p_objRequest.Filter);
                         }
-                        if(!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
+                        if (!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
                         {
                             sSQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
@@ -942,7 +942,7 @@ namespace Claims.Application.CodeList.CodesManager
                             else
                             {
                                 //sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
-                                sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")"); 
+                                sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
                             }
 
                             if (iIncludeClaimType == 1 && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
@@ -1092,8 +1092,14 @@ namespace Claims.Application.CodeList.CodesManager
                             }
                             else
                                 sSQL.Append(" AND " + p_objRequest.Filter);
+                            if (p_objRequest.SkipLobCheck)
+                                sSQL.Append(" ");
+                            else
+                            {
+                                sSQL.Append(" AND Codes.CODE_ID IN(select RESERVE_TYPE_CODE from Sys_lob_reserves where LINE_OF_BUS_CODE=~p_sLOB~) ");
+                            }
                         }
-                        if(!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
+                        if (!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
                         {
                             sSQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
