@@ -1092,10 +1092,6 @@ namespace Claims.Application.CodeList.CodesManager
                             }
                             else
                                 sSQL.Append(" AND " + p_objRequest.Filter);
-                            if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
-                            {
-                                sSQL.Append(" AND Codes.CODE_ID IN(select RESERVE_TYPE_CODE from Sys_lob_reserves where LINE_OF_BUS_CODE=~p_sLOB~) ");
-                            }
                         }
                         if(!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
                         {
