@@ -434,5 +434,14 @@ namespace Claims.Models
         /// The filter.
         /// </value>
         public string Filter { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Related Code Id
+        /// </summary>
+        /// <value>
+        /// The filter.
+        /// </value>
+        public string RelatedCodeId { get; set; }
+             
     }
 }

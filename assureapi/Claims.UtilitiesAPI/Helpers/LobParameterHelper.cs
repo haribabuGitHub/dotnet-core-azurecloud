@@ -103,9 +103,11 @@ namespace Claims.UtilitiesAPI.Helpers
                 sql.Append(" INNER JOIN CODES ON RESERVE_CURRENT.RESERVE_TYPE_CODE=CODES.CODE_ID INNER JOIN CODES PARENT ON CODES.RELATED_CODE_ID= PARENT.CODE_ID");
                 sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
                 sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR FUNDS.STOP_PAY_FLAG != 0 )");
-                sql.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE DED_RESERVE_TYPE_CODE = ~DedResCODE~ AND LOB_CODE = ~LOBCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE~");
+                sql.Append(" WHERE PARENT.SHORT_CODE = 'R' AND CLAIM.LINE_OF_BUS_CODE = ~LOBCODE~ AND RESERVE_TYPE_CODE NOT IN (SELECT DED_RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE LOB_CODE = ~LOBCODE1~ AND DED_RESERVE_TYPE_CODE = ~DedResCODE~) AND RESERVE_TYPE_CODE = ~DedResCODE1~");
                 dictParams.Add("LOBCODE", lobCode);
+                dictParams.Add("LOBCODE1", lobCode);
                 dictParams.Add("DedResCODE", objDeductibleReserveMapping.DeductibleReserveTypeId);
+                dictParams.Add("DedResCODE1", objDeductibleReserveMapping.DeductibleReserveTypeId);
                 using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (objReader.Read())
@@ -121,6 +123,8 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
                 else
                 {
+                    dictParams.Remove("LOBCODE1");
+                    dictParams.Remove("DedResCODE1");
                     // Checking if Deductible reserve type already mapped, if yes throw error to select other option
                     string sSQL = "SELECT COUNT(DED_RESERVE_TYPE_CODE) FROM DED_RESERVE_MAPPING WHERE LOB_CODE = ~LOBCODE~ AND DED_RESERVE_TYPE_CODE= ~DedResCODE~";
                     bIsAvailable = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams), objUserLogin.ClientId) > 0 ? true : false;
@@ -132,8 +136,8 @@ namespace Claims.UtilitiesAPI.Helpers
                     else
                     {
                         dictParams.Clear();
-                        sSQL = "INSERT INTO DED_RESERVE_MAPPING(ROW_ID,RESERVE_TYPE_CODE,DED_RESERVE_TYPE_CODE, RESERVE_SUB_TYPE_CODE, DED_TRANS_TYPE_CODE,LOB_CODE) VALUES( ~RowId~ , ~ReserveType~, ~DedReserveType~ , ~ReserveSubType~ , ~DedTransType~ , ~LobCode~)";
-                        dictParams.Add("RowId", Utilities.GetNextUID(objUserLogin.objRiskmasterDatabase.ConnectionString, "DED_RESERVE_MAPPING", objUserLogin.ClientId));
+                        sSQL = "INSERT INTO DED_RESERVE_MAPPING(ROW_ID,RESERVE_TYPE_CODE,DED_RESERVE_TYPE_CODE, RESERVE_SUB_TYPE_CODE, DED_TRANS_TYPE_CODE,LOB_CODE) VALUES( ~ROW_ID~ , ~ReserveType~, ~DedReserveType~ , ~ReserveSubType~ , ~DedTransType~ , ~LobCode~)";
+                        dictParams.Add("ROW_ID", Utilities.GetNextUID(objUserLogin.objRiskmasterDatabase.ConnectionString, "DED_RESERVE_MAPPING", objUserLogin.ClientId));
                         dictParams.Add("ReserveType", objDeductibleReserveMapping.ReserveTypeId);
                         dictParams.Add("DedReserveType", objDeductibleReserveMapping.DeductibleReserveTypeId);
                         dictParams.Add("ReserveSubType", objDeductibleReserveMapping.ReserveSubTypeId);
@@ -167,16 +171,16 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             DbReader objReader = null;
             List<string> columnData = new List<string>();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            Dictionary<string, int> dictParams = new Dictionary<string, int>();
             try
             {
                 StringBuilder sql = new StringBuilder();
-                sql.Append(" SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT");
-                sql.Append(" LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID");
-                sql.Append(" LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0)");
-                sql.Append(" WHERE RESERVE_TYPE_CODE IN (SELECT RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE ROW_ID = ~RowID~ AND LOB_CODE = ~LOBCODE~ )");
+                sql.Append("SELECT DISTINCT RESERVE_CURRENT.RESERVE_TYPE_CODE FROM RESERVE_CURRENT LEFT OUTER  ");
+                sql.Append("JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID LEFT OUTER ");
+                sql.Append("JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID JOIN DED_RESERVE_MAPPING ON RESERVE_CURRENT.RESERVE_TYPE_CODE = DED_RESERVE_MAPPING.RESERVE_TYPE_CODE ");
+                sql.Append("WHERE (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0) AND DED_RESERVE_MAPPING.ROW_ID = ~ROW_ID~ AND DED_RESERVE_MAPPING.LOB_CODE = ~LOBCODE~ ");
+                dictParams.Add("ROW_ID", mappingRowId);
                 dictParams.Add("LOBCODE", lobCode);
-                dictParams.Add("RowID", mappingRowId);
                 using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (objReader.Read())
@@ -190,10 +194,10 @@ namespace Claims.UtilitiesAPI.Helpers
                     throw new RMAppException(Globalization.GetString("RMUtilities.DeletionOfRecoveryReserveTypeAlreadyMapped.Error", objUserLogin.ClientId));
                 }
 
-                string sSQL = "DELETE FROM DED_RESERVE_MAPPING  WHERE LOB_CODE= ~LOBCODE~ AND ROW_ID IN(~RowID~)";
+                string sSQL = "DELETE FROM DED_RESERVE_MAPPING WHERE ROW_ID IN(~ROW_ID~) AND LOB_CODE= ~LOBCODE~ ";
                 DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams);
 
-                dictParams.Remove("RowID");
+                dictParams.Remove("ROW_ID");
                 string sSQLLob = "UPDATE SYS_PARMS_LOB SET ALLOW_TO_APPLY_DED = 0  WHERE LINE_OF_BUS_CODE= ~LOBCODE~";
                 DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQLLob, dictParams);
 
@@ -762,7 +766,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     objItem.value = Conversion.ConvertStrToInteger(codeId);
-                    objItem.label = objCache.GetShortCode(objItem.value) + objCache.GetCodeDesc(objItem.value);
+                    objItem.label = objCache.GetShortCode(objItem.value) + " " + objCache.GetCodeDesc(objItem.value);
                     lstItem.Add(objItem);
                 }
             }
