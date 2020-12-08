@@ -1,81 +1,14 @@
-﻿namespace Claims.UtilitiesAPI.Models.CodeRelationship
+﻿// <copyright file="AdaptorResponse.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.UtilitiesAPI.Models.CodeRelationship
 {
-    using System.Collections.Generic;
     using System.Xml.Serialization;
 
-    [XmlRoot(ElementName = "MsgStatus")]
-    public class MsgStatus
-    {
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlElement(ElementName = "MsgStatusCd")]
-        public string MsgStatusCd { get; set; }
-    }
-
-    [XmlRoot(ElementName = "option")]
-    public class Option
-    {/// <summary>
-     /// Gets or sets .
-     /// </summary>
-        [XmlAttribute(AttributeName = "value")]
-        public string Value { get; set; }
-
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlText]
-        public string Text { get; set; }
-    }
-
-    [XmlRoot(ElementName = "control")]
-    public class Control
-    {
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlElement(ElementName = "option")]
-        public List<Option> Option { get; set; }
-
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlAttribute(AttributeName = "name")]
-        public string Name { get; set; }
-
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlAttribute(AttributeName = "type")]
-        public string Type { get; set; }
-
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlText]
-        public string Text { get; set; }
-    }
-
-    [XmlRoot(ElementName = "CodeRelationships")]
-    public class CodeRelationshipsXMl
-    {
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlElement(ElementName = "control")]
-        public List<Control> Control { get; set; }
-    }
-
-    [XmlRoot(ElementName = "Document")]
-    public class Document
-    {
-        /// <summary>
-        /// Gets or sets .
-        /// </summary>
-        [XmlElement(ElementName = "CodeRelationships")]
-        public CodeRelationshipsXMl CodeRelationships { get; set; }
-    }
-
+    /// <summary>
+    /// AdaptorResponse.
+    /// </summary>
     [XmlRoot(ElementName = "ResultMessage")]
     public class AdaptorResponse
     {
