@@ -74,6 +74,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() uniqueIdentifier = '';
   @Input() resource: { [key: string]: string };
   @Input() dataNodeName: string;
+  @Input() parentForm:FormGroup;
 
   //Child to Parent
   @Output() action = new EventEmitter<any>();
@@ -325,7 +326,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
                 const control = col as IDropdownProperties;
                 const formControlUpdater = this.formControlUpdater;
                 this.claimsForm.get(col.name).valueChanges.subscribe((data) => {
-                  this.onChangeRegister(this.dataSource.data);
+                  this.parentForm.markAsDirty();
                   formControlUpdater.emit({action : EAction.CHANGE, columns : this.editableFields, data : data, control: control, form : this.claimsForm });
                 });
               }
@@ -342,7 +343,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
                 const control = col as ICodeLookupProperties;
                 const formControlUpdater = this.formControlUpdater;
                 this.claimsForm.get(col.name).valueChanges.subscribe((data) => {
-                  this.onChangeRegister(this.dataSource.data);
+                  this.parentForm.markAsDirty();
                   formControlUpdater.emit({action : EAction.CHANGE, columns : this.editableFields, data : data, control: control, form : this.claimsForm });
                 });
               }
@@ -355,7 +356,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
         }
       });
       this.registerFormValueChange(this.claimsForm);
-      const data = this.dataSource.data;
+      const data = [...this.dataSource.data];
       data.unshift(crudFormModel);
 
       this.expandedElement = crudFormModel;
@@ -642,6 +643,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.dataSource.data = response._embedded[this.dataNodeName];
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
       this.onChangeRegister(this.dataSource.data);
+      this.parentForm.markAsPristine();
     });
   }
 
@@ -658,7 +660,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
           control: this.editableFields.get(0)
         }; 
         this.formControlUpdater.emit(objDataToEmit);
-        this.onChangeRegister(this.dataSource.data);
+        this.parentForm.markAsDirty();
       });
   }
 

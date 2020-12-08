@@ -5,7 +5,7 @@
                 <dxc-claims-crud-table formControlName="paymentNotificationList"  [columns]="['userName','lineOfBusiness', 'notifyPeriod', 'criteriaDate', 'action']" 
                     [editableColumns]="upsertFields" [dateColumns]="[]" isAddRequired="true" 
                     [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="paymentRowId" [resource]="message"
-                    [isDeleteRequired]="true" (formControlUpdater) = "formControlUpdater($event)" [requiredField]="['userName','lineOfBusiness', 'notifyPeriod', 'criteriaDate']">
+                    [isDeleteRequired]="true" [parentForm]="parentFormGroup" (formControlUpdater) = "formControlUpdater($event)" [requiredField]="['userName','lineOfBusiness', 'notifyPeriod', 'criteriaDate']">
                 </dxc-claims-crud-table>
             </div>
         </div>
