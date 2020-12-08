@@ -333,7 +333,13 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             }else if(col.fieldType == this.fieldsType.checkbox){
               this.claimsForm.addControl(col.name, new FormControl((col as ICheckboxProperties).checked,
               (col.required && col.required == true) ? Validators.required : null));
-            }else if(col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.userLookup){
+            }
+			else if(col.fieldType == this.fieldsType.crudLookup) {
+              crudFormModel[col.name] = {};
+              this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name],
+              (col.required && col.required == true) ? Validators.required : null));
+            }
+			else if(col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.userLookup) {
               crudFormModel[col.name] = {};
               this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name],
               (col.required && col.required == true) ? Validators.required : null));
@@ -456,11 +462,16 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             this.expandedElement[col.name] = row[col.name];
             this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
             this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
-          }else if(col.fieldType == EFieldsType.codeLookup){
+          }else if(col.fieldType == EFieldsType.codeLookup) {
             this.expandedElement[col.name] = row[col.name];
             this.expandedElement[col.label] = row[col.name].shortCode + " " + row[col.name].desc;
             this.expandedElement[col.valueProperty] = row[col.name].id;
-          }else if(col.fieldType == EFieldsType.userLookup){
+          }
+		  else if(col.fieldType == EFieldsType.crudLookup){
+            this.expandedElement[col.name] = row[col.name];
+            this.expandedElement[col.label] = row[col.name].name;
+          }
+		  else if(col.fieldType == EFieldsType.userLookup){
             this.expandedElement[col.name] = row[col.name];
             this.expandedElement[col.label] = row[col.name].name;
             this.expandedElement[col.valueProperty] = row[col.name].id;
@@ -577,7 +588,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
           } else {
             if(col.fieldType == this.fieldsType.codeLookup && !(this.expandedElement[col.name] instanceof Object)){
               this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" } ;
-            }else
+            }
+			if(col.fieldType == this.fieldsType.crudLookup && !(this.expandedElement[col.name] instanceof Object)){
+              this.expandedElement[col.name] = {name: this.expandedElement[col.label]} ;
+            }
+			else
               this.expandedElement[col.name] = this.expandedElement[col.name];
 
             if (col.fieldType == this.fieldsType.dropdown) {

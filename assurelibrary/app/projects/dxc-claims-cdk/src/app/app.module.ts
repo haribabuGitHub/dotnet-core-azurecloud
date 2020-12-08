@@ -21,6 +21,8 @@ import {
      DatepickerModule
  } from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
 import { DatePickerComponent } from './date-picker/date-picker.component';
+import { CrudTableModule } from '../../../dxc-claims-lib/src/lib/components/crud-table/crud-table.module';
+import { CrudGridDemoComponent } from './crud-grid-demo/crud-grid-demo.component';
 import { TextAreaComponent1} from './text-area/text-area.component';
 import { InfoTextComponent } from './info-text/info-text.component';
 import { TreeComponent1 } from './tree/tree.component';
@@ -32,6 +34,7 @@ import { EditorComponent } from './editor/editor.component';
       SizeDetectorComponent,
       GridDemoComponent,
       DatePickerComponent,
+      CrudGridDemoComponent,
       TextAreaComponent1,
       InfoTextComponent,
       TreeComponent1,
@@ -59,6 +62,7 @@ import { EditorComponent } from './editor/editor.component';
       TextareaModule,
       NgxMatTimepickerModule,
       DatepickerModule,
+      CrudTableModule,
       LocalStorageModule.forRoot({
         prefix: 'rma.csc.com',
         storageType: 'localStorage'
