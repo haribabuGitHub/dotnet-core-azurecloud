@@ -11,7 +11,7 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     private config;
     resultValue: ICodes | Array<ICodes>;
     defaulttoolbar: boolean;
-    appFoo: BaselookupComponent<ICodes | Array<ICodes>>;
+    codeLookRef: BaselookupComponent<ICodes | Array<ICodes>>;
     id: string;
     lookupType: ELookupType;
     mode: Mode;
@@ -41,4 +41,5 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     registerOnTouched(fn: any): void;
     setDisabledState(boolV: any): void;
     lookupEvent: (action: EAction) => void;
+    clearLookup: () => void;
 }

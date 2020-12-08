@@ -28,6 +28,7 @@ export { PasswordComponent as ɵm } from './lib/components/password/password.com
 export { RadioComponent as ɵp } from './lib/components/radio/radio.component';
 export { SearchComponent as ɵg } from './lib/components/search/search.component';
 export { SizeDetectorComponent as ɵbm } from './lib/components/size-detector/size-detector.component';
+export { TextEditorComponent as ɵbo } from './lib/components/text-editor/text-editor.component';
 export { TextareaComponent as ɵbk } from './lib/components/textarea/textarea.component';
 export { TextinputComponent as ɵl } from './lib/components/textinput/textinput.component';
 export { TimepickerComponent as ɵbc } from './lib/components/timepicker/timepicker.component';

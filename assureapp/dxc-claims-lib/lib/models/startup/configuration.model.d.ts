@@ -86,7 +86,8 @@ export declare enum EAction {
     NOSELECTEDROW = 11,
     BEFORESAVE = 12,
     EDIT = 13,
-    FORMDIRTY = 14
+    CLEAR = 14,
+    FORMDIRTY = 15
 }
 export interface IRequest {
     url: string;

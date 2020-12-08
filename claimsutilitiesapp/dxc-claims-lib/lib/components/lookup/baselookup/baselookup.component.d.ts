@@ -92,6 +92,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     panelClose(): void;
     lookupDisplayFn: (item: T) => string;
     resultLookupDisplayFn: (item: T) => "";
+    clearLookup: () => void;
     rowSelection: () => void;
     calcGridWidth: () => void;
     private _clearFilter;
