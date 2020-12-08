@@ -6,24 +6,33 @@ namespace Claims.UtilitiesAPI.Helpers
 {
     using System.Collections.Generic;
     using System.Linq;
+    using System.Xml;
     using Claims.Common;
     using Claims.Models;
     using Claims.UtilitiesAPI.Models;
+    using Claims.UtilitiesAPI.Models.CodeRelationship;
 
-    /// <summary>
-    /// Helper class for CodeRelationships.
-    /// </summary>
+    /// <summary>
+    /// Helper class for CodeRelationships.
+    /// </summary>
     public class CodeRelationshipsHelper
     {
-        /// <summary>
-        /// Loads CodeRelationships.
-        /// </summary>
-        /// <param name="objCodeRelationships">CodeRelationships instance.</param>
-        /// <param name="objCache">LocalCache instance.</param>
-        internal void LoadCodeRelationships(CodeRelationships objCodeRelationships, LocalCache objCache)
+        /// <summary>
+        /// Loads CodeRelationships.
+        /// </summary>
+        /// <param name="objCodeRelationships">CodeRelationships instance.</param>
+        /// <param name="objCache">LocalCache instance.</param>
+        /// <param name="sreturnValue">sreturn Value.</param>
+        internal void LoadCodeRelationships(CodeRelationships objCodeRelationships, LocalCache objCache, string sreturnValue)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             objCodeRelationships.RelatedLossComponentsList = new List<Codes>();
+            XmlDocument xml = new XmlDocument();
+            xml.LoadXml(sreturnValue);
+            AdaptorResponse adaptorResponse = xml.OuterXml.DeserializeXML<AdaptorResponse>();
+            var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Option).ToList();
+            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Option).ToList();
+
             if (!string.IsNullOrEmpty(objCodeRelationships.RelatedLossComponentsIds))
             {
                 Codes code;
@@ -34,8 +43,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     {
                         code = new Codes();
                         code.Id = Conversion.ConvertStrToInteger(codeId);
-                        code.Desc = objCache.GetCodeDesc(code.Id);
-                        code.ShortCode = objCache.GetShortCode(code.Id);
+                        code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
                         objCodeRelationships.RelatedLossComponentsList.Add(code);
                     }
                 }
@@ -45,7 +53,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 foreach (Codes code in objCodeRelationships.ClaimTypeCodeList)
                 {
-                    objHelper.SetCodeInfo(code, objCache);
+                    code.Desc = clmTypeCodes.Any(x => x.Value == code.Id.ToString()) ? clmTypeCodes.First(x => x.Value == code.Id.ToString()).Text : "";
                 }
             }
 
@@ -56,16 +64,22 @@ namespace Claims.UtilitiesAPI.Helpers
                     objHelper.SetCodeInfo(code, objCache);
                 }
 
-                objCodeRelationships.AvailableLossComponentsList = new List<Codes>(objCodeRelationships.ComponentsCodeList);
+                List<Codes> newAvailComponents = new List<Codes>();
+                foreach (var x in options)
+                {
+                    newAvailComponents.Add(new Codes() { Id = Conversion.ConvertStrToInteger(x.Value), Desc = x.Text });
+                }
+
+                objCodeRelationships.AvailableLossComponentsList = newAvailComponents;
                 objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => objCodeRelationships.RelatedLossComponentsList.Any(y => y.Id == x.Id));
             }
         }
 
-        /// <summary>
-        /// PreSave Check for CodeRelationships.
-        /// </summary>
-        /// <param name="objCodeRelationships">CodeRelationships instance.</param>
-        internal void PreSaveCodeRelationships(CodeRelationships objCodeRelationships)
+        /// <summary>
+        /// PreSave Check for CodeRelationships.
+        /// </summary>
+        /// <param name="objCodeRelationships">CodeRelationships instance.</param>
+        internal void PreSaveCodeRelationships(CodeRelationships objCodeRelationships)
         {
             objCodeRelationships.RelatedLossComponentsIds = string.Empty;
             foreach (Codes code in objCodeRelationships.RelatedLossComponentsList)
