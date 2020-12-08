@@ -112,7 +112,7 @@ namespace Claims.Application.RMUtilities
             {"LSSPaymentsOnHOLD","LSS_PAYMENT_HOLD"},
             {"UseSupAppSearch","USE_SUP_APPROVAL_SEARCH"},
             {"EnableVoidReasonComment","ENABLE_VOID_REASON"},
-            //{"CreateUpdateEntity","UPDATE_LSS_ENTITY"},
+            {"CreateUpdateEntity","UPDATE_LSS_ENTITY"},
             {"LssCollectionOnHold","LSS_COL_ON_HOLD"},
             //{"UseSupAppPayments","USE_SUP_APP_PAYMENTS"},
             {"AutomaticChecks","SCH_DATE_AUTOCHECK"},
@@ -127,7 +127,7 @@ namespace Claims.Application.RMUtilities
             {"IncludeSuffix","INCLUDE_SUFFIX"},
             {"LocalPrinter","LOCAL_PRINTER"},
             {"DefaultDistributionType","DEF_DSTRBN_TYPE_CODE"},
-            //{"PolicylevelAccountforLSSpayments", "POL_LVL_ACC_FOR_LSSPMT"},            
+            {"PolicylevelAccountforLSSpayments", "POL_LVL_ACC_FOR_LSSPMT"},
             {"Showcheckmemoofrolledupchecks", "SHOW_CHKMEMO_OF_ROLLEDUP_CHKS"},
             {"AttachEOBClaim", "ATTACH_EOB_TO_CLAIM"},
             {"RmxVPEnable","RMX_VP_ENABLE" },
@@ -687,11 +687,12 @@ namespace Claims.Application.RMUtilities
                     SysSettings settings = new SysSettings(base.ConnectString, m_clientId, localConfig, connectionStrings);
                     if (settings != null && !settings.RMXLSSEnable)
                     {
-                        //objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='CreateUpdateEntity']");
-                        //if (objElement != null)
-                        //{
-                        //    objElement.InnerText = "";
-                        //}
+                        objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='CreateUpdateEntity']");
+                        if (objElement != null)
+                        {
+                            objElement.InnerText = string.Empty;
+                        }
+
                         objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LSSPaymentsOnHOLD']");
                         if (objElement != null)
                         {
@@ -705,12 +706,11 @@ namespace Claims.Application.RMUtilities
                             objElement.InnerText = "";
                         }
 
-
-                        //objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
-                        //if (objElement != null)
-                        //{
-                        //    objElement.InnerText = "";
-                        //}
+                        objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
+                        if (objElement != null)
+                        {
+                            objElement.InnerText = string.Empty;
+                        }
 
                         objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='ShowLSSInvoice']");
                         if (objElement != null)
@@ -719,9 +719,9 @@ namespace Claims.Application.RMUtilities
                         }
 
                         XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
-                        //XmlElement element1 = p_objXmlDocument.CreateElement("Item");
-                        //element1.InnerText = "createUpdateEntity";
-                        //element.AppendChild(element1);
+                        XmlElement element1 = p_objXmlDocument.CreateElement("Item");
+                        element1.InnerText = "createUpdateEntity";
+                        element.AppendChild(element1);
                         XmlElement element2 = p_objXmlDocument.CreateElement("Item");
                         element2.InnerText = "lssPaymentsOnHOLD";
                         element.AppendChild(element2);
@@ -729,10 +729,9 @@ namespace Claims.Application.RMUtilities
                         element3.InnerText = "lssCollectionOnHold";
                         element.AppendChild(element3);
 
-
-                        //XmlElement element4 = p_objXmlDocument.CreateElement("Item");
-                        //element4.InnerText = "policylevelAccountforLSSpayments";
-                        //element.AppendChild(element4);
+                        XmlElement element4 = p_objXmlDocument.CreateElement("Item");
+                        element4.InnerText = "policylevelAccountforLSSpayments";
+                        element.AppendChild(element4);
 
                         XmlElement element5 = p_objXmlDocument.CreateElement("Item");
                         element5.InnerText = "showLSSInvoice";

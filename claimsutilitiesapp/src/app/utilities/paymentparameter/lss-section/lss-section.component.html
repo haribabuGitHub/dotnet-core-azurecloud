@@ -29,4 +29,20 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblCreateUpdateEntity'" id="lbl_createUpdateEntity"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="createUpdateEntity" id="createUpdateEntity" arialabelledby="lbl_createUpdateEntity">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblPolicylvlAccnt4LSSpayments'" id="lbl_policylevelAccountforLSSpayments"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="policylevelAccountforLSSpayments" id="policylevelAccountforLSSpayments" arialabelledby="lbl_policylevelAccountforLSSpayments">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
 </div>

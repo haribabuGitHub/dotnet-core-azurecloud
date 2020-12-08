@@ -308,8 +308,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   <c>true</c> if [CreateUpdateEntity]; otherwise, <c>false</c>.
         /// </value>
-        // [Mapping(rmARef = "/Instance/Document/form/control[@name='CreateUpdateEntity']")]
-        // public bool CreateUpdateEntity { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='CreateUpdateEntity']")]
+        public bool CreateUpdateEntity { get; set; }
 
         /// <summary>
         /// Gets or sets MaxPayees.
@@ -326,8 +326,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   <c>true</c> if [PolicylevelAccountforLSSpayments]; otherwise, <c>false</c>.
         /// </value>
-        // [Mapping(rmARef = "/Instance/Document/form/control[@name='PolicylevelAccountforLSSpayments']")]
-        // public bool PolicylevelAccountforLSSpayments { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='PolicylevelAccountforLSSpayments']")]
+        public bool PolicylevelAccountforLSSpayments { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [IncludePrefix].
