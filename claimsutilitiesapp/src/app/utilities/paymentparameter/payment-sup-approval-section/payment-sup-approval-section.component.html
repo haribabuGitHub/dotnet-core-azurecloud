@@ -128,6 +128,15 @@
             </div>
         </div>
         <div class="col-md-3">
+            <dxc-claims-label [text]="resources | resource: 'lblUseEntityApproval'" id="lbl_useEntityApproval"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" formControlName="useEntityApproval" id="useEntityApproval" arialabelledby="lbl_useEntityApproval">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
             <dxc-claims-label [text]="resources | resource: 'lblTranTypeCodeId'" id="lbl_tranTypeCodeId"></dxc-claims-label>
             <div>
                 <dxc-claims-code-lookup id="transactionTypeCodesList" arialabelledby="lbl_transactionTypeCodesList"
@@ -135,15 +144,6 @@
                     [sourcerequest]="defaultDistributionTypeRequest" [resourcerequest]="resourceRequest"
                     [gridstaterequest]="gridCodeStateRequest" formControlName="transactionTypeCodesList">
                 </dxc-claims-code-lookup>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblUseEntityApproval'" id="lbl_useEntityApproval"></dxc-claims-label>
-            <div>
-                <dxc-claims-checkbox labelPosition="after" formControlName="useEntityApproval" id="useEntityApproval" arialabelledby="lbl_useEntityApproval">
-                </dxc-claims-checkbox>
             </div>
         </div>
     </div>
