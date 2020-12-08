@@ -563,6 +563,7 @@ namespace Claims.Application.CodeList.CodesManager
 
                     #region trans_type
                     case "trans_types":
+                        sqlParameters.Clear();
                         if (!string.IsNullOrEmpty(p_objRequest.TransId) && Conversion.ConvertStrToInteger(p_objRequest.TransId) > 0)
                             helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
                         bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
@@ -693,6 +694,8 @@ namespace Claims.Application.CodeList.CodesManager
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
                             Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sSQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
+                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
 
                         if (p_objRequest.LOB.Trim() != "")
@@ -819,6 +822,8 @@ namespace Claims.Application.CodeList.CodesManager
                             sSQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
                         sSQL.Append(" ORDER BY CODES.SHORT_CODE");
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                        sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                         break;
                     #endregion trans_type
 
