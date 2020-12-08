@@ -1,4 +1,4 @@
-<div class="card-body list-card">
+<div class="card-body p-1">
   <ul class="list-unstyled mb-0" role="tablist">
     <li id="{{item.name || item.id}}" role="tab" [attr.aria-label]="item.title" class="leftMenuItem"
       [class.highlightsection]="currentselection === item" *ngFor="let item of list  | sortBy: 'asc': 'title'"

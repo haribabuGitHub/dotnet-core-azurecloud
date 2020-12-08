@@ -1148,3 +1148,9 @@ input::-webkit-input-placeholder {
   vertical-align: bottom;
   text-align: inherit
 }
+
+@media only screen and (max-width: 600px) {
+  .dialogContainer{
+    min-width: 320px !important;
+  }
+}

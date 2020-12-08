@@ -20,7 +20,7 @@
         <dxc-claims-crud-table formControlName="tpaCodeList" [columns]="['tpaSystemName','tpaName', 'action']"
           dataNodeName="tpaCodeMappings" [editableColumns]="upsertFields" [dateColumns]="[]" isAddRequired="true"
           [sourceRequest]="tpaReq" [createRequest]="tpaCreateReq" [deleteRequest]="tpadeleteRequest"
-          [searchable]="true" [notification]="" [isEditRequired]="false" [maxChar]="23" uniqueIdentifier="tpaId"
+          [searchable]="true" [notification]="" [parentForm]="parentFormGroup" [isEditRequired]="false" [maxChar]="23" uniqueIdentifier="tpaId"
           [isDeleteRequired]="true" [requiredField]="['tpaSystemName', 'tpaName']" [resource]="message">
         </dxc-claims-crud-table>
       </div>

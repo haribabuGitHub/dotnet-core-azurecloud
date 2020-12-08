@@ -72,7 +72,6 @@ export class ReserveCollectionSectionComponent implements OnInit {
   calculateCollectionInIncurredBalSubscription: Subscription;
   preventCollectionsForReserveSubscription: Subscription;
 
-
   constructor(private helper: LobparametersetupService, private messageService: MessageService) {
     let url = '';
 
@@ -98,8 +97,8 @@ export class ReserveCollectionSectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.lobCodeValue == '844' || this.lobCodeValue == '847') {
-      this.resources.helpLblReserveCollection.description = this.resources.helpLblReserveCollection.description + ' ' + this.resources.helpLblReserveCollection2.description;
+    if (this.lobCodeValue == '844') {
+      this.resources.helpLblReserveCollection.description = this.resources.helpLblReserveCollection2.description;
     }
     
     this.reserveCollectionRequest.params = new HttpParams()

@@ -55,7 +55,7 @@
             <div>
                 <dxc-claims-crud-table formControlName="printDistributionList"  [columns]="['distributionTypeName','printOptionName', 'action']" 
                     [editableColumns]="upsertFields" isAddRequired="true" [searchable]="true" [resource]="message"
-                    [isDeleteRequired]="true" [requiredField]="['distributionTypeName','printOptionName']" (formControlUpdater) = "formControlUpdater($event)" (customColumnRenderer)="customColumnRenderer($event)" uniqueIdentifier="value">
+                    [isDeleteRequired]="true" [parentForm]="parentFormGroup" [requiredField]="['distributionTypeName','printOptionName']" (formControlUpdater) = "formControlUpdater($event)" (customColumnRenderer)="customColumnRenderer($event)" uniqueIdentifier="value">
                 </dxc-claims-crud-table>
             </div>
         </div>
