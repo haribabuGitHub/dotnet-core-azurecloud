@@ -891,13 +891,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (H.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR H.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (H.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR H.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(H.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(H.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(H.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(H.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -969,13 +971,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (G.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR G.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (G.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR G.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(G.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(G.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(G.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(G.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1048,13 +1052,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (F.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR F.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (F.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR F.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(F.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(F.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(F.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(F.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1132,13 +1138,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (E.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR E.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (E.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR E.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(E.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(E.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(E.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(E.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1214,13 +1222,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (D.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR D.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (D.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR D.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(D.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(D.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(D.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(D.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1296,13 +1306,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (isCaseSensitive == false)
                     {
-                        this.sSQL = this.sSQL + " AND (C.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR C.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (C.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR C.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(C.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(C.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(C.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(C.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1378,13 +1390,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1461,13 +1475,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!isCaseSensitive)
                     {
-                        this.sSQL = this.sSQL + " AND (B1.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B1.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (B1.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B1.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria);
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria);
                     }
                     else
                     {
-                        this.sSQL = this.sSQL + " AND (UPPER(B1.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B1.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                        this.sSQL = this.sSQL + " AND (UPPER(B1.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B1.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                         sqlParameter.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        sqlParameter.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1525,7 +1541,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         {
                             if (entityId != 1012)
                             {
-                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY ABBREVIATION";
+                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY ABBREVIATION";
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
@@ -1533,7 +1549,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             }
                             else
                             {
-                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY B.ABBREVIATION";
+                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY B.ABBREVIATION";
 
                                 if (recordId > 0)
                                 {
@@ -1542,12 +1558,13 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             }
 
                             queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
+                            queryParamenters.Add("SEARCHCRITERIA1", searchCriteria);
                         }
                         else
                         {
                             if (entityId != 1012)
                             {
-                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (UPPER(ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY ABBREVIATION";
+                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (UPPER(ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY ABBREVIATION";
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
@@ -1555,7 +1572,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             }
                             else
                             {
-                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")"; // ORDER BY B.ABBREVIATION";
+                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY B.ABBREVIATION";
                                 if (recordId > 0)
                                 {
                                     this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
@@ -1563,6 +1580,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             }
 
                             queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                            queryParamenters.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                         }
                     }
                     else
@@ -1721,13 +1739,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     {
                         if (!isCaseSensitive)
                         {
-                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                             queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
                         }
                         else
                         {
-                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA~" + ")";
+                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
                             queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                            queryParamenters.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                         }
                     }
                 }
