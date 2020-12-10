@@ -1162,3 +1162,30 @@ input::-webkit-input-placeholder {
 .mat-select-panel .mat-optgroup-label, .mat-select-panel .mat-option{
   height:unset !important;
 }
+
+.mat-standard-chip{
+  min-height: 27px !important;
+}
+
+@media only screen and (max-width: 600px) { 
+  .mat-option-text {
+  white-space: normal;
+  }
+  }
+  
+  @media only screen and (max-width: 600px) {
+  .mat-select-panel .mat-optgroup-label, .mat-select-panel .mat-option {
+  height: unset;
+  }
+  }
+  
+  @media only screen and (max-width: 600px) {
+  .valDrop {
+      transform-origin: 50% 7px 0px;
+      font-size: 12px;
+      opacity: 1;
+      min-width: calc(100% + 32px);
+      transform: scaleY(1);
+  }
+  }
+  
