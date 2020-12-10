@@ -1,9 +1,10 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
-  ITextInputProperties } from 'dxc-claims-lib';
+  ITextInputProperties, EAction, MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
 import { List } from 'immutable';
+import { Subscription} from 'rxjs'
 
 const TPAReq: IRequest = {
   url: '',
@@ -53,12 +54,15 @@ export class TpaImportSectionComponent implements OnInit {
   tpaCreateReq: IRequest = TPACreateReq;
   tpadeleteRequest: IRequest = TPADeleteRequest;
   message:{ [key: string]: string };
+  isformValid = true;
+  saveGeneralSystemDataSubscription:Subscription;
 
   private dataLoaded: boolean;
   private tableData: any;
   private yourMessage = [];
 
-  constructor(private helper: GeneralsystemparameterService) {
+  constructor(private helper: GeneralsystemparameterService, private messageService : MessageService,
+    private config: ConfigurationsetupService) {
 
     let url = '';
 
@@ -133,4 +137,65 @@ export class TpaImportSectionComponent implements OnInit {
     }
   }
 
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const editableColumns = obj.columns;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        this.submit();
+        break;
+      case EAction.DELETEANDSAVE:
+        this.submit();
+        break;
+    }
+  }
+
+  submit = () => {
+    if (this.parentFormGroup.dirty) {
+      if (this.parentFormGroup.invalid) {
+        Object.keys(this.parentFormGroup.controls).forEach((key) => {
+          if (this.parentFormGroup.controls[key].status !== 'VALID' && this.parentFormGroup.controls[key].errors != null) {
+            if (this.parentFormGroup.controls[key].errors.required) {
+              this.isformValid = false;
+            }
+          }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const isValidForm = this.helper.validateform(this.parentFormGroup, this.resources);
+      if (!isValidForm) {
+        return false;
+      }
+
+      const setting = this.parentFormGroup.getRawValue();
+      let saveIconInfo = this.parentFormGroup.get('_options').value.links.filter(({ rel }) => (rel && rel.toLowerCase() === 'save'));
+      if(saveIconInfo.length > 0){
+        this.saveGeneralSystemDataSubscription = this.helper.save(setting, saveIconInfo[0]).subscribe((response) => {
+          if (response !== undefined && response !== null &&
+            response.errors !== undefined && (response.errors === null ||
+              response.errors.length === 0)) {
+            this.parentFormGroup.markAsPristine();
+            this.parentFormGroup.markAsUntouched();
+            this.messageService.Success(this.resources.saveSuccessMsg.description);
+          }
+        });
+      }else{
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+        this.messageService.Success(this.resources.saveSuccessMsg.description);
+      }
+    }
+  }
+
+  ngOnDestroy() {
+    if(this.saveGeneralSystemDataSubscription){
+      this.saveGeneralSystemDataSubscription.unsubscribe();
+    }
+  }
 }

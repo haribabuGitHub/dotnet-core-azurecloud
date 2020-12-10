@@ -21,7 +21,7 @@
           dataNodeName="tpaCodeMappings" [editableColumns]="upsertFields" [dateColumns]="[]" isAddRequired="true"
           [sourceRequest]="tpaReq" [createRequest]="tpaCreateReq" [deleteRequest]="tpadeleteRequest"
           [searchable]="true" [notification]="" [parentForm]="parentFormGroup" [isEditRequired]="false" [maxChar]="23" uniqueIdentifier="tpaId"
-          [isDeleteRequired]="true" [requiredField]="['tpaSystemName', 'tpaName']" [resource]="message">
+          [isDeleteRequired]="true" [requiredField]="['tpaSystemName', 'tpaName']" [resource]="message" (formControlUpdater) = "formControlUpdater($event)">
         </dxc-claims-crud-table>
       </div>
     </div>

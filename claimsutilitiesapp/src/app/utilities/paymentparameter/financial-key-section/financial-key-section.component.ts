@@ -403,7 +403,6 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           return false;
         }
         break;
-
       case EAction.EDIT:
         this.financialKeyRequest.url = this.helper.getUtilityPath(financialkeyURL);
         
@@ -427,8 +426,10 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           this.isFromSaveFKGrid = false;
         }
         break;
+      case EAction.DELETEANDSAVE:
+        this.submit();
+        break;
     }
-
   }
 
   private bindLobAndPolicyLob(response, editableColumns, form, isEdit, lobId) {

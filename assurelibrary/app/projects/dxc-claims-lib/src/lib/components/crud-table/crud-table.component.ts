@@ -376,37 +376,42 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   }
   
   deleteRow = (row) => {
-    if(this.deleteRequest){
-      const options = {
-        title: this.config.configservice.Resource.deleteTitle,
-        message: this.config.configservice.Resource.confirmDeleteMsg,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.confirmTitle
-      };
-      this.confirmationDialogService.confirm(options);
-      this.confirmationDialogService.confirmed().subscribe(confirmed => {
-        if (confirmed) {
+    const options = {
+      title: this.config.configservice.Resource.deleteTitle,
+      message: (this.parentForm.dirty && this.deleteRequest) ? this.config.configservice.Resource.crudGridDeleteSaveMsg : this.config.configservice.Resource.confirmDeleteMsg,
+      cancelText: this.config.configservice.Resource.cancelButtonText,
+      confirmText: this.config.configservice.Resource.confirmTitle
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        if(this.deleteRequest){
           this.helper.deleteData(this.deleteRequest, this.uniqueIdentifier, row).subscribe((response) => {
             if(response == true){
               this.removeRowFromDataSource(row);
               this.data = [...this.dataSource.data];
               this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
-              this.messageService.Success(this.resource.deleteSuccess);
+              if(this.parentForm.dirty){
+                // After Delete Event Emitterv
+                this.formControlUpdater.emit({action : EAction.DELETEANDSAVE, columns : this.editableFields, data : row});
+              }else{
+                this.messageService.Success(this.resource.deleteSuccess);  
+              }
               this.setFocus('searchInput');
             }else{
               this.messageService.Error(response);
             }
           });
+        }else{
+          this.removeRowFromDataSource(row);
+          this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+          this.onChangeRegister(this.dataSource.data);
+          // After Delete Event Emitter
+          this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableFields, data : row});
+          this.setFocus('searchInput');
         }
-      });
-    }else{
-      this.removeRowFromDataSource(row);
-      this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
-      this.onChangeRegister(this.dataSource.data);
-      // After Delete Event Emitter
-      this.formControlUpdater.emit({action : EAction.DELETE, columns : this.editableFields, data : row});
-      this.setFocus('searchInput');
-    }
+      }
+    });
   }
 
   private removeRowFromDataSource = (row) => {
@@ -642,8 +647,6 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     this.helper.getData(this.sourceRequest).subscribe((response) => {
       this.dataSource.data = response._embedded[this.dataNodeName];
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
-      this.onChangeRegister(this.dataSource.data);
-      this.parentForm.markAsPristine();
     });
   }
 

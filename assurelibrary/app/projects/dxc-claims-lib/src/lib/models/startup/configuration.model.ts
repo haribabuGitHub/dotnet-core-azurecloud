@@ -90,7 +90,8 @@ export enum EAction {
   BEFORESAVE,
   EDIT,
   CLEAR,
-  FORMDIRTY
+  FORMDIRTY,
+  DELETEANDSAVE
 }
 
 export interface IRequest {

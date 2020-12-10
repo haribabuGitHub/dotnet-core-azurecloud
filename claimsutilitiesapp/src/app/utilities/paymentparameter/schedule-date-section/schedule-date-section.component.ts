@@ -110,6 +110,9 @@ export class ScheduleDateSectionComponent implements OnInit {
       case EAction.ADD:
         this.submit();
         break;
+      case EAction.DELETEANDSAVE:
+        this.submit();
+        break;
     }
   }
 
