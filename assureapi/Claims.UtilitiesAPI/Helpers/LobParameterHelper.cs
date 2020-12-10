@@ -112,7 +112,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 {
                     if (objReader.Read())
                     {
-                        columnData.Add(objReader.GetInt32("RESERVE_TYPE_CODE"));
+                        columnData.Add(Convert.ToString(objReader.GetInt32("RESERVE_TYPE_CODE")));
                     }
                 }
 
