@@ -30,6 +30,7 @@ export class LobparametersetupComponent implements OnInit {
   autoCloseOptionsList: List<any>;
   policyOptionsList: List<any>;
   deductiblesOptionsList: List<any>;
+  thirdPartyModuleList:List<any>;
 
   tabList;
   lobCode = "gc";
@@ -74,7 +75,8 @@ export class LobparametersetupComponent implements OnInit {
       claimOptions = lob == "lc"? 0 : 1,
       autoCloseOptions = lob == "lc"? 1 : 2,
       policyOptions = lob == "lc"? 2 : 3,
-      deductiblesOptions = lob == "lc"? 3 : 4,
+      deductiblesOptions = lob == "lc" || lob == "pc" || lob == "hc" || lob == "va"? -2 : 4,
+      thirdPartyModuleList = lob == "lc" ? 3 : (lob == "pc" || lob == "hc" || lob == "va") ? 4 : 5
     }
     this.tabList = Tab;
   }
@@ -185,6 +187,8 @@ export class LobparametersetupComponent implements OnInit {
         case this.tabList.deductiblesOptions:
           this.currentSelectionSection = this.deductiblesOptionsList.get(0);
           break;
+        case this.tabList.thirdPartyModuleList: 
+          this.currentSelectionSection = this.thirdPartyModuleList.get(0); 
         default:
           break;
       }
@@ -197,6 +201,7 @@ export class LobparametersetupComponent implements OnInit {
     this.autoCloseOptionsList = this.helper.getautoCloseOptionsList(resource);
     this.policyOptionsList = this.helper.getpolicyOptionsList(resource);
     this.deductiblesOptionsList = this.helper.getDeductiblesList(resource);
+    this.thirdPartyModuleList = this.helper.getThirdPartyModuleList(resource);
     this.currentSelectionSection = this.reserveOptionsList.get(0);
     if(this.lobCode == "lc")
     {

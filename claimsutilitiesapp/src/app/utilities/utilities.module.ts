@@ -139,6 +139,8 @@ import { TransTypeSectionComponent } from './paymentparameter/trans-type-section
 import { OptionsPaymentSectionComponent } from './paymentparameter/options-payment-section/options-payment-section.component';
 import { OptionsReserveSectionComponent } from './paymentparameter/options-reserve-section/options-reserve-section.component';
 import { PremonitionSectionComponent } from './generalsystemparameter/premonition-section/premonition-section.component';
+import { ThirdpartyPolicyManagementComponent } from './lobparametersetup/thirdparty-policy-management/thirdparty-policy-management.component';
+import { PolicyTrackingSectionComponent } from './lobparametersetup/policy-tracking-section/policy-tracking-section.component';
 
 
 @NgModule({
@@ -217,7 +219,9 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
     DistributionTypeSectionComponent,
     WorkLossSectionComponent,
     TransTypeSectionComponent,
-    PremonitionSectionComponent
+    PremonitionSectionComponent,
+    ThirdpartyPolicyManagementComponent,
+    PolicyTrackingSectionComponent
   ],
   imports: [
     CommonModule,

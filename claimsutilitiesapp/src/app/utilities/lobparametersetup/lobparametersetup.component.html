@@ -203,6 +203,43 @@
             </div>
           </div>
         </mat-tab>
+        <mat-tab *ngIf="this.lobCodeValue != 844" [attr.aria-label]="resources | resource: 'lblTabsThirdPartyModule'">
+          <ng-template mat-tab-label>
+            <mat-icon class="form-margin-right">policy</mat-icon> {{resources | resource: 'lblTabsThirdPartyModule'}}
+            <a target="_self" (click)="changedisplay()">
+              <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
+                ` </mat-icon>
+            </a>
+          </ng-template>
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
+              [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+              [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+              <div class="card h-100 card-body-padding">
+                <app-list [currentselection]="currentSelectionSection" [list]="thirdPartyModuleList"
+                  (selectEvent)="selectedSection($event)"></app-list>
+              </div>
+            </div>
+            <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+              <div class="card h-100 card-content-align">
+                <div class="card-body">
+                  <ng-container *ngIf="selectedSectionName === 'automatedWorkDist'">
+                    <app-automated-work-dist-section [resources]="resources"
+                      [parentFormGroup]="claimsForm"></app-automated-work-dist-section>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'usepolicyManagement'">
+                    <app-thirdparty-policy-management [resources]="resources"
+                      [parentFormGroup]="claimsForm"></app-thirdparty-policy-management>
+                  </ng-container>
+                  <ng-container *ngIf="selectedSectionName === 'policyTracking'">
+                    <app-policy-tracking-section [resources]="resources"
+                      [parentFormGroup]="claimsForm"></app-policy-tracking-section>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
       </mat-tab-group>
     </div>
 </modal-form>

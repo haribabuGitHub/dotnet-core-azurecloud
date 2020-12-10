@@ -270,19 +270,6 @@ export class LobparametersetupService {
     return BaseGridStatePath;
   }
 
-  // saveSettings(setting, action): Observable<any> {
-  //   let request: IRequest = {
-  //     url: 'LOBParameter',
-  //     methodtype: EMethod.POST,
-  //     body: setting
-  //   };
-  //   if (action && action.href && action.href !== '') {
-  //     request.url = action.href;
-  //     request.methodtype = EMethod[action.method as string];
-  //   }
-  //   return this._reqResource.utilityResource(request);
-  // }
-
   saveSettings(lob, setting): Observable<any> {
     const request: IRequest = {
       url: 'lineofbusinesses/' + lob,
@@ -366,19 +353,13 @@ export class LobparametersetupService {
   }
 
   getClaimOptionsList(resource) {
-    var claimOptionList = List<any>([
+    const claimOptionList = List<any>([
       { name: 'autoMailMergePrinting', title: resource.lblAutoMailMrgeOp.description },
-      { name: 'automatedWorkDist', title: resource.lblAWD.description },
       { name: 'claimOptions', title: resource.lblClaimSection.description },
       { name: 'includeInClaimId', title: resource.lblInclClmId.description },
       { name: 'automaticClaimClosed', title: resource.lblTABSAutoCloseOptions.description },
       { name: 'duplicateClaimCriteria', title: resource.lblDuplicateCriteriaSection.description },
     ]);
-
-    if(this.LOBcode != 846)
-    {
-      claimOptionList = claimOptionList.splice(1, 1);
-    }
     return claimOptionList;
   }
 
@@ -391,7 +372,7 @@ export class LobparametersetupService {
 
   getpolicyOptionsList(resource) {
     const policyOptionsList = List<any>([
-      { name: 'policyManagement', title: resource.sectionPolicyManagement.description }
+      { name: 'policyManagement', title: resource.lblPolDuplicateCrt.description }
     ]);
     return policyOptionsList;
   }
@@ -402,6 +383,31 @@ export class LobparametersetupService {
       { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
     ]);
     return deductiblesList;
+  }
+
+  getThirdPartyModuleList(resource){
+    var thirdPartyModuleList = List<any>([
+      { name: 'automatedWorkDist', title: resource.lblAWD.description },
+      {name: 'usepolicyManagement', title: resource.sectionPolicyManagement.description},
+      {name: 'policyTracking', title: resource.sectionPolicyTracking.description}
+    ]);
+
+    if(this.LOBcode != 846)
+    {
+      thirdPartyModuleList = thirdPartyModuleList.splice(0,1);
+    }
+
+    if(this.LOBcode != 241 && this.LOBcode != 243 && this.LOBcode != 846)
+    {
+      thirdPartyModuleList = thirdPartyModuleList.splice(1, 1);
+    }
+
+    if(this.LOBcode == 846)
+    {
+      thirdPartyModuleList = thirdPartyModuleList.splice(2, 1);
+    }
+
+    return thirdPartyModuleList;
   }
 
   getLobCodeValue(lob: string) {

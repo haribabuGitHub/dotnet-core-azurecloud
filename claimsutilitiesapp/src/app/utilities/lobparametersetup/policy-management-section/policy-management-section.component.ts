@@ -18,7 +18,6 @@ export class PolicyManagementSectionComponent implements OnInit {
   @Input() onLoad: boolean;
   @Input() lobCodeValue : string;
 
-  useEnhancedPolicySubscription:Subscription;
   policyDuplicateCriteriaSubscription:Subscription;
   
   @ViewChild('lbl_policyClaimDuplicate', {static: true}) lbl_policyClaimDuplicate: LabelComponent;
@@ -29,19 +28,6 @@ export class PolicyManagementSectionComponent implements OnInit {
   constructor(private helper: LobparametersetupService) { }
 
   ngOnInit() {
-    this.useEnhancedPolicySubscription = this.parentFormGroup.get('useEnhPol').valueChanges.subscribe((val) => {
-      if (val) {
-        this.isVisible = true;
-        this.activateValue = true;
-        this.moduleName = 'useEnhPol';
-        this.label = this.resources.lblUseEnhPol.description;
-      } else {
-        this.isVisible = false;
-        this.activateValue = false;
-        this.moduleName = '';
-      }
-    });
-
     if(this.parentFormGroup.get('policyClaimDuplicate').value){
       this.parentFormGroup.get('policyDuplicateCriteria').enable();
       this.parentFormGroup.get('polClaimDupNoOfDays').enable();
@@ -78,21 +64,6 @@ export class PolicyManagementSectionComponent implements OnInit {
     }
   }
 
-  closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
-    if (val.isValidCode) {
-      this.parentFormGroup.get(this.moduleName).setValue(true);
-      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
-    } else {
-      this.parentFormGroup.get(this.moduleName).setValue(false);
-      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
-    }
-    this.moduleName = '';
-    this.label = '';
-    this.activateValue = false;
-    this.isVisible = false;
-  }
-
   oninputBlur = (name) => {
     if (name.toLowerCase()  == 'polclaimdupnoofdays') {
     var value = this.parentFormGroup.get('polClaimDupNoOfDays').value;
@@ -104,7 +75,6 @@ export class PolicyManagementSectionComponent implements OnInit {
   }
   
   ngOnDestroy(){
-    this.useEnhancedPolicySubscription.unsubscribe();
     this.policyDuplicateCriteriaSubscription.unsubscribe();
   }
 

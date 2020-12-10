@@ -1,0 +1,14 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-6">
+            <dxc-claims-label id="lbl_useEnhPol" [text]="resources | resource : 'lblUseEnhPol'"></dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useEnhPol" arialabelledby="lbl_useEnhPol"
+                    formControlName="useEnhPol">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+    </div>
+</div>
+<app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></app-activationcode>
