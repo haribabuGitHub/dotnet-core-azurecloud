@@ -379,8 +379,8 @@ export class LobparametersetupService {
 
   getDeductiblesList(resource) {
     const deductiblesList = List<any>([
-      { name: 'deductibleSettings', title: resource.sectionDeductibleOptions.description },
-      { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description }
+      { name: 'deductiblesMapping', title: resource.lblTABSDeductibleReserveOptions.description },
+      { name: 'deductibleSettings', title: resource.sectionDeductibleOptions.description }
     ]);
     return deductiblesList;
   }
