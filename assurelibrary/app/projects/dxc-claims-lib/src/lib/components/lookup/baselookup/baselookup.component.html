@@ -121,9 +121,15 @@
           [attr.aria-label]="label" #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger"
           [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
 
-        <div class="mat-select-arrow-wrapper multi-arrow" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"
-          role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)"
-          (click)="open($event)" [attr.disabled]="disabled">
+
+        <div class="addcolumn-icon" *ngIf="addrequired" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"
+          role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="addColumn($event)"
+          (click)="addColumn($event)" [attr.disabled]="disabled">
+          <mat-icon>add</mat-icon>
+        </div>
+        <div class="mat-select-arrow-wrapper multi-arrow" *ngIf="autosearchrequired" [attr.tabindex]="disabled ? -1 : 0"
+          [class.disabled]="disabled" role="button" aria-haspopup="true" [attr.aria-label]="label"
+          (keyup.enter)="open($event)" (click)="open($event)" [attr.disabled]="disabled">
           <div class="mat-select-arrow mat-select-padding"></div>
         </div>
         <mat-autocomplete #auto="matAutocomplete" (closed)="panelClose()" (opened)="panelOpen()"

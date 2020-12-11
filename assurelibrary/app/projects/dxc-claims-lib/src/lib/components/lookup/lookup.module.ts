@@ -15,13 +15,14 @@ import { SimplecellclickComponent } from '../grid/simplecellclickrenderer/simple
 import { LookupService } from '../../services/lookup/lookup.service';
 import { BaselookupComponent } from './baselookup/baselookup.component';
 import { CodeLookupComponent } from './codelookup/codelookup.component';
+import { CrudLookupComponent } from './crudlookup/crudlookup.component';
 import { DXCDialogModule } from 'dxc-ngx-cdk';
 import { UserLookupComponent } from './userlookup/userlookup.component';
 import { OrghlookupComponent } from './orghlookup/orghlookup.component';
 import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlookup-search.component';
 
 @NgModule({
-  declarations: [CodeLookupComponent, BaselookupComponent, OrghlookupComponent, OrghlookupSearchComponent,
+  declarations: [CodeLookupComponent, CrudLookupComponent, BaselookupComponent, OrghlookupComponent, OrghlookupSearchComponent,
      UserLookupComponent],
   imports: [
     CommonModule,
@@ -46,7 +47,7 @@ import { OrghlookupSearchComponent } from './orghlookup/orghlookup-search/orghlo
     MatSidenavModule,
     MatTooltipModule
   ],
-  exports: [CodeLookupComponent, UserLookupComponent, OrghlookupComponent],
+  exports: [CodeLookupComponent, CrudLookupComponent, UserLookupComponent, OrghlookupComponent],
   providers: [LookupService],
   entryComponents: [
     CellrenderComponent,

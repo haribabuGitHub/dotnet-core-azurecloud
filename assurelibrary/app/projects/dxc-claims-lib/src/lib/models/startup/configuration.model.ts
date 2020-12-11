@@ -150,7 +150,8 @@ export enum EFieldsType {
   textInput = 3,
   dxcDate = 4,
   checkbox = 5,
-  textArea = 6
+  textArea = 6,
+  crudLookup = 8
 }
 
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
@@ -159,7 +160,8 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   gridMode: GridMode,
   key: string,
   codeRequest: IRequest,
-  isApplyChangeEvent:boolean
+  autosearchrequired?: boolean,
+  addrequired?: boolean
 }
 
 export interface IUserLookupProperties extends IFieldsBaseProperties {

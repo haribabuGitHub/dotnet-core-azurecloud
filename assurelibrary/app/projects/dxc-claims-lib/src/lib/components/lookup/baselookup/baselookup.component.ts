@@ -42,6 +42,8 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('label') label: string;
   @Input('removeiconarialabel') removeiconarialabel: string;
+  @Input('addrequired') addrequired: boolean;
+  @Input('autosearchrequired') autosearchrequired: boolean;
   @Input('key') key: string;
   @Input('required') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;
@@ -194,6 +196,15 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
       this.calcGridWidth();
     }, 0);
     this.lookupEvent.emit(Action.PANELOPEN);
+  }
+
+  addColumn = (event) => {
+
+    if (!this.result.includes(this.lookupCtrl.value) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
+      this.result.push(this.lookupCtrl.value);
+
+    }
+
   }
 
   openPanelList = (event) => {
@@ -386,20 +397,51 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
         case ELookupType.MULTI:
           if (val && val.constructor === Array) {
             val.forEach(element => {
-              const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
-              if (!filteredValue || filteredValue.length === 0) {
-                this.resultValue.push(element);
-                this.lookupDisplayFn(element);
+
+              if (this.addrequired != undefined && !this.addrequired) {
+
+                const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
+                if (!filteredValue || filteredValue.length === 0) {
+                  this.resultValue.push(element);
+                  this.lookupDisplayFn(element);
+                }
               }
+
+              else {
+                if (val.name != '' && val.name != undefined) {
+                  if (!this.resultValue.includes(val.name)) {
+                    this.resultValue.push(val.name);
+
+                  }
+
+
+                }
+
+              }
+
             });
-            if (val.length === 0) {
+	    if (val.length === 0) {
               this.resultValue = [];
             }
+
           } else {
-            const filteredValue = this.resultValue.filter((x) => x.id === val.id);
-            if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
-              this.resultValue.push(val);
-              this.lookupDisplayFn(val);
+            if (this.addrequired != undefined && !this.addrequired) {
+              const filteredValue = this.resultValue.filter((x) => x.id === val.id);
+              if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
+                this.resultValue.push(val);
+                this.lookupDisplayFn(val);
+              }
+            }
+
+            else {
+              if (val.name != '' && val.name != undefined) {
+                if (!this.resultValue.includes(val.name)) {
+                  this.resultValue.push(val.name);
+
+                }
+
+
+              }
             }
           }
           break;
