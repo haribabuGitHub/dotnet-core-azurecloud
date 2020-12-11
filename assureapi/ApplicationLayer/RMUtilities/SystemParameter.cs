@@ -386,6 +386,9 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("ElasticSearchFileReIndexLimit", "ELASTIC_REINDEX_LT");
 
             arrSystemFields.Add("UseCountyOfOriginforPrem", "USE_EVENTCOUNTY_PREM");
+			arrSystemFields.Add("DocAttachNotficationDefaultUser", "DOC_ATT_NTY_DLT_USR");
+            arrSystemFields.Add("DocAttachEmailSubjectFormat", "DOC_ATT_EML_SUB_FMT");
+            arrSystemFields.Add("DocAttachEmailBodyFormat", "DOC_ATT_EML_BDY_FMT");
         }
 
         /// <summary>
@@ -582,6 +585,27 @@ namespace Claims.Application.RMUtilities
                         objElm.InnerText = urlData;
                     }
 
+                    objElm = null;
+                    string bodyFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE_LARGE_TEXT FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_BDY_FMT'");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
+                    if (objElm != null)
+                    {                       
+
+                        if (!String.IsNullOrEmpty(bodyFormatData))
+                        {
+                            string formatString = bodyFormatData.Replace("&amp;", "&").Replace("&lt;", "<").Replace("&gt;",">");                           
+                            objElm.InnerText = formatString;
+                        }
+                    }
+
+                    objElm = null;
+                    string subFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_SUB_FMT'");
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailSubjectFormat']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = subFormatData;
+                    }
+
 
                     objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TOKEN'"));
@@ -739,6 +763,51 @@ namespace Claims.Application.RMUtilities
                                 objElm.SetAttribute("value", "Off");
                                 objElm.InnerText = "0";
                                 break;
+                        }
+                    }
+
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATTCH_NTFY_OPT'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
+                    if (objElm != null)
+                    {
+                        switch (iDbData)
+                        {
+                            case 0:
+                                objElm.SetAttribute("value", "None");
+                                objElm.InnerText = "0";
+                                break;
+                            case 1:
+                                objElm.SetAttribute("value", "Diary");
+                                objElm.InnerText = "1";
+                                break;
+                            case 2:
+                                objElm.SetAttribute("value", "E-Mail");
+                                objElm.InnerText = "2";
+                                break;
+                            case 3:
+                                objElm.SetAttribute("value", "Both");
+                                objElm.InnerText = "3";
+                                break;                           
+                        }
+                    }
+
+                    objElm = null;
+                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='NOTIFY_ADJU_OPTION'"));
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
+                    if (objElm != null)
+                    {
+                        switch (iDbData)
+                        { 
+                            case 1:
+                                objElm.SetAttribute("value", "Notify Current Adjuster");
+                                objElm.InnerText = "1";
+                                break;
+                            case 2:
+                                objElm.SetAttribute("value", "Notify All Adjusters");
+                                objElm.InnerText = "2";
+                                break;                          
+                          
                         }
                     }
 
@@ -1582,6 +1651,17 @@ namespace Claims.Application.RMUtilities
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
                         }
 
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE_LARGE_TEXT  = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
+                        if (objElm != null)
+                        {
+                            if(!String.IsNullOrEmpty(objElm.InnerText))
+                            {
+                                string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
+                                objCon.ExecuteNonQuery(sSQL + formatString + "' WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'");
+                            }                            
+                        }
+
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
                         int templatelength = 8;
@@ -1631,6 +1711,44 @@ namespace Claims.Application.RMUtilities
                                     break;
                             }
                         }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";                       
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
+                        if (objElm != null)
+                        {
+                            switch (objElm.InnerXml)
+                            {
+                                case "0":
+                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                                    break;
+                                case "1":
+                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");                                   
+                                    break;
+                                case "2":
+                                    objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                                    break;
+                                case "3":
+                                    objCon.ExecuteNonQuery(sSQL + "3' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                                    break;                           
+                            }
+                        }
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";                       
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
+                        if (objElm != null)
+                        {
+                            switch (objElm.InnerXml)
+                            {                               
+                                case "1":
+                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
+                                    break;
+                                case "2":
+                                    objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
+                                    break;                           
+                     
+                            }
+                        }
+
 
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
@@ -2261,6 +2379,18 @@ namespace Claims.Application.RMUtilities
                             if (!Conversion.ConvertStrToBool(objElm.InnerText))
                             {
                                 objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
+                            }
+
+
+                        }
+
+                        objElm = null;
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
+                        if (objElm != null)
+                        {
+                            if (objElm.InnerText == "0")
+                            {
+                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='DOC_ATT_NTY_DLT_USR'");
                             }
 
 

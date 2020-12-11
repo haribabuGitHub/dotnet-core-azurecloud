@@ -153,7 +153,12 @@ namespace Claims.Settings
 
                             rows = m_DataTable.Select("ColumnName='STR_PARM_VALUE'");
                             if (rows.GetLength(0) == 1)
-                                oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE");
+                            {
+                                if (oSysSettings.ParamKey.Equals("DOC_ATT_EML_BDY_FMT"))
+                                    oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE_LARGE_TEXT");
+                                else
+                                    oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE");
+                            }                           
 
                             rows = m_DataTable.Select("ColumnName='PARM_DATA_TYPE'");
                             if (rows.GetLength(0) == 1)
@@ -661,7 +666,14 @@ namespace Claims.Settings
                             throw new RMAppException(Globalization.GetString("SysSettings.InvalidDataType", m_iClientId));
                     }
 
-                    writer.Fields.Add("STR_PARM_VALUE", oSysSettings.ParamValue);
+                    if (oSysSettings.ParamKey.Equals("DOC_ATT_EML_BDY_FMT"))
+                    {
+                        writer.Fields.Add("STR_PARM_VALUE_LARGE_TEXT", oSysSettings.ParamValue);
+                    }
+                    else
+                    {
+                        writer.Fields.Add("STR_PARM_VALUE", oSysSettings.ParamValue);
+                    }
 
                     writer.Execute();
 
@@ -1908,6 +1920,12 @@ namespace Claims.Settings
         private string premonitionTPInd;
         private int m_iEnhancedNotesThresholdExceeded = 0;
         private bool useCountyOfOriginForPrem;
+		private int m_DocAttachNotficationDefaultUser;
+        private int m_DocAttachNotficationOption;
+        private int m_NotifyAdjusterOption;
+        private string m_DocAttachEmailBodyFormat;
+        private string m_DocAttachEmailSubjectFormat;
+		
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -6471,6 +6489,39 @@ namespace Claims.Settings
 
         }
 
+        public string DocAttachEmailSubjectFormat
+        {
+            get
+            {
+                try
+                {
+                    m_DocAttachEmailSubjectFormat = (Conversion.ConvertObjToStr(RetrieveSystemSettings("DOC_ATT_EML_SUB_FMT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DOC_ATT_EML_SUB_FMT")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_DocAttachEmailSubjectFormat;
+            }
+
+        }
+
+        public string DocAttachEmailBodyFormat
+        {
+            get
+            {
+                try
+                {
+                    m_DocAttachEmailBodyFormat = (Conversion.ConvertObjToStr(RetrieveSystemSettings("DOC_ATT_EML_BDY_FMT"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DOC_ATT_EML_BDY_FMT")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return m_DocAttachEmailBodyFormat;
+            }
+
+        }
         public string PremonitionTPInd
         {
             get
@@ -7047,6 +7098,42 @@ namespace Claims.Settings
                 m_StratawareUserID = (Conversion.CastToType<Int32>(RetrieveSystemSettings("STRATAWARE_USER_ID"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("STRATAWARE_USER_ID")) : 0;
                 if (blnSuccess)
                     return m_StratawareUserID;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int DocAttachNotficationDefaultUser
+        {
+            get
+            {
+                m_DocAttachNotficationDefaultUser = (Conversion.CastToType<Int32>(RetrieveSystemSettings("DOC_ATT_NTY_DLT_USR"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("DOC_ATT_NTY_DLT_USR")) : 0;
+                if (blnSuccess)
+                    return m_DocAttachNotficationDefaultUser;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int DocAttachNotficationOption
+        {
+            get
+            {
+                m_DocAttachNotficationOption = (Conversion.CastToType<Int32>(RetrieveSystemSettings("DOC_ATTCH_NTFY_OPT"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("DOC_ATTCH_NTFY_OPT")) : 0;
+                if (blnSuccess)
+                    return m_DocAttachNotficationOption;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+
+        public int NotifyAdjusterOption
+        {
+            get
+            {
+                m_NotifyAdjusterOption = (Conversion.CastToType<Int32>(RetrieveSystemSettings("NOTIFY_ADJU_OPTION"), out blnSuccess)) != 0 ? Convert.ToInt32(RetrieveSystemSettings("NOTIFY_ADJU_OPTION")) : 0;
+                if (blnSuccess)
+                    return m_NotifyAdjusterOption;
                 else
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }

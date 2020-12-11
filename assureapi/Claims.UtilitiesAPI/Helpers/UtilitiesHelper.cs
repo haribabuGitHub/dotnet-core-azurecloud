@@ -309,6 +309,27 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
+        /// Sets Default user to notify information for new document attach..
+        /// </summary>
+        /// <param name="objGeneralSystemParameter">GeneralSystemParameter instance.</param>
+        /// <param name="createDiaryAttachUserId">CreateDiaryAttach UserId.</param>
+        /// <param name="dsnId">dsn Id.</param>
+        /// <param name="secConStr">Security connnection string.</param>
+        /// <param name="objCache">LocalCache instance.</param>
+        internal void SetDocAttachmentDeafultUserInfo(GeneralSystemParameter objGeneralSystemParameter, int docAttachNotficationDefaultUser, UserLogin userlogin, string secConStr, LocalCache objCache)
+        {
+            Users userCode = new Users();
+            if (docAttachNotficationDefaultUser > 0)
+            {
+                userCode.Id = Conversion.ConvertObjToInt(docAttachNotficationDefaultUser, userlogin.ClientId);
+                userCode.Name = objCache.GetSystemUserFullName(docAttachNotficationDefaultUser, secConStr);
+                userCode.LoginName = objCache.GetSystemLoginName(docAttachNotficationDefaultUser, userlogin.DatabaseId, secConStr);
+            }
+
+            objGeneralSystemParameter.DocAttachNotficationDefaultUserName = userCode;
+        }
+
+        /// <summary>
         /// GetSecurityPrefix.
         /// </summary>
         /// <param name="formName">formName.</param>

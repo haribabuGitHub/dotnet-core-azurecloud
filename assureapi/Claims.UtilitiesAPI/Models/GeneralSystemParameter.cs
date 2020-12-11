@@ -741,7 +741,24 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='StratawareUserID']")]
         public int StratawareUserID { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the Default user name for new document attached.
+        /// </summary>
+        /// <value>
+        /// The Default user name for new document attached.
+        /// </value>
+        public Users DocAttachNotficationDefaultUserName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Default user ID for new document attached.
+        /// </summary>
+        /// <value>
+        /// The Default user ID for new document attached.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DocAttachNotficationDefaultUser']")]
+        public int DocAttachNotficationDefaultUser { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [Use EntityRole].
         /// </summary>
         /// <value>
@@ -804,7 +821,25 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/RBAutoAssignClaimReported")]
         public int RBAutoAssignClaimReported { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets Document Attach Notification Option.
+        /// </summary>
+        /// <value>
+        /// The Document Attach Notification Option.
+        /// </value>		
+        [Mapping(rmARef = "/Instance/Document/form/group/DocumentAttachNotificationOption")]
+        public int DocumentAttachNotificationOption { get; set; }
+
+        /// <summary>
+        /// Gets or sets Adjuster notification setting when new document is attached..
+        /// </summary>
+        /// <value>
+        /// The Adjuster notification setting when new document is attached..
+        /// </value>		
+        [Mapping(rmARef = "/Instance/Document/form/group/NotifyAdjuterOption")]
+        public int NotifyAdjuterOption { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use UnitStat].
         /// </summary>
         /// <value>
@@ -1135,7 +1170,25 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='SmtpSvr']")]
         public string SmtpSvr { get; set; }
 
-		/// <summary>
+        /// <summary>
+        /// Gets or sets the Document Attach Email Body Format.
+        /// </summary>
+        /// <value>
+        /// Document Attach Email Body Format.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DocAttachEmailBodyFormat']")]
+        public string DocAttachEmailBodyFormat { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Document Attach Email Subject Format.
+        /// </summary>
+        /// <value>
+        /// Document Attach Email Subject Format.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DocAttachEmailSubjectFormat']")]
+        public string DocAttachEmailSubjectFormat { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [Do OfacCheck].
         /// </summary>
         /// <value>
@@ -3038,5 +3091,21 @@ namespace Claims.UtilitiesAPI.Models
         /// The AutoAssignAdjusterList.
         /// </value>
         public List<IDictionary<string, object>> AutoAssignAdjusterList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Document Attach Notification Option List.
+        /// </summary>
+        /// <value>
+        /// The Document Attach Notification Option List.
+        /// </value>
+        public List<IDictionary<string, object>> DocAttachNotificationOptionList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Notify Adjuster Option List.
+        /// </summary>
+        /// <value>
+        /// The Notify Adjuster Option List.
+        /// </value>
+        public List<IDictionary<string, object>> NotifyAdjusterOptionList { get; set; }
     }
 }
