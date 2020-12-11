@@ -165,6 +165,14 @@ namespace Claims.Models
         public bool SkipLobCheck { get; set; }
 
         /// <summary>
+        /// Gets or sets the session lob.
+        /// </summary>
+        /// <value>
+        /// The session lob.
+        /// </value>
+        public bool ExcludeRecoveryCodes { get; set; }
+
+        /// <summary>
         /// Gets or sets the show CheckBox.
         /// </summary>
         /// <value>
