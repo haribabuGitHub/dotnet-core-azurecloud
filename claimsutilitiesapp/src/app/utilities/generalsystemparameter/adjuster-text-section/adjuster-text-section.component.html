@@ -44,7 +44,7 @@
   </div>
   <div class="row">
     <div class="col-md-12">
-      <dxc-claims-label id="lbl_DocAttachEmailSubjectFormat" [text]="resources | resource: 'lbldocAttachEmailSubjectFormat'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_DocAttachEmailSubjectFormat" [required]="this.parentFormGroup.get('documentAttachNotificationOption').value" [text]="resources | resource: 'lbldocAttachEmailSubjectFormat'"></dxc-claims-label>
       <div>
         <dxc-claims-textinput type="text" id="docAttachEmailSubjectFormat" arialabelledby="lbl_docAttachEmailSubjectFormat" formControlName="docAttachEmailSubjectFormat">
         </dxc-claims-textinput>
@@ -53,7 +53,7 @@
     <div class="col-md-12">
       <dxc-claims-label id="lbl_DocAttachEmailBodyFormat" [text]="resources | resource: 'lblDocAttachEmailBodyFormat'"></dxc-claims-label>
       <div>
-        <dxc-claims-text-editor id="docAttachEmailBodyFormat" arialabelledby="lbl_docAttachEmailBodyFormat" formControlName="docAttachEmailBodyFormat" (onChange)="onchange()"></dxc-claims-text-editor>
+        <dxc-claims-text-editor id="docAttachEmailBodyFormat"  arialabelledby="lbl_docAttachEmailBodyFormat" formControlName="docAttachEmailBodyFormat" (onChange)="onchange()"></dxc-claims-text-editor>
       </div>
     </div>
 

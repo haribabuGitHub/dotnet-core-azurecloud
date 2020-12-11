@@ -68,7 +68,7 @@ export class AdjusterTextSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
-  userName: string;
+  userName: string; 
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -129,18 +129,26 @@ export class AdjusterTextSectionComponent implements OnInit {
     if (this.parentFormGroup.get('documentAttachNotificationOption').value==0) {
       this.parentFormGroup.get('notifyAdjuterOption').disable();
       this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
+      this.parentFormGroup.get('docAttachEmailSubjectFormat').disable();      
+     
     } else {      
       this.parentFormGroup.get('notifyAdjuterOption').enable();
       this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
+      this.parentFormGroup.get('docAttachEmailSubjectFormat').enable();    
+    
     }
 
     this.documentAttachNotificationOptionSubscription = this.parentFormGroup.get('documentAttachNotificationOption').valueChanges.subscribe((val) => {
       if (val==0) {
         this.parentFormGroup.get('notifyAdjuterOption').disable();
         this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
+        this.parentFormGroup.get('docAttachEmailSubjectFormat').disable();
+      
       } else {
         this.parentFormGroup.get('notifyAdjuterOption').enable();
         this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
+        this.parentFormGroup.get('docAttachEmailSubjectFormat').enable();
+      
       }
     });
   }
