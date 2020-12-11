@@ -103,25 +103,18 @@ export class ReserveCollectionSectionComponent implements OnInit {
     
     this.reserveCollectionRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('FormName', 'lobparameters')
-    .set('sFieldName', 'lstRsvColl_multicode')
-    .set('sessionLOB', '0')
+    .set('SkipLobCheck', "true")
+    .set('ExcludeRecoveryReserves',"true")
 
     this.reserveTypeReserveBalanceRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('FormName', 'lobparameters')
-    .set('sFieldName', 'lstPerRsvTypeRecovery_multicode')
-    .set('sessionLOB', '0')
-
-
+    .set('SkipLobCheck', "true")
+    .set('ExcludeRecoveryReserves',"true")
+    
     this.reserveIncurredBalanceRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
-    .set('sPayCol', 'payment')
-    .set('FormName', 'lobparameters')
-    .set('sFieldName', 'lstPerRsvTypeIncurred_multicode')
-    .set('sessionLOB', '0')
+    .set('SkipLobCheck', "true")
+    .set('ExcludeRecoveryReserves',"true")
 
     if (this.parentFormGroup.get('preventCollectionsForPerReserve').value > 0) {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();

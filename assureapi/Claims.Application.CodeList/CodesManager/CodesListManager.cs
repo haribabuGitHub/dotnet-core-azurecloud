@@ -831,6 +831,11 @@ namespace Claims.Application.CodeList.CodesManager
                     case "reserve_type":
                         bool bExcludeRecovery = false;
                         sqlParameters.Clear();
+                        if (!string.IsNullOrEmpty(p_objRequest.Filter))
+                        {
+                            if ((p_objRequest.Filter.IndexOf("(") > -1 && p_objRequest.Filter.IndexOf(")") > -1))
+                                p_objRequest.Filter = p_objRequest.Filter.Replace("(", "").Replace(")", "").Trim();
+                        }
                         bool bOnlyRecovery = false;
                         if (!string.IsNullOrEmpty(p_objRequest.TransId) && Conversion.ConvertStrToInteger(p_objRequest.TransId) > 0)
                             helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
@@ -844,7 +849,6 @@ namespace Claims.Application.CodeList.CodesManager
                         {
                             bOnlyRecovery = true;
                         }
-
                         this.CodesTable = true;
                         querySQL.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC, REL_COD.SHORT_CODE RCODE ");
                         if (bExcludeRecovery || bOnlyRecovery)
@@ -858,11 +862,7 @@ namespace Claims.Application.CodeList.CodesManager
                         {
                             querySQL.Append(Helper.DatafieldString());
                         }
-                        if (!string.IsNullOrEmpty(p_objRequest.Filter))
-                        {
-                            if ((p_objRequest.Filter.IndexOf("(") > -1 && p_objRequest.Filter.IndexOf(")") > -1))
-                                p_objRequest.Filter = p_objRequest.Filter.Replace("(", "").Replace(")", "").Trim();
-                        }
+                      
                         if (p_sTableName.ToUpper().Equals("RESERVE_TYPE") && (!string.IsNullOrEmpty(p_objRequest.Filter)) && p_objRequest.Filter.ToUpper() == "RESERVE_TYPE_DED_FILTER")
                         {
                             querySQL.Append("AND CODES.CODE_ID IN (SELECT CODE_ID FROM CODES WHERE CODES.RELATED_CODE_ID  NOT IN (SELECT CODE_ID FROM CODES_TEXT WHERE SHORT_CODE = 'R'))");
@@ -1033,10 +1033,9 @@ namespace Claims.Application.CodeList.CodesManager
                             sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
 
-                        if (!string.IsNullOrEmpty(p_objRequest.Filter.Trim()) && (p_objRequest.Filter == "LOBSetUp_lstRsvColl"))
+                        if (p_objRequest.ExcludeRecoveryReserves)
                         {
                             querySQL.Append(" AND CODES.RELATED_CODE_ID != (SELECT CODES.CODE_ID FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES_TEXT.SHORT_CODE = 'R' AND CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'MASTER_RESERVE'))");
-                            p_objRequest.Filter = "";
                         }
                         if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
                         {
