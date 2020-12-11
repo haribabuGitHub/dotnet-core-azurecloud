@@ -160,6 +160,7 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   gridMode: GridMode,
   key: string,
   codeRequest: IRequest,
+  isApplyChangeEvent:boolean,
   autosearchrequired?: boolean,
   addrequired?: boolean
 }

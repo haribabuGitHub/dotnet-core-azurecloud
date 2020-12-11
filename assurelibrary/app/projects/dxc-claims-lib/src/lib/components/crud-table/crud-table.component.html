@@ -114,7 +114,7 @@
                         [addrequired]="editField.addrequired" [autosearchrequired]="editField.autosearchrequired"
                         [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
                         [lookuptype]="lookupType.MULTI" formControlName="{{editField.name}}"></dxc-claims-crud-lookup>
-                      <show-errors [control]="crudOpertaionForm.controls[editField.name]"></show-errors>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
                     </div>
                   </div>
                 <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.userLookup">
