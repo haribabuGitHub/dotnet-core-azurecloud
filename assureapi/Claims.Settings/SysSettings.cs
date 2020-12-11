@@ -153,7 +153,12 @@ namespace Claims.Settings
 
                             rows = m_DataTable.Select("ColumnName='STR_PARM_VALUE'");
                             if (rows.GetLength(0) == 1)
-                                oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE");
+                            {
+                                if (oSysSettings.ParamKey.Equals("DOC_ATT_EML_BDY_FMT"))
+                                    oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE_LARGE_TEXT");
+                                else
+                                    oSysSettings.ParamValue = rdr.GetString("STR_PARM_VALUE");
+                            }                           
 
                             rows = m_DataTable.Select("ColumnName='PARM_DATA_TYPE'");
                             if (rows.GetLength(0) == 1)
@@ -661,7 +666,14 @@ namespace Claims.Settings
                             throw new RMAppException(Globalization.GetString("SysSettings.InvalidDataType", m_iClientId));
                     }
 
-                    writer.Fields.Add("STR_PARM_VALUE", oSysSettings.ParamValue);
+                    if (oSysSettings.ParamKey.Equals("DOC_ATT_EML_BDY_FMT"))
+                    {
+                        writer.Fields.Add("STR_PARM_VALUE_LARGE_TEXT", oSysSettings.ParamValue);
+                    }
+                    else
+                    {
+                        writer.Fields.Add("STR_PARM_VALUE", oSysSettings.ParamValue);
+                    }
 
                     writer.Execute();
 
