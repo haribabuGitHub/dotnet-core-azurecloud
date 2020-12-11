@@ -1033,7 +1033,7 @@ namespace Claims.Application.CodeList.CodesManager
                             sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
 
-                        if (p_objRequest.ExcludeRecoveryCodes)
+                        if (p_objRequest.ExcludeRecoveryReserves)
                         {
                             querySQL.Append(" AND CODES.RELATED_CODE_ID != (SELECT CODES.CODE_ID FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID = CODES_TEXT.CODE_ID WHERE CODES_TEXT.SHORT_CODE = 'R' AND CODES.TABLE_ID = (SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = 'MASTER_RESERVE'))");
                         }

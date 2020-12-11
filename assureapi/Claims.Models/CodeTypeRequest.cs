@@ -170,7 +170,7 @@ namespace Claims.Models
         /// <value>
         /// The session lob.
         /// </value>
-        public bool ExcludeRecoveryCodes { get; set; }
+        public bool ExcludeRecoveryReserves { get; set; }
 
         /// <summary>
         /// Gets or sets the show CheckBox.

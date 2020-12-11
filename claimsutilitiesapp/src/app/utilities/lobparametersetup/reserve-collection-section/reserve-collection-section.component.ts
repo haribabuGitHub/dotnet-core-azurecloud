@@ -104,17 +104,17 @@ export class ReserveCollectionSectionComponent implements OnInit {
     this.reserveCollectionRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
     .set('SkipLobCheck', "true")
-    .set('ExcludeRecoveryCodes',"true")
+    .set('ExcludeRecoveryReserves',"true")
 
     this.reserveTypeReserveBalanceRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
     .set('SkipLobCheck', "true")
-    .set('ExcludeRecoveryCodes',"true")
+    .set('ExcludeRecoveryReserves',"true")
     
     this.reserveIncurredBalanceRequest.params = new HttpParams()
     .set('LOB', this.lobCodeValue)
     .set('SkipLobCheck', "true")
-    .set('ExcludeRecoveryCodes',"true")
+    .set('ExcludeRecoveryReserves',"true")
 
     if (this.parentFormGroup.get('preventCollectionsForPerReserve').value > 0) {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
