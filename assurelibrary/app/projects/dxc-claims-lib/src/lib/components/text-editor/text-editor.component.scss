@@ -7,3 +7,9 @@
 @import 'froala-editor/css/plugins/fullscreen.min.css';
 @import 'froala-editor/css/plugins/line_breaker.min.css';
 @import 'froala-editor/css/plugins/table.min.css';
+
+div[disabled]
+{
+  pointer-events: none;
+  opacity: 0.7;
+}

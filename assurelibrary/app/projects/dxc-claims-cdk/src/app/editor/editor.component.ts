@@ -10,7 +10,7 @@ import { Component, OnInit } from '@angular/core';
 export class EditorComponent implements OnInit {
   value = 'tetstsss';
   public claimsForm: FormGroup;
-
+  disabled = true;
   constructor(private fb: FormBuilder) { }
 
   ngOnInit() {
