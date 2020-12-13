@@ -42,8 +42,8 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('gridmode') gridMode: GridMode = GridMode.MODAl;
   @Input('label') label: string;
   @Input('removeiconarialabel') removeiconarialabel: string;
-  @Input('addrequired') addrequired: boolean;
-  @Input('autosearchrequired') autosearchrequired: boolean;
+  @Input('addrequired') addrequired: boolean = false;
+  @Input('autosearchrequired') autosearchrequired: boolean = true;
   @Input('key') key: string;
   @Input('required') required: boolean;
   @Input('sourcerequest') codeRequest: IRequest;
@@ -204,6 +204,8 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
       this.result.push(this.lookupCtrl.value);
 
     }
+	this.lookupCtrl.setValue(null);
+        this.lookupEvent.emit(Action.ADD);
 
   }
 
