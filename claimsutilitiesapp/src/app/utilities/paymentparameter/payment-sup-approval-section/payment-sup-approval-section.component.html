@@ -121,16 +121,16 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label #lbl_specTranTypeCodesChbk infotooltip="true" [infotooltiptext]="resources | resource: 'infoSpecTranTypeCodes'" [text]="resources | resource: 'lblSpecTranTypeCodes'" id="lbl_specTranTypeCodesChbk"></dxc-claims-label>
+            <dxc-claims-label [text]="resources | resource: 'lblUseEntityApproval'" id="lbl_useEntityApproval"></dxc-claims-label>
             <div>
-                <dxc-claims-checkbox labelPosition="after" formControlName="specTranTypeCodes" id="specTranTypeCodes" arialabelledby="lbl_specTranTypeCodesChbk">
+                <dxc-claims-checkbox labelPosition="after" formControlName="useEntityApproval" id="useEntityApproval" arialabelledby="lbl_useEntityApproval">
                 </dxc-claims-checkbox>
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblUseEntityApproval'" id="lbl_useEntityApproval"></dxc-claims-label>
+            <dxc-claims-label #lbl_specTranTypeCodesChbk infotooltip="true" [infotooltiptext]="resources | resource: 'infoSpecTranTypeCodes'" [text]="resources | resource: 'lblSpecTranTypeCodes'" id="lbl_specTranTypeCodesChbk"></dxc-claims-label>
             <div>
-                <dxc-claims-checkbox labelPosition="after" formControlName="useEntityApproval" id="useEntityApproval" arialabelledby="lbl_useEntityApproval">
+                <dxc-claims-checkbox labelPosition="after" formControlName="specTranTypeCodes" id="specTranTypeCodes" arialabelledby="lbl_specTranTypeCodesChbk">
                 </dxc-claims-checkbox>
             </div>
         </div>
