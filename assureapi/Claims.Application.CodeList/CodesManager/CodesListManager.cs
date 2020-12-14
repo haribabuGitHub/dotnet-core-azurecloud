@@ -831,11 +831,6 @@ namespace Claims.Application.CodeList.CodesManager
                     case "reserve_type":
                         bool bExcludeRecovery = false;
                         sqlParameters.Clear();
-                        if (!string.IsNullOrEmpty(p_objRequest.Filter))
-                        {
-                            if ((p_objRequest.Filter.IndexOf("(") > -1 && p_objRequest.Filter.IndexOf(")") > -1))
-                                p_objRequest.Filter = p_objRequest.Filter.Replace("(", "").Replace(")", "").Trim();
-                        }
                         bool bOnlyRecovery = false;
                         if (!string.IsNullOrEmpty(p_objRequest.TransId) && Conversion.ConvertStrToInteger(p_objRequest.TransId) > 0)
                             helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
