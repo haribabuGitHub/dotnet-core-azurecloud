@@ -68,6 +68,7 @@ export class AdjusterTextSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  disabled = false;
   userName: string; 
 
   lookupMode = Mode;
@@ -129,13 +130,14 @@ export class AdjusterTextSectionComponent implements OnInit {
     if (this.parentFormGroup.get('documentAttachNotificationOption').value==0) {
       this.parentFormGroup.get('notifyAdjuterOption').disable();
       this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
-      this.parentFormGroup.get('docAttachEmailSubjectFormat').disable();      
+      this.parentFormGroup.get('docAttachEmailSubjectFormat').disable(); 
+      this.disabled = true;     
      
     } else {      
       this.parentFormGroup.get('notifyAdjuterOption').enable();
       this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
       this.parentFormGroup.get('docAttachEmailSubjectFormat').enable();    
-    
+      this.disabled = false;     
     }
 
     this.documentAttachNotificationOptionSubscription = this.parentFormGroup.get('documentAttachNotificationOption').valueChanges.subscribe((val) => {
@@ -143,12 +145,13 @@ export class AdjusterTextSectionComponent implements OnInit {
         this.parentFormGroup.get('notifyAdjuterOption').disable();
         this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
         this.parentFormGroup.get('docAttachEmailSubjectFormat').disable();
+        this.disabled = true;     
       
       } else {
         this.parentFormGroup.get('notifyAdjuterOption').enable();
         this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
         this.parentFormGroup.get('docAttachEmailSubjectFormat').enable();
-      
+        this.disabled = false;     
       }
     });
   }

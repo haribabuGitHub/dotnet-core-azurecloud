@@ -69,7 +69,7 @@ export class GeneralsystemparameterService {
       // useAutoAdj: [false],
       rbAutoAssignAdj: [0],
       smtpSvr: ['fsff'],
-      docAttachEmailSubjectFormat: [''],
+      docAttachEmailSubjectFormat: ['',Validators.required],
       docAttachEmailBodyFormat: [''],
       evPrefix: [''],
       fileSizeLimitForOutlook: [0],
