@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label #lbl_dupPayCheck infotooltip="true" [infotooltiptext]="resources | resource: 'infoDupPayCheck'" [text]="resources | resource: 'lblDupPayCheck'" id="lbl_dupPayCheck"></dxc-claims-label>
+            <dxc-claims-label #lbl_dupPayCheck infotooltip="true" [infotooltiptext]="resources | resource: 'infoDupPayCheck'" [text]="resources | resource: 'lblChkDupPayment'" id="lbl_dupPayCheck"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" formControlName="dupPayCheck" id="dupPayCheck" arialabelledby="lbl_dupPayCheck">
                 </dxc-claims-checkbox>
@@ -15,7 +15,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblProhibitDupSaveCheck'" id="lbl_prohibitDupSaveCheck"></dxc-claims-label>
+            <dxc-claims-label [text]="resources | resource: 'lbldoNotSaveDupCheck'" id="lbl_prohibitDupSaveCheck"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prohibitDupSaveCheck" id="prohibitDupSaveCheck" arialabelledby="lbl_prohibitDupSaveCheck">
                 </dxc-claims-checkbox>

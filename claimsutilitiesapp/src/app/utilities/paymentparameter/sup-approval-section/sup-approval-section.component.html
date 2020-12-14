@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label #lbl_useSupAppReserves infotooltip="true" [infotooltiptext]="resources | resource: 'infoSupervisoryApproval'" [text]="resources | resource: 'lblUseSupAppReserves'" id="lbl_useSupAppReserves"></dxc-claims-label>
+            <dxc-claims-label #lbl_useSupAppReserves infotooltip="true" [infotooltiptext]="resources | resource: 'infoSupervisoryApproval'" [text]="resources | resource: 'lblSupervisoryApproval'" id="lbl_useSupAppReserves"></dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useSupAppReserves" id="useSupAppReserves" arialabelledby="lbl_useSupAppReserves" formControlName="useSupAppReserves">
                 </dxc-claims-checkbox>
@@ -31,7 +31,7 @@
     </div>
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label [text]="resources | resource: 'lblDaysApprovalReserves'" id="lbl_daysToApproveReserves"></dxc-claims-label>
+            <dxc-claims-label [text]="resources | resource: 'lblDaysHoursApp'" id="lbl_daysToApproveReserves"></dxc-claims-label>
             <div>
                 <dxc-claims-textinput type="number" formControlName="daysToApproveReserves" min="0" max="99999" (onBlur)="onNumberChange('daysToApproveReserves',this.parentFormGroup.get('daysToApproveReserves').value)" id="daysToApproveReserves" arialabelledby="lbl_daysToApproveReserves">
                 </dxc-claims-textinput>
