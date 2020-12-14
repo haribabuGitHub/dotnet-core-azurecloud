@@ -117,7 +117,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 // Checking if Deductible reserve type is already used in making collection.
-                if (columnData.Contains(objDeductibleReserveMapping.DeductibleReserveType))
+                if (columnData.Contains(Convert.ToString(objDeductibleReserveMapping.DeductibleReserveTypeId)))
                 {
                     throw new RMAppException(Globalization.GetString("RMUtilities.RecoveryReserveTypeAlreadyMapped.Error", objUserLogin.ClientId));
                 }
@@ -175,10 +175,10 @@ namespace Claims.UtilitiesAPI.Helpers
             try
             {
                 StringBuilder sql = new StringBuilder();
-                sql.Append("SELECT DISTINCT RESERVE_CURRENT.RESERVE_TYPE_CODE FROM RESERVE_CURRENT LEFT OUTER  ");
-                sql.Append("JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID LEFT OUTER ");
-                sql.Append("JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID JOIN DED_RESERVE_MAPPING ON RESERVE_CURRENT.RESERVE_TYPE_CODE = DED_RESERVE_MAPPING.RESERVE_TYPE_CODE ");
-                sql.Append("WHERE (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0) AND DED_RESERVE_MAPPING.ROW_ID = ~ROW_ID~ AND DED_RESERVE_MAPPING.LOB_CODE = ~LOBCODE~ ");
+                sql.Append("SELECT DISTINCT RESERVE_TYPE_CODE FROM RESERVE_CURRENT ");
+                sql.Append("LEFT OUTER  JOIN FUNDS_TRANS_SPLIT FTS ON FTS.RC_ROW_ID=RESERVE_CURRENT.RC_ROW_ID ");
+                sql.Append("LEFT OUTER  JOIN FUNDS ON FUNDS.TRANS_ID=FTS.TRANS_ID AND (FUNDS.VOID_FLAG != 0 OR  FUNDS.STOP_PAY_FLAG != 0) ");
+                sql.Append("WHERE RESERVE_TYPE_CODE IN (SELECT RESERVE_TYPE_CODE FROM DED_RESERVE_MAPPING WHERE ROW_ID = ~ROW_ID~ AND LOB_CODE = ~LOBCODE~) ");
                 dictParams.Add("ROW_ID", mappingRowId);
                 dictParams.Add("LOBCODE", lobCode);
                 using (objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
