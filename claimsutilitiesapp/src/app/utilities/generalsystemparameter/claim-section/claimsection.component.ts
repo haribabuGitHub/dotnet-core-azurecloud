@@ -37,8 +37,8 @@ const GridStateRequest: IRequest = {
   styleUrls: ['./claimsection.component.scss']
 })
 export class ClaimsectionComponent implements OnInit, OnChanges {
-  @ViewChild('lbl_autoPopulateDpt', {static: true}) autoPopulateDpt: LabelComponent;
-  @ViewChild('lbl_claimantProcFlag', {static: true}) claimantProcFlag: LabelComponent;
+  @ViewChild('lbl_autoPopulateDpt', { static: true }) autoPopulateDpt: LabelComponent;
+  @ViewChild('lbl_claimantProcFlag', { static: true }) claimantProcFlag: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
@@ -109,6 +109,65 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+    this.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('cpUrl').enable();
+        this.parentFormGroup.get('cpUserID').enable();
+        this.parentFormGroup.get('cpPass').enable();
+      } else {
+        this.parentFormGroup.get('cpUrl').disable();
+        this.parentFormGroup.get('cpUserID').disable();
+        this.parentFormGroup.get('cpPass').disable();
+      }
+    });
+
+    this.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
+      if (val) {
+        this.parentFormGroup.get('autoFillDpteid').enable();
+      } else {
+        this.parentFormGroup.get('autoFillDpteid').disable();
+      }
+    });
+  }
+
+  onChange = (controlValue: boolean, control: string) => {
+    switch (control.toLowerCase()) {
+      case 'autopopulatedpt':
+        if (this.parentFormGroup.get('autoPopulateDpt').value) {
+          this.autoPopulateDpt.infoShow();
+        }
+        else {
+          this.autoPopulateDpt.infoHide();
+        }
+        break;
+      case 'claimantprocflag':
+        if (this.parentFormGroup.get('claimantProcFlag').value) {
+          this.claimantProcFlag.infoShow();
+        } else {
+          this.claimantProcFlag.infoHide();
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.autoPopulateClaimDateRptOption = this.helper.AutoPopulateClaimDateRptOption;
+      this.assignAdjusterOption = this.helper.assignAdjusterOption;
+      this.orghLevel = this.helper.orghLevelOptions;
+    }
+    if (changes.onLoad && changes.onLoad.currentValue == true && changes.onLoad.previousValue == false) {
+      this.onDataLoad();
+    }
+  }
+
+  get fileSizeCtrl() {
+    return this.parentFormGroup.get('fileSizeLimitForOutlook');
+  }
+
+  private onDataLoad() {
     if (this.parentFormGroup.get('claimantProcFlag').value) {
       this.parentFormGroup.get('cpUrl').enable();
       this.parentFormGroup.get('cpUserID').enable();
@@ -119,89 +178,11 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('cpPass').disable();
     }
 
-   
-
-    
     if (this.parentFormGroup.get('autoPopulateDpt').value) {
       this.parentFormGroup.get('autoFillDpteid').enable();
     }
     else {
       this.parentFormGroup.get('autoFillDpteid').disable();
     }
-
-   
-    if(this.onLoad == true){
-      this.onDataLoad(this);
-    }
   }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.autoPopulateClaimDateRptOption = this.helper.AutoPopulateClaimDateRptOption;
-      this.assignAdjusterOption = this.helper.assignAdjusterOption;
-      this.orghLevel = this.helper.orghLevelOptions;
-    }
-    if(changes.onLoad && changes.onLoad.currentValue == true && changes.onLoad.previousValue == false ){
-		  this.onDataLoad(this);
-	}
-  }
-
-  get fileSizeCtrl() {
-    return this.parentFormGroup.get('fileSizeLimitForOutlook');
-  }
-
-  onChange = () => { };
-
-  bindControl = () => {
-
-
-
-
-    this.parentFormGroup.get('useGCLOB').valueChanges.subscribe((val) => {
-      if (val) {
-        // this.activationCodeDetails.label = 'Use General Claim';
-        // this.activationCodeDetails.controlName = 'useGCLOB';
-        // this.activationCodeDetails.activationCode = '';
-        // this.openActionCode = true;
-      }
-    });
-    this.parentFormGroup.get('useDILOB').valueChanges.subscribe((val) => {
-
-    });
-    this.parentFormGroup.get('usePCLOB').valueChanges.subscribe((val) => {
-
-    });
-    this.parentFormGroup.get('useVALOB').valueChanges.subscribe((val) => {
-
-    });
-    this.parentFormGroup.get('useWCLOB').valueChanges.subscribe((val) => {
-
-    });
-
-  }
-  private onDataLoad(compObj: this){
-    compObj.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
-     if (val) {
-       compObj.claimantProcFlag.infoShow();
-       compObj.parentFormGroup.get('cpUrl').enable();
-       compObj.parentFormGroup.get('cpUserID').enable();
-       compObj.parentFormGroup.get('cpPass').enable();
-     } else {
-       compObj.claimantProcFlag.infoHide();
-       compObj.parentFormGroup.get('cpUrl').disable();
-       compObj.parentFormGroup.get('cpUserID').disable();
-       compObj.parentFormGroup.get('cpPass').disable();
-     }
-   });
- 
-   compObj.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
-     if (val) {
-       compObj.autoPopulateDpt.infoShow();
-       compObj.parentFormGroup.get('autoFillDpteid').enable();
-     } else {
-       compObj.autoPopulateDpt.infoHide();
-       compObj.parentFormGroup.get('autoFillDpteid').disable();
-     }
-   });
- }
 }

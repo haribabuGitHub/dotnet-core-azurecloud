@@ -1,6 +1,6 @@
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { List } from 'immutable';
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { Button } from '../../models/startup/configuration.model';
 
 
@@ -17,15 +17,20 @@ export class ToolbarComponent implements OnInit {
 
   buttonMapping: { [key: string]: string };
   resources: { [key: string]: string };
-  constructor(private configService: ConfigurationsetupService) {
+  constructor(public configService: ConfigurationsetupService) {
     this.onclick = new EventEmitter<Button>();
     this.searchClick = new EventEmitter<string>();
   }
 
   ngOnInit() {
-    this.buttonMapping = this.configService.configservice.ButtonIcon;
-    this.resources = this.configService.configservice.Resource;
+    // this.buttonMapping = this.configService.configservice.ButtonIcon;
+    // this.resources = this.configService.configservice.Resource;
   }
+
+  // ngOnChanges(changes: SimpleChanges){
+  //   if (changes.toolBarList && (!changes.toolBarList.isFirstChange &&
+  //     (changes.toolBarList.currentValue !==)
+  // }
 
   onClick = (event: Button) => {
     this.onclick.emit(event);

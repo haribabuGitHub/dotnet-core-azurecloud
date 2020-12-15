@@ -15,4 +15,11 @@ export class AppService {
     };
     return this._reqResource.claimAPIResource(_request);
   }
+  getGlobalResource() {
+    const _request: IRequest = {
+      url: 'resources?format=all',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.multiLingualResource(_request);
+  }
 }

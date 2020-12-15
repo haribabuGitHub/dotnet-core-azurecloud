@@ -18,6 +18,9 @@ export class AppComponent implements OnInit {
     private config: ConfigurationsetupService
   ) {
     sessionStorage.setItem('session', this._localStorageService.get('session'));
+    this.mainService.getGlobalResource().subscribe((resource)=>{
+      this.config.configservice.GlobalResource = resource._embedded.globalResources;
+    })
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
       this.config.configservice.Resource = response.commonValidations;

@@ -69,7 +69,7 @@ export class GeneralsystemparameterService {
       // useAutoAdj: [false],
       rbAutoAssignAdj: [0],
       smtpSvr: ['fsff'],
-      docAttachEmailSubjectFormat: ['',Validators.required],
+      docAttachEmailSubjectFormat: [{ value: '', disabled: true }, Validators.required],
       docAttachEmailBodyFormat: [''],
       evPrefix: [''],
       fileSizeLimitForOutlook: [0],
@@ -201,18 +201,18 @@ export class GeneralsystemparameterService {
       useMediaViewInterfaceActivationCode: [''],
       useDocumentSearch: [false],
       useDocumentSearchActivationCode: [''],
-      elasticSearchFileReIndexLimit:[{ value: 0, disabled: true },Validators.required],
-      elasticSearchURL:[{ value: '', disabled: true },Validators.required],
-      elasticSearchUser:[{ value: '', disabled: true }],
-      elasticSearchPWD:[{ value: '', disabled: true }],
-      elasticIndexName:[{ value: '', disabled: true},Validators.required],
-      elasticSearchLimit:[{ value: 0 ,disabled: true},Validators.required],
-      elasticSearchAPI:[{ value: '', disabled: true},Validators.required],
-      elasticSearchFileSize:[{ value: 0 ,disabled: true},Validators.required],
-      elasticSearchAllowOCR:[{ value: false, disabled: true }],
-      elasticSearchTikaOCRUrl:[{ value: '', disabled: true},Validators.required],
-      elasticSearchTikaNonOCRUrl:[{ value: '', disabled: true},Validators.required],
-      elasticSearchFileUpdateLimit:[{ value: 0 ,disabled: true},Validators.required],
+      elasticSearchFileReIndexLimit: [{ value: 0, disabled: true }, Validators.required],
+      elasticSearchURL: [{ value: '', disabled: true }, Validators.required],
+      elasticSearchUser: [{ value: '', disabled: true }],
+      elasticSearchPWD: [{ value: '', disabled: true }],
+      elasticIndexName: [{ value: '', disabled: true }, Validators.required],
+      elasticSearchLimit: [{ value: 0, disabled: true }, Validators.required],
+      elasticSearchAPI: [{ value: '', disabled: true }, Validators.required],
+      elasticSearchFileSize: [{ value: 0, disabled: true }, Validators.required],
+      elasticSearchAllowOCR: [{ value: false, disabled: true }],
+      elasticSearchTikaOCRUrl: [{ value: '', disabled: true }, Validators.required],
+      elasticSearchTikaNonOCRUrl: [{ value: '', disabled: true }, Validators.required],
+      elasticSearchFileUpdateLimit: [{ value: 0, disabled: true }, Validators.required],
       useOutlook: [false],
       billingFlag: [{ value: false, disabled: true }],
       // billingFlagActivationCode: [''],
@@ -345,7 +345,7 @@ export class GeneralsystemparameterService {
       autoFillDpteid: [{ value: { shortCode: '', desc: '', id: 0 } }, Validators.required],
       useToken: [0], // doubt
       useTokenActivationCode: [''], // doubt
-      isEmailIdInToken:[false],
+      isEmailIdInToken: [false],
       tokenApiHit: [0],
       tokenApiHitCount: [''],
       useMedicalManagement: [false], //doubt
@@ -354,7 +354,7 @@ export class GeneralsystemparameterService {
       // useMediaViewInterfaceActivationCode: [''],
       finHis: [0],
       documentAttachNotificationOption: [0],
-      notifyAdjuterOption:[0],
+      notifyAdjuterOption: [0],
       isMulticurrency: [0],
       isEnhancedPolicy: [0],
       p2Login: [''],//doubt
@@ -444,8 +444,8 @@ export class GeneralsystemparameterService {
       enhancedNotesThresholdList: [],
       rbAttachNotesToClaimAndEmail: [0],
       tpaCodeList: [[]],
-      docAttachNotificationListOption:[],
-      notifyAdjusterListOption:[]
+      docAttachNotificationListOption: [],
+      notifyAdjusterListOption: []
     });
 
     return this.claimsForm;
@@ -667,7 +667,7 @@ export class GeneralsystemparameterService {
   set finHistoryEvalListOption(val) {
     this.finHistoryEvalList = val;
   }
-  
+
   get docAttachNotificationOptionList() {
     return this.docAttachNotificationListOption;
   }

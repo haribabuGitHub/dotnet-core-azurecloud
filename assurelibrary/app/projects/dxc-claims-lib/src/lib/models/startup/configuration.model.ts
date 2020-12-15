@@ -14,6 +14,7 @@ export interface IConfig {
   ButtonIcon: { [key: string]: string };
   Settings: { [key: string]: string };
   Resource: { [key: string]: string };
+  GlobalResource?:  { [key: string]: { description: string, type: string } };
 }
 
 
