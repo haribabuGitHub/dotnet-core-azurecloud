@@ -41,7 +41,8 @@ export class AppInitializer {
         REQUIRED: RequiredFormat.STAR,
         ButtonIcon: result[1],
         Settings: {},
-        Resource: {}
+        Resource: {},
+        GlobalResource: {}
       });
     }).catch((err: any) => {
       this.configService.config({
@@ -60,7 +61,8 @@ export class AppInitializer {
         REQUIRED: RequiredFormat.BORDER,
         ButtonIcon: { "save": "save", "SAVE": "save" },
         Settings: {},
-        Resource: {}
+        Resource: {},
+        GlobalResource:{}
       });
     });
     // return this.http

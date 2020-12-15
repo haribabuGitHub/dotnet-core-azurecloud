@@ -4,18 +4,15 @@
       <dxc-claims-label [text]="resources | resource: 'lblAutoSelPolicy'" id="lbl_autoSelectPolicy"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="autoSelectPolicy" arialabelledby="lbl_autoSelectPolicy" labelPosition="after"
-          (onChange)="onChange()" formControlName="autoSelectPolicy">
+           formControlName="autoSelectPolicy">
         </dxc-claims-checkbox>
-        <!-- <dxc-claims-textinput labelPosition="after"
-        formControlName="digital360Url">
-      </dxc-claims-textinput> -->
       </div>
     </div>
     <div class="col-md-3">
       <dxc-claims-label id="lbl_addAdjAsPI" [text]="resources | resource: 'lblAddAdjAsPI'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="addAdjAsPI" arialabelledby="lbl_addAdjAsPI" labelPosition="after"
-          (onChange)="onChange()" formControlName="addAdjAsPI">
+           formControlName="addAdjAsPI">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -24,7 +21,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="useClaimantName" arialabelledby="lbl_useClaimantName" labelPosition="after"
-          (onChange)="onChange()" formControlName="useClaimantName">
+           formControlName="useClaimantName">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -33,18 +30,19 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="addClaimantPI" arialabelledby="lbl_addClaimantPI" labelPosition="after"
-          (onChange)="onChange()" formControlName="addClaimantPI">
+           formControlName="addClaimantPI">
         </dxc-claims-checkbox>
       </div>
     </div>
   </div>
   <div class="row">
     <div class="col-md-3">
-<dxc-claims-label  #lbl_autoPopulateDpt id="lbl_autoPopulateDpt" [text]="resources | resource: 'lblAutoPopDept'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlAutoPopDept'" >
+      <dxc-claims-label #lbl_autoPopulateDpt id="lbl_autoPopulateDpt" [text]="resources | resource: 'lblAutoPopDept'"
+        infotooltip="true" [infotooltiptext]="resources | resource: 'ttlAutoPopDept'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="autoPopulateDpt" arialabelledby="lbl_autoPopulateDpt" labelPosition="after"
-          (onChange)="onChange()" formControlName="autoPopulateDpt">
+          (OnChange)="onChange($event, 'autoPopulateDpt')" formControlName="autoPopulateDpt">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -65,7 +63,7 @@
       <dxc-claims-label id="lbl_brS2FeeTbl" [text]="resources | resource: 'lblBRS2FeeTab'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="brS2FeeTbl" arialabelledby="lbl_brS2FeeTbl" labelPosition="after"
-          (onChange)="onChange()" formControlName="brS2FeeTbl">
+           formControlName="brS2FeeTbl">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -74,7 +72,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="useFlWCMaxRate" arialabelledby="lbl_useFlWCMaxRate" labelPosition="after"
-          (onChange)="onChange()" formControlName="useFlWCMaxRate">
+           formControlName="useFlWCMaxRate">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -85,7 +83,7 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="autoFROIACORDFlag" arialabelledby="lbl_autoFROIACORDFlag" labelPosition="after"
-          (onChange)="onChange()" formControlName="autoFROIACORDFlag">
+           formControlName="autoFROIACORDFlag">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -93,14 +91,14 @@
       <dxc-claims-label id="lbl_defaultDept" [text]="resources | resource: 'lblDefEmpDept'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="defaultDept" arialabelledby="lbl_defaultDept" labelPosition="after"
-          (onChange)="onChange()" formControlName="defaultDept">
+           formControlName="defaultDept">
         </dxc-claims-checkbox>
       </div>
     </div>
     <div class="col-md-3">
       <dxc-claims-label id="lbl_unitStat" [text]="resources | resource: 'lblUseUnitStat'"></dxc-claims-label>
       <div>
-        <dxc-claims-checkbox id="unitStat" arialabelledby="lbl_unitStat" labelPosition="after" (onChange)="onChange()"
+        <dxc-claims-checkbox id="unitStat" arialabelledby="lbl_unitStat" labelPosition="after"
           formControlName="unitStat">
         </dxc-claims-checkbox>
       </div>
@@ -109,7 +107,7 @@
       <dxc-claims-label id="lbl_defaultTime" [text]="resources | resource: 'lblDefTime'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="defaultTime" arialabelledby="lbl_defaultTime" labelPosition="after"
-          (onChange)="onChange()" formControlName="defaultTime">
+           formControlName="defaultTime">
         </dxc-claims-checkbox>
       </div>
     </div>
@@ -135,11 +133,13 @@
       </div>
     </div>
     <div class="col-md-3">
-            <dxc-claims-label #lbl_claimantProcFlag id="lbl_claimantProcFlag" [text]="resources | resource: 'lblUseClmtProcessg'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseClmtProcessg'">
+      <dxc-claims-label #lbl_claimantProcFlag id="lbl_claimantProcFlag"
+        [text]="resources | resource: 'lblUseClmtProcessg'" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'ttlUseClmtProcessg'">
       </dxc-claims-label>
       <div>
         <dxc-claims-checkbox id="claimantProcFlag" arialabelledby="lbl_claimantProcFlag" labelPosition="after"
-          formControlName="claimantProcFlag">
+          formControlName="claimantProcFlag" (OnChange)="onChange($event, 'claimantProcFlag')">
         </dxc-claims-checkbox>
       </div>
     </div>
