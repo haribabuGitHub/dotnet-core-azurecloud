@@ -1159,6 +1159,10 @@ input::-webkit-input-placeholder {
   white-space: normal;
 }
 
+.mat-option{
+  height: unset !important;
+}
+
 .mat-select-panel .mat-optgroup-label, .mat-select-panel .mat-option{
   height:unset !important;
 }
