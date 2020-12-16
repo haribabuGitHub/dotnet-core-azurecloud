@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
 })
 export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
-  utMenuResources = List<[]>();
+  utMenuResources = [];
   txtSearch = '';
   sizeIndicate;
   @Output() clickEvent = new EventEmitter<any>();
@@ -34,7 +34,7 @@ export class MenuConfigurationComponent implements OnInit {
 
   ngOnInit() {
     this.menuConfigService.getUtilityMenu().subscribe((response) => {
-      this.utMenuResources = (response._embedded.menuList as List<any>);
+      this.utMenuResources = response._embedded.menuList;
     });
   }
 
