@@ -19,11 +19,10 @@ export class MenuConfigurationComponent implements OnInit {
   txtSearch = '';
   sizeIndicate;
   @Output() clickEvent = new EventEmitter<any>();
-  globalResources: { [key: string]: string };
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
-    private resizeSvc: ResizeService,
+    private resizeSvc: ResizeService
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
