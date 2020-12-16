@@ -1,4 +1,6 @@
-﻿namespace Claims.UtilitiesAPI.Models
+﻿using System.Collections.Generic;
+
+namespace Claims.UtilitiesAPI.Models
 {
     /// <summary>
     /// Menu Items.
@@ -29,6 +31,16 @@
         /// Gets or sets Href URL.
         /// </summary>
         public string Href { get; set; }
+
+        /// <summary>
+        /// Gets or sets Icon Name.
+        /// </summary>
+        public string IconName { get; set; }
+
+        /// <summary>
+        /// Gets or sets List of SubMenu.
+        /// </summary>
+        public List<MenuItem> SubMenu { get; set; }
     }
 
 }

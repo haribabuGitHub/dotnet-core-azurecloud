@@ -1,5 +1,5 @@
 import { List } from 'immutable';
-import { ResizeService,ConfigurationsetupService } from 'dxc-claims-lib';
+import { ResizeService} from 'dxc-claims-lib';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
@@ -24,7 +24,6 @@ export class MenuConfigurationComponent implements OnInit {
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
     private resizeSvc: ResizeService,
-    private config:ConfigurationsetupService
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -36,7 +35,6 @@ export class MenuConfigurationComponent implements OnInit {
 
   ngOnInit() {
     this.menuConfigService.getUtilityMenu().subscribe((response) => {
-      this.globalResources = this.config.configservice.Resource;
       this.utMenuResources = (response._embedded.menuList as List<any>);
     });
   }

@@ -10,7 +10,7 @@
         /// <summary>
         /// Gets or sets menu list.
         /// </summary>
-        public List<List<MenuItem>> MenuList { get; set; }
+        public List<MenuItem> MenuList { get; set; }
     }
 
 }

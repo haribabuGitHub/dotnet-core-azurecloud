@@ -9,14 +9,14 @@
                 <mat-icon class="menuFavIcon">grade</mat-icon>
               </span>
               <span tabindex="0">
-                {{this.globalResources.favouritesHeading}}
+                Favorite
               </span>
             </h3>
-            <ul class="rma-service-list">
+            <ul class="rma-service-list" *ngIf="utMenuResources.length > 0">
               <li class="rma-service-list-item" id="all-services-itemec2">
-                <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0][0]?.title,
-                utMenuResources[0][0]?.systemName, utMenuResources[0][0]?.href)" title="{{utMenuResources[0][0]?.title}}">
-                  <span class="service-name">{{utMenuResources[0][0]?.title}}</span>
+                <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
+                utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)" title="{{utMenuResources[0].subMenu[0]?.title}}">
+                  <span class="service-name">{{utMenuResources[0].subMenu[0]?.title}}</span>
                 </a>
               </li>
             </ul>
@@ -36,28 +36,28 @@
           <div id="all-services" class="three-column-section">
             <div>
               <div class="c-xs-12 c-s-4 all-services-column row">
-                <article class="rma-service-group-container col-md-3">
+                <article class="rma-service-group-container col-md-3" *ngFor="let utlink of utMenuResources">
                   <div class="rma-service-group">
                     <h3 class="rma-service-group-heading">
                       <span style="vertical-align: middle;">
-                        <mat-icon>verified_user</mat-icon>
+                        <mat-icon>{{utlink.iconName}}</mat-icon>
                       </span>
                       <span tabindex="0">
-                        {{this.globalResources.systemParameterHeading}}
+                        {{utlink.title}}
                       </span>
                     </h3>
                     <ul class="rma-service-list">
-                      <li *ngFor="let utlink of utMenuResources[0] | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch"
+                      <li *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch"
                         class="rma-service-list-item" id="all-services-itemec2">
                         <a href="javascript:void(0);" target="_self" class="menuitem"
-                          (click)="open(utlink?.title,utlink?.systemName, utlink?.href)" title="{{utlink?.title}}">
-                          <span class="service-name">{{utlink?.title}}</span>
+                          (click)="open(subLink?.title,subLink?.systemName, subLink?.href)" title="{{subLink?.title}}">
+                          <span class="service-name">{{subLink?.title}}</span>
                         </a>
                       </li>
                     </ul>
                   </div>
                 </article>
-                <article class="rma-service-group-container col-md-3">
+                <!-- <article class="rma-service-group-container col-md-3">
                   <div class="rma-service-group">
                     <h3 class="rma-service-group-heading">
                       <span style="vertical-align: middle;">
@@ -68,7 +68,7 @@
                       </span>
                     </h3>
                     <ul class="rma-service-list">
-                      <li *ngFor="let utlink of utMenuResources[1] | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch"
+                      <li *ngFor="let utlink of utMenuResources[1].subMenu  | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch"
                         class="rma-service-list-item" id="all-services-itemec2">
                         <a href="javascript:void(0);" target="_self" class="menuitem"
                           (click)="open(utlink?.title,utlink?.systemName, utlink?.href)" title="{{utlink?.title}}">
@@ -77,7 +77,7 @@
                       </li>
                     </ul>
                   </div>
-                </article>
+                </article> -->
               </div>
             </div>
           </div>
