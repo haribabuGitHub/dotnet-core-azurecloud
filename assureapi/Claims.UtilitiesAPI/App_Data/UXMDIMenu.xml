@@ -1,14 +1,17 @@
 <MDIMenu>
-
-  <item zone="utilities"  title='Utilities' visible='True' active='True' sysName='utilitiesRoot' searchPlaceholder='Find a setting by name or feature..'>
-    <item title ="General System" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter"></item>
-    <item title="General Claim Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>
-    <item title="Health Claim Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc"/>
-    <item title="Life Claim Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc"/>
-    <item title="Non-Occupational Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" />
-    <item title="Property Claim Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc"/>
-    <item title="Vehicle Accident Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va"/>
-    <item title="Worker's Compensation Parameter" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
-    <item title='Payment Parameter' visible='True' active='True'  sysName='UTILITIES' sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
-  </item>
+<item zone="utilities"  title='Utilities' visible='True' active='True' sysName='utilitiesRoot' searchPlaceholder='Find a setting by name or feature..'>
+   <item title='System Parameter' visible='True' active='True' sysName='UTILITIES' sysModuleName="systemParameter" href="">
+     <item title ="General System" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter"></item>
+     <item title='Payment Parameters' visible='True' active='True'  sysName='UTILITIES'  sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
+   </item>
+   <item title='Line Of Business Parameters' visible='True' active='True' sysName='UTILITIES' sysModuleName="LobParameter" href="">
+      <item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>
+      <item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc"/>
+      <item title="Life Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc"/>
+      <item title="Non-Occupational Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimdi" params="" href="/utilities/lineofbusiness/di" />
+      <item title="Property Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimpc" params="" href="/utilities/lineofbusiness/pc"/>
+      <item title="Vehicle Accident Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va"/>
+      <item title="Worker's Compensation Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
+    </item>
+</item>
 </MDIMenu>

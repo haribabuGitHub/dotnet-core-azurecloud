@@ -136,7 +136,8 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
-            List<MenuItem> menuItemList = new List<MenuItem>();
+            List<List<MenuItem>> menuItemList = new List<List<MenuItem>>();
+            List<MenuItem> subItemList = new List<MenuItem>();
             try
             {
                 SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
@@ -157,9 +158,23 @@ namespace Claims.UtilitiesAPI.Helpers
                         item.Href = xItem.Attribute("href").Value;
                         if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
                         {
-                            menuItemList.Add(item);
+                            if (!string.IsNullOrEmpty(item.Href))
+                            {
+                                subItemList.Add(item);
+                            }
+                            else
+                            {
+                                if (subItemList != null && subItemList.Count > 0)
+                                {
+                                    menuItemList.Add(subItemList);
+                                    subItemList = new List<MenuItem>();
+                                }
+                            }
                         }
+
                     }
+
+                    menuItemList.Add(subItemList);
 
                     menu.MenuList = menuItemList;
                 }
