@@ -1,10 +1,10 @@
 <div class="card-body p-1">
   <ul class="list-unstyled mb-0" role="tablist">
     <li id="{{item.name || item.id}}" role="tab" [attr.aria-label]="item.title" class="leftMenuItem"
-      [class.highlightsection]="currentselection === item" *ngFor="let item of list  | sortBy: 'asc': 'title'"
+      [class.highlightsection]="currentselection.name === item.name" *ngFor="let item of list  | sortBy: 'asc': 'title'"
       (click)="selected(item)">
       <a href="javascript:void(0);" target="_self" class="btn-link-list"
-        [class.highlightext]="currentselection === item">{{item.title}}</a>
+        [class.highlightext]="currentselection.name === item.name">{{item.title}}</a>
     </li>
   </ul>
 </div>

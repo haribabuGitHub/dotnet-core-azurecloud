@@ -1,3 +1,4 @@
+import { MatTabGroup } from '@angular/material';
 import { MessageService } from './../../message.service';
 import { List } from 'immutable';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
@@ -768,60 +769,72 @@ export class GeneralsystemparameterService {
     }
   }
 
-  validateform(formgroup: FormGroup, resources: any): boolean {
-    let isValidForm = true;
+  validateform(formgroup: FormGroup, resources: any,
+    tabGroup?: MatTabGroup): Object {
+    let isValidFormObj = { isValidForm: true, currentSelection: {} };
     if (formgroup.controls.autoPopulateDpt.value && formgroup.controls.autoFillDpteid.value.id <= 0) {
-      this.messageService.Error(resources.msgSelectDeptForAutoPopulation.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('autoFillDpteid', tabGroup, resources);
+      this.messageService.Error(resources.msgSelectDeptForAutoPopulation.description, '', 'autoFillDpteid');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.tmEmailNotification.value > 0 && formgroup.controls.tmEmailUsersList.value.length == 0) {
-      this.messageService.Error(resources.msgselectUserFormailNotification.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('tmEmailUsersList', tabGroup, resources);
+      this.messageService.Error(resources.msgselectUserFormailNotification.description, '', 'tmEmailUsersList');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useProgressNotesUsingOutlook.value && (formgroup.controls.noteTypeForMail.value.id == undefined || formgroup.controls.noteTypeForMail.value.id <= 0)) {
-      this.messageService.Error(resources.msgnoteTypeForMail.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('noteTypeForMail', tabGroup, resources);
+      this.messageService.Error(resources.msgnoteTypeForMail.description, '', 'noteTypeForMail');
+      isValidFormObj.isValidForm = false;
     }
 
     //digital360
     if (formgroup.controls.useDigital360.value && formgroup.controls.eventTypeCode360.value.id <= 0) {
-      this.messageService.Error(resources.selecteventTypeCode360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('eventTypeCode360', tabGroup, resources);
+      this.messageService.Error(resources.selecteventTypeCode360.description, '', 'eventTypeCode360');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useDigital360.value && formgroup.controls.eventStatusCode360.value.id <= 0) {
-      this.messageService.Error(resources.selecteventStatusCode360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('eventStatusCode360', tabGroup, resources);
+      this.messageService.Error(resources.selecteventStatusCode360.description, 'eventStatusCode360');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.useDigital360.value && formgroup.controls.departmentCode360.value.id <= 0) {
-      this.messageService.Error(resources.selectdepartmentCode360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('departmentCode360', tabGroup, resources);
+      this.messageService.Error(resources.selectdepartmentCode360.description, '', 'departmentCode360');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeGC360.value.id <= 0) {
-      this.messageService.Error(resources.selectpolicyLobCodeGC360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCodeGC360', tabGroup, resources);
+      this.messageService.Error(resources.selectpolicyLobCodeGC360.description, '', 'policyLobCodeGC360');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeGC360.value.id <= 0) {
-      this.messageService.Error(resources.selectclaimTypeCodeGC360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('claimTypeCodeGC360', tabGroup, resources);
+      this.messageService.Error(resources.selectclaimTypeCodeGC360.description, '', 'claimTypeCodeGC360');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeVA360.value.id <= 0) {
-      this.messageService.Error(resources.selectpolicyLobCodeVA360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCodeVA360', tabGroup, resources);
+      this.messageService.Error(resources.selectpolicyLobCodeVA360.description, '', 'policyLobCodeVA360');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeVA360.value.id <= 0) {
-      this.messageService.Error(resources.selectclaimTypeCodeVA360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('claimTypeCodeVA360', tabGroup, resources);
+      this.messageService.Error(resources.selectclaimTypeCodeVA360.description, '', 'claimTypeCodeVA360');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useDigital360.value && formgroup.controls.claimStatusCode360.value.id <= 0) {
-      this.messageService.Error(resources.selectclaimStatusCode360.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('claimStatusCode360', tabGroup, resources);
+      this.messageService.Error(resources.selectclaimStatusCode360.description, '', 'claimStatusCode360');
+      isValidFormObj.isValidForm = false;
     }
 
     if (!formgroup.controls.useDigital360.value) {
@@ -858,17 +871,20 @@ export class GeneralsystemparameterService {
 
 
     if (formgroup.controls.useScope.value && formgroup.controls.eventTypeCode.value.id <= 0) {
-      this.messageService.Error(resources.selecteventTypeCode.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('eventTypeCode', tabGroup, resources);
+      this.messageService.Error(resources.selecteventTypeCode.description, '', 'eventTypeCode');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.useScope.value && formgroup.controls.eventStatusCode.value.id <= 0) {
-      this.messageService.Error(resources.selecteventStatusCode.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('eventStatusCode', tabGroup, resources);
+      this.messageService.Error(resources.selecteventStatusCode.description, '', 'eventStatusCode');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.useScope.value && formgroup.controls.departmentCode.value.id <= 0) {
-      this.messageService.Error(resources.selectdepartmentCode.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('departmentCode', tabGroup, resources);
+      this.messageService.Error(resources.selectdepartmentCode.description, '', 'departmentCode');
+      isValidFormObj.isValidForm = false;
     }
 
     if (!formgroup.controls.useProgressNotesUsingOutlook.value) {
@@ -900,55 +916,191 @@ export class GeneralsystemparameterService {
     }
 
     if (formgroup.controls.createClaim.value && formgroup.controls.claimLob.value == 0) {
-      this.messageService.Error(resources.selectclaimLob.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('claimLob', tabGroup, resources);
+      this.messageService.Error(resources.selectclaimLob.description, '','claimLob');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.createClaim.value && formgroup.controls.policyLobCode.value.id <= 0) {
-      this.messageService.Error(resources.selectpolicyLobCode.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCode', tabGroup, resources);
+      this.messageService.Error(resources.selectpolicyLobCode.description, 'policyLobCode');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.createClaim.value && formgroup.controls.claimTypeCode.value.id <= 0) {
-      this.messageService.Error(resources.selectclaimTypeCode.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('claimTypeCode', tabGroup, resources);
+      this.messageService.Error(resources.selectclaimTypeCode.description, '', 'claimTypeCode');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.createClaim.value && formgroup.controls.claimStatusCode.value.id <= 0) {
-      this.messageService.Error(resources.selectclaimStatusCode.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('claimStatusCode', tabGroup, resources);
+      this.messageService.Error(resources.selectclaimStatusCode.description, '', 'claimStatusCode');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliClaimUrl.value === '') {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliClaimUrl', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliClaimUrl');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliTokenUrl.value === '') {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliTokenUrl', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliTokenUrl');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliUserName.value === '') {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliUserName', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliUserName');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliPassword.value === '') {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliPassword', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliPassword');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliBankAcc.value <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliBankAcc', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliBankAcc');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliReserveType.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliReserveType', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliReserveType');
+      isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliTransType.value.id <= 0) {
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('amaliTransType', tabGroup, resources);
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliTransType');
+      isValidFormObj.isValidForm = false;
     }
 
-    return isValidForm;
+    return isValidFormObj;
+  }
+
+  tabSectionFocus = (key: string, tabGroup: MatTabGroup, resources: any) => {
+    let selectedSectionName = '';
+    let selectedSectionNameObj;
+    switch (key) {
+      case 'docAttachEmailSubjectFormat':
+        tabGroup.selectedIndex = 2;
+        selectedSectionName = 'adjtextsetting';
+        selectedSectionNameObj = this.getdDiaryTextSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'elasticSearchFileReIndexLimit':
+      case 'elasticSearchURL':
+      case 'elasticSearchUser':
+      case 'elasticSearchPWD':
+      case 'elasticIndexName':
+      case 'elasticSearchLimit':
+      case 'elasticSearchAPI':
+      case 'elasticSearchFileSize':
+      case 'elasticSearchTikaOCRUrl':
+      case 'elasticSearchTikaNonOCRUrl':
+      case 'elasticSearchFileUpdateLimit':
+        tabGroup.selectedIndex = 3;
+        selectedSectionName = 'documentsettingmodule';
+        selectedSectionNameObj = this.getclaimModuleSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'xybionMBRBankAccXyb':
+      case 'xybionMBRURL':
+      case 'xybionMBRUserName':
+      case 'xybionMBRPassword':
+      case 'xybionMBRDownloadStatus':
+      case 'xybionMBRUploadStatus':
+      case 'xybionDocumentBaseUrl':
+      case 'xybionDocumentPassword':
+      case 'xybionDocumentQuery':
+      case 'xybionDocumentRootFolder':
+      case 'xybionTPIName':
+      case 'xybionDocumentUserName':
+      case 'xybionThirdPartIdentifier':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'xybionsettingmodule';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'vpapiurl':
+      case 'vpAuthToken':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'viewpostmodule';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'cdtIntegrationURL':
+        tabGroup.selectedIndex = 3;
+        selectedSectionName = 'claimdesktop';
+        selectedSectionNameObj = this.getclaimModuleSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'odgrtwapiurl':
+      case 'odgrtwAuthToken':
+      case 'odgrcapiurl':
+      case 'odgrcauthtoken':
+      case 'odgrmturl':
+      case 'odgmtUserName':
+      case 'odgmtPwd':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'odgmodule';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'digital360Url':
+      case 'digital360UserId':
+      case 'digital360Password':
+      case 'digital360OrganizationId':
+      case 'digital360TemplateId':
+      case 'eventTypeCode360':
+      case 'eventStatusCode360':
+      case 'departmentCode360':
+      case 'policyLobCodeGC360':
+      case 'claimTypeCodeGC360':
+      case 'policyLobCodeVA360':
+      case 'claimTypeCodeVA360':
+      case 'claimStatusCode360':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'digital360module';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'scopeUrl':
+      case 'eventTypeCode':
+      case 'eventStatusCode':
+      case 'departmentCode':
+      case 'claimLob':
+      case 'policyLobCode':
+      case 'claimTypeCode':
+      case 'claimStatusCode':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'scopemodule';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'autoFillDpteid':
+        tabGroup.selectedIndex = 0;
+        selectedSectionName = 'claimsetting';
+        selectedSectionNameObj = this.getsystemSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'premonitionAppURL':
+      case 'premonitionTPInd':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'premonitionsettingmodule';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) {  return  obj.name === selectedSectionName; });
+        break;
+      case 'amaliClaimUrl':
+      case 'amaliTokenUrl':
+      case 'amaliUserName':
+      case 'amaliPassword':
+      case 'amaliBankAcc':
+      case 'amaliReserveType':
+      case 'amaliTransType':
+      case 'amaliReserveSubType':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'amalimodule';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'noteTypeForMail':
+        tabGroup.selectedIndex = 2;
+        selectedSectionName = 'noteSetting';
+        selectedSectionNameObj = this.getdDiaryTextSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+    }
+
+    return selectedSectionNameObj;
   }
 
 }

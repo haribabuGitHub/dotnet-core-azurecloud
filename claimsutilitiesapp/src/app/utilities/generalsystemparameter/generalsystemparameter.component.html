@@ -1,7 +1,6 @@
 <modal-form [formName]="claimsForm">
   <div style="padding: 1.2em;" class="content_wrapper container-fluid" style="margin: 0px;padding: 0px;height: 100%;"
-  [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig"
-  [scrollToFirstMarked]="true">
+    [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
     <div class="header">
       <div id="header1" tabindex="" class="iconPostionLft" role="heading"
         [attr.aria-label]="resources | resource: 'lblGenSysHeading'">
@@ -12,24 +11,24 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
+    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll"
+      (selectedTabChange)="tabSelection($event)">
       <mat-tab name="claims" [attr.aria-label]="resources | resource: 'lblTabSysSettings'">
         <ng-template mat-tab-label>
           <mat-icon style="margin-right: 10px;">
             settings_system_daydream</mat-icon> {{resources | resource: 'lblTabSysSettings'}}
           <a target="_self" (click)="changedisplay()">
             <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
-               </mat-icon>
-
+            </mat-icon>
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
-            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="systemSectionList"
-                [currentselection]="systemSectionList[0]" (selectEvent)="selectedSection($event)"></app-list>
+              <app-list [(currentselection)]="currentSelectionSection" [list]="systemSectionList"
+                [(currentselection)]="systemSectionList[0]" (selectEvent)="selectedSection($event)"></app-list>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -98,11 +97,11 @@
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
-            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="employeeSectionList"
+              <app-list [(currentselection)]="currentSelectionSection" [list]="employeeSectionList"
                 (selectEvent)="selectedSection($event)"></app-list>
             </div>
           </div>
@@ -137,11 +136,11 @@
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
-            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="diaryTextSectionList"
+              <app-list [(currentselection)]="currentSelectionSection" [list]="diaryTextSectionList"
                 (selectEvent)="selectedSection($event)"></app-list>
             </div>
           </div>
@@ -179,11 +178,11 @@
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
-            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card claims-content-section card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="assureClaimModuleSectionList"
+              <app-list [(currentselection)]="currentSelectionSection" [list]="assureClaimModuleSectionList"
                 (selectEvent)="selectedSection($event)"></app-list>
             </div>
           </div>
@@ -313,12 +312,12 @@
           </a>
         </ng-template>
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
-            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
+            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="thirdPartySectionList"
-                [currentselection]="thirdPartySectionList.get(0)" (selectEvent)="selectedSection($event)"></app-list>
+              <app-list [(currentselection)]="currentSelectionSection" [list]="thirdPartySectionList"
+                (selectEvent)="selectedSection($event)"></app-list>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">

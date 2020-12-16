@@ -1,3 +1,4 @@
+import { MatTabGroup } from '@angular/material';
 import { MessageService } from './../../message.service';
 import { ConfirmationDialogService } from 'dxc-claims-lib';
 import { ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
@@ -45,7 +46,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
-
+  @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
 
   public claimsForm: FormGroup;
 
@@ -76,22 +77,36 @@ export class GeneralsystemparameterComponent implements OnInit {
   submit = (action) => {
     if (this.claimsForm.dirty) {
       if (this.claimsForm.invalid) {
-        Object.keys(this.claimsForm.controls).forEach((key) => {
-          if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
-            if (this.claimsForm.controls[key].errors.required) {
+        const controlKeys = Object.keys(this.claimsForm.controls);
+        // // Object.keys(this.claimsForm.controls).forEach((key) => {
+
+        // // });
+
+        for (let i = 0; i < controlKeys.length; i++) {
+          if (this.claimsForm.controls[controlKeys[i]].status !== 'VALID'
+            && this.claimsForm.controls[controlKeys[i]].errors != null) {
+            console.log(this.claimsForm.controls[controlKeys[i]]['options']);
+            if (this.claimsForm.controls[controlKeys[i]].errors.required) {
               this.isformValid = false;
+              this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);
+              const currentTabSelection = this.helper.tabSectionFocus(controlKeys[i], this.tabGroup, this.resources);
+              setTimeout(() => {
+                this.currentSelectionSection = currentTabSelection;
+                this.selectedSectionName = currentTabSelection.name;
+              }, 100);
+              return false;
+              break;
             }
           }
-        });
-
-        if (!this.isformValid) {
-          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-          return false;
         }
       }
 
-      const isValidForm = this.helper.validateform(this.claimsForm, this.resources);
-      if (!isValidForm) {
+      const isValidFormObj: any = this.helper.validateform(this.claimsForm, this.resources, this.tabGroup);
+      if (!isValidFormObj.isValidForm) {
+        setTimeout(() => {
+          this.currentSelectionSection = isValidFormObj.currentSelection;
+          this.selectedSectionName = isValidFormObj.currentSelection.name;
+        }, 100);
         return false;
       }
 
