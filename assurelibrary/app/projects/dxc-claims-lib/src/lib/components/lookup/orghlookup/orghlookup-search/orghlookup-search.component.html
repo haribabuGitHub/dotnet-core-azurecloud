@@ -11,9 +11,9 @@
     </div>
     <div class="row">
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblDefaultExpansion.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblDefaultExpansion" [text]="resource?.lblDefaultExpansion.description"></dxc-claims-label>
         <div>
-          <dxc-claims-dropdown labelPosition="after" [value]="defaultOrghLevel" [options]="orghLevel"
+          <dxc-claims-dropdown arialabelledby="lbl_lblDefaultExpansion" labelPosition="after" [value]="defaultOrghLevel" [options]="orghLevel"
             (onChange)="controlEvent('defaultorghlevel', $event)" [disabled]="defaultOrghLevelDisabled">
           </dxc-claims-dropdown>
         </div>
@@ -26,24 +26,24 @@
     </div>
     <div class="row">
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblSearchSelectedBranch.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblSearchSelectedBranch" [text]="resource?.lblSearchSelectedBranch.description"></dxc-claims-label>
         <div>
-          <dxc-claims-checkbox labelPosition="after" [(checked)]="searchSpecificBranch"
+          <dxc-claims-checkbox arialabelledby="lbl_lblSearchSelectedBranch"  labelPosition="after" [(checked)]="searchSpecificBranch"
             (OnChange)="controlEvent('searchSpecificBranch', $event)" [disabled]="searchSpecificBranchDisabled">
           </dxc-claims-checkbox>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblFilterEffectiveDate.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblFilterEffectiveDate" [text]="resource?.lblFilterEffectiveDate.description"></dxc-claims-label>
         <div>
-          <dxc-claims-checkbox labelPosition="after" [(checked)]="sChkFilter">
+          <dxc-claims-checkbox arialabelledby="lbl_lblFilterEffectiveDate" labelPosition="after" [(checked)]="sChkFilter">
           </dxc-claims-checkbox>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblSearchSpecific.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblSearchSpecific" [text]="resource?.lblSearchSpecific.description"></dxc-claims-label>
         <div>
-          <dxc-claims-dropdown labelPosition="after" [value]="orghLevelSearch" (onChange)="orghLevelSearchFn($event)"
+          <dxc-claims-dropdown arialabelledby="lbl_lblSearchSpecific" labelPosition="after" [value]="orghLevelSearch" (onChange)="orghLevelSearchFn($event)"
             [options]="orghLevel" [disabled]="orghLevelSearchDisabled">
           </dxc-claims-dropdown>
         </div>
@@ -51,15 +51,15 @@
     </div>
     <div class="row">
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblSearchString.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblSearchString" [text]="resource?.lblSearchString.description"></dxc-claims-label>
         <div>
-          <dxc-claims-textinput size="fillParent" [(value)]="textSearch"></dxc-claims-textinput>
+          <dxc-claims-textinput arialabelledby="lbl_lblSearchString" size="fillParent" [(value)]="textSearch"></dxc-claims-textinput>
         </div>
       </div>
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblCity.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblCity" [text]="resource?.lblCity.description"></dxc-claims-label>
         <div>
-          <dxc-claims-textinput size="fillParent" [(value)]="orghCity"></dxc-claims-textinput>
+          <dxc-claims-textinput arialabelledby="lbl_lblCity" size="fillParent" [(value)]="orghCity"></dxc-claims-textinput>
         </div>
       </div>
       <div class="form-group col-md-3">
@@ -72,9 +72,9 @@
         </div>
       </div>
       <div class="form-group col-md-3">
-        <dxc-claims-label [text]="resource?.lblZipCode.description"></dxc-claims-label>
+        <dxc-claims-label id="lbl_lblZipCode" [text]="resource?.lblZipCode.description"></dxc-claims-label>
         <div>
-          <dxc-claims-textinput [(value)]="orghZipCode"></dxc-claims-textinput>
+          <dxc-claims-textinput arialabelledby="lbl_lblZipCode" [(value)]="orghZipCode"></dxc-claims-textinput>
         </div>
       </div>
     </div>
