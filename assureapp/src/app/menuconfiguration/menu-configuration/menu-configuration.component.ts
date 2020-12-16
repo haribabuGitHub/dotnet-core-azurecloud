@@ -16,8 +16,6 @@ import { Subscription } from 'rxjs';
 export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
   utMenuResources = List<[]>();
-  utSystemParametersResources = List<[]>();
-  utLobParametersResources = List<[]>();
   txtSearch = '';
   sizeIndicate;
   @Output() clickEvent = new EventEmitter<any>();
