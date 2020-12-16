@@ -136,7 +136,7 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
-            List<MenuItem> menuItemList = new List<MenuItem>();
+            List<MenuItem> menuItems = new List<MenuItem>();
             try
             {
                 SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
@@ -146,22 +146,30 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 if (element != null)
                 {
+                    MenuItem lastMenuItem = new MenuItem();
                     foreach (XNode x in element)
                     {
                         MenuItem item = new MenuItem();
                         XElement xItem = (XElement)x;
                         item.Title = xItem.Attribute("title").Value;
                         item.Visible = xItem.Attribute("visible").Value;
+                        item.IconName = xItem.Attribute("iconName")?.Value;
                         item.SystemName = xItem.Attribute("sysName").Value;
-                        item.SystemModuleName = xItem.Attribute("sysModuleName").Value;
+                        item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
                         item.Href = xItem.Attribute("href").Value;
-                        if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                        if (string.IsNullOrEmpty(item.Href))
                         {
-                            menuItemList.Add(item);
+                            item.SubMenu = new List<MenuItem>();
+                            lastMenuItem = item;
+                            menuItems.Add(item);
+                        }
+                        else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                        {
+                             lastMenuItem.SubMenu.Add(item);
                         }
                     }
 
-                    menu.MenuList = menuItemList;
+                    menu.MenuList = menuItems.Where(x => x.SubMenu.Count > 0).ToList();
                 }
 
                 menuList.Embedded = menu;
