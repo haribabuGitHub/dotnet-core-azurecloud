@@ -696,6 +696,33 @@ namespace Claims.UtilitiesAPI.Helpers
             return lstItem;
         }
 
+        internal List<IDictionary<string, object>> GetChkEftDateList(IDictionary<string, object> resoureItem)
+        {
+            var filteredResoureItem = resoureItem.Where(x => x.Key.Contains("eftChkDate")).ToDictionary(x => x.Key, x => x.Value);
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            dynamic objItem = null;
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "eftChkDate_TransDate":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "eftChkDate_ActualDate":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            return lstItem;
+        }
         /// <summary>
         ///  ClearSysSettings.
         /// </summary>

@@ -70,3 +70,7 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,printerList:option1,13,-- Please Select --,,,csc)]
 ;Lob Parameter Setup
 
+;Payment Parameter Setup
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(576,0,1033,eftChkDate_TransDate,13,Transaction Date,,,csc,,)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(576,0,1033,eftChkDate_ActualDate,13,Check Printing Date,,,csc,,)]
+;Payment Parameter Setup

@@ -11,6 +11,7 @@ export class PaymentParameterService {
     private claimsForm: FormGroup;
     private dupCriteriaList:List<any> =  List<any>();
     private orgLevelList:List<any> =  List<any>();
+    private eftCheckDateList:List<any> =  List<any>();
     private timeFrameList:List<any> =  List<any>();
     private printerList:List<any> =  List<any>();
     private printerPaperBinList:List<any> =  List<any>();
@@ -36,6 +37,15 @@ export class PaymentParameterService {
     set orgLevelOptions(val: List<any>) {
         this.orgLevelList = val
     }
+
+
+    get eftLevelOptions() {
+        return this.eftCheckDateList;
+    }
+    set eftLevelOptions(val: List<any>) {
+        this.eftCheckDateList = val
+    }
+
 
     get orgBillReviewFeeOptions() {
         return this.orgBillReviewFeeList;
@@ -124,6 +134,8 @@ export class PaymentParameterService {
             dupCriteria: [0],
             dupCriteriaList: [[{}]],
             preCheckOrgLevel: [0],
+            iPrintCheckEFTDate: [0],
+            eftCheckDateList: [[{}]],
             orgLevelList: [[{ value: 0, label: '' }]],
             orgBillReviewFeeList:[[{value: 0, label: ''}]],
             lssPaymentsOnHOLD: [false],

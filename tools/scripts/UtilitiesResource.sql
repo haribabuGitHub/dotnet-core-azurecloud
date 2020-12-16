@@ -478,6 +478,9 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingPassword,0,Password,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClock,0,Clock,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblRemoveBtn,0,Remove,,,csc,,)]
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(576,0,1033,lblEftCheckDate,0,Check Date on EFT Payments,,,csc,,)]
+
 ;apawar25 END 
 
 

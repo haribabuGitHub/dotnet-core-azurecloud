@@ -84,6 +84,14 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         public int PrinterId { get; set; }
 
+
+        /// <summary>
+        /// Gets or sets the check Date.
+        /// </summary>
+        /// <value>
+        ///   The Check date List.
+        /// </value>
+        public List<IDictionary<string, object>> EftCheckDateList { get; set; }
         /// <summary>
         /// Gets or sets the PrinterList.
         /// </summary>
@@ -268,6 +276,15 @@ namespace Claims.UtilitiesAPI.Models
         [Mapping(rmARef = "/Instance/Document/form/control[@name='PreCheckOrgLvl']")]
         public int PreCheckOrgLevel { get; set; }
 
+        /// <summary>
+        /// Gets or sets Eft the Date .
+        /// </summary>
+        /// <value>
+        ///   .
+        /// </value>
+
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='ddlEftPrintDate']")]
+        public int iPrintCheckEFTDate { get; set; }
         /// <summary>
         /// Gets or sets the OrgLevel List.
         /// </summary>
