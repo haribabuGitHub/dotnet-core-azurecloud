@@ -383,7 +383,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   
   deleteRow = (row) => {
     const options = {
-      title: this.config.configservice.Resource.deleteTitle,
+      title: this.config.configservice.Resource.confirmation,
       message: (this.parentForm.dirty && this.deleteRequest) ? this.config.configservice.Resource.crudGridDeleteSaveMsg : this.config.configservice.Resource.confirmDeleteMsg,
       cancelText: this.config.configservice.Resource.cancelButtonText,
       confirmText: this.config.configservice.Resource.confirmTitle
