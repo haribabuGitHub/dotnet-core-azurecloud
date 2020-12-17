@@ -133,6 +133,7 @@ namespace Claims.Application.RMUtilities
             {"RmxVPEnable","RMX_VP_ENABLE" },
             {"PrintAdjusterOnStub", "PRINT_ADJ_ON_STUB"},
             {"ClearEftPymt", "CLEAR_EFT_PYMT"},
+            {"EftPrintDate", "CHK_EFT_PYMT_DATE"},
         };
 
         /// <summary>
@@ -392,6 +393,7 @@ namespace Claims.Application.RMUtilities
             bool isSuccess = false;
             int attachEOBToClaim = 0;
             int orderBankAccount = 0;
+            int printCheckEFTDate = 0;
             try
 			{
 				Get();
@@ -413,7 +415,7 @@ namespace Claims.Application.RMUtilities
                     GetPrintDistributionDetails(XMLDoc, objCache);
 
                     sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT MAX_PAYEES, DUP_NUM_DAYS,CHECK_PAPER_BIN,EOB_PAPER_BIN,PRINTER_NAME,CHECK_TO_FILE,DUP_PAY_CRITERIA,DUPLICATE_FLAG,DIRECT_TO_PRINTER,PRT_PAYEE_EOB,PRT_EOB_DESC,PRT_CLMNT_EOB,DAYS_FOR_APPROVAL,HOURS_FOR_APPROVAL,DAYS_APP_RESERVES,HOURS_APP_RESERVES,DISABLE_EMAIL_NOTIFY_FOR_SUPV,DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_PYMT,PRE_CHK_ORG_LEVEL,SCH_DATE_AUTOCHECK,SCH_DATE_NONOCC_PMT,SCH_DATE_COMBINED_PMT,WEEKEND_SCHEDULE,USE_SUP_APP_PAYMENTS,ALLOW_SUP_GRP_APPROVE,ALLOW_SUP_GRP_APPROVE_RSV,USE_HOLD_RESERVES,EOB_DESC_NEXT,ENABLE_EMAIL_NOTIFY_FOR_CR,ENABLE_DIARY_NOTIFY_FOR_CR,USE_HOLD_INCURRED_LIMITS, DEF_DSTRBN_TYPE_CODE,DISABLE_DIARY_NOTIFY_APPROVAL, ZERO_ESCALATION_FUNDS, ZERO_ESCALATION_RESERVES, ATTACH_EOB_TO_CLAIM FROM CHECK_OPTIONS ");
+                    sbSql.Append(" SELECT MAX_PAYEES, DUP_NUM_DAYS,CHECK_PAPER_BIN,EOB_PAPER_BIN,PRINTER_NAME,CHECK_TO_FILE,DUP_PAY_CRITERIA,DUPLICATE_FLAG,DIRECT_TO_PRINTER,PRT_PAYEE_EOB,PRT_EOB_DESC,PRT_CLMNT_EOB,DAYS_FOR_APPROVAL,HOURS_FOR_APPROVAL,DAYS_APP_RESERVES,HOURS_APP_RESERVES,DISABLE_EMAIL_NOTIFY_FOR_SUPV,DISABLE_DIARY_NOTIFY_FOR_SUPV,DISABLE_EMAIL_NOTIFY_FOR_PYMT,PRE_CHK_ORG_LEVEL,SCH_DATE_AUTOCHECK,SCH_DATE_NONOCC_PMT,SCH_DATE_COMBINED_PMT,WEEKEND_SCHEDULE,USE_SUP_APP_PAYMENTS,ALLOW_SUP_GRP_APPROVE,ALLOW_SUP_GRP_APPROVE_RSV,USE_HOLD_RESERVES,EOB_DESC_NEXT,ENABLE_EMAIL_NOTIFY_FOR_CR,ENABLE_DIARY_NOTIFY_FOR_CR,USE_HOLD_INCURRED_LIMITS, DEF_DSTRBN_TYPE_CODE,DISABLE_DIARY_NOTIFY_APPROVAL, ZERO_ESCALATION_FUNDS, ZERO_ESCALATION_RESERVES, ATTACH_EOB_TO_CLAIM,CHK_EFT_PYMT_DATE FROM CHECK_OPTIONS ");
 
 
                     using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
@@ -433,7 +435,7 @@ namespace Claims.Application.RMUtilities
                             checkToFile = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_TO_FILE"), m_clientId);
                             dupPayCriteria = Conversion.ConvertObjToInt(objRead.GetValue("DUP_PAY_CRITERIA"), m_clientId);
                             preCheckOrgLvl = Conversion.ConvertObjToInt(objRead.GetValue("PRE_CHK_ORG_LEVEL"), m_clientId);
-
+                            printCheckEFTDate = Conversion.ConvertObjToInt(objRead.GetValue("CHK_EFT_PYMT_DATE"), m_clientId);
                             dupFlag = Conversion.ConvertObjToInt(objRead.GetValue("DUPLICATE_FLAG"), m_clientId);
                             hoursApproval = Conversion.ConvertObjToInt(objRead.GetValue("HOURS_FOR_APPROVAL"), m_clientId);
                             daysApproval = Conversion.ConvertObjToInt(objRead.GetValue("DAYS_FOR_APPROVAL"), m_clientId);
@@ -513,6 +515,16 @@ namespace Claims.Application.RMUtilities
                     {
                         p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']").InnerText = preCheckOrgLvl.ToString();
                     }
+                    
+                      
+                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']");
+                    if (printCheckEFTDate != 0)
+                 {
+                    p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']").InnerText = printCheckEFTDate.ToString();
+                 }
+               
+
+
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationFunds']");
                     objNode.InnerText = (zeroEscalationFunds == 1 || zeroEscalationFunds == -1) ? "True" : "False";
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeIntervalAppRes']");
@@ -1456,6 +1468,17 @@ namespace Claims.Application.RMUtilities
                     DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
                     objCommand.Parameters.Clear();
                     dictParams.Clear();
+                     
+                    objNode = XMLDoc.SelectSingleNode("//form/control[@name='ddlEftPrintDate']");
+
+                    sql = string.Format("UPDATE CHECK_OPTIONS SET Chk_EFT_PYMT_DATE={0}", "~Chk_EFT_PYMT_DATE~");
+                    dictParams.Add("Chk_EFT_PYMT_DATE", objNode.InnerText);
+                    objCommand.CommandText = sql;
+                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
+                    objCommand.Parameters.Clear();
+                    dictParams.Clear();
+
+                
                     //objNode = XMLDoc.SelectSingleNode("//form/control[@name='PolicylevelAccountforLSSpayments']");
                     //sql = string.Format("UPDATE CHECK_OPTIONS SET POL_LVL_ACC_FOR_LSSPMT={0}", "~POL_LVL_ACC_FOR_LSSPMT~");
                     //dictParams.Add("POL_LVL_ACC_FOR_LSSPMT", objNode.InnerText);

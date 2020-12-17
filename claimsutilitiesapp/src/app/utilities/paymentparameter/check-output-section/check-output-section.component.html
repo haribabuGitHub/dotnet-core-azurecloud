@@ -44,6 +44,14 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
+        <div class="col-md-4">
+            <dxc-claims-label [text]="resources | resource: 'lblEftCheckDate'" id="lbl_ddlEftPrintDate"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="eftCheckDateList" formControlName="printCheckEFTDate" id="printCheckEFTDate" arialabelledby="lbl_ddlEftPrintDate">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+      
     </div>
     <div class="row mt-4">
         <div class="ml-5 mb-4 link--btn-next">

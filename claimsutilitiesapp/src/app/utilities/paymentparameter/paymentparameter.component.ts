@@ -121,6 +121,7 @@ export class PaymentparameterComponent implements OnInit {
     this.helper.printerOptions = response.printerList;
     this.helper.timeFrameOptions = response.timeFrameList;
     this.helper.orgLevelOptions = response.orgLevelList;
+    this.helper.eftLevelOptions = response.eftCheckDateList;
     this.helper.duplicateCriteriaOptions = response.dupCriteriaList;
     this.helper.scheduleCheckOptions = response.schedulecheckList;
     this.helper.printCheckOptions = response.printCheckList;
