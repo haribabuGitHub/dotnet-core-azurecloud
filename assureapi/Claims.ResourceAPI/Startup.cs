@@ -3,19 +3,19 @@
 // </copyright>
 namespace Claims.ResourceAPI
 {
-    using Claims.ResourceAPI.Handlers;
+    using Claims.Core.Handlers;
+    using Claims.Core.Installers;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
 
     /// <summary>
-    /// Startup class.
+    /// The startup class.
     /// </summary>
     public class Startup
     {
@@ -37,33 +37,21 @@ namespace Claims.ResourceAPI
         public IConfiguration Configuration { get; }
 
         /// <summary>
-        /// Configures the services.
+        /// This method gets called by the runtime. Use this method to add services to the container.
+        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         /// </summary>
-        /// <param name="services">The services.</param>
+        /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.ConfigureServices(this.Configuration);
             services.AddTransient<IResources, ResourceProvider>();
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-            services.SetupJWTServices(this.Configuration);
-            services.AddControllers().AddNewtonsoftJson();
-
-            services.AddCors(options =>
-            {
-                options.AddDefaultPolicy(policy =>
-                {
-                    policy.AllowAnyOrigin();
-                    policy.AllowAnyMethod();
-                    policy.AllowAnyHeader();
-                });
-            });
+            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
         /// <summary>
-        /// Configures the specified application.
+        /// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         /// </summary>
-        /// <param name="app">The application.</param>
-        /// <param name="env">The env.</param>
+        /// <param name="app">The application builder application.</param>
+        /// <param name="env">The web host environment.</param>
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -80,6 +68,7 @@ namespace Claims.ResourceAPI
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

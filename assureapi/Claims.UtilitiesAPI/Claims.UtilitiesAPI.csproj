@@ -2,8 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <UserSecretsId>0ce46fa2-25d7-4912-aa62-d41ae69414e0</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,8 +15,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="ConnectionStringProvider.cs" />
+    <Compile Remove="Handlers\ExceptionHandler.cs" />
+    <Compile Remove="MTConnectionStringProvider.cs" />
+    <Compile Remove="ServiceConfiguration.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
     <PackageReference Include="Serilog.AspNetCore" Version="3.2.0" />
     <PackageReference Include="Serilog.Enrichers.Environment" Version="2.1.3" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="3.1.0" />
@@ -39,6 +43,7 @@
     <ProjectReference Include="..\BusinessAdaptorLayer\Claims.BusinessAdaptor.RMUtilities\Claims.BusinessAdaptor.RMUtilities.csproj" />
     <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>

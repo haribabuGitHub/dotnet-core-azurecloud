@@ -6,7 +6,7 @@ EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
-COPY ["OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj", "OrganisationHierarchyAPI/"]
+COPY ["organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj", "organisationhierarchyapi/"]
 COPY ["Claims.Common/Claims.Common.csproj", "Claims.Common/"]
 COPY ["Claims.ExceptionTypes/Claims.ExceptionTypes.csproj", "Claims.ExceptionTypes/"]
 COPY ["Claims.Db/Claims.Db.csproj", "Claims.Db/"]
@@ -21,9 +21,9 @@ COPY ["Claims.JwtAuthenticator/Claims.JwtAuthenticator.csproj", "Claims.JwtAuthe
 COPY ["Claims.Security/Claims.Security.csproj", "Claims.Security/"]
 COPY ["Claims.Common.Cache/Claims.Common.Cache.csproj", "Claims.Common.Cache/"]
 COPY ["Claims.Settings/Claims.Settings.csproj", "Claims.Settings/"]
-RUN dotnet restore "OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj"
+RUN dotnet restore "organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj"
 COPY . .
-WORKDIR "/src/OrganisationHierarchyAPI"
+WORKDIR "/src/organisationhierarchyapi"
 RUN dotnet build "Claims.OrganisationHierarchyAPI.csproj" -c Release -o /app/build
 
 FROM build AS publish

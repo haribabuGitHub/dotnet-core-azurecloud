@@ -1,5 +1,7 @@
 namespace Claims.UtilitiesAPI
 {
+    using Claims.Core.Handlers;
+    using Claims.Core.Installers;
     using Claims.UtilitiesAPI.Handlers;
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
@@ -11,41 +13,45 @@ namespace Claims.UtilitiesAPI
     using Microsoft.Extensions.Hosting;
     using Serilog;
 
+    /// <summary>
+    /// The startup class.
+    /// </summary>
     public class Startup
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Startup"/> class.
+        /// </summary>
+        /// <param name="configuration">The configuration.</param>
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
+            this.Configuration = configuration;
         }
 
+        /// <summary>
+        /// Gets the configuration.
+        /// </summary>
+        /// <value>
+        /// The configuration.
+        /// </value>
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
+        /// <summary>
+        /// This method gets called by the runtime. Use this method to add services to the container.
+        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
+        /// </summary>
+        /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.ConfigureServices(this.Configuration);
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-            services.SetupJWTServices(this.Configuration);
-            services.AddControllers().AddNewtonsoftJson();
-
-            services.AddCors(options =>
-            {
-                // this defines a CORS policy called "default"
-                options.AddDefaultPolicy(policy =>
-                {
-                    policy.AllowAnyOrigin();
-                    policy.AllowAnyMethod();
-                    policy.AllowAnyHeader();
-                });
-            });
-
-            // As always, handlers must be provided for the requirements of the authorization policies
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
-            services.AddHttpContextAccessor();
+            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        /// <summary>
+        /// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        /// </summary>
+        /// <param name="app">The application builder application.</param>
+        /// <param name="env">The web host environment.</param>
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -55,11 +61,14 @@ namespace Claims.UtilitiesAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
+
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+
+            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

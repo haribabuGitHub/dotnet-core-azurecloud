@@ -6,8 +6,9 @@
 namespace Claims.CodesAPI
 {
     using Claims.Application.CodeList.CodesManager;
-    using Claims.CodesAPI.Handlers;
     using Claims.CodesAPI.UserGroupList;
+    using Claims.Core.Handlers;
+    using Claims.Core.Installers;
     using Claims.Models;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -18,62 +19,44 @@ namespace Claims.CodesAPI
     using Serilog;
 
     /// <summary>
-    /// Startup.
+    /// The startup class.
     /// </summary>
     public class Startup
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="Startup"/> class.
-        /// Startup.
         /// </summary>
-        /// <param name="configuration">configuration.</param>
+        /// <param name="configuration">The configuration.</param>
         public Startup(IConfiguration configuration)
         {
             this.Configuration = configuration;
         }
 
         /// <summary>
-        /// Gets Configuration.
+        /// Gets the configuration.
         /// </summary>
+        /// <value>
+        /// The configuration.
+        /// </value>
         public IConfiguration Configuration { get; }
 
         /// <summary>
-        /// Gets Configuration Root.
+        /// This method gets called by the runtime. Use this method to add services to the container.
+        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         /// </summary>
-        public IConfigurationRoot ConfigurationRoot { get; }
-
-        // This method gets called by the runtime. Use this method to add services to the container.
-
-        /// <summary>
-        /// Configure Services.
-        /// </summary>
-        /// <param name="services">services.</param>
+        /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers().AddNewtonsoftJson();
             services.AddTransient<ICodesListManager, CodesListManager>();
             services.AddTransient<IUsersGroups, UsersGroups>();
-            services.ConfigureServices(this.Configuration);
-            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-            services.SetupJWTServices(this.Configuration);
-            services.AddCors(options =>
-            {
-                options.AddDefaultPolicy(policy =>
-                {
-                    policy.AllowAnyOrigin();
-                    policy.AllowAnyMethod();
-                    policy.AllowAnyHeader();
-                });
-            });
+            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-
         /// <summary>
-        /// Configure.
+        /// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         /// </summary>
-        /// <param name="app">app.</param>
-        /// <param name="env">env.</param>
+        /// <param name="app">The application builder application.</param>
+        /// <param name="env">The web host environment.</param>
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -83,12 +66,14 @@ namespace Claims.CodesAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
-            app.UseSerilogRequestLogging();
+
             app.UseHttpsRedirection();
+            app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

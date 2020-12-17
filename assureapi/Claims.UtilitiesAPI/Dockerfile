@@ -3,6 +3,7 @@
 FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
 WORKDIR /app
 EXPOSE 80
+EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
@@ -13,21 +14,20 @@ COPY ["Claims.Db/Claims.Db.csproj", "Claims.Db/"]
 COPY ["Claims.Security.Encryption/Claims.Security.Encryption.csproj", "Claims.Security.Encryption/"]
 COPY ["Claims.Common.RMConfigurator/Claims.Common.RMConfigurator.csproj", "Claims.Common.RMConfigurator/"]
 COPY ["Claims.Cache/Claims.Cache.csproj", "Claims.Cache/"]
-COPY ["Claims.Models/Claims.Models.csproj", "Claims.Models/"]
+COPY ["Claims.Model/Claims.Model.csproj", "Claims.Model/"]
 COPY ["Claims.Common.Globalization/Claims.Common.Globalization.csproj", "Claims.Common.Globalization/"]
 COPY ["Claims.Common.TempStorageSolution/Claims.Common.TempStorageSolution.csproj", "Claims.Common.TempStorageSolution/"]
+COPY ["Claims.Models/Claims.Models.csproj", "Claims.Models/"]
 COPY ["BusinessAdaptorLayer/Claims.BusinessAdaptor.RMUtilities/Claims.BusinessAdaptor.RMUtilities.csproj", "BusinessAdaptorLayer/Claims.BusinessAdaptor.RMUtilities/"]
 COPY ["ApplicationLayer/RMUtilities/Claims.Application.RMUtilities.csproj", "ApplicationLayer/RMUtilities/"]
-COPY ["Claims.Common.Financials/Claims.Common.Financials.csproj", "Claims.Common.Financials/"]
-COPY ["Claims.Common.Cache/Claims.Common.Cache.csproj", "Claims.Common.Cache/"]
-COPY ["Claims.Settings/Claims.Settings.csproj", "Claims.Settings/"]
 COPY ["ApplicationLayer/Claims.Application.AdminTracking/Claims.Application.AdminTracking.csproj", "ApplicationLayer/Claims.Application.AdminTracking/"]
-COPY ["Claims.Security/Claims.Security.csproj", "Claims.Security/"]
 COPY ["ApplicationLayer/Claims.Application.FileStorage/Claims.Application.FileStorage.csproj", "ApplicationLayer/Claims.Application.FileStorage/"]
 COPY ["ApplicationLayer/PolicySystemInterface/Claims.Application.PolicySystemInterface.csproj", "ApplicationLayer/PolicySystemInterface/"]
 COPY ["ApplicationLayer/Claims.Application.SecurityManagement/Claims.Application.SecurityManagement.csproj", "ApplicationLayer/Claims.Application.SecurityManagement/"]
 COPY ["BusinessAdaptorLayer/Claims.BusinessAdaptor.Common/Claims.BusinessAdaptor.Common.csproj", "BusinessAdaptorLayer/Claims.BusinessAdaptor.Common/"]
 COPY ["Claims.JwtAuthenticator/Claims.JwtAuthenticator.csproj", "Claims.JwtAuthenticator/"]
+COPY ["Claims.Common.Cache/Claims.Common.Cache.csproj", "Claims.Common.Cache/"]
+COPY ["Claims.Security/Claims.Security.csproj", "Claims.Security/"]
 RUN dotnet restore "Claims.UtilitiesAPI/Claims.UtilitiesAPI.csproj"
 COPY . .
 WORKDIR "/src/Claims.UtilitiesAPI"
