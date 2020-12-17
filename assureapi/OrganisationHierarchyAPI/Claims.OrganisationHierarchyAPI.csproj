@@ -3,10 +3,25 @@
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <UserSecretsId>ac0dca6c-d73d-4cf1-afef-afbca4149dc1</UserSecretsId>
+    <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <OutputPath></OutputPath>
+  </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Handlers\**" />
+    <Content Remove="Handlers\**" />
+    <EmbeddedResource Remove="Handlers\**" />
+    <None Remove="Handlers\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="connectionstringprovider.cs" />
+    <Compile Remove="mtconnectionstringprovider.cs" />
+    <Compile Remove="ServiceConfiguration.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
@@ -25,6 +40,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
     <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
     <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />

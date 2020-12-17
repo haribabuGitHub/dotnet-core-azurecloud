@@ -33,7 +33,13 @@ export class AppInitializer {
         SERVER: {
           RMUISERVER: result[0].RMUISERVER + '/RiskmasterUI',
           RMASERVER: result[0].RMASERVER + '/riskmasterapi',
-          CLAIMSROOTURI: (result[0].CLAIMSROOTURI + (result[0].CLAIMSROOTURIVIRDIR != '' ? '/' + result[0].CLAIMSROOTURIVIRDIR : ''))
+          CLAIMSROOTURI: (result[0].CLAIMSROOTURI + (result[0].CLAIMSROOTURIVIRDIR != '' ? '/' + result[0].CLAIMSROOTURIVIRDIR : '')),
+          AUTHSERVER: result[0].AUTHSERVER,
+          UTITILTYSERVER: result[0].UTITILTYSERVER,
+          RESOURCESERVER: result[0].RESOURCESERVER,
+          ENTITYSERVER: result[0].ENTITYSERVER,
+          USERSERVER: result[0].USERSERVER,
+          CODESERVER: result[0].CODESERVER
         },
         TIMEOUT: result[0].TIMEOUT,
         AUTHENTICATIONKEY: '',

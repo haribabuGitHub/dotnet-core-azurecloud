@@ -2,11 +2,13 @@ namespace Claims.CommonAPI
 {
     using Claims.Application.CodeList.CodesManager;
     using Claims.CodesAPI.UserGroupList;
-    using Claims.CommonAPI.Handlers;
-    using Claims.CommonAPI.Installers;
+    using Claims.Core.Handlers;
+    using Claims.Core.Installers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -16,7 +18,7 @@ namespace Claims.CommonAPI
     using Serilog;
 
     /// <summary>
-    /// 
+    /// The startup class.
     /// </summary>
     public class Startup
     {
@@ -26,7 +28,7 @@ namespace Claims.CommonAPI
         /// <param name="configuration">The configuration.</param>
         public Startup(IConfiguration configuration)
         {
-            Configuration = configuration;
+            this.Configuration = configuration;
         }
 
         /// <summary>
@@ -37,14 +39,27 @@ namespace Claims.CommonAPI
         /// </value>
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
-        // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
+        /// <summary>
+        /// This method gets called by the runtime. Use this method to add services to the container.
+        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
+        /// </summary>
+        /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.InstallServicesInAssembly(Configuration);
+            services.AddTransient<ICodesListManager, CodesListManager>();
+            services.AddTransient<IUsersGroups, UsersGroups>();
+            services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
+            services.AddTransient<IResources, ResourceProvider>();
+            services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
+            services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
+            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        /// <summary>
+        /// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        /// </summary>
+        /// <param name="app">The application builder application.</param>
+        /// <param name="env">The web host environment.</param>
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -61,6 +76,7 @@ namespace Claims.CommonAPI
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

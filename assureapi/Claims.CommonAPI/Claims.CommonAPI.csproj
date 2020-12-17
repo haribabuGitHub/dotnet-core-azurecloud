@@ -5,8 +5,26 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <UserSecretsId>116bcb3e-d8a5-45f2-b237-8395271ae4d8</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Handlers\**" />
+    <Compile Remove="Installers\**" />
+    <Content Remove="Handlers\**" />
+    <Content Remove="Installers\**" />
+    <EmbeddedResource Remove="Handlers\**" />
+    <EmbeddedResource Remove="Installers\**" />
+    <None Remove="Handlers\**" />
+    <None Remove="Installers\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="ConnectionStringProvider.cs" />
+    <Compile Remove="MTConnectionStringProvider.cs" />
+    <Compile Remove="ServiceConfiguration.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Claims.CodesAPI\Claims.CodesAPI.csproj" />
+    <ProjectReference Include="..\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
     <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
     <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
