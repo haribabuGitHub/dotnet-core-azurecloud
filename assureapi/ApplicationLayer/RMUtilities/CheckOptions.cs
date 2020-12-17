@@ -393,7 +393,7 @@ namespace Claims.Application.RMUtilities
             bool isSuccess = false;
             int attachEOBToClaim = 0;
             int orderBankAccount = 0;
-            int iPrintCheckEFTDate = 0;
+            int printCheckEFTDate = 0;
             try
 			{
 				Get();
@@ -435,7 +435,7 @@ namespace Claims.Application.RMUtilities
                             checkToFile = Conversion.ConvertObjToInt(objRead.GetValue("CHECK_TO_FILE"), m_clientId);
                             dupPayCriteria = Conversion.ConvertObjToInt(objRead.GetValue("DUP_PAY_CRITERIA"), m_clientId);
                             preCheckOrgLvl = Conversion.ConvertObjToInt(objRead.GetValue("PRE_CHK_ORG_LEVEL"), m_clientId);
-                            iPrintCheckEFTDate = Conversion.ConvertObjToInt(objRead.GetValue("CHK_EFT_PYMT_DATE"), m_clientId);
+                            printCheckEFTDate = Conversion.ConvertObjToInt(objRead.GetValue("CHK_EFT_PYMT_DATE"), m_clientId);
                             dupFlag = Conversion.ConvertObjToInt(objRead.GetValue("DUPLICATE_FLAG"), m_clientId);
                             hoursApproval = Conversion.ConvertObjToInt(objRead.GetValue("HOURS_FOR_APPROVAL"), m_clientId);
                             daysApproval = Conversion.ConvertObjToInt(objRead.GetValue("DAYS_FOR_APPROVAL"), m_clientId);
@@ -518,9 +518,9 @@ namespace Claims.Application.RMUtilities
                     
                       
                      objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']");
-                     if (iPrintCheckEFTDate != 0)
+                    if (printCheckEFTDate != 0)
                  {
-                     p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']").InnerText = iPrintCheckEFTDate.ToString();
+                    p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']").InnerText = printCheckEFTDate.ToString();
                  }
                
 

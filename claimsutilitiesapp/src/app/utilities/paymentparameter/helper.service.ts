@@ -134,7 +134,7 @@ export class PaymentParameterService {
             dupCriteria: [0],
             dupCriteriaList: [[{}]],
             preCheckOrgLevel: [0],
-            iPrintCheckEFTDate: [0],
+            printCheckEFTDate: [0],
             eftCheckDateList: [[{}]],
             orgLevelList: [[{ value: 0, label: '' }]],
             orgBillReviewFeeList:[[{value: 0, label: ''}]],

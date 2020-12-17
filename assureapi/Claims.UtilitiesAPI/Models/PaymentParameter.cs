@@ -284,7 +284,7 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
 
         [Mapping(rmARef = "/Instance/Document/form/control[@name='ddlEftPrintDate']")]
-        public int iPrintCheckEFTDate { get; set; }
+        public int PrintCheckEFTDate { get; set; }
         /// <summary>
         /// Gets or sets the OrgLevel List.
         /// </summary>
