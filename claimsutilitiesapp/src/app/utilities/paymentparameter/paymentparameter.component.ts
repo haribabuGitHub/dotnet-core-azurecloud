@@ -170,7 +170,7 @@ export class PaymentparameterComponent implements OnInit {
 
   submit = (action) => {
     if (this.claimsForm.dirty) {
-      if((this.sectionWithCrudGrid && this.sectionWithCrudGrid.constructor.name.toLowerCase() == "paymentnotificationsectioncomponent" || this.sectionWithCrudGrid.constructor.name.toLowerCase() == "checkoutputsectioncomponent")
+      if(this.sectionWithCrudGrid && (this.sectionWithCrudGrid.constructor.name.toLowerCase() == "paymentnotificationsectioncomponent" || this.sectionWithCrudGrid.constructor.name.toLowerCase() == "checkoutputsectioncomponent")
       && this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
         this.confirmationDialogService.confirm(this.options);
         this.confirmationDialogService.confirmed().subscribe(confirmed => {
