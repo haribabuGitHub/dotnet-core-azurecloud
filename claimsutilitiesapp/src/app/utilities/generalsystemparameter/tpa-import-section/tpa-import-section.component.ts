@@ -2,9 +2,10 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
   ITextInputProperties, EAction, MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const TPAReq: IRequest = {
   url: '',
@@ -48,7 +49,8 @@ const CUSTOMER_DATA: tableData[] = [
 export class TpaImportSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
-   @Input() onLoad: boolean;
+  @Input() onLoad: boolean;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   tpaReq: IRequest = TPAReq;
   tpaCreateReq: IRequest = TPACreateReq;
@@ -56,6 +58,7 @@ export class TpaImportSectionComponent implements OnInit {
   message:{ [key: string]: string };
   isformValid = true;
   saveGeneralSystemDataSubscription:Subscription;
+  isFromSaveTPAGrid = false;
 
   private dataLoaded: boolean;
   private tableData: any;
@@ -143,7 +146,14 @@ export class TpaImportSectionComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
-        this.submit();
+        if(!this.isFromSaveTPAGrid){
+          this.submit();
+        }else{
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+          this.isFromSaveTPAGrid = false;
+        }
         break;
       case EAction.DELETEANDSAVE:
         this.submit();
@@ -190,6 +200,13 @@ export class TpaImportSectionComponent implements OnInit {
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccessMsg.description);
       }
+    }
+  }
+
+  saveTPAGrid(){
+    if (Object.keys(this.crudGridComponent.claimsForm.controls).length && (this.crudGridComponent.claimsForm as FormGroup).dirty) {
+      this.isFromSaveTPAGrid = true;
+      this.crudGridComponent.rowsave({});
     }
   }
 

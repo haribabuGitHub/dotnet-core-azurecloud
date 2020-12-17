@@ -11,7 +11,7 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
+    <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
       <mat-tab name="check" [attr.aria-label]="tabList.check">
         <ng-template mat-tab-label>
           <mat-icon style="margin-right: 10px;">note</mat-icon> {{resources | resource: 'tabCheck'}}
@@ -33,7 +33,7 @@
             <div class="card sys-content-section card-content-align">
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'checkoutput'">
-                  <app-check-output-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                  <app-check-output-section #sectionwithcrudgrid [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-check-output-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'eob'">
@@ -41,11 +41,11 @@
                   </app-eob-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'paymentnotification'">
-                  <app-payment-notification-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                  <app-payment-notification-section #sectionwithcrudgrid [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-payment-notification-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'scheduledate'">
-                  <app-schedule-date-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                  <app-schedule-date-section #sectionwithcrudgrid [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-schedule-date-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'printer'">
@@ -180,7 +180,7 @@
             <div class="card h-100 card-content-align sys-content-section">
               <div class="card-body">
                 <ng-container *ngIf="selectedSectionName === 'financialkeysetup'">
-                  <app-financial-key-section #financialComp [resources]="resources" [onLoad]="isFormDataLoaded"
+                  <app-financial-key-section #sectionwithcrudgrid [resources]="resources" [onLoad]="isFormDataLoaded"
                     [parentFormGroup]="claimsForm">
                   </app-financial-key-section>
                 </ng-container>

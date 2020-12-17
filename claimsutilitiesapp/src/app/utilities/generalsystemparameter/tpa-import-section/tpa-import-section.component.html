@@ -17,7 +17,7 @@
       <dxc-claims-label [text]="resources | resource: 'lblAvailableTPA'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-crud-table formControlName="tpaCodeList" [columns]="['tpaSystemName','tpaName', 'action']"
+        <dxc-claims-crud-table #crudgridcomponent formControlName="tpaCodeList" [columns]="['tpaSystemName','tpaName', 'action']"
           dataNodeName="tpaCodeMappings" [editableColumns]="upsertFields" [dateColumns]="[]" isAddRequired="true"
           [sourceRequest]="tpaReq" [createRequest]="tpaCreateReq" [deleteRequest]="tpadeleteRequest"
           [searchable]="true" [notification]="" [parentForm]="parentFormGroup" [isEditRequired]="false" [maxChar]="23" uniqueIdentifier="tpaId"

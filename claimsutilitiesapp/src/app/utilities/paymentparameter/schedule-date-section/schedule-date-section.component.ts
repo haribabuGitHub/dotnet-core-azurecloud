@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
@@ -6,6 +6,7 @@ import { Subscription} from 'rxjs'
 import { IRequest, EMethod, IDateProperties, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
   scheduledateURL, scheduledatedeleteURL, EAction, MessageService } from 'dxc-claims-lib';
 import { PaymentParameterService } from './../helper.service';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const sdSourceReq: IRequest = {
   url: '',
@@ -32,6 +33,7 @@ export class ScheduleDateSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   message:{ [key: string]: string };
   sdSourceRquest: IRequest = sdSourceReq;
@@ -40,6 +42,7 @@ export class ScheduleDateSectionComponent implements OnInit {
   schedulecheckList:List<any>;
   isformValid = true;
   savePaymentDataSubscription:Subscription;
+  isFromSaveScheduleGrid = false;
 
   constructor(private helper: PaymentParameterService, private config: ConfigurationsetupService, private messageService: MessageService ) {
     this.sdSourceRquest.url = this.helper.getUtilityPath(scheduledateURL);
@@ -108,7 +111,14 @@ export class ScheduleDateSectionComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
-        this.submit();
+        if(!this.isFromSaveScheduleGrid){
+          this.submit();
+        }else{
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+          this.isFromSaveScheduleGrid = false;
+        }
         break;
       case EAction.DELETEANDSAVE:
         this.submit();
@@ -144,9 +154,15 @@ export class ScheduleDateSectionComponent implements OnInit {
     }
   }
 
+  saveScheduleDateGrid(){
+    if (Object.keys(this.crudGridComponent.claimsForm.controls).length && (this.crudGridComponent.claimsForm as FormGroup).dirty) {
+      this.isFromSaveScheduleGrid = true;
+      this.crudGridComponent.rowsave({});
+    }
+  }
+
   ngOnDestroy() {
     if(this.savePaymentDataSubscription)
       this.savePaymentDataSubscription.unsubscribe();
   }
-
 }

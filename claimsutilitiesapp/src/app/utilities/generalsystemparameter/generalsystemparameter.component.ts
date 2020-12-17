@@ -1,4 +1,4 @@
-import { MatTabGroup } from '@angular/material';
+import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material';
 import { MessageService } from './../../message.service';
 import { ConfirmationDialogService } from 'dxc-claims-lib';
 import { ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
@@ -44,9 +44,13 @@ export class GeneralsystemparameterComponent implements OnInit {
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
+  private currentSubSection:any;
+  private options:any;
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
   @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
+  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
+  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
 
   public claimsForm: FormGroup;
 
@@ -69,6 +73,12 @@ export class GeneralsystemparameterComponent implements OnInit {
           this.hideSection = true;
         }
       });
+  }
+
+  ngAfterViewInit(){
+    if(this.tabs){
+      this.tabs._handleClick = this.interceptTabChange.bind(this);
+    }
   }
 
   changedisplay = () => {
@@ -114,10 +124,14 @@ export class GeneralsystemparameterComponent implements OnInit {
       this.helper.save(setting, action).subscribe((response) => {
         if (response !== undefined && response !== null &&
           response.errors !== undefined && (response.errors === null ||
-            response.errors.length === 0)) {
-          this.claimsForm.markAsPristine();
-          this.claimsForm.markAsUntouched();
-          this.messageService.Success('Saved Successfully.');
+          response.errors.length === 0)) {
+            if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveTPAGrid)
+              this.sectionWithCrudGrid.saveTPAGrid();
+            else{
+              this.claimsForm.markAsPristine();
+              this.claimsForm.markAsUntouched();
+              this.messageService.Success(this.resources.saveSuccessMsg.description);
+            }
         }
       });
 
@@ -142,6 +156,12 @@ export class GeneralsystemparameterComponent implements OnInit {
       }
       this.bindControl(response);
       this.isFormDataLoaded = true;
+      this.options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.okayButtonText.toUpperCase()
+      };
     });
 
     this.visible = true;
@@ -171,7 +191,20 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   selectedSection = (item) => {
-    this.selectedSectionName = item.name;
+    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
+      this.selectedSectionName = item.name;
+      this.currentSubSection = Object.assign({}, item);
+    }else{
+      this.confirmationDialogService.confirm(this.options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.selectedSectionName = item.name;
+          this.currentSubSection = Object.assign({}, item);
+        }else{
+          this.currentSelectionSection = Object.assign({}, this.currentSubSection ? this.currentSubSection : this.currentSelectionSection);
+        }
+      });
+    }
     if (this.size < 2) { this.hideSection = true; }
     // const value = this.searchTerm;
     // this.searchTerm = '';
@@ -221,5 +254,19 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.thirdPartySectionList = this.helper.getThidPartySectionList(resource);
     this.currentSelectionSection = this.systemSectionList.get(0);
     this.selectedSectionName = this.currentSelectionSection.name;
+  }
+  
+  private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
+    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+      this.confirmationDialogService.confirm(this.options);
+      let tabArguments = arguments;
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
+        }
+      });
+    }else{
+      MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
+    }
   }
 }

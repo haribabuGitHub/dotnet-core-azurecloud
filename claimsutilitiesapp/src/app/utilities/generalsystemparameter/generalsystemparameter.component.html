@@ -11,7 +11,7 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-    <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll"
+    <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll"
       (selectedTabChange)="tabSelection($event)">
       <mat-tab name="claims" [attr.aria-label]="resources | resource: 'lblTabSysSettings'">
         <ng-template mat-tab-label>
@@ -77,7 +77,7 @@
                   </app-document-general-section>
                 </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'tpaimportsetting'">
-                  <app-tpa-import-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                  <app-tpa-import-section #sectionwithcrudgrid [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm">
                   </app-tpa-import-section>
                 </ng-container>

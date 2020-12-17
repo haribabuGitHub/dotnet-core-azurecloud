@@ -1,9 +1,10 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 
 import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, IUserLookupProperties,
   ELookupType, Mode, GridMode, EUserLookupOptions, EAction } from 'dxc-claims-lib';
+  import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 
 @Component({
@@ -15,6 +16,7 @@ export class PaymentNotificationSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   message:{ [key: string]: string };
 

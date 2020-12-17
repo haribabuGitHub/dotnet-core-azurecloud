@@ -17,7 +17,7 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-      <mat-tab-group animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
+      <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" (selectedTabChange)="tabSelection($event)">
         <mat-tab name="claims" *ngIf="this.lobCodeValue != 846" [attr.aria-label]="resources | resource: 'lblReserveOptionsTab'">
           <ng-template mat-tab-label>
             <mat-icon style="margin-right: 10px;">
@@ -182,7 +182,7 @@
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card h-100 card-body-padding">
-                <app-list [(currentselection)]="currentSelectionSection" [list]="deductiblesOptionsList"
+                <app-list [currentselection]="currentSelectionSection" [list]="deductiblesOptionsList"
                    (selectEvent)="selectedSection($event)"></app-list>
               </div>
             </div>
@@ -194,7 +194,7 @@
                       [parentFormGroup]="claimsForm"></app-deductible-options-section>
                     </ng-container>
                     <ng-container *ngIf="selectedSectionName === 'deductiblesMapping'">
-                    <app-deductibles-mapping-section [lobCodeValue]="lobCodeValue" [resources]="resources" [onLoad]="isFormDataLoaded"
+                    <app-deductibles-mapping-section #sectionwithcrudgrid [lobCodeValue]="lobCodeValue" [resources]="resources" [onLoad]="isFormDataLoaded"
                       [parentFormGroup]="claimsForm"></app-deductibles-mapping-section>
                     </ng-container>
 

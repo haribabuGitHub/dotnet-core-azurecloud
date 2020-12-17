@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { PaymentParameterService } from '../helper.service';
@@ -6,6 +6,8 @@ import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
   baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
 import { Subscription} from 'rxjs'
+
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const ResourceRequest: IRequest = {
   url: '',
@@ -32,6 +34,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   printOptionsList: any;
   message: { [key: string]: string };

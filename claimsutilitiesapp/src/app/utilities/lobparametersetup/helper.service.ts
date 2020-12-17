@@ -469,4 +469,9 @@ export class LobparametersetupService {
     }
     return this.LOBcode
   }
+
+  getLobNameById = (lobId) => {
+    let lobName = LOBCode[lobId] ? LOBCode[lobId].toLowerCase() : "";
+    return lobName
+  }
 }

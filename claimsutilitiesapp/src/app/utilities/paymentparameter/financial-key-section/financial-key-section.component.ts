@@ -49,7 +49,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @ViewChild('financialkeygrid', {static: false}) financialKeyCrudGrid: AssureCrudTableComponent;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   financialKeyListData: any;
   fkCreateRequest: IRequest = fkCreateReq;
@@ -363,12 +363,14 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           currentColumn.get(0).options = [...this.parentFormGroup.value.financialLobList];
           if (currentColumn.get(0).options.length > 0) {
             form.get(this.lobField.name).setValue(currentColumn.get(0).options[0].value);
+            this.markFormPristine(form);
           }
         }
 
         this.financialKeyControlDataSubscription =  this.helper.getFinancialKeyControlData(this.financialControlDataRequest, form.getRawValue().lob).subscribe((response) => {
           this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
           this.bindLobAndPolicyLob(response, editableColumns, form, false, form.getRawValue().lob);
+          this.markFormPristine(form);
         });
         break;
       case EAction.BEFORESAVE:
@@ -516,7 +518,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
       if (lobId === "846"){
         form.get(this.policyUnitCoverageField.name).disable();
       }
-}
+    }
   }
 
   saveSetting = (value) => {
@@ -573,9 +575,9 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   }
 
   saveFKGrid(){
-    if (Object.keys(this.financialKeyCrudGrid.claimsForm.controls).length && (this.financialKeyCrudGrid.claimsForm as FormGroup).dirty) {
+    if (Object.keys(this.crudGridComponent.claimsForm.controls).length && (this.crudGridComponent.claimsForm as FormGroup).dirty) {
       this.isFromSaveFKGrid = true;
-      this.financialKeyCrudGrid.rowsave({});
+      this.crudGridComponent.rowsave({});
     }
   }
 
@@ -587,5 +589,12 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     if(this.savePaymentDataSubscription){
       this.savePaymentDataSubscription.unsubscribe();
     }
+  }
+
+  private markFormPristine(form){
+    form.markAsPristine();
+    form.markAsUntouched();
+    this.parentFormGroup.markAsPristine();
+    this.parentFormGroup.markAsUntouched();
   }
 }
