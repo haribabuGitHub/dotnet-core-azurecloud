@@ -46,6 +46,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   defaultDistributionTypeRequest = CodeGridRequest;
   dupCriteriaList: List<any>;
   orgLevelList: List<any>;
+  eftCheckDateList: List<any>;
   printAdjusterOnStubSubscription:Subscription;
 
   constructor(private helper: PaymentParameterService) { 
@@ -93,6 +94,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
       this.printOptionField.options = [...this.parentFormGroup.value.printCheckToFileList];
       this.dupCriteriaList = this.helper.duplicateCriteriaOptions;
       this.orgLevelList = this.helper.orgLevelOptions;
+      this.eftCheckDateList=this.helper.eftLevelOptions;
     }
   }
 
