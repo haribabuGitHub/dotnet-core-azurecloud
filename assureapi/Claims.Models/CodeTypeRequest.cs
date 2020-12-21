@@ -173,6 +173,14 @@ namespace Claims.Models
         public bool ExcludeRecoveryReserves { get; set; }
 
         /// <summary>
+        /// Gets or sets the Only Recovery Reserves.
+        /// </summary>
+        /// <value>
+        /// The Only Recovery Reserves.
+        /// </value>
+        public bool OnlyRecoveryReserves { get; set; }
+
+        /// <summary>
         /// Gets or sets the show CheckBox.
         /// </summary>
         /// <value>
