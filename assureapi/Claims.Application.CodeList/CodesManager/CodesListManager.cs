@@ -1829,7 +1829,7 @@ namespace Claims.Application.CodeList.CodesManager
                         break;
                 }
 
-                if (p_objRequest.Filter.ToUpper() == "AMALIRECOVERYRESERVE")
+                if (p_objRequest.OnlyRecoveryReserves)
                 {
                     querySQL.Clear();
 

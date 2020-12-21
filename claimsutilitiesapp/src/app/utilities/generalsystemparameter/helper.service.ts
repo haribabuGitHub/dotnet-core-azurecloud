@@ -923,7 +923,7 @@ export class GeneralsystemparameterService {
 
     if (formgroup.controls.createClaim.value && formgroup.controls.policyLobCode.value.id <= 0) {
       isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCode', tabGroup, resources);
-      this.messageService.Error(resources.selectpolicyLobCode.description, 'policyLobCode');
+      this.messageService.Error(resources.selectpolicyLobCode.description,'', 'policyLobCode');
       isValidFormObj.isValidForm = false;
     }
 
@@ -1097,6 +1097,11 @@ export class GeneralsystemparameterService {
         tabGroup.selectedIndex = 2;
         selectedSectionName = 'noteSetting';
         selectedSectionNameObj = this.getdDiaryTextSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'tmEmailUsersList':
+        tabGroup.selectedIndex = 0;
+        selectedSectionName = 'taskmanagersetting';
+        selectedSectionNameObj = this.getsystemSectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
         break;
     }
 

@@ -72,7 +72,7 @@
           [label]="resources | resource: 'lblReserveTypeCodeAml'" [gridmode]="GridModeValues.MODAl"
           id="amaliReserveType" arialabelledby="lbl_eventTypeCode360" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
-          formControlName="amaliReserveType">
+          formControlName="amaliReserveType" (lookupeventaction)="lookupResultChange($event)">
         </dxc-claims-code-lookup>
       </div>
     </div>
