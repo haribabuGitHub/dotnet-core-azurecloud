@@ -5,7 +5,6 @@ import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
-import { nullSafeIsEquivalent } from '@angular/compiler/src/output/output_ast';
 const ReseveTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
