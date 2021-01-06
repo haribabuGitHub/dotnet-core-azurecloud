@@ -47,11 +47,12 @@ export class AppInitializer {
     }).catch((err: any) => {
       this.configService.config({
         SERVER: {
-          CLAIMSERVER: 'http://localhost:5000',
-          CODESERVER: 'http://localhost:6003',
-          RESOURCESERVER: 'http://localhost:6002',
-          UTITILTYSERVER: 'http://localhost:5000',
-          ENTITYSERVER: 'http://localhost:62164',
+          
+          CLAIMSERVER: 'http://localhost/claimsapi',
+          CODESERVER: 'http://localhost/claimsapi',
+          RESOURCESERVER: 'http://localhost/claimsapi',
+          UTITILTYSERVER: 'http://localhost/claimsapi',
+          ENTITYSERVER: 'http://localhost/claimsapi',
           RMASERVER: 'http://localhost/riskmasterapi'
         },
         TIMEOUT: '90',
