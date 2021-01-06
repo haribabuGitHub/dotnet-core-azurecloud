@@ -8,7 +8,7 @@ import { SizeDetectorComponent } from './../../../dxc-claims-lib/src/lib/compone
 import { GridModule } from './../../../dxc-claims-lib/src/lib/components/grid/grid.module';
 import { LookupModule } from './../../../dxc-claims-lib/src/lib/components/lookup/lookup.module';
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { ThemeService } from 'dxc-ngx-cdk';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -28,8 +28,14 @@ import { InfoTextComponent } from './info-text/info-text.component';
 import { TreeComponent1 } from './tree/tree.component';
 import { TextEditorModule } from 'projects/dxc-claims-lib/src/public-api';
 import { EditorComponent } from './editor/editor.component';
+import { AppInitializer } from './app-initializer.service';
+export function startupServiceFactory(startupService: AppInitializer) {
+   return (): Promise<any> => {
+     return startupService.loadConfig();
+   };
+ }
 @NgModule({
-   declarations: [	
+   declarations: [
       AppComponent,
       SizeDetectorComponent,
       GridDemoComponent,
@@ -68,7 +74,15 @@ import { EditorComponent } from './editor/editor.component';
         storageType: 'localStorage'
       })
    ],
-   providers: [ResizeService, CookieService],
+   providers: [ResizeService, CookieService, AppInitializer,
+      {
+         provide: APP_INITIALIZER,
+         useFactory: startupServiceFactory,
+         deps: [AppInitializer],
+         multi: true
+
+       }
+   ],
    bootstrap: [
       AppComponent
    ]
