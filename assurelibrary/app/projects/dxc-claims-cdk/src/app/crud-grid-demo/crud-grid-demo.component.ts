@@ -1,18 +1,38 @@
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, Inject, LOCALE_ID } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, Inject, LOCALE_ID, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { formatDate } from '@angular/common';
 
 import { financialkeyURL, financialkeyControlDataURL, baseCodesPath, financiallistURL, financialkeydeleteURL } from '../../../../dxc-claims-lib/src/lib/service-resource.constant';
 import { Mode, GridMode, ELookupType } from '../../../../dxc-claims-lib/src/lib/models/lookup/lookup';
-import { EFieldsType, EAction, IRequest, EMethod, IDateProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties } from '../../../../dxc-claims-lib/src/lib/models/startup/configuration.model';
+import { EFieldsType, EAction, IRequest, EMethod, IDateProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, IOrghLookupProperties } from '../../../../dxc-claims-lib/src/lib/models/startup/configuration.model';
 import { List } from 'immutable';
 import { ResourceRequestService } from '../../../../dxc-claims-lib/src/lib/services/httpconfiguration/resourcerequest.service';
 import { Observable } from 'rxjs';
+import { AssureCrudTableComponent } from '../../../../dxc-claims-lib/src/lib/components/crud-table/crud-table.component';
+
 
 const CodeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
+};
+
+const TreeReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+
+};
+
+const OrghresourceReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+
+};
+
+const OrghStateReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET,
+
 };
 
 @Component({
@@ -24,7 +44,12 @@ export class CrudGridDemoComponent implements OnInit {
   printOptionsList: any;
   message: { [key: string]: string };
   codeRequest = CodeRequest;
+  treeRequest: IRequest = TreeReq;
+  orghresourceRequest: IRequest = OrghresourceReq;
+  orghStateRequest: IRequest = OrghStateReq;
   claimsForm: FormGroup;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
+
 
 
   constructor(private helper: ResourceRequestService, private fb: FormBuilder, @Inject(LOCALE_ID) private locale: string) {
@@ -43,60 +68,52 @@ export class CrudGridDemoComponent implements OnInit {
     this.message = {
       deleteSuccess: "Deleted Successfully",
       saveSuccess: "Saved Successfully",
-      dropdownColumnName: "Dropdown",
+      dropdownColumnName: "Multiselect Dropdown",
       checkbox: "Checkbox",
-      codelookupColumnName: "Single code lookup",
+      codelookupColumnName: "Multi code lookup",
       gridfieldName: "Grid Fields",
       date: "Date",
+      useorghTypeColumn: 'Orgh Lookup',
       action: "Actions",
     }
 
 
     let data = [{
       id: 1,
-      dropdown: 3,
+      dropdown: [{ value: 3, label: "To Custom File Only" }],
       dropdownColumnName: "To Custom File Only",
-      checkbox: true,
-      //checkboxColumnName: "true",
-      codelookup: { desc: "Express Mail", id: 7036, shortCode: "EML" },
+      codelookup: [{ desc: "Express Mail", id: 7036, shortCode: "EML" }],
       codelookupColumnName: "EML Express Mail",
-      gridlookup: { name: "ab" },
-      gridfieldName: "ab",
-      date: formatDate(new Date(), 'MM/dd/yyyy', this.locale),
-      //dateColumnName:formatDate(new Date(), 'dd/MM/yyyy', this.locale)
+      orghlookup: { shortCode: "8-PMC", desc: "Pharmacists Mutual Companies", id: 199, table: "" },
+      useorghTypeColumn: "8-PMC Pharmacists Mutual Companies"
+
     },
     {
       id: 2,
-      dropdown: 4,
+      dropdown: [{ value: 4, label: "To Printer and Custom File Only" }],
       dropdownColumnName: "To Printer and Custom File Only",
-      checkbox: false,
-      //checkboxColumnName: "false",
-      codelookup: { desc: "Regular Mail", id: 7035, shortCode: "RML" },
+      codelookup: [{ desc: "Regular Mail", id: 7035, shortCode: "RML" }],
       codelookupColumnName: "RML Regular Mail",
-      gridlookup: { name: "cd" },
-      gridfieldName: "cd",
-      date: formatDate(new Date(), 'MM/dd/yyyy', this.locale),
-      //dateColumnName:formatDate(new Date(), 'dd/MM/yyyy', this.locale)
+      orghlookup: { shortCode: "O7", desc: "Oak Department", id: 420617, table: "" },
+      useorghTypeColumn: "O7 Oak Department"
+
     },
     {
       id: 3,
-      dropdown: 0,
-      dropdownColumnName: "To Printer Only",
-      checkbox: true,
-      //checkboxColumnName: "true",
-      codelookup: { desc: "FX Wires", id: 7038, shortCode: "FWR" },
+      dropdown: [{ value: 0, label: "To Printer Only" }, { value: 1, label: "To File Only" }],
+      dropdownColumnName: "To Printer Only , To File Only",
+      codelookup: [{ desc: "FX Wires", id: 7038, shortCode: "FWR" }],
       codelookupColumnName: "FWR FX Wires",
-      gridlookup: { name: "bn" },
-      gridfieldName: "bn",
-      date: formatDate(new Date(), 'MM/dd/yyyy', this.locale),
-      //dateColumnName:formatDate(new Date(), 'dd/MM/yyyy', this.locale)
+      orghlookup: { shortCode: "8-PMC", desc: "Pharmacists Mutual Companies", id: 199, table: "" },
+      useorghTypeColumn: "8-PMC Pharmacists Mutual Companies"
+
     }]
     this.claimsForm.controls["crudDataList"].setValue(data);
   }
 
   dropdownField: IDropdownProperties = {
     theme: 'light',
-    multiple: false,
+    multiple: true,
     valueProperty: 'dropdown',
     viewValue: 'dropdownColumnName',
     disableRipple: false,
@@ -115,9 +132,9 @@ export class CrudGridDemoComponent implements OnInit {
       { value: 2, label: "To Printer and File" },
       { value: 3, label: "To Custom File Only" },
       { value: 4, label: "To Printer and Custom File Only" },
-      { value: 5, label: "To ViewPost Only" },],
+      { value: 5, label: "To ViewPost Only" }],
     fieldType: EFieldsType.dropdown,
-    isApplyChangeEvent: false
+    isApplyChangeEvent: true
   };
 
   checkboxField: ICheckboxProperties = {
@@ -131,7 +148,7 @@ export class CrudGridDemoComponent implements OnInit {
     readonly: false,
     label: 'checkbox',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'checkbox',
     fieldType: EFieldsType.checkbox,
@@ -142,7 +159,7 @@ export class CrudGridDemoComponent implements OnInit {
   };
 
   singleCodeLookupField: ICodeLookupProperties = {
-    lookupType: ELookupType.SINGLE,
+    lookupType: ELookupType.MULTI,
     mode: Mode.GRID,
     gridMode: GridMode.MODAl,
     key: "id",
@@ -156,6 +173,7 @@ export class CrudGridDemoComponent implements OnInit {
     name: 'codelookup',
     valueProperty: 'codelookup',
     fieldType: EFieldsType.codeLookup,
+    isApplyChangeEvent: true
   }
 
   gridLookupField: ICodeLookupProperties = {
@@ -174,7 +192,29 @@ export class CrudGridDemoComponent implements OnInit {
     name: 'gridlookup',
     codeRequest: null,
     valueProperty: 'gridlookup',
-    fieldType: EFieldsType.crudLookup
+    fieldType: EFieldsType.crudLookup,
+    isApplyChangeEvent: true
+  }
+  useorghTypeColumn: IOrghLookupProperties = {
+    lookupType: ELookupType.SINGLE,
+    mode: Mode.GRID,
+    gridMode: GridMode.MODAl,
+    key: "test",
+    topnode: [],
+    disabled: true,
+    readonly: false,
+    treerequest: this.treeRequest,
+    orghresourceRequest: this.orghresourceRequest,
+    orghStateRequest: this.orghStateRequest,
+    label: 'useorghTypeColumn',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'orghlookup',
+    valueProperty: 'orghlookup',
+    removeiconarialabel: '',
+    fieldType: EFieldsType.orghLookup,
+    isApplyChangeEvent: true
   }
 
   dateField: IDateProperties = {
@@ -196,36 +236,24 @@ export class CrudGridDemoComponent implements OnInit {
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
-
     this.dropdownField,
-    this.checkboxField,
     this.singleCodeLookupField,
-
-    this.dateField,
-    this.gridLookupField
+    this.useorghTypeColumn
 
   ]);
 
   customColumnRenderer(data) {
-    data.gridfieldName = data.gridlookup;
+    data.dropdownColumnName = data.dropdown.map(function (a) { return a.label }).join(',');
   }
+
 
   formControlUpdater = (obj) => {
+    const rowData = obj.data;
     const action = obj.action;
-    const editableColumns = obj.columns;
-    const form = obj.form;
 
-    switch (action) {
-      case EAction.BEFORESAVE:
-        if (Object.keys(obj.data.codelookup).length < 1 || obj.data.codelookup.id < 1) {
-          obj.error.isError = true;
-          obj.error.msg = "Single code lookup is required";
-          return false;
-        }
-        break;
 
-    }
   }
+
 }
 
 

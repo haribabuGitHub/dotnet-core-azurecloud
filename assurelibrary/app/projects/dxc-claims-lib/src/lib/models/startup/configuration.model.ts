@@ -14,7 +14,7 @@ export interface IConfig {
   ButtonIcon: { [key: string]: string };
   Settings: { [key: string]: string };
   Resource: { [key: string]: string };
-  GlobalResource?:  { [key: string]: { description: string, type: string } };
+  GlobalResource?: { [key: string]: { description: string, type: string } };
 }
 
 
@@ -152,6 +152,7 @@ export enum EFieldsType {
   dxcDate = 4,
   checkbox = 5,
   textArea = 6,
+  orghLookup = 7,
   crudLookup = 8
 }
 
@@ -161,9 +162,22 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   gridMode: GridMode,
   key: string,
   codeRequest: IRequest,
-  isApplyChangeEvent:boolean,
+  isApplyChangeEvent: boolean,
   autosearchrequired?: boolean,
   addrequired?: boolean
+}
+
+export interface IOrghLookupProperties extends IFieldsBaseProperties {
+  lookupType: ELookupType,
+  removeiconarialabel: string,
+  mode: Mode,
+  gridMode: GridMode,
+  key: string,
+  topnode: any,
+  treerequest: IRequest,
+  orghStateRequest: IRequest,
+  orghresourceRequest: IRequest,
+  isApplyChangeEvent?: boolean
 }
 
 export interface IUserLookupProperties extends IFieldsBaseProperties {
@@ -171,7 +185,7 @@ export interface IUserLookupProperties extends IFieldsBaseProperties {
   mode: Mode,
   gridMode: GridMode,
   key: string,
-  userLookupOptions:Array<EUserLookupOptions>
+  userLookupOptions: Array<EUserLookupOptions>
 }
 
 export interface IDropdownProperties extends IFieldsBaseProperties {
@@ -182,7 +196,7 @@ export interface IDropdownProperties extends IFieldsBaseProperties {
   iconPosition?: string,
   viewValue: string,
   margin: any,
-  isApplyChangeEvent:boolean
+  isApplyChangeEvent: boolean
 }
 
 export interface ICheckboxProperties extends IFieldsBaseProperties {
@@ -190,7 +204,7 @@ export interface ICheckboxProperties extends IFieldsBaseProperties {
   theme: string,
   value: string,
   checked: boolean,
-  arialabelledby:string,
+  arialabelledby: string,
   disableRipple: boolean,
   labelPosition: string,
   margin: string,
@@ -245,11 +259,11 @@ export interface IFieldsBaseProperties {
   controlChangeRequest?: IRequest
 }
 
-export interface IFormUpdateEventFormat{
+export interface IFormUpdateEventFormat {
   action: EAction,
   columns: List<IFieldsBaseProperties>,
   data: any,
   control: any,
   form: FormGroup
-  error: {isError: false, msg : ""};
+  error: { isError: false, msg: "" };
 }
