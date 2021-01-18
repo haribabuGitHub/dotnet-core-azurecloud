@@ -8,6 +8,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Hosting;
@@ -57,8 +58,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// Gets the Relationship SubType items.
         /// </summary>
         /// <returns>The Default Relationship SubType items.</returns>
-        [Route("")]
+        [Route("", Name = "coderelationships_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetRelationshipSubType()
         {
             XElement xmlTemplate = null;
@@ -174,8 +176,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="objCodeRelationships">CodeRelationships Instance.</param>
         /// <returns>Saved CodeRelationships Instance.</returns>
-        [Route("")]
+        [Route("", Name = "coderelationships_update")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveCodeRelationships(CodeRelationships objCodeRelationships)
         {
             XElement xmlTemplate = null;

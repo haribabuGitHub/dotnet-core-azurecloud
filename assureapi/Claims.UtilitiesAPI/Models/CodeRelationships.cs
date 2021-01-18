@@ -19,7 +19,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   The Relationship Type List.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='lstRelationshipType']", RowNodeName = "option")]
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='lstRelationshipType']", RowNodeName = "label")]
         public List<Dictionary<string, object>> RelationshipTypeList { get; set; }
 
         /// <summary>
@@ -37,7 +37,7 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   The Relationship Sub Type List.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='lstRelationshipSubType']", RowNodeName = "option")]
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='lstRelationshipSubType']", RowNodeName = "label")]
         public List<Dictionary<string, object>> RelationshipSubTypeList { get; set; }
 
         /// <summary>
@@ -55,8 +55,8 @@ namespace Claims.UtilitiesAPI.Models
         /// <value>
         ///   The Claim Code Type List.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='lstClaimType']", RowNodeName = "option")]
-        public List<Codes> ClaimTypeCodeList { get; set; }
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='lstClaimType']", RowNodeName = "label")]
+        public List<Dictionary<string, object>> ClaimTypeCodeList { get; set; }
 
         /// <summary>
         /// Gets or sets the Selected ClaimType Code.
@@ -120,5 +120,15 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='cvgToTransTypeShortId']")]
         public string CoverageToTransTypeShortId { get; set; }
+
+        /// <summary>
+        /// Gets or sets MappingTo.
+        /// </summary>
+        public string MappingTo { get; set; }
+
+        /// <summary>
+        /// Gets or sets MappingWith.
+        /// </summary>
+        public string MappingWith { get; set; }
     }
 }

@@ -62,14 +62,14 @@ namespace Claims.Application.RMUtilities
         /// <param name="connectionStringKeys">Connection String List.</param>
         public CodeRelationships(string p_connString, string p_userName, int p_clientId, IConfiguration configJson, ConnectionStrings connectionStringKeys)
             : base(p_connString, p_userName, p_clientId, configJson, connectionStringKeys)
-            {
+        {
             this.localConfig = configJson;
             this.ConnectString = p_connString;
             this.clientId = p_clientId;
             this.connectionStrings = connectionStringKeys;
             this.dboUserId = p_userName;
             this.Initialize();
-            }
+        }
 
         private enum TableIDs
         {
@@ -1304,7 +1304,7 @@ namespace Claims.Application.RMUtilities
             using DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
             foreach (DataRow dr in objDS.Tables[0].Rows)
             {
-                objElement = objXmlDocument.CreateElement("option");
+                objElement = objXmlDocument.CreateElement("label");
                 objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["TABLE_ID"]));
                 objElement.InnerText = Conversion.ConvertObjToStr(dr["TABLE_NAME"]).ToUpper().Trim();
                 objNode.AppendChild(objElement);
@@ -1340,7 +1340,7 @@ namespace Claims.Application.RMUtilities
                 objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    objElement = objXmlDocument.CreateElement("option");
+                    objElement = objXmlDocument.CreateElement("label");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["STATE_ROW_ID"]));
                     objElement.InnerText = Conversion.ConvertObjToStr(dr["STATE_ID"]).Trim() + " - "
                         + Conversion.ConvertObjToStr(dr["STATE_NAME"]).Trim();
@@ -1378,7 +1378,7 @@ namespace Claims.Application.RMUtilities
                 objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    objElement = objXmlDocument.CreateElement("option");
+                    objElement = objXmlDocument.CreateElement("label");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
                     objElement.InnerText = Conversion.ConvertObjToStr(dr["SHORT_CODE"]).Trim() + " - "
                         + Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
@@ -1387,7 +1387,7 @@ namespace Claims.Application.RMUtilities
             }
         }
 
-        private void LoadRelationShipType(XmlDocument objXmlDocument, SysSettings objsettings,  LocalCache objCache)
+        private void LoadRelationShipType(XmlDocument objXmlDocument, SysSettings objsettings, LocalCache objCache)
         {
             XmlElement objElement = null;
             StringBuilder sbSql = new StringBuilder();
@@ -1414,7 +1414,7 @@ namespace Claims.Application.RMUtilities
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    objElement = objXmlDocument.CreateElement("option");
+                    objElement = objXmlDocument.CreateElement("label");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
                     objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
                     objNode.AppendChild(objElement);
@@ -1440,7 +1440,7 @@ namespace Claims.Application.RMUtilities
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    objElement = objXmlDocument.CreateElement("option");
+                    objElement = objXmlDocument.CreateElement("label");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
                     objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
                     objNode.AppendChild(objElement);

@@ -2095,4 +2095,8 @@
     <item id="view" funcid="490001" />
     <item id="update" funcid="490002" />
   </workercompparameter>
+  <coderelationships funcid="59150">
+    <item id="view" funcid="59151" />
+    <item id="update" funcid="59152" />
+  </coderelationships>
 </rm>
