@@ -13,9 +13,12 @@ a:focus {
   text-decoration: underline !important;
   color: green !important;
 }
-*[click]:focus, *[tabindex]:focus {
-  outline: 1px solid green!important;
+
+*[click]:focus,
+*[tabindex]:focus {
+  outline: 1px solid green !important;
 }
+
 html {
   width: 100%;
   height: 100%;
@@ -154,29 +157,30 @@ ul {
   transform: scaleY(1);
 }
 
-// .jstree-icon {
-//   background-image: url("assets/images/32px.png") !important
-// }
+.jstree-icon {
+  background-image: url("assets/images/32px.png") !important;
+}
 
-// .jstree-default .jstree-file {
-//   background: url("assets/images/32px.png") -100px -68px no-repeat !important
-// }
+.jstree-default .jstree-file {
+  background: url("assets/images/32px.png") -100px -68px no-repeat !important;
+}
 
-// .jstree-default .jstree-folder {
-//   background: url("assets/images/32px.png") -260px -4px no-repeat !important
-// }
+.jstree-default .jstree-folder {
+  background: url("assets/images/32px.png") -260px -4px no-repeat !important;
+}
 
-// .jstree-default>.jstree-container-ul .jstree-loading>.jstree-ocl {
-//   background: url("assets/images/throbber.gif") center center no-repeat !important
-// }
+.jstree-default>.jstree-container-ul .jstree-loading>.jstree-ocl {
+  background: url("assets/images/throbber.gif") center center no-repeat !important;
+}
 
-// .jstree-default-small>.jstree-container-ul .jstree-loading>.jstree-ocl {
-//   background: url("assets/images/throbber.gif") center center no-repeat !important
-// }
+.jstree-default-small>.jstree-container-ul .jstree-loading>.jstree-ocl {
+  background: url("assets/images/throbber.gif") center center no-repeat !important;
+}
 
-// .jstree-default-large>.jstree-container-ul .jstree-loading>.jstree-ocl {
-//   background: url("assets/images/throbber.gif") center center no-repeat !important
-// }
+.jstree-default-large>.jstree-container-ul .jstree-loading>.jstree-ocl {
+
+  background: url("assets/throbber.gif") center center no-repeat !important;
+}
 
 
 .icon-dxc {
@@ -256,25 +260,28 @@ ul {
   padding: 1% 0% 1% 0%;
 }
 
-mark, .mark {
+mark,
+.mark {
   padding: 0.2em;
   background-color: #e2cc58;
 }
 
-.displayrow{
+.displayrow {
   display: flex;
 }
+
 .css-1ur3frn {
-      background: transparent !important;
-  }
-  .css-1m9m0ll {
-   background: #fff !important;
+  background: transparent !important;
+}
+
+.css-1m9m0ll {
+  background: #fff !important;
 }
 
 .mat-input-element {
-height :auto !important;
+  height: auto !important;
 }
 
 .mat-form-field-appearance-fill .mat-form-field-flex {
-    background-color: transparent !important;
+  background-color: transparent !important;
 }

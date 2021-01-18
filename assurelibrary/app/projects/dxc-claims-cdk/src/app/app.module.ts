@@ -8,7 +8,7 @@ import { SizeDetectorComponent } from './../../../dxc-claims-lib/src/lib/compone
 import { GridModule } from './../../../dxc-claims-lib/src/lib/components/grid/grid.module';
 import { LookupModule } from './../../../dxc-claims-lib/src/lib/components/lookup/lookup.module';
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { ThemeService } from 'dxc-ngx-cdk';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -18,18 +18,24 @@ import { AssureclaimsCommonModule } from '../../../dxc-claims-lib/src/lib/dxc-cl
 import { LocalStorageModule } from 'angular-2-local-storage';
 import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 import {
-     DatepickerModule
- } from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
+   DatepickerModule
+} from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
 import { DatePickerComponent } from './date-picker/date-picker.component';
 import { CrudTableModule } from '../../../dxc-claims-lib/src/lib/components/crud-table/crud-table.module';
 import { CrudGridDemoComponent } from './crud-grid-demo/crud-grid-demo.component';
-import { TextAreaComponent1} from './text-area/text-area.component';
+import { TextAreaComponent1 } from './text-area/text-area.component';
 import { InfoTextComponent } from './info-text/info-text.component';
 import { TreeComponent1 } from './tree/tree.component';
 import { TextEditorModule } from 'projects/dxc-claims-lib/src/public-api';
 import { EditorComponent } from './editor/editor.component';
+import { AppInitializer } from './app-initializer.service';
+export function startupServiceFactory(startupService: AppInitializer) {
+   return (): Promise<any> => {
+      return startupService.loadConfig();
+   };
+}
 @NgModule({
-   declarations: [	
+   declarations: [
       AppComponent,
       SizeDetectorComponent,
       GridDemoComponent,
@@ -64,11 +70,19 @@ import { EditorComponent } from './editor/editor.component';
       DatepickerModule,
       CrudTableModule,
       LocalStorageModule.forRoot({
-        prefix: 'rma.csc.com',
-        storageType: 'localStorage'
+         prefix: 'rma.csc.com',
+         storageType: 'localStorage'
       })
    ],
-   providers: [ResizeService, CookieService],
+   providers: [ResizeService, CookieService, AppInitializer,
+      {
+         provide: APP_INITIALIZER,
+         useFactory: startupServiceFactory,
+         deps: [AppInitializer],
+         multi: true
+
+      }
+   ],
    bootstrap: [
       AppComponent
    ]

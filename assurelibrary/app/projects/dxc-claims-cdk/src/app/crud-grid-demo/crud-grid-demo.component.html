@@ -1,13 +1,16 @@
 <div class="form-group" [formGroup]="claimsForm">
-    <div class="row">
-        <div class="col-md-8" style="margin-left:100px;margin-top:100px;">
-            <div>
-                <dxc-claims-crud-table formControlName="crudDataList"  [columns]="['dropdownColumnName','checkbox','codelookupColumnName', 'date' ,'gridfieldName', 'action' ]" 
-                     [editableColumns]="upsertFields" isAddRequired="true" [searchable]="true" [resource]="message"
-                    [isDeleteRequired]="true" [isEditRequired]="true" [requiredField]="['dropdownColumnName','checkbox','codelookupColumnName', 'date']" 
-                    (formControlUpdater) = "formControlUpdater($event)" (customColumnRenderer)="customColumnRenderer($event)" uniqueIdentifier="id">
-                </dxc-claims-crud-table>    
-            </div> 
-        </div>
+  <div class="row">
+    <div class="col-md-8" style="margin-left:100px;margin-top:100px;">
+      <div>
+        <dxc-claims-crud-table #crudgridcomponent formControlName="crudDataList"
+          [columns]="['dropdownColumnName','codelookupColumnName' ,'useorghTypeColumn', 'action' ]"
+          [editableColumns]="upsertFields" isAddRequired="true" [searchable]="true" [resource]="message"
+          [isDeleteRequired]="false" [isEditRequired]="true" [requiredField]="[]" [parentForm]="claimsForm"
+          (formControlUpdater)="formControlUpdater($event)" (customColumnRenderer)="customColumnRenderer($event)"
+          uniqueIdentifier="id">
+        </dxc-claims-crud-table>
+
+      </div>
     </div>
+  </div>
 </div>
