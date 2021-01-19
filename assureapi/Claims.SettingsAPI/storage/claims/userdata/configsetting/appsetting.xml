@@ -1,0 +1,88 @@
+<AppConfigSetting>
+  <!--We will transfer below entry from AppSetting file to Database, once entry move in to database we will delete that entry from this file or change location to database-->
+  <!--No need to include any new setting in this file, every setting should go in database.-->
+  <item SettingName="PasswordPolicy" Location="File"/>
+  <item SettingName="BasePath" Location="File"/>
+  <item SettingName="LoggingPath" Location="File"/>
+  <item SettingName="SMNetServer" Location="database"/>
+  <item SettingName="BISURL" Location="File"/>
+  <item SettingName="IsPabbloReady" Location="database"/>
+  <item SettingName="DataDynamicsARLic" Location="database"/>
+  <item SettingName ="StoredProcExecutePermission4SQL" Location="database"/>
+  <item SettingName ="StoredProcExecutePermission4Oracle" Location="database"/>
+  <item SettingName="RMABaseLangCodeWithCulture" Location="File"/>
+  <item SettingName="ShowErrorCode" Location="File"/>
+  <item SettingName="UseMultiLingual" Location="database"/>
+  <item SettingName="SMPath" Location="File"/>
+  <item SettingName="SMDataPath" Location="File"/>
+  <item SettingName="UseMirror" Location="database"/>
+  <item SettingName="Mirror" Location="database"/>
+  <item SettingName="Subject" Location="database"/>
+  <item SettingName="FromEmail" Location="database"/>
+  <item SettingName="FromName" Location="database"/>
+  <item SettingName="ZipFileSize" Location="database"/>
+  <item SettingName="CacheMode" Location="File"/>
+  <item SettingName="CloudCacheHost" Location="File"/>
+  <item SettingName="CloudCachePort" Location="File"/>
+  <item SettingName ="ClientId" Location="File"/>
+  <item SettingName="CloudTempLocation" Location="database"/>
+  <item SettingName="LogLocation" Location="File"/>
+  <item SettingName="AWSAccessKey" Location="File"/>
+  <item SettingName="AWSSecretKey" Location="File"/>
+  <item SettingName="Region" Location="File"/>
+  <item SettingName="CloudDeployed" Location="File"/>
+  <item SettingName="SMTPServer" Location="File"/>
+  <item SettingName="Username" Location="File"/>
+  <item SettingName="Password" Location="File"/>
+  <item SettingName="BaseServiceUrl" Location="File"/>
+  <item SettingName="TimeOut" Location="File"/>
+  <item SettingName="AlertTime" Location="File"/>
+  <item SettingName="EmailOnCloud" Location="File"/>
+  <item SettingName ="Allow-Origin" Location="File"/>
+  <item SettingName="GroupDocsLicenseKey" Location="File"/>
+  <item SettingName="PreviewPageCount" Location="database"/>
+  <item SettingName="NoteTextTooltipCharacters" Location="database"/>
+  <item SettingName="VoidReasonCharacters" Location="database"/>
+  <item SettingName ="EntityMatchBy" Location="database"/>
+  <item SettingName ="UnitMatchBy" Location="database"/>
+  <item SettingName ="CoverageMatchBy" Location="database"/>
+  <item SettingName ="EntityXRelationMatchBy" Location="database"/>
+  <item SettingName ="InsuredMatchBy" Location="database"/>
+  <item SettingName ="InsurerMatchBy" Location="database"/>
+  <item SettingName ="EntityXAddressesMatchBy" Location="database"/>
+  <item SettingName ="EntityXEntityIDTypeMatchBy" Location="database"/>
+  <item SettingName ="AddressXPhoneInfoMatchBy" Location="database"/>
+  <item SettingName ="AutomationTesting" Location="database"/>
+  <item SettingName="OrderByLastName" Location="database"/>
+  <item SettingName="UseSSO" Location="File"/>
+  <item SettingName="PrintCheckThreshold" Location="database"/>
+  <item SettingName="UsePrintCheckThreshold" Location="database"/>
+  <item SettingName="ShowNonMigratedTMJobs" Location="database"/>
+  <item SettingName="NoOfRecentlyViewed" Location="database"/>
+  <item SettingName="loggerName" Location="File"/>
+  <item SettingName="ShowUIComponents" Location="database"/>
+  <item SettingName="WindowPopupCount" Location="database"/>
+  <item SettingName="VpmsLicenseFile" Location="database"/>
+  <item SettingName="ThirdPartyAPI" Location="File"/>
+  <item SettingName="SMReport" Location="database"/>
+  <item SettingName="RMnetOption" Location="File"/>
+  <item SettingName="DynamicViews" Location="File"/>
+  <item SettingName="DeleteTempFiles" Location="File"/>
+  <item SettingName="IsDBARequired" Location="database"/>
+  <item SettingName="LicenseKey" Location="File"/>
+  <item SettingName="UseSslOnLoadBalancer" Location="File"/>
+  <item SettingName="Notification" Location="database"/>
+  <item SettingName="NotificationDuration" Location="database"/>
+  <item SettingName="NotificationPopupDuration" Location="database"/>
+  <item SettingName="DisplayMobileSearchOnUI" Location="database"/>
+  <item SettingName="UseCaptcha" Location="File"/>
+  <item SettingName="FDMPageControlOverLimit" Location="File"/>
+  <item SettingName="FDMPageControlLimit" Location="File"/>  
+  <item SettingName="TempAccessEvalCount" Location="File"/>
+  <item SettingName="TempAccessEvalValTime" Location="File"/>
+  <item SettingName="IncidentAccessEvalCount" Location="File"/>
+  <item SettingName="IncidentAccessEvalValTime" Location="File"/>
+  <item SettingName="IncidentTableList" Location="File"/>
+  <item SettingName="WriteCustomLogs" Location="File"/>
+</AppConfigSetting>
+

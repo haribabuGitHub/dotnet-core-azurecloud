@@ -19,13 +19,13 @@ namespace Claims.Application.CodeList.CodesManager
         private IConfiguration configuration;
         private ConnectionStrings connectionStrings;
         Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-        private Helper helper { get => new Helper(this.m_sConnectionString, this.m_iClientId); }
+        private Helper helper { get => new Helper(this.m_sConnectionString, this.m_iClientId, this.m_userLogin.objUser.NlsCode, authToken); }
 
         public CodesListManager()
         {
             // default constructor is needed to inject dependency
         }
-        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration _configuration, ConnectionStrings connStrings, int maxRecordOnPage)
+        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration _configuration, ConnectionStrings connStrings, int maxRecordOnPage, string AuthToken)
         {
             connectionStrings = connStrings;
             m_sConnectionString = oLogin.objRiskmasterDatabase.ConnectionString;
@@ -35,6 +35,7 @@ namespace Claims.Application.CodeList.CodesManager
             m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
             configuration = _configuration;
             m_sLanguageCode = oLogin.objUser.NlsCode.ToString();
+            authToken = AuthToken;
         }
 
         /// <summary>
@@ -59,6 +60,7 @@ namespace Claims.Application.CodeList.CodesManager
         private const int Stop_Pay_Approval = 9706;
         private const int Stop_Pay_Initiation = 9705;
         private bool allCodes = false;
+        private string authToken = string.Empty;
 
         public bool CodesTable
         {

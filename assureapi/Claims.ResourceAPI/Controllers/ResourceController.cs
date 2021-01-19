@@ -17,6 +17,7 @@ namespace Claims.ResourceAPI.Controllers
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -79,14 +80,20 @@ namespace Claims.ResourceAPI.Controllers
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
         /// <param name="httpContextAccessor">the httpContextAccessor.</param>
-        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
+        public ResourceController(IResources resources, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
         {
             this.resource = resources;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
         }
+
+        /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
 
         /// <summary>
         /// The resources.

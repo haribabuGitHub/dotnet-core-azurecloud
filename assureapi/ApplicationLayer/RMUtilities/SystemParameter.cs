@@ -14,6 +14,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml;
+using Microsoft.Extensions.FileProviders;
 
 namespace Claims.Application.RMUtilities
 {
@@ -127,20 +128,23 @@ namespace Claims.Application.RMUtilities
         /// </summary>
         private ConnectionStrings connectionStrings;
 
+
         /// <summary>
         /// Constructor accepting Connection String
         /// </summary>
         /// <param name="p_sConnString">Connection String</param>
-        public SystemParameter(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) :base(p_sConnString,p_iClientId, configJson, ConnectionStringKeys)
+        public SystemParameter(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int languageCode) 
+            :base(p_sConnString,p_iClientId, configJson, ConnectionStringKeys)
 		{
 			ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
+            nativeLangCode = languageCode;
             this.Initialize(); 
 		}
 
-        public SystemParameter(string p_sConnString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public SystemParameter(string p_sConnString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int languageCode)
             : base(p_sConnString, p_sUserName,p_iClientId, configJson, ConnectionStringKeys)
 		{
 			ConnectString = p_sConnString;
@@ -148,10 +152,11 @@ namespace Claims.Application.RMUtilities
             m_iClientId = p_iClientId;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
+            nativeLangCode = languageCode;
             this.Initialize();
 		}
         
-        public SystemParameter(string p_sConnString, int p_sUserId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public SystemParameter(string p_sConnString, int p_sUserId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int languageCode)
             : base(p_sConnString, p_sUserId,p_iClientId, configJson, ConnectionStringKeys)
         {
             ConnectString = p_sConnString;
@@ -159,6 +164,7 @@ namespace Claims.Application.RMUtilities
             m_iClientId = p_iClientId;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
+            nativeLangCode = languageCode;
             this.Initialize();
         }
 
@@ -487,7 +493,7 @@ namespace Claims.Application.RMUtilities
                     }
 
                     objTempElement = p_objXmlDocument.CreateElement("USELCLOB");
-                    objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId);
+                    objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId, nativeLangCode);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     objTempElement = p_objXmlDocument.CreateElement("USECLOUDEMAILSETTTING");

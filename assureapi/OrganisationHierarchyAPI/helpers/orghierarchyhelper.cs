@@ -16,7 +16,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;

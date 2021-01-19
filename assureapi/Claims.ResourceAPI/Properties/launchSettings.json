@@ -1,13 +1,19 @@
-﻿{
+{
   "profiles": {
     "Claims.ResourceAPI": {
       "commandName": "Project",
       "launchBrowser": true,
       "launchUrl": "pages/1/resources",
-      "applicationUrl": "http://localhost:6002",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "applicationUrl": "http://localhost:6002"
+    },
+    "Docker": {
+      "commandName": "Docker",
+      "launchBrowser": true,
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/pages/1/resources",
+      "publishAllPorts": true
     }
   }
 }

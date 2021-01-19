@@ -29,6 +29,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Mvc.Controllers;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -117,6 +118,11 @@ namespace Claims.UtilitiesAPI.Controllers
         private ConnectionStrings connectionStringKeys;
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
         /// xDoc.
         /// </summary>
         private XDocument xDoc = null;
@@ -129,18 +135,21 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="env">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        /// <param name="fileProvider">File provider.</param>
         public NonFDMBaseController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
             IWebHostEnvironment env,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IFileProvider fileProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.hostingEnv = env;
             this.actionDescriptorProvider = actionDescriptorProvider;
             this.isHttps = httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
         }
 
         /// <summary>
@@ -321,7 +330,7 @@ namespace Claims.UtilitiesAPI.Controllers
             string sReturn = string.Empty;
             try
             {
-                CommonService cs = new CommonService(this.UserLogin, this.configKeys, this.connectionStringKeys);
+                CommonService cs = new CommonService(this.UserLogin, this.configKeys, this.connectionStringKeys, this.fileProvider);
                 XElement xmlTree = XElement.Parse(messageTemplate);
                 xmlTree.Add(new XElement("ClientId", this.ClientId));
                 sReturn = cs.ProcessRequest(xmlTree.ToString());

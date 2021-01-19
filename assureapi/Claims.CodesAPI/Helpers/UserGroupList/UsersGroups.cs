@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace Claims.CodesAPI.UserGroupList
+namespace Claims.CodesAPI.Helpers.UserGroupList
 {
     using System;
     using System.Collections;

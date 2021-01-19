@@ -5,8 +5,17 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="localstorage\**" />
+    <EmbeddedResource Remove="localstorage\**" />
+    <None Remove="localstorage\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="3.1.10" />
+    <PackageReference Include="Portable.BouncyCastle" Version="1.8.5.2" />
     <PackageReference Include="Serilog.AspNetCore" Version="3.2.0" />
     <PackageReference Include="Serilog.Enrichers.Environment" Version="2.1.3" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="3.1.0" />
@@ -16,9 +25,21 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
-    <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
-    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+    <Reference Include="Claims.Db">
+      <HintPath>..\Lib\Claims.Db.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.ExceptionTypes">
+      <HintPath>..\Lib\Claims.ExceptionTypes.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.JwtAuthenticator">
+      <HintPath>..\Lib\Claims.JwtAuthenticator.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.Models">
+      <HintPath>..\Lib\Claims.Models.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.Security.Encryption">
+      <HintPath>..\Lib\Claims.Security.Encryption.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

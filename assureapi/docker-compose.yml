@@ -5,6 +5,35 @@ services:
     image: ${DOCKER_REGISTRY-}claimsorganisationhierarchyapi
     build:
       context: .
-      dockerfile: OrganisationHierarchyAPI/Dockerfile
+      dockerfile: organisationhierarchyapi/Dockerfile
     ports:
       - "8080:80"
+  claims.codesapi:
+    image: ${DOCKER_REGISTRY-}codesapi
+    build:
+      context: .
+      dockerfile: Claims.CodesAPI/Dockerfile
+    ports:
+      - "4000:80"
+  claims.resourceapi:
+    image: ${DOCKER_REGISTRY-}resourceapi
+    build:
+      context: .
+      dockerfile: Claims.ResourceAPI/Dockerfile
+    ports:
+      - "4001:80"
+  claims.utilitiesapi:
+    image: ${DOCKER_REGISTRY-}utilitiesapi
+    build:
+      context: .
+      dockerfile: Claims.UtilitiesAPI/Dockerfile
+    ports:
+      - "4002:80"
+  claims.settingsapi:
+    image: ${DOCKER_REGISTRY-}settingsapi
+    build:
+      context: .
+      dockerfile: Claims.SettingsAPI/Dockerfile
+    ports:
+      - "4003:80"
+   

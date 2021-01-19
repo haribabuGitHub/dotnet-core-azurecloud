@@ -18,6 +18,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
 
     /// <summary>
@@ -48,6 +49,11 @@ namespace Claims.UtilitiesAPI.Controllers
         private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="LOBParameterController"/> class.
         /// </summary>
         /// <param name="configuration">AppSetting Keys.</param>
@@ -56,18 +62,21 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        /// <param name="fileProvider">File provider.</param>
         public LOBParameterController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
             ILogger<LOBParameterController> logger,
             IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
+            this.fileProvider = fileProvider;
             this.logger = logger;
         }
 

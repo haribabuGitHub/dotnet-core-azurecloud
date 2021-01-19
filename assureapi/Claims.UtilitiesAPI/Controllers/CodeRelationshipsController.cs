@@ -15,10 +15,11 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
 
-    /// <summary>
-    /// CodeRelationships Controller.
-    /// </summary>
+    /// <summary>
+        /// CodeRelationships Controller.
+        /// </summary>
     [Route("[controller]")]
     [ApiController]
     public class CodeRelationshipsController : NonFDMBaseController
@@ -33,6 +34,11 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         private readonly ConnectionStrings connectionStringKeys;
 
+        /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="CodeRelationshipsController"/> class.
         /// </summary>
@@ -41,15 +47,18 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        /// <param name="fileProvider">File provider.</param>
         public CodeRelationshipsController(
           IConfiguration configuration,
           IConnectionStringProvider connectionStringProvider,
           IWebHostEnvironment hostingEnv,
           IActionDescriptorCollectionProvider actionDescriptorProvider,
-          IHttpContextAccessor httpContextAccessor)
-          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+          IHttpContextAccessor httpContextAccessor,
+          IFileProvider fileProvider)
+          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
+            this.fileProvider = fileProvider;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 

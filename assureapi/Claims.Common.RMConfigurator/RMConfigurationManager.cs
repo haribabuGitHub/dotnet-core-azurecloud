@@ -10,6 +10,14 @@ using System.Linq;
 using System.Configuration;
 using Microsoft.Extensions.Configuration;
 using Claims.Models;
+using System.IO;
+using Microsoft.Extensions.FileProviders;
+using Sigil;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using Newtonsoft.Json;
+using Claims.Security.Encryption;
+using Claims.Security;
 
 namespace Claims.Common
 {
@@ -30,22 +38,62 @@ namespace Claims.Common
         {
             try
             {
-                RMConfigurator objRMConfigurator = new RMConfigurator(localJsonConfig);
-                var elements = XElement.Load(objRMConfigurator.BasePath + "\\userdata\\ConfigSetting\\WebSetting.xml").Elements().ToList();
-                return elements.ToDictionary(key => key.Attribute("SectionName").Value,
-                                        val => val.Attribute("Location") != null ?
-                                        val.Attribute("Location").Value : val.Value);
+                // RMConfigurator objRMConfigurator = new RMConfigurator(localJsonConfig);
+                //if (localFileProvider != null)
+                //{
+                //    var elements = XElement.Load(localFileProvider.GetFileInfo(Path.Combine("/localstorage/claims/userdata/configsetting/websetting.xml")).PhysicalPath).Elements().ToList();
+                //    return elements.ToDictionary(key => key.Attribute("SectionName").Value,
+                //                            val => val.Attribute("Location") != null ?
+                //                            val.Attribute("Location").Value : val.Value);
+                //}
+                //else
+                //{
+                //    var elements = XElement.Load(objRMConfigurator.BasePath + "/userdata/ConfigSetting/WebSetting.xml").Elements().ToList();
+                //    return elements.ToDictionary(key => key.Attribute("SectionName").Value,
+                //                            val => val.Attribute("Location") != null ?
+                //                            val.Attribute("Location").Value : val.Value);
+                //}
+                Dictionary<string, string> WebConfigs = new Dictionary<string, string>();
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(localJsonConfig.GetValue<string>("SharedFilesAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", localAuthToken.Replace("bearer", string.Empty));
+                    if (localJsonConfig.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(localClientId.ToString()));
+                    }
+
+                    var response = httpClient.GetAsync("/websettings");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            WebConfigs = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                            return WebConfigs;
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("SharedFilesAPI.Get", localClientId, localLangCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            throw new Exception(objApiMessage.Message);
+                        }
+                    }
+                }
             }
             catch
             {
                 return null;
             }
-
         }
 
         static object lockObject = new object();
         static Dictionary<string, string> dictWebConfigSection = null;
         static IConfiguration localJsonConfig;
+        static int localLangCode = 0;
+        static int localClientId = 0;
+        static string localAuthToken;
 
         /// <summary>
         /// Dictionary property for webConnfigSection
@@ -77,11 +125,50 @@ namespace Claims.Common
         {
             try
             {
-                RMConfigurator objRMConfigurator = new RMConfigurator(localJsonConfig);
-                var elements = XElement.Load(objRMConfigurator.BasePath + "\\userdata\\ConfigSetting\\AppSetting.xml").Elements().ToList();
-                return elements.ToDictionary(key => key.Attribute("SettingName").Value,
-                                        val => val.Attribute("Location") != null ?
-                                        val.Attribute("Location").Value : val.Value);
+                // RMConfigurator objRMConfigurator = new RMConfigurator(localJsonConfig);
+                // if (localFileProvider != null)
+                // {
+                //     var elements = XElement.Load(localFileProvider.GetFileInfo(Path.Combine("/localstorage/claims/userdata/configsetting/appsetting.xml")).PhysicalPath).Elements().ToList();
+                //     return elements.ToDictionary(key => key.Attribute("SettingName").Value,
+                //                             val => val.Attribute("Location") != null ?
+                //                             val.Attribute("Location").Value : val.Value);
+                // }
+                // else
+                // {
+                //     var elements = XElement.Load(objRMConfigurator.BasePath + "\\userdata\\ConfigSetting\\AppSetting.xml").Elements().ToList();
+                //     return elements.ToDictionary(key => key.Attribute("SettingName").Value,
+                //                             val => val.Attribute("Location") != null ?
+                //                             val.Attribute("Location").Value : val.Value);
+                // }
+
+                Dictionary<string, string> WebConfigs = new Dictionary<string, string>();
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(localJsonConfig.GetValue<string>("SharedFilesAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", localAuthToken.Replace("bearer", string.Empty));
+                    if (localJsonConfig.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(localClientId.ToString()));
+                    }
+
+                    var response = httpClient.GetAsync("/appsettings");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            WebConfigs = JsonConvert.DeserializeObject<Dictionary<string, string>>(response.Result.Content.ReadAsStringAsync().Result);
+                            return WebConfigs;
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("SharedFilesAPI.Get", localClientId, localLangCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            throw new Exception(objApiMessage.Message);
+                        }
+                    }
+                }
             }
             catch
             {
@@ -129,11 +216,14 @@ namespace Claims.Common
         /// <param name="strAppSettingKey">string containing the application setting key</param>
         /// <returns>application setting value</returns>
         /// ClientID will remain optional as not all keys will be moved to customer specific db 
-        public static string GetAppSetting(IConfiguration configKeys, string strAppSettingKey, string sConnString = "", int ClientId = 0)
+        public static string GetAppSetting(IConfiguration configKeys, string strAppSettingKey, string sConnString = "", int ClientId = 0, int LangCode = 0, string authToken = "")
         {
             string sAppSettingValue = "";
             string sAppSettingKeyLocation = string.Empty;
             localJsonConfig = configKeys;
+            localClientId = ClientId;
+            localLangCode = LangCode;
+            localAuthToken = authToken;
             dictAppConfig = AppConfigSetting;
             if (ClientId == 0 && (dictAppConfig == null || (dictAppConfig.ContainsKey(strAppSettingKey) && ((dictAppConfig.TryGetValue(strAppSettingKey, out sAppSettingKeyLocation) ? sAppSettingKeyLocation : string.Empty).ToLower().Equals("file")))))
             {
@@ -171,7 +261,7 @@ namespace Claims.Common
         /// Gets all of the available settings from a configuration file
         /// when the section is defined as a NameValueCollection (i.e. Key/Value pair)
         /// </summary>
-        /// <param name="strSectionName">string containing the name of the defined section in the 
+        /// <param name="strSectionName">string containing the name of the defined section in the GetNameValueSectionSettings
         /// Configuration File</param>
         /// <returns>NameValueCollection containing all of the tag elements expressed as key/value pairs</returns>
         /// <example>
@@ -189,9 +279,12 @@ namespace Claims.Common
         /// </remarks>
         /// <seealso cref="SingleTagSectionHandler"/>
         /// <seealso cref="DictionarySectionHandler"/>
-        public static NameValueCollection GetNameValueSectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig)
+        public static NameValueCollection GetNameValueSectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig, int LangCode = 0, string authToken = "")
         {
             localJsonConfig = jsonConfig;
+            localClientId = p_iClientId;
+            localLangCode = LangCode;
+            localAuthToken = authToken;
             NameValueCollection nvCollSettings = null;
             string sWebSettingKeyLocation = string.Empty;
             dictWebConfigSection = WebConfigSection;
@@ -247,14 +340,19 @@ namespace Claims.Common
         /// <add key="mykey2" value="myvalue2" />
         /// </MyDictionarySection>
         /// </example>
-        public static Hashtable GetDictionarySectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig)
+        public static Hashtable GetDictionarySectionSettings(string strSectionName, string sConnString, int p_iClientId, IConfiguration jsonConfig, int LangCode = 0, string authToken = "")
         {
             localJsonConfig = jsonConfig;
+            localClientId = p_iClientId;
+            localLangCode = LangCode;
+            localAuthToken = authToken;
             Hashtable objDictSection = new Hashtable();
             string sWebSettingKeyLocation = string.Empty;// Changes by Ksingh50 for RMA-55331
             dictWebConfigSection = WebConfigSection;
             if (p_iClientId == 0 && (dictWebConfigSection == null || (dictWebConfigSection.ContainsKey(strSectionName) && ((dictWebConfigSection.TryGetValue(strSectionName, out sWebSettingKeyLocation) ? sWebSettingKeyLocation : string.Empty).ToLower().Equals("file")))))
+            {
                 objDictSection = ConfigurationManager.GetSection(strSectionName) as Hashtable;
+            }
             else
             {
                 CacheCommonFunctions objCacheCommonFunctions = new CacheCommonFunctions(jsonConfig);
@@ -297,8 +395,12 @@ namespace Claims.Common
         /// <param name="strSectionName">string containing the custom configuration section</param>
         /// <returns>NameValueCollection containing all of the settings from the 
         /// custom configuration section</returns>
-        public static NameValueCollection GetSectionSettings(string strSectionName, string sConnString, int ClientId, IConfiguration jsonConfig)
+        public static NameValueCollection GetSectionSettings(string strSectionName, string sConnString, int ClientId, IConfiguration jsonConfig, int LangCode = 0, string authToken = "")
         {
+            localJsonConfig = jsonConfig;
+            localClientId = ClientId;
+            localLangCode = LangCode;
+            localAuthToken = authToken;
             NameValueCollection nvCollSettings = new NameValueCollection();
             string sWebSettingKeyLocation = string.Empty;
             dictWebConfigSection = WebConfigSection;

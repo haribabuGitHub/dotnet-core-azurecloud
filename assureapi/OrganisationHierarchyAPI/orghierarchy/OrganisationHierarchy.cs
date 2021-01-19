@@ -13,15 +13,14 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
+    using Claims.OrganisationHierarchyAPI.Helpers;
+    using Claims.OrganisationHierarchyAPI.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using Claims.OrganisationHierarchyAPI.Models;
-    using Ganss.XSS;
-    using Claims.OrganisationHierarchyAPI.Helpers;
 
     /// <summary>
     /// OrganisationHierarchy helper class.

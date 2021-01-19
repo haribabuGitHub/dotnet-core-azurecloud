@@ -23,6 +23,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -82,6 +83,11 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
         ///  Initializes a new instance of the <see cref="SupplementalsController"/> class.
         /// </summary>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
@@ -89,12 +95,20 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        public SupplementalsController(IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+        /// <param name="fileProvider">File provider.</param>
+        public SupplementalsController(
+            IHttpContextAccessor httpContextAccessor,
+            IConfiguration configuration,
+            IConnectionStringProvider connectionStringProvider,
+            IWebHostEnvironment hostingEnv,
+            IActionDescriptorCollectionProvider actionDescriptorProvider,
+            IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
+            this.fileProvider = fileProvider;
         }
 
         /// <summary>

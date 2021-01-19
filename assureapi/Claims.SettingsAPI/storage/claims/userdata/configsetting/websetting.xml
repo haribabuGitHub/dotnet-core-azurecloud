@@ -1,0 +1,43 @@
+<WebConfigSetting>
+  <!--We will transfer below entry from AppSetting file to Database, once entry move in to database we will delete that entry from this file or change location to database-->
+  <!--No need to include any new setting in this file, every setting should go in database.-->
+  <item SectionName="loggingConfiguration" Location="File"/>
+  <item SectionName="exceptionHandling" Location="File"/>
+  <item SectionName="dataConfiguration" Location="File"/>
+  <item SectionName="securityCryptographyConfiguration" Location="File"/>
+  <item SectionName="system.web.extensions" Location="File"/>
+  <item SectionName="scripting" Location="File"/>
+  <item SectionName="webServices" Location="File"/>
+  <item SectionName="RiskmasterAdaptors" Location="File"/>
+  <item SectionName="Extensibility" Location="File"/>
+  <item SectionName="UserMapList" Location="File"/>
+  <item SectionName="FROI" Location="File"/>
+  <item SectionName="ScriptingAssemblies" Location="File"/>
+  <item SectionName="ScriptingImports" Location="File"/>
+  <item SectionName="ScriptingEvents" Location="database"/>
+  <item SectionName="SecurityMgtSystemLoadSettings" Location="File"/>
+  <item SectionName="ExtendedSettings" Location="File"/>
+  <item SectionName="PaperVision" Location="database"/>
+  <item SectionName="MediaView" Location="database"/>
+  <item SectionName="VSSInterface" Location="database"/>
+  <item SectionName="ImageRight" Location="database"/>
+  <item SectionName="memcached" Location="File"/>
+  <item SectionName="infragistics.web" Location="File"/>
+  <item SectionName="SupportedBrowserTypes" Location="File"/>
+  <item SectionName="customAuthentication" Location="File"/>
+  <item SectionName="MDASettings" Location="File"/>
+  <item SectionName="TaskManagerServiceSettings" Location="File"/>
+  <item SectionName="Cloud" Location="File"/>
+  <item SectionName="IndexFileSettings" Location="File"/>
+  <item SectionName="Recipient" Location="File"/>
+  <item SectionName="ClaimBalancingInputParams" Location="File"/>
+  <item SectionName="FilePath" Location="File"/>
+  <item SectionName="PolicyUploadSettings" Location="File"/>
+  <item SectionName="IncidentReportedDate" Location="File"/>
+  <item SectionName="ISOData" Location="database"/>
+  <item SectionName="IncidentReportedTime" Location="File"/>
+  <item SectionName="Acrosoft" Location="File"/>
+  <item SectionName="LSSInterface" Location="File"/>
+  <item SectionName="SessionManagerServiceSettings" Location="File"/>
+  </WebConfigSetting>
+

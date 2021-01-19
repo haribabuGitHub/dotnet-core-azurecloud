@@ -2,6 +2,9 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Claims.Core.Handlers.CustomDefaultPolicyHandler;
+using Microsoft.Extensions.FileProviders;
+using System.IO;
+using System.Reflection;
 
 namespace Claims.Core.Installers
 {
@@ -31,6 +34,11 @@ namespace Claims.Core.Installers
                 // .AddRequirements(new HasScopeRequirement("Claimsapi/all"))
                 .Build();
             });
+            // IFileProvider physicalFileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), configuration.GetSection("BasePath").Value));
+            IFileProvider physicalFileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory()));
+            IFileProvider embeddedFileProvider = new EmbeddedFileProvider(Assembly.GetEntryAssembly());
+            IFileProvider compositeFileProvider = new CompositeFileProvider(physicalFileProvider, embeddedFileProvider);
+            services.AddSingleton<IFileProvider>(compositeFileProvider);
             services.AddSingleton<IAuthorizationHandler, HasScopeHandler>();
         }
     }

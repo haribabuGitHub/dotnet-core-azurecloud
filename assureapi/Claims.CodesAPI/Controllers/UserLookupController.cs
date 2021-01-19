@@ -11,7 +11,7 @@ namespace Claims.CodesAPI.Controllers
     using System.Threading.Tasks;
     using Claims.CodesAPI.Helpers;
     using Claims.CodesAPI.Models;
-    using Claims.CodesAPI.UserGroupList;
+    using Claims.CodesAPI.Helpers.UserGroupList;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
@@ -22,6 +22,7 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -40,7 +41,7 @@ namespace Claims.CodesAPI.Controllers
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="generator">generator.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, LinkGenerator generator, IHttpContextAccessor httpContextAccessor)
+        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, LinkGenerator generator, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
         {
             this.userGroups = userGroups;
             this.configKeys = configuration;
@@ -48,6 +49,7 @@ namespace Claims.CodesAPI.Controllers
             this.linkGenerator = generator;
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
         }
 
         /// <summary>
@@ -119,6 +121,14 @@ namespace Claims.CodesAPI.Controllers
             }
         }
 
+        /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
+        /// The link generator.
+        /// </summary>
         private readonly LinkGenerator linkGenerator;
 
         /// <summary>

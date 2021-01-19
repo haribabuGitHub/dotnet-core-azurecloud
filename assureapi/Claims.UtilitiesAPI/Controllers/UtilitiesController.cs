@@ -14,6 +14,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
 
     /// <summary>
     /// UtilitiesController Controller.
@@ -33,6 +34,11 @@
         private readonly ConnectionStrings connectionStringKeys;
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
         /// Gets or sets Request Scheme.
         /// </summary>
         private readonly bool isHttps = false;
@@ -49,19 +55,22 @@
         /// <param name="hostingEnv">hostingEnv.</param>
         /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
+        /// <param name="fileProvider">File provider.</param>
         public UtilitiesController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
             IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.hostingEnv = hostingEnv;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
         }
 
         /// <summary>

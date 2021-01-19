@@ -7,27 +7,13 @@ EXPOSE 80
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
 COPY ["organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj", "organisationhierarchyapi/"]
-COPY ["Claims.Common/Claims.Common.csproj", "Claims.Common/"]
-COPY ["Claims.ExceptionTypes/Claims.ExceptionTypes.csproj", "Claims.ExceptionTypes/"]
-COPY ["Claims.Db/Claims.Db.csproj", "Claims.Db/"]
-COPY ["Claims.Security.Encryption/Claims.Security.Encryption.csproj", "Claims.Security.Encryption/"]
-COPY ["Claims.Common.RMConfigurator/Claims.Common.RMConfigurator.csproj", "Claims.Common.RMConfigurator/"]
-COPY ["Claims.Cache/Claims.Cache.csproj", "Claims.Cache/"]
-COPY ["Claims.Model/Claims.Model.csproj", "Claims.Model/"]
-COPY ["Claims.Common.Globalization/Claims.Common.Globalization.csproj", "Claims.Common.Globalization/"]
-COPY ["Claims.Common.TempStorageSolution/Claims.Common.TempStorageSolution.csproj", "Claims.Common.TempStorageSolution/"]
-COPY ["Claims.Models/Claims.Models.csproj", "Claims.Models/"]
-COPY ["Claims.JwtAuthenticator/Claims.JwtAuthenticator.csproj", "Claims.JwtAuthenticator/"]
-COPY ["Claims.Security/Claims.Security.csproj", "Claims.Security/"]
-COPY ["Claims.Common.Cache/Claims.Common.Cache.csproj", "Claims.Common.Cache/"]
-COPY ["Claims.Settings/Claims.Settings.csproj", "Claims.Settings/"]
 RUN dotnet restore "organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj"
 COPY . .
 WORKDIR "/src/organisationhierarchyapi"
-RUN dotnet build "Claims.OrganisationHierarchyAPI.csproj" -c Release -o /app/build
+RUN dotnet build "Claims.OrganisationHierarchyAPI.csproj" -c Debug -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Claims.OrganisationHierarchyAPI.csproj" -c Release -o /app/publish
+RUN dotnet publish "Claims.OrganisationHierarchyAPI.csproj" -c Debug -o /app/publish
 
 FROM base AS final
 WORKDIR /app

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Xml;
 using System.Linq;
+using Microsoft.Extensions.FileProviders;
 
 namespace Claims.UtilitiesAPI.Helpers
 {
@@ -36,10 +37,15 @@ namespace Claims.UtilitiesAPI.Helpers
         private ConnectionStrings ConnectionStringKeys;
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private IFileProvider fileProvider;
+
+        /// <summary>
         /// Static constructor for the Web Service to load all Business Adaptors
         /// initialize Session values etc.
         /// </summary>
-        public CommonService(UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStrings)
+        public CommonService(UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStrings, IFileProvider fileProvider)
         {
             try
             {
@@ -53,6 +59,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 m_userLogin = userLogin;
                 configKeys = configJson;
                 ConnectionStringKeys = connectionStrings;
+                this.fileProvider = fileProvider;
             }
             catch (Exception ex)
             {
@@ -217,7 +224,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 if (pBusAdaptor != null && m_userLogin != null)
                 {
-                    pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
+                    pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys, this.fileProvider);
                 }
             }
             else
@@ -225,7 +232,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
                 if (pBusAdaptor != null)
                 {
-                    pBusAdaptor.SetSecurityInfo(null, iClientId, configKeys, ConnectionStringKeys);
+                    pBusAdaptor.SetSecurityInfo(null, iClientId, configKeys, ConnectionStringKeys, this.fileProvider);
                 }
             }
 

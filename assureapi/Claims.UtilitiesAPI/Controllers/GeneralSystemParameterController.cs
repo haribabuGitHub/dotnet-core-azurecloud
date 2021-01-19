@@ -21,6 +21,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
 
@@ -53,26 +54,34 @@ namespace Claims.UtilitiesAPI.Controllers
         private ConnectionStrings connectionStringKeys;
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="GeneralSystemParameterController"/> class.
         /// </summary>
         /// <param name="configuration">AppSetting keys.</param>
         /// <param name="connectionStringProvider">Connection string list.</param>
         /// <param name="logger">Logger.</param>
         /// <param name="hostingEnv">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
+        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>j
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        /// <param name="fileProvider">File provider.</param>
         public GeneralSystemParameterController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
             ILogger<GeneralSystemParameterController> logger,
             IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
+            this.fileProvider = fileProvider;
             this.httpContextAccessor = httpContextAccessor;
         }
 

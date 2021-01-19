@@ -15,13 +15,17 @@ namespace Claims.Application.CodeList
 {
     internal class Helper
     {
-        public Helper(string connectionString, int clientId)
+        public Helper(string connectionString, int clientId, int LangCode, string AuthToken)
         {
             m_sConnectionString = connectionString;
             m_iClientId = clientId;
+            this.langCode = LangCode;
+            this.authToken = AuthToken;
         }
         private string m_sConnectionString = string.Empty;
         private int m_iClientId = 0;
+        private int langCode = 0;
+        private string authToken = string.Empty;
 
         /// <summary>
         /// 
@@ -576,8 +580,7 @@ namespace Claims.Application.CodeList
             string useMultiLingual = "false";
             try
             {
-                useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", m_sConnectionString, m_iClientId).ToString();
-
+                useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", m_sConnectionString, m_iClientId, this.langCode, this.authToken).ToString();
                 if (useMultiLingual == "false")
                     return false;
                 else

@@ -8,8 +8,8 @@ namespace Claims.CodesAPI.Controllers
     using System.Collections.Generic;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Claims.Application.CodeList.CodesManager;
     using Claims.CodesAPI.Helpers;
+    using Claims.CodesAPI.Helpers.CodesManager;
     using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Models;
@@ -21,6 +21,7 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -39,13 +40,14 @@ namespace Claims.CodesAPI.Controllers
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
+        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
         {
             this.codesListManager = codesListManager;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
         }
 
         /// <summary>
@@ -118,6 +120,11 @@ namespace Claims.CodesAPI.Controllers
         }
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
+        /// <summary>
         /// Gets or sets Request Scheme.
         /// </summary>
         private readonly bool isHttps = false;
@@ -143,6 +150,28 @@ namespace Claims.CodesAPI.Controllers
         /// Data source Name.
         /// </summary>
         private string dsnName = string.Empty;
+
+        /// <summary>
+        /// Authentication Token.
+        /// </summary>
+        private string authToken = string.Empty;
+
+        /// <summary>
+        /// Gets AuthenticationToken.
+        /// </summary>
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
+            }
+        }
 
         /// <summary>
         /// The Codes Action.
@@ -203,7 +232,7 @@ namespace Claims.CodesAPI.Controllers
 
                 objLookupCodeList = new LookupCodeList();
 
-                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize)
+                objCodeList = new CodesListManager(this.ClientId, this.UserLogin, this.configKeys, this.connectionStringKeys, pageSize, this.AuthenticationToken)
                 {
                     userid = this.UserLogin.UserId,
                     OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,

@@ -2,6 +2,7 @@
 using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
+using Microsoft.Extensions.FileProviders;
 
 namespace Claims.BusinessAdaptor.Common
 {
@@ -31,6 +32,7 @@ namespace Claims.BusinessAdaptor.Common
         protected string m_loginName = "";
         protected int m_LangCode = 0;
         private int m_ClientId = 0;
+        private IFileProvider fileProvider;
 
         /// <summary>
 		/// IConfiguration Service
@@ -137,11 +139,16 @@ namespace Claims.BusinessAdaptor.Common
             get { return m_ConnectionStringKeys; }
         }
 
+        public IFileProvider localFileProvider
+        {
+            get { return this.fileProvider; }
+        }
+
         /// <summary>
         /// Sets security context (i.e. user and login) into the business adaptor.
         /// </summary>
         /// <param name="userLogin">Authenticated Riskmaster.Security.userLogin object for use by the business adaptor.</param>
-        public void SetSecurityInfo(UserLogin userLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public void SetSecurityInfo(UserLogin userLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, IFileProvider fileProvider = null)
         {
             m_userLogin = userLogin;
             m_ClientId = p_iClientId;
@@ -156,6 +163,7 @@ namespace Claims.BusinessAdaptor.Common
                 m_LangCode = userLogin.objUser.NlsCode;
                 m_ConfigKeys = configJson;
                 m_ConnectionStringKeys = ConnectionStringKeys;
+                this.fileProvider = fileProvider;
                 //RMConfigurationManager.GetPaperVisionSettings(m_connectionString, m_ClientId); To Do .NET Core Implementation //To do - >Net Core implementaion
             }
         } 

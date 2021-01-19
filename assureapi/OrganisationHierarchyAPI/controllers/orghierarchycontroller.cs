@@ -6,6 +6,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.IO;
     using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.Common;
@@ -21,6 +22,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json.Schema;
 
@@ -39,14 +41,20 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connection string provider.</param>
         /// <param name="httpContextAccessor">The HTTP context accessor.</param>
-        public OrgHierarchyController(IOrganisationHierarchy orgHierarchy, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
+        public OrgHierarchyController(IOrganisationHierarchy orgHierarchy, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
         {
             this.organisationHierarchy = orgHierarchy;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
         }
+
+        /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
 
         /// <summary>
         /// The organisation hierarchy.
@@ -119,7 +127,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         private bool? isOracleDatabase = default(bool?);
 
         /// <summary>
-        /// Gets or sets Request Scheme;
+        /// Gets or sets Request Scheme.
         /// </summary>
         private readonly bool isHttps = false;
 
@@ -274,6 +282,23 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         }
 
         /// <summary>
+        /// Gets AuthenticationToken.
+        /// </summary>
+        private string AuthenticationToken
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.authToken))
+                {
+                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
+                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.authToken;
+            }
+        }
+
+        /// <summary>
         /// Organizations the hierarchy options.
         /// </summary>
         /// <returns></returns>
@@ -340,7 +365,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
         public async Task<IActionResult> OrganisationHierarchy()
         {
             OrganisationHierarchy organisationHierarchy = new OrganisationHierarchy(this.UserLogin, this.isHttps);
-            this.orgHierarchySettings = RMConfigurationManager.GetDictionarySectionSettings("OrgHierarchy", this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys);
+            this.orgHierarchySettings = RMConfigurationManager.GetDictionarySectionSettings("OrgHierarchy", this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.UserLogin.objUser.NlsCode, this.AuthenticationToken);
             string format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
             string defaultLevel = this.Request.Query.TryGetValue("defaultlevel", out StringValues defLevel) ? Convert.ToString(defLevel) : string.Empty;
             string allowedLevel = this.Request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToString(levelAllowed) : string.Empty;
