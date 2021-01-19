@@ -3,11 +3,11 @@ import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
 import { Subscription} from 'rxjs'
+import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material';
 
 //import { GlobalSearchService } from './../../core/services/global-search.service';
 import { PaymentParameterService } from './helper.service';
-import { MessageService, ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
-import { FinancialKeySectionComponent } from './financial-key-section/financial-key-section.component';
+import { MessageService, ResizeService, ConfigurationsetupService, ConfirmationDialogService } from 'dxc-claims-lib';
 
 enum Tab {
   check,
@@ -24,7 +24,8 @@ enum Tab {
 })
 export class PaymentparameterComponent implements OnInit {
   @Input() functionToCall: Function;
-  @ViewChild('financialComp', {static: false}) financialComp: FinancialKeySectionComponent;
+  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
+  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
 
   public claimsForm: FormGroup;
   resources: any;
@@ -45,9 +46,11 @@ export class PaymentparameterComponent implements OnInit {
   resourceSubscription:Subscription;
   getPaymentDataSubscription:Subscription;
   savePaymentDataSubscription:Subscription = new Subscription();
+  private currentSubSection:any;
+  private options:any;
 
   constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
-    private resizeSvc: ResizeService, private config: ConfigurationsetupService
+    private resizeSvc: ResizeService, private config: ConfigurationsetupService, private confirmationDialogService: ConfirmationDialogService
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -67,7 +70,6 @@ export class PaymentparameterComponent implements OnInit {
 
   ngOnInit() {
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
-
     this.claimsForm = this.helper.createFormBuilder();
     this.resourceSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
@@ -86,7 +88,19 @@ export class PaymentparameterComponent implements OnInit {
       this.setControlCustomProperties();
       this.isFormDataLoaded = true
       this.disableControls();
+      this.options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.okayButtonText.toUpperCase()
+      };
     });
+  }
+
+  ngAfterViewInit(){
+    if(this.tabs){
+      this.tabs._handleClick = this.interceptTabChange.bind(this);
+    }
   }
 
   bindControlOptions = (resource: { [key: string]: string }) => {
@@ -101,11 +115,13 @@ export class PaymentparameterComponent implements OnInit {
   searchClick = (value) => {
     this.searchTerm = value;
   }
+
   bindControl(response) {
     this.helper.printerPaperBinOptions = response.printerPaperBinList;
     this.helper.printerOptions = response.printerList;
     this.helper.timeFrameOptions = response.timeFrameList;
     this.helper.orgLevelOptions = response.orgLevelList;
+    this.helper.eftLevelOptions = response.eftCheckDateList;
     this.helper.duplicateCriteriaOptions = response.dupCriteriaList;
     this.helper.scheduleCheckOptions = response.schedulecheckList;
     this.helper.printCheckOptions = response.printCheckList;
@@ -132,47 +148,93 @@ export class PaymentparameterComponent implements OnInit {
     }
     this.selectedSectionName = this.currentSelectionSection.name;
   }
-
+  
   selectedSection = (item) => {
-    this.selectedSectionName = item.name;
+    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
+      this.selectedSectionName = item.name;
+      this.currentSubSection = Object.assign({}, item);
+    }else{
+      this.confirmationDialogService.confirm(this.options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.selectedSectionName = item.name;
+          this.currentSubSection = Object.assign({}, item);
+        }else{
+          this.currentSelectionSection = Object.assign({}, this.currentSubSection ? this.currentSubSection : this.currentSelectionSection);
+        }
+      });
+    }
     this.searchTerm = '';
     if (this.size < 2) { this.hideSection = true; }
   }
 
-
   submit = (action) => {
     if (this.claimsForm.dirty) {
-      if (this.claimsForm.invalid) {
-        Object.keys(this.claimsForm.controls).forEach((key) => {
-          if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
-            if (this.claimsForm.controls[key].errors.required) {
-              this.isformValid = false;
-            }
+      if(this.sectionWithCrudGrid && (this.sectionWithCrudGrid.constructor.name.toLowerCase() == "paymentnotificationsectioncomponent" || this.sectionWithCrudGrid.constructor.name.toLowerCase() == "checkoutputsectioncomponent")
+      && this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+        this.confirmationDialogService.confirm(this.options);
+        this.confirmationDialogService.confirmed().subscribe(confirmed => {
+          if (confirmed) {
+            this.postForm();
           }
         });
-
-        if (!this.isformValid) {
-          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-          return false;
-        }
+      }else{
+        this.postForm();
       }
-
-      const setting = this.claimsForm.getRawValue();
-      this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
-        if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
-          if(this.financialComp)
-            this.financialComp.saveFKGrid();
-          else{
-            this.claimsForm.markAsPristine();
-            this.claimsForm.markAsUntouched();
-            this.messageService.Success(this.resources.saveSuccessMsg.description);
-          }
-        }
-      });
     }
   }
 
+  ngOnDestroy() {
+    this.resourceSubscription.unsubscribe();
+    this.getPaymentDataSubscription.unsubscribe();
+    this.savePaymentDataSubscription.unsubscribe();
+  }
 
+  private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
+    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+      this.confirmationDialogService.confirm(this.options);
+      let tabArguments = arguments;
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
+        }
+      });
+    }else{
+      MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
+    }
+  }
+
+  private postForm(){
+    if (this.claimsForm.invalid) {
+      Object.keys(this.claimsForm.controls).forEach((key) => {
+        if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
+          if (this.claimsForm.controls[key].errors.required) {
+            this.isformValid = false;
+          }
+        }
+      });
+
+      if (!this.isformValid) {
+        this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+        return false;
+      }
+    }
+
+    const setting = this.claimsForm.getRawValue();
+    this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
+      if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
+        if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveFKGrid)
+          this.sectionWithCrudGrid.saveFKGrid();
+        else if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveScheduleDateGrid)
+          this.sectionWithCrudGrid.saveScheduleDateGrid();
+        else{
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+        }
+      }
+    });
+  }
 
   private setControlCustomProperties(): void {
 
@@ -283,11 +345,5 @@ export class PaymentparameterComponent implements OnInit {
     this.claimsForm.value.disabledControls.forEach((element) => {
       this.claimsForm.get(element.Item).disable()
     });
-  }
-
-  ngOnDestroy() {
-    this.resourceSubscription.unsubscribe();
-    this.getPaymentDataSubscription.unsubscribe();
-    this.savePaymentDataSubscription.unsubscribe();
   }
 }

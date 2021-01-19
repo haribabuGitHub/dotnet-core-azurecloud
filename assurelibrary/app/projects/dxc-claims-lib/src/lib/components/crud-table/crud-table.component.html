@@ -6,107 +6,145 @@
 
 <!-- Table -->
 <div class="crud-scroll" [style.max-height]="tableHeight">
-<table mat-table [dataSource]="dataSource"  class="mat-elevation-z8" multiTemplateDataRows>
-  <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
-    <th tabindex="0" mat-header-cell *matHeaderCellDef class="pr-3 px-2 gridHeaderClr">
-      <p *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>
-      <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && last">
-        <div class="example-button-container mr-2">
-          <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
-          </dxc-claims-button>
-        </div>
-        <div class="example-button-container">
-          <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
-          </dxc-claims-button>
-        </div>
-      </div>
-    </th>
-    <td  mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2">
-      <p tabindex="0" *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')">
-        {{element[column]}} {{j}}
-      </p>
-      <button aria-label="true" class="cellIcon" *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'">
-        <mat-icon class="green-icon">check</mat-icon>
-      </button>
-      <button tabindex="0" aria-label="false" class="cellIcon" *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'">
-        <mat-icon class="red-icon">close</mat-icon>
-      </button>
-      <div class="example-button-row float-right cell-position">
-        <div class="example-flex-container display-flex-d" *ngIf="last">
-          <div class="example-button-container mr-2" *ngIf="isEditRequired && element[uniqueIdentifier] != '' && !isEditForm">
-            <dxc-claims-button iconname="create" [title]="globalResource.lookupTooltipEdit" (onclick)="expandRow(j, element)"></dxc-claims-button>
+  <table mat-table [dataSource]="dataSource" class="mat-elevation-z8" multiTemplateDataRows>
+    <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
+      <th tabindex="0" mat-header-cell *matHeaderCellDef class="pr-3 px-2 gridHeaderClr">
+        <p *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>
+        <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && last">
+          <div class="example-button-container mr-2">
+            <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
+            </dxc-claims-button>
           </div>
-          <div class="example-button-container" *ngIf="isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm">
-            <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle"
-              (onclick)="deleteRow(element)"></dxc-claims-button>
+          <div class="example-button-container">
+            <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
+            </dxc-claims-button>
           </div>
         </div>
-      </div>
-
-    </td>
-
-  </ng-container>
-
-  <ng-container matColumnDef="expandedDetail" *ngIf="editableColumns.count() !== 0">
-    <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="pr-3">
-      <div class="example-element-detail" *ngIf="element == expandedElement"
-        [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
-        <form [formGroup]="claimsForm" (ngSubmit)="rowsave(element)" class="form-width form-height crud-scroll">
-          <div class="example-flex-container display-flex-d float-right mt-2">
-            <div class="example-button-container mr-2">
-              <dxc-claims-button name="saveBtn" iconname="{{saveIconName}}" [title]="saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText" (onclick)="rowsave(element)" class="save-icon-align">
-              </dxc-claims-button>
+      </th>
+      <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2">
+        <p tabindex="0"
+          *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')">
+          {{element[column]}} {{j}}
+        </p>
+        <button aria-label="true" class="cellIcon"
+          *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'">
+          <mat-icon class="green-icon">check</mat-icon>
+        </button>
+        <button tabindex="0" aria-label="false" class="cellIcon"
+          *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'">
+          <mat-icon class="red-icon">close</mat-icon>
+        </button>
+        <div class="example-button-row float-right cell-position">
+          <div class="example-flex-container display-flex-d" *ngIf="last">
+            <div class="example-button-container mr-2"
+              *ngIf="isEditRequired && element[uniqueIdentifier] != '' && !isEditForm">
+              <dxc-claims-button iconname="create" [title]="globalResource.lookupTooltipEdit"
+                (onclick)="expandRow(j, element)"></dxc-claims-button>
             </div>
-            <div class="example-button-container">
-              <dxc-claims-button iconname="cancel" [title]="globalResource.closes" (click)="closeExpandRow(element)">
+            <div class="example-button-container"
+              *ngIf="isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm">
+              <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle" (onclick)="deleteRow(element)">
               </dxc-claims-button>
             </div>
           </div>
-          <div class="row col-md-12">
-            <ng-container *ngFor="let editField of editableFields">
-              <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}" formControlName="{{editField.name}}"  [attr.aria-disabled]="editField.disabled" multiline="{{editField.multiline}}" size="fillParent" [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
-                    </dxc-claims-textinput>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+        </div>
+
+      </td>
+
+    </ng-container>
+
+    <ng-container matColumnDef="expandedDetail" *ngIf="editableColumns.count() !== 0">
+      <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="pr-3">
+        <div class="example-element-detail" *ngIf="element == expandedElement"
+          [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
+          <form [formGroup]="claimsForm" #crudForm (ngSubmit)="rowsave(element)"
+            class="form-width form-height crud-scroll">
+            <div class="example-flex-container display-flex-d float-right mt-2">
+              <div class="example-button-container mr-2">
+                <dxc-claims-button name="saveBtn" iconname="{{saveIconName}}"
+                  [title]="saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText"
+                  (onclick)="rowsave(element)" class="save-icon-align">
+                </dxc-claims-button>
+              </div>
+              <div class="example-button-container">
+                <dxc-claims-button iconname="cancel" [title]="globalResource.closes" (click)="closeExpandRow(element)">
+                </dxc-claims-button>
+              </div>
+            </div>
+            <div class="row col-md-12">
+              <ng-container *ngFor="let editField of editableFields">
+                <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
+                        formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled"
+                        multiline="{{editField.multiline}}" size="fillParent"
+                        [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                      </dxc-claims-textinput>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dropdown">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-dropdown arialabelledby="cl_{{editField.name}}" sizes="fitContent" margin="small" [attr.aria-disabled]="editField.disabled" [options]="editField.options" formControlName="{{editField.name}}" [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
-                    </dxc-claims-dropdown>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dropdown">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-dropdown arialabelledby="cl_{{editField.name}}" sizes="fitContent" margin="small"
+                        [attr.aria-disabled]="editField.disabled" [options]="editField.options"
+                        formControlName="{{editField.name}}" [multiple]="editField.multiple"
+                        [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                      </dxc-claims-dropdown>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dxcDate">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-datepicker arialabelledby="cl_{{editField.name}}" [label]="resource[editField.label]" [format]="editField.format" id="{{editField.name}}" [required]="editField.required" disableRipple="true" view="multi-year" 
-                      [iconSrc]="editField.iconSrc" formControlName="{{editField.name}}"></dxc-claims-datepicker>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dxcDate">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-datepicker arialabelledby="cl_{{editField.name}}" [label]="resource[editField.label]"
+                        [format]="editField.format" id="{{editField.name}}" [required]="editField.required"
+                        disableRipple="true" view="multi-year" [iconSrc]="editField.iconSrc"
+                        formControlName="{{editField.name}}"></dxc-claims-datepicker>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.checkbox">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-checkbox id="{{editField.name}}" arialabelledby="cl_{{editField.name}}" [disabled]="editField.disabled" [checked]="editField.checked" labelPosition="after" formControlName="{{editField.name}}"></dxc-claims-checkbox>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.checkbox">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-checkbox id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
+                        [disabled]="editField.disabled" [checked]="editField.checked" labelPosition="after"
+                        formControlName="{{editField.name}}"></dxc-claims-checkbox>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.codeLookup">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]" 
-                      [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE" 
-                      [sourcerequest]="editField.codeRequest" [resourcerequest]="resourceRequest" [gridstaterequest]="gridStateRequest" 
-                      formControlName="{{editField.name}}"></dxc-claims-code-lookup>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.codeLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
+                        [lookuptype]="editField.lookupType" [sourcerequest]="editField.codeRequest"
+                        [resourcerequest]="resourceRequest" [gridstaterequest]="gridStateRequest"
+                        formControlName="{{editField.name}}"></dxc-claims-code-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-				<div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.crudLookup">
+
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.orghLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-orghlookup [removeiconarialabel]="resource[editField.label]"
+                        [label]="resource[editField.label]" [lookuptype]="editField.lookupType"
+                        [resourcerequest]="orghresourceRequest" [topnode]="topNode" [treerequest]="treeSourceRequest"
+                        [gridStateRequest]="orghgridStateRequest" formControlName="{{editField.name}}">
+                      </dxc-claims-orghlookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.crudLookup">
                     <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                       [id]="editField.name"></dxc-claims-label>
                     <div>
@@ -117,30 +155,35 @@
                       <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
                     </div>
                   </div>
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.userLookup">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" id="lbl_{{editField.name}}"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-user-lookup [label]="resource[editField.label]" [userlookupoptions]="editField.userLookupOptions"
-                      id="{{editField.name}}" [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]" 
-                      [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE" [usergridrequest]="userGridRequest" 
-                      [lookupresourcerequest]="lookupResourceRequest" [usergridstaterequest]="userGridStateRequest" 
-                      [resourcerequest]="resourceRequest" formControlName="{{editField.name}}">
-                    </dxc-claims-user-lookup>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.userLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      id="lbl_{{editField.name}}"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-user-lookup [label]="resource[editField.label]"
+                        [userlookupoptions]="editField.userLookupOptions" id="{{editField.name}}"
+                        [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
+                        [usergridrequest]="userGridRequest" [lookupresourcerequest]="lookupResourceRequest"
+                        [usergridstaterequest]="userGridStateRequest" [resourcerequest]="resourceRequest"
+                        formControlName="{{editField.name}}">
+                      </dxc-claims-user-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-                <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textArea">
-                  <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]" [id]="editField.name"></dxc-claims-label>
-                  <div>
-                    <dxc-claims-textarea  id="{{editField.id}}" formControlName="{{editField.name}}"  
-                    [attr.aria-disabled]="editField.disabled" autosizeMaxRows="{{editField.autosizeMaxRows}}" maxLength={{editField.maxLength}}
-                    autosizeMinRows="{{editField.autosizeMinRows}}" textareaAutosize="{{editField.textareaAutosize}}">
-                    </dxc-claims-textarea>
-                    <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textArea">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-textarea id="{{editField.id}}" formControlName="{{editField.name}}"
+                        [attr.aria-disabled]="editField.disabled" autosizeMaxRows="{{editField.autosizeMaxRows}}"
+                        maxLength={{editField.maxLength}} autosizeMinRows="{{editField.autosizeMinRows}}"
+                        textareaAutosize="{{editField.textareaAutosize}}">
+                      </dxc-claims-textarea>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
                   </div>
-                </div>
-              </ng-container>
-              <!-- <div class="col-md-4">
+                </ng-container>
+                <!-- <div class="col-md-4">
 			          <span *ngIf="this.requiredField.includes(editField)" class="mandatory-Field">*</span>
                 <dxc-claims-label [text]="resource[editField]"></dxc-claims-label>
                 <dxc-claims-textinput formControlName="{{editField}}" aria-disabled="true" size="fillParent"
@@ -148,17 +191,17 @@
                 </dxc-claims-textinput>
                 <show-errors [control]="claimsForm.controls[editField]"></show-errors>
               </div> -->
-            </ng-container>
-          </div>
+              </ng-container>
+            </div>
 
 
-        </form>
-      </div>
-    </td>
-  </ng-container>
+          </form>
+        </div>
+      </td>
+    </ng-container>
 
-  <!--  Columns -->
-  <!-- <ng-container *ngFor="let column of columns; let i = index" matColumnDef="{{column}}">
+    <!--  Columns -->
+    <!-- <ng-container *ngFor="let column of columns; let i = index" matColumnDef="{{column}}">
 
     <td mat-cell *matCellDef="let data; let j = index" (click)="openEdit(data, j)">
 
@@ -178,18 +221,18 @@
   </ng-container> -->
 
 
-  <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky:true"></tr>
-  <tr mat-row *matRowDef="let element; columns: displayedColumns; when:isToShowRow" class="container example-element-row"
-    [class.example-expanded-row]="expandedElement === element">
-  </tr>
-  <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns;sticky:true"></tr>
+    <tr mat-row *matRowDef="let element; columns: displayedColumns; when:isToShowRow"
+      class="container example-element-row" [class.example-expanded-row]="expandedElement === element">
+    </tr>
+    <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
 
-  <!-- <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <!-- <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
   <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="{'highlight': selectedRowIndex == row.id}">
 
   </tr> -->
 
-</table>
+  </table>
 </div>
 <mat-paginator [pageSizeOptions]="paginationOptions" showFirstLastButtons *ngIf="allowpagination && loaded">
 </mat-paginator>

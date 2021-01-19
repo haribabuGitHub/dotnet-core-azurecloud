@@ -8,8 +8,8 @@ export class MessageService {
 
   constructor(private toasterService: Toaster) { }
 
-  Error(message: string) {
-    this.toasterService.Error(message);
+  Error(message: string, header?: string, controlId?: string) {
+    this.toasterService.Error(message, header, controlId);
   }
 
   Info(message: string) {

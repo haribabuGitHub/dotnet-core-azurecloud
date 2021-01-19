@@ -55,7 +55,7 @@
       </ng-container>
     </ng-container>
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
-      <input [name]="id" [class.disabled]="disabled" matInput *ngIf="displayValue ===''" focus="true"
+      <input [attr.id]="'lookupinput_'+id" [name]="id" [class.disabled]="disabled" matInput *ngIf="displayValue ===''" focus="true"
         placeholder="Search" [attr.aria-label]="label" #searchInput [formControl]="lookupCtrl" class="mat-input-element"
         #input="matAutocompleteTrigger" [matAutocomplete]="auto" [disabled]="disabled">
       <!-- <span title="Search" value="?" type="submit" class="button" (click)="open($event)" style="right: 0;
@@ -82,7 +82,7 @@
 </ng-template>
 
 <ng-template #estimateTemplate>
-  <input [name]="id" matInput [class.disabled]="disabled" *ngIf="!hideTemplateBox" focus="true" placeholder="Search"
+  <input [attr.id]="'lookupinput_'+id" [name]="id" matInput [class.disabled]="disabled" *ngIf="!hideTemplateBox" focus="true" placeholder="Search"
     [attr.aria-label]="label" #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger"
     [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled" />
   <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;
@@ -117,11 +117,9 @@
     </ng-container>
     <ng-container *ngSwitchCase="lookupModeValues.GRID">
       <div class="lookup-mode-container px-1">
-        <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search"
+        <input [attr.id]="'lookupinput_'+id" [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search"
           [attr.aria-label]="label" #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger"
           [matAutocomplete]="auto" class="mat-input-element" [disabled]="disabled">
-
-
         <div class="addcolumn-icon" *ngIf="addrequired" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"
           role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="addColumn($event)"
           (click)="addColumn($event)" [attr.disabled]="disabled">
@@ -145,7 +143,7 @@
 
 <ng-template #estimateMultiTemplate>
   <div style="display: flex; margin-top: -20px; border-bottom: .001em solid;">
-    <input [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search" [attr.aria-label]="label"
+    <input [attr.id]="'lookupinput_'+id" [name]="id" matInput focus="true" [class.disabled]="disabled" placeholder="Search" [attr.aria-label]="label"
       #searchInput [formControl]="lookupCtrl" #input="matAutocompleteTrigger" [matAutocomplete]="auto"
       class="mat-input-element" [disabled]="disabled">
     <!-- <span title="Search" value="?" type="submit" class="button" (click)="openPanelList($event)" style="right: 0;">

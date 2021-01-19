@@ -1,4 +1,4 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, EAction } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
@@ -38,7 +38,7 @@ const GridStateRequest: IRequest = {
   styleUrls: ['./amail-section.component.scss']
 })
 export class AmailSectionComponent implements OnInit, OnChanges {
-  @ViewChild('lbl_amaliEnable', {static: true}) amaliEnable: LabelComponent;
+  @ViewChild('lbl_amaliEnable', { static: true }) amaliEnable: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -50,6 +50,7 @@ export class AmailSectionComponent implements OnInit, OnChanges {
   transTypeRequest = TransTypeRequest;
   resourceRequest = ResourceRequest;
   gridStateRequest = GridStateRequest;
+  selectedReserveTypeCode: any;
 
   amaliBankOption: List<any>;
   constructor(private helper: GeneralsystemparameterService) { }
@@ -57,6 +58,9 @@ export class AmailSectionComponent implements OnInit, OnChanges {
   ngOnInit() {
     let url = '';
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'RESERVE_TYPE'));
+    this.reserveTypeRequest.params = new HttpParams()
+      .set('SkipLobCheck', "true")
+      .set('OnlyRecoveryReserves', "true")
     this.reserveTypeRequest.url = url;
 
     url = '';
@@ -87,8 +91,10 @@ export class AmailSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('amaliPassword').enable();
       this.parentFormGroup.get('amaliBankAcc').enable();
       this.parentFormGroup.get('amaliReserveType').enable();
-      this.parentFormGroup.get('amaliTransType').enable();
-      this.parentFormGroup.get('amaliReserveSubType').enable();
+      if (this.parentFormGroup.get('amaliReserveType').value != null) {
+        this.parentFormGroup.get('amaliTransType').enable();
+        this.parentFormGroup.get('amaliReserveSubType').enable();
+      }
     } else {
       this.parentFormGroup.get('amaliClaimUrl').disable();
       this.parentFormGroup.get('amaliTokenUrl').disable();
@@ -110,8 +116,10 @@ export class AmailSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('amaliPassword').enable();
         this.parentFormGroup.get('amaliBankAcc').enable();
         this.parentFormGroup.get('amaliReserveType').enable();
-        this.parentFormGroup.get('amaliTransType').enable();
-        this.parentFormGroup.get('amaliReserveSubType').enable();
+        if (this.parentFormGroup.get('amaliReserveType').value != null) {
+          this.parentFormGroup.get('amaliTransType').enable();
+          this.parentFormGroup.get('amaliReserveSubType').enable();
+        }
       } else {
         this.amaliEnable.infoHide();
         this.parentFormGroup.get('amaliClaimUrl').disable();
@@ -125,6 +133,35 @@ export class AmailSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('amaliReserveSubType').disable();
       }
     });
+
+
+  }
+
+  lookupResultChange = (eAction: EAction) => {
+    if (eAction == EAction.ADD) {
+      this.selectedReserveTypeCode = this.parentFormGroup.get('amaliReserveType').value;
+      if (this.selectedReserveTypeCode.id > 0) {
+        this.parentFormGroup.get('amaliTransType').enable();
+        this.parentFormGroup.get('amaliReserveSubType').enable();
+      }
+      else {
+        this.parentFormGroup.get('amaliTransType').disable();
+        this.parentFormGroup.get('amaliReserveSubType').disable();
+      }
+      this.transTypeRequest.params = new HttpParams()
+        .set('RelatedCodeId', this.selectedReserveTypeCode.id)
+        .set('SkipLobCheck', "true")
+
+      this.reserveSubTypeRequest.params = new HttpParams()
+        .set('RelatedCodeId', this.selectedReserveTypeCode.id)
+        .set('SkipLobCheck', "true")
+    }
+    if(eAction == EAction.REMOVE){
+      this.parentFormGroup.get('amaliTransType').setValue([]);
+      this.parentFormGroup.get('amaliReserveSubType').setValue([]);
+      this.parentFormGroup.get('amaliTransType').disable();
+      this.parentFormGroup.get('amaliReserveSubType').disable();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {

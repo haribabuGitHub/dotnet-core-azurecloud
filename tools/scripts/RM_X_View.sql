@@ -69,4 +69,3 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,polClaimDuplicateCriteria:option1,13,1 - Policy Name and Date of Loss within X Days,,,csc)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,printerList:option1,13,-- Please Select --,,,csc)]
 ;Lob Parameter Setup
-

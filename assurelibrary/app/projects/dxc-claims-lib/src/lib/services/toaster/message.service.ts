@@ -1,6 +1,6 @@
 import { ConfigurationsetupService } from './../startup/configurationsetup.service';
 import { Injectable } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
+import { ActiveToast, ToastrService } from 'ngx-toastr';
 
 @Injectable({
   providedIn: 'root'
@@ -22,11 +22,29 @@ export class MessageService {
     });
   }
 
-  Error(message: string, header?: string) {
-    this.toastr.error(message, header, {
+  Error(message: string, header?: string, source?: string) {
+    var toasterDisplayTime = "2000";
+
+    let activeToast = this.toastr.error(message, header, {
       disableTimeOut: true,
       positionClass: 'toast-top-full-width',
+
     });
+    activeToast.onHidden.subscribe((response) => {
+      try {
+        if (window.document.getElementById(source) != null) {
+          if (window.document.getElementById(source).getElementsByTagName('input')[0] != undefined) {
+            window.document.getElementById(source).getElementsByTagName('input')[0].focus();
+          }
+          else {
+            window.document.getElementById(source).focus();
+          }
+        }
+      } catch (ex) {
+        console.log(ex);
+      }
+
+    })
   }
 
   Warning(message: string, header?: string) {
@@ -43,7 +61,7 @@ export class MessageService {
     });
   }
 
-  Clear(toastId?: number){
+  Clear(toastId?: number) {
     this.toastr.clear(toastId);
   }
 

@@ -17,7 +17,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label id="lbl_dedRecoveryIdentifierChar" [text]="resources | resource : 'lblAutoDedRecoveryIdChar'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_dedRecoveryIdentifierChar" [required]="this.parentFormGroup.get('calculateDeductiblePayments').value" [text]="resources | resource : 'lblAutoDedRecoveryIdChar'"></dxc-claims-label>
             <div>
                 <dxc-claims-textinput (input)="changetoUpperCase('dedRecoveryIdentifierChar')"  id="dedRecoveryIdentifierChar" maxLength="1"
                     arialabelledby="lbl_dedRecoveryIdentifierChar" formControlName="dedRecoveryIdentifierChar">
@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <dxc-claims-label id="lbl_manualDedRecoveryIdentifierChar" [text]="resources | resource : 'lblManualDedRecoveryIdChar'"></dxc-claims-label>
+            <dxc-claims-label id="lbl_manualDedRecoveryIdentifierChar" [required]="this.parentFormGroup.get('calculateDeductiblePayments').value" [text]="resources | resource : 'lblManualDedRecoveryIdChar'"></dxc-claims-label>
             <div>
                 <dxc-claims-textinput id="manualDedRecoveryIdentifierChar" (input)="changetoUpperCase('manualDedRecoveryIdentifierChar')" maxLength="2"
                     arialabelledby="lbl_manualDedRecoveryIdentifierChar" formControlName="manualDedRecoveryIdentifierChar">

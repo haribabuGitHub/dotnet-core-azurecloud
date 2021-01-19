@@ -1,8 +1,10 @@
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest,MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL } from 'dxc-claims-lib';
+import { IRequest,MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService } from 'dxc-claims-lib';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 import { List } from 'immutable';
+import { Subscription } from 'rxjs';
 import { LobparametersetupService } from '../helper.service';
 
 
@@ -51,6 +53,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() lobCodeValue: string;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   deductibleReserveTypeRequest = DeductibleReserveTypeRequest;
   reserveSubTypeRequest = ReserveSubTypeRequest;
@@ -59,10 +62,12 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   deductibleMappingCreateRequest = DeductibleMappingCreateRequest;
   deductibleMappingDeleteRequest = DeductibleMappingDeleteRequest;
   deductibleMappingGetRequest = DeductibleMappingGetRequest;
-
+  isFromSaveDeductibleGrid = false;
+  isformValid = true;
+  saveSettingSubscription: Subscription;
   message: { [key: string]: string };
 
-  constructor(private helper: LobparametersetupService, private messageService: MessageService)  {
+  constructor(private helper: LobparametersetupService, private messageService: MessageService, private config: ConfigurationsetupService)  {
     
     this.deductibleMappingCreateRequest.url = this.helper.getUtilityPath(deductibleMappingURL);
     this.deductibleMappingDeleteRequest.url = this.helper.getUtilityPath(deductibleMappingDeleteURL);
@@ -199,23 +204,28 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     const action = obj.action;
     const form = obj.form;
     switch (action) {
-    case EAction.ADD:
-      this.parentFormGroup.markAsPristine();
-      this.parentFormGroup.markAsUntouched();
-      this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
-        break; 
-    case EAction.BEFORESAVE:
-        if (Object.keys(form.value[this.deductibleReserveTypeField.name]).length == 0 ) {
-          obj.error.isError = true;
-          obj.error.msg = this.resources.lblDedRecReserveTypeRequired.description;
-          return false;
-        }
-        else if(Object.keys(form.value[this.transactionTypeField.name]).length == 0 ) {
-          obj.error.isError = true;
-          obj.error.msg = this.resources.lblDedTransactionTypeRequired.description;
-          return false;
+      case EAction.ADD:
+        if(!this.isFromSaveDeductibleGrid){
+          this.submit();
+        }else{
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+          this.isFromSaveDeductibleGrid = false;
         }
         break;
+      case EAction.BEFORESAVE:
+          if (Object.keys(form.value[this.deductibleReserveTypeField.name]).length == 0 ) {
+            obj.error.isError = true;
+            obj.error.msg = this.resources.lblDedRecReserveTypeRequired.description;
+            return false;
+          }
+          else if(Object.keys(form.value[this.transactionTypeField.name]).length == 0 ) {
+            obj.error.isError = true;
+            obj.error.msg = this.resources.lblDedTransactionTypeRequired.description;
+            return false;
+          }
+          break;
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
         if(this.selectedReserveTypeCode == undefined)
@@ -232,6 +242,58 @@ export class DeductiblesMappingSectionComponent implements OnInit {
           .set('LOB', this.lobCodeValue)
           .set('SkipLobCheck', "true")
         break;
+      case EAction.DELETEANDSAVE:
+          this.submit();
+          break;
     }
   }
+
+  submit = () => {
+    if (this.parentFormGroup.dirty) {
+      if (this.parentFormGroup.invalid) {
+        Object.keys(this.parentFormGroup.controls).forEach((key) => {
+          if (this.parentFormGroup.controls[key].status !== 'VALID' && this.parentFormGroup.controls[key].errors != null) {
+            if (this.parentFormGroup.controls[key].errors.required) {
+              this.isformValid = false;
+            }
+          }
+        });
+
+        if (!this.isformValid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          return false;
+        }
+      }
+
+      const isValidForm = this.helper.validateform(this.parentFormGroup, this.resources);
+      if (!isValidForm) {
+        return false;
+      }
+      const setting = this.parentFormGroup.getRawValue();
+      this.saveSettingSubscription = this.helper.saveSettings(this.helper.getLobNameById(this.lobCodeValue), setting).subscribe((response) => {
+        if (response !== undefined && response !== null &&
+          response.errors !== undefined && (response.errors === null ||
+            response.errors.length === 0)) {
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
+        }
+      });
+    }
+  }
+
+  saveDeductibleGrid(){
+    if (Object.keys(this.crudGridComponent.claimsForm.controls).length && (this.crudGridComponent.claimsForm as FormGroup).dirty) {
+      this.isFromSaveDeductibleGrid = true;
+      this.crudGridComponent.rowsave({});
+    }
+  }
+
+  ngOnDestroy() {
+    if(this.saveSettingSubscription != null)
+    {
+      this.saveSettingSubscription.unsubscribe();
+    }
+  }
+
 }

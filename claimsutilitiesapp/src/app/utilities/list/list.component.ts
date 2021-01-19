@@ -9,16 +9,17 @@ export class ListComponent implements OnInit, OnChanges {
   @Input() list: any;
   @Output() selectEvent: EventEmitter<any> = new EventEmitter<any>();
   @Input() currentselection: any;
+  @Output() currentselectionChange = new EventEmitter<any>();
   constructor() { }
 
   ngOnInit() {
-    console.log(this.currentselection);
   }
 
   ngOnChanges(changes: SimpleChanges) {
   }
   selected = (item) => {
     this.currentselection = item;
+    this.currentselectionChange.emit(item);
     this.selectEvent.emit(item);
   }
 

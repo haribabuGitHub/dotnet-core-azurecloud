@@ -33,7 +33,7 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            <dxc-claims-crud-table formControlName="scheduleDayList" [sourceRequest]="sdSourceRquest" [createRequest]="sdCreateRequest" [editRequest]="sdCreateRequest" 
+            <dxc-claims-crud-table #crudgridcomponent formControlName="scheduleDayList" [sourceRequest]="sdSourceRquest" [createRequest]="sdCreateRequest" [editRequest]="sdCreateRequest" 
                 [deleteRequest]="sdDeleteRequest"  [dateColumns]="[]" [columns]="['date','description','action']" [editableColumns]="upsertFields" 
                 isAddRequired="true" dataNodeName="scheduleDates" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="scheduleId" 
                 [resource]="message" [parentForm]="parentFormGroup" (formControlUpdater) = "formControlUpdater($event)"  [isDeleteRequired]="true" [isEditRequired]="true" [requiredField]="['date','description']">

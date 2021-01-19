@@ -478,6 +478,8 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClaimantProcessingPassword,0,Password,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblClock,0,Clock,,,csc,,)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(574,0,1033,lblRemoveBtn,0,Remove,,,csc,,)]
+
+
 ;apawar25 END 
 
 

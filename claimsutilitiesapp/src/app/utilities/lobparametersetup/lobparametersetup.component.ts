@@ -1,4 +1,5 @@
-import { MessageService, ResizeService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { MessageService, ResizeService, ConfigurationsetupService, ConfirmationDialogService } from 'dxc-claims-lib';
+import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
@@ -16,6 +17,9 @@ import { Subscription } from 'rxjs';
   providers: [LobparametersetupService]
 })
 export class LobparametersetupComponent implements OnInit {
+  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
+  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
+
   resources: any;
   isDivVisible = false;
   toolbarList: Array<any>;
@@ -43,6 +47,10 @@ export class LobparametersetupComponent implements OnInit {
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
+  private currentSubSection:any;
+  private options:any;
+  private previousSubSelection:any;
+  @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
 
   // public claimsForm: FormGroup;
   public claimsForm: FormGroup;
@@ -52,6 +60,7 @@ export class LobparametersetupComponent implements OnInit {
     private config: ConfigurationsetupService,
     private routes: ActivatedRoute,
     private resizeSvc: ResizeService,
+    private confirmationDialogService: ConfirmationDialogService
     // private globalSearchService: GlobalSearchService
   ) {
     this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
@@ -85,6 +94,12 @@ export class LobparametersetupComponent implements OnInit {
     this.hideSection = !this.hideSection;
   }
 
+  ngAfterViewInit(){
+    if(this.tabs){
+      this.tabs._handleClick = this.interceptTabChange.bind(this);
+    }
+  }
+
   ngOnInit() {
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
     this.claimsForm = this.helper.createFormBuilder();
@@ -105,6 +120,12 @@ export class LobparametersetupComponent implements OnInit {
       }
       this.bindControl(response);
       this.isFormDataLoaded = true;
+      this.options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.okayButtonText.toUpperCase()
+      };
     });
     this.visible = true;
   }
@@ -116,32 +137,51 @@ export class LobparametersetupComponent implements OnInit {
   submit = (action) => {
     if (this.claimsForm.dirty) {
       if (this.claimsForm.invalid) {
-        Object.keys(this.claimsForm.controls).forEach((key) => {
-          if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
-            if (this.claimsForm.controls[key].errors.required) {
+        const controlKeys = Object.keys(this.claimsForm.controls);
+        // // Object.keys(this.claimsForm.controls).forEach((key) => {
+
+        // // });
+
+        for (let i = 0; i < controlKeys.length; i++) {
+          if (this.claimsForm.controls[controlKeys[i]].status !== 'VALID'
+            && this.claimsForm.controls[controlKeys[i]].errors != null) {
+            console.log(this.claimsForm.controls[controlKeys[i]]['options']);
+            if (this.claimsForm.controls[controlKeys[i]].errors.required) {
               this.isformValid = false;
+              this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);
+              const currentTabSelection = this.helper.tabSectionFocus(controlKeys[i], this.tabGroup, this.resources);
+              setTimeout(() => {
+                this.currentSelectionSection = currentTabSelection;
+                this.selectedSectionName = currentTabSelection.name;
+              }, 100);
+              return false;
+              break;
             }
           }
-        });
-
-        if (!this.isformValid) {
-          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
-          return false;
         }
       }
 
-      const isValidForm = this.helper.validateform(this.claimsForm, this.resources);
-      if (!isValidForm) {
+      const isValidFormObj: any = this.helper.validateform(this.claimsForm, this.resources, this.tabGroup);
+      if (!isValidFormObj.isValidForm) {
+        setTimeout(() => {
+          this.currentSelectionSection = isValidFormObj.currentSelection;
+          this.selectedSectionName = isValidFormObj.currentSelection.name;
+        }, 100);
         return false;
       }
+      
       const setting = this.claimsForm.getRawValue();
       this.saveSettingSubscription = this.helper.saveSettings(this.lobCode, setting).subscribe((response) => {
         if (response !== undefined && response !== null &&
           response.errors !== undefined && (response.errors === null ||
             response.errors.length === 0)) {
-          this.claimsForm.markAsPristine();
-          this.claimsForm.markAsUntouched();
-          this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
+              if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveDeductibleGrid)
+              this.sectionWithCrudGrid.saveDeductibleGrid();
+            else{
+              this.claimsForm.markAsPristine();
+              this.claimsForm.markAsUntouched();
+              this.messageService.Success(this.resources.lblMsgSavedSuccessfully.description);
+            }
         }
       });
     }
@@ -164,8 +204,20 @@ export class LobparametersetupComponent implements OnInit {
   }
 
   selectedSection = (item) => {
-    this.selectedSectionName = item.name;
-    this.searchTerm = '';
+    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
+      this.selectedSectionName = item.name;
+      this.currentSubSection = Object.assign({}, item);
+    }else{
+      this.confirmationDialogService.confirm(this.options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.selectedSectionName = item.name;
+          this.currentSubSection = Object.assign({}, item);
+        }else{
+          this.currentSelectionSection = Object.assign({}, this.currentSubSection ? this.currentSubSection : this.currentSelectionSection);
+        }
+      });
+    }
     if (this.size < 2) { this.hideSection = true; }
   }
 
@@ -216,6 +268,20 @@ export class LobparametersetupComponent implements OnInit {
     if(this.saveSettingSubscription != null)
     {
     this.saveSettingSubscription.unsubscribe();
+    }
+  }
+
+  private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
+    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+      this.confirmationDialogService.confirm(this.options);
+      let tabArguments = arguments;
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
+        }
+      });
+    }else{
+      MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
     }
   }
 }

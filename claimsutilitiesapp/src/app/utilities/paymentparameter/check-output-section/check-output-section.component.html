@@ -44,6 +44,14 @@
                 </dxc-claims-checkbox>
             </div>
         </div>
+        <div class="col-md-4">
+            <dxc-claims-label [text]="resources | resource: 'lblEftCheckDate'" id="lbl_ddlEftPrintDate"></dxc-claims-label>
+            <div>
+                <dxc-claims-dropdown sizes="fitContent" margin="small" [options]="eftCheckDateList" formControlName="printCheckEFTDate" id="printCheckEFTDate" arialabelledby="lbl_ddlEftPrintDate">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+      
     </div>
     <div class="row mt-4">
         <div class="ml-5 mb-4 link--btn-next">
@@ -53,7 +61,7 @@
     <div class="row">
         <div class="col-md-12">
             <div>
-                <dxc-claims-crud-table formControlName="printDistributionList"  [columns]="['distributionTypeName','printOptionName', 'action']" 
+                <dxc-claims-crud-table #crudgridcomponent formControlName="printDistributionList"  [columns]="['distributionTypeName','printOptionName', 'action']"
                     [editableColumns]="upsertFields" isAddRequired="true" [searchable]="true" [resource]="message"
                     [isDeleteRequired]="true" [parentForm]="parentFormGroup" [requiredField]="['distributionTypeName','printOptionName']" (formControlUpdater) = "formControlUpdater($event)" (customColumnRenderer)="customColumnRenderer($event)" uniqueIdentifier="value">
                 </dxc-claims-crud-table>

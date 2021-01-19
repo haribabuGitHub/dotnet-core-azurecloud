@@ -2,6 +2,7 @@ import { List } from 'immutable';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
+import { MatTabGroup } from '@angular/material';
 import {
   baseCodesPath, ResourceRequestService, baseResourcePath,
   baseGridStatePath, IRequest, EMethod, MessageService
@@ -316,30 +317,62 @@ export class LobparametersetupService {
     return this._reqResource.createUtiltyPath(href);
   }
 
-  validateform(formgroup: FormGroup, resources: any): boolean {
-    let isValidForm = true;
-
+  validateform(formgroup: FormGroup, resources: any, tabGroup?: MatTabGroup): Object {
+    let isValidFormObj = { isValidForm: true, currentSelection: {} };
     if (formgroup.controls.calculateCollectionReserveBalancePerRes.value && formgroup.controls.perReserveTypesBalance.value.length == 0) {
-      this.messageService.Error(resources.msgPleaseSpecifyResTypeReserve.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('perReserveTypesBalance', tabGroup, resources);
+      this.messageService.Error(resources.msgPleaseSpecifyResTypeReserve.description,'','perReserveTypesBalance');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.calculateCollectionIncurredBalancePerRes.value && formgroup.controls.perReserveTypesIncurred.value.length == 0) {
-      this.messageService.Error(resources.msgPleaseSpecifyResTypeIncurred.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('perReserveTypesIncurred', tabGroup, resources);
+      this.messageService.Error(resources.msgPleaseSpecifyResTypeIncurred.description,'','perReserveTypesIncurred');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.calculateDeductiblePayments.value && formgroup.controls.manualDedRecoveryIdentifierChar.value.length == 0) {
-      this.messageService.Error(resources.msgmanualIdentifier.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('manualDedRecoveryIdentifierChar', tabGroup, resources);
+      this.messageService.Error(resources.msgmanualIdentifier.description,'','manualDedRecoveryIdentifierChar');
+      isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.calculateDeductiblePayments.value && formgroup.controls.dedRecoveryIdentifierChar.value.length == 0) {
-      this.messageService.Error(resources.msgdedIdentifier.description);
-      isValidForm = false;
+      isValidFormObj.currentSelection = this.tabSectionFocus('dedRecoveryIdentifierChar', tabGroup, resources);
+      this.messageService.Error(resources.msgdedIdentifier.description,'','dedRecoveryIdentifierChar');
+      isValidFormObj.isValidForm = false;
     }
 
-    return isValidForm;
+    return isValidFormObj;
+  }
+
+  tabSectionFocus = (key: string, tabGroup: MatTabGroup, resources: any) => {
+    let selectedSectionName = '';
+    let selectedSectionNameObj;
+    switch (key) {
+      case 'perReserveTypesBalance':
+        tabGroup.selectedIndex = 0;
+        selectedSectionName = 'reserveCollection';
+        selectedSectionNameObj = this.getReserveOptionsList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'perReserveTypesIncurred':
+        tabGroup.selectedIndex = 0;
+        selectedSectionName = 'reserveCollection';
+        selectedSectionNameObj = this.getReserveOptionsList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'manualDedRecoveryIdentifierChar':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'deductibleSettings';
+        selectedSectionNameObj = this.getDeductiblesList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+      case 'dedRecoveryIdentifierChar':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'deductibleSettings';
+        selectedSectionNameObj = this.getDeductiblesList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+
+    }
+    return selectedSectionNameObj;
   }
 
   getReserveOptionsList(resource) {
@@ -435,5 +468,10 @@ export class LobparametersetupService {
         break;
     }
     return this.LOBcode
+  }
+
+  getLobNameById = (lobId) => {
+    let lobName = LOBCode[lobId] ? LOBCode[lobId].toLowerCase() : "";
+    return lobName
   }
 }
