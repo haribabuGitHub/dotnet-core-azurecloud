@@ -11,6 +11,7 @@ using Claims.OrganisationHierarchyAPI.OrgHierarchy;
 using Microsoft.AspNetCore.Http;
 using Claims.ResourceAPI.Resources;
 using Claims.ResourceAPI.Helpers;
+using Claims.UtilitiesAPI.Global360;
 using Claims.UtilitiesAPI.Handlers.AccessHandler;
 
 
@@ -22,6 +23,7 @@ namespace Claims.CommonAPI.Installers
         {
             services.AddTransient<ICodesListManager, CodesListManager>();
             services.AddTransient<IUsersGroups, UsersGroups>();
+            services.AddTransient<IGlobal360, Global360Helper>();
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
             services.AddTransient<IResources, ResourceProvider>();
             services.AddControllers().AddNewtonsoftJson();
