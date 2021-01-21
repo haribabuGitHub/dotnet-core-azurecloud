@@ -1216,4 +1216,15 @@ td.mat-cell{
   background: linear-gradient(to bottom,  rgba(255,255,255,1) 0%,rgba(241,241,241,1) 50%,rgba(246,246,246,1) 100%); 
   filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffffff', endColorstr='#f6f6f6',GradientType=0 ); 
 }
-  
+#relationshipType .dxc-light {
+width:100% !important ;
+}
+
+
+#claimTypeCode .dxc-light {
+width:100% !important ;
+}
+
+#relationshipSubType .dxc-light {
+width:100% !important ;
+} 

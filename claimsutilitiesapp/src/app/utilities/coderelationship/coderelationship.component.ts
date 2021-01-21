@@ -1,0 +1,283 @@
+import { Component, OnInit } from '@angular/core';
+import { CodeRelationDataService } from './helper.service'
+import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
+import { List } from 'immutable';
+import { MessageService } from './../../message.service';
+import { Observable, Subscription } from 'rxjs';
+
+@Component({
+  selector: 'app-coderelationship',
+  templateUrl: './coderelationship.component.html',
+  styleUrls: ['./coderelationship.component.scss'],
+  providers: [CodeRelationDataService]
+})
+export class CodeRelationshipComponent implements OnInit {
+  submitted = false;
+  oppoSuits: any[]
+  codeRel: {};
+  relationshipTypeList: List<any>;
+  relationshipSubTypeList: List<any>;
+  claimTypeCodeList: List<any>;
+  relationshipSubType: number;
+  relationshipType: number;
+  selectedClaimTypeCode: number;
+  lbl_RelationshipType: string = '';
+  lblheader: string = '';
+  lbl_relationshipSubType: string = '';
+  availableLossComponentsList: any[] = [];
+  relatedLossComponentsList: any[] = [];
+  coverageToRsvTypeShortId: number;
+  coverageToTransTypeShortId: number;
+  mappingWith: string;
+  mappingTo: string;
+  templogRecord: any[] = [];
+  filteredRelatedOptions: Observable<string[]>;
+  filteredOptions: Observable<string[]>;
+  onlyOnemapp: string;
+  selectMapping: string;
+  ttmoveall: string;
+  lblavailable: string;
+  lblrelated: string;
+  searchTerm = '';
+  toolbarList: Array<any>;
+  public claimsForm: FormGroup;
+  relationshipTypeSubscription:Subscription;
+  codeListTypesSubscription:Subscription;
+  availableComponentsSubscription:Subscription;
+
+  constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
+    private messageService: MessageService
+  ) {
+  }
+
+  ngOnInit() {
+    this.claimsForm = this.createFormBuilder();
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.codeRelationDataService.getResource().subscribe((data: any) => {
+      this.lbl_RelationshipType = data._embedded.pageResources.lblRelationshipType.description;
+      this.lbl_relationshipSubType = data._embedded.pageResources.lblRelationshipSubType.description;
+      this.lblheader = data._embedded.pageResources.lblHeading.description;
+      this.onlyOnemapp = data._embedded.pageResources.alertonlyone.description;
+      this.selectMapping = data._embedded.pageResources.alertselecttype.description;
+      this.ttmoveall = data._embedded.pageResources.ttmoveall.description;
+      this.lblavailable = data._embedded.pageResources.lblAvailable.description;
+      this.lblrelated = data._embedded.pageResources.lblRelated.description;
+    });
+    return this.codeRelationDataService.CodeRelationships().subscribe((data: any) => {
+      this.setFormBuilder(data);
+	  if (data._options && data._options.links) {
+        this.toolbarList = [];
+        data._options.links.forEach(link => {
+          this.toolbarList.push(link);
+        });
+      };
+      this.relationshipTypeList = data.relationshipTypeList;
+      this.relationshipSubTypeList = data.relationshipSubTypeList;
+      this.claimTypeCodeList = data.claimTypeCodeList;
+      this.availableLossComponentsList = data.availableLossComponentsList;
+      this.relatedLossComponentsList = data.relatedLossComponentsList;
+      this.mappingWith = data.mappingWith;
+      this.mappingTo = data.mappingTo;
+      this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
+      this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+
+    })
+  };
+  setFormBuilder(value) {
+    this.claimsForm.get('relationshipType').setValue(value.relationshipType);
+    this.claimsForm.get('selectedClaimTypeCode').setValue(value.selectedClaimTypeCode);
+    this.claimsForm.get('relationshipSubType').setValue(value.relationshipSubType);
+  }
+
+  createFormBuilder() {
+    return this.claimsForm = this.fb.group({
+      relationshipType: [0],
+      relationshipSubType: [0],
+      selectedClaimTypeCode: [0],
+    })
+  }
+
+  public handleError = (controlName: string, errorName: string) => {
+    return this.claimsForm.controls[controlName].hasError(errorName);
+  }
+
+  onRelationshipTypeChange(id: any) {
+    this.relationshipSubTypeList = List<any>();
+    this.relationshipSubType = null;
+    this.claimTypeCodeList = List<any>();
+    this.selectedClaimTypeCode = null;
+
+    this.relationshipTypeSubscription =  this.codeRelationDataService.GetRelationshipType(id).subscribe((data: any) => {
+      this.setFormBuilder(data);
+      this.relationshipSubTypeList = data.relationshipSubTypeList;
+      this.claimTypeCodeList = data.claimTypeCodeList;
+      this.availableLossComponentsList = data.availableLossComponentsList;
+      this.relatedLossComponentsList = data.relatedLossComponentsList;
+      this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
+      this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+      this.mappingWith = data.mappingWith;
+      this.mappingTo = data.mappingTo;
+    })
+  }
+
+  onRelationshipSubTypeChange(id: any) {
+    this.claimTypeCodeList = List<any>();
+    this.selectedClaimTypeCode = null;
+    this.codeListTypesSubscription = this.codeRelationDataService.GetCodeListTypes(this.claimsForm.value.relationshipType, id).subscribe((data: any) => {
+      this.setFormBuilder(data);
+      this.claimTypeCodeList = data.claimTypeCodeList;
+      this.availableLossComponentsList = data.availableLossComponentsList;
+      this.relatedLossComponentsList = data.relatedLossComponentsList;
+      this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
+      this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+      this.mappingWith = data.mappingWith;
+      this.mappingTo = data.mappingTo;
+    })
+  }
+
+  onselectedClaimTypeCodeChange(id: any) {
+    this.availableComponentsSubscription = this.codeRelationDataService.GetAvailableComponents(this.claimsForm.value.relationshipType,
+      this.claimsForm.value.relationshipSubType,
+      id).subscribe((data: any) => {
+        this.setFormBuilder(data);
+        this.claimTypeCodeList = data.claimTypeCodeList;
+        this.selectedClaimTypeCode = data.selectedClaimTypeCode;
+        this.availableLossComponentsList = data.availableLossComponentsList;
+        this.relatedLossComponentsList = data.relatedLossComponentsList;
+        this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
+        this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+      });
+  };
+
+  savecoderelationdata() {
+    if (this.selectedClaimTypeCode > 0) {
+      var postData: any = {
+        availableLossComponentsList: this.availableLossComponentsList,
+        claimTypeCodeList: this.claimTypeCodeList,
+        coverageToRsvTypeShortId: this.coverageToRsvTypeShortId,
+        coverageToTransTypeShortId: this.coverageToTransTypeShortId,
+        errors: [],
+
+        relatedLossComponentsList: this.relatedLossComponentsList,
+        relationshipSubType: this.claimsForm.value.relationshipSubType,
+
+        relationshipSubTypeList: this.relationshipSubTypeList,
+        relationshipType: this.claimsForm.value.relationshipType,
+
+        relationshipTypeList: this.relationshipTypeList,
+        selectedClaimTypeCode: this.claimsForm.value.selectedClaimTypeCode,
+
+      }
+      this.codeRelationDataService.SaveCodeRelationships(postData).subscribe((data: any) => {
+        if (data != null && data.errors.length > 0) {
+
+        }
+        else {
+          this.relationshipSubTypeList = data.relationshipSubTypeList;
+          this.claimTypeCodeList = data.claimTypeCodeList;
+
+          this.setFormBuilder(data);
+          this.mappingWith = data.mappingWith;
+          this.mappingTo = data.mappingTo;
+          this.availableLossComponentsList = data.availableLossComponentsList;
+          this.relatedLossComponentsList = data.relatedLossComponentsList;
+          this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
+          this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+          this.messageService.Success('saved successfully.');
+        }
+      });
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg);
+    }
+  }
+
+  movetoRelated(itm: any): void {
+    if (this.selectedClaimTypeCode > 0) {
+      if (this.coverageToRsvTypeShortId == this.claimsForm.value.relationshipType
+        || this.coverageToTransTypeShortId == this.claimsForm.value.relationshipType) {
+
+        if (this.relatedLossComponentsList.length > 0) {
+          var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
+          msg = msg.replace('#', this.mappingTo);
+          this.messageService.Error(msg);
+        }
+        else {
+          this.relatedLossComponentsList.push(itm);
+          this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm);
+        }
+      }
+      else {
+        this.relatedLossComponentsList.push(itm);
+        this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm);
+      }
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg);
+    }
+  }
+
+
+  movetoAvalable(itm: any): void {
+    if (this.selectedClaimTypeCode > 0) {
+      this.availableLossComponentsList.push(itm);
+      this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm);
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg);
+    }
+  }
+
+  moveAllToRelated() {
+    if (this.selectedClaimTypeCode > 0) {
+
+      if (this.coverageToRsvTypeShortId == this.claimsForm.value.relationshipType
+        || this.coverageToTransTypeShortId == this.claimsForm.value.relationshipType) {
+        var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
+        msg = msg.replace('#', this.mappingTo);
+        this.messageService.Error(msg);
+      }
+      else {
+
+        for (let itm of this.availableLossComponentsList) {
+          this.relatedLossComponentsList.push(itm);
+        }
+        this.availableLossComponentsList.length = 0;
+      }
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg);
+    }
+  }
+
+  moveAllToAvailable() {
+    if (this.selectedClaimTypeCode > 0) {
+      for (let itm of this.relatedLossComponentsList) {
+        this.availableLossComponentsList.push(itm);
+      }
+      this.relatedLossComponentsList.length = 0;
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg);
+    }
+  }
+
+  searchClick = (value) => {
+    this.searchTerm = value;
+  }
+  ngOnDestroy() {
+    this.relationshipTypeSubscription.unsubscribe();
+    this.codeListTypesSubscription.unsubscribe();
+    this.availableComponentsSubscription.unsubscribe();
+  }
+}

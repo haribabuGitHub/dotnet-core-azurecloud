@@ -141,6 +141,7 @@ import { OptionsReserveSectionComponent } from './paymentparameter/options-reser
 import { PremonitionSectionComponent } from './generalsystemparameter/premonition-section/premonition-section.component';
 import { ThirdpartyPolicyManagementComponent } from './lobparametersetup/thirdparty-policy-management/thirdparty-policy-management.component';
 import { PolicyTrackingSectionComponent } from './lobparametersetup/policy-tracking-section/policy-tracking-section.component';
+import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
 
 
 @NgModule({
@@ -221,7 +222,8 @@ import { PolicyTrackingSectionComponent } from './lobparametersetup/policy-track
     TransTypeSectionComponent,
     PremonitionSectionComponent,
     ThirdpartyPolicyManagementComponent,
-    PolicyTrackingSectionComponent
+    PolicyTrackingSectionComponent,
+    CodeRelationshipComponent
   ],
   imports: [
     CommonModule,

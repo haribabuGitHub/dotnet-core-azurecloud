@@ -1,0 +1,55 @@
+.dd-cr-wdh .dxc-light {
+    width: 100% !important;
+    }
+    .bdr-4m{
+        border-radius: 0.4rem;
+    }
+    .card-coderel{
+        height:431px;
+    }
+
+    .card-coderelright{
+        height:430px;
+    }
+    .btn-movetorel{
+        border-bottom-left-radius: 0; 
+        border-bottom-right-radius: 0;
+        border-color: #d7d7d7;
+    }
+    .coderel-avilitm{
+        height: 102px;
+        width: 100%;
+        height: 300px;
+        padding: 0;
+        border-color: #d7d7d7;
+    }
+    .coderel-avilitm:focus{
+        outline:none;
+    }
+    .coderel-selitm{
+        border-bottom-left-radius: 0; 
+        border-bottom-right-radius: 0;
+    }
+    .btn-sv-coderl{
+    border-radius: 0rem 0.4rem 0.4rem 0rem;
+    }
+    .wrap-coderel{
+        margin: 0px;
+        padding: 0px;
+        height: 100%;
+    }
+    .move-allsignleft{
+        content: "\003C";
+    }
+
+    .move-allsignright{
+        content: "\003E";
+}
+.btn-outline-secondary:focus, .btn-outline-secondary.focus {
+    box-shadow: none !important;
+}
+.btn-outline-secondary:hover {
+    color: #000 !important;
+    background-color: #d7d7d7 !important;
+    border-color: #6c757d !important;
+}

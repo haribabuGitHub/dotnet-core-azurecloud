@@ -3,7 +3,7 @@ import {LobparametersetupComponent} from './lobparametersetup/lobparametersetup.
 import { PaymentparameterComponent } from './paymentparameter/paymentparameter.component';
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-
+import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
 import { UtilitiesComponent } from './utilities.component';
 
 const routes: Routes = [{
@@ -17,8 +17,8 @@ const routes: Routes = [{
     { path: 'lineofbusiness/pc', component: LobparametersetupComponent, data: { title: 'lobparameterpc' }},
     { path: 'lineofbusiness/va', component: LobparametersetupComponent, data: { title: 'lobparameterva' }},
     { path: 'lineofbusiness/wc', component: LobparametersetupComponent, data: { title: 'lobparameterwc' }},
-    { path: 'paymentparameter', component: PaymentparameterComponent, data: { title: 'paymentsetupparm' }}
-   
+    { path: 'paymentparameter', component: PaymentparameterComponent, data: { title: 'paymentsetupparm' }},
+    { path: 'coderelationship', component: CodeRelationshipComponent, data: { title: 'coderelationshipparm' }}
    ]
 }];
 
