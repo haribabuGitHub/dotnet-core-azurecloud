@@ -110,6 +110,11 @@ namespace Claims.UtilitiesAPI.Helpers
         private const int GSPFUNCID = 410000;
 
         /// <summary>
+        /// code Relationship Func Id.
+        /// </summary>
+        private const int CRFUNCID = 59150;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -165,7 +170,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         }
                         else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
                         {
-                             lastMenuItem.SubMenu.Add(item);
+                            lastMenuItem.SubMenu.Add(item);
                         }
                     }
 
@@ -221,6 +226,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "generalsystemparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "coderelationships":
+                    isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 default:
                     isAllowed = true;

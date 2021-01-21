@@ -4,6 +4,7 @@
 
 namespace Claims.UtilitiesAPI.Helpers
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml;
@@ -12,9 +13,9 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.UtilitiesAPI.Models;
     using Claims.UtilitiesAPI.Models.CodeRelationship;
 
-    /// <summary>
-    /// Helper class for CodeRelationships.
-    /// </summary>
+    /// <summary>
+        /// Helper class for CodeRelationships.
+        /// </summary>
     public class CodeRelationshipsHelper
     {
         /// <summary>
@@ -30,8 +31,8 @@ namespace Claims.UtilitiesAPI.Helpers
             XmlDocument xml = new XmlDocument();
             xml.LoadXml(sreturnValue);
             AdaptorResponse adaptorResponse = xml.OuterXml.DeserializeXML<AdaptorResponse>();
-            var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Option).ToList();
-            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Option).ToList();
+            var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Label).ToList();
+            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList();
 
             if (!string.IsNullOrEmpty(objCodeRelationships.RelatedLossComponentsIds))
             {
@@ -49,13 +50,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
             }
 
-            if (!object.ReferenceEquals(objCodeRelationships.ClaimTypeCodeList, null))
-            {
-                foreach (Codes code in objCodeRelationships.ClaimTypeCodeList)
-                {
-                    code.Desc = clmTypeCodes.Any(x => x.Value == code.Id.ToString()) ? clmTypeCodes.First(x => x.Value == code.Id.ToString()).Text : "";
-                }
-            }
+            this.RenameControls(objCodeRelationships.RelationshipSubTypeList, objCodeRelationships.RelationshipSubType, ref objCodeRelationships);
 
             if (!object.ReferenceEquals(objCodeRelationships.ComponentsCodeList, null))
             {
@@ -85,6 +80,42 @@ namespace Claims.UtilitiesAPI.Helpers
             foreach (Codes code in objCodeRelationships.RelatedLossComponentsList)
             {
                 objCodeRelationships.RelatedLossComponentsIds += code.Id + ",";
+            }
+        }
+
+        /// <summary>
+        /// RenameControls.
+        /// </summary>
+        /// <param name="relationshipSubTypeList">relationshipSubTypeList.</param>
+        /// <param name="relationshipSubType">relationshipSubType.</param>
+        /// <param name="objCodeRelationships">objCodeRelationships.</param>
+        private void RenameControls(List<Dictionary<string, object>> relationshipSubTypeList, int relationshipSubType, ref CodeRelationships objCodeRelationships)
+        {
+            string strLabel = string.Empty;
+            string mappingTo = string.Empty;
+            string mappingWith = string.Empty;
+            foreach (var item in relationshipSubTypeList)
+            {
+                if (item.Values != null && Convert.ToInt32(item.Values.FirstOrDefault()) == relationshipSubType)
+                {
+                    strLabel = item.Values.LastOrDefault().ToString();
+                    break;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(strLabel))
+            {
+                switch (strLabel.ToString().ToUpper())
+                {
+                    case "ROLE COMBINATION EXCLUSION":
+                        objCodeRelationships.MappingTo = "Role";
+                        objCodeRelationships.MappingWith = "Included Role";
+                        break;
+                    default:
+                        objCodeRelationships.MappingTo = strLabel.Substring(0, strLabel.LastIndexOf("To") - 1);
+                        objCodeRelationships.MappingWith = strLabel.Substring(strLabel.LastIndexOf("To") + 3);
+                        break;
+                }
             }
         }
     }

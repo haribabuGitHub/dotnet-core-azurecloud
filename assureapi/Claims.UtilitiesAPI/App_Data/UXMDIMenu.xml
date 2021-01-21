@@ -13,5 +13,8 @@
       <item title="Vehicle Accident Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimva" params="" href="/utilities/lineofbusiness/va"/>
       <item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
     </item>
+   <item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
+    <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'></item>
+  </item>
 </item>
 </MDIMenu>
