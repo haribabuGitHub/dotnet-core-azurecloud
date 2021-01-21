@@ -21,6 +21,12 @@ export interface IConfig {
     Resource: {
         [key: string]: string;
     };
+    GlobalResource?: {
+        [key: string]: {
+            description: string;
+            type: string;
+        };
+    };
 }
 export declare enum RequiredFormat {
     UNDERLINE = 0,
@@ -87,7 +93,8 @@ export declare enum EAction {
     BEFORESAVE = 12,
     EDIT = 13,
     CLEAR = 14,
-    FORMDIRTY = 15
+    FORMDIRTY = 15,
+    DELETEANDSAVE = 16
 }
 export interface IRequest {
     url: string;
@@ -140,7 +147,8 @@ export declare enum EFieldsType {
     textInput = 3,
     dxcDate = 4,
     checkbox = 5,
-    textArea = 6
+    textArea = 6,
+    crudLookup = 8
 }
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;
@@ -149,6 +157,8 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
     key: string;
     codeRequest: IRequest;
     isApplyChangeEvent: boolean;
+    autosearchrequired?: boolean;
+    addrequired?: boolean;
 }
 export interface IUserLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;

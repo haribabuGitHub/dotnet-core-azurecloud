@@ -21,6 +21,12 @@ export interface IConfig {
     Resource: {
         [key: string]: string;
     };
+    GlobalResource?: {
+        [key: string]: {
+            description: string;
+            type: string;
+        };
+    };
 }
 export declare enum RequiredFormat {
     UNDERLINE = 0,
