@@ -38,12 +38,13 @@ export class CodeRelationshipComponent implements OnInit {
   ttmoveall: string;
   lblavailable: string;
   lblrelated: string;
+  successmessage: string;
   searchTerm = '';
   toolbarList: Array<any>;
   public claimsForm: FormGroup;
-  relationshipTypeSubscription:Subscription;
-  codeListTypesSubscription:Subscription;
-  availableComponentsSubscription:Subscription;
+  relationshipTypeSubscription: Subscription;
+  codeListTypesSubscription: Subscription;
+  availableComponentsSubscription: Subscription;
 
   constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
     private messageService: MessageService
@@ -62,10 +63,11 @@ export class CodeRelationshipComponent implements OnInit {
       this.ttmoveall = data._embedded.pageResources.ttmoveall.description;
       this.lblavailable = data._embedded.pageResources.lblAvailable.description;
       this.lblrelated = data._embedded.pageResources.lblRelated.description;
+      this.successmessage = data._embedded.pageResources.savedsuccessfully.description;
     });
     return this.codeRelationDataService.CodeRelationships().subscribe((data: any) => {
       this.setFormBuilder(data);
-	  if (data._options && data._options.links) {
+      if (data._options && data._options.links) {
         this.toolbarList = [];
         data._options.links.forEach(link => {
           this.toolbarList.push(link);
@@ -107,7 +109,7 @@ export class CodeRelationshipComponent implements OnInit {
     this.claimTypeCodeList = List<any>();
     this.selectedClaimTypeCode = null;
 
-    this.relationshipTypeSubscription =  this.codeRelationDataService.GetRelationshipType(id).subscribe((data: any) => {
+    this.relationshipTypeSubscription = this.codeRelationDataService.GetRelationshipType(id).subscribe((data: any) => {
       this.setFormBuilder(data);
       this.relationshipSubTypeList = data.relationshipSubTypeList;
       this.claimTypeCodeList = data.claimTypeCodeList;
@@ -183,14 +185,16 @@ export class CodeRelationshipComponent implements OnInit {
           this.relatedLossComponentsList = data.relatedLossComponentsList;
           this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
           this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
-          this.messageService.Success('saved successfully.');
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+          this.messageService.Success(this.successmessage);
         }
       });
     }
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg);
+      this.messageService.Error(msg,'','mat-select-2');
     }
   }
 
@@ -202,7 +206,7 @@ export class CodeRelationshipComponent implements OnInit {
         if (this.relatedLossComponentsList.length > 0) {
           var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
           msg = msg.replace('#', this.mappingTo);
-          this.messageService.Error(msg);
+          this.messageService.Error(msg,'','mat-select-2');
         }
         else {
           this.relatedLossComponentsList.push(itm);
@@ -217,7 +221,7 @@ export class CodeRelationshipComponent implements OnInit {
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg);
+      this.messageService.Error(msg,'','mat-select-2');
     }
   }
 
@@ -230,7 +234,7 @@ export class CodeRelationshipComponent implements OnInit {
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg);
+      this.messageService.Error(msg,'','mat-select-2');
     }
   }
 
@@ -241,7 +245,7 @@ export class CodeRelationshipComponent implements OnInit {
         || this.coverageToTransTypeShortId == this.claimsForm.value.relationshipType) {
         var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
         msg = msg.replace('#', this.mappingTo);
-        this.messageService.Error(msg);
+        this.messageService.Error(msg,'','mat-select-2');
       }
       else {
 
@@ -254,7 +258,7 @@ export class CodeRelationshipComponent implements OnInit {
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg);
+      this.messageService.Error(msg,'','mat-select-2');
     }
   }
 
@@ -268,7 +272,7 @@ export class CodeRelationshipComponent implements OnInit {
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg);
+      this.messageService.Error(msg,'','mat-select-2');
     }
   }
 
