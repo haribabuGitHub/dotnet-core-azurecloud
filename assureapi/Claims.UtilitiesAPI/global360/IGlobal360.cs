@@ -6,6 +6,7 @@
 namespace Claims.UtilitiesAPI.Global360
 {
     using System.Collections.Generic;
+    using Claims.Common;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models;
 
@@ -15,12 +16,24 @@ namespace Claims.UtilitiesAPI.Global360
     public interface IGlobal360
     {
         /// <summary>
+        /// GetMeetingFrom360.
+        /// </summary>
+        /// <param name="sysSettings">Assure claims settings object.</param>
+        /// <param name="localCache">Assure claims localcache object.</param>
+        /// <param name="refernceid">Assure claims ref id.</param>
+        /// <param name="parenttable">Assure Claim parent table id.</param>
+        /// <returns>Meeting response from 360.</returns>
+        public string GetMeetingFrom360(SysSettings sysSettings, string refernceid, int parenttable);
+
+        /// <summary>
         /// Create Meeting.
         /// </summary>
         /// <param name="sysSettings">Assure Claims Settings object.</param>
         /// <param name="externalid">Assure Claims claim number.</param>
         /// <param name="meetinghref">Meeting Link.</param>
-        public string CreateMeeting(SysSettings sysSettings, string externalid, string meetinghref);
+        /// <param name="tableid">Assure Claims table id.</param>
+        /// <returns>Meeting response from 360.</returns>
+        public MeetingResponse CreateMeeting(SysSettings sysSettings, string externalid, string meetinghref, int tableid);
 
         /// <summary>
         /// Get 360 template list.
@@ -32,6 +45,12 @@ namespace Claims.UtilitiesAPI.Global360
         public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref);
 
         /// <summary>
+        /// delete template information for specific template id.
+        /// </summary>
+        /// <param name="templateid">Assure claims template id.</param>
+        public void DeleteTemplate(int templateid);
+
+        /// <summary>
         /// Get360Brands.
         /// </summary>
         /// <param name="sysSettings">Assure Claims Settings.</param>
@@ -39,12 +58,12 @@ namespace Claims.UtilitiesAPI.Global360
         public BrandResponse Get360Brands(SysSettings sysSettings);
 
         /// <summary>
-        /// Get 360 template list.
+        /// Submit Request for Evidence.
         /// </summary>
         /// <param name="templateStepsRequest">Request object to get steps.</param>
         /// <param name="sysSettings">Assure Claims Settings object.</param>
         /// <returns>List of templates.</returns>
-        public string Get360TemplateSteps(TemplateStepsRequest templateStepsRequest, SysSettings sysSettings);
+        public string RequestForEvidence(RequestForEvidence templateStepsRequest, SysSettings sysSettings);
 
         /// <summary>
         /// Get List of Templates configured in Assure Claims.

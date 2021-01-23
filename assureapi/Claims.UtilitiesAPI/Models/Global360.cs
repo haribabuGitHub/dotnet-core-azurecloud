@@ -14,9 +14,14 @@
         public string ExternalId { get; set; }
 
         /// <summary>
+        /// Gets or sets assure claims parent.
+        /// </summary>
+        public string parentname { get; set; }
+
+        /// <summary>
         /// Gets or sets Global 360 Meeting Link.
         /// </summary>
-        public string Meetinglink { get; set; }
+        public string Href { get; set; }
     }
 
     /// <summary>
@@ -55,7 +60,7 @@
     /// <summary>
     /// RequestForEvidence.
     /// </summary>
-    public class RequestForEvidence
+    public class Links
     {
         /// <summary>
         /// Gets or sets the href.
@@ -83,10 +88,11 @@
         [JsonProperty("message")]
         public string Message { get; set; }
     }
+
     /// <summary>
     /// TemplateStepsRequest.
     /// </summary>
-    public class TemplateStepsRequest
+    public class RequestForEvidence
     {
         /// <summary>
         /// Gets or sets href link. 
@@ -102,6 +108,18 @@
         /// Gets or sets inputobject.
         /// </summary>
         public string Inputobject { get; set; }
+    }
+
+    public class FilterCollection<T>
+    {
+        /// <summary>
+        /// Gets or sets the Embedded.
+        /// </summary>
+        /// <value>
+        /// The Embedded.
+        /// </value>
+        [JsonProperty("_embedded")]
+        public T Embedded { get; set; }
     }
 
     /// <summary>
@@ -162,6 +180,17 @@
     /// </summary>
     public class Template
     {
+        /// <summary>
+        /// Gets or sets Template title.
+        /// </summary>
+        public string Title { get; set; }
+
+        /// <summary>
+        /// Gets or sets Template link.
+        /// </summary>
+        public string Href { get; set; }
+
+
         /// <summary>
         /// Gets or sets assure claims unique identifier.
         /// </summary>

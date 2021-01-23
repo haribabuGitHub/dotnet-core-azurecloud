@@ -2,6 +2,9 @@
 namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using Claims.Common;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -14,6 +17,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Options = Models.Options;
 
     /// <summary>
     /// The Global360Controller.
@@ -133,10 +137,27 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult CreateMeeting([FromBody] Meeting meeting)
         {
-            Global360Helper global360helper = new Global360Helper(this.userLogin);
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(this.global360.CreateMeeting(objSettings, meeting.ExternalId, meeting.Meetinglink));
+            return new OkObjectResult(this.global360.CreateMeeting(objSettings, meeting.ExternalId, meeting.Href, (new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys)).GetTableId(meeting.parentname)));
+        }
+
+        /// <summary>
+        /// GetMeetingFrom360.
+        /// </summary>
+        /// <param name="parentname">parentname can be claim or event.</param>
+        /// <param name="refernceid">claim number or event number.</param>
+        /// <returns>Meeting response from 360.</returns>
+        [Route("meeting/{parentname}/{refernceid}", Name = "360meeting_view")]
+        [HttpPost]
+        public IActionResult GetMeetingFrom360(string parentname, string refernceid)
+        {
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
+            this.global360 = global360helper;
+            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(this.global360.GetMeetingFrom360(objSettings, refernceid, localCache.GetTableId(parentname)));
         }
 
         /// <summary>
@@ -148,7 +169,7 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             string sdummymeetingid = this.configKeys["Digital360dummymeeting"] + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(this.ClientId, this.configKeys, this.connectionStringKeys));
 
-            Global360Helper global360helper = new Global360Helper(this.userLogin);
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
             return new OkObjectResult(this.global360.Get360Template(objSettings, sdummymeetingid, brand.Href));
@@ -161,7 +182,7 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult Get360Brand()
         {
-            Global360Helper global360helper = new Global360Helper(this.userLogin);
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
             return new OkObjectResult(this.global360.Get360Brands(objSettings));
@@ -170,14 +191,14 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// Get 360 Template steps.
         /// </summary>
-        [Route("360templatessteps", Name = "360templatesteps_view")]
+        [Route("RequestForEvidence", Name = "360RequestForEvidence_view")]
         [HttpPost]
-        public IActionResult Get360templatessteps(TemplateStepsRequest templateStepsRequest)
+        public IActionResult SubmitRequestForEvidence(RequestForEvidence templateStepsRequest)
         {
-            Global360Helper global360helper = new Global360Helper(this.userLogin);
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(this.global360.Get360TemplateSteps(templateStepsRequest, objSettings));
+            return new OkObjectResult(this.global360.RequestForEvidence(templateStepsRequest, objSettings));
         }
 
         /// <summary>
@@ -188,9 +209,23 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetTemplateList()
         {
-            Global360Helper global360helper = new Global360Helper(this.userLogin);
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
-            return new OkObjectResult(this.global360.GetTemplateList());
+            List<Template> list = this.global360.GetTemplateList();
+
+            foreach (Template Template in list)
+            {
+                List<Link> optionlinks = new List<Link>();
+                Template.Href = GetTemplateLink(Template.RowId);
+            }
+
+            FilterCollection<List<Template>> templateresponse = new FilterCollection<List<Template>>
+            {
+                Embedded = list,
+                //  Links = ClaimsScanAPIHelper.GetSelfLink(this.httpContextAccessor, itmHref),
+            };
+
+            return new OkObjectResult(templateresponse);
         }
 
         /// <summary>
@@ -202,9 +237,29 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetTemplate(int templateid)
         {
-            Global360Helper global360helper = new Global360Helper(this.userLogin);
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             return new OkObjectResult(this.global360.GetTemplate(templateid));
+        }
+
+        /// <summary>
+        /// Get template information for specific template id.
+        /// </summary>
+        /// <param name="templateid">Assure claims template id.</param>
+        /// <returns>Template object.</returns>
+        [Route("template/{templateid}", Name = "template_Delete")]
+        [HttpDelete]
+        public IActionResult DeleteTemplate(int templateid)
+        {
+            Global360Helper global360helper = new Global360Helper(this.UserLogin);
+            this.global360 = global360helper;
+            this.global360.DeleteTemplate(templateid);
+            return new OkObjectResult(true);
+        }
+
+        private string GetTemplateLink(int templateid)
+        {
+            return Url.Link("template_get", new { templateid = templateid });
         }
     }
 }
