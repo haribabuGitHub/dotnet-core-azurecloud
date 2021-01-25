@@ -105,6 +105,22 @@ namespace Claims.UtilitiesAPI.Helpers
         private const int PAYMENTFUNCID = 420000;
 
         /// <summary>
+        /// Supplemental Func Id.
+        /// </summary>
+        private const int SUPPLEMENTALFUNCID = 540000;
+        /// <summary>
+        /// Jurisdiction Func Id.
+        /// </summary>
+        private const int JURISDICTIONFUNCID = 530000;
+        /// <summary>
+        /// Admintables Func Id.
+        /// </summary>
+        private const int ADMINTRACKFUNCID = 520000;
+        /// <summary>
+        /// System Admintables Func Id.
+        /// </summary>
+        private const int SYSTEMADMINTRACKFUNCID = 510000;
+        /// <summary>
         /// General System Parameter Func Id.
         /// </summary>
         private const int GSPFUNCID = 410000;
@@ -223,6 +239,18 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "paymentparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(PAYMENTFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "AdministrativeTracking":
+                    isAllowed = objHelper.GetSecuritySettings(ADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "SysAdministrativeTracking":
+                    isAllowed = objHelper.GetSecuritySettings(SYSTEMADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "SupplementalData":
+                    isAllowed = objHelper.GetSecuritySettings(SUPPLEMENTALFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "JurisdictionalData":
+                    isAllowed = objHelper.GetSecuritySettings(JURISDICTIONFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "generalsystemparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);

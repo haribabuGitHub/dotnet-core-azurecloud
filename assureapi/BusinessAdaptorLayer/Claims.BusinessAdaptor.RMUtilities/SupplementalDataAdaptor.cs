@@ -3,7 +3,11 @@ using System.Xml;
 using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.BusinessAdaptor.Common;
-using Claims.Application.RMUtilities;  
+using Claims.Application.RMUtilities;
+using Claims.BusinessAdaptor.RMUtilities.Intefaces;
+using Claims.Security;
+using Microsoft.Extensions.Configuration;
+using Claims.Models;
 
 namespace Claims.BusinessAdaptor.RMUtilities
 {
@@ -12,7 +16,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of Supplemental data.
 	/// </summary>
-	public class SupplementalDataAdaptor:BusinessAdaptorBase
+	public class SupplementalDataAdaptor:BusinessAdaptorBase , ISupplementalDataAdaptor
 	{
 		#region Constructor
 		/// <summary>
@@ -27,34 +31,34 @@ namespace Claims.BusinessAdaptor.RMUtilities
 		/// <summary>
 		///		This method is a wrapper to Riskmaster.Application.RMUtilities.SupplementalData.Get() method.		
 		/// </summary>
-		/// <param name="p_objXmlIn">Input XML document
+		/// <param name="objXmlIn">Input XML document
 		/// </param>
-		/// <param name="p_objXmlOut">XML containing the results
+		/// <param name="objXmlOut">XML containing the results
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SupplementalData.xml
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <param name="objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Get(XmlDocument objXmlIn, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut , UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			SupplementalData objSupp=null; 			
+			SupplementalData objSupplementalData=null; 			
 			try
 			{
-                objSupp = new SupplementalData(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-				p_objXmlOut=objSupp.Get(p_objXmlIn);
+                objSupplementalData = new SupplementalData(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
+				objXmlOut=objSupplementalData.Get(objXmlIn);
 				return true;
 			}
-			catch(RMAppException p_objException)
+			catch(RMAppException objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				objErrOut.Add(objException,BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
+			catch(Exception objException)
 			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("SupplementalDataAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                objErrOut.Add(objException, Globalization.GetString("SupplementalDataAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
 			finally
 			{
-				objSupp = null;
+				objSupplementalData = null;
 			}
 		}
 		#endregion

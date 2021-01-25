@@ -12,7 +12,9 @@ using Microsoft.AspNetCore.Http;
 using Claims.ResourceAPI.Resources;
 using Claims.ResourceAPI.Helpers;
 using Claims.UtilitiesAPI.Handlers.AccessHandler;
-
+using Claims.Application.RMUtilities;
+using Claims.BusinessAdaptor.RMUtilities;
+using Claims.BusinessAdaptor.RMUtilities.Intefaces;
 
 namespace Claims.CommonAPI.Installers
 {
@@ -23,6 +25,10 @@ namespace Claims.CommonAPI.Installers
             services.AddTransient<ICodesListManager, CodesListManager>();
             services.AddTransient<IUsersGroups, UsersGroups>();
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
+            services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
+            services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
+            services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
+            services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddTransient<IResources, ResourceProvider>();
             services.AddControllers().AddNewtonsoftJson();
             services.AddCors(options =>
