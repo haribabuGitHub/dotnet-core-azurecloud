@@ -1878,10 +1878,7 @@ namespace Claims.Settings
         private int m_iUseClaimDelTool;
         private bool m_bUseDigital360;
         private string m_sDigital360Url;
-        private string m_sDigital360UserId;
-        private string m_sDigital360Password;
-        private string m_sDigitalOrganizationId;
-        private string m_sDigitalTemplateId;
+        private string digital360Token;
         private bool m_bUseScope;
         private string m_sScopeUrl;
         private int m_iEnableCustomHierarchy;
@@ -7339,80 +7336,23 @@ namespace Claims.Settings
                 return m_sDigital360Url;
             }
         }
-
+        
         ///<summary>
-        ///Property to access m_sDigital360UserId.
+        ///Property to access digital360Token.
         /// </summary>
-        public string Digital360UserId
+        public string Digital360Token
         {
             get
             {
                 try
                 {
-                    m_sDigital360UserId = (Convert.ToString(RetrieveSystemSettings("DIGITAL_360_User_Id"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DIGITAL_360_User_Id")) : string.Empty;
+                    digital360Token = (Convert.ToString(RetrieveSystemSettings("DIGITAL_360_TOKEN"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DIGITAL_360_TOKEN")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
-                return m_sDigital360UserId;
-            }
-        }
-
-        ///<summary>
-        ///Property to access m_sDigital360Password.
-        /// </summary>
-        public string Digital360Password
-        {
-            get
-            {
-                try
-                {
-                    m_sDigital360Password = (Convert.ToString(RetrieveSystemSettings("DIGITAL_360_PASSWORD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DIGITAL_360_PASSWORD")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sDigital360Password;
-            }
-        }
-
-        ///<summary>
-        ///Property to access m_sOrganizationId.
-        /// </summary>
-        public string DigitalOrganizationId
-        {
-            get
-            {
-                try
-                {
-                    m_sDigitalOrganizationId = (Convert.ToString(RetrieveSystemSettings("DIGITAL_ORG_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DIGITAL_ORG_ID")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sDigitalOrganizationId;
-            }
-        }
-
-        ///<summary>
-        ///Property to access m_sTemplateId.
-        /// </summary>
-        public string DigitalTemplateId
-        {
-            get
-            {
-                try
-                {
-                    m_sDigitalTemplateId = (Convert.ToString(RetrieveSystemSettings("DIGITAL_TEMPLATE_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("DIGITAL_TEMPLATE_ID")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sDigitalTemplateId;
+                return digital360Token;
             }
         }
 
@@ -7761,152 +7701,6 @@ namespace Claims.Settings
                 return m_sPolicyLobCode;
             }
         }
-
-        private string m_sEventTypeCode360;
-        public string EventTypeCode360
-        {
-            get
-            {
-                try
-                {
-                    m_sEventTypeCode360 = (Convert.ToString(RetrieveSystemSettings("EVENT_TYPE_CODE_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("EVENT_TYPE_CODE_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sEventTypeCode360;
-            }
-        }
-
-        private string m_sEventStatusCode360;
-        public string EventStatusCode360
-        {
-            get
-            {
-                try
-                {
-                    m_sEventStatusCode360 = (Convert.ToString(RetrieveSystemSettings("EVT_STATUS_CODE_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("EVT_STATUS_CODE_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sEventStatusCode360;
-            }
-        }
-
-        private string m_sDepartmentCode360;
-        public string DepartmentCode360
-        {
-            get
-            {
-                try
-                {
-                    m_sDepartmentCode360 = (Convert.ToString(RetrieveSystemSettings("DEPT_CODE_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("DEPT_CODE_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sDepartmentCode360;
-            }
-        }
-
-        private string m_sClaimTypeCodeGC360;
-        public string ClaimTypeCodeGC360
-        {
-            get
-            {
-                try
-                {
-                    m_sClaimTypeCodeGC360 = (Convert.ToString(RetrieveSystemSettings("CLM_TYP_CODE_GC_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("CLM_TYP_CODE_GC_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sClaimTypeCodeGC360;
-            }
-        }
-
-        private string m_sClaimTypeCodeVA360;
-        public string ClaimTypeCodeVA360
-        {
-            get
-            {
-                try
-                {
-                    m_sClaimTypeCodeVA360 = (Convert.ToString(RetrieveSystemSettings("CLM_TYP_CODE_VA_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("CLM_TYP_CODE_VA_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sClaimTypeCodeVA360;
-            }
-        }
-
-        private string m_sClaimStatusCode360;
-        public string ClaimStatusCode360
-        {
-            get
-            {
-                try
-                {
-                    m_sClaimStatusCode360 = (Convert.ToString(RetrieveSystemSettings("CLM_STATUS_CODE_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("CLM_STATUS_CODE_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sClaimStatusCode360;
-            }
-        }
-
-        private string m_sPolicyLobCodeGC360;
-        public string PolicyLobCodeGC360
-        {
-            get
-            {
-                try
-                {
-                    m_sPolicyLobCodeGC360 = (Convert.ToString(RetrieveSystemSettings("POL_LOB_CODE_GC_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("POL_LOB_CODE_GC_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sPolicyLobCodeGC360;
-            }
-        }
-
-        private string m_sPolicyLobCodeVA360;
-        public string PolicyLobCodeVA360
-        {
-            get
-            {
-                try
-                {
-                    m_sPolicyLobCodeVA360 = (Convert.ToString(RetrieveSystemSettings("POL_LOB_CODE_VA_360"))) != string.Empty
-                        ? Convert.ToString(RetrieveSystemSettings("POL_LOB_CODE_VA_360")) : string.Empty;
-                }
-                catch (Exception ee)
-                {
-                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
-                }
-                return m_sPolicyLobCodeVA360;
-            }
-        }
-
-        // End of Digiatal 360 Properties
 
         public bool UseDCIReportingFields
         {

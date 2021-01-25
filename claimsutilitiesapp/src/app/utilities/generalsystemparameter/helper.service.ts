@@ -284,18 +284,7 @@ export class GeneralsystemparameterService {
       odgmtPwd: [{ value: '', disabled: true }, Validators.required],
       useDigital360: [false],
       digital360Url: [{ value: '', disabled: true }, Validators.required],
-      digital360UserId: [{ value: '', disabled: true }, Validators.required],
-      digital360Password: [{ value: '', disabled: true }, Validators.required],
-      digital360OrganizationId: [{ value: '', disabled: true }, Validators.required],
-      digital360TemplateId: [{ value: '', disabled: true }, Validators.required],
-      eventTypeCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      eventStatusCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      departmentCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      policyLobCodeGC360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      claimTypeCodeGC360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      policyLobCodeVA360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      claimTypeCodeVA360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
-      claimStatusCode360: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
+      digital360Token: [{ value: '', disabled: true }, Validators.required],
       useScope: [false],
       scopeUrl: [{ value: '', disabled: true }, Validators.required],
       eventTypeCode: [{ value: { shortCode: '', desc: '', id: 0 }, disabled: true }, Validators.required],
@@ -790,67 +779,9 @@ export class GeneralsystemparameterService {
       isValidFormObj.isValidForm = false;
     }
 
-    //digital360
-    if (formgroup.controls.useDigital360.value && formgroup.controls.eventTypeCode360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('eventTypeCode360', tabGroup, resources);
-      this.messageService.Error(resources.selecteventTypeCode360.description, '', 'eventTypeCode360');
-      isValidFormObj.isValidForm = false;
-    }
-
-    if (formgroup.controls.useDigital360.value && formgroup.controls.eventStatusCode360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('eventStatusCode360', tabGroup, resources);
-      this.messageService.Error(resources.selecteventStatusCode360.description, 'eventStatusCode360');
-      isValidFormObj.isValidForm = false;
-    }
-    if (formgroup.controls.useDigital360.value && formgroup.controls.departmentCode360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('departmentCode360', tabGroup, resources);
-      this.messageService.Error(resources.selectdepartmentCode360.description, '', 'departmentCode360');
-      isValidFormObj.isValidForm = false;
-    }
-
-    if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeGC360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCodeGC360', tabGroup, resources);
-      this.messageService.Error(resources.selectpolicyLobCodeGC360.description, '', 'policyLobCodeGC360');
-      isValidFormObj.isValidForm = false;
-    }
-
-    if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeGC360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('claimTypeCodeGC360', tabGroup, resources);
-      this.messageService.Error(resources.selectclaimTypeCodeGC360.description, '', 'claimTypeCodeGC360');
-      isValidFormObj.isValidForm = false;
-    }
-
-    if (formgroup.controls.useDigital360.value && formgroup.controls.policyLobCodeVA360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCodeVA360', tabGroup, resources);
-      this.messageService.Error(resources.selectpolicyLobCodeVA360.description, '', 'policyLobCodeVA360');
-      isValidFormObj.isValidForm = false;
-    }
-    if (formgroup.controls.useDigital360.value && formgroup.controls.claimTypeCodeVA360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('claimTypeCodeVA360', tabGroup, resources);
-      this.messageService.Error(resources.selectclaimTypeCodeVA360.description, '', 'claimTypeCodeVA360');
-      isValidFormObj.isValidForm = false;
-    }
-
-    if (formgroup.controls.useDigital360.value && formgroup.controls.claimStatusCode360.value.id <= 0) {
-      isValidFormObj.currentSelection = this.tabSectionFocus('claimStatusCode360', tabGroup, resources);
-      this.messageService.Error(resources.selectclaimStatusCode360.description, '', 'claimStatusCode360');
-      isValidFormObj.isValidForm = false;
-    }
-
-    if (!formgroup.controls.useDigital360.value) {
+        if (!formgroup.controls.useDigital360.value) {
       formgroup.controls.digital360Url.setValue('');
-      formgroup.controls.digital360UserId.setValue('');
-      formgroup.controls.digital360Password.setValue('');
-      formgroup.controls.digital360OrganizationId.setValue('');
-      formgroup.controls.digital360TemplateId.setValue('');
-      formgroup.controls.eventTypeCode360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.eventStatusCode360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.departmentCode360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.policyLobCodeGC360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.claimTypeCodeGC360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.policyLobCodeVA360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.claimTypeCodeVA360.setValue({ id: 0, shortCode: '', desc: '' });
-      formgroup.controls.claimStatusCode360.setValue({ id: 0, shortCode: '', desc: '' });
+      formgroup.controls.digital360Token.setValue('');
     }
 
     if (!formgroup.controls.odgrtwEnable.value) {
@@ -1042,18 +973,7 @@ export class GeneralsystemparameterService {
         selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
         break;
       case 'digital360Url':
-      case 'digital360UserId':
-      case 'digital360Password':
-      case 'digital360OrganizationId':
-      case 'digital360TemplateId':
-      case 'eventTypeCode360':
-      case 'eventStatusCode360':
-      case 'departmentCode360':
-      case 'policyLobCodeGC360':
-      case 'claimTypeCodeGC360':
-      case 'policyLobCodeVA360':
-      case 'claimTypeCodeVA360':
-      case 'claimStatusCode360':
+      case 'digital360Token':
         tabGroup.selectedIndex = 4;
         selectedSectionName = 'digital360module';
         selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
