@@ -312,7 +312,7 @@
                     {
                         sysFieldName = objNode.InnerText;
                     }
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SytableName']");
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
                     if (objNode != null)
                     {
                         systemTableName = objNode.InnerText;
@@ -893,7 +893,7 @@
                     columns = objNode.InnerText;
                 }
 
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='SytableName']");
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
                 if (objNode != null)
                 {
                     systemTableName = objNode.InnerText;
@@ -2321,7 +2321,7 @@
 
             try
             {
-                objNode = objXmlDoc.SelectSingleNode("//control[@name='SytableName']");
+                objNode = objXmlDoc.SelectSingleNode("//control[@name='SysTableName']");
                 systemTableName = objNode.InnerText;
 
                 objSourceNode = objXmlDoc.SelectSingleNode("//control[@name='SourceField']");
@@ -2743,13 +2743,13 @@
                     DbReader objSuppReader = null;
                     XmlNode objSuppNode = null;
                     XmlElement objChild = null;
-                    objSuppNode = objXmlDocument.SelectSingleNode("/XMLCol/SytableName");
+                    objSuppNode = objXmlDocument.SelectSingleNode("/XMLCol/SysTableName");
                     if (objSuppNode != null)
                     {
                         systemTableName = objSuppNode.InnerText;
                     }
 
-                    objSuppNode = objXmlDocument.SelectSingleNode("/XMLCol/lob");
+                    objSuppNode = objXmlDocument.SelectSingleNode("/XMLCol/LOB");
                     if (objSuppNode != null)
                     {
                         lobName = objSuppNode.InnerText;
@@ -2815,7 +2815,7 @@
 
                 fieldName = this.ExtendFieldName(fieldName, fieldTypeId);
 
-                objNode = objXmlDocument.SelectSingleNode("/XMLCol/SytableName");
+                objNode = objXmlDocument.SelectSingleNode("/XMLCol/SysTableName");
                 if (objNode != null)
                 {
                     systemTableName = objNode.InnerText;
