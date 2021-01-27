@@ -194,7 +194,7 @@ export class CodeRelationshipComponent implements OnInit {
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg,'','mat-select-2');
+      this.messageService.Error(msg, '', 'mat-select-2');
     }
   }
 
@@ -206,22 +206,26 @@ export class CodeRelationshipComponent implements OnInit {
         if (this.relatedLossComponentsList.length > 0) {
           var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
           msg = msg.replace('#', this.mappingTo);
-          this.messageService.Error(msg,'','mat-select-2');
+          this.messageService.Error(msg, '', 'mat-select-2');
         }
         else {
           this.relatedLossComponentsList.push(itm);
           this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm);
+          this.claimsForm.markAsTouched();
+          this.claimsForm.markAsDirty();
         }
       }
       else {
         this.relatedLossComponentsList.push(itm);
         this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm);
+        this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
       }
     }
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg,'','mat-select-2');
+      this.messageService.Error(msg, '', 'mat-select-2');
     }
   }
 
@@ -230,11 +234,13 @@ export class CodeRelationshipComponent implements OnInit {
     if (this.selectedClaimTypeCode > 0) {
       this.availableLossComponentsList.push(itm);
       this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm);
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
     }
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg,'','mat-select-2');
+      this.messageService.Error(msg, '', 'mat-select-2');
     }
   }
 
@@ -245,20 +251,22 @@ export class CodeRelationshipComponent implements OnInit {
         || this.coverageToTransTypeShortId == this.claimsForm.value.relationshipType) {
         var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
         msg = msg.replace('#', this.mappingTo);
-        this.messageService.Error(msg,'','mat-select-2');
+        this.messageService.Error(msg, '', 'mat-select-2');
       }
       else {
 
         for (let itm of this.availableLossComponentsList) {
           this.relatedLossComponentsList.push(itm);
         }
+        this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
         this.availableLossComponentsList.length = 0;
       }
     }
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg,'','mat-select-2');
+      this.messageService.Error(msg, '', 'mat-select-2');
     }
   }
 
@@ -267,12 +275,14 @@ export class CodeRelationshipComponent implements OnInit {
       for (let itm of this.relatedLossComponentsList) {
         this.availableLossComponentsList.push(itm);
       }
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
       this.relatedLossComponentsList.length = 0;
     }
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
       msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg,'','mat-select-2');
+      this.messageService.Error(msg, '', 'mat-select-2');
     }
   }
 
