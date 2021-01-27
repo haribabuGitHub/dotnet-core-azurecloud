@@ -4,15 +4,10 @@
 
 namespace Claims.UtilitiesAPI.Controllers
 {
-    using System.Net.Http;
-    using System.Net.Http.Headers;
-    using System.Threading.Tasks;
-    using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models;
@@ -198,19 +193,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
             try
             {
-                XmlDocument doc = new XmlDocument();
-                doc.LoadXml(sreturnValue);
-                if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && string.Equals(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText, "true"))
-                {
-                    HttpClient client = new HttpClient();
-                    string uri = this.configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
-                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    client.DefaultRequestHeaders.Add("Authorization", this.Request.Headers["Authorization"].ToString());
-                    client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(this.ClientId.ToString()));
-                    Task<HttpResponseMessage> reseponseMessage = default(Task<HttpResponseMessage>);
-                    reseponseMessage = client.DeleteAsync(uri);
-                    client = null;
-                }
+                objCodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.configKeys, this.Request);
             }
             catch
             {

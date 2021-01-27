@@ -7,11 +7,17 @@ namespace Claims.UtilitiesAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
+    using System.Threading.Tasks;
     using System.Xml;
     using Claims.Common;
     using Claims.Models;
+    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Models;
     using Claims.UtilitiesAPI.Models.CodeRelationship;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
         /// Helper class for CodeRelationships.
@@ -103,6 +109,30 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
+        /// RemovePIMenuConfiguration from Riskmaster.
+        /// </summary>
+        /// <param name="sreturnValue">Input xml string.</param>
+        /// <param name="clientId">The clientId.</param>
+        /// <param name="configKeys">The configKeys.</param>
+        /// <param name="request">The Request.</param>
+        internal void ClearPICache(string sreturnValue, int clientId, IConfiguration configKeys, HttpRequest request)
+        {
+            XmlDocument doc = new XmlDocument();
+            doc.LoadXml(sreturnValue);
+            if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
+            {
+                HttpClient client = new HttpClient();
+                string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
+                client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
+                Task<HttpResponseMessage> reseponseMessage = default(Task<HttpResponseMessage>);
+                reseponseMessage = client.DeleteAsync(uri);
+                client = null;
+            }
+        }
+
+        /// <summary>
         /// RenameControls.
         /// </summary>
         /// <param name="relationshipSubTypeList">relationshipSubTypeList.</param>
@@ -137,5 +167,6 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
             }
         }
+
     }
 }
