@@ -46,6 +46,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         code.Id = Conversion.ConvertStrToInteger(codeId);
                         code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
                         objCodeRelationships.RelatedLossComponentsList.Add(code);
+                        objCodeRelationships.RelatedLossComponentsList = objCodeRelationships.RelatedLossComponentsList.OrderBy(x => x.Desc).ToList();
                     }
                 }
             }
@@ -67,6 +68,10 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objCodeRelationships.AvailableLossComponentsList = newAvailComponents;
                 objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => objCodeRelationships.RelatedLossComponentsList.Any(y => y.Id == x.Id));
+                var record = new Dictionary<string, object>();
+                record.Add("value", 0);
+                record.Add("label", "-- Please Select --");
+                objCodeRelationships.ClaimTypeCodeList.Insert(0, record);
             }
         }
 
