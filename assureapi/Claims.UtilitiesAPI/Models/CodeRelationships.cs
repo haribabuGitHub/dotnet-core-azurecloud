@@ -142,5 +142,13 @@ namespace Claims.UtilitiesAPI.Models
         /// </summary>
         [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='txtAddComponents']")]
         public string AddComponents { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets ClearPICache.
+        /// </summary>
+        [JsonIgnore]
+
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='ClearPICache']")]
+        public bool IsClearPICache { get; set; }
     }
 }

@@ -918,6 +918,11 @@ namespace Claims.Application.RMUtilities
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
+                            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
+                            {
+                                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
+                            }
+
                             subTableId = objCache.GetTableId("ROL_AND_COMP");
                             if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
                             {
@@ -940,6 +945,11 @@ namespace Claims.Application.RMUtilities
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
+                            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
+                            {
+                                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
+                            }
+
                             tableId1 = (int)TableIDs.ROLE;
                             tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
                             subTableId = objCache.GetTableId("ROL_AND_EXC");
