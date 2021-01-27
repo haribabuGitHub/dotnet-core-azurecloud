@@ -2063,6 +2063,22 @@
     <item id="view" funcid="410001" />
     <item id="update" funcid="410002" />
   </generalsystemparameter>
+    <systemadmintables funcid="510000">
+    <item id="view" funcid="510001" />
+    <item id="update" funcid="510002" />
+  </systemadmintables>
+    <admintables funcid="520000">
+    <item id="view" funcid="520001" />
+    <item id="update" funcid="520002" />
+  </admintables>
+    <juristables funcid="530000">
+    <item id="view" funcid="530001" />
+    <item id="update" funcid="530002" />
+  </juristables>
+    <supplementaldata funcid="540000">
+    <item id="view" funcid="540001" />
+    <item id="update" funcid="540002" />
+  </supplementaldata>
   <paymentparameter funcid="420000">
     <item id="view" funcid="420001" />
     <item id="update" funcid="420002" />

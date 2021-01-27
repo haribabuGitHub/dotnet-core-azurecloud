@@ -4,9 +4,10 @@
 
 namespace Claims.UtilitiesAPI.Models.Supplements
 {
-    using Newtonsoft.Json;
+    using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// Required.
@@ -224,6 +225,12 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         public string Value { get; set; }
 
         /// <summary>
+        /// Gets or sets Value.
+        /// </summary>
+        [XmlAttribute(AttributeName = "label")]
+        public string Label { get; set; }
+
+        /// <summary>
         /// Gets or sets Text.
         /// </summary>
         [XmlText]
@@ -259,6 +266,19 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// </summary>
         [XmlElement(ElementName = "FieldType")]
         public FieldType FieldType { get; set; }
+
+        /// <summary>
+        /// Gets or sets FieldType.
+        /// </summary>
+        [XmlElement(ElementName = "SelectedfieldType")]
+        public string SelectedfieldType { get; set; }
+
+
+        /// <summary>
+        /// Gets or sets FieldTypeid.
+        /// </summary>
+        [XmlElement(ElementName = "SelectedfieldId")]
+        public string SelectedfieldId { get; set; }
 
         /// <summary>
         /// Gets or sets CodeFileId.
@@ -392,7 +412,7 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// Gets or sets Listrow.
         /// </summary>
         [XmlElement(ElementName = "listrow")]
-        public ListRow Listrow { get; set; }
+        public List<ListRow> Listrow { get; set; }
     }
 
     /// <summary>
@@ -462,10 +482,10 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         public FieldListResponse FieldList { get; set; }
 
         /// <summary>
-        /// Gets or sets IndexList.
+        /// Gets or sets FieldList.
         /// </summary>
         [XmlElement(ElementName = "IndexList")]
-        public IndexList IndexList { get; set; }
+        public IndexListResponse IndexList { get; set; }
     }
 
     /// <summary>
@@ -485,14 +505,17 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         public ListRowField ListRow { get; set; }
     }
 
-    /// <summary>
-    /// ListRowField.
-    /// </summary>
-    public class ListRowField
+    public class IndexListResponse
     {
         /// <summary>
-        /// Gets or sets Listrow.
+        /// Gets or sets Listhead.
         /// </summary>
-        public List<ListRow> Listrow { get; set; }
+        public ListheadSupp Listhead { get; set; }
+
+        /// <summary>
+        /// Gets or sets ListRow.
+        /// </summary>
+        [JsonProperty("_embedded")]
+        public ListRowField ListRow { get; set; }
     }
 }
