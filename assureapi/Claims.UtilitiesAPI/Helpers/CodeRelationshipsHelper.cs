@@ -45,8 +45,11 @@ namespace Claims.UtilitiesAPI.Helpers
                         code = new Codes();
                         code.Id = Conversion.ConvertStrToInteger(codeId);
                         code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
-                        objCodeRelationships.RelatedLossComponentsList.Add(code);
-                        objCodeRelationships.RelatedLossComponentsList = objCodeRelationships.RelatedLossComponentsList.OrderBy(x => x.Desc).ToList();
+                        if (!string.IsNullOrEmpty(code.Desc))
+                        {
+                            objCodeRelationships.RelatedLossComponentsList.Add(code);
+                            objCodeRelationships.RelatedLossComponentsList = objCodeRelationships.RelatedLossComponentsList.OrderBy(x => x.Desc).ToList();
+                        }
                     }
                 }
             }
@@ -63,7 +66,10 @@ namespace Claims.UtilitiesAPI.Helpers
                 List<Codes> newAvailComponents = new List<Codes>();
                 foreach (var x in options)
                 {
-                    newAvailComponents.Add(new Codes() { Id = Conversion.ConvertStrToInteger(x.Value), Desc = x.Text });
+                    if (!string.IsNullOrEmpty(x.Text))
+                    {
+                        newAvailComponents.Add(new Codes() { Id = Conversion.ConvertStrToInteger(x.Value), Desc = x.Text });
+                    }
                 }
 
                 objCodeRelationships.AvailableLossComponentsList = newAvailComponents;
@@ -72,6 +78,14 @@ namespace Claims.UtilitiesAPI.Helpers
                 record.Add("value", 0);
                 record.Add("label", "-- Please Select --");
                 objCodeRelationships.ClaimTypeCodeList.Insert(0, record);
+                if (!string.IsNullOrEmpty(objCodeRelationships.RemoveComponents))
+                {
+                    List<int> removeIds = objCodeRelationships.RemoveComponents.Split(',').Select(int.Parse).ToList();
+                    foreach (var item in removeIds)
+                    {
+                        objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => x.Id == item);
+                    }
+                }
             }
         }
 
