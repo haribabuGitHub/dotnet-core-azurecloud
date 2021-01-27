@@ -30,7 +30,8 @@
               <dxc-claims-label tabindex="0" [text]="mappingTo" id="lbl_RelRelationshipSubType"></dxc-claims-label>
               <dxc-claims-dropdown arialabelledby="lbl_RelRelationshipSubType" id="claimTypeCode" sizes="fitContent" margin="small"
                 (onChange)='onselectedClaimTypeCodeChange($event)' [options]="claimTypeCodeList"
-                formControlName="selectedClaimTypeCode"></dxc-claims-dropdown>
+                formControlName="selectedClaimTypeCode">
+              </dxc-claims-dropdown>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -38,8 +39,8 @@
               <div class="card-body">
                 <div _ngcontent-deo-c60="" class="row">
                   <div _ngcontent-deo-c60="" class="col-md-6">
-                    <h6>{{mappingWith}}</h6>
-                    <dxc-claims-label text="{{lblavailable}}:" id="lbl_Available"></dxc-claims-label>
+                    <h6 role="heading" tabindex="0" id="hmappingWith">{{mappingWith}}</h6>
+                    <dxc-claims-label text="{{lblavailable}}:" tabindex="0" id="lbl_Available"></dxc-claims-label>
                     <dxc-claims-label text="{{ttmoveall}}:" hidden id="lbl_moveall"></dxc-claims-label>
                     <div class="btn-group buttons w-100">
                       <button type="button" aria-labelledby="lbl_moveall" tabindex="0" class="btn moveall btn-outline-secondary btn-movetorel"
@@ -53,7 +54,7 @@
                   </div>
                   <div _ngcontent-deo-c60="" class="col-md-6">
                      <br />
-                    <dxc-claims-label text="{{lblrelated}}:" id="lbl_Related"></dxc-claims-label>
+                    <dxc-claims-label text="{{lblrelated}}:" tabindex="0" id="lbl_Related"></dxc-claims-label>
                     <div class="btn-group buttons w-100">
                       <button type="button" tabindex="0" aria-labelledby="lbl_moveall" class="btn moveall btn-outline-secondary btn-movetorel"
                         (click)="moveAllToAvailable()" title="{{ttmoveall}}">&#60;&#60;</button> </div>
