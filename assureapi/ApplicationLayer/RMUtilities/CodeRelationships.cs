@@ -1336,7 +1336,7 @@ namespace Claims.Application.RMUtilities
             {
                 sbSql.Append("SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE DELETED_FLAG = 0 AND STATE_NAME IS NOT NULL");
                 sbSql.Append(" UNION SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE DELETED_FLAG = 0");
-                sbSql.Append(" AND STATE_ID NOT IN (SELECT STATE_ID FROM STATES)");
+                sbSql.Append(" AND STATE_ID NOT IN (SELECT STATE_ID FROM STATES) ORDER BY STATE_ID ASC");
                 objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
@@ -1373,6 +1373,7 @@ namespace Claims.Application.RMUtilities
                 {
                     sbSql.Append(" AND CODES.SHORT_CODE NOT IN ('RMA','SCRIPT-EDITOR')");
                 }
+                sbSql.Append(" ORDER BY CODES.SHORT_CODE");
 
                 sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), objCache.GetTableName(iTableId2), this.LanguageCode, this.localConfig);
                 objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
@@ -1380,7 +1381,7 @@ namespace Claims.Application.RMUtilities
                 {
                     objElement = objXmlDocument.CreateElement("label");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                    objElement.InnerText = Conversion.ConvertObjToStr(dr["SHORT_CODE"]).Trim() + " - "
+                    objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE1"]).Trim() + " - "
                         + Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
                     objNode.AppendChild(objElement);
                 }
@@ -1409,7 +1410,7 @@ namespace Claims.Application.RMUtilities
                 sbSql.Append(" AND CODES.SHORT_CODE NOT IN('NCCTOST') ");
             }
 
-            sbSql.Append(" ORDER BY CODES.SHORT_CODE");
+            sbSql.Append(" ORDER BY CODES_TEXT.CODE_DESC");
             using (DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)
@@ -1435,7 +1436,7 @@ namespace Claims.Application.RMUtilities
             sbSql.Append(" SELECT CODES.CODE_ID,CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT ");
             sbSql.Append(" WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID");
             sbSql.Append(" AND DELETED_FLAG = 0 AND CODES.TABLE_ID =" + subTableId);
-            sbSql.Append(" ORDER BY CODES.SHORT_CODE");
+            sbSql.Append(" ORDER BY CODES_TEXT.CODE_DESC");
             using (DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)
