@@ -191,6 +191,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
+            this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
