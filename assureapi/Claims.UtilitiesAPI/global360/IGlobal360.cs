@@ -6,9 +6,8 @@
 namespace Claims.UtilitiesAPI.Global360
 {
     using System.Collections.Generic;
-    using Claims.Common;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Models;
+    using Claims.UtilitiesAPI.Models.Global360;
 
     /// <summary>
     /// IGlobal360.
@@ -19,7 +18,6 @@ namespace Claims.UtilitiesAPI.Global360
         /// GetMeetingFrom360.
         /// </summary>
         /// <param name="sysSettings">Assure claims settings object.</param>
-        /// <param name="localCache">Assure claims localcache object.</param>
         /// <param name="refernceid">Assure claims ref id.</param>
         /// <param name="parenttable">Assure Claim parent table id.</param>
         /// <returns>Meeting response from 360.</returns>
@@ -41,14 +39,29 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="sysSettings">Assure Claims Settings object.</param>
         /// <param name="dummymeeting">Dummy meeting id.</param>
         /// <param name="meetinghref">Meeting Link.</param>
+        /// <param name="tableid">Assure Claims table id.</param>
         /// <returns>List of templates.</returns>
-        public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref);
+        public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref, int tableid);
+
+        /// <summary>
+        /// Get template configuratin from global 360.
+        /// </summary>
+        /// <param name="templateid">Assure claims template id.</param>
+        /// <param name="sysSettings">Assure claims SysSettings.</param>
+        /// <returns>Template object.</returns>
+        public string GetTemplateconfigurationFrom360(int templateid, SysSettings sysSettings);
 
         /// <summary>
         /// delete template information for specific template id.
         /// </summary>
         /// <param name="templateid">Assure claims template id.</param>
         public void DeleteTemplate(int templateid);
+
+        /// <summary>
+        /// SaveTemplateConfiguration.
+        /// </summary>
+        /// <param name="template">Template object to be saved.</param>
+        public void SaveTemplateConfiguration(Template template);
 
         /// <summary>
         /// Get360Brands.

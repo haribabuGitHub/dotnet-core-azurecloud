@@ -14,7 +14,7 @@ namespace Claims.UtilitiesAPI.Global360
     using Claims.Db;
     using Claims.Security;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Models;
+    using Claims.UtilitiesAPI.Models.Global360;
     using Newtonsoft.Json;
 
     /// <summary>
@@ -22,8 +22,8 @@ namespace Claims.UtilitiesAPI.Global360
     /// </summary>
     public class Global360Helper : IGlobal360
     {
+        private const string APIsuffix = "/services/v3/meeting/";
         private UserLogin userLogin = null;
-        private const string API_suffix= "/services/v3/meeting/";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Global360Helper"/> class.
@@ -63,7 +63,7 @@ namespace Claims.UtilitiesAPI.Global360
                 string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
                 string response = this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST");
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(response);
-                this.MaprmA360Record(meetingResponse._links.self.Href.Replace(API_suffix, ""), externalid, tableid);
+                this.MaprmA360Record(meetingResponse.Links.self.Href.Replace(APIsuffix, ""), externalid, tableid);
                 return meetingResponse;
             }
             catch (Exception)
@@ -79,7 +79,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="refernceid">Assure claims ref id.</param>
         /// <param name="parenttable">Assure Claim parent table id.</param>
         /// <returns>Meeting response from 360.</returns>
-        public string GetMeetingFrom360(SysSettings sysSettings,  string refernceid, int parenttable)
+        public string GetMeetingFrom360(SysSettings sysSettings, string refernceid, int parenttable)
         {
             string meetingref = string.Empty;
             try
@@ -91,7 +91,7 @@ namespace Claims.UtilitiesAPI.Global360
                     throw new Exception("Meeting doesnot exists in global 360");
                 }
 
-                return this.Call360API(sysSettings.Digital360Url + API_suffix + meetingref, sysSettings.Digital360Token, string.Empty, "GET");
+                return this.Call360API(sysSettings.Digital360Url + APIsuffix + meetingref, sysSettings.Digital360Token, string.Empty, "GET");
             }
             catch (Exception)
             {
@@ -105,8 +105,9 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="sysSettings">Assure Claims Settings object.</param>
         /// <param name="dummymeeting">Dummy meeting id.</param>
         /// <param name="meetinghref">Meeting Link.</param>
+        /// <param name="tableid">Assure Claims table id.</param>
         /// <returns>List of templates.</returns>
-        public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref)
+        public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref, int tableid)
         {
             try
             {
@@ -117,8 +118,8 @@ namespace Claims.UtilitiesAPI.Global360
 
                 string jsonstring = JsonConvert.SerializeObject(meeting);
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST"));
-
-                return this.Call360API(sysSettings.Digital360Url + meetingResponse._links.RequestForEvidence.Href, sysSettings.Digital360Token, jsonstring, "OPTIONS");
+                this.MaprmA360Record(meetingResponse.Links.self.Href.Replace(APIsuffix, ""), dummymeeting, tableid);
+                return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, jsonstring, "OPTIONS");
             }
             catch (Exception)
             {
@@ -135,7 +136,7 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                BrandResponse brandResponse = JsonConvert.DeserializeObject<BrandResponse>(this.Call360API(sysSettings.Digital360Url + API_suffix, sysSettings.Digital360Token, string.Empty, "OPTIONS"));
+                BrandResponse brandResponse = JsonConvert.DeserializeObject<BrandResponse>(this.Call360API(sysSettings.Digital360Url + APIsuffix, sysSettings.Digital360Token, string.Empty, "OPTIONS"));
                 return brandResponse;
             }
             catch (Exception)
@@ -163,6 +164,30 @@ namespace Claims.UtilitiesAPI.Global360
         }
 
         /// <summary>
+        /// SaveTemplateConfiguration.
+        /// </summary>
+        /// <param name="template">Template object to be saved.</param>
+        public void SaveTemplateConfiguration(Template template)
+        {
+            DbWriter dbWriter = null;
+            try
+            {
+                dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
+                dbWriter.Tables.Add("TEMPLATE_360_CONFIG");
+                dbWriter.Fields.Add("EXTERNAL_ID", template.ExternalId);
+                dbWriter.Fields.Add("IS_FNOL", Conversion.ConvertBoolToInt(template.IsFnolTemplate, this.userLogin.ClientId));
+                dbWriter.Fields.Add("TEMPLATE_NAME", template.Title);
+                dbWriter.Fields.Add("RFE_HREF", template.RFE);
+                dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId));
+                dbWriter.Execute();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
         /// <returns>List of Templates.</returns>
@@ -180,7 +205,7 @@ namespace Claims.UtilitiesAPI.Global360
                         template = new Template();
                         template.RowId = dbReader.GetInt("ROW_ID");
                         template.IsFnolTemplate = dbReader.GetBoolean("IS_FNOL");
-                         template.Title = dbReader.GetString("TEMPLATE_NAME");
+                        template.Title = dbReader.GetString("TEMPLATE_NAME");
                         template.ExternalId = dbReader.GetString("EXTERNAL_ID");
                         templatelist.Add(template);
                     }
@@ -204,9 +229,9 @@ namespace Claims.UtilitiesAPI.Global360
             Template template = null;
             try
             {
-                using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID="+ templateid))
+                using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
                 {
-                    while (dbReader.Read())
+                    if (dbReader.Read())
                     {
                         template = new Template();
                         template.RowId = dbReader.GetInt("ROW_ID");
@@ -217,6 +242,39 @@ namespace Claims.UtilitiesAPI.Global360
                 }
 
                 return template;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
+        /// <summary>
+        /// Get template configuratin from global 360.
+        /// </summary>
+        /// <param name="templateid">Assure claims template id.</param>
+        /// <param name="sysSettings">Assure claims SysSettings.</param>
+        /// <returns>Template object.</returns>
+        public string GetTemplateconfigurationFrom360(int templateid, SysSettings sysSettings)
+        {
+            string href = string.Empty;
+            try
+            {
+                using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
+                {
+                    if (dbReader.Read())
+                    {
+                        href = dbReader.GetString("RFE_HREF");
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(href))
+                {
+                    string response = this.Call360API(sysSettings.Digital360Url + href, sysSettings.Digital360Token, string.Empty, "GET");
+                }
+
+                return string.Empty;
             }
             catch (Exception)
             {
