@@ -18,6 +18,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.UtilitiesAPI.Models.CodeRelationship;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
         /// Helper class for CodeRelationships.
@@ -115,20 +116,28 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="clientId">The clientId.</param>
         /// <param name="configKeys">The configKeys.</param>
         /// <param name="request">The Request.</param>
-        internal void ClearPICache(string sreturnValue, int clientId, IConfiguration configKeys, HttpRequest request)
+        /// <param name="logger">The logger.</param>
+        internal void ClearPICache(string sreturnValue, int clientId, IConfiguration configKeys, HttpRequest request, ILogger logger)
         {
-            XmlDocument doc = new XmlDocument();
-            doc.LoadXml(sreturnValue);
-            if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
+            try
             {
-                HttpClient client = new HttpClient();
-                string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
-                client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
-                Task<HttpResponseMessage> reseponseMessage = default(Task<HttpResponseMessage>);
-                reseponseMessage = client.DeleteAsync(uri);
-                client = null;
+                XmlDocument doc = new XmlDocument();
+                doc.LoadXml(sreturnValue);
+                if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
+                {
+                    HttpClient client = new HttpClient();
+                    string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
+                    client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
+                    Task<HttpResponseMessage> reseponseMessage = default(Task<HttpResponseMessage>);
+                    reseponseMessage = client.DeleteAsync(uri);
+                    client = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
             }
         }
 
