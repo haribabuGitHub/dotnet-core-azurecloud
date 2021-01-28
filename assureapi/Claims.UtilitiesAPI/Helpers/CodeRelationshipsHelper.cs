@@ -39,7 +39,7 @@ namespace Claims.UtilitiesAPI.Helpers
             xml.LoadXml(sreturnValue);
             AdaptorResponse adaptorResponse = xml.OuterXml.DeserializeXML<AdaptorResponse>();
             var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Label).ToList();
-            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList();
+            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList().OrderBy(x => x.Text).ToList();
 
             if (!string.IsNullOrEmpty(objCodeRelationships.RelatedLossComponentsIds))
             {
@@ -79,12 +79,21 @@ namespace Claims.UtilitiesAPI.Helpers
                     }
                 }
 
-                objCodeRelationships.AvailableLossComponentsList = newAvailComponents;
+                objCodeRelationships.AvailableLossComponentsList = newAvailComponents.OrderBy(x => x.Desc).ToList();
                 objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => objCodeRelationships.RelatedLossComponentsList.Any(y => y.Id == x.Id));
+                objCodeRelationships.ClaimTypeCodeList = new List<Dictionary<string, object>>();
                 var record = new Dictionary<string, object>();
                 record.Add("value", 0);
                 record.Add("label", "-- Please Select --");
                 objCodeRelationships.ClaimTypeCodeList.Insert(0, record);
+                foreach (var item in clmTypeCodes)
+                {
+                    record = new Dictionary<string, object>();
+                    record.Add("value", Convert.ToInt32(item.Value));
+                    record.Add("label", item.Text);
+                    objCodeRelationships.ClaimTypeCodeList.Add(record);
+                }
+
                 if (!string.IsNullOrEmpty(objCodeRelationships.RemoveComponents))
                 {
                     List<int> removeIds = objCodeRelationships.RemoveComponents.Split(',').Select(int.Parse).ToList();
