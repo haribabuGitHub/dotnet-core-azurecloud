@@ -51,7 +51,7 @@
                   <div _ngcontent-deo-c60="" class="col-md-6">
                     <dxc-claims-label text="{{lblavailable}}:" id="lbl_Available"></dxc-claims-label>
                     <div class="btn-group buttons w-100">
-                      <button type="button" attr.aria-labelledby="{{ttmoveall lblavailable mappingWith}}" tabindex="0" class="btn moveall btn-outline-secondary btn-movetorel"
+                      <button type="button" [attr.aria-label]="ttmoveall+lblavailable+mappingWith" tabindex="0" class="btn moveall btn-outline-secondary btn-movetorel"
                         title="{{ttmoveall}}" (click)="moveAllToRelated()">&#62;&#62;</button> </div>
                     <select role="combobox" attr.aria-labelledby="lbl_Available" multiple="multiple" id="bootstrap-duallistbox-nonselected-list_"
                       name="_helper1" class="coderel-avilitm">
@@ -63,7 +63,7 @@
                   <div _ngcontent-deo-c60="" class="col-md-6">
                     <dxc-claims-label text="{{lblrelated}}:"  id="lbl_Related"></dxc-claims-label>
                     <div class="btn-group buttons w-100">
-                      <button type="button" tabindex="0" attr.aria-labelledby="{{ttmoveall lblrelated mappingWith}}" class="btn moveall btn-outline-secondary btn-movetorel"
+                      <button type="button" tabindex="0" [attr.aria-label]="ttmoveall+lblrelated+mappingWith" class="btn moveall btn-outline-secondary btn-movetorel"
                         (click)="moveAllToAvailable()" title="{{ttmoveall}}">&#60;&#60;</button> </div>
                     <select role="combobox" attr.aria-labelledby="lbl_Related" multiple="multiple" id="bootstrap-duallistbox-nonselected-list_"
                       name="_helper1" class="coderel-avilitm">
