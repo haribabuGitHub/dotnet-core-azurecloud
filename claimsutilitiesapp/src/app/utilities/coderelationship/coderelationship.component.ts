@@ -145,7 +145,7 @@ export class CodeRelationshipComponent implements OnInit {
 
   onselectedClaimTypeCodeChange(id: any) {
     if (id > 0) {
-      var mapping = this.claimTypeCodeList.filter(function (typecode) {
+      var mapping = this.claimTypeCodeList.filter( (typecode)=> {
         return typecode.value == id;
       });
       this.selectedClaimType =" : "+ mapping[0].label;
