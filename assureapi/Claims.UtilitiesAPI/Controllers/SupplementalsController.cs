@@ -160,7 +160,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// GetSupplementals.
         /// </summary>
         /// <returns>List of Supplementals.</returns>
-        [Route("", Name = "supplementaldata_view")]
+        [Route("", Name = "supplementals_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementals()
@@ -220,6 +220,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Supplemental Indexes.</returns>
         [Route("tabletype/{type:int}/indexes")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementalIndexes() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
         {
             SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
@@ -239,6 +240,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Supplemental Field Data.</returns>
         [Route("tables/{tablename}/tabletype/{type:int}/fielddata")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetFieldData()
         {
 
@@ -270,7 +272,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="supplementalsDataFieldsIn">suppmentals Fields Input.</param>
         /// <returns>Supplemental Field Data.</returns>
-        [Route("tables/{tablename}/tabletype/{type:int}/fielddata", Name = "supplementaldata_update")]
+        [Route("tables/{tablename}/tabletype/{type:int}/fielddata", Name = "supplementals_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveFieldData([FromBody] SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
@@ -295,6 +297,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Supplemental Field Data.</returns>
         [Route("tables/{tablename}/tabletype/{type:int}/fielddata")]
         [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateFieldData([FromBody] SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
             SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
@@ -335,6 +338,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Indexes.</returns>
         [Route("tables/{tablename}/index")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveSupplementalIndexes([FromBody] SupplementalsIndexParams supplementalsIndexParams)
         {
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
@@ -377,6 +381,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Boolean.</returns>
         [Route("tables/{tablename}/tabletype/{type:int}/powerview")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveSupplementalPowerviews()
         {
             string tablename = (string)this.Request.RouteValues["tablename"];
@@ -415,6 +420,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Success Response.</returns>
         [Route("markFieldsFasreportable")]
         [HttpPatch]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult MarkFieldsFasreportable()
         {
             string sysTableName = this.Request.Query.TryGetValue("sysTableName", out StringValues sysTable) ? Convert.ToString(sysTable.ToString()) : string.Empty;
