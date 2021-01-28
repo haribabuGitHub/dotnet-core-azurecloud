@@ -117,7 +117,7 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// <summary>
         /// Gets or Sets ColCount.
         /// </summary>
-        public int ColCount { get; set; }
+        public string ColCount { get; set; }
 
         /// <summary>
         /// Gets or Sets SuppTblName.
