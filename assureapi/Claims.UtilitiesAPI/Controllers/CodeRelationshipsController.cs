@@ -202,7 +202,9 @@ namespace Claims.UtilitiesAPI.Controllers
 
             objCodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.configKeys, this.Request, this.logger);
 
-            this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
+            sreturnValue = string.Empty;
+            var codeRelInput = objCodeRelationshipsHelper.SetCodeRelationInput(objCodeRelationships);
+            this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, codeRelInput);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);

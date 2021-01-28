@@ -151,6 +151,22 @@ namespace Claims.UtilitiesAPI.Helpers
         }
 
         /// <summary>
+        /// SetCodeRelationInput.
+        /// </summary>
+        /// <param name="objCodeRelationships">objCodeRelationships.</param>
+        /// <returns>objCodeRelationshipsInput.</returns>
+        internal CodeRelationships SetCodeRelationInput(CodeRelationships objCodeRelationships)
+        {
+            var objCodeRelationshipsInput = new CodeRelationships()
+            {
+                RelationshipType = objCodeRelationships.RelationshipType,
+                RelationshipSubType = objCodeRelationships.RelationshipSubType,
+                SelectedClaimTypeCode = objCodeRelationships.SelectedClaimTypeCode,
+            };
+            return objCodeRelationshipsInput;
+        }
+
+        /// <summary>
         /// RenameControls.
         /// </summary>
         /// <param name="relationshipSubTypeList">relationshipSubTypeList.</param>

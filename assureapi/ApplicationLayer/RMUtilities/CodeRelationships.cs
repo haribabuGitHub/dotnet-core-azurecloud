@@ -594,7 +594,7 @@ namespace Claims.Application.RMUtilities
                                 if (toRemove != null)
                                 {
                                     toRemove.InnerText = string.Empty;
-                                    toRemove.InnerText = objXmlDocument.SelectSingleNode("//control[@name='lstClaimType']").InnerText;
+                                    toRemove.InnerText = objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
                                 }
                             }
                         }
