@@ -119,7 +119,10 @@ export class CodeRelationshipComponent implements OnInit {
       this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
       this.mappingWith = data.mappingWith;
       this.mappingTo = data.mappingTo;
-    })
+      this.claimsForm.markAsPristine();
+      this.claimsForm.markAsUntouched();
+    });
+
   }
 
   onRelationshipSubTypeChange(id: any) {
@@ -134,7 +137,9 @@ export class CodeRelationshipComponent implements OnInit {
       this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
       this.mappingWith = data.mappingWith;
       this.mappingTo = data.mappingTo;
-    })
+      this.claimsForm.markAsPristine();
+      this.claimsForm.markAsUntouched();
+    });
   }
 
   onselectedClaimTypeCodeChange(id: any) {
@@ -148,53 +153,58 @@ export class CodeRelationshipComponent implements OnInit {
         this.relatedLossComponentsList = data.relatedLossComponentsList;
         this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
         this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+        this.claimsForm.markAsPristine();
+        this.claimsForm.markAsUntouched();
       });
+
   };
 
   savecoderelationdata() {
-    if (this.selectedClaimTypeCode > 0) {
-      var postData: any = {
-        availableLossComponentsList: this.availableLossComponentsList,
-        claimTypeCodeList: this.claimTypeCodeList,
-        coverageToRsvTypeShortId: this.coverageToRsvTypeShortId,
-        coverageToTransTypeShortId: this.coverageToTransTypeShortId,
-        errors: [],
+    if (this.claimsForm.dirty) {
+      if (this.selectedClaimTypeCode > 0) {
+        var postData: any = {
+          availableLossComponentsList: this.availableLossComponentsList,
+          claimTypeCodeList: this.claimTypeCodeList,
+          coverageToRsvTypeShortId: this.coverageToRsvTypeShortId,
+          coverageToTransTypeShortId: this.coverageToTransTypeShortId,
+          errors: [],
 
-        relatedLossComponentsList: this.relatedLossComponentsList,
-        relationshipSubType: this.claimsForm.value.relationshipSubType,
+          relatedLossComponentsList: this.relatedLossComponentsList,
+          relationshipSubType: this.claimsForm.value.relationshipSubType,
 
-        relationshipSubTypeList: this.relationshipSubTypeList,
-        relationshipType: this.claimsForm.value.relationshipType,
+          relationshipSubTypeList: this.relationshipSubTypeList,
+          relationshipType: this.claimsForm.value.relationshipType,
 
-        relationshipTypeList: this.relationshipTypeList,
-        selectedClaimTypeCode: this.claimsForm.value.selectedClaimTypeCode,
+          relationshipTypeList: this.relationshipTypeList,
+          selectedClaimTypeCode: this.claimsForm.value.selectedClaimTypeCode,
 
+        }
+        this.codeRelationDataService.SaveCodeRelationships(postData).subscribe((data: any) => {
+          if (data != null && data.errors.length > 0) {
+
+          }
+          else {
+            this.relationshipSubTypeList = data.relationshipSubTypeList;
+            this.claimTypeCodeList = data.claimTypeCodeList;
+
+            this.setFormBuilder(data);
+            this.mappingWith = data.mappingWith;
+            this.mappingTo = data.mappingTo;
+            this.availableLossComponentsList = data.availableLossComponentsList;
+            this.relatedLossComponentsList = data.relatedLossComponentsList;
+            this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
+            this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+            this.claimsForm.markAsPristine();
+            this.claimsForm.markAsUntouched();
+            this.messageService.Success(this.successmessage);
+          }
+        });
       }
-      this.codeRelationDataService.SaveCodeRelationships(postData).subscribe((data: any) => {
-        if (data != null && data.errors.length > 0) {
-
-        }
-        else {
-          this.relationshipSubTypeList = data.relationshipSubTypeList;
-          this.claimTypeCodeList = data.claimTypeCodeList;
-
-          this.setFormBuilder(data);
-          this.mappingWith = data.mappingWith;
-          this.mappingTo = data.mappingTo;
-          this.availableLossComponentsList = data.availableLossComponentsList;
-          this.relatedLossComponentsList = data.relatedLossComponentsList;
-          this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
-          this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
-          this.claimsForm.markAsPristine();
-          this.claimsForm.markAsUntouched();
-          this.messageService.Success(this.successmessage);
-        }
-      });
-    }
-    else {
-      var msg = this.selectMapping.replace(/#/, this.mappingTo);
-      msg = msg.replace('#', this.mappingWith);
-      this.messageService.Error(msg, '', 'mat-select-2');
+      else {
+        var msg = this.selectMapping.replace(/#/, this.mappingTo);
+        msg = msg.replace('#', this.mappingWith);
+        this.messageService.Error(msg, '', 'mat-select-2');
+      }
     }
   }
 
