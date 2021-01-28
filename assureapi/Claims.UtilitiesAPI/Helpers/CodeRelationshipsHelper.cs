@@ -81,6 +81,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objCodeRelationships.AvailableLossComponentsList = newAvailComponents;
                 objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => objCodeRelationships.RelatedLossComponentsList.Any(y => y.Id == x.Id));
+                objCodeRelationships.AvailableLossComponentsList = objCodeRelationships.AvailableLossComponentsList.OrderBy(x => x.Desc).ToList();
                 var record = new Dictionary<string, object>();
                 record.Add("value", 0);
                 record.Add("label", "-- Please Select --");
