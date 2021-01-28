@@ -13,7 +13,7 @@
       </div>
       <div class="form-group" [formGroup]="claimsForm">
         <div class="card-body card-body-display card-body-main-content">
-          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content card-coderelright">
+          <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content card-coderel">
             <div class="card h-100 dd-cr-wdh card-body-padding">
   
               <dxc-claims-label [text]="lbl_RelationshipType" tabindex="0" id="lbl_RelationshipType"></dxc-claims-label>
@@ -35,12 +35,22 @@
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
-            <div class="card card-content-align card-coderel">
+            <div class="card card-content-align">
               <div class="card-body">
+                <div _ngcontent-deo-c60="" class="row codrelhdrbg">
+                  <div class="row mt-2 mb-2 pl-2">
+                    <div class="ml-5   link--btn-next">
+                      <h6 class="mb-0 font-weight-bold mt-0 ml-1" tabindex="0" role="heading">{{mappingTo}}
+                        {{selectedClaimType}}
+                        <mat-icon _ngcontent-pug-c10="" class="mat-icon material-icons notranslate mat-icon-no-color" role="img" aria-hidden="true">compare_arrows</mat-icon>
+                        {{mappingWith}}</h6>
+                    </div>
+                  </div>
+                </div>
                 <div _ngcontent-deo-c60="" class="row">
                   <div _ngcontent-deo-c60="" class="col-md-6">
-                    <h6 role="heading" tabindex="0" id="hmappingWith">{{mappingWith}}</h6>
-                    <dxc-claims-label text="{{lblavailable}}:"  id="lbl_Available"></dxc-claims-label>
+                    <h6 role="heading" tabindex="0" hidden id="hmappingWith">{{mappingWith}}</h6>
+                    <dxc-claims-label text="{{lblavailable}}:" id="lbl_Available"></dxc-claims-label>
                     <dxc-claims-label text="{{ttmoveall}}:" hidden id="lbl_moveall"></dxc-claims-label>
                     <div class="btn-group buttons w-100">
                       <button type="button" aria-labelledby="lbl_moveall lbl_Available hmappingWith" tabindex="0" class="btn moveall btn-outline-secondary btn-movetorel"
@@ -53,7 +63,6 @@
                     </select>
                   </div>
                   <div _ngcontent-deo-c60="" class="col-md-6">
-                     <br />
                     <dxc-claims-label text="{{lblrelated}}:"  id="lbl_Related"></dxc-claims-label>
                     <div class="btn-group buttons w-100">
                       <button type="button" tabindex="0" aria-labelledby="lbl_moveall lbl_Related hmappingWith" class="btn moveall btn-outline-secondary btn-movetorel"

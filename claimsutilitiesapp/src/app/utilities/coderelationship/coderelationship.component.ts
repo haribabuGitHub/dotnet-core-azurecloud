@@ -45,7 +45,7 @@ export class CodeRelationshipComponent implements OnInit {
   relationshipTypeSubscription: Subscription;
   codeListTypesSubscription: Subscription;
   availableComponentsSubscription: Subscription;
-
+  selectedClaimType: string = '';
   constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
     private messageService: MessageService
   ) {
@@ -108,7 +108,7 @@ export class CodeRelationshipComponent implements OnInit {
     this.relationshipSubType = null;
     this.claimTypeCodeList = List<any>();
     this.selectedClaimTypeCode = null;
-
+    this.selectedClaimType = '';
     this.relationshipTypeSubscription = this.codeRelationDataService.GetRelationshipType(id).subscribe((data: any) => {
       this.setFormBuilder(data);
       this.relationshipSubTypeList = data.relationshipSubTypeList;
@@ -126,6 +126,7 @@ export class CodeRelationshipComponent implements OnInit {
   }
 
   onRelationshipSubTypeChange(id: any) {
+    this.selectedClaimType = '';
     this.claimTypeCodeList = List<any>();
     this.selectedClaimTypeCode = null;
     this.codeListTypesSubscription = this.codeRelationDataService.GetCodeListTypes(this.claimsForm.value.relationshipType, id).subscribe((data: any) => {
@@ -143,6 +144,16 @@ export class CodeRelationshipComponent implements OnInit {
   }
 
   onselectedClaimTypeCodeChange(id: any) {
+    if (id > 0) {
+      var mapping = this.claimTypeCodeList.filter(function (typecode) {
+        return typecode.value == id;
+      });
+      this.selectedClaimType =" : "+ mapping[0].label;
+    }
+    else {
+      this.selectedClaimType = '';
+    }
+	
     this.availableComponentsSubscription = this.codeRelationDataService.GetAvailableComponents(this.claimsForm.value.relationshipType,
       this.claimsForm.value.relationshipSubType,
       id).subscribe((data: any) => {

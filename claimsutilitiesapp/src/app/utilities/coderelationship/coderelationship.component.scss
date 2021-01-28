@@ -5,16 +5,19 @@
         border-radius: 0.4rem;
     }
     .card-coderel{
-        height:431px;
+        height:470px;
     }
 
     .card-coderelright{
         height:430px;
     }
     .btn-movetorel{
-        border-bottom-left-radius: 0; 
-        border-bottom-right-radius: 0;
-        border-color: #d7d7d7;
+        border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-color: #d9d9d9;
+    color: white;
+    background: #6f2c91;
+    font-weight: bolder;
     }
     .coderel-avilitm{
         height: 102px;
@@ -50,6 +53,10 @@
 }
 .btn-outline-secondary:hover {
     color: #000 !important;
-    background-color: #d7d7d7 !important;
+    background-color: #ffffff !important;
     border-color: #6c757d !important;
 }
+.codrelhdrbg{
+    background: #d9d9d9;
+  
+  }
