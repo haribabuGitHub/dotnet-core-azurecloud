@@ -59,7 +59,7 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// Gets or sets Id.
         /// </summary>
         [XmlAttribute(AttributeName = "id")]
-        public int Id { get; set; }
+        public string Id { get; set; }
 
         /// <summary>
         /// Gets or sets Label.
@@ -88,7 +88,7 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// Gets or sets Codeid.
         /// </summary>
         [XmlAttribute(AttributeName = "codeid")]
-        public int Codeid { get; set; }
+        public string Codeid { get; set; }
 
         /// <summary>
         /// Gets or sets Codetable.

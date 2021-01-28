@@ -651,7 +651,7 @@ namespace Claims.UtilitiesAPI.Helpers
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsDataFieldsResponse>();
-                if (xmlDocumentOut.SelectSingleNode("//MsgStatusCd").InnerText == "Success")
+                if (xmlDocumentOut.SelectSingleNode("//MsgStatusCd") != null && xmlDocumentOut.SelectSingleNode("//MsgStatusCd").InnerText == "Success")
                 {
                     SuccessResponse successResponse = new SuccessResponse();
                     if (xmlDocumentOut.SelectSingleNode("form/internal[@name ='Duplicate_Flag']").InnerText == "Yes")
@@ -842,7 +842,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 response.Columns = objXmlSourceElement.InnerXml;
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ColCount']");
-                response.ColCount = Conversion.ConvertStrToInteger(objXmlSourceElement.InnerXml);
+                response.ColCount = objXmlSourceElement.InnerXml;
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SuppTblName']");
                 response.SuppTblName = objXmlSourceElement.InnerXml;
@@ -967,6 +967,9 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='UserPrompt']");
                 suppmentalsFieldsInput.UserPrompt = objXmlSourceElement.InnerText;
+
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SysFieldName']");
+                suppmentalsFieldsInput.SysFieldName = objXmlSourceElement.InnerText;
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RequiredFlag']");
                 if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")

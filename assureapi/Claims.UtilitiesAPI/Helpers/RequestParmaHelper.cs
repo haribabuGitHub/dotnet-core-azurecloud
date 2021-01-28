@@ -294,7 +294,7 @@ namespace Claims.UtilitiesAPI.Helpers
                  </control>
                  </displaycolumn>
                  <displaycolumn>
-                 <control name='FieldSize' type='numeric' title='Field Size'>" + suppmentalsFieldsInput.FieldSize + @"</control> 
+                 <control name='FieldSize' type='numeric' title='Field Size'>" + suppmentalsFieldsInput.FieldSize.ToString() + @"</control> 
                  </displaycolumn>
                  <displaycolumn>
                  <control id='GrpAssocia' name='lblGroup' sectiontitle='Group Association' /> 
