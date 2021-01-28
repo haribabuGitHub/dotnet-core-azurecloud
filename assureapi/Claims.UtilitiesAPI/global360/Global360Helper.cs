@@ -88,7 +88,7 @@ namespace Claims.UtilitiesAPI.Global360
 
                 if (string.IsNullOrEmpty(meetingref))
                 {
-                    throw new Exception("Meeting doesnot exists in global 360");
+                    throw new Exception(Globalization.GetString("Digital360.NoMeeting", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()));
                 }
 
                 return this.Call360API(sysSettings.Digital360Url + APIsuffix + meetingref, sysSettings.Digital360Token, string.Empty, "GET");
@@ -360,11 +360,11 @@ namespace Claims.UtilitiesAPI.Global360
                     {
                         if (response.StatusCode == HttpStatusCode.Forbidden)
                         {
-                            throw new Exception("Invalid Authorization token");
+                            throw new Exception(Globalization.GetString("Digital360.InValidAuthKey", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()));
                         }
                         else
                         {
-                            throw new Exception("Bad Request");
+                            throw new Exception(Globalization.GetString("Digital360.BadRequest", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()));
                         }
                     }
                     else

@@ -11,6 +11,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Settings;
     using Claims.UtilitiesAPI.Global360;
     using Claims.UtilitiesAPI.Models;
+    using Claims.UtilitiesAPI.Models.Global360;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -140,7 +141,7 @@ namespace Claims.UtilitiesAPI.Controllers
             Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(this.global360.CreateMeeting(objSettings, meeting.ExternalId, meeting.Href, (new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys)).GetTableId(meeting.parentname)));
+            return new OkObjectResult(this.global360.CreateMeeting(objSettings, meeting.ExternalId, meeting.Href, (new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys)).GetTableId(meeting.Parentname)));
         }
 
         /// <summary>
@@ -172,7 +173,7 @@ namespace Claims.UtilitiesAPI.Controllers
             Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(this.global360.Get360Template(objSettings, sdummymeetingid, brand.Href));
+            return new OkObjectResult(this.global360.Get360Template(objSettings, sdummymeetingid, brand.Href, (new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys)).GetTableId("CLAIM")));
         }
 
         /// <summary>
@@ -219,13 +220,13 @@ namespace Claims.UtilitiesAPI.Controllers
                 Template.Href = GetTemplateLink(Template.RowId);
             }
 
-            FilterCollection<List<Template>> templateresponse = new FilterCollection<List<Template>>
-            {
-                Embedded = list,
-                //  Links = ClaimsScanAPIHelper.GetSelfLink(this.httpContextAccessor, itmHref),
-            };
+            //FilterCollection<List<Template>> templateresponse = new FilterCollection<List<Template>>
+            //{
+            //    Embedded = list,
+            //    //  Links = ClaimsScanAPIHelper.GetSelfLink(this.httpContextAccessor, itmHref),
+            //};
 
-            return new OkObjectResult(templateresponse);
+            return new OkObjectResult(list);
         }
 
         /// <summary>
