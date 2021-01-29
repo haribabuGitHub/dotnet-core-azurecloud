@@ -1,11 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CodeRelationDataService } from './helper.service'
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { List } from 'immutable';
 import { MessageService } from './../../message.service';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogService, ConfigurationsetupService } from './../../../../dxc-claims-lib';
-
+import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material';
 @Component({
   selector: 'app-coderelationship',
   templateUrl: './coderelationship.component.html',
@@ -49,11 +49,34 @@ export class CodeRelationshipComponent implements OnInit {
   selectedClaimType: string = '';
   mlResources: any;
   pageData : any;
+  private options:any;
+  @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
+  @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
+  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
+  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
+
   constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
     private messageService: MessageService, private confirmationDialogService: ConfirmationDialogService,
   ) {
   }
-
+  ngAfterViewInit(){
+    if(this.tabs){
+      this.tabs._handleClick = this.interceptTabChange.bind(this);
+    }
+  }
+  private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
+    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+      this.confirmationDialogService.confirm(this.options);
+      let tabArguments = arguments;
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
+        }
+      });
+    }else{
+      MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
+    }
+  }
   ngOnInit() {
     this.claimsForm = this.createFormBuilder();
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
