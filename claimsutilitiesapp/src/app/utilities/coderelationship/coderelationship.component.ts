@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms"
 import { List } from 'immutable';
 import { MessageService } from './../../message.service';
 import { Observable, Subscription } from 'rxjs';
+import { ConfirmationDialogService, ConfigurationsetupService } from './../../../../dxc-claims-lib';
 
 @Component({
   selector: 'app-coderelationship',
@@ -46,8 +47,10 @@ export class CodeRelationshipComponent implements OnInit {
   codeListTypesSubscription: Subscription;
   availableComponentsSubscription: Subscription;
   selectedClaimType: string = '';
+  mlResources: any;
+  pageData : any;
   constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
-    private messageService: MessageService
+    private messageService: MessageService, private confirmationDialogService: ConfirmationDialogService,
   ) {
   }
 
@@ -64,6 +67,7 @@ export class CodeRelationshipComponent implements OnInit {
       this.lblavailable = data._embedded.pageResources.lblAvailable.description;
       this.lblrelated = data._embedded.pageResources.lblRelated.description;
       this.successmessage = data._embedded.pageResources.savedsuccessfully.description;
+      this.mlResources = data._embedded.pageResources;
     });
     return this.codeRelationDataService.CodeRelationships().subscribe((data: any) => {
       this.setFormBuilder(data);
@@ -82,7 +86,7 @@ export class CodeRelationshipComponent implements OnInit {
       this.mappingTo = data.mappingTo;
       this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
       this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
-
+      this.pageData = data;
     })
   };
   setFormBuilder(value) {
@@ -96,6 +100,8 @@ export class CodeRelationshipComponent implements OnInit {
       relationshipType: [0],
       relationshipSubType: [0],
       selectedClaimTypeCode: [0],
+      selectedAvilableCodes: [],
+      selectedRelatedCodes: [],
     })
   }
 
@@ -104,6 +110,15 @@ export class CodeRelationshipComponent implements OnInit {
   }
 
   onRelationshipTypeChange(id: any) {
+    if (this.claimsForm.dirty) {
+      this.ConfirmDataChange(1,id);
+    }
+    else{
+      this.GetRelationShipData(id);
+    }
+  }
+
+  GetRelationShipData(id){
     this.relationshipSubTypeList = List<any>();
     this.relationshipSubType = null;
     this.claimTypeCodeList = List<any>();
@@ -119,13 +134,22 @@ export class CodeRelationshipComponent implements OnInit {
       this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
       this.mappingWith = data.mappingWith;
       this.mappingTo = data.mappingTo;
+      this.pageData = data;
       this.claimsForm.markAsPristine();
       this.claimsForm.markAsUntouched();
     });
-
   }
 
   onRelationshipSubTypeChange(id: any) {
+    if (this.claimsForm.dirty) {
+      this.ConfirmDataChange(2,id);
+    }
+    else{
+      this.GetSubTypeData(id);
+    }
+  }
+
+  GetSubTypeData(id){
     this.selectedClaimType = '';
     this.claimTypeCodeList = List<any>();
     this.selectedClaimTypeCode = null;
@@ -138,22 +162,32 @@ export class CodeRelationshipComponent implements OnInit {
       this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
       this.mappingWith = data.mappingWith;
       this.mappingTo = data.mappingTo;
+      this.pageData = data;
       this.claimsForm.markAsPristine();
       this.claimsForm.markAsUntouched();
     });
   }
-
   onselectedClaimTypeCodeChange(id: any) {
+    if (this.claimsForm.dirty) {
+      this.ConfirmDataChange(3,id);
+    }
+    else{
+      this.GetClaimTypeData(id);
+    }
+
+  };
+
+  GetClaimTypeData(id){
     if (id > 0) {
-      var mapping = this.claimTypeCodeList.filter( (typecode)=> {
+      var mapping = this.claimTypeCodeList.filter((typecode) => {
         return typecode.value == id;
       });
-      this.selectedClaimType =" : "+ mapping[0].label;
+      this.selectedClaimType = " : " + mapping[0].label;
     }
     else {
       this.selectedClaimType = '';
     }
-	
+
     this.availableComponentsSubscription = this.codeRelationDataService.GetAvailableComponents(this.claimsForm.value.relationshipType,
       this.claimsForm.value.relationshipSubType,
       id).subscribe((data: any) => {
@@ -164,11 +198,11 @@ export class CodeRelationshipComponent implements OnInit {
         this.relatedLossComponentsList = data.relatedLossComponentsList;
         this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
         this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+        this.pageData = data;
         this.claimsForm.markAsPristine();
         this.claimsForm.markAsUntouched();
       });
-
-  };
+  }
 
   savecoderelationdata() {
     if (this.claimsForm.dirty) {
@@ -197,7 +231,6 @@ export class CodeRelationshipComponent implements OnInit {
           else {
             this.relationshipSubTypeList = data.relationshipSubTypeList;
             this.claimTypeCodeList = data.claimTypeCodeList;
-
             this.setFormBuilder(data);
             this.mappingWith = data.mappingWith;
             this.mappingTo = data.mappingTo;
@@ -205,6 +238,7 @@ export class CodeRelationshipComponent implements OnInit {
             this.relatedLossComponentsList = data.relatedLossComponentsList;
             this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
             this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
+            this.pageData = data;
             this.claimsForm.markAsPristine();
             this.claimsForm.markAsUntouched();
             this.messageService.Success(this.successmessage);
@@ -314,5 +348,45 @@ export class CodeRelationshipComponent implements OnInit {
     this.relationshipTypeSubscription.unsubscribe();
     this.codeListTypesSubscription.unsubscribe();
     this.availableComponentsSubscription.unsubscribe();
+  }
+ 
+  ConfirmDataChange(from, ddlValue) {
+    const options = {
+      title: this.mlResources.hdrconfirm.description,
+      message: this.mlResources.confirmtxt.description,
+      cancelText: this.mlResources.btncancel.description,
+      confirmText: this.mlResources.btnok.description,
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        switch (from) {
+          case 1:
+            this.claimsForm.markAsPristine();
+            this.claimsForm.markAsUntouched();
+            this.GetRelationShipData(ddlValue);
+            break;
+          case 2:
+            this.GetSubTypeData(ddlValue);
+            break;
+          case 3:
+            this.GetClaimTypeData(ddlValue);
+            break;
+        }
+      }
+      else {
+        switch (from) {
+          case 1:
+            this.claimsForm.get('relationshipType').setValue(this.pageData.relationshipType);
+            break;
+          case 2:
+            this.claimsForm.get('relationshipSubType').setValue(this.pageData.relationshipSubType);
+            break;
+          case 3:
+            this.claimsForm.get('selectedClaimTypeCode').setValue(this.pageData.selectedClaimTypeCode);
+            break;
+        }
+      }
+    });
   }
 }
