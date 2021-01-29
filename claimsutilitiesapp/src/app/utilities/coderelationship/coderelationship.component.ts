@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms"
 import { List } from 'immutable';
 import { MessageService } from './../../message.service';
 import { Observable, Subscription } from 'rxjs';
-import { ConfirmationDialogService, ConfigurationsetupService } from './../../../../dxc-claims-lib';
+import { ConfirmationDialogService } from 'dxc-claims-lib';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material';
 @Component({
   selector: 'app-coderelationship',
