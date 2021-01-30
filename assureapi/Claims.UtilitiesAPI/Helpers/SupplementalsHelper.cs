@@ -13,6 +13,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.BusinessAdaptor.Common;
     using Claims.BusinessAdaptor.RMUtilities;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces;
+    using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -79,7 +80,7 @@ namespace Claims.UtilitiesAPI.Helpers
             return codeFileList;
         }
 
-        internal static List<CodeType> FillCodeFileCombo1(XmlNode xmlNode)
+        internal static List<CodeType> FillGridData(XmlNode xmlNode)
         {
             CodeType objListItem = null;
             List<CodeType> codeFileList = new List<CodeType>();
@@ -87,7 +88,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 foreach (XmlElement objElement in xmlNode)
                 {
-                    objListItem = new CodeType() { Desc = objElement.InnerText, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
+                    objListItem = new CodeType() { ShortCode= string.Empty, Desc = objElement.InnerText, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
                     codeFileList.Add(objListItem);
                 }
             }
@@ -182,13 +183,13 @@ namespace Claims.UtilitiesAPI.Helpers
             return supplementalListResponse;
         }
 
-        internal static SupplementalsFieldsResponse GetSupplementalIndexes(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SuppDataFieldsParams objRequest, string tableType)
+        internal static SupplementalsFieldsResponse GetSupplementalControls(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string tablename, string tableType)
         {
             SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
             XmlDocument xmlDocumentOut = new XmlDocument();
 
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
-            XmlDocument xmlTemplate = RequestParmaHelper.InputDocForAccommodationSupplemental(objRequest, tableType);
+            XmlDocument xmlTemplate = RequestParmaHelper.InputDocForAccommodationSupplemental(tablename, tableType);
             tableManagerAdaptor.GetFieldList(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
@@ -199,7 +200,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     SysTableName = response.SysTableName,
                     TableType = response.TableType,
                     UserTableName = response.UserTableName,
-                    IndexList = new IndexListResponse() { ListRow = FormatSupplementalsResponse.SupplementFieldListResponse(response.IndexList.Listrow), Listhead = response.IndexList.Listhead },
                     FieldList = new FieldListResponse() { ListRow = FormatSupplementalsResponse.SupplementFieldListResponse(response.FieldList.Listrow), Listhead = response.FieldList.Listhead },
                 };
             }
@@ -212,7 +212,36 @@ namespace Claims.UtilitiesAPI.Helpers
             return supplementalsFieldsResponse;
         }
 
-        internal static SupplementalsDataFieldsResponse GetSupplementalFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SuppDataFieldsParams objRequest, string tablename, string tableId, bool editMode)
+        internal static SupplementalsFieldsResponse GetSupplementalIndexes(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string tablename, string tableType)
+        {
+            SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
+            XmlDocument xmlDocumentOut = new XmlDocument();
+
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
+            XmlDocument xmlTemplate = RequestParmaHelper.InputDocForAccommodationSupplemental(tablename, tableType);
+            tableManagerAdaptor.GetFieldList(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
+            {
+                SupplementalsFields response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsFields>();
+
+                supplementalsFieldsResponse = new SupplementalsFieldsResponse()
+                {
+                    SysTableName = response.SysTableName,
+                    TableType = response.TableType,
+                    UserTableName = response.UserTableName,
+                    IndexList = new IndexListResponse() { ListRow = FormatSupplementalsResponse.SupplementFieldListResponse(response.IndexList.Listrow), Listhead = response.IndexList.Listhead },
+                };
+            }
+
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+            }
+
+            return supplementalsFieldsResponse;
+        }
+
+        internal static SupplementalsDataFieldsResponse GetSupplementalFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, int controlId, string tablename, string tableId, bool editMode)
         {
             SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
             SupplementalsDataFieldsResponse supplementalsDataFieldsIn = new SupplementalsDataFieldsResponse();
@@ -225,7 +254,7 @@ namespace Claims.UtilitiesAPI.Helpers
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             suppmentalsFieldsInput = RequestParmaHelper.ChangeTypetoSuppFieldInput(supplementalsDataFieldsIn, editMode);
             XmlDocument xmlServiceDoc = new XmlDocument();
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(objRequest, tablename, tableId, suppmentalsFieldsInput, filePath, supplementalsDataFieldsIn);
+            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(controlId, tablename, tableId, suppmentalsFieldsInput, filePath, supplementalsDataFieldsIn);
             tableManagerAdaptor.GetField(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
 
             if (!string.IsNullOrEmpty(xmlDocumentOut.InnerXml))
@@ -515,7 +544,35 @@ namespace Claims.UtilitiesAPI.Helpers
             return response;
         }
 
-        internal static SupplementalsDataFieldsResponse UpdateFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SuppDataFieldsParams objRequest, string tablename, string tableId, string supplementalXml, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        internal static SupplementalGrid GetGridfields(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SupplementalGridInput objRequest, int rowId)
+        {
+            SupplementalGrid response = new SupplementalGrid();
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
+            XmlDocument xmlTemplate = RequestParmaHelper.InputXmlforGrid(objRequest.TableType, rowId, objRequest.SysFieldName, objRequest.SysTableName, objRequest.UserPrompt, objRequest.Lob, objRequest.FieldType);
+
+            tableManagerAdaptor.GetGridInformation(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
+            {
+                XmlDocument supplementalDoc = new XmlDocument();
+                supplementalDoc.LoadXml(xmlDocumentOut.OuterXml);
+                objRequest.Codes = FillGridData((XmlElement)supplementalDoc.SelectSingleNode("XMLCol/SupplementalFieldList"));
+            }
+
+            response.Embedded = new CodesList();
+            CodesList allCodes = new CodesList();
+            allCodes.Codes = objRequest.Codes;
+            response.Embedded = allCodes;
+
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+            }
+
+            return response;
+        }
+
+        internal static SupplementalsDataFieldsResponse UpdateFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, int controlId, string tablename, string tableId, string supplementalXml, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
             SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -525,7 +582,7 @@ namespace Claims.UtilitiesAPI.Helpers
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             SuppmentalsFieldsInput suppmentalsFieldsInput = new SuppmentalsFieldsInput();
             suppmentalsFieldsInput = RequestParmaHelper.ChangeTypetoSuppFieldInput(supplementalsDataFieldsIn);
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(objRequest, tablename, tableId, suppmentalsFieldsInput, filePath, supplementalsDataFieldsIn);
+            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(controlId, tablename, tableId, suppmentalsFieldsInput, filePath, supplementalsDataFieldsIn);
 
             if (supplementalsDataFieldsIn.GAListbtn)
             {
@@ -613,7 +670,7 @@ namespace Claims.UtilitiesAPI.Helpers
             return sourceListType;
         }
 
-        internal static SupplementalsDataFieldsResponse SaveFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SuppDataFieldsParams objRequest, string tablename, string tableId, string supplementalXml, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        internal static SupplementalsDataFieldsResponse SaveFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, int controlId, string tablename, string tableId, string supplementalXml, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
 
             SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
@@ -623,7 +680,7 @@ namespace Claims.UtilitiesAPI.Helpers
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             SuppmentalsFieldsInput suppmentalsFieldsInput = new SuppmentalsFieldsInput();
             suppmentalsFieldsInput = RequestParmaHelper.ChangeTypetoSuppFieldInput(supplementalsDataFieldsIn);
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(objRequest, tablename, tableId, suppmentalsFieldsInput, filePath, supplementalsDataFieldsIn);
+            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(controlId, tablename, tableId, suppmentalsFieldsInput, filePath, supplementalsDataFieldsIn);
 
             if (supplementalsDataFieldsIn.GAListbtn)
             {

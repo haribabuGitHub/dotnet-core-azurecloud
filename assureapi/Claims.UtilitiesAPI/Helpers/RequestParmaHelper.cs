@@ -112,16 +112,16 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// InputDocForAccommodationSupplemental.
         /// </summary>
-        /// <param name="requestParams">requestParams.</param>
+        /// <param name="tablename">tablename.</param>
         /// <param name="tableType">tableType.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument InputDocForAccommodationSupplemental(SuppDataFieldsParams requestParams, string tableType)
+        internal static XmlDocument InputDocForAccommodationSupplemental(string tablename, string tableType)
         {
             string sysTableName = string.Empty;
             string userTableName = string.Empty;
-            if (!string.IsNullOrEmpty(requestParams.QueryString))
+            if (!string.IsNullOrEmpty(tablename))
             {
-                string[] splitString = requestParams.QueryString.Split(new char[] { '|' });
+                string[] splitString = tablename.Split(new char[] { '|' });
                 if (splitString.Length > 1)
                 {
                     userTableName = splitString[0];
@@ -191,7 +191,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <param name="suppmentalsFieldsInput">suppmentalsFieldsInput.</param>
         /// <param name="filePath">filePath.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument InputForAddEditSupplemental(SuppDataFieldsParams requestParams, string tablename, string tableId, SuppmentalsFieldsInput suppmentalsFieldsInput, string filePath, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        internal static XmlDocument InputForAddEditSupplemental(int controlId, string tablename, string tableId, SuppmentalsFieldsInput suppmentalsFieldsInput, string filePath, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
             suppmentalsFieldsInput.TableName = tablename;
             suppmentalsFieldsInput.TableType = tablename;
@@ -202,7 +202,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 case "6":
                     XmlDocument xmlNodeDoc = new XmlDocument();
                     xmlNodeDoc.Load(filePath);
-                    XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + tablename + "']");
+                    XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + tablename.ToUpper() + "']");
                     suppmentalsFieldsInput.FormName = objXmlSourceElement.InnerXml;
                     break;
                 case "8":
@@ -213,9 +213,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
             }
 
-            if (!string.IsNullOrEmpty(requestParams.Selectedid))
+            if (controlId > 0)
             {
-                suppmentalsFieldsInput.RowId = Conversion.ConvertStrToInteger(requestParams.Selectedid);
+                suppmentalsFieldsInput.RowId = controlId;
                 isEditMode = true;
             }
 
@@ -670,7 +670,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     case "6":
                         XmlDocument xmlNodeDoc = new XmlDocument();
                         xmlNodeDoc.Load(filePath);
-                        XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + sysTableName + "']");
+                        XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + sysTableName.ToUpper() + "']");
                         xmlFormName = objXmlSourceElement.InnerXml;
                         if (objXmlSourceElement.Attributes["NonPowerviewable"] != null && Conversion.CastToType<bool>(objXmlSourceElement.Attributes["NonPowerviewable"].Value, out isSuccess) == true)
                         {
