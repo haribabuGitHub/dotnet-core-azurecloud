@@ -218,17 +218,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// SupplementalIndexes.
         /// </summary>
         /// <returns>Supplemental Indexes.</returns>
-        [Route("indexes")]
+        [Route("{tablename}/indexes")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementalIndexes() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
         {
             SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SuppDataFieldsParams objRequest = CommonHelper.DictionaryToObject<SuppDataFieldsParams>(requestParams);
+            string tablename = (string)this.Request.RouteValues["tablename"];
             string tableType = "6";
-            supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, objRequest.QueryString, tableType);
+            supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(supplementalsFieldsResponse);
         }
@@ -237,17 +235,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// SupplementalIndexes.
         /// </summary>
         /// <returns>Supplemental Indexes.</returns>
-        [Route("controls")]
+        [Route("{tablename}/controls")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementalControls() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
         {
             SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SuppDataFieldsParams objRequest = CommonHelper.DictionaryToObject<SuppDataFieldsParams>(requestParams);
+            string tablename = (string)this.Request.RouteValues["tablename"];
             string tableType = "6";
-            supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, objRequest.QueryString, tableType);
+            supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(supplementalsFieldsResponse);
         }
@@ -327,7 +323,7 @@ namespace Claims.UtilitiesAPI.Controllers
             return this.Ok(response);
         }
 
-        [Route("grid/{gridId}/fields")]
+        [Route("grids/{gridId}/fields")]
         [HttpPost]
         public IActionResult GetSupplementalGridData([FromBody] SupplementalGridInput supplementalGridInput)
         {
@@ -361,7 +357,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="supplementalsIndexParams">supplementals Index Params.</param>
         /// <returns>Indexes.</returns>
-        [Route("tables/{tablename}/indexes")]
+        [Route("{tablename}/indexes")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveSupplementalIndexes([FromBody] SupplementalsIndexParams supplementalsIndexParams)

@@ -117,29 +117,10 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputDocForAccommodationSupplemental(string tablename, string tableType)
         {
-            string sysTableName = string.Empty;
-            string userTableName = string.Empty;
-            if (!string.IsNullOrEmpty(tablename))
-            {
-                string[] splitString = tablename.Split(new char[] { '|' });
-                if (splitString.Length > 1)
-                {
-                    userTableName = splitString[0];
-                    sysTableName = splitString[1];
-                }
-            }
-
-            if (!string.IsNullOrEmpty(tableType))
-            {
-                if (tableType == "9")
-                {
-                }
-            }
 
             XElement templateObject = XElement.Parse(@"
               <PassToWebService>
-                  <SysTableName>" + sysTableName + @"</SysTableName> 
-                  <UserTableName>" + userTableName + @"</UserTableName> 
+                  <SysTableName>" + tablename + @"</SysTableName> 
                   <TableType>" + tableType + @"</TableType> 
                   <FieldList>
                    <listhead>
