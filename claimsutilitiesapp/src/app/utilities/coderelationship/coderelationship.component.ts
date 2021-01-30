@@ -48,24 +48,24 @@ export class CodeRelationshipComponent implements OnInit {
   availableComponentsSubscription: Subscription;
   selectedClaimType: string = '';
   mlResources: any;
-  pageData : any;
-  private options:any;
+  pageData: any;
+  private options: any;
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
   @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
-  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
-  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
+  @ViewChild('sectionwithcrudgrid', { static: false }) sectionWithCrudGrid: any;
+  @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
 
   constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
     private messageService: MessageService, private confirmationDialogService: ConfirmationDialogService,
   ) {
   }
-  ngAfterViewInit(){
-    if(this.tabs){
+  ngAfterViewInit() {
+    if (this.tabs) {
       this.tabs._handleClick = this.interceptTabChange.bind(this);
     }
   }
   private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
-    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+    if (this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty) {
       this.confirmationDialogService.confirm(this.options);
       let tabArguments = arguments;
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
@@ -73,7 +73,7 @@ export class CodeRelationshipComponent implements OnInit {
           return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
         }
       });
-    }else{
+    } else {
       MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
     }
   }
@@ -134,14 +134,14 @@ export class CodeRelationshipComponent implements OnInit {
 
   onRelationshipTypeChange(id: any) {
     if (this.claimsForm.dirty) {
-      this.ConfirmDataChange(1,id);
+      this.ConfirmDataChange(1, id);
     }
-    else{
+    else {
       this.GetRelationShipData(id);
     }
   }
 
-  GetRelationShipData(id){
+  GetRelationShipData(id) {
     this.relationshipSubTypeList = List<any>();
     this.relationshipSubType = null;
     this.claimTypeCodeList = List<any>();
@@ -165,14 +165,14 @@ export class CodeRelationshipComponent implements OnInit {
 
   onRelationshipSubTypeChange(id: any) {
     if (this.claimsForm.dirty) {
-      this.ConfirmDataChange(2,id);
+      this.ConfirmDataChange(2, id);
     }
-    else{
+    else {
       this.GetSubTypeData(id);
     }
   }
 
-  GetSubTypeData(id){
+  GetSubTypeData(id) {
     this.selectedClaimType = '';
     this.claimTypeCodeList = List<any>();
     this.selectedClaimTypeCode = null;
@@ -192,15 +192,15 @@ export class CodeRelationshipComponent implements OnInit {
   }
   onselectedClaimTypeCodeChange(id: any) {
     if (this.claimsForm.dirty) {
-      this.ConfirmDataChange(3,id);
+      this.ConfirmDataChange(3, id);
     }
-    else{
+    else {
       this.GetClaimTypeData(id);
     }
 
   };
 
-  GetClaimTypeData(id){
+  GetClaimTypeData(id) {
     if (id > 0) {
       var mapping = this.claimTypeCodeList.filter((typecode) => {
         return typecode.value == id;
@@ -372,7 +372,7 @@ export class CodeRelationshipComponent implements OnInit {
     this.codeListTypesSubscription.unsubscribe();
     this.availableComponentsSubscription.unsubscribe();
   }
- 
+
   ConfirmDataChange(from, ddlValue) {
     const options = {
       title: this.mlResources.hdrconfirm.description,
@@ -411,5 +411,67 @@ export class CodeRelationshipComponent implements OnInit {
         }
       }
     });
+  }
+
+  MoveIntoRelated() {
+    var chvalue = this.claimsForm.controls.selectedAvilableCodes.value;
+    if (this.selectedClaimTypeCode > 0) {
+      if (this.coverageToRsvTypeShortId == this.claimsForm.value.relationshipType
+        || this.coverageToTransTypeShortId == this.claimsForm.value.relationshipType) {
+
+        if (this.relatedLossComponentsList.length > 0) {
+          var msg = this.onlyOnemapp.replace(/#/, this.mappingWith);
+          msg = msg.replace('#', this.mappingTo);
+          this.messageService.Error(msg, '', 'mat-select-2');
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+        }
+        else {
+          var itm = this.availableLossComponentsList.filter((typecode) => {
+            return typecode.id == chvalue;
+          });
+          this.relatedLossComponentsList.push(itm[0]);
+          this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
+          this.claimsForm.markAsTouched();
+          this.claimsForm.markAsDirty();
+        }
+      }
+      else {
+        var itm = this.availableLossComponentsList.filter((typecode) => {
+          return typecode.id == chvalue;
+        });
+        this.relatedLossComponentsList.push(itm[0]);
+        this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
+        this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
+      }
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg, '', 'mat-select-2');
+      this.claimsForm.markAsPristine();
+      this.claimsForm.markAsUntouched();
+    }
+  }
+
+  MoveIntoAvailable() {
+    var chvalue = this.claimsForm.controls.selectedRelatedCodes.value;
+    if (this.selectedClaimTypeCode > 0) {
+      var itm = this.relatedLossComponentsList.filter((typecode) => {
+        return typecode.id == chvalue;
+      });
+      this.availableLossComponentsList.push(itm[0]);
+      this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm[0]);
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+    }
+    else {
+      var msg = this.selectMapping.replace(/#/, this.mappingTo);
+      msg = msg.replace('#', this.mappingWith);
+      this.messageService.Error(msg, '', 'mat-select-2');
+      this.claimsForm.markAsPristine();
+      this.claimsForm.markAsUntouched();
+    }
   }
 }

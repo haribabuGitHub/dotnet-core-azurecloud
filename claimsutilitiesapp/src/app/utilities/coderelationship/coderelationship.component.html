@@ -46,9 +46,11 @@
                         <div class="ml-5   link--btn-next">
                           <h6 class="mb-0 font-weight-bold mt-0 mr-3 ml-1" tabindex="0" role="heading">{{mappingTo}}
                             {{selectedClaimType}}
-                            <span class="codeRelMaparrow"><mat-icon _ngcontent-pug-c10=""
-                              class="mat-icon material-icons notranslate mat-icon-no-color" role="img"
-                              aria-hidden="true">compare_arrows</mat-icon></span>
+                            <span class="codeRelMaparrow">
+                              <mat-icon _ngcontent-pug-c10=""
+                                class="mat-icon material-icons notranslate mat-icon-no-color" role="img"
+                                aria-hidden="true">compare_arrows</mat-icon>
+                            </span>
                             {{mappingWith}}</h6>
                         </div>
                       </div>
@@ -60,10 +62,11 @@
                           <button type="button" [attr.aria-label]="ttmoveall+lblavailable+mappingWith" tabindex="0"
                             class="btn moveall btn-outline-secondary btn-movetorel" title="{{ttmoveall}}"
                             (click)="moveAllToRelated()">&#62;&#62;</button> </div>
-                        <select role="combobox" attr.aria-labelledby="lbl_Available" multiple="multiple"
-                          id="bootstrap-duallistbox-nonselected-list_" name="_helper1" class="coderel-avilitm">
-                          <option tabindex="0" class="pl-2 pt-2" *ngFor="let avl of availableLossComponentsList"
-                            (keydown.enter)=movetoRelated(avl) (click)="movetoRelated(avl)" [value]="avl.id">
+                        <select attr.aria-labelledby="lbl_Available" formControlName="selectedAvilableCodes"
+                          multiple="multiple" (keydown.enter)="MoveIntoRelated()"
+                          id="bootstrap-duallistbox-nonselected-list_1" name="_helper1" class="coderel-avilitm">
+                          <option class="pl-2 pt-2" *ngFor="let avl of availableLossComponentsList"
+                            (click)="movetoRelated(avl)" [value]="avl.id">
                             {{avl.desc}}</option>
                         </select>
                       </div>
@@ -73,11 +76,11 @@
                           <button type="button" tabindex="0" [attr.aria-label]="ttmoveall+lblrelated+mappingWith"
                             class="btn moveall btn-outline-secondary btn-movetorel" (click)="moveAllToAvailable()"
                             title="{{ttmoveall}}">&#60;&#60;</button> </div>
-                        <select role="combobox" attr.aria-labelledby="lbl_Related" multiple="multiple"
-                          id="bootstrap-duallistbox-nonselected-list_" name="_helper1" class="coderel-avilitm">
+                        <select role="combobox" attr.aria-labelledby="lbl_Related"
+                          formControlName="selectedRelatedCodes" multiple="multiple" (keydown.enter)="MoveIntoAvailable()"
+                          id="bootstrap-duallistbox-nonselected-list_2" name="_helper2" class="coderel-avilitm">
                           <option tabindex="0" class="pl-2 pt-2" *ngFor="let related of relatedLossComponentsList"
-                            (keydown.enter)=movetoAvalable(related) (click)="movetoAvalable(related)"
-                            [value]="related.id">{{related.desc}}</option>
+                            (click)="movetoAvalable(related)" [value]="related.id">{{related.desc}}</option>
                         </select>
                       </div>
                     </div>
