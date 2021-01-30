@@ -153,7 +153,8 @@ export enum EFieldsType {
   checkbox = 5,
   textArea = 6,
   orghLookup = 7,
-  crudLookup = 8
+  crudLookup = 8,
+  supplementalGrid = 9
 }
 
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
@@ -164,7 +165,8 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   codeRequest: IRequest,
   isApplyChangeEvent: boolean,
   autosearchrequired?: boolean,
-  addrequired?: boolean
+  addrequired?: boolean,
+  supplementalgridstateRequest?: IRequest
 }
 
 export interface IOrghLookupProperties extends IFieldsBaseProperties {
@@ -177,7 +179,7 @@ export interface IOrghLookupProperties extends IFieldsBaseProperties {
   treerequest: IRequest,
   orghStateRequest: IRequest,
   orghresourceRequest: IRequest,
-  isApplyChangeEvent: boolean
+  isApplyChangeEvent?: boolean
 }
 
 export interface IUserLookupProperties extends IFieldsBaseProperties {

@@ -131,7 +131,18 @@
                       <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
                     </div>
                   </div>
-
+                 <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.supplementalGrid">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
+                         [lookuptype]="editField.lookupType" [sourcerequest]="editField.codeRequest"
+                        [resourcerequest]="resourceRequest" [gridstaterequest]="editField.supplementalgridstateRequest"
+                        formControlName="{{editField.name}}"></dxc-claims-code-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
                   <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.orghLookup">
                     <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                       [id]="editField.name"></dxc-claims-label>

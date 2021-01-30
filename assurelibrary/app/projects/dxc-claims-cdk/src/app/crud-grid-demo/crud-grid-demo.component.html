@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-8" style="margin-left:100px;margin-top:100px;">
             <div>
-                <dxc-claims-crud-table #crudgridcomponent formControlName="crudDataList"  [columns]="['dropdownColumnName','codelookupColumnName' ,'useorghTypeColumn', 'action' ]" 
+                <dxc-claims-crud-table #crudgridcomponent formControlName="crudDataList"  [columns]="['dropdownColumnName','codelookupColumnName' ,'useorghTypeColumn', 'supplementalGridName','action' ]" 
                      [editableColumns]="upsertFields" isAddRequired="true" [searchable]="true" [resource]="message"
                     [isDeleteRequired]="false"  [isEditRequired]="true" [requiredField]="[]" 
                     

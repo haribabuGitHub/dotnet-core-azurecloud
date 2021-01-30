@@ -395,7 +395,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name],
                 (col.required && col.required == true) ? Validators.required : null));
             }
-            else if (col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.userLookup) {
+            else if (col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.supplementalGrid || col.fieldType == this.fieldsType.userLookup) {
               crudFormModel[col.name] = {};
               this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name],
                 (col.required && col.required == true) ? Validators.required : null));
@@ -540,7 +540,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
             this.expandedElement[col.name] = row[col.name];
             this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
             this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
-          } else if (col.fieldType == EFieldsType.codeLookup) {
+          } else if (col.fieldType == EFieldsType.codeLookup || col.fieldType == EFieldsType.supplementalGrid) {
 
             if (row && Array.isArray(row[col.name])) {
 
@@ -691,6 +691,9 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               (col.required && col.required == true) ? Validators.required : null));
           } else {
             if (col.fieldType == this.fieldsType.codeLookup && !(this.expandedElement[col.name] instanceof Object)) {
+              this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
+            }
+            if (col.fieldType == this.fieldsType.supplementalGrid && !(this.expandedElement[col.name] instanceof Object)) {
               this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
             }
             if (col.fieldType == this.fieldsType.orghLookup && !(this.expandedElement[col.name] instanceof Object)) {

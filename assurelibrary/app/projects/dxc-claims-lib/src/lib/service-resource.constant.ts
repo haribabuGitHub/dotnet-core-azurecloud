@@ -6,6 +6,7 @@ export const baseGroupsPath = 'groups';
 export const tpacodemappingURL = 'generalsystemparameter/tpacodemappings';
 export const tpacodemappingdeleteURL = 'generalsystemparameter/tpacodemappings/{tpaId}';
 export const scheduledateURL = 'paymentparameter/scheduledates';
+export const supplementalfieldsURL = 'supplementaltables/grids/{gridId}/fields';
 export const scheduledatedeleteURL = 'paymentparameter/scheduledates/{scheduleId}';
 export const financialkeyURL = 'paymentparameter/financialkeys/{keyId}';
 export const financialkeyControlDataURL = 'paymentparameter/lineofbusiness/{lobId}/financialcriterias';
