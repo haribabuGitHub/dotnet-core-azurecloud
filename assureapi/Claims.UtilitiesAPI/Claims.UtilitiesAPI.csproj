@@ -37,6 +37,7 @@
   <ItemGroup>
     <ProjectReference Include="..\BusinessAdaptorLayer\Claims.BusinessAdaptor.Common\Claims.BusinessAdaptor.Common.csproj" />
     <ProjectReference Include="..\BusinessAdaptorLayer\Claims.BusinessAdaptor.RMUtilities\Claims.BusinessAdaptor.RMUtilities.csproj" />
+    <ProjectReference Include="..\Claims.CodesAPI\Claims.CodesAPI.csproj" />
     <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
     <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
