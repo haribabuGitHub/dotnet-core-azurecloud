@@ -107,19 +107,19 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// Supplemental Func Id.
         /// </summary>
-        private const int SUPPLEMENTALFUNCID = 540000;
+        private const int SUPPLEMENTALFUNCID = 630000;
         /// <summary>
         /// Jurisdiction Func Id.
         /// </summary>
-        private const int JURISDICTIONFUNCID = 530000;
+        private const int JURISDICTIONFUNCID = 660000;
         /// <summary>
         /// Admintables Func Id.
         /// </summary>
-        private const int ADMINTRACKFUNCID = 520000;
+        private const int ADMINTRACKFUNCID = 640000;
         /// <summary>
         /// System Admintables Func Id.
         /// </summary>
-        private const int SYSTEMADMINTRACKFUNCID = 510000;
+        private const int SYSTEMADMINTRACKFUNCID = 650000;
         /// <summary>
         /// General System Parameter Func Id.
         /// </summary>
