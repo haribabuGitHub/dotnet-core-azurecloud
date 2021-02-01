@@ -27,7 +27,6 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
     public config: ConfigurationsetupService) { }
 
   ngOnInit() {
-    debugger;
     if (this.parentFormGroup.get('usePolicyInterface').value !== undefined &&
       this.parentFormGroup.get('usePolicyInterface').value == true) {
       this.parentFormGroup.get('allowPolicySearch').enable();
