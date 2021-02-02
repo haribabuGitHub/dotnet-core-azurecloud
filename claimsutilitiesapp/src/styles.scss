@@ -1112,7 +1112,7 @@ input::-webkit-input-placeholder {
   position: relative;
   border-radius: 50%;
   position: absolute;
-  left: 25px;
+  left: 42px;
 }
 
 .link--btn-next:after {
@@ -1123,8 +1123,8 @@ input::-webkit-input-placeholder {
   border-width: 6.5px 0 6.5px 11px;
   border-color: transparent transparent transparent #fff;
   position: absolute;
-  left: 33px;
-  top: 2.8rem;
+  left: 30px;
+  margin: -1rem 1.3rem -1rem 1.3rem;
 }
 
 .area-description .mat-form-field-infix {
@@ -1227,4 +1227,14 @@ width:100% !important ;
 
 #relationshipSubType .dxc-light {
 width:100% !important ;
-} 
+}
+.license-counts
+{
+font-size: 9px;
+margin: -7px;
+padding: 0px 0px 0px 7px;
+color: #499fea; 
+}
+.codrelhdrbg {
+    background: #d9d9d9;
+}

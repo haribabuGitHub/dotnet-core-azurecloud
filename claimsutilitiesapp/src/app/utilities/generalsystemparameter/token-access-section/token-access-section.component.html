@@ -2,23 +2,24 @@
   <div class="row">
     <div class="col-md-3">
       <dxc-claims-label id="lbl_useToken" [text]="resources | resource: 'lblUseToken'"></dxc-claims-label>
-        <span *ngIf="!isInfiniteText" class="font-styling label-span-position">
-          ({{resources | resource: 'lblRemaining'}} {{startTokenCount}} {{resources | resource: 'lblOf'}}
-          {{endTokenCount}})
+      <div class="mb-1">
+        <span *ngIf="!isInfiniteText" class="label-span-position license-counts">
+          ({{startTokenCount}} {{resources | resource: 'lblOf'}} {{endTokenCount}})
         </span>
-        <span *ngIf="isInfiniteText" class="font-styling label-span-position">
+        <span *ngIf="isInfiniteText" class="label-span-position license-counts">
           {{resources | resource: 'lstItmInfinite'}}
         </span>
-          <div>
-           <dxc-claims-dropdown sizes="fitContent" id="useToken" arialabelledby="lbl_useToken" margin="small" [options]="licenceOptions"
-          formControlName="useToken"></dxc-claims-dropdown>
+      </div>
+      <div>
+        <dxc-claims-dropdown sizes="fitContent" id="useToken" arialabelledby="lbl_useToken" margin="small"
+          [options]="licenceOptions" formControlName="useToken"></dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-3">
       <dxc-claims-label id="lbl_addEmailInToken" [text]="resources | resource: 'lblAddEmailInToken'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-checkbox id="isEmailIdInToken"  labelPosition="after" arialabelledby="lbl_isEmailIdInToken"
+        <dxc-claims-checkbox id="isEmailIdInToken" labelPosition="after" arialabelledby="lbl_isEmailIdInToken"
           formControlName="isEmailIdInToken"></dxc-claims-checkbox>
       </div>
     </div>
