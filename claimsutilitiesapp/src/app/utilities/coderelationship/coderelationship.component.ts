@@ -427,23 +427,27 @@ export class CodeRelationshipComponent implements OnInit {
           this.claimsForm.markAsUntouched();
         }
         else {
+          for (var i = 0; i <= chvalue.length - 1; i++) {
+            var itm = this.availableLossComponentsList.filter((typecode) => {
+              return typecode.id == chvalue[i];
+            });
+            this.relatedLossComponentsList.push(itm[0]);
+            this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
+            this.claimsForm.markAsTouched();
+            this.claimsForm.markAsDirty();
+          }
+        }
+      }
+      else {
+        for (var i = 0; i <= chvalue.length - 1; i++) {
           var itm = this.availableLossComponentsList.filter((typecode) => {
-            return typecode.id == chvalue;
+            return typecode.id == chvalue[i];
           });
           this.relatedLossComponentsList.push(itm[0]);
           this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
           this.claimsForm.markAsTouched();
           this.claimsForm.markAsDirty();
         }
-      }
-      else {
-        var itm = this.availableLossComponentsList.filter((typecode) => {
-          return typecode.id == chvalue;
-        });
-        this.relatedLossComponentsList.push(itm[0]);
-        this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
-        this.claimsForm.markAsTouched();
-        this.claimsForm.markAsDirty();
       }
     }
     else {
@@ -458,13 +462,15 @@ export class CodeRelationshipComponent implements OnInit {
   MoveIntoAvailable() {
     var chvalue = this.claimsForm.controls.selectedRelatedCodes.value;
     if (this.selectedClaimTypeCode > 0) {
-      var itm = this.relatedLossComponentsList.filter((typecode) => {
-        return typecode.id == chvalue;
-      });
-      this.availableLossComponentsList.push(itm[0]);
-      this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm[0]);
-      this.claimsForm.markAsTouched();
-      this.claimsForm.markAsDirty();
+      for (var i = 0; i <= chvalue.length - 1; i++) {
+        var itm = this.relatedLossComponentsList.filter((typecode) => {
+          return typecode.id == chvalue[i];
+        });
+        this.availableLossComponentsList.push(itm[0]);
+        this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm[0]);
+        this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
+      }
     }
     else {
       var msg = this.selectMapping.replace(/#/, this.mappingTo);
