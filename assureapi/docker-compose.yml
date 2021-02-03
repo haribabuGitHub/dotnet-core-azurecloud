@@ -6,6 +6,8 @@ services:
     build:
       context: .
       dockerfile: organisationhierarchyapi/Dockerfile
+    env_file:
+      - web-variables.env 
     ports:
       - "8080:80"
   claims.codesapi:
@@ -13,6 +15,8 @@ services:
     build:
       context: .
       dockerfile: Claims.CodesAPI/Dockerfile
+    env_file:
+      - web-variables.env
     ports:
       - "4000:80"
   claims.resourceapi:
@@ -20,6 +24,8 @@ services:
     build:
       context: .
       dockerfile: Claims.ResourceAPI/Dockerfile
+    env_file:
+      - web-variables.env
     ports:
       - "4001:80"
   claims.utilitiesapi:
@@ -27,6 +33,8 @@ services:
     build:
       context: .
       dockerfile: Claims.UtilitiesAPI/Dockerfile
+    env_file:
+      - web-variables.env
     ports:
       - "4002:80"
   claims.settingsapi:
@@ -34,6 +42,8 @@ services:
     build:
       context: .
       dockerfile: Claims.SettingsAPI/Dockerfile
+    env_file:
+      - web-variables.env
     ports:
       - "4003:80"
    

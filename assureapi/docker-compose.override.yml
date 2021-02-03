@@ -1,7 +1,7 @@
 version: '3.4'
 
 services:
-  claims.organisationhierarchyapi:
+  claims.codesapi:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
     ports:

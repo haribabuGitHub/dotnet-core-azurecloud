@@ -8,8 +8,8 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.IO;
     using System.Xml;
-    using Claims.BusinessAdaptor.Common;
-    using Claims.BusinessAdaptor.RMUtilities;
+    using Claims.Adaptor.Common;
+    using Claims.Adaptor.Utilities;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;

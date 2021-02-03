@@ -22,11 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Claims.Cache\Claims.Cache.csproj" />
-    <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="RedisCache.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

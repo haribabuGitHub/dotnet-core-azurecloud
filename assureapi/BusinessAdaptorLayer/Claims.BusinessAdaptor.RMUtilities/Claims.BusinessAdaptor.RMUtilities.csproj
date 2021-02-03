@@ -4,10 +4,4 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\ApplicationLayer\Claims.Application.SecurityManagement\Claims.Application.SecurityManagement.csproj" />
-    <ProjectReference Include="..\..\ApplicationLayer\RMUtilities\Claims.Application.RMUtilities.csproj" />
-    <ProjectReference Include="..\Claims.BusinessAdaptor.Common\Claims.BusinessAdaptor.Common.csproj" />
-  </ItemGroup>
-
 </Project>

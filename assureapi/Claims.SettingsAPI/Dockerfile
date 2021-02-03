@@ -6,14 +6,14 @@ EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
-COPY ["Claims.SettingsAPI.csproj", ""]
-RUN dotnet restore "./Claims.SettingsAPI.csproj"
+COPY ["Claims.SettingsAPI/Claims.SettingsAPI.csproj", "Claims.SettingsAPI/"]
+RUN dotnet restore "Claims.SettingsAPI/Claims.SettingsAPI.csproj"
 COPY . .
-WORKDIR "/src/."
-RUN dotnet build "Claims.SettingsAPI.csproj" -c Release -o /app/build
+WORKDIR "/src/Claims.SettingsAPI"
+RUN dotnet build "Claims.SettingsAPI.csproj" -c Debug -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Claims.SettingsAPI.csproj" -c Release -o /app/publish
+RUN dotnet publish "Claims.SettingsAPI.csproj" -c Debug -o /app/publish
 
 FROM base AS final
 WORKDIR /app

@@ -23,7 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" Version="3.3.110.63" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="6.0.1313" />
+    <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="3.1.10" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Abstractions" Version="3.1.10" />
@@ -50,14 +53,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="System.Drawing.Common" Version="4.7.0" />
+    <PackageReference Include="System.Net.Http.Formatting.Extension" Version="5.2.3" />
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Claims.BusinessAdaptor.Common">
-      <HintPath>..\Lib\Claims.BusinessAdaptor.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.BusinessAdaptor.RMUtilities">
-      <HintPath>..\Lib\Claims.BusinessAdaptor.RMUtilities.dll</HintPath>
+    <Reference Include="Claims.Cache">
+      <HintPath>..\Lib\Claims.Cache.dll</HintPath>
     </Reference>
     <Reference Include="Claims.Common">
       <HintPath>..\Lib\Claims.Common.dll</HintPath>
@@ -65,8 +66,17 @@
     <Reference Include="Claims.Common.Cache">
       <HintPath>..\Lib\Claims.Common.Cache.dll</HintPath>
     </Reference>
+    <Reference Include="Claims.Common.Financials">
+      <HintPath>..\Lib\Claims.Common.Financials.dll</HintPath>
+    </Reference>
     <Reference Include="Claims.Common.Globalization">
       <HintPath>..\Lib\Claims.Common.Globalization.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.Common.RMConfigurator">
+      <HintPath>..\Lib\Claims.Common.RMConfigurator.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.Common.TempStorageSolution">
+      <HintPath>..\Lib\Claims.Common.TempStorageSolution.dll</HintPath>
     </Reference>
     <Reference Include="Claims.Core">
       <HintPath>..\Lib\Claims.Core.dll</HintPath>

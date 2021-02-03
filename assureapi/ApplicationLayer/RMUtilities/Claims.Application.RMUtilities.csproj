@@ -25,18 +25,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Claims.Common.Financials\Claims.Common.Financials.csproj" />
-    <ProjectReference Include="..\..\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
-    <ProjectReference Include="..\..\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\Claims.Db\Claims.Db.csproj" />
-    <ProjectReference Include="..\..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
-    <ProjectReference Include="..\..\Claims.Models\Claims.Models.csproj" />
-    <ProjectReference Include="..\..\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\..\Claims.Settings\Claims.Settings.csproj" />
-    <ProjectReference Include="..\Claims.Application.AdminTracking\Claims.Application.AdminTracking.csproj" />
-    <ProjectReference Include="..\Claims.Application.FileStorage\Claims.Application.FileStorage.csproj" />
+    <ProjectReference Include="..\..\..\common\Claims.Common\Claims.Common.csproj" />
     <ProjectReference Include="..\Claims.Application.SecurityManagement\Claims.Application.SecurityManagement.csproj" />
-    <ProjectReference Include="..\PolicySystemInterface\Claims.Application.PolicySystemInterface.csproj" />
   </ItemGroup>
 
   <ItemGroup>

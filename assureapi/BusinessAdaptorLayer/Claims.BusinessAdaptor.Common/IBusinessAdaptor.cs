@@ -17,6 +17,6 @@ namespace Claims.BusinessAdaptor.Common
         /// Sets security context (i.e. user and login) into the business adaptor.
         /// </summary>
         /// <param name="userLogin">Authenticated Riskmaster.Security.userLogin object for use by the business adaptor.</param>
-        void SetSecurityInfo(UserLogin userLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, IFileProvider fileProvider = null);
+        void SetSecurityInfo(UserLogin userLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
     }
 }

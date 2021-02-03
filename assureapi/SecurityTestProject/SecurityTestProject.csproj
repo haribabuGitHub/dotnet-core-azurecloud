@@ -14,12 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Claims.Security.Authentication\Claims.Security.Authentication.csproj" />
-    <ProjectReference Include="..\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
-    <ProjectReference Include="..\Claims.Security\Claims.Security.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

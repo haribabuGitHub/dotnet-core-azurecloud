@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.Core" Version="3.3.104.29" />
+    <PackageReference Include="AWSSDK.S3" Version="3.3.110.27" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="3.1.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Common.Cache\Claims.Common.Cache.csproj" />
+    <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
+  </ItemGroup>
+
+</Project>

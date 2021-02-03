@@ -20,7 +20,7 @@ namespace Claims.BusinessAdaptor
 			VSSInterfaceLog objVSSInterfaceLog = null;
 			try
 			{
-                objVSSInterfaceLog = new VSSInterfaceLog(connectionString,base.userLogin, configKeys, connectionStringKeys);
+                objVSSInterfaceLog = new VSSInterfaceLog(connectionString, base.userLogin, configKeys, connectionStringKeys);
                 objVSSInterfaceLog.LanguageCode = base.userLogin.objUser.NlsCode;
 				p_objXmlOut = objVSSInterfaceLog.Search(p_objXmlIn);
 				return true;

@@ -13,7 +13,8 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Xml;
     using System.Xml.Linq;
     using System.Xml.XPath;
-    using Claims.BusinessAdaptor.Common;
+    using Claims.Adaptor.Common;
+    // 
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;

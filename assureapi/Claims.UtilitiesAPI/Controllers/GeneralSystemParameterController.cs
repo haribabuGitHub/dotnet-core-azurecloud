@@ -56,7 +56,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// The file provider.
         /// </summary>
-        private readonly IFileProvider fileProvider;
+        private readonly IFileProvider fileProvider;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GeneralSystemParameterController"/> class.

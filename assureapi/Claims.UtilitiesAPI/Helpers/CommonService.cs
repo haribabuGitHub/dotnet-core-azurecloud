@@ -1,19 +1,19 @@
-﻿using Claims.BusinessAdaptor.Common;
-using Claims.Common;
-using Claims.Security;
-using Claims.UtilitiesAPI.Models;
-using Claims.Models;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Xml;
-using System.Linq;
-using Microsoft.Extensions.FileProviders;
-
-namespace Claims.UtilitiesAPI.Helpers
+﻿namespace Claims.UtilitiesAPI.Helpers
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Reflection;
+    using System.Xml;
+    using Claims.Adaptor.Common;
+    using Claims.Common;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.UtilitiesAPI.Models;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
+
     public class CommonService
     {
         /// <summary>
@@ -27,9 +27,9 @@ namespace Claims.UtilitiesAPI.Helpers
         private static Hashtable m_AdaptorCache = new Hashtable();
 
         /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration configKeys;
+        /// IConfiguration Service
+        /// </summary>
+        private IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
@@ -42,6 +42,7 @@ namespace Claims.UtilitiesAPI.Helpers
         private IFileProvider fileProvider;
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="CommonService"/> class.
         /// Static constructor for the Web Service to load all Business Adaptors
         /// initialize Session values etc.
         /// </summary>
@@ -165,8 +166,8 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 adaptor = new ClaimsAdaptor();
                 adaptor.Name = functionName;
-                adaptor.Assembly = "Claims.BusinessAdaptor.RMUtilities.dll";
-                adaptor.Class = $"Claims.BusinessAdaptor.RMUtilities.{functionName.Split('.').First()}";
+                adaptor.Assembly = "Claims.UtilitiesAPI.dll";
+                adaptor.Class = $"Claims.Adaptor.Utilities.{functionName.Split('.').First()}";
                 adaptor.Method = functionName.Split('.').Last();
                 adaptor.BypassSecurity = false;
             }
@@ -224,7 +225,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 if (pBusAdaptor != null && m_userLogin != null)
                 {
-                    pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys, this.fileProvider);
+                    pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
                 }
             }
             else
@@ -232,7 +233,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
                 if (pBusAdaptor != null)
                 {
-                    pBusAdaptor.SetSecurityInfo(null, iClientId, configKeys, ConnectionStringKeys, this.fileProvider);
+                    pBusAdaptor.SetSecurityInfo(null, iClientId, configKeys, ConnectionStringKeys);
                 }
             }
 

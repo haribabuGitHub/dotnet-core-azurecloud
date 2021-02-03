@@ -73,6 +73,7 @@
                 m_CodesTable = value;
             }
         }
+
         public string DBID
         {
             get
@@ -84,6 +85,7 @@
                 m_DBId = value;
             }
         }
+
         public bool OrgSec
         {
             get
@@ -95,6 +97,7 @@
                 m_bIsOrgSec = value;
             }
         }
+
         public int userid
         {
             get
@@ -106,6 +109,7 @@
                 m_userid = value;
             }
         }
+
         public bool bIsMobileAdjuster
         {
             get
@@ -117,6 +121,7 @@
                 m_bIsMobileAdjuster = value;
             }
         }
+
         public bool AllCodes
         {
             get
@@ -1889,7 +1894,6 @@
             }
             return objCodeList;
         }
-
 
         /// <summary>
         /// 
