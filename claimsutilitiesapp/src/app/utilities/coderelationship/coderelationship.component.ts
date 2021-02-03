@@ -431,10 +431,12 @@ export class CodeRelationshipComponent implements OnInit {
             var itm = this.availableLossComponentsList.filter((typecode) => {
               return typecode.id == chvalue[i];
             });
-            this.relatedLossComponentsList.push(itm[0]);
-            this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
-            this.claimsForm.markAsTouched();
-            this.claimsForm.markAsDirty();
+            if (itm.length > 0) {
+              this.relatedLossComponentsList.push(itm[0]);
+              this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
+              this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+            }
           }
         }
       }
@@ -443,10 +445,12 @@ export class CodeRelationshipComponent implements OnInit {
           var itm = this.availableLossComponentsList.filter((typecode) => {
             return typecode.id == chvalue[i];
           });
-          this.relatedLossComponentsList.push(itm[0]);
-          this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
-          this.claimsForm.markAsTouched();
-          this.claimsForm.markAsDirty();
+          if (itm.length > 0) {
+            this.relatedLossComponentsList.push(itm[0]);
+            this.availableLossComponentsList = this.availableLossComponentsList.filter(item => item !== itm[0]);
+            this.claimsForm.markAsTouched();
+            this.claimsForm.markAsDirty();
+          }
         }
       }
     }
@@ -466,10 +470,12 @@ export class CodeRelationshipComponent implements OnInit {
         var itm = this.relatedLossComponentsList.filter((typecode) => {
           return typecode.id == chvalue[i];
         });
-        this.availableLossComponentsList.push(itm[0]);
-        this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm[0]);
-        this.claimsForm.markAsTouched();
-        this.claimsForm.markAsDirty();
+        if (itm.length > 0) {
+          this.availableLossComponentsList.push(itm[0]);
+          this.relatedLossComponentsList = this.relatedLossComponentsList.filter(item => item !== itm[0]);
+          this.claimsForm.markAsTouched();
+          this.claimsForm.markAsDirty();
+        }
       }
     }
     else {
