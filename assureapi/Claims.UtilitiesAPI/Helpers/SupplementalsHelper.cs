@@ -115,7 +115,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 };
             }
 
-            supplementalListResponse.Links = new NavigationLinks();
+            
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
@@ -144,8 +144,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 };
             }
 
-            supplementalListResponse.Links = new NavigationLinks();
-
+          
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
@@ -172,8 +171,6 @@ namespace Claims.UtilitiesAPI.Helpers
                     Listhead = jurisdictionalList.Listhead,
                 };
             }
-
-            supplementalListResponse.Links = new NavigationLinks();
 
             if (businessAdaptorErrors.Count > 0)
             {
