@@ -11,6 +11,7 @@ namespace Claims.CommonAPI.Installers
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
+using Claims.UtilitiesAPI.Global360;
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.Extensions.Configuration;
