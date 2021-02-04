@@ -118,8 +118,8 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       .subscribe(([prev, next]: [any, any]) => {
         if (!prev && next === true) {
           const options = {
-            title: this.resources.allowPolicySearchHeadingMessage,
-            message: this.resources.allowPolicySearchMessage,
+            title: this.resources.allowPolicySearchHeadingMessage.description,
+            message: this.resources.allowPolicySearchMessage.description,
             cancelText: this.config.configservice.Resource.cancelButtonText,
             confirmText: this.config.configservice.Resource.okayButtonText
           };

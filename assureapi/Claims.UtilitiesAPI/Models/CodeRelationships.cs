@@ -130,5 +130,25 @@ namespace Claims.UtilitiesAPI.Models
         /// Gets or sets MappingWith.
         /// </summary>
         public string MappingWith { get; set; }
+
+        /// <summary>
+        /// Gets or sets RemoveComponents.
+        /// </summary>
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='txtRemoveComponents']")]
+        public string RemoveComponents { get; set; }
+
+        /// <summary>
+        /// Gets or sets AddComponents.
+        /// </summary>
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='txtAddComponents']")]
+        public string AddComponents { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets ClearPICache.
+        /// </summary>
+        [JsonIgnore]
+
+        [Mapping(rmARef = "/Instance/Document/CodeRelationships/control[@name='ClearPICache']")]
+        public bool IsClearPICache { get; set; }
     }
 }

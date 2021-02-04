@@ -520,6 +520,10 @@ namespace Claims.Application.RMUtilities
             int tableId2 = 0;
             int subTableId = 0;
             bool coverageToReserve = false;
+            bool isOneToMany = false;
+            XmlNode toRemove = null;
+            DbReader objReader = null;
+            XmlNode toAdd = null;
             try
             {
                 using (DbConnection objCon = DbFactory.GetDbConnection(this.ConnectString))
@@ -586,6 +590,12 @@ namespace Claims.Application.RMUtilities
                             if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTEX", "ROL_AND_EXC").ToString(), StringComparison.InvariantCultureIgnoreCase))
                             {
                                 pageType = "U";
+                                toRemove = objXmlDocument.SelectSingleNode("//control[@name='txtRemoveComponents']");
+                                if (toRemove != null)
+                                {
+                                    toRemove.InnerText = string.Empty;
+                                    toRemove.InnerText = objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                                }
                             }
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
@@ -626,6 +636,7 @@ namespace Claims.Application.RMUtilities
                             if (string.Compare(subRelationShipType, objCache.GetCodeId("DEDTOCOVT", "DED_TYPE_AND_COV_TYPE").ToString(), true) == 0)
                             {
                                 pageType = string.Empty;
+                                isOneToMany = true;
                             }
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
@@ -697,6 +708,7 @@ namespace Claims.Application.RMUtilities
                             if (string.Compare(subRelationShipType, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), true) == 0)
                             {
                                 pageType = string.Empty;
+                                isOneToMany = true;
                             }
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
@@ -773,6 +785,41 @@ namespace Claims.Application.RMUtilities
                                 else
                                 {
                                     tempVal = tempVal + "," + dr["CODE"];
+                                }
+                            }
+                        }
+                        if (isOneToMany)
+                        {
+                            toRemove = objXmlDocument.SelectSingleNode("//control[@name='txtRemoveComponents']");
+                            toAdd = objXmlDocument.SelectSingleNode("//control[@name='txtAddComponents']");
+
+                            if (toRemove != null && toAdd != null)
+                            {
+                                toAdd.InnerText = toRemove.InnerText;
+                                toRemove.InnerText = string.Empty;
+
+                                sbSql.Remove(0, sbSql.Length);
+                                if (string.Compare(pageType, "O", StringComparison.InvariantCultureIgnoreCase) == 0)
+                                {
+                                    sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
+                                    sbSql.Append(" WHERE CODE2 <> ").Append(selectedCode);
+                                }
+                                else
+                                {
+                                    sbSql.Append(" SELECT CODE2 AS CODE FROM CODE_X_CODE ");
+                                    sbSql.Append(" WHERE CODE1 <> ").Append(selectedCode);
+                                }
+
+                                sbSql.Append(" AND REL_TYPE_CODE =").Append(relationshipCode);
+                                sbSql.Append(" AND  DELETED_FLAG = 0 ");
+
+                                using (objReader = objCon.ExecuteReader(sbSql.ToString()))
+                                {
+                                    while (objReader.Read())
+                                    {
+                                        toRemove.InnerText = string.IsNullOrEmpty(toRemove.InnerText) ? objReader["CODE"].ToString()
+                                           : string.Concat(toRemove.InnerText, ",", objReader["CODE"].ToString());
+                                    }
                                 }
                             }
                         }
@@ -871,6 +918,11 @@ namespace Claims.Application.RMUtilities
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
+                            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
+                            {
+                                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
+                            }
+
                             subTableId = objCache.GetTableId("ROL_AND_COMP");
                             if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
                             {
@@ -893,6 +945,11 @@ namespace Claims.Application.RMUtilities
                         }
                         else if (string.Equals(relationshipCode, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
+                            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
+                            {
+                                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
+                            }
+
                             tableId1 = (int)TableIDs.ROLE;
                             tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
                             subTableId = objCache.GetTableId("ROL_AND_EXC");
@@ -1336,7 +1393,7 @@ namespace Claims.Application.RMUtilities
             {
                 sbSql.Append("SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE DELETED_FLAG = 0 AND STATE_NAME IS NOT NULL");
                 sbSql.Append(" UNION SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE DELETED_FLAG = 0");
-                sbSql.Append(" AND STATE_ID NOT IN (SELECT STATE_ID FROM STATES)");
+                sbSql.Append(" AND STATE_ID NOT IN (SELECT STATE_ID FROM STATES) ORDER BY STATE_ID ASC");
                 objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
@@ -1373,6 +1430,7 @@ namespace Claims.Application.RMUtilities
                 {
                     sbSql.Append(" AND CODES.SHORT_CODE NOT IN ('RMA','SCRIPT-EDITOR')");
                 }
+                sbSql.Append(" ORDER BY CODES.SHORT_CODE");
 
                 sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), objCache.GetTableName(iTableId2), this.LanguageCode, this.localConfig);
                 objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
@@ -1380,7 +1438,7 @@ namespace Claims.Application.RMUtilities
                 {
                     objElement = objXmlDocument.CreateElement("label");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                    objElement.InnerText = Conversion.ConvertObjToStr(dr["SHORT_CODE"]).Trim() + " - "
+                    objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE1"]).Trim() + " - "
                         + Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
                     objNode.AppendChild(objElement);
                 }
@@ -1409,7 +1467,7 @@ namespace Claims.Application.RMUtilities
                 sbSql.Append(" AND CODES.SHORT_CODE NOT IN('NCCTOST') ");
             }
 
-            sbSql.Append(" ORDER BY CODES.SHORT_CODE");
+            sbSql.Append(" ORDER BY CODES_TEXT.CODE_DESC");
             using (DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)
@@ -1435,7 +1493,7 @@ namespace Claims.Application.RMUtilities
             sbSql.Append(" SELECT CODES.CODE_ID,CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT ");
             sbSql.Append(" WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID");
             sbSql.Append(" AND DELETED_FLAG = 0 AND CODES.TABLE_ID =" + subTableId);
-            sbSql.Append(" ORDER BY CODES.SHORT_CODE");
+            sbSql.Append(" ORDER BY CODES_TEXT.CODE_DESC");
             using (DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)

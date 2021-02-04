@@ -7,11 +7,18 @@ namespace Claims.UtilitiesAPI.Helpers
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
+    using System.Threading.Tasks;
     using System.Xml;
     using Claims.Common;
     using Claims.Models;
+    using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Models;
     using Claims.UtilitiesAPI.Models.CodeRelationship;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
         /// Helper class for CodeRelationships.
@@ -32,7 +39,7 @@ namespace Claims.UtilitiesAPI.Helpers
             xml.LoadXml(sreturnValue);
             AdaptorResponse adaptorResponse = xml.OuterXml.DeserializeXML<AdaptorResponse>();
             var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Label).ToList();
-            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList();
+            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList().OrderBy(x => x.Text).ToList();
 
             if (!string.IsNullOrEmpty(objCodeRelationships.RelatedLossComponentsIds))
             {
@@ -45,7 +52,11 @@ namespace Claims.UtilitiesAPI.Helpers
                         code = new Codes();
                         code.Id = Conversion.ConvertStrToInteger(codeId);
                         code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
-                        objCodeRelationships.RelatedLossComponentsList.Add(code);
+                        if (!string.IsNullOrEmpty(code.Desc))
+                        {
+                            objCodeRelationships.RelatedLossComponentsList.Add(code);
+                            objCodeRelationships.RelatedLossComponentsList = objCodeRelationships.RelatedLossComponentsList.OrderBy(x => x.Desc).ToList();
+                        }
                     }
                 }
             }
@@ -62,11 +73,35 @@ namespace Claims.UtilitiesAPI.Helpers
                 List<Codes> newAvailComponents = new List<Codes>();
                 foreach (var x in options)
                 {
-                    newAvailComponents.Add(new Codes() { Id = Conversion.ConvertStrToInteger(x.Value), Desc = x.Text });
+                    if (!string.IsNullOrEmpty(x.Text))
+                    {
+                        newAvailComponents.Add(new Codes() { Id = Conversion.ConvertStrToInteger(x.Value), Desc = x.Text });
+                    }
                 }
 
-                objCodeRelationships.AvailableLossComponentsList = newAvailComponents;
+                objCodeRelationships.AvailableLossComponentsList = newAvailComponents.OrderBy(x => x.Desc).ToList();
                 objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => objCodeRelationships.RelatedLossComponentsList.Any(y => y.Id == x.Id));
+                objCodeRelationships.ClaimTypeCodeList = new List<Dictionary<string, object>>();
+                var record = new Dictionary<string, object>();
+                record.Add("value", 0);
+                record.Add("label", "-- Please Select --");
+                objCodeRelationships.ClaimTypeCodeList.Insert(0, record);
+                foreach (var item in clmTypeCodes)
+                {
+                    record = new Dictionary<string, object>();
+                    record.Add("value", Convert.ToInt32(item.Value));
+                    record.Add("label", item.Text);
+                    objCodeRelationships.ClaimTypeCodeList.Add(record);
+                }
+
+                if (!string.IsNullOrEmpty(objCodeRelationships.RemoveComponents))
+                {
+                    List<int> removeIds = objCodeRelationships.RemoveComponents.Split(',').Select(int.Parse).ToList();
+                    foreach (var item in removeIds)
+                    {
+                        objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => x.Id == item);
+                    }
+                }
             }
         }
 
@@ -81,6 +116,54 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 objCodeRelationships.RelatedLossComponentsIds += code.Id + ",";
             }
+        }
+
+        /// <summary>
+        /// RemovePIMenuConfiguration from Riskmaster.
+        /// </summary>
+        /// <param name="sreturnValue">Input xml string.</param>
+        /// <param name="clientId">The clientId.</param>
+        /// <param name="configKeys">The configKeys.</param>
+        /// <param name="request">The Request.</param>
+        /// <param name="logger">The logger.</param>
+        internal void ClearPICache(string sreturnValue, int clientId, IConfiguration configKeys, HttpRequest request, ILogger logger)
+        {
+            try
+            {
+                XmlDocument doc = new XmlDocument();
+                doc.LoadXml(sreturnValue);
+                if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
+                {
+                    HttpClient client = new HttpClient();
+                    string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
+                    client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
+                    Task<HttpResponseMessage> reseponseMessage = default(Task<HttpResponseMessage>);
+                    reseponseMessage = client.DeleteAsync(uri);
+                    client = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// SetCodeRelationInput.
+        /// </summary>
+        /// <param name="objCodeRelationships">objCodeRelationships.</param>
+        /// <returns>objCodeRelationshipsInput.</returns>
+        internal CodeRelationships SetCodeRelationInput(CodeRelationships objCodeRelationships)
+        {
+            var objCodeRelationshipsInput = new CodeRelationships()
+            {
+                RelationshipType = objCodeRelationships.RelationshipType,
+                RelationshipSubType = objCodeRelationships.RelationshipSubType,
+                SelectedClaimTypeCode = objCodeRelationships.SelectedClaimTypeCode,
+            };
+            return objCodeRelationshipsInput;
         }
 
         /// <summary>
@@ -118,5 +201,6 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
             }
         }
+
     }
 }

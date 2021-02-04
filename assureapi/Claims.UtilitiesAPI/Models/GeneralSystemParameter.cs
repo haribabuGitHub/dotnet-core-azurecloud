@@ -2036,112 +2036,13 @@ namespace Claims.UtilitiesAPI.Models
         public string Digital360Url { get; set; }
 
         /// <summary>
-        /// Gets or sets the Digital360UserId.
+        /// Gets or sets the Digital360Token.
         /// </summary>
         /// <value>
-        /// The Digital360UserId.
+        /// The Digital360Token.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360UserId']")]
-        public string Digital360UserId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Digital360Password.
-        /// </summary>
-        /// <value>
-        /// The Digital360Password.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Password']")]
-        public string Digital360Password { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Digital360OrganizationId.
-        /// </summary>
-        /// <value>
-        /// The Digital360OrganizationId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360OrganizationId']")]
-        public string Digital360OrganizationId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Digital360TemplateId.
-        /// </summary>
-        /// <value>
-        /// The Digital360TemplateId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360TemplateId']")]
-        public string Digital360TemplateId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the EventTypeCode360.
-        /// </summary>
-        /// <value>
-        /// The EventTypeCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventTypeCode360']")]
-        public Codes EventTypeCode360 { get; set; } //to test
-
-        /// <summary>
-        /// Gets or sets the EventStatusCode360.
-        /// </summary>
-        /// <value>
-        /// The EventStatusCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventStatusCode360']")]
-        public Codes EventStatusCode360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the DepartmentCode360.
-        /// </summary>
-        /// <value>
-        /// The DepartmentCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DepartmentCode360']")]
-        public Codes DepartmentCode360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PolicyLobCodeGC360.
-        /// </summary>
-        /// <value>
-        /// The PolicyLobCodeGC360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCodeGC360']")]
-        public Codes PolicyLobCodeGC360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimTypeCodeGC360.
-        /// </summary>
-        /// <value>
-        /// The ClaimTypeCodeGC360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCodeGC360']")]
-        public Codes ClaimTypeCodeGC360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PolicyLobCodeVA360.
-        /// </summary>
-        /// <value>
-        /// The PolicyLobCodeVA360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCodeVA360']")]
-        public Codes PolicyLobCodeVA360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimTypeCodeVA360.
-        /// </summary>
-        /// <value>
-        /// The ClaimTypeCodeVA360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCodeVA360']")]
-        public Codes ClaimTypeCodeVA360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimStatusCode360.
-        /// </summary>
-        /// <value>
-        /// The ClaimStatusCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimStatusCode360']")]
-        public Codes ClaimStatusCode360 { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Token']")]
+        public string Digital360Token { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use Scope].

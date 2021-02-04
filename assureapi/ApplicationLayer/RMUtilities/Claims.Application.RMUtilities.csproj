@@ -25,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\BusinessAdaptorLayer\Claims.BusinessAdaptor.Common\Claims.BusinessAdaptor.Common.csproj" />
     <ProjectReference Include="..\..\Claims.Common.Financials\Claims.Common.Financials.csproj" />
     <ProjectReference Include="..\..\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
     <ProjectReference Include="..\..\Claims.Common\Claims.Common.csproj" />

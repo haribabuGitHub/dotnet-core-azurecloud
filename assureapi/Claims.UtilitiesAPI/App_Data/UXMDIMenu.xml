@@ -4,7 +4,7 @@
      <item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter"></item>
      <item title='Payment Parameters' visible='True' active='True'  sysName='UTILITIES'  sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
    </item>
-   <item title='Line Of Business Parameters Setup' iconName='settings_input_svideo' visible='True' active='True' sysName='UTILITIES' href="">
+   <item title='Line Of Business Setup' iconName='settings_input_svideo' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>
       <item title="Health Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimhc" params="" href="/utilities/lineofbusiness/hc"/>
       <item title="Life Claim Parameters" visible="True" active="True" sysName='UTILITIES'  sysModuleName="claimlc" params="" href="/utilities/lineofbusiness/lc"/>
@@ -14,7 +14,16 @@
       <item title="Workers' Compensation Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimwc" params="" href="/utilities/lineofbusiness/wc"/>
     </item>
    <item title='Managers' iconName='supervised_user_circle' visible='True' active='True' sysName='UTILITIES' href="">
-    <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'></item>
+      <item title="Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="AdministrativeTracking" params="" href="/utilities/admintables"/>
+      <item title="System Administrative Tracking" visible="True" active="True" sysName='UTILITIES' sysModuleName="SysAdministrativeTracking" params="" href="/utilities/systemadmintables"/>
+      <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'/>
   </item>
+	  <item title='UI Admins' iconName='view_quilt' visible='True' active='True' sysName='UTILITIES' href="">
+      <item title="Supplemental Field Data" visible="True" active="True" sysName='UTILITIES' sysModuleName="SupplementalData" params="" href="/utilities/supplementaldata"/>
+      </item>
+	  
+	  <item title='Jurisdictional Options' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
+      <item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables"/>
+      </item>
 </item>
 </MDIMenu>

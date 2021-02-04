@@ -291,10 +291,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD");
             arrSystemFields.Add("UseDigital360", "USE_DIGITAL_360");
             arrSystemFields.Add("Digital360Url", "DIGITAL_360_URL");
-            arrSystemFields.Add("Digital360UserId", "DIGITAL_360_User_Id");
-            arrSystemFields.Add("Digital360Password", "DIGITAL_360_PASSWORD");
-            arrSystemFields.Add("Digital360OrganizationId", "DIGITAL_ORG_ID");
-            arrSystemFields.Add("Digital360TemplateId", "DIGITAL_TEMPLATE_ID");
+            arrSystemFields.Add("Digital360Token", "DIGITAL_360_TOKEN");
             arrSystemFields.Add("UseScope", "USE_SCOPE");
             arrSystemFields.Add("ScopeUrl", "SCOPE_URL");
             arrSystemFields.Add("EventTypeCode", "EVENT_TYPE_CODE");
@@ -305,14 +302,6 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("CreateClaim", "CREATE_CLAIM");
             arrSystemFields.Add("ClaimLob", "CLAIM_LOB");
             arrSystemFields.Add("PolicyLobCode", "POLICY_LOB_CODE");
-            arrSystemFields.Add("EventTypeCode360", "EVENT_TYPE_CODE_360");
-            arrSystemFields.Add("EventStatusCode360", "EVT_STATUS_CODE_360");
-            arrSystemFields.Add("DepartmentCode360", "DEPT_CODE_360");
-            arrSystemFields.Add("ClaimTypeCodeVA360", "CLM_TYP_CODE_VA_360");
-            arrSystemFields.Add("ClaimTypeCodeGC360", "CLM_TYP_CODE_GC_360");
-            arrSystemFields.Add("ClaimStatusCode360", "CLM_STATUS_CODE_360");
-            arrSystemFields.Add("PolicyLobCodeGC360", "POL_LOB_CODE_GC_360");
-            arrSystemFields.Add("PolicyLobCodeVA360", "POL_LOB_CODE_VA_360");
             arrSystemFields.Add("UseSSO", "USE_SSO");
             arrSystemFields.Add("UseRuleEngine", "USE_RULE_ENGINE");
             arrSystemFields.Add("UseMedicalManagement", "USE_MED_MNGMT");
