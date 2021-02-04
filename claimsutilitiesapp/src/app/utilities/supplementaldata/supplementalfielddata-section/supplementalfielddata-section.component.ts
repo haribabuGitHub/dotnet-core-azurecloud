@@ -1,0 +1,90 @@
+import { Router, ActivatedRoute } from '@angular/router';
+import { MessageService } from 'dxc-claims-lib';
+import { SupplementalDataService } from './../helper.service';
+import { FormGroup, FormControl } from '@angular/forms';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Subscription } from 'rxjs';
+
+@Component({
+  selector: 'app-supplementalfielddata-section',
+  templateUrl: './supplementalfielddata-section.component.html',
+  styleUrls: ['./supplementalfielddata-section.component.scss']
+})
+export class SupplementalfielddataSectionComponent implements OnInit, OnChanges {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any; 
+  @Input() onLoad: boolean;
+  tableList: any;
+  isLoading = false;
+  title: any;
+  tableType: any;
+  dataLoaded: boolean;
+  isUpdatePermission: boolean;
+  getTablesSubscription:Subscription;
+  
+  constructor(private helper: SupplementalDataService, private route: ActivatedRoute,
+    private router: Router, private messageService: MessageService) {
+      this.dataLoaded = false;
+      this.isUpdatePermission = false;
+  }
+
+  ngOnInit() {
+
+    this.tableType = this.route.snapshot.routeConfig.data.tabletype;
+    this.title = this.route.snapshot.routeConfig.data.title;
+   
+    this.getTablesSubscription = this.helper.getSettings(this.title).subscribe((response) => {
+      this.tableList = response._embedded.listrow;
+      this.dataLoaded = true;
+      if (response._options && response._options.links) {
+        
+        const filteredValue =  response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
+        if (filteredValue.length > 0)
+        {
+          this.isUpdatePermission = true;
+        }
+      }
+      
+
+    });
+
+  }
+
+  filterItem(value) {
+    if (!value) {
+      
+    } 
+    this.tableList = Object.assign([], this.tableList).filter(
+      item => item.name.toLowerCase().indexOf(value.toLowerCase()) > -1
+    )
+  }
+
+  applyFilter(filterValue: string) {
+    this.tableList.filter = filterValue.trim().toLowerCase();
+  }
+
+  deleteTable = (usertable, systable) => {
+   this.helper.deleterAdminTable(usertable, systable).subscribe((response) => {
+       if (response.msgStatus.msgStatusCd != undefined && response.msgStatus.msgStatusCd === 'Success') {
+ 
+         this.messageService.Success('Table Deleted Successfully.');
+         window.location.reload();
+       }
+ 
+     });
+ 
+   }
+
+  ngOnDestroy() {
+    this.getTablesSubscription.unsubscribe();
+    
+  } 
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      
+    }
+
+  }
+
+}

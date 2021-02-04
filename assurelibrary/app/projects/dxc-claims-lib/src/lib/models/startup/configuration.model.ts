@@ -24,6 +24,12 @@ export enum RequiredFormat {
   BORDER
 }
 
+export  enum ViewMode {
+    NONE = 0,
+    TAB = 1,
+    ACCORDIAN = 2
+}
+
 export interface IFormat {
   addressConfig: IAddressAutocomplete;
   commonValidations: any;
@@ -163,7 +169,7 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   gridMode: GridMode,
   key: string,
   codeRequest: IRequest,
-  isApplyChangeEvent: boolean,
+  isApplyChangeEvent?: boolean,
   autosearchrequired?: boolean,
   addrequired?: boolean,
   supplementalgridstateRequest?: IRequest
@@ -263,7 +269,7 @@ export interface IFieldsBaseProperties {
 
 export interface IFormUpdateEventFormat {
   action: EAction,
-  columns: List<IFieldsBaseProperties>,
+  columns: any,
   data: any,
   control: any,
   form: FormGroup

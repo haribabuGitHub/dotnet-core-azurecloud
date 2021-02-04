@@ -6,7 +6,7 @@ export const baseGroupsPath = 'groups';
 export const tpacodemappingURL = 'generalsystemparameter/tpacodemappings';
 export const tpacodemappingdeleteURL = 'generalsystemparameter/tpacodemappings/{tpaId}';
 export const scheduledateURL = 'paymentparameter/scheduledates';
-export const supplementalfieldsURL = 'supplementaltables/grids/{gridId}/fields';
+export const supplementalfieldsURL = 'supplementaltables/grid/{gridId}/fields';
 export const scheduledatedeleteURL = 'paymentparameter/scheduledates/{scheduleId}';
 export const financialkeyURL = 'paymentparameter/financialkeys/{keyId}';
 export const financialkeyControlDataURL = 'paymentparameter/lineofbusiness/{lobId}/financialcriterias';
@@ -15,6 +15,10 @@ export const financiallistURL = 'paymentparameter/financialkeys';
 export const financialKeySetingURL = 'paymentparameter/financialkeytypes/{financialkeytypeId}';
 export const deductibleMappingURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings';
 export const deductibleMappingDeleteURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings/{mappingRowId}';
+export const indexListUrl = '{formname}/{tablename}/indexes';
+export const indexCreateUrl = '{formname}/{tablename}/indexes';
+export const fieldListUrl = '{formname}/{tablename}/controls';
+export const fieldCreateUrl = '{formname}/{tablename}/controls/{controlId}';
 
 export enum ServiceRequest {
   CLAIMSERVER = 'CLAIMSERVER',

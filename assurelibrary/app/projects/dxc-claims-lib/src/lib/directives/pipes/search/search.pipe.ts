@@ -5,7 +5,17 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'searchBy'
 })
 export class SearchPipe implements PipeTransform {
-  transform(items: List<any>, searchelement: string, term: string): any {
-    return items.filter(item => item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1);
+  transform(items: List<any>, searchelement: string, term: string, searchelementstring?: string): any {
+    if(searchelementstring != undefined && searchelementstring != '')
+    {
+      return items.filter(item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1) || (item[searchelementstring].toLowerCase().indexOf(term.toLowerCase()) !== -1));
+  
+    }
+    else
+    {
+      return items.filter(item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1) );
+  
+    }
+   
   }
 }

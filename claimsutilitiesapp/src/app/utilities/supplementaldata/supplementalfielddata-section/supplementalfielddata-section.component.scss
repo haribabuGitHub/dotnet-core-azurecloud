@@ -1,0 +1,68 @@
+.example-card {
+
+  width: 184px;
+
+}
+
+.card-list {
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+}
+
+.card-material-span {
+  color: black !important;
+  top: 3px;
+  cursor: pointer;
+}
+
+.material-icons-content-main {
+  color: black;
+  font-size: 27px !important;
+  top: 41px;
+  cursor: pointer;
+}
+
+.card-content-usertable {
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.card-content-systable {
+  text-align: center;
+  font-size: 10px;
+  margin-top: 13px;
+}
+
+.admin-table-add
+{
+  margin-bottom: 7px;
+}
+
+.supplemental-row
+{
+  margin-left: 0px;
+    margin-top: 11px;
+}
+
+.matcard-list
+{
+  height: 226px; 
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+
+.card-title
+{
+  word-break: break-word;
+  font-size: 18px;
+}
+
+.card-subtitle
+{
+  word-break: break-all;
+}
+
+.cardaction
+{
+  margin-left: 15px;
+}

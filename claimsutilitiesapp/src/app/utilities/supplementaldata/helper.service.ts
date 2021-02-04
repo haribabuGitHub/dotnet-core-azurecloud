@@ -1,0 +1,168 @@
+import { List } from 'immutable';
+import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { ResourceRequestService, MessageService, IRequest, EMethod, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
+
+const utilitiesResourcePageId = 126;
+
+@Injectable()
+
+export class SupplementalDataService {
+  supplementalDataForm: FormGroup;
+  constructor(private _reqResource: ResourceRequestService, private messageService: MessageService,
+    private fb: FormBuilder) {
+
+  }
+
+  createFormBuilder() {
+    this.supplementalDataForm = this.fb.group({
+      isSystemTable: [''],
+      listHead: [],
+      _embedded: [],
+      indexList: [[]],
+      fieldList: [[]],
+      listRow: [[]],
+      query: ''
+    });
+    return this.supplementalDataForm;
+  }
+
+  setFormBuilder(value) {
+    this.supplementalDataForm.patchValue(value);
+  }
+
+  validateForm(formgroup: FormGroup, resources: any): boolean {
+    let isValidForm = true;
+    if (formgroup.controls.userTableName.value === '') {
+      this.messageService.Error(resources.alertyusertable.description);
+      isValidForm = false;
+    }
+
+    if (formgroup.controls.sysTableName.value === '') {
+      this.messageService.Error(resources.alertsystemtable.description);
+      isValidForm = false;
+    }
+    return isValidForm;
+  }
+
+  getResource(): Observable<any> {
+    const _request: IRequest = {
+      url: baseResourcePath.replace('{pageid}', utilitiesResourcePageId.toString()),
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.multiLingualResource(_request);
+  }
+
+  getSettings(title): Observable<any> {
+    const _request: IRequest = {
+
+      url: 'supplementaltables',
+
+      methodtype: EMethod.GET
+    };
+
+    if (title === 'jurisdictional') {
+      _request.url += '/juristables';
+    }
+    if (title === 'administrative') {
+      _request.url += '/admintables';
+    }
+
+    if (title === 'sadministrative') {
+      _request.url += '/systemadmintables?IsSystemTable=true';
+    }
+    return this._reqResource.utilityResource(_request);
+  }
+
+
+  deleterAdminTable(usertable, systable): Observable<any> {
+    const _request: IRequest = {
+
+      url: 'supplementaltables/admintrackingtables/' + usertable + '/' + systable,
+
+      methodtype: EMethod.DELETE
+    };
+
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getUtilityPath(href: string): string {
+    return this._reqResource.createUtiltyPath(href);
+  }
+
+  getFieldData(tablename, controlId): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/' + tablename + '/controls/' + controlId,
+      methodtype: EMethod.GET
+
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getAdminTablesData(usertable, sysTableName): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/administrativetablefields' + '?UserTable=' + usertable + '&AdminTables=' + sysTableName,
+      methodtype: EMethod.GET
+
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  markFasFields(sysTableName, tableType, chkAllFASReportable): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/markFieldsFasreportable' + '?sysTableName=' + sysTableName + '&tableType=' + tableType + '&enableFas=' + chkAllFASReportable,
+      methodtype: EMethod.PATCH
+
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getCodesPath(href: string): string {
+    return this._reqResource.createCodePath(href);
+  }
+
+  getResourcePath(href: string): string {
+    return this._reqResource.createResourcePath(href);
+  }
+
+  getEntityPath(href: string): string {
+    return this._reqResource.createEnitiyPath(href);
+  }
+
+  saveSupplementals(tablename, tabletype): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/tables/' + tablename + '/tabletype/' + tabletype + '/powerview',
+      methodtype: EMethod.POST
+
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  addTables(tabledetails, type): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/tabletype/' + type + '/tables',
+      methodtype: EMethod.POST,
+      body: tabledetails
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  fieldsDataChanged(fielddetails): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/comboboxdata',
+      methodtype: EMethod.POST,
+      body: fielddetails
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  getIndexList(tablename): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/tables/' + tablename + '/indexes',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+}

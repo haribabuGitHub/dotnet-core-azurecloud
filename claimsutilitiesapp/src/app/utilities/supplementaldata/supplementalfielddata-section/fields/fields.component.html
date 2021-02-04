@@ -1,0 +1,61 @@
+	 <div class="form-group" [formGroup]="fieldListform" *ngIf="dataloaded">
+
+	   <div class="row">
+		<div id="header1" class="col-md-11" role="heading"
+		[attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
+
+		<h5 *ngIf="pagetitle==='supplementaldata'">{{resources | resource: 'headingSupplementalFieldData'}}</h5>
+		<h5 *ngIf="pagetitle==='juristables'">{{resources | resource: 'headingJurisdictionalData'}}</h5>
+		<h5 *ngIf="pagetitle==='admintables'">{{resources | resource: 'headingAdministrativeData'}}</h5>
+		<h5 *ngIf="pagetitle==='systemadmintables'">{{resources | resource: 'headingSystemAdministrativeData'}}</h5>
+
+	  </div>
+
+	     <div class="col-12  mb-4 card-body-right-content">
+	       <div class="card  claims-content-section card-content-align sys-content-main">
+
+	         <div class="card-body">
+	           <div class="">
+
+
+	             <dxc-claims-button iconname="save"  *ngIf="isUpdatePermission" [title]="resources | resource: 'btnSaveSuppDataFeild'"
+	               (onclick)="saveSupp()" tabindex="0">
+				 </dxc-claims-button>
+				 
+				 <dxc-claims-button iconname="keyboard_backspace" class="back-screen" [title]="resources | resource: 'btnBackScreenSupp'"
+	               (onclick)="backScreen()" tabindex="0">
+	             </dxc-claims-button>
+
+	           </div>
+
+	           <div class="row">
+	             <div class="col-md-3 fas-button">
+	               <dxc-claims-label id="lbl_enableFas" [text]="resources | resource: 'lblenablefasFields'">
+	               </dxc-claims-label>
+
+	             </div>
+	             <div class="col-md-3">
+
+	               <div>
+	                 <dxc-claims-checkbox id="enableFasFlag" labelPosition="after" arialabelledby="lbl_enableFasFlag"
+	                   formControlName="enableFasFlag">
+	                 </dxc-claims-checkbox>
+	               </div>
+	             </div>
+	           </div>
+
+	           <dxc-claims-crud-table  #crudgridcomponent dataNodeName="fieldlist" name="fieldList"  formControlName="fieldList" [sourceRequest]="kSourceRquest"
+	             [createRequest]="kCreateRequest" [editRequest]="kCreateRequest" [dateColumns]="[]" [columns]="columns"
+	             [editableColumns]="editableColumnsArray" [isAddRequired]="addRequired" [searchable]="true" [notification]=""
+	             [maxChar]="23" uniqueIdentifier="rowId" (customColumnRenderer)="customColumnRenderer($event)"
+	             (formControlUpdater)="formControlUpdater($event)" [resource]="message" [isEditRequired]="true"
+	             [parentForm]="fieldListform" [requiredField]="['fieldType', 'sysFieldName', 'userPrompt']">
+	           </dxc-claims-crud-table>
+
+
+	         </div>
+	       </div>
+	     </div>
+
+	   </div>
+	 </div>

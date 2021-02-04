@@ -53,7 +53,7 @@
 
     </ng-container>
 
-    <ng-container matColumnDef="expandedDetail" *ngIf="editableColumns.count() !== 0">
+    <ng-container matColumnDef="expandedDetail">
       <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="pr-3">
         <div class="example-element-detail" *ngIf="element == expandedElement"
           [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
@@ -71,7 +71,7 @@
                 </dxc-claims-button>
               </div>
             </div>
-            <div class="row col-md-12">
+            <div *ngIf="this.editableFields.viewmode != viewMode.TAB" class="row col-md-12">
               <ng-container *ngFor="let editField of editableFields">
                 <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
                   <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
@@ -204,7 +204,144 @@
               </div> -->
               </ng-container>
             </div>
-
+		  <div *ngIf="this.editableFields.viewmode === viewMode.TAB" class="row col-md-12">
+		  <ng-container *ngFor="let editField1 of editableFields.section ">
+		  	<div class="form-group col-sm-12 col-md-12 "> <i class="sectionCss material-icons material-icons-right ">casino</i>
+									<input class="virtual-hidden-msg col-md-12 " readonly id="{{editField1.id}} " role="group " tabindex="0 " attr.aria-label="{{editField1.title}} " />
+									<h5 class="fundsHead " id="{{editField1.title}} ">{{editField1.title}}</h5> </div>
+            <ng-container *ngFor="let editField of editField1.fields">
+              <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
+                   <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
+                        formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled"
+                        multiline="{{editField.multiline}}" size="fillParent"
+                        [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                      </dxc-claims-textinput>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dropdown">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-dropdown arialabelledby="cl_{{editField.name}}" sizes="fitContent" margin="small"
+                        [attr.aria-disabled]="editField.disabled" [options]="editField.options"
+                        formControlName="{{editField.name}}" [multiple]="editField.multiple"
+                        [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
+                      </dxc-claims-dropdown>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dxcDate">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-datepicker arialabelledby="cl_{{editField.name}}" [label]="resource[editField.label]"
+                        [format]="editField.format" id="{{editField.name}}" [required]="editField.required"
+                        disableRipple="true" view="multi-year" [iconSrc]="editField.iconSrc"
+                        formControlName="{{editField.name}}"></dxc-claims-datepicker>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.checkbox">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-checkbox id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
+                        [disabled]="editField.disabled" [checked]="editField.checked" labelPosition="after"
+                        formControlName="{{editField.name}}"></dxc-claims-checkbox>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.codeLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
+                         [lookuptype]="editField.lookupType" [sourcerequest]="editField.codeRequest"
+                        [resourcerequest]="resourceRequest" [gridstaterequest]="gridStateRequest"
+                        formControlName="{{editField.name}}"></dxc-claims-code-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                 <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.supplementalGrid">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
+                         [lookuptype]="editField.lookupType" [sourcerequest]="editField.codeRequest"
+                        [resourcerequest]="resourceRequest" [gridstaterequest]="editField.supplementalgridstateRequest"
+                        formControlName="{{editField.name}}"></dxc-claims-code-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.orghLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-orghlookup [removeiconarialabel]="resource[editField.label]"
+                        [label]="resource[editField.label]" [lookuptype]="editField.lookupType"
+                        [resourcerequest]="orghresourceRequest" [topnode]="topNode" [treerequest]="treeSourceRequest"
+                        [gridStateRequest]="orghgridStateRequest" formControlName="{{editField.name}}">
+                      </dxc-claims-orghlookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.crudLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-crud-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [addrequired]="editField.addrequired" [autosearchrequired]="editField.autosearchrequired"
+                        [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
+                        [lookuptype]="lookupType.MULTI" formControlName="{{editField.name}}"></dxc-claims-crud-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.userLookup">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      id="lbl_{{editField.name}}"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-user-lookup [label]="resource[editField.label]"
+                        [userlookupoptions]="editField.userLookupOptions" id="{{editField.name}}"
+                        [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
+                        [gridmode]="GridModeValues.MODAl" [lookuptype]="lookupType.SINGLE"
+                        [usergridrequest]="userGridRequest" [lookupresourcerequest]="lookupResourceRequest"
+                        [usergridstaterequest]="userGridStateRequest" [resourcerequest]="resourceRequest"
+                        formControlName="{{editField.name}}">
+                      </dxc-claims-user-lookup>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textArea">
+                    <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
+                      [id]="editField.name"></dxc-claims-label>
+                    <div>
+                      <dxc-claims-textarea id="{{editField.id}}" formControlName="{{editField.name}}"
+                        [attr.aria-disabled]="editField.disabled" autosizeMaxRows="{{editField.autosizeMaxRows}}"
+                        maxLength={{editField.maxLength}} autosizeMinRows="{{editField.autosizeMinRows}}"
+                        textareaAutosize="{{editField.textareaAutosize}}">
+                      </dxc-claims-textarea>
+                      <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
+                    </div>
+                  </div>
+              </ng-container>
+              <!-- <div class="col-md-4">
+			          <span *ngIf="this.requiredField.includes(editField)" class="mandatory-Field">*</span>
+                <dxc-claims-label [text]="resource[editField]"></dxc-claims-label>
+                <dxc-claims-textinput formControlName="{{editField}}" aria-disabled="true" size="fillParent"
+                  [className]="crudOpertaionForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'">
+                </dxc-claims-textinput>
+                <show-errors [control]="crudOpertaionForm.controls[editField]"></show-errors>
+              </div> -->
+            </ng-container>
+			</ng-container>
+          </div>
 
           </form>
         </div>

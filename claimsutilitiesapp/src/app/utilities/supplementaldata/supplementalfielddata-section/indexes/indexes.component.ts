@@ -1,0 +1,245 @@
+import { Router, ActivatedRoute } from '@angular/router';
+import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties } from 'dxc-claims-lib';
+import { SupplementalDataService } from './../../helper.service';
+import { FormGroup, FormBuilder } from '@angular/forms';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
+import { List } from 'immutable';
+import { Subscription } from 'rxjs';
+
+let reqdata = {
+  IndexName: '',
+  SelectedFieldList: '',
+  SysTableName: ''
+};
+
+const fkCreateReq: IRequest = {
+  url: '',
+  methodtype: EMethod.POST,
+  body: reqdata
+
+};
+
+const fkSourceReq: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-indexes',
+  templateUrl: './indexes.component.html',
+  styleUrls: ['./indexes.component.scss'],
+  providers: [SupplementalDataService]
+})
+export class IndexesComponent implements OnInit, OnChanges {
+  public listForm: FormGroup;
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+  tablelist: any;
+  tablename: any;
+  isUpdatePermission: boolean;
+  fieldslist: any;
+  sysTableName: any;
+  usertablename: any;
+  indexList: any;
+  indexrow: any;
+  dataloaded: boolean;
+  fkCreateRequest: IRequest = fkCreateReq;
+  fkSourceRquest: IRequest = fkSourceReq;
+  columns: Array<string>;
+  message: { [key: string]: string };
+  tabletype: any;
+  pagetitle: any;
+  resourceSubscription:Subscription;
+  getIndexesSubscription:Subscription;
+  addRequired: boolean;
+
+  constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
+    private fb: FormBuilder) {
+    this.router.routeReuseStrategy.shouldReuseRoute = function () {
+      return false;
+    }
+    this.listForm = this.createFormBuilder();
+
+	this.dataloaded = false;
+    this.addRequired = false;
+	
+    this.route.queryParamMap.subscribe((params) => {
+      this.usertablename = params.get('usertablename');
+      this.sysTableName = params.get('sysTableName');
+      this.tablename = this.usertablename + '|' + this.sysTableName;
+      this.isUpdatePermission = params.get('isUpdatePermission')=="true" ? true : false;
+    });
+    
+}
+
+  createFormBuilder() {
+    this.listForm = this.fb.group({
+
+      indexList: [[]],
+      fieldList: [[]],
+      listrow: [[]],
+      indexField: [[]]
+    });
+    return this.listForm;
+  }
+
+  setFormBuilder(value) {
+    this.listForm.patchValue(value); 
+  }
+
+  ngOnInit() {
+    this.tabletype = this.route.snapshot.routeConfig.data.tabletype;
+    this.pagetitle = this.route.snapshot.routeConfig.data.pagetitle;
+
+	 if(this.isUpdatePermission){
+		this.addRequired = true;
+	}
+	
+   this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
+      this.resources = data._embedded.pageResources;
+      this.dataloaded = true;
+	   this.message = {
+      deleteSuccess: this.resources.deleteSuccessMsg.description,
+      saveSuccess: this.resources.saveSuccessMsg.description,
+      indexName: this.resources.indexNameMsg.description,
+      indexField: this.resources.indexFieldMsg.description,
+      rowId: this.resources.rowIdMsg.description,
+      Actions: this.resources.actionsMsg.description
+    };
+    });
+
+  this.getIndexesSubscription =  this.helper.getIndexList(this.sysTableName).subscribe((response) => {
+      this.listForm.get('indexField').setValue(response.group.displaycolumn.control[2].option);
+      this.indexField.options = [...this.listForm.value.indexField];
+
+    })
+    
+    this.fkCreateRequest.url = this.helper.getUtilityPath(indexCreateUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName));
+    this.fkSourceRquest.url = this.helper.getUtilityPath(indexListUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName));
+  
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+     
+    }
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
+  }
+
+  indexField: IDropdownProperties = {
+    theme: 'light1',
+    multiple: true,
+    valueProperty: 'selectindexField',
+    viewValue: 'indexField',
+    disableRipple: false,
+    iconPosition: '',
+    margin: '',
+    disabled: false,
+    readonly: false,
+    label: 'indexField',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'selectindexField',
+    options: [],
+    fieldType: EFieldsType.dropdown,
+    isApplyChangeEvent: true,
+  };
+
+  indexName: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'selectedindexName',
+    margin: '',
+    size: '',
+    disabled: false,
+    readonly: false,
+    multiline: false,
+    label: 'indexName',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'indexName',
+    fieldType: EFieldsType.textInput,
+    assistiveText: 'selectedindexName'
+
+  };
+
+  rowId: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'selectedrowId',
+    multiline: true,
+    margin: '',
+    size: '',
+    disabled: false,
+    readonly: false,
+    label: 'rowId',
+    style: '',
+    visible: false,
+    required: false,
+    name: 'rowId',
+    fieldType: EFieldsType.textInput,
+    assistiveText: 'selectedrowId'
+  };
+  
+  upsertFields: List<IFieldsBaseProperties> = List([
+    this.indexName,
+    this.indexField,
+    this.rowId
+
+  ]);
+
+  backScreen = () => {
+
+    this.router.navigate(['utilities/' + this.pagetitle])
+  }
+
+  customColumnRenderer = (data, scope) => {
+    data.indexName = scope.fkCreateRequest.body.IndexName;
+    data.indexField = data.indexName;
+    data.SelectedFieldList = data.selectindexField.map(function (a) { return a.text }).join(',');
+    data.rowId = data.SelectedFieldList;
+
+  }
+
+  ngOnDestroy() {
+    this.resourceSubscription.unsubscribe();
+    this.getIndexesSubscription.unsubscribe();
+    
+  }
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const editableColumns = obj.columns;
+    const form = obj.form;
+    const rowData = obj.data;
+    switch (action) {
+      case EAction.CHANGE:
+        
+        break;
+
+      case EAction.BEFORESAVE:
+        if (obj.form.value.indexName === 0 || obj.form.value.indexName === '') {
+          this.messageService.Error(this.resources.indexNameErrorMsg.description);
+          obj.form.setErrors({ 'invalid': true });
+          return false;
+        }
+        this.fkCreateRequest.body.IndexName = obj.form.value.indexName;
+        this.fkCreateRequest.body.SysTableName = this.sysTableName;
+        break;
+
+      case EAction.EDIT:
+        
+        break;
+
+      case EAction.ADD:
+        this.listForm.markAsPristine();
+        break;
+    }
+
+  }
+
+}

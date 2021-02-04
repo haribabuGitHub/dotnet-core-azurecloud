@@ -14,6 +14,11 @@ import { StratawareSectionComponent } from './generalsystemparameter/strataware-
 import { ViewPostSectionComponent } from './generalsystemparameter/view-post-section/view-post-section.component';
 import { TpaImportSectionComponent } from './generalsystemparameter/tpa-import-section/tpa-import-section.component';
 import { ImageRightSectionComponent } from './generalsystemparameter/image-right-section/image-right-section.component';
+import { SupplementalfielddataSectionComponent } from './supplementaldata/supplementalfielddata-section/supplementalfielddata-section.component';
+import { IndexesComponent } from './supplementaldata/supplementalfielddata-section/indexes/indexes.component';
+import { AdmintablesComponent } from './supplementaldata/supplementalfielddata-section/admintables/admintables.component';
+
+import { FieldsComponent } from './supplementaldata/supplementalfielddata-section/fields/fields.component';
 import { OfacSectionComponent } from './generalsystemparameter/ofac-section/ofac-section.component';
 import { PolicyInterfaceSectionComponent } from
   './generalsystemparameter/policy-sections/policy-interface-section/policy-interface-section.component'
@@ -48,7 +53,7 @@ import {
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
   ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
   ToolbarModule, DatepickerModule, ResourceModule,
-  SortModule
+  SortModule, SearchModule
 } from 'dxc-claims-lib';
 import { ThemeService } from 'dxc-ngx-cdk';
 
@@ -142,7 +147,7 @@ import { PremonitionSectionComponent } from './generalsystemparameter/premonitio
 import { ThirdpartyPolicyManagementComponent } from './lobparametersetup/thirdparty-policy-management/thirdparty-policy-management.component';
 import { PolicyTrackingSectionComponent } from './lobparametersetup/policy-tracking-section/policy-tracking-section.component';
 import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
-
+import { SupplementaldataComponent } from './supplementaldata/supplementaldata.component';
 
 @NgModule({
   declarations: [
@@ -202,7 +207,7 @@ import { CodeRelationshipComponent } from './coderelationship/coderelationship.c
     CasemanagementSectionComponent,
     PapervisionSectionComponent, MediainterfaceSectionComponent,
     ModalFormComponent,
-
+    SupplementaldataComponent, SupplementalfielddataSectionComponent,IndexesComponent,FieldsComponent, AdmintablesComponent,
     OrphanReserveSectionComponent,
     SummarySectionComponent,
     SupapprovalNotificationSectionComponent,
@@ -230,6 +235,7 @@ import { CodeRelationshipComponent } from './coderelationship/coderelationship.c
     MatDialogModule,
     SizeDetectorModule,
     SortModule,
+	SearchModule,
     HttpClientModule,
     NgxMarkjsModule,
     MatButtonModule,
