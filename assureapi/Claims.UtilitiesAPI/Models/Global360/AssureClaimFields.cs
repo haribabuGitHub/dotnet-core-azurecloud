@@ -1,0 +1,33 @@
+﻿namespace Claims.UtilitiesAPI.Models.Global360
+{
+    /// <summary>
+    /// AssureClaimFields.
+    /// </summary>
+    public class AssureClaimFields
+    {
+        /// <summary>
+        /// Gets or sets fieldId.
+        /// </summary>
+        public int FieldId { get; set; }
+
+        /// <summary>
+        ///  Gets or sets DisplayName.
+        /// </summary>
+        public string DisplayName { get; set; }
+
+        /// <summary>
+        /// Gets or sets  Control Type.
+        /// </summary>
+        public string ControlType { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether  Field is required or not.
+        /// </summary>
+        public bool Required { get; set; }
+
+        /// <summary>
+        /// Gets or sets code table.
+        /// </summary>
+        public string CodeTable { get; set; }
+    }
+}

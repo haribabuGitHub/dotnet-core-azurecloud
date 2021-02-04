@@ -44,6 +44,20 @@ namespace Claims.UtilitiesAPI.Global360
         public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref, int tableid);
 
         /// <summary>
+        /// Get assure claim field list.
+        /// </summary>
+        /// <param name="tablename">event or claim</param>
+        /// <returns>list of global 360 mapped fields.</returns>
+        public List<AssureClaimFields> GetrmAFieldList(string tablename);
+
+        /// <summary>
+        /// SaveTemplateMapping.
+        /// </summary>
+        /// <param name="mappinglist">mappinglist.</param>
+        /// <param name="templateid">templateid.</param>
+        public void SaveTemplateMapping(List<TemplateMapping> mappinglist, int templateid);
+
+        /// <summary>
         /// Get template configuratin from global 360.
         /// </summary>
         /// <param name="templateid">Assure claims template id.</param>

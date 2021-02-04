@@ -1,5 +1,7 @@
 ﻿namespace Claims.UtilitiesAPI.Models.Global360
 {
+    using System.Collections.Generic;
+
     /// <summary>
     /// Template Class.
     /// </summary>
@@ -18,7 +20,7 @@
         /// <summary>
         /// Gets or sets assure claims unique identifier.
         /// </summary>
-        public int RowId { get; set; }
+        public int TemplateId { get; set; }
 
         /// <summary>
         /// Gets or sets Global 360 unique identifier.
@@ -26,14 +28,13 @@
         public string ExternalId { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether gets or sets whether it is FNOL template or not.
-        /// </summary>
-        public bool IsFnolTemplate { get; set; }
-
-        /// <summary>
         /// Gets or Sets Request of Evidence link.
         /// </summary>
         public string RFE { get; set; }
 
+        /// <summary>
+        /// Gets or sets mapping.
+        /// </summary>
+        public List<TemplateMapping> Mapping { get; set; }
     }
 }

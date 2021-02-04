@@ -100,6 +100,27 @@ namespace Claims.UtilitiesAPI.Global360
         }
 
         /// <summary>
+        /// GetMeetingFrom360.
+        /// </summary>
+        /// <param name="sysSettings">Assure claims settings object.</param>
+        /// <param name="refernceid">Assure claims ref id.</param>
+        /// <param name="parenttable">Assure Claim parent table id.</param>
+        /// <returns>Meeting response from 360.</returns>
+        public string GetTemplateConfigurationFrom360(SysSettings sysSettings, string refernceid, int parenttable)
+        {
+            string meetingref = string.Empty;
+            try
+            {
+                MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(GetMeetingFrom360(sysSettings, refernceid, parenttable));
+                return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, string.Empty, "OPTIONS");
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Get 360 template list.
         /// </summary>
         /// <param name="sysSettings">Assure Claims Settings object.</param>
@@ -175,11 +196,42 @@ namespace Claims.UtilitiesAPI.Global360
                 dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
                 dbWriter.Tables.Add("TEMPLATE_360_CONFIG");
                 dbWriter.Fields.Add("EXTERNAL_ID", template.ExternalId);
-                dbWriter.Fields.Add("IS_FNOL", Conversion.ConvertBoolToInt(template.IsFnolTemplate, this.userLogin.ClientId));
                 dbWriter.Fields.Add("TEMPLATE_NAME", template.Title);
                 dbWriter.Fields.Add("RFE_HREF", template.RFE);
-                dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId));
+                int templateid = Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId);
+                dbWriter.Fields.Add("ROW_ID", templateid);
                 dbWriter.Execute();
+                this.SaveTemplateMapping(template.Mapping, templateid);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// SaveTemplateMapping.
+        /// </summary>
+        /// <param name="mappinglist">mappinglist.</param>
+        /// <param name="templateid">templateid.</param>
+        public void SaveTemplateMapping(List<TemplateMapping> mappinglist, int templateid)
+        {
+            try
+            {
+                DbFactory.ExecuteNonQuery(this.userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
+                DbWriter dbWriter = null;
+                foreach (TemplateMapping templateMapping in mappinglist)
+                {
+                    dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
+                    dbWriter.Tables.Add("GLOBAL360_MAPPING");
+                    dbWriter.Fields.Add("FIELD_ID", templateMapping.FieldId);
+                    dbWriter.Fields.Add("TEMPLATE_ID", templateid);
+                    dbWriter.Fields.Add("DEFAULT_VALUE", templateMapping.Value);
+                    dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.Global360Step);
+                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "GLOBAL360_MAPPING", this.userLogin.ClientId));
+                    dbWriter.Execute();
+                    dbWriter.Reset(false);
+                }
             }
             catch (Exception)
             {
@@ -203,8 +255,7 @@ namespace Claims.UtilitiesAPI.Global360
                     while (dbReader.Read())
                     {
                         template = new Template();
-                        template.RowId = dbReader.GetInt("ROW_ID");
-                        template.IsFnolTemplate = dbReader.GetBoolean("IS_FNOL");
+                        template.TemplateId = dbReader.GetInt("ROW_ID");
                         template.Title = dbReader.GetString("TEMPLATE_NAME");
                         template.ExternalId = dbReader.GetString("EXTERNAL_ID");
                         templatelist.Add(template);
@@ -227,6 +278,7 @@ namespace Claims.UtilitiesAPI.Global360
         public Template GetTemplate(int templateid)
         {
             Template template = null;
+            TemplateMapping templateMapping = null;
             try
             {
                 using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
@@ -234,10 +286,25 @@ namespace Claims.UtilitiesAPI.Global360
                     if (dbReader.Read())
                     {
                         template = new Template();
-                        template.RowId = dbReader.GetInt("ROW_ID");
-                        template.IsFnolTemplate = dbReader.GetBoolean("IS_FNOL");
+                        template.TemplateId = dbReader.GetInt("ROW_ID");
                         template.ExternalId = dbReader.GetString("EXTERNAL_ID");
                         template.Title = dbReader.GetString("TEMPLATE_NAME");
+                    }
+                }
+
+                if (template.TemplateId > 0)
+                {
+                    using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + template.TemplateId))
+                    {
+                        while (dbReader.Read())
+                        {
+                            templateMapping = new TemplateMapping();
+                            templateMapping.FieldId = dbReader.GetInt("FIELD_ID");
+                            templateMapping.RowId = dbReader.GetInt("ROW_ID");
+                            templateMapping.Value = dbReader.GetString("DEFAULT_VALUE");
+                            templateMapping.Global360Step = dbReader.GetString("TEMPLATE_STEP");
+
+                        }
                     }
                 }
 
@@ -248,7 +315,6 @@ namespace Claims.UtilitiesAPI.Global360
                 throw;
             }
         }
-
 
         /// <summary>
         /// Get template configuratin from global 360.
@@ -291,6 +357,41 @@ namespace Claims.UtilitiesAPI.Global360
             try
             {
                 DbFactory.ExecuteNonQuery(this.userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid);
+                DbFactory.ExecuteNonQuery(this.userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Get assure claim field list.
+        /// </summary>
+        /// <param name="tablename">event or claim</param>
+        /// <returns>list of global 360 mapped fields.</returns>
+        public List<AssureClaimFields> GetrmAFieldList(string tablename)
+        {
+            AssureClaimFields assureClaimFields = null;
+            List<AssureClaimFields> lstfiellist = null;
+            try
+            {
+                lstfiellist = new List<AssureClaimFields>();
+                using (DbReader objrdr = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_DICTIONARY WHERE PARENT_NAME='" + tablename.ToUpper() + "'"))
+                {
+                    while (objrdr.Read())
+                    {
+                        assureClaimFields = new AssureClaimFields();
+                        assureClaimFields.CodeTable = objrdr.GetString("CODE_TABLE");
+                        assureClaimFields.DisplayName = objrdr.GetString("DISPLAY_NAME");
+                        assureClaimFields.FieldId = objrdr.GetInt("FIELD_ID");
+                        assureClaimFields.ControlType = objrdr.GetString("CONTROL_TYPE");
+                        assureClaimFields.Required = objrdr.GetBoolean("IS_REQUIRED");
+
+                    }
+                }
+
+                return lstfiellist;
             }
             catch (Exception)
             {
