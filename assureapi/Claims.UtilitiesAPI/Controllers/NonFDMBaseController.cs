@@ -1314,7 +1314,7 @@ namespace Claims.UtilitiesAPI.Controllers
             return doc.OuterXml;
         }
 
-        private Claims.UtilitiesAPI.Models.Options CreateAccessLinks(string smsFunctionName)
+        protected Claims.UtilitiesAPI.Models.Options CreateAccessLinks(string smsFunctionName)
         {
             Claims.UtilitiesAPI.Models.Options options = new Claims.UtilitiesAPI.Models.Options();
             Link link = null;

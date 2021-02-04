@@ -6,13 +6,12 @@ namespace Claims.UtilitiesAPI.Models.Supplements
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using Claims.Models;
     using Newtonsoft.Json;
 
     /// <summary>
     /// SupplementalListResponse.
     /// </summary>
-    public class SupplementalListResponse
+    public class SupplementalListResponse : ViewModel
     {
         /// <summary>
         /// Gets or sets Listrow.
@@ -32,9 +31,9 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         public string IsSystemTable { get; set; }
 
         /// <summary>
-        /// Gets or sets Links.
+        /// Gets or sets link options.
         /// </summary>
-        [JsonProperty("_links")]
-        public NavigationLinks Links { get; set; }
+        [JsonProperty("_options")]
+        public Options Options { get; set; } = new Options();
     }
 }

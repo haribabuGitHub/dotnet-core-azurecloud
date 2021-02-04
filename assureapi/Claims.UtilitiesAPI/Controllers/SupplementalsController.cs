@@ -167,6 +167,7 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
             supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.supplementalDataAdaptor);
+            supplementalListResponse.Options = this.CreateAccessLinks(string.Empty);
             return this.Ok(supplementalListResponse);
         }
 
