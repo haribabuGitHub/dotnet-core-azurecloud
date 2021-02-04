@@ -46,7 +46,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get assure claim field list.
         /// </summary>
-        /// <param name="tablename">event or claim</param>
+        /// <param name="tablename">event or claim.</param>
         /// <returns>list of global 360 mapped fields.</returns>
         public List<AssureClaimFields> GetrmAFieldList(string tablename);
 
@@ -104,5 +104,15 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="templateid">Assure claims template id.</param>
         /// <returns>Template object.</returns>
         public Template GetTemplate(int templateid);
+
+        /// <summary>
+        /// Call 360 API.
+        /// </summary>
+        /// <param name="apiurl">360 api url.</param>
+        /// <param name="authtoken">token.</param>
+        /// <param name="sJsonString">json request.</param>
+        /// <param name="httpVerb">http verb.</param>
+        /// <returns>response from Global Net 360.</returns>
+        public string Call360API(string apiurl, string authtoken, string sJsonString, string httpVerb);
     }
 }

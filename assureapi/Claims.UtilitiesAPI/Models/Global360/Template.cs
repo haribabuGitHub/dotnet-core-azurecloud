@@ -1,4 +1,8 @@
-﻿namespace Claims.UtilitiesAPI.Models.Global360
+﻿// <copyright file="Template.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.UtilitiesAPI.Models.Global360
 {
     using System.Collections.Generic;
 

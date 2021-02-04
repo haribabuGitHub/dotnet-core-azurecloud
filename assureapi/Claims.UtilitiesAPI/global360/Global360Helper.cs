@@ -1,4 +1,4 @@
-﻿// <copyright file="Global360.cs" company="DXC">
+﻿// <copyright file="Global360Helper.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
@@ -63,7 +63,7 @@ namespace Claims.UtilitiesAPI.Global360
                 string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
                 string response = this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST");
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(response);
-                this.MaprmA360Record(meetingResponse.Links.self.Href.Replace(APIsuffix, ""), externalid, tableid);
+                this.MaprmA360Record(meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), externalid, tableid);
                 return meetingResponse;
             }
             catch (Exception)
@@ -111,7 +111,7 @@ namespace Claims.UtilitiesAPI.Global360
             string meetingref = string.Empty;
             try
             {
-                MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(GetMeetingFrom360(sysSettings, refernceid, parenttable));
+                MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.GetMeetingFrom360(sysSettings, refernceid, parenttable));
                 return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, string.Empty, "OPTIONS");
             }
             catch (Exception)
@@ -139,7 +139,7 @@ namespace Claims.UtilitiesAPI.Global360
 
                 string jsonstring = JsonConvert.SerializeObject(meeting);
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST"));
-                this.MaprmA360Record(meetingResponse.Links.self.Href.Replace(APIsuffix, ""), dummymeeting, tableid);
+                this.MaprmA360Record(meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, tableid);
                 return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, jsonstring, "OPTIONS");
             }
             catch (Exception)
@@ -303,7 +303,6 @@ namespace Claims.UtilitiesAPI.Global360
                             templateMapping.RowId = dbReader.GetInt("ROW_ID");
                             templateMapping.Value = dbReader.GetString("DEFAULT_VALUE");
                             templateMapping.Global360Step = dbReader.GetString("TEMPLATE_STEP");
-
                         }
                     }
                 }
@@ -368,7 +367,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get assure claim field list.
         /// </summary>
-        /// <param name="tablename">event or claim</param>
+        /// <param name="tablename">event or claim.</param>
         /// <returns>list of global 360 mapped fields.</returns>
         public List<AssureClaimFields> GetrmAFieldList(string tablename)
         {
@@ -387,7 +386,6 @@ namespace Claims.UtilitiesAPI.Global360
                         assureClaimFields.FieldId = objrdr.GetInt("FIELD_ID");
                         assureClaimFields.ControlType = objrdr.GetString("CONTROL_TYPE");
                         assureClaimFields.Required = objrdr.GetBoolean("IS_REQUIRED");
-
                     }
                 }
 
@@ -399,26 +397,15 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
-        private void MaprmA360Record(string meetingid, string rmaref, int tableid)
-        {
-            DbWriter dbWriter = null;
-            try
-            {
-                dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
-                dbWriter.Tables.Add("RMA_360_MAPPING");
-                dbWriter.Fields.Add("RMA_REF_ID", rmaref);
-                dbWriter.Fields.Add("MEETING_ID", meetingid);
-                dbWriter.Fields.Add("RMA_TABLE_ID", tableid);
-                dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId));
-                dbWriter.Execute();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        private string Call360API(string apiurl, string authtoken, string sJsonString, string httpVerb)
+        /// <summary>
+        /// Call 360 API.
+        /// </summary>
+        /// <param name="apiurl">360 api url.</param>
+        /// <param name="authtoken">token.</param>
+        /// <param name="sJsonString">json request.</param>
+        /// <param name="httpVerb">http verb.</param>
+        /// <returns>response from Global Net 360.</returns>
+        public string Call360API(string apiurl, string authtoken, string sJsonString, string httpVerb)
         {
             using (HttpClient client = new HttpClient())
             {
@@ -435,7 +422,6 @@ namespace Claims.UtilitiesAPI.Global360
                         response = client.GetAsync(urlParameters).Result;
                         break;
                     case "POST":
-                        //response = client.PostAsync(urlParameters, encodedContent).Result;
                         response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                         break;
                     case "OPTIONS":
@@ -475,6 +461,25 @@ namespace Claims.UtilitiesAPI.Global360
                         throw new Exception(digital360ErrorMessage.Message);
                     }
                 }
+            }
+        }
+
+        private void MaprmA360Record(string meetingid, string rmaref, int tableid)
+        {
+            DbWriter dbWriter = null;
+            try
+            {
+                dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
+                dbWriter.Tables.Add("RMA_360_MAPPING");
+                dbWriter.Fields.Add("RMA_REF_ID", rmaref);
+                dbWriter.Fields.Add("MEETING_ID", meetingid);
+                dbWriter.Fields.Add("RMA_TABLE_ID", tableid);
+                dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId));
+                dbWriter.Execute();
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
     }

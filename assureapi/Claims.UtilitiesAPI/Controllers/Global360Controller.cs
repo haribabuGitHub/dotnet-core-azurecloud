@@ -1,4 +1,8 @@
-﻿namespace Claims.UtilitiesAPI.Controllers
+﻿// <copyright file="Global360Controller.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
+namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -24,7 +28,6 @@
     [ApiController]
     public class Global360Controller : ControllerBase
     {
-
         private readonly bool isHttps = false;
         private readonly LinkGenerator linkGenerator;
 
@@ -140,6 +143,7 @@
         /// Create Meeting.
         /// </summary>
         /// <param name="meeting">Input object.</param>
+        /// <returns>Meeting object.</returns>
         [Route("meetings", Name = "360meeting_create")]
         [HttpPost]
         public IActionResult CreateMeeting([FromBody] Meeting meeting)
@@ -147,7 +151,7 @@
             Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(this.global360.CreateMeeting(objSettings, meeting.ExternalId, meeting.Href, (new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys)).GetTableId(meeting.Parentname)));
+            return new OkObjectResult(this.global360.CreateMeeting(objSettings, meeting.ExternalId, meeting.Href, new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys).GetTableId(meeting.Parentname)));
         }
 
         /// <summary>
@@ -185,8 +189,10 @@
         }
 
         /// <summary>
-        /// Get Template lists.
+        /// Get360Templates.
         /// </summary>
+        /// <param name="brand">brand.</param>
+        /// <returns>template list.</returns>
         [Route("360templates", Name = "360template_view")]
         [HttpPost]
         public IActionResult Get360Templates(Digital360Brand brand)
@@ -196,12 +202,13 @@
             Global360Helper global360helper = new Global360Helper(this.UserLogin);
             this.global360 = global360helper;
             SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            return new OkObjectResult(this.global360.Get360Template(objSettings, sdummymeetingid, brand.Href, (new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys)).GetTableId("CLAIM")));
+            return new OkObjectResult(this.global360.Get360Template(objSettings, sdummymeetingid, brand.Href, new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys).GetTableId("CLAIM")));
         }
 
         /// <summary>
-        /// Get Brand list.
+        /// Get360Brand.
         /// </summary>
+        /// <returns>Brand List.</returns>
         [Route("360brands", Name = "360brand_view")]
         [HttpGet]
         public IActionResult Get360Brand()
@@ -215,6 +222,8 @@
         /// <summary>
         /// RequestForEvidence.
         /// </summary>
+        /// <param name="templateStepsRequest">templateStepsRequest.</param>
+        /// <returns>Request for evidence Template description.</returns>
         [Route("RequestForEvidence", Name = "360RequestForEvidence_submit")]
         [HttpPost]
         public IActionResult SubmitRequestForEvidence(RequestForEvidence templateStepsRequest)
@@ -237,17 +246,11 @@
             this.global360 = global360helper;
             List<Template> list = this.global360.GetTemplateList();
 
-            foreach (Template Template in list)
+            foreach (Template template in list)
             {
                 List<Link> optionlinks = new List<Link>();
-                Template.Href = GetTemplateLink(Template.TemplateId);
+                template.Href = this.GetTemplateLink(template.TemplateId);
             }
-
-            //FilterCollection<List<Template>> templateresponse = new FilterCollection<List<Template>>
-            //{
-            //    Embedded = list,
-            //    //  Links = ClaimsScanAPIHelper.GetSelfLink(this.httpContextAccessor, itmHref),
-            //};
 
             return new OkObjectResult(list);
         }
@@ -269,7 +272,7 @@
         /// <summary>
         /// save template information.
         /// </summary>
-        /// <param name="Template">Assure claims template object.</param>
+        /// <param name="template">Assure claims template object.</param>
         /// <returns>Template object.</returns>
         [Route("templates", Name = "template_create")]
         [HttpPost]
@@ -342,7 +345,7 @@
 
         private string GetTemplateLink(int templateid)
         {
-            return Url.Link("template_get", new { templateid = templateid });
+            return this.Url.Link("template_get", new { templateid = templateid });
         }
     }
 }

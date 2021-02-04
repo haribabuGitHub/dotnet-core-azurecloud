@@ -1,4 +1,8 @@
-﻿namespace Claims.UtilitiesAPI.Models.Global360
+﻿// <copyright file="MeetingResponse.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.UtilitiesAPI.Models.Global360
 {
     using Newtonsoft.Json;
 
@@ -24,7 +28,6 @@
         public MeetingResponseLinks Links { get; set; }
     }
 
-
     /// <summary>
     /// MeetingResponseLinks.
     /// </summary>
@@ -33,7 +36,7 @@
         /// <summary>
         /// Gets or Sets self link.
         /// </summary>
-        public Self self { get; set; }
+        public Self Self { get; set; }
 
         /// <summary>
         /// Gets or Sets RequestForEvidence Link.
@@ -54,6 +57,4 @@
         /// </value>
         public string Href { get; set; }
     }
-
-
 }

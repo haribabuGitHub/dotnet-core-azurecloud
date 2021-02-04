@@ -1,4 +1,8 @@
-﻿namespace Claims.UtilitiesAPI.Models.Global360
+﻿// <copyright file="Meeting.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.UtilitiesAPI.Models.Global360
 {
     using Newtonsoft.Json;
 
@@ -34,5 +38,4 @@
         [JsonProperty("externalId")]
         public string ExternalId { get; set; }
     }
-
 }
