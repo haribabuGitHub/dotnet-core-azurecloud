@@ -133,7 +133,7 @@ namespace Claims.UtilitiesAPI.Global360
             {
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = dummymeeting;
-                string jsonstring = JsonConvert.SerializeObject(meeting);
+                string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST"));
                 this.MaprmA360Record(meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, tableid);
                 return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, jsonstring, "OPTIONS");

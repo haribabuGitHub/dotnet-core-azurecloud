@@ -161,7 +161,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="refernceid">claim number or event number.</param>
         /// <returns>Meeting response from 360.</returns>
         [Route("meetings/{parentname}/{refernceid}", Name = "360meeting_view")]
-        [HttpPost]
+        [HttpGet]
         public IActionResult GetMeetingFrom360(string parentname, string refernceid)
         {
             Global360Helper global360helper = new Global360Helper(this.UserLogin);
@@ -178,7 +178,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="refernceid">claim number or event number.</param>
         /// <returns>Meeting response from 360.</returns>
         [Route("meetings/configuration/{parentname}/{refernceid}", Name = "360templatesteps_view")]
-        [HttpPost]
+        [HttpGet]
         public IActionResult GetTemplateStepsFromm360(string parentname, string refernceid)
         {
             Global360Helper global360helper = new Global360Helper(this.UserLogin);
@@ -193,7 +193,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="brand">brand.</param>
         /// <returns>template list.</returns>
-        [Route("360templates", Name = "360template_view")]
+        [Route("360templates", Name = "360template_update")]
         [HttpPost]
         public IActionResult Get360Templates(Digital360Brand brand)
         {
