@@ -20,12 +20,14 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
   tableType: any;
   dataLoaded: boolean;
   isUpdatePermission: boolean;
+  isFasEnabled: boolean;
   getTablesSubscription:Subscription;
   
   constructor(private helper: SupplementalDataService, private route: ActivatedRoute,
     private router: Router, private messageService: MessageService) {
       this.dataLoaded = false;
       this.isUpdatePermission = false;
+	  this.isFasEnabled = false;
   }
 
   ngOnInit() {
@@ -34,6 +36,7 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
     this.title = this.route.snapshot.routeConfig.data.title;
    
     this.getTablesSubscription = this.helper.getSettings(this.title).subscribe((response) => {
+      this.isFasEnabled = response.enableFas;
       this.tableList = response._embedded.listrow;
       this.dataLoaded = true;
       if (response._options && response._options.links) {

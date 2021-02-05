@@ -35,5 +35,10 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// </summary>
         [JsonProperty("_options")]
         public Options Options { get; set; } = new Options();
+
+        /// <summary>
+        /// Gets or sets enable Fas.
+        /// </summary>
+        public bool EnableFas { get; set; }
     }
 }

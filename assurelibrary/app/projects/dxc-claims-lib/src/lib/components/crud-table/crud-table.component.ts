@@ -706,9 +706,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     if (this.displayedColumns.length === 0) {
       //// future Implementation
     }
-    if (this.editableFields.count() === 0) {
-      //// future Implementation
-    }
+    
   }
 
   getData = () => {

@@ -28,7 +28,7 @@
 
 	           </div>
 
-	           <div class="row">
+	           <div class="row" *ngIf="isFasEnabledFlag">
 	             <div class="col-md-3 fas-button">
 	               <dxc-claims-label id="lbl_enableFas" [text]="resources | resource: 'lblenablefasFields'">
 	               </dxc-claims-label>

@@ -2,10 +2,11 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../../helper.service';
 import { FormBuilder, FormGroup, FormControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const CodeRequest: IRequest = {
   url: '',
@@ -88,13 +89,19 @@ export class FieldsComponent implements OnInit, OnChanges {
   getSupplementalFieldsSubscription: Subscription;
   enableFasSubscription: Subscription;
   isUpdatePermission: boolean;
+  isFasEnabled: boolean;
+  isFasEnabledFlag: boolean; 
+  fasReportableList: any;
+  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
+
   
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
       return false;
     }
-
+	this.isFasEnabledFlag = false;
+    this.isFasEnabled = false;
     this.dataloaded = false;
     this.addRequired = false;
     this.fieldListform = this.createFormBuilder();
@@ -104,6 +111,7 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.sysTableName = params.get('sysTableName');
       this.tablename = this.usertablename + '|' + this.sysTableName;
 	  this.isUpdatePermission = params.get('isUpdatePermission')=="true" ? true : false;
+	  this.isFasEnabled = params.get('isFasEnabled')=="true" ? true : false;
     });
 
 
@@ -148,7 +156,15 @@ export class FieldsComponent implements OnInit, OnChanges {
   
     if(this.isUpdatePermission){
 		this.addRequired = true;
-	}
+  }
+  
+	this.fasReportableList = ['EVENT_SUPP','CLAIM_SUPP','CLAIMANT_SUPP','POLICY_SUPP','UNIT_X_CLAIM_SUPP','CLAIM_X_PROPERTYLOSS_SUPP','CLAIM_X_LIABILITYLOSS_SUPP','CLAIM_ADJ_SUPP',
+  'LITIGATION_SUPP','DEFENDANT_SUPP','EXPERT_SUPP','EMP_SUPP','PI_X_INJURY_SUPP','ENTITY_SUPP'];
+
+	if (this.isFasEnabled && (this.fasReportableList.includes(this.sysTableName)))
+                {
+                    this.isFasEnabledFlag = true;
+                }
 	
     this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
@@ -193,10 +209,10 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
     this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'action'];
 
-    this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, this.tabletype).subscribe((response) => {
+    this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0).subscribe((response) => {
 
       this.fieldsdata = response;
-      if (this.fieldsdata.enableFas) {
+      if (this.isFasEnabledFlag) {
 
         this.columns.push("fasReportable");
 
@@ -226,7 +242,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 
     })
-    if (this.fieldsdata != undefined && this.fieldsdata.enableFas) {
+    if (this.fieldsdata != undefined && this.isFasEnabledFlag) {
 
       this.columns.push("fasReportable");
       this.upsertFields = this.upsertFields.push(this.fasReportable);
@@ -245,7 +261,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.enableFasSubscription = this.fieldListform.get('enableFasFlag').valueChanges.subscribe((val) => {
 
       this.helper.markFasFields(this.sysTableName, this.tabletype, val).subscribe((response) => {
-
+        this.crudGridComponent.bindOptions(); 
+        
       });
     });
 

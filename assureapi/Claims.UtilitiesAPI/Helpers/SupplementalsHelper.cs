@@ -18,6 +18,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using Claims.UtilitiesAPI.Models.Supplements;
     using Microsoft.Extensions.Configuration;
 
@@ -99,6 +100,8 @@ namespace Claims.UtilitiesAPI.Helpers
         internal static SupplementalListResponse GetSupplementalList(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISupplementalDataAdaptor supplementalDataAdaptor)
         {
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
+            SysSettings settings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, ClientId, configKeys, connectionStringKeys);
+
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
             XmlDocument xmlTemplate = new XmlDocument();
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -115,7 +118,8 @@ namespace Claims.UtilitiesAPI.Helpers
                 };
             }
 
-            
+            supplementalListResponse.EnableFas = settings.EnableFAS == -1 ? true : false;
+
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
