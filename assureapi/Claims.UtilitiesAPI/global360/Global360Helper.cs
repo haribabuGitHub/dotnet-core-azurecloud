@@ -10,6 +10,7 @@ namespace Claims.UtilitiesAPI.Global360
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
+    using System.Dynamic;
     using Claims.Common;
     using Claims.Db;
     using Claims.Security;
@@ -55,10 +56,8 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                Digital360Meeting digital360Meeting = new Digital360Meeting()
-                {
-                    ExternalId = externalid,
-                };
+                dynamic digital360Meeting = new ExpandoObject();
+                digital360Meeting.externalId = externalid;
 
                 string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
                 string response = this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST");
@@ -132,11 +131,8 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                Digital360Meeting meeting = new Digital360Meeting()
-                {
-                    ExternalId = dummymeeting,
-                };
-
+                dynamic digital360Meeting = new ExpandoObject();
+                digital360Meeting.externalId = dummymeeting;
                 string jsonstring = JsonConvert.SerializeObject(meeting);
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST"));
                 this.MaprmA360Record(meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, tableid);

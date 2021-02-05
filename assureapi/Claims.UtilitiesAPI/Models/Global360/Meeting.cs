@@ -26,16 +26,4 @@ namespace Claims.UtilitiesAPI.Models.Global360
         /// </summary>
         public string Href { get; set; }
     }
-
-    /// <summary>
-    /// create a meeting in global 360.
-    /// </summary>
-    public class Digital360Meeting
-    {
-        /// <summary>
-        /// Gets or sets assure claims refernce id.
-        /// </summary>
-        [JsonProperty("externalId")]
-        public string ExternalId { get; set; }
-    }
 }

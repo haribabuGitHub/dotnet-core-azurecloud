@@ -43,18 +43,4 @@ namespace Claims.UtilitiesAPI.Models.Global360
         /// </summary>
         public RequestForEvidence RequestForEvidence { get; set; }
     }
-
-    /// <summary>
-    /// RequestForEvidence.
-    /// </summary>
-    public class Links
-    {
-        /// <summary>
-        /// Gets or sets the href.
-        /// </summary>
-        /// <value>
-        /// The href.
-        /// </value>
-        public string Href { get; set; }
-    }
 }
