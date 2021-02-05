@@ -122,6 +122,14 @@ export class SupplementalDataService {
     return this._reqResource.createCodePath(href);
   }
 
+  getFasReportableList() {
+    let fasReportableList = ['EVENT_SUPP','CLAIM_SUPP','CLAIMANT_SUPP','POLICY_SUPP','UNIT_X_CLAIM_SUPP','CLAIM_X_PROPERTYLOSS_SUPP','CLAIM_X_LIABILITYLOSS_SUPP','CLAIM_ADJ_SUPP',
+  'LITIGATION_SUPP','DEFENDANT_SUPP','EXPERT_SUPP','EMP_SUPP','PI_X_INJURY_SUPP','ENTITY_SUPP'];
+
+	  
+    return fasReportableList;
+  }
+
   getResourcePath(href: string): string {
     return this._reqResource.createResourcePath(href);
   }

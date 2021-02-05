@@ -91,7 +91,6 @@ export class FieldsComponent implements OnInit, OnChanges {
   isUpdatePermission: boolean;
   isFasEnabled: boolean;
   isFasEnabledFlag: boolean; 
-  fasReportableList: any;
   @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
 
   
@@ -157,11 +156,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     if(this.isUpdatePermission){
 		this.addRequired = true;
   }
-  
-	this.fasReportableList = ['EVENT_SUPP','CLAIM_SUPP','CLAIMANT_SUPP','POLICY_SUPP','UNIT_X_CLAIM_SUPP','CLAIM_X_PROPERTYLOSS_SUPP','CLAIM_X_LIABILITYLOSS_SUPP','CLAIM_ADJ_SUPP',
-  'LITIGATION_SUPP','DEFENDANT_SUPP','EXPERT_SUPP','EMP_SUPP','PI_X_INJURY_SUPP','ENTITY_SUPP'];
 
-	if (this.isFasEnabled && (this.fasReportableList.includes(this.sysTableName)))
+	if (this.isFasEnabled && (this.helper.getFasReportableList.toString().includes(this.sysTableName)))
                 {
                     this.isFasEnabledFlag = true;
                 }
