@@ -6,16 +6,18 @@ namespace Claims.UtilitiesAPI.Global360
 {
     using System;
     using System.Collections.Generic;
+    using System.Dynamic;
     using System.Net;
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
-    using System.Dynamic;
     using Claims.Common;
     using Claims.Db;
+    using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models.Global360;
+    using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 
     /// <summary>
@@ -24,7 +26,6 @@ namespace Claims.UtilitiesAPI.Global360
     public class Global360Helper : IGlobal360
     {
         private const string APIsuffix = "/services/v3/meeting/";
-        private UserLogin userLogin = null;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Global360Helper"/> class.
@@ -35,34 +36,25 @@ namespace Claims.UtilitiesAPI.Global360
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="Global360Helper"/> class.
-        /// constructor.
-        /// </summary>
-        /// <param name="userLogin">Userlogin object.</param>
-        public Global360Helper(UserLogin userLogin)
-        {
-            this.userLogin = userLogin;
-        }
-
-        /// <summary>
         /// Create Meeting.
         /// </summary>
-        /// <param name="sysSettings">Assure Claims Settings object.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <param name="externalid">Assure Claims claim number.</param>
         /// <param name="meetinghref">Meeting Link.</param>
-        /// <param name="tableid">Assure Claims table id.</param>
+        /// <param name="tablename">Assure Claims table name.</param>
         /// <returns>Meeting response from 360.</returns>
-        public MeetingResponse CreateMeeting(SysSettings sysSettings, string externalid, string meetinghref, int tableid)
+        public MeetingResponse CreateMeeting(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string externalid, string meetinghref, string tablename)
         {
             try
             {
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = externalid;
-
                 string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
-                string response = this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST");
+                string response = this.Call360API(userLogin, meetinghref, jsonstring, "POST", configuration, connectionStrings);
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(response);
-                this.MaprmA360Record(meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), externalid, tableid);
+                this.MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), externalid, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename));
                 return meetingResponse;
             }
             catch (Exception)
@@ -74,44 +66,25 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// GetMeetingFrom360.
         /// </summary>
-        /// <param name="sysSettings">Assure claims settings object.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <param name="refernceid">Assure claims ref id.</param>
-        /// <param name="parenttable">Assure Claim parent table id.</param>
+        /// <param name="parenttable">Assure Claim parent table.</param>
         /// <returns>Meeting response from 360.</returns>
-        public string GetMeetingFrom360(SysSettings sysSettings, string refernceid, int parenttable)
+        public string GetMeetingFrom360(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string refernceid, string parenttable)
         {
             string meetingref = string.Empty;
             try
             {
-                meetingref = Claims.Common.Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT MEETING_ID FROM RMA_360_MAPPING WHERE RMA_REF_ID='" + refernceid + "' AND RMA_TABLE_ID=" + parenttable));
+                meetingref = Claims.Common.Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT MEETING_ID FROM RMA_360_MAPPING WHERE RMA_REF_ID='" + refernceid + "' AND RMA_TABLE_ID=" + new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(parenttable)));
 
                 if (string.IsNullOrEmpty(meetingref))
                 {
-                    throw new Exception(Globalization.GetString("Digital360.NoMeeting", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()));
+                    throw new Exception(Globalization.GetString("Digital360.NoMeeting", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
                 }
 
-                return this.Call360API(sysSettings.Digital360Url + APIsuffix + meetingref, sysSettings.Digital360Token, string.Empty, "GET");
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// GetMeetingFrom360.
-        /// </summary>
-        /// <param name="sysSettings">Assure claims settings object.</param>
-        /// <param name="refernceid">Assure claims ref id.</param>
-        /// <param name="parenttable">Assure Claim parent table id.</param>
-        /// <returns>Meeting response from 360.</returns>
-        public string GetTemplateConfigurationFrom360(SysSettings sysSettings, string refernceid, int parenttable)
-        {
-            string meetingref = string.Empty;
-            try
-            {
-                MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.GetMeetingFrom360(sysSettings, refernceid, parenttable));
-                return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, string.Empty, "OPTIONS");
+                return this.Call360API(userLogin, APIsuffix + meetingref, string.Empty, "GET", configuration, connectionStrings);
             }
             catch (Exception)
             {
@@ -122,21 +95,24 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get 360 template list.
         /// </summary>
-        /// <param name="sysSettings">Assure Claims Settings object.</param>
-        /// <param name="dummymeeting">Dummy meeting id.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <param name="meetinghref">Meeting Link.</param>
-        /// <param name="tableid">Assure Claims table id.</param>
+        /// <param name="tablename">Assure Claims table.</param>
         /// <returns>List of templates.</returns>
-        public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref, int tableid)
+        public string Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename)
         {
             try
             {
+                string dummymeeting = configuration["Digital360dummymeeting"] + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
+
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = dummymeeting;
                 string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
-                MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(sysSettings.Digital360Url + meetinghref, sysSettings.Digital360Token, jsonstring, "POST"));
-                this.MaprmA360Record(meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, tableid);
-                return this.Call360API(sysSettings.Digital360Url + meetingResponse.Links.RequestForEvidence.Href, sysSettings.Digital360Token, jsonstring, "OPTIONS");
+                MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(userLogin, meetinghref, jsonstring, "POST", configuration, connectionStrings));
+                this.MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename));
+                return this.Call360API(userLogin, meetingResponse.Links.RequestForEvidence.Href, jsonstring, "OPTIONS", configuration, connectionStrings);
             }
             catch (Exception)
             {
@@ -147,13 +123,15 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get360Brands.
         /// </summary>
-        /// <param name="sysSettings">Assure Claims Settings.</param>
-        /// <returns>Brand list.</returns>
-        public BrandResponse Get360Brands(SysSettings sysSettings)
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
+        /// <returns>List of Brands in Global 360.</returns>
+        public BrandResponse Get360Brands(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             try
             {
-                BrandResponse brandResponse = JsonConvert.DeserializeObject<BrandResponse>(this.Call360API(sysSettings.Digital360Url + APIsuffix, sysSettings.Digital360Token, string.Empty, "OPTIONS"));
+                BrandResponse brandResponse = JsonConvert.DeserializeObject<BrandResponse>(this.Call360API(userLogin, APIsuffix, string.Empty, "OPTIONS", configuration, connectionStrings));
                 return brandResponse;
             }
             catch (Exception)
@@ -163,16 +141,18 @@ namespace Claims.UtilitiesAPI.Global360
         }
 
         /// <summary>
-        /// Submit Request for Evidence.
+        /// RequestForEvidence.
         /// </summary>
-        /// <param name="templateStepsRequest">Request object to get steps.</param>
-        /// <param name="sysSettings">Assure Claims Settings object.</param>
-        /// <returns>List of templates.</returns>
-        public string RequestForEvidence(RequestForEvidence templateStepsRequest, SysSettings sysSettings)
+        /// <param name="userLogin">user login object</param>
+        /// <param name="templateStepsRequest">Request for Evidence object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connections string object.</param>
+        /// <returns>Template schema.</returns>
+        public string RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             try
             {
-                return this.Call360API(sysSettings.Digital360Url + templateStepsRequest.Href, sysSettings.Digital360Token, templateStepsRequest.Inputobject, templateStepsRequest.Method);
+                return this.Call360API(userLogin, templateStepsRequest.Href, templateStepsRequest.Inputobject, templateStepsRequest.Method, configuration, connectionStrings);
             }
             catch (Exception)
             {
@@ -183,21 +163,22 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// SaveTemplateConfiguration.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="template">Template object to be saved.</param>
-        public void SaveTemplateConfiguration(Template template)
+        public void SaveTemplateConfiguration(UserLogin userLogin, Template template)
         {
             DbWriter dbWriter = null;
             try
             {
-                dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
+                dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
                 dbWriter.Tables.Add("TEMPLATE_360_CONFIG");
                 dbWriter.Fields.Add("EXTERNAL_ID", template.ExternalId);
                 dbWriter.Fields.Add("TEMPLATE_NAME", template.Title);
                 dbWriter.Fields.Add("RFE_HREF", template.RFE);
-                int templateid = Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId);
+                int templateid = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", userLogin.ClientId);
                 dbWriter.Fields.Add("ROW_ID", templateid);
                 dbWriter.Execute();
-                this.SaveTemplateMapping(template.Mapping, templateid);
+                this.SaveTemplateMapping(userLogin, template.Mapping, templateid);
             }
             catch (Exception)
             {
@@ -208,23 +189,24 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// SaveTemplateMapping.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="mappinglist">mappinglist.</param>
         /// <param name="templateid">templateid.</param>
-        public void SaveTemplateMapping(List<TemplateMapping> mappinglist, int templateid)
+        public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid)
         {
             try
             {
-                DbFactory.ExecuteNonQuery(this.userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
+                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
                 DbWriter dbWriter = null;
                 foreach (TemplateMapping templateMapping in mappinglist)
                 {
-                    dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
+                    dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
                     dbWriter.Tables.Add("GLOBAL360_MAPPING");
                     dbWriter.Fields.Add("FIELD_ID", templateMapping.FieldId);
                     dbWriter.Fields.Add("TEMPLATE_ID", templateid);
                     dbWriter.Fields.Add("DEFAULT_VALUE", templateMapping.Value);
                     dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.Global360Step);
-                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "GLOBAL360_MAPPING", this.userLogin.ClientId));
+                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "GLOBAL360_MAPPING", userLogin.ClientId));
                     dbWriter.Execute();
                     dbWriter.Reset(false);
                 }
@@ -238,15 +220,16 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
+        /// <param name="userLogin">user login object</param>
         /// <returns>List of Templates.</returns>
-        public List<Template> GetTemplateList()
+        public List<Template> GetTemplateList(UserLogin userLogin)
         {
             List<Template> templatelist = null;
             Template template = null;
             try
             {
                 templatelist = new List<Template>();
-                using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG"))
+                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG"))
                 {
                     while (dbReader.Read())
                     {
@@ -269,15 +252,16 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get template information for specific template id.
         /// </summary>
+        /// <param name="userLogin">user login object</param>
         /// <param name="templateid">Assure claims template id.</param>
         /// <returns>Template object.</returns>
-        public Template GetTemplate(int templateid)
+        public Template GetTemplate(UserLogin userLogin, int templateid)
         {
             Template template = null;
             TemplateMapping templateMapping = null;
             try
             {
-                using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
+                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
                 {
                     if (dbReader.Read())
                     {
@@ -290,7 +274,7 @@ namespace Claims.UtilitiesAPI.Global360
 
                 if (template.TemplateId > 0)
                 {
-                    using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + template.TemplateId))
+                    using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + template.TemplateId))
                     {
                         while (dbReader.Read())
                         {
@@ -315,14 +299,16 @@ namespace Claims.UtilitiesAPI.Global360
         /// Get template configuratin from global 360.
         /// </summary>
         /// <param name="templateid">Assure claims template id.</param>
-        /// <param name="sysSettings">Assure claims SysSettings.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <returns>Template object.</returns>
-        public string GetTemplateconfigurationFrom360(int templateid, SysSettings sysSettings)
+        public string GetTemplateconfigurationFrom360(int templateid, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             string href = string.Empty;
             try
             {
-                using (DbReader dbReader = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
+                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
                 {
                     if (dbReader.Read())
                     {
@@ -332,7 +318,7 @@ namespace Claims.UtilitiesAPI.Global360
 
                 if (!string.IsNullOrEmpty(href))
                 {
-                    string response = this.Call360API(sysSettings.Digital360Url + href, sysSettings.Digital360Token, string.Empty, "GET");
+                    string response = this.Call360API(userLogin, href, string.Empty, "GET", configuration, connectionStrings);
                 }
 
                 return string.Empty;
@@ -346,13 +332,14 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// delete template information for specific template id.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="templateid">Assure claims template id.</param>
-        public void DeleteTemplate(int templateid)
+        public void DeleteTemplate(UserLogin userLogin, int templateid)
         {
             try
             {
-                DbFactory.ExecuteNonQuery(this.userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid);
-                DbFactory.ExecuteNonQuery(this.userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
+                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid);
+                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
             }
             catch (Exception)
             {
@@ -363,16 +350,17 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// Get assure claim field list.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="tablename">event or claim.</param>
         /// <returns>list of global 360 mapped fields.</returns>
-        public List<AssureClaimFields> GetrmAFieldList(string tablename)
+        public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename)
         {
             AssureClaimFields assureClaimFields = null;
             List<AssureClaimFields> lstfiellist = null;
             try
             {
                 lstfiellist = new List<AssureClaimFields>();
-                using (DbReader objrdr = DbFactory.GetDbReader(this.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_DICTIONARY WHERE PARENT_NAME='" + tablename.ToUpper() + "'"))
+                using (DbReader objrdr = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_DICTIONARY WHERE PARENT_NAME='" + tablename.ToUpper() + "'"))
                 {
                     while (objrdr.Read())
                     {
@@ -393,21 +381,14 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
-        /// <summary>
-        /// Call 360 API.
-        /// </summary>
-        /// <param name="apiurl">360 api url.</param>
-        /// <param name="authtoken">token.</param>
-        /// <param name="sJsonString">json request.</param>
-        /// <param name="httpVerb">http verb.</param>
-        /// <returns>response from Global Net 360.</returns>
-        public string Call360API(string apiurl, string authtoken, string sJsonString, string httpVerb)
+        private string Call360API(UserLogin userLogin, string apiurl, string sJsonString, string httpVerb, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             using (HttpClient client = new HttpClient())
             {
-                client.BaseAddress = new Uri(apiurl);
+                SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+                client.BaseAddress = new Uri(sysSettings.Digital360Url + apiurl);
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", authtoken);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", sysSettings.Digital360Token);
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = null;
                 string jsonOutput = string.Empty;
@@ -443,11 +424,11 @@ namespace Claims.UtilitiesAPI.Global360
                     {
                         if (response.StatusCode == HttpStatusCode.Forbidden)
                         {
-                            throw new Exception(Globalization.GetString("Digital360.InValidAuthKey", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()));
+                            throw new Exception(Globalization.GetString("Digital360.InValidAuthKey", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
                         }
                         else
                         {
-                            throw new Exception(Globalization.GetString("Digital360.BadRequest", this.userLogin.ClientId, this.userLogin.objUser.NlsCode.ToString()));
+                            throw new Exception(Globalization.GetString("Digital360.BadRequest", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
                         }
                     }
                     else
@@ -460,17 +441,17 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
-        private void MaprmA360Record(string meetingid, string rmaref, int tableid)
+        private void MaprmA360Record(UserLogin userLogin, string meetingid, string rmaref, int tableid)
         {
             DbWriter dbWriter = null;
             try
             {
-                dbWriter = DbFactory.GetDbWriter(this.userLogin.objRiskmasterDatabase.ConnectionString);
+                dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
                 dbWriter.Tables.Add("RMA_360_MAPPING");
                 dbWriter.Fields.Add("RMA_REF_ID", rmaref);
                 dbWriter.Fields.Add("MEETING_ID", meetingid);
                 dbWriter.Fields.Add("RMA_TABLE_ID", tableid);
-                dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(this.userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", this.userLogin.ClientId));
+                dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "RMA_360_MAPPING", userLogin.ClientId));
                 dbWriter.Execute();
             }
             catch (Exception)

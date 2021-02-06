@@ -6,8 +6,10 @@
 namespace Claims.UtilitiesAPI.Global360
 {
     using System.Collections.Generic;
-    using Claims.Settings;
+    using Claims.Models;
+    using Claims.Security;
     using Claims.UtilitiesAPI.Models.Global360;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// IGlobal360.
@@ -17,102 +19,109 @@ namespace Claims.UtilitiesAPI.Global360
         /// <summary>
         /// GetMeetingFrom360.
         /// </summary>
-        /// <param name="sysSettings">Assure claims settings object.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <param name="refernceid">Assure claims ref id.</param>
-        /// <param name="parenttable">Assure Claim parent table id.</param>
+        /// <param name="parenttable">Assure Claim parent table.</param>
         /// <returns>Meeting response from 360.</returns>
-        public string GetMeetingFrom360(SysSettings sysSettings, string refernceid, int parenttable);
+        public string GetMeetingFrom360(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string refernceid, string parenttable);
 
         /// <summary>
         /// Create Meeting.
         /// </summary>
-        /// <param name="sysSettings">Assure Claims Settings object.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <param name="externalid">Assure Claims claim number.</param>
         /// <param name="meetinghref">Meeting Link.</param>
-        /// <param name="tableid">Assure Claims table id.</param>
+        /// <param name="tablename">Assure Claims table name.</param>
         /// <returns>Meeting response from 360.</returns>
-        public MeetingResponse CreateMeeting(SysSettings sysSettings, string externalid, string meetinghref, int tableid);
+        public MeetingResponse CreateMeeting(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string externalid, string meetinghref, string tablename);
 
         /// <summary>
         /// Get 360 template list.
         /// </summary>
-        /// <param name="sysSettings">Assure Claims Settings object.</param>
-        /// <param name="dummymeeting">Dummy meeting id.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <param name="meetinghref">Meeting Link.</param>
-        /// <param name="tableid">Assure Claims table id.</param>
+        /// <param name="tablename">Assure Claims table.</param>
         /// <returns>List of templates.</returns>
-        public string Get360Template(SysSettings sysSettings, string dummymeeting, string meetinghref, int tableid);
+        public string Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename);
 
         /// <summary>
         /// Get assure claim field list.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="tablename">event or claim.</param>
         /// <returns>list of global 360 mapped fields.</returns>
-        public List<AssureClaimFields> GetrmAFieldList(string tablename);
+        public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename);
 
         /// <summary>
         /// SaveTemplateMapping.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="mappinglist">mappinglist.</param>
         /// <param name="templateid">templateid.</param>
-        public void SaveTemplateMapping(List<TemplateMapping> mappinglist, int templateid);
+        public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid);
 
         /// <summary>
         /// Get template configuratin from global 360.
         /// </summary>
         /// <param name="templateid">Assure claims template id.</param>
-        /// <param name="sysSettings">Assure claims SysSettings.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
         /// <returns>Template object.</returns>
-        public string GetTemplateconfigurationFrom360(int templateid, SysSettings sysSettings);
+        public string GetTemplateconfigurationFrom360(int templateid, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings);
 
         /// <summary>
         /// delete template information for specific template id.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="templateid">Assure claims template id.</param>
-        public void DeleteTemplate(int templateid);
+        public void DeleteTemplate(UserLogin userLogin, int templateid);
 
         /// <summary>
         /// SaveTemplateConfiguration.
         /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <param name="template">Template object to be saved.</param>
-        public void SaveTemplateConfiguration(Template template);
+        public void SaveTemplateConfiguration(UserLogin userLogin, Template template);
 
         /// <summary>
         /// Get360Brands.
         /// </summary>
-        /// <param name="sysSettings">Assure Claims Settings.</param>
-        /// <returns>Brand list.</returns>
-        public BrandResponse Get360Brands(SysSettings sysSettings);
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
+        /// <returns>List of Brands in Global 360.</returns>
+        public BrandResponse Get360Brands(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings);
 
         /// <summary>
-        /// Submit Request for Evidence.
+        /// RequestForEvidence.
         /// </summary>
-        /// <param name="templateStepsRequest">Request object to get steps.</param>
-        /// <param name="sysSettings">Assure Claims Settings object.</param>
-        /// <returns>List of templates.</returns>
-        public string RequestForEvidence(RequestForEvidence templateStepsRequest, SysSettings sysSettings);
+        /// <param name="userLogin">user login object</param>
+        /// <param name="templateStepsRequest">Request for Evidence object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connections string object.</param>
+        /// <returns>Template schema.</returns>
+        public string RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings);
 
         /// <summary>
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
+        /// <param name="userLogin">user login object</param>
         /// <returns>List of Templates.</returns>
-        public List<Template> GetTemplateList();
+        public List<Template> GetTemplateList(UserLogin userLogin);
 
         /// <summary>
         /// Get template information for specific template id.
         /// </summary>
+        /// <param name="userLogin">user login object</param>
         /// <param name="templateid">Assure claims template id.</param>
         /// <returns>Template object.</returns>
-        public Template GetTemplate(int templateid);
-
-        /// <summary>
-        /// Call 360 API.
-        /// </summary>
-        /// <param name="apiurl">360 api url.</param>
-        /// <param name="authtoken">token.</param>
-        /// <param name="sJsonString">json request.</param>
-        /// <param name="httpVerb">http verb.</param>
-        /// <returns>response from Global Net 360.</returns>
-        public string Call360API(string apiurl, string authtoken, string sJsonString, string httpVerb);
+        public Template GetTemplate(UserLogin userLogin, int templateid);
     }
 }
