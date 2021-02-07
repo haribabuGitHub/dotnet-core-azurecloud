@@ -221,7 +221,15 @@ export class IndexesComponent implements OnInit, OnChanges {
     const rowData = obj.data;
     switch (action) {
       case EAction.CHANGE:
-        
+       
+        break;
+      case EAction.ONLOAD:
+        let indexfields = editableColumns.filter(({ name }) => name === 'selectindexField').toArray()[0];
+		if(indexfields.options.length == 0)
+		{
+			indexfields.options = this.indexField.options;
+		}
+		
         break;
 
       case EAction.BEFORESAVE:

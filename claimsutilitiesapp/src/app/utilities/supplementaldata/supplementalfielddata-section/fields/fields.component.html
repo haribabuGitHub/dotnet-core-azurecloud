@@ -4,10 +4,10 @@
 		<div id="header1" class="col-md-11" role="heading"
 		[attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
 
-		<h5 *ngIf="pagetitle==='supplementaldata'">{{resources | resource: 'headingSupplementalFieldData'}}</h5>
-		<h5 *ngIf="pagetitle==='juristables'">{{resources | resource: 'headingJurisdictionalData'}}</h5>
-		<h5 *ngIf="pagetitle==='admintables'">{{resources | resource: 'headingAdministrativeData'}}</h5>
-		<h5 *ngIf="pagetitle==='systemadmintables'">{{resources | resource: 'headingSystemAdministrativeData'}}</h5>
+		<h5 *ngIf="pagetitle==='supplementaldata'">{{resources | resource: 'headingSupplementalFieldData'}} ( {{usertablename}} )</h5>
+		<h5 *ngIf="pagetitle==='juristables'">{{resources | resource: 'headingJurisdictionalData'}} ( {{usertablename}} )</h5>
+		<h5 *ngIf="pagetitle==='admintables'">{{resources | resource: 'headingAdministrativeData'}} ( {{usertablename}} )</h5>
+		<h5 *ngIf="pagetitle==='systemadmintables'">{{resources | resource: 'headingSystemAdministrativeData'}} ( {{usertablename}} )</h5>
 
 	  </div>
 
@@ -15,7 +15,7 @@
 	       <div class="card  claims-content-section card-content-align sys-content-main">
 
 	         <div class="card-body">
-	           <div class="">
+	           <div class="header-iconCss">
 
 
 	             <dxc-claims-button iconname="save"  *ngIf="isUpdatePermission" [title]="resources | resource: 'btnSaveSuppDataFeild'"

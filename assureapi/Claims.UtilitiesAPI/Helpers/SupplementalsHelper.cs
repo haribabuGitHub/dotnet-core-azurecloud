@@ -122,7 +122,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return supplementalListResponse;
@@ -151,7 +151,7 @@ namespace Claims.UtilitiesAPI.Helpers
           
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return supplementalListResponse;
@@ -178,7 +178,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return supplementalListResponse;
@@ -207,7 +207,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return supplementalsFieldsResponse;
@@ -236,7 +236,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return supplementalsFieldsResponse;
@@ -304,7 +304,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return response;
@@ -413,7 +413,7 @@ namespace Claims.UtilitiesAPI.Helpers
             tableManagerAdaptor.UpdateAllFASFields(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
@@ -431,7 +431,7 @@ namespace Claims.UtilitiesAPI.Helpers
             tableManagerAdaptor.CreateTable(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
@@ -450,7 +450,7 @@ namespace Claims.UtilitiesAPI.Helpers
             bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             if (isSuccess)
@@ -477,7 +477,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             successResponse = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
@@ -500,7 +500,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             successResponse = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
@@ -518,7 +518,7 @@ namespace Claims.UtilitiesAPI.Helpers
             response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return response;
@@ -539,7 +539,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return response;
@@ -567,7 +567,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return response;
@@ -625,7 +625,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return response;
@@ -726,7 +726,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].ErrorDescription);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             return response;
