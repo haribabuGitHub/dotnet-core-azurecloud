@@ -1,4 +1,6 @@
-	 <div class="form-group" [formGroup]="fieldListform" *ngIf="dataloaded">
+	 <modal-form [formName]="claimsForm" novalidate>	
+<form aria-describedby="header1">
+	 <div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
 
 	   <div class="row">
 		<div id="header1" class="col-md-11" role="heading"
@@ -49,7 +51,7 @@
 	             [editableColumns]="editableColumnsArray" [isAddRequired]="addRequired" [searchable]="true" [notification]=""
 	             [maxChar]="23" uniqueIdentifier="rowId" (customColumnRenderer)="customColumnRenderer($event)"
 	             (formControlUpdater)="formControlUpdater($event)" [resource]="message" [isEditRequired]="true"
-	             [parentForm]="fieldListform" [requiredField]="['fieldType', 'sysFieldName', 'userPrompt']">
+	             [parentForm]="claimsForm" [requiredField]="['fieldType', 'sysFieldName', 'userPrompt']">
 	           </dxc-claims-crud-table>
 
 
@@ -59,3 +61,5 @@
 
 	   </div>
 	 </div>
+	 	   </form>
+</modal-form>

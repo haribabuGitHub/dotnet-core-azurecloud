@@ -32,7 +32,7 @@ const fkSourceReq: IRequest = {
   providers: [SupplementalDataService]
 })
 export class IndexesComponent implements OnInit, OnChanges {
-  public listForm: FormGroup;
+  public claimsForm: FormGroup;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -62,7 +62,7 @@ export class IndexesComponent implements OnInit, OnChanges {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
       return false;
     }
-    this.listForm = this.createFormBuilder();
+    this.claimsForm = this.createFormBuilder();
 
 	this.dataloaded = false;
     this.addRequired = false;
@@ -77,18 +77,18 @@ export class IndexesComponent implements OnInit, OnChanges {
 }
 
   createFormBuilder() {
-    this.listForm = this.fb.group({
+    this.claimsForm = this.fb.group({
 
       indexList: [[]],
       fieldList: [[]],
       listrow: [[]],
       indexField: [[]]
     });
-    return this.listForm;
+    return this.claimsForm;
   }
 
   setFormBuilder(value) {
-    this.listForm.patchValue(value); 
+    this.claimsForm.patchValue(value); 
   }
 
   ngOnInit() {
@@ -113,8 +113,8 @@ export class IndexesComponent implements OnInit, OnChanges {
     });
 
   this.getIndexesSubscription =  this.helper.getIndexList(this.sysTableName).subscribe((response) => {
-      this.listForm.get('indexField').setValue(response.group.displaycolumn.control[2].option);
-      this.indexField.options = [...this.listForm.value.indexField];
+      this.claimsForm.get('indexField').setValue(response.group.displaycolumn.control[2].option);
+      this.indexField.options = [...this.claimsForm.value.indexField];
 
     })
     
@@ -247,7 +247,7 @@ export class IndexesComponent implements OnInit, OnChanges {
         break;
 
       case EAction.ADD:
-        this.listForm.markAsPristine();
+        this.claimsForm.markAsPristine();
         break;
     }
 

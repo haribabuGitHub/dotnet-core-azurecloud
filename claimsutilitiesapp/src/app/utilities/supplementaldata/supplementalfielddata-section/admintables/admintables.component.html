@@ -1,4 +1,6 @@
-	 <div class="form-group" [formGroup]="tableForm" *ngIf="dataloaded">
+	 	 <modal-form [formName]="claimsForm" novalidate>	
+<form aria-describedby="header1">
+	 <div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
 		<div id="header1" class="col-md-11" role="heading"
 		[attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
 
@@ -64,3 +66,5 @@
 
 	   </div>
 	 </div>
+	 	 	   </form>
+</modal-form>

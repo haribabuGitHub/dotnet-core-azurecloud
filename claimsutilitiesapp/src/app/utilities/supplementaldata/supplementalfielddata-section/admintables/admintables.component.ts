@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
   providers: [SupplementalDataService]
 })
 export class AdmintablesComponent implements OnInit, OnChanges {
-  public tableForm: FormGroup;
+  public claimsForm: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
   tablelist: any;
@@ -32,24 +32,24 @@ export class AdmintablesComponent implements OnInit, OnChanges {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
       return false;
     }
-    this.tableForm = this.createFormBuilder();
+    this.claimsForm = this.createFormBuilder();
     
 
   }
 
   createFormBuilder() {
-    this.tableForm = this.fb.group({
+    this.claimsForm = this.fb.group({
 
       userTableName: '',
       sysTableName: '',
       allowSoftDelete: false
 
     });
-    return this.tableForm;
+    return this.claimsForm;
   }
 
   setFormBuilder(value) {
-    this.tableForm.patchValue(value);
+    this.claimsForm.patchValue(value);
   }
 
   ngOnInit() {
@@ -74,18 +74,18 @@ export class AdmintablesComponent implements OnInit, OnChanges {
 
   saveAdmintables = () => {
 
-    if (this.tableForm.dirty) {
-      const isValidForm = this.helper.validateForm(this.tableForm, this.resources);
+    if (this.claimsForm.dirty) {
+      const isValidForm = this.helper.validateForm(this.claimsForm, this.resources);
       if (!isValidForm) {
         return false;
       }
       
-      const setting = this.tableForm.getRawValue();
+      const setting = this.claimsForm.getRawValue();
 
      this.helper.addTables(setting, this.tabletype).subscribe((response) => {
         if (response.msgStatus.msgStatusCd != undefined && response.msgStatus.msgStatusCd === 'Success') {
-          this.tableForm.markAsPristine();
-          this.tableForm.markAsUntouched();
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
           this.messageService.Success(this.resources.saveTableMsg.description);
           this.router.navigate(['utilities/' + this.pagetitle])
 

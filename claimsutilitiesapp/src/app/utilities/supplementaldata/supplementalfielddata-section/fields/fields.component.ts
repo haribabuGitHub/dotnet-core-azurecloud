@@ -60,7 +60,7 @@ const kSourceReq: IRequest = {
   providers: [SupplementalDataService]
 })
 export class FieldsComponent implements OnInit, OnChanges {
-  public fieldListform: FormGroup;
+  public claimsForm: FormGroup;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -103,7 +103,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.isFasEnabled = false;
     this.dataloaded = false;
     this.addRequired = false;
-    this.fieldListform = this.createFormBuilder();
+    this.claimsForm = this.createFormBuilder();
 
     this.route.queryParamMap.subscribe((params) => {
       this.usertablename = params.get('usertablename');
@@ -121,7 +121,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   }
 
   createFormBuilder() {
-    this.fieldListform = this.fb.group({
+    this.claimsForm = this.fb.group({
 
       indexList: [[]],
       fieldList: [[]],
@@ -140,11 +140,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 
     });
-    return this.fieldListform;
+    return this.claimsForm;
   }
 
   setFormBuilder(value) {
-    this.fieldListform.patchValue(value);
+    this.claimsForm.patchValue(value);
   }
 
 
@@ -214,27 +214,27 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       }
 
-      this.fieldListform.get('fieldType').setValue(response.group.displaycolumn[0].control[1].option);
-      this.selectedfieldType.options = [...this.fieldListform.value.fieldType];
+      this.claimsForm.get('fieldType').setValue(response.group.displaycolumn[0].control[1].option);
+      this.selectedfieldType.options = [...this.claimsForm.value.fieldType];
 
-      this.fieldListform.get('sourceField').setValue(response.group.displaycolumn[7].control[1].option);
-      this.sourceField.options = [...this.fieldListform.value.sourceField];
+      this.claimsForm.get('sourceField').setValue(response.group.displaycolumn[7].control[1].option);
+      this.sourceField.options = [...this.claimsForm.value.sourceField];
 
-      this.fieldListform.get('adminTrackTableName').setValue(response.adminTables);
-      this.adminTrackTableName.options = [...this.fieldListform.value.adminTrackTableName];
+      this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
+      this.adminTrackTableName.options = [...this.claimsForm.value.adminTrackTableName];
 
-      this.fieldListform.get('codeFileId').setValue(response.codeFileId);
-      this.codeFileId.options = [...this.fieldListform.value.codeFileId];
+      this.claimsForm.get('codeFileId').setValue(response.codeFileId);
+      this.codeFileId.options = [...this.claimsForm.value.codeFileId];
 
 
-      this.fieldListform.get('ddUsersGroups').setValue(response.group.displaycolumn[3].control[3].option);
-      this.ddUsersGroups.options = [...this.fieldListform.value.ddUsersGroups];
+      this.claimsForm.get('ddUsersGroups').setValue(response.group.displaycolumn[3].control[3].option);
+      this.ddUsersGroups.options = [...this.claimsForm.value.ddUsersGroups];
 
-      this.fieldListform.get('ddInputformat').setValue(response.group.displaycolumn[5].control[0].option);
-      this.ddInputformat.options = [...this.fieldListform.value.ddInputformat];
+      this.claimsForm.get('ddInputformat').setValue(response.group.displaycolumn[5].control[0].option);
+      this.ddInputformat.options = [...this.claimsForm.value.ddInputformat];
 
-      this.fieldListform.get('pattern').setValue(response.group.displaycolumn[5].control[4].controls[1].option);
-      this.pattern.options = [...this.fieldListform.value.pattern];
+      this.claimsForm.get('pattern').setValue(response.group.displaycolumn[5].control[4].controls[1].option);
+      this.pattern.options = [...this.claimsForm.value.pattern];
 
 
     })
@@ -254,7 +254,7 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.editableColumnsArray.section.splice(1, 1);
     }
 
-    this.enableFasSubscription = this.fieldListform.get('enableFasFlag').valueChanges.subscribe((val) => {
+    this.enableFasSubscription = this.claimsForm.get('enableFasFlag').valueChanges.subscribe((val) => {
 
       this.helper.markFasFields(this.sysTableName, this.tabletype, val).subscribe((response) => {
         this.crudGridComponent.bindOptions(); 
@@ -807,8 +807,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.helper.saveSupplementals(this.sysTableName, this.tabletype).subscribe((response) => {
       if (response !== undefined && response !== null &&
         response.msgStatus !== undefined) {
-        this.fieldListform.markAsPristine(); 
-        this.fieldListform.markAsUntouched();
+        this.claimsForm.markAsPristine(); 
+        this.claimsForm.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccessMsg.description);
       }
     })
@@ -1457,13 +1457,13 @@ export class FieldsComponent implements OnInit, OnChanges {
 
           this.helper.fieldsDataChanged(this.fieldsdata).subscribe((response) => {
 
-            this.fieldListform.get('adminTrackTableName').setValue(response.adminTables);
+            this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
             this.adminTrackTableName.options = [...response.adminTables];
 
-            this.fieldListform.get('codeFileId').setValue(response.adminTables);
+            this.claimsForm.get('codeFileId').setValue(response.adminTables);
             this.codeFileId.options = [...response.codeFileId];
 
-            this.fieldListform.get('lobField').setValue(response.adminTables);
+            this.claimsForm.get('lobField').setValue(response.adminTables);
             this.lobField.options = [...response.lineOfBusinessSuppGrid];
 
 
@@ -1523,7 +1523,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         break;
 
       case EAction.ADD:
-        this.fieldListform.markAsPristine();
+        this.claimsForm.markAsPristine();
         break;
     }
 
