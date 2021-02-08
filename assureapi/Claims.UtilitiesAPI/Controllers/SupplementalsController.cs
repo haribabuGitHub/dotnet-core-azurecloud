@@ -172,50 +172,6 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// GetAdmintables.
-        /// </summary>
-        /// <returns>List of Admintables.</returns>
-        [Route("admintables", Name = "admintables_view")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetAdmintrackingtables()
-        {
-            SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
-            string isSysTable = this.Request.Query.TryGetValue("IsSystemTable", out StringValues isSystemTable) ? Convert.ToString(isSystemTable.ToString()) : "false";
-            supplementalListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.administrativeTrackingAdaptor, isSysTable);
-            return this.Ok(supplementalListResponse);
-        }
-
-        /// <summary>
-        /// GetAdmintables.
-        /// </summary>
-        /// <returns>List of Admintables.</returns>
-        [Route("systemadmintables", Name = "systemadmintables_view")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingtables()
-        {
-            SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
-            string isSysTable = this.Request.Query.TryGetValue("IsSystemTable", out StringValues isSystemTable) ? Convert.ToString(isSystemTable.ToString()) : "false";
-            supplementalListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.administrativeTrackingAdaptor, isSysTable);
-            return this.Ok(supplementalListResponse);
-        }
-
-        /// <summary>
-        /// GetJurisdictiontables.
-        /// </summary>
-        /// <returns>List of Jurisdictiontables.</returns>
-        [Route("juristables", Name = "juristables_view")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetJurisdictiontables()
-        {
-            SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
-            supplementalListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.jurisdictionalDataAdaptor);
-            return this.Ok(supplementalListResponse);
-        }
-
-        /// <summary>
         /// SupplementalIndexes.
         /// </summary>
         /// <returns>Supplemental Indexes.</returns>
@@ -411,26 +367,6 @@ namespace Claims.UtilitiesAPI.Controllers
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
 
             SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml);
-
-            return this.Ok(response);
-        }
-
-        /// <summary>
-        /// Create Table.
-        /// </summary>
-        /// <param name="tableParams">Table Params.</param>
-        /// <returns>Success Response.</returns>
-        [Route("tabletype/{type:int}/tables")]
-        [HttpPost]
-        public IActionResult CreateTable([FromBody] AdminTrackingParams tableParams)
-        {
-            string tableId = this.Request.RouteValues["type"].ToString();
-            if (string.IsNullOrEmpty(tableId) || string.IsNullOrEmpty(tableParams.SysTableName) || string.IsNullOrEmpty(tableParams.UserTableName))
-            {
-                return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
-            }
-
-            SuccessResponse response = SupplementalsHelper.CreateAdmintrackingTable(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tableParams, tableId);
 
             return this.Ok(response);
         }
