@@ -61,7 +61,7 @@
                             class="btn moveall btn-outline-secondary btn-movetorel" title="{{ttmoveall}}"
                             (click)="moveAllToRelated()">&#62;&#62;</button> </div>
                         <select attr.aria-labelledby="lbl_Available" formControlName="selectedAvilableCodes"
-                          multiple="multiple" (keydown.enter)="MoveIntoRelated()" (keyup.arrowright)="MoveIntoRelated()"
+                          multiple="multiple" (keydown.enter)="MoveIntoRelated()" (keydown.arrowright)="MoveIntoRelated()"
                           id="bootstrap-duallistbox-nonselected-list_1" name="_helper1" class="coderel-avilitm">
                           <option class="pl-2 pt-2" *ngFor="let avl of availableLossComponentsList"
                             (click)="movetoRelated(avl)" [value]="avl.id">
@@ -76,7 +76,7 @@
                             title="{{ttmoveall}}">&#60;&#60;</button> </div>
                         <select role="combobox" attr.aria-labelledby="lbl_Related"
                           formControlName="selectedRelatedCodes" multiple="multiple"
-                          (keydown.enter)="MoveIntoAvailable()" (keyup.arrowleft)="MoveIntoAvailable()"
+                          (keydown.enter)="MoveIntoAvailable()" (keydown.arrowleft)="MoveIntoAvailable()"
                           id="bootstrap-duallistbox-nonselected-list_2" name="_helper2" class="coderel-avilitm">
                           <option class="pl-2 pt-2" *ngFor="let related of relatedLossComponentsList"
                             (click)="movetoAvalable(related)" [value]="related.id">{{related.desc}}</option>

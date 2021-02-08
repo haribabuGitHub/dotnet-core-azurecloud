@@ -461,6 +461,7 @@ export class CodeRelationshipComponent implements OnInit {
       this.claimsForm.markAsPristine();
       this.claimsForm.markAsUntouched();
     }
+    return false;
   }
 
   MoveIntoAvailable() {
@@ -485,5 +486,6 @@ export class CodeRelationshipComponent implements OnInit {
       this.claimsForm.markAsPristine();
       this.claimsForm.markAsUntouched();
     }
+    return false;
   }
 }
