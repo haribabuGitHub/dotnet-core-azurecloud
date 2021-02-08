@@ -35,10 +35,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
             mockConfiguration.Setup(a => a["CloudDeployed"]).Returns("false");
             mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
-            context.Request.Headers["userName"] = "ab";
-            context.Request.Headers["dsnName"] = "main";
-            context.Request.Headers["clientId"] = "0";
-
             mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
             ConnectionStrings connectionStrings = new ConnectionStrings()
             {
@@ -57,10 +53,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
             IGlobal360 = new Mock<IGlobal360>();
 
 
-            RiskmasterDatabase riskmasterDatabaseMock = new RiskmasterDatabase(0, mockConfiguration.Object, connectionStrings)
-            {
-                ConnectionString = "riskmasterDatabase",
-            };
             UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
 
             context.Items.Add("UserLogin", userLoginMock);
