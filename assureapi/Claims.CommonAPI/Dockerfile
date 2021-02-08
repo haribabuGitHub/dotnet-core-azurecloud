@@ -8,10 +8,11 @@ EXPOSE 443
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
 COPY ["Claims.CommonAPI/Claims.CommonAPI.csproj", "Claims.CommonAPI/"]
+COPY ["Claims.ResourceAPI/Claims.ResourceAPI.csproj", "Claims.ResourceAPI/"]
+COPY ["Claims.SettingsAPI/Claims.SettingsAPI.csproj", "Claims.SettingsAPI/"]
 COPY ["Claims.UtilitiesAPI/Claims.UtilitiesAPI.csproj", "Claims.UtilitiesAPI/"]
 COPY ["Claims.CodesAPI/Claims.CodesAPI.csproj", "Claims.CodesAPI/"]
-COPY ["Claims.ResourceAPI/Claims.ResourceAPI.csproj", "Claims.ResourceAPI/"]
-COPY ["OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj", "OrganisationHierarchyAPI/"]
+COPY ["Claims.OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj", "Claims.OrganisationHierarchyAPI/"]
 RUN dotnet restore "Claims.CommonAPI/Claims.CommonAPI.csproj"
 COPY . .
 WORKDIR "/src/Claims.CommonAPI"

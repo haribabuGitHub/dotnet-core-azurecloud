@@ -6,10 +6,10 @@ EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
-COPY ["organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj", "organisationhierarchyapi/"]
-RUN dotnet restore "organisationhierarchyapi/Claims.OrganisationHierarchyAPI.csproj"
+COPY ["Claims.OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj", "Claims.OrganisationHierarchyAPI/"]
+RUN dotnet restore "Claims.OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj"
 COPY . .
-WORKDIR "/src/organisationhierarchyapi"
+WORKDIR "/src/Claims.OrganisationHierarchyAPI"
 RUN dotnet build "Claims.OrganisationHierarchyAPI.csproj" -c Debug -o /app/build
 
 FROM build AS publish

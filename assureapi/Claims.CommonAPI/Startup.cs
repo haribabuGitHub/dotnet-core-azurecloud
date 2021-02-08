@@ -1,7 +1,7 @@
 namespace Claims.CommonAPI
 {
-    using Claims.Application.CodeList.CodesManager;
-    using Claims.CodesAPI.UserGroupList;
+    using Claims.CodesAPI.Helpers.CodesManager;
+    using Claims.CodesAPI.Helpers.UserGroupList;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;

@@ -11,13 +11,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CacheTestProject", "CacheTe
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.ResourceAPI", "Claims.ResourceAPI\Claims.ResourceAPI.csproj", "{9A9040B2-69BB-4A7D-B8B5-12FBBF92F193}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.OrganisationHierarchyAPI", "OrganisationHierarchyAPI\Claims.OrganisationHierarchyAPI.csproj", "{0531808B-B718-430F-9960-8A9AC91010C1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.OrganisationHierarchyAPI", "Claims.OrganisationHierarchyAPI\Claims.OrganisationHierarchyAPI.csproj", "{0531808B-B718-430F-9960-8A9AC91010C1}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "API", "API", "{DB581F62-95F7-4293-8821-9B2692CC0382}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{D878C418-BF47-46EA-AD7F-83C251E6C1B3}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Business", "Business", "{06EF7B6C-3030-455B-A7C7-45682D037211}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Test", "Test", "{0D50B7F1-735E-493F-8DF0-9A8A6B72D2D0}"
 EndProject

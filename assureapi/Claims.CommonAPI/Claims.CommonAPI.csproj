@@ -40,8 +40,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Claims.CodesAPI\Claims.CodesAPI.csproj" />
     <ProjectReference Include="..\Claims.ResourceAPI\Claims.ResourceAPI.csproj" />
+    <ProjectReference Include="..\Claims.SettingsAPI\Claims.SettingsAPI.csproj" />
     <ProjectReference Include="..\Claims.UtilitiesAPI\Claims.UtilitiesAPI.csproj" />
-    <ProjectReference Include="..\OrganisationHierarchyAPI\Claims.OrganisationHierarchyAPI.csproj" />
+    <ProjectReference Include="..\Claims.OrganisationHierarchyAPI\Claims.OrganisationHierarchyAPI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

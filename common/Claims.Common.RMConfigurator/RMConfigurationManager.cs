@@ -65,7 +65,7 @@ namespace Claims.Common
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(localClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("/websettings");
+                    var response = httpClient.GetAsync("websettings");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
@@ -142,6 +142,7 @@ namespace Claims.Common
                 // }
 
                 Dictionary<string, string> WebConfigs = new Dictionary<string, string>();
+
                 using (var httpClient = new HttpClient())
                 {
                     httpClient.BaseAddress = new Uri(localJsonConfig.GetValue<string>("SettingsAPIBaseUrl"));
@@ -153,7 +154,7 @@ namespace Claims.Common
                         httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(localClientId.ToString()));
                     }
 
-                    var response = httpClient.GetAsync("/appsettings");
+                    var response = httpClient.GetAsync("appsettings");
                     {
                         if (response.Result.IsSuccessStatusCode)
                         {
