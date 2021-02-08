@@ -216,11 +216,7 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpGet]
         public IActionResult GetTemplateList()
         {
-            List<Template> list = this.global360.GetTemplateList(this.UserLogin);
-
-
-
-            return new OkObjectResult(list);
+            return new OkObjectResult(this.global360.GetTemplateList(this.UserLogin, this.Url, this.configKeys, this.httpContextAccessor.HttpContext.Request.IsHttps));
         }
 
         /// <summary>

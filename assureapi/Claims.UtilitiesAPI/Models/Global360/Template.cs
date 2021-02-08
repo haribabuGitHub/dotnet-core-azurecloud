@@ -4,6 +4,7 @@
 
 namespace Claims.UtilitiesAPI.Models.Global360
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
 
     /// <summary>
@@ -19,7 +20,8 @@ namespace Claims.UtilitiesAPI.Models.Global360
         /// <summary>
         /// Gets or sets Template link.
         /// </summary>
-        public string Href { get; set; }
+         [JsonProperty("_options")]
+        public Claims.Models.Options Options { get; set; }
 
         /// <summary>
         /// Gets or sets assure claims unique identifier.

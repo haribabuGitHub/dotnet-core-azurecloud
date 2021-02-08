@@ -9,6 +9,7 @@ namespace Claims.UtilitiesAPI.Global360
     using Claims.Models;
     using Claims.Security;
     using Claims.UtilitiesAPI.Models.Global360;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -109,12 +110,16 @@ namespace Claims.UtilitiesAPI.Global360
         /// <returns>Template schema.</returns>
         public string RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings);
 
+
         /// <summary>
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
         /// <param name="userLogin">user login object</param>
+        /// <param name="Url">Urlhelper object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="https">is https configured.</param>
         /// <returns>List of Templates.</returns>
-        public List<Template> GetTemplateList(UserLogin userLogin);
+        public Response<List<Template>> GetTemplateList(UserLogin userLogin, IUrlHelper Url, IConfiguration configuration, bool https);
 
         /// <summary>
         /// Get template information for specific template id.

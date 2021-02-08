@@ -17,6 +17,7 @@ namespace Claims.UtilitiesAPI.Global360
     using Claims.Security;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models.Global360;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 
@@ -179,6 +180,7 @@ namespace Claims.UtilitiesAPI.Global360
                 dbWriter.Fields.Add("ROW_ID", templateid);
                 dbWriter.Execute();
                 this.SaveTemplateMapping(userLogin, template.Mapping, templateid);
+                template.TemplateId = templateid;
             }
             catch (Exception)
             {
@@ -221,14 +223,19 @@ namespace Claims.UtilitiesAPI.Global360
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
         /// <param name="userLogin">user login object</param>
+        /// <param name="Url">Urlhelper object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="https">is https configured.</param>
         /// <returns>List of Templates.</returns>
-        public List<Template> GetTemplateList(UserLogin userLogin)
+        public Response<List<Template>> GetTemplateList(UserLogin userLogin, IUrlHelper Url, IConfiguration configuration, bool https)
         {
-            List<Template> templatelist = null;
+            List<Template> list = null;
             Template template = null;
+            Link olink = null;
+            Response<List<Template>> templateList = null;
             try
             {
-                templatelist = new List<Template>();
+                list = new List<Template>();
                 using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG"))
                 {
                     while (dbReader.Read())
@@ -237,11 +244,24 @@ namespace Claims.UtilitiesAPI.Global360
                         template.TemplateId = dbReader.GetInt("ROW_ID");
                         template.Title = dbReader.GetString("TEMPLATE_NAME");
                         template.ExternalId = dbReader.GetString("EXTERNAL_ID");
-                        templatelist.Add(template);
+                        List<Link> optionlinks = new List<Link>();
+                        olink = this.GetTemplateLink(Url, template.TemplateId, configuration, https);
+                        optionlinks.Add(olink);
+                        Options option = new Options()
+                        {
+                            Links = optionlinks,
+                        };
+                        template.Options = option;
+                        list.Add(template);
                     }
                 }
 
-                return templatelist;
+                templateList = new Response<List<Template>>();
+                templateList.Embedded = list;
+                templateList.Links = new NavigationLinks();
+                templateList.Links.Self = new Self();
+                templateList.Links.Self.Href = Url.Link("templatelist_get", null);
+                return templateList;
             }
             catch (Exception)
             {
@@ -459,5 +479,16 @@ namespace Claims.UtilitiesAPI.Global360
                 throw;
             }
         }
+
+        private Link GetTemplateLink(IUrlHelper Url, int templateid, IConfiguration configuration, bool https)
+        {
+            Link olink = new Link();
+            olink.Method = HttpMethod.Get.Method;
+            olink.Rel = "template_get";
+            olink.Title = "Get Template";
+            olink.Href = CommonFunctions.FormatHref(Url.Link("template_get", new { templateid = templateid }), configuration, https);
+            return olink;
+        }
+
     }
 }
