@@ -7,6 +7,8 @@ namespace Claims.CommonAPI
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
+    using Claims.UtilitiesAPI.Helpers.Scripts;
+    using Claims.UtilitiesAPI.Scripts.Interfaces;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -42,6 +44,12 @@ namespace Claims.CommonAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.InstallServicesInAssembly(Configuration);
+            services.AddScoped<IScript>(x =>
+                       new ScriptEditor(x.GetRequiredService<IConfiguration>()));
+            services.AddScoped<IScriptTemplate, ScriptTemplate>();
+            services.AddScoped<IScriptModel>(x => new ScriptModel(x.GetRequiredService<IConfiguration>(),
+                x.GetRequiredService<IWebHostEnvironment>(), x.GetRequiredService<IHttpContextAccessor>()));
+            services.AddScoped<IScriptService, ScriptService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

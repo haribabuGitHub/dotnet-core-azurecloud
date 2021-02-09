@@ -1,0 +1,144 @@
+﻿namespace Claims.UtilitiesAPI.Controllers.Scripts
+{
+    using System;
+    using System.Collections.Generic;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Security.Encryption;
+    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+
+    /// <summary>
+    /// Script Template Controller.
+    /// </summary>
+    [Route("[controller]")]
+    [ApiController]
+    public class ScriptTemplatesController : ControllerBase
+    {
+        private IScriptTemplate scriptTemplate;
+        private IConfiguration configKeys;
+
+        public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration, 
+            IConnectionStringProvider connectionStringProvider)
+        {
+            this.scriptTemplate = scriptTempalte;
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+        }
+
+        /// <summary>
+        /// The client identifier.
+        /// </summary>
+        private int? clientId;
+
+        /// <summary>
+        /// The user login.
+        /// </summary>
+        private UserLogin userLogin = null;
+
+        /// <summary>
+        /// The user name.
+        /// </summary>
+        private string userName = string.Empty;
+
+        /// <summary>
+        /// The DSN name.
+        /// </summary>
+        private string dsnName = string.Empty;
+
+        /// <summary>
+        /// onnectionstring Keys.
+        /// </summary>
+        private ConnectionStrings connectionStringKeys;
+
+
+        /// <summary>
+        /// Gets DSNName.
+        /// </summary>
+        private string DSNName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.dsnName))
+                {
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.dsnName;
+            }
+        }
+        
+        /// <summary>
+        /// Gets UserName.
+        /// </summary>
+        private string UserName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.userName))
+                {
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.userName;
+            }
+        }
+
+        /// <summary>
+        /// Gets the user login.
+        /// </summary>
+        /// <value>
+        /// The user login.
+        /// </value>
+        private UserLogin UserLogin
+        {
+            get
+            {
+                if (object.ReferenceEquals(this.userLogin, null))
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ??
+                        new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
+                }
+
+                return this.userLogin;
+            }
+        }
+
+        /// <summary>
+        /// Gets the client identifier.
+        /// </summary>
+        /// <value>
+        /// The client identifier.
+        /// </value>
+        private int ClientId
+        {
+            get
+            {
+                if (!this.clientId.HasValue)
+                {
+                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ?
+                        (this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                }
+
+                return this.clientId.Value;
+            }
+        }
+
+        /// <summary>
+        /// Script Template View.
+        /// </summary>
+        /// <returns>Script Template.</returns>
+        [Route("", Name = "scripteditor_template_view")]
+        [HttpGet]
+        public IActionResult GetScriptTemplates()
+        {
+            List<Models.Scripts.ScriptTemplate> list = this.scriptTemplate.GetScriptTemplates(this.UserLogin);
+            return new OkObjectResult(list);
+        }
+    }
+}

@@ -1,0 +1,57 @@
+﻿<Helper>
+  <item>
+    <name>general</name>
+    <description>
+      General Purpose Functions
+    </description>
+    <iconname>line_style</iconname>
+  </item>
+  <item>
+    <name>data</name>
+    <description>
+      DataModel Access/Direct DB Data
+    </description>
+    <iconname>storage</iconname>
+  </item>
+  <item>
+    <name>lookup</name>
+    <description>
+      Code/Entity/Org/State Lookup Functions
+    </description>
+    <iconname>plagiarism</iconname>
+  </item>
+  <item>
+    <name>
+      supplemental
+    </name>
+    <description>
+      Supplemental Access Function
+    </description>
+    <iconname>text_fields</iconname>
+  </item>
+  <item>
+    <name>
+      globalstate
+    </name>
+    <description>
+      Global State Maintenance Functions
+    </description>
+    <iconname>dns</iconname>
+  </item>
+  <item>
+    <name>debug</name>
+    <description>
+      Log/Advanced Debug
+    </description>
+    <iconname>adb</iconname>
+  </item>
+  <item>
+    <name>property</name>
+    <description>
+      Model Property
+    </description>
+    <iconname>
+      nfc
+    </iconname>
+  </item>
+</Helper>
