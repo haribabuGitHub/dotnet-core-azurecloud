@@ -11,6 +11,7 @@ namespace Claims.CommonAPI.Installers
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
+using Claims.UtilitiesAPI.Global360;
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.Extensions.Configuration;
@@ -22,6 +23,7 @@ namespace Claims.CommonAPI.Installers
         {
             services.AddTransient<ICodesListManager, CodesListManager>();
             services.AddTransient<IUsersGroups, UsersGroups>();
+            services.AddTransient<IGlobal360, Global360Helper>();
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
