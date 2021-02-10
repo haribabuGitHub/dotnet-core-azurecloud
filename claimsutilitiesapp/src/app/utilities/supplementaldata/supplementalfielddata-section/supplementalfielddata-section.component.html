@@ -25,27 +25,29 @@
       <mat-card-actions class="cardaction">
         <div>
 
-          <a name="Button1" id="Button1" class="txt-none" [routerLink]="['indexes']" tooltip-placement="bottom-left"
-            skipLocationChange="true"
+          <a name="indexes" id="indexes" class="txt-none" [routerLink]="['indexes']"
+          [matTooltip]="resources.lblIndexes.description"  [attr.aria-label]="resources.lblIndexes.description"
+          skipLocationChange="true" 
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName, 'isUpdatePermission': isUpdatePermission  }">
 
-            <i class="material-icons material-icons-clr material-icons-content-main"
-              title="{{resources.lblIndexes.description}}">playlist_add</i>
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+              role="img">playlist_add</mat-icon>
           </a>
 
-
-          <a name="Button1" id="Button1" class="txt-none" [routerLink]="['fields']" skipLocationChange="true"
-            tooltip-placement="bottom-left"
+         
+          <a name="fields" id="fields" class="txt-none" [routerLink]="['fields']" 
+            [matTooltip]="resources.lblFields.description"  [attr.aria-label]="resources.lblFields.description"
+			skipLocationChange="true" 
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName , 'isUpdatePermission': isUpdatePermission , 'isFasEnabled': isFasEnabled }">
 
 
-            <i class="material-icons material-icons-clr material-icons-content-main"
-              title="{{resources.lblFields.description}}">post_add</i>
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+               role="img">post_add</mat-icon>
           </a>
-          <a name="Button1" id="Button1" class="txt-none" tooltip-placement="bottom-left"
+          <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  [attr.aria-label]="resources.btndeletetable.description"
             (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative'">
-            <i class="material-icons material-icons-clr material-icons-content-main"
-              title="{{resources.btndeletetable.description}}">delete</i>
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
+             role="img">delete</mat-icon>
           </a>
 
         </div>
