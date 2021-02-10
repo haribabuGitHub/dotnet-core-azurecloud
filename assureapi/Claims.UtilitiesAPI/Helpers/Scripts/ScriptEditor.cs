@@ -223,41 +223,35 @@ End Sub";
         public async Task<Script> SaveScript(Script script, UserLogin userLogin, string authenticationToken)
         {
             APIMessage apiMessage = new APIMessage();
-            try
+
+            apiMessage = await this.CompileScript(script, userLogin, authenticationToken);
+            script.Errors = new List<APIMessage>();
+            script.Errors.Add(apiMessage);
+            if (apiMessage.Type == MessageType.SUCCESS)
             {
-                apiMessage = await this.CompileScript(script, userLogin, authenticationToken);
-                script.Errors = new List<APIMessage>();
-                script.Errors.Add(apiMessage);
-                if (apiMessage.Type == MessageType.SUCCESS)
+                if (script.ScriptId > 0)
                 {
-                    if (script.ScriptId > 0)
-                    {
-                        this.UpdateScript(script, userLogin);
-                    }
-                    else
-                    {
-                        Dictionary<string, object> dictParams = new Dictionary<string, object>
+                    this.UpdateScript(script, userLogin);
+                }
+                else
+                {
+                    Dictionary<string, object> dictParams = new Dictionary<string, object>
                         {
                             { "type", script.Type },
                             { "name", script.Name },
                         };
-                        int count = Conversion.ConvertObjToInt(
-                            DbFactory.ExecuteScalar(
-                             userLogin.objRiskmasterDatabase.ConnectionString,
-                             "SELECT COUNT(ROWID) FROM VBS_SCRIPTS WHERE TYPE = ~type~ AND OBJECT_NAME = ~name~",
-                             dictParams),
-                            userLogin.ClientId);
+                    int count = Conversion.ConvertObjToInt(
+                        DbFactory.ExecuteScalar(
+                         userLogin.objRiskmasterDatabase.ConnectionString,
+                         "SELECT COUNT(ROWID) FROM VBS_SCRIPTS WHERE TYPE = ~type~ AND OBJECT_NAME = ~name~",
+                         dictParams),
+                        userLogin.ClientId);
 
-                        if (count == 0)
-                        {
-                            this.CreateScript(script, userLogin);
-                        }
+                    if (count == 0)
+                    {
+                        this.CreateScript(script, userLogin);
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
 
             return script;
@@ -273,28 +267,21 @@ End Sub";
         {
             StringBuilder sqlQuery = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            try
-            {
 
-                sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
-                    "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~rowid~");
+            sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
+                "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~rowid~");
 
-                string description = string.Format("{0}|{1}|{2}|{3})", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
+            string description = string.Format("{0}|{1}|{2}|{3})", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
 
-                dictParams.Add("rowid", script.ScriptId);
-                dictParams.Add("type", script.Type);
-                dictParams.Add("name", script.Name);
-                dictParams.Add("script", script.ScriptText);
-                dictParams.Add("desc", description);
-                dictParams.Add("updatedby", userLogin.LoginName);
-                dictParams.Add("dttmupdated", Conversion.ToDbDateTime(DateTime.Now));
+            dictParams.Add("rowid", script.ScriptId);
+            dictParams.Add("type", script.Type);
+            dictParams.Add("name", script.Name);
+            dictParams.Add("script", script.ScriptText);
+            dictParams.Add("desc", description);
+            dictParams.Add("updatedby", userLogin.LoginName);
+            dictParams.Add("dttmupdated", Conversion.ToDbDateTime(DateTime.Now));
 
-                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
 
             return script;
         }
@@ -377,21 +364,20 @@ End Sub";
         private async Task<APIMessage> CompileScript(Script script, UserLogin userLogin, string authenticationToken)
         {
             APIMessage apiMessage = new APIMessage();
-            try
-            {
-                using (var httpClient = new HttpClient())
-                {
-                    httpClient.BaseAddress = new Uri(this.configKeys.GetValue<string>("BaseUrl"));
-                    httpClient.DefaultRequestHeaders.Accept.Clear();
-                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authenticationToken.Replace("bearer", string.Empty));
-                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
-                    {
-                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
-                    }
 
-                    var content = new FormUrlEncodedContent(new[]
-                    {
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(this.configKeys.GetValue<string>("BaseUrl"));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authenticationToken.Replace("bearer", string.Empty));
+                if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
+                }
+
+                var content = new FormUrlEncodedContent(new[]
+                {
                         new KeyValuePair<string, string>("ScriptId", script.ScriptId.ToString()),
                         new KeyValuePair<string, string>("Type", script.Type.ToString()),
                         new KeyValuePair<string, string>("Name", script.Type.ToString()),
@@ -402,28 +388,21 @@ End Sub";
                         new KeyValuePair<string, string>("ModifiedOn", script.ModifiedOn),
                     });
 
-
-                    var response = httpClient.PostAsync("riskmasterapi/scripteditor/execute", content);
+                var response = httpClient.PostAsync("riskmasterapi/scripteditor/execute", content);
+                {
+                    if (response.Result.IsSuccessStatusCode)
                     {
-                        if (response.Result.IsSuccessStatusCode)
-                        {
-                            apiMessage = JsonConvert.DeserializeObject<APIMessage>(response.Result.Content.ReadAsStringAsync().Result);
-                        }
-                        else
-                        {
-                            string errorMsg = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ?
-                                Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " +
-                                response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
-                            throw new RMAppException(errorMsg);
-                        }
+                        apiMessage = JsonConvert.DeserializeObject<APIMessage>(response.Result.Content.ReadAsStringAsync().Result);
+                    }
+                    else
+                    {
+                        string errorMsg = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ?
+                            Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " +
+                            response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                        throw new RMAppException(errorMsg);
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
             return apiMessage;
         }
 

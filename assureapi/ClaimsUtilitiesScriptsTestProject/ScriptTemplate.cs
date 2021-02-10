@@ -1,12 +1,12 @@
 using Claims.Models;
 using Claims.Security;
+using Claims.UtilitiesAPI.Controllers.Scripts;
+using Claims.UtilitiesAPI.Scripts.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using NUnit.Framework;
-using ScriptsAPI.Controllers;
-using ScriptsAPI.Interfaces;
 using System.Collections.Generic;
 
 namespace ScriptsEditorTestProject

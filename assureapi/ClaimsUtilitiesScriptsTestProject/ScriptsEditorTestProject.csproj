@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ScriptsAPI\ScriptsAPI.csproj" />
+    <ProjectReference Include="..\Claims.UtilitiesAPI\Claims.UtilitiesAPI.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,6 +30,15 @@
     <Reference Include="Claims.Security">
       <HintPath>..\assurereferences\netcoreapp3.1\Claims.Security.dll</HintPath>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="oracleconnectionstring.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="sqlconnectionstring.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
