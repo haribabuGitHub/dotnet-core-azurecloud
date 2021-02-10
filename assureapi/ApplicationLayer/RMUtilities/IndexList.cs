@@ -136,26 +136,41 @@
         {
             string tableName = string.Empty;
             XmlNode objNode = null;
-            DataSet objDataSet = null;
             XmlElement objElement = null;
             try
             {
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
                 tableName = objNode.InnerText;
-
+                DbConnection objConn = null;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AvlFieldsList']");
-
-                using (objDataSet = DbFactory.GetDataSet(this.connString, "SELECT * FROM " + tableName + " WHERE 1=2", this.clientId))
+                string sqlCommand = string.Empty;
+                Dictionary<string, string> dictParams = new Dictionary<string, string>();
+                using (objConn = DbFactory.GetDbConnection(this.connString))
                 {
-                    foreach (DataColumn objCol in objDataSet.Tables[0].Columns)
+                    objConn.Open();
+                    switch (objConn.DatabaseType)
                     {
-                        objElement = objXmlDocument.CreateElement("option");
-                        objElement.SetAttribute("value", objCol.ColumnName);
-                        objElement.SetAttribute("label", objCol.ColumnName);
-                        objElement.InnerText = objCol.ColumnName;
-                        objNode.AppendChild(objElement);
+                        case eDatabaseType.DBMS_IS_SQLSRVR:
+                            sqlCommand = string.Format("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME  ={0}", "~tableName~");
+                            break;
+                        case eDatabaseType.DBMS_IS_ORACLE:
+                            sqlCommand = string.Format("SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE TABLE_NAME ={0}", "~tableName~");
+                            break;
                     }
 
+                    dictParams.Add("tableName", tableName);
+                    DataSet objRetDataset = new DataSet();
+                    using (DataSet objDataIndexName = DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId))
+                    {
+                        foreach (DataRow objRow in objDataIndexName.Tables[0].Rows)
+                        {
+                            objElement = objXmlDocument.CreateElement("option");
+                            objElement.SetAttribute("value", objRow["COLUMN_NAME"].ToString());
+                            objElement.SetAttribute("label", objRow["COLUMN_NAME"].ToString());
+                            objElement.InnerText = objRow["COLUMN_NAME"].ToString();
+                            objNode.AppendChild(objElement);
+                        }
+                    }
                 }
 
                 return objXmlDocument;
@@ -220,7 +235,7 @@
                                             }
                                         }
                                     }
-                                    
+
                                     objNewRow["INDEX_NAME"] = objRow["INDEX_NAME"].ToString();
                                     if (objRow["UNIQUENESS"].ToString().IndexOf("NONUNIQUE") > 0)
                                     {
