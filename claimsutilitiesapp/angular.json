@@ -32,10 +32,15 @@
               "./node_modules/jstree/dist/themes/default/style.min.css",
               "./node_modules/froala-editor/css/froala_editor.pkgd.min.css",
               "./node_modules/froala-editor/css/froala_style.min.css",
+              "./node_modules/codemirror/lib/codemirror.css",
+              "./node_modules/codemirror/theme/material.css",
               "src/styles.scss"
             ],
             "scripts": [
               "./node_modules/jquery/dist/jquery.js",
+              "./node_modules/codemirror/lib/codemirror.js",
+              "./node_modules/codemirror/mode/vb/vb.js",
+              "./node_modules/codemirror/addon/runmode/runmode.js",
               "./node_modules/bootstrap/dist/js/bootstrap.js",
               "./node_modules/jstree/dist/jstree.min.js",
               "./node_modules/froala-editor/js/froala_editor.pkgd.min.js"

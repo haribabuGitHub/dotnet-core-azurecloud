@@ -7,7 +7,8 @@
     "build": "ng build",
     "test": "ng test",
     "lint": "ng lint",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "compodoc": "npx compodoc -p tsconfig.app.json src"
   },
   "private": true,
   "dependencies": {
@@ -23,6 +24,7 @@
     "@angular/platform-browser": "8.2.14",
     "@angular/platform-browser-dynamic": "8.2.14",
     "@angular/router": "8.2.14",
+    "@ctrl/ngx-codemirror": "2.2.1",
     "@material-extended/mde": "^2.2.2",
     "@ng-bootstrap/ng-bootstrap": "^5.1.5",
     "ag-grid-angular": "^24.0.0",
@@ -32,6 +34,7 @@
     "angular-autofocus-fix": "^0.1.2",
     "angular-froala-wysiwyg": "3.1.0",
     "bootstrap": "^4.5.0",
+    "codemirror": "^5.58.2",
     "emotion": "10.0.27",
     "file-saver": "^2.0.2",
     "immutable": "^4.0.0-rc.12",
@@ -56,6 +59,7 @@
     "@angular/cli": "8.3.21",
     "@angular/compiler-cli": "8.2.14",
     "@angular/language-service": "8.2.14",
+    "@compodoc/compodoc": "^1.1.11",
     "@types/jasmine": "3.3.8",
     "@types/jasminewd2": "2.0.3",
     "@types/jquery": "^3.5.0",

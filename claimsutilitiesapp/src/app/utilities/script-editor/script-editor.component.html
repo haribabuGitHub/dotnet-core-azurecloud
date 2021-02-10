@@ -1,0 +1,146 @@
+<modal-form [formName]="scriptEditorForm">
+  <div style="padding: 1.2em;" class="content_wrapper container-fluid" style="margin: 0px;padding: 0px;height: 100%;"
+    [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div id="header1" tabindex="" class="iconPostionLft" role="heading" [attr.aria-label]="'Script Editor'">
+        <h5>Script Editor</h5>
+      </div>
+      <div class="iconPostionRght">
+        <dxc-claims-toolbar [toolBarList]="toolbarList" (onclick)="submit($event)" (searchClick)="searchClick($event)">
+        </dxc-claims-toolbar>
+      </div>
+    </div>
+    <div class="row">
+      <div class="card h-100 card-body-padding col-md-2">
+        <dxc-claims-list [currentselection]="currentSelectionSection" [list]="sectionList"
+          [currentselection]="systemSectionList[0]" sortorder="none" (selectEvent)="selectedSection($event)">
+        </dxc-claims-list>
+      </div>
+      <div class="col-md-10">
+        <div class="row" *ngIf="currentScriptType?.id> 0">
+          <span class="font-styling">Current Script</span>: {{currentScriptType.label}}
+        </div>
+        <mat-tab-group [hidden]="false" animationDuration="900ms" class="mat-tab-group-height ">
+          <mat-tab name="scriptype" [attr.aria-label]="'Script Type'" *ngIf="scriptTypeTab">
+            <ng-template mat-tab-label>
+              <mat-icon style="margin-right: 10px;">
+                settings_system_daydream</mat-icon> Script Type
+              <a target="_self" (click)="changedisplay()">
+                <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                </mat-icon>
+              </a>
+            </ng-template>
+            <div class="row col-md-12 mb-4 card-body-right-content">
+              <div class="card claims-content-section card-content-align">
+                <div class="card-body row">
+                  <ng-container *ngFor="let section of sectionList | searchBy: 'label': searchTerm">
+                    <mat-card (mouseenter)="section.hover = true" (mouseleave)="section.hover = false"
+                      class="script-card col-md-3" *ngIf="section.id != -1" (click)="scriptTypeSelection(section)">
+                      <mat-card-header>
+                        <div mat-card-avatar class="example-header-image">
+                          <mat-icon class="material-icons left-material-icons-fdm" style="font-size: 32px;">table_view
+                          </mat-icon>
+                        </div>
+                        <mat-card-title>{{section.label}}</mat-card-title>
+                        <mat-card-subtitle>{{section.label}}</mat-card-subtitle>
+                      </mat-card-header>
+                      <!-- <mat-card-content>
+          </mat-card-content> -->
+                      <!-- <mat-card-actions *ngIf="model.hover">
+                  <mat-icon class="material-icons left-material-icons-fdm" style="font-size: 32px;">create</mat-icon>
+                </mat-card-actions> -->
+                    </mat-card>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          <mat-tab name="scriptmodel" [attr.aria-label]="'Models'" *ngIf="modelsTab">
+            <ng-template mat-tab-label>
+              <mat-icon style="margin-right: 10px;">
+                settings_system_daydream</mat-icon> Models
+              <!-- <a target="_self" (click)="changedisplay()">
+                <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                </mat-icon>
+              </a> -->
+            </ng-template>
+            <div class="row col-md-12 mb-4 card-body-right-content">
+              <div class="card claims-content-section card-content-align">
+                <div class="card-body row">
+                  <mat-card class="script-card col-md-3" *ngFor="let model of models | searchBy: 'label': searchTerm"
+                    (click)="modelTypeSelection(model)">
+                    <mat-card-header>
+                      <div mat-card-avatar class="example-header-image">
+                        <mat-icon class="material-icons left-material-icons-fdm" style="font-size: 32px;">table_view
+                        </mat-icon>
+                      </div>
+                      <mat-card-title>{{model.label}}</mat-card-title>
+                      <mat-card-subtitle>{{model.label}}</mat-card-subtitle>
+                    </mat-card-header>
+                  </mat-card>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          <mat-tab name="scripts" [attr.aria-label]="'Scripts'" *ngIf="scriptsTab">
+            <ng-template mat-tab-label>
+              <mat-icon style="margin-right: 10px;">
+                settings_system_daydream</mat-icon> Scripts
+              <a target="_self" (click)="changedisplay()">
+                <mat-icon style="margin-right: 10px; " class="d-xs-block d-sm-block d-md-none">keyboard_arrow_down
+                </mat-icon>
+              </a>
+            </ng-template>
+            <div class="row col-md-12 mb-4 card-body-right-content">
+              <div class="card claims-content-section card-content-align" style="width: 100%;">
+                <div class="card-body">
+                  <ng-container *ngFor="let type of sectionList">
+                    <ng-container class="row"
+                      *ngTemplateOutlet="scriptTemplate; context:{scriptId: type.id, scriptSection: type}">
+                    </ng-container>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </div>
+    </div>
+  </div>
+</modal-form>
+
+
+<ng-template #scriptTemplate let-scriptId="scriptId" let-scriptSection="scriptSection">
+  <a [attr.name]="scriptSection.name"></a>
+  <div [attr.id]="scriptSection.name" style="padding-bottom: 2.5rem;">
+    <h6>
+      <mat-icon class="material-icons left-material-icons-fdm">
+        {{scriptSection.iconName}}</mat-icon>
+      {{scriptSection.label}}
+    </h6>
+    <div class="row">
+      <ng-container *ngFor="let script of scripts | searchBy: 'name': searchTerm">
+        <mat-card class="script-card col-md-3" (click)="scriptSelection(script)" *ngIf="script.type === scriptId">
+          <mat-card-header>
+            <div mat-card-avatar class="example-header-image">
+              <mat-icon class="material-icons left-material-icons-fdm" style="font-size: 32px;">engineering
+              </mat-icon>
+            </div>
+            <mat-card-title>
+              <h6>{{script.name}}</h6>
+            </mat-card-title>
+          </mat-card-header>
+        </mat-card>
+      </ng-container>
+    </div>
+    <mat-card-subtitle *ngIf="scriptId ===1 && validationCount ===0"> validationCount {{validationCount}} No Validations
+      Scripts</mat-card-subtitle>
+    <mat-card-subtitle *ngIf="scriptId ===2 && calcCount ===0">No Calculation Scripts</mat-card-subtitle>
+    <mat-card-subtitle *ngIf="scriptId ===3 && initializationCount ===0">No Initialization Scripts</mat-card-subtitle>
+    <mat-card-subtitle *ngIf="scriptId ===4 && preSaveCount ===0">No Before Save Scripts</mat-card-subtitle>
+    <mat-card-subtitle *ngIf="scriptId ===5 && postSaveCount ===0">No After Delete Scripts</mat-card-subtitle>
+    <mat-card-subtitle *ngIf="scriptId ===6 && preDeleteCount ===0">No Before Delete Scripts</mat-card-subtitle>
+
+  </div>
+
+</ng-template>

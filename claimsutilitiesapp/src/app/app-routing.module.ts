@@ -1,6 +1,6 @@
 import { AppComponent } from './app.component';
 import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { Routes, RouterModule, ExtraOptions } from '@angular/router';
 
 const routes: Routes = [
   { path: '', component: AppComponent },
@@ -9,9 +9,16 @@ const routes: Routes = [
     path: 'utilities', loadChildren: () =>
       import('./utilities/utilities.module').then(m => m.UtilitiesModule)
   }];
+  const routerOptions: ExtraOptions = {
+    scrollPositionRestoration: 'enabled',
+    anchorScrolling: 'enabled',
+    scrollOffset: [0,  64 + 16],
+    useHash: true, onSameUrlNavigation: 'reload'
+  };
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { useHash: true, onSameUrlNavigation: 'reload' })],
+  imports: [RouterModule.forRoot(routes,routerOptions
+    )],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

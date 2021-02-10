@@ -1,9 +1,9 @@
-import { SizeDetectorModule, ResizeService, ConfirmationDialogModule, AssurespinnerModule, TextEditorModule } from 'dxc-claims-lib';
-// import { ResizeService } from 'dxc-claims-lib';
+import {
+  SizeDetectorModule, ResizeService, ConfirmationDialogModule, AssurespinnerModule, TextEditorModule,
+  ListModule,
+  ModalFormModule
+} from 'dxc-claims-lib';
 import { ClaimdesktopSectionComponent } from './generalsystemparameter/claimdesktop-section/claimdesktop-section.component';
-// import { IsRequired } from './../core/validators/validation';
-// import { ModalFormComponent } from './../core/components/modal-form.component';
-// import { MenuComponent } from './../core/components/menu/menu.component';
 import { ShowErrorsComponent } from './error-template.component';
 import { DocumentSectionComponent } from './generalsystemparameter/document-section/document-section.component';
 import { ScriptEditorSectionComponent } from './generalsystemparameter/script-editor-section/script-editor-section.component';
@@ -59,7 +59,6 @@ import { ThemeService } from 'dxc-ngx-cdk';
 
 import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
-import { ListComponent } from '../utilities/list/list.component';
 
 import { PaymentparameterComponent } from './paymentparameter/paymentparameter.component';
 import { CheckSetupSectionComponent } from './paymentparameter/check-setup-section/check-setup-section.component';
@@ -105,7 +104,6 @@ import { ClientProgramSectionComponent } from './generalsystemparameter/client-p
 import { CasemanagementSectionComponent } from './generalsystemparameter/casemanagement-section/casemanagement-section.component';
 import { PapervisionSectionComponent } from './generalsystemparameter/papervision-section/papervision-section.component';
 import { MediainterfaceSectionComponent } from './generalsystemparameter/mediainterface-section/mediainterface-section.component';
-import { ModalFormComponent } from '../modal-form.component';
 import { LobparametersetupComponent } from './lobparametersetup/lobparametersetup.component';
 import { OnclaimClosedSectionComponent } from './lobparametersetup/onclaim-closed-section/onclaim-closed-section.component';
 import { IncludeinClaimidSectionComponent } from './lobparametersetup/includein-claimid-section/includein-claimid-section.component'
@@ -165,7 +163,7 @@ import { SupplementaldataComponent } from './supplementaldata/supplementaldata.c
     FinancialKeySectionComponent,
     RollUpSectionComponent,
     EobSectionComponent, PrintCheckSectionComponent,
-    ListComponent, ClaimsectionComponent,
+    ClaimsectionComponent,
     EmailsectionComponent, EventsectionComponent,
     GeneralsectionComponent, PolicysectionComponent,
     SecuritysectionComponent, MaintenancesectionComponent,
@@ -195,7 +193,7 @@ import { SupplementaldataComponent } from './supplementaldata/supplementaldata.c
     TokenAccessSectionComponent,
     AmailSectionComponent,
     MedicalManagementSectionComponent,
-    ReserveCollectionSectionComponent, DeductiblesMappingSectionComponent,DuplicateClaimCriteriaComponent,
+    ReserveCollectionSectionComponent, DeductiblesMappingSectionComponent, DuplicateClaimCriteriaComponent,
     // MenuComponent, IsRequired,
     TempAccessComponent, EvaluationDurationComponent,
     EntityCleanupUtilityComponent,
@@ -206,8 +204,7 @@ import { SupplementaldataComponent } from './supplementaldata/supplementaldata.c
     // ResourcePipe, SortByPipe,
     CasemanagementSectionComponent,
     PapervisionSectionComponent, MediainterfaceSectionComponent,
-    ModalFormComponent,
-    SupplementaldataComponent, SupplementalfielddataSectionComponent,IndexesComponent,FieldsComponent, AdmintablesComponent,
+    SupplementaldataComponent, SupplementalfielddataSectionComponent, IndexesComponent, FieldsComponent, AdmintablesComponent,
     OrphanReserveSectionComponent,
     SummarySectionComponent,
     SupapprovalNotificationSectionComponent,
@@ -235,7 +232,7 @@ import { SupplementaldataComponent } from './supplementaldata/supplementaldata.c
     MatDialogModule,
     SizeDetectorModule,
     SortModule,
-	SearchModule,
+    SearchModule,
     HttpClientModule,
     NgxMarkjsModule,
     MatButtonModule,
@@ -254,6 +251,8 @@ import { SupplementaldataComponent } from './supplementaldata/supplementaldata.c
     RadioModule,
     GridModule,
     CrudTableModule,
+    ListModule,
+    ModalFormModule,
     ToolbarModule,
     DialogModule,
     ReactiveFormsModule,

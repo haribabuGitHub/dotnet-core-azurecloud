@@ -25,8 +25,8 @@
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="checkList"
-                (selectEvent)="selectedSection($event)"></app-list>
+              <dxc-claims-list [currentselection]="currentSelectionSection" [list]="checkList"
+                (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4  card-body-right-content">
@@ -74,8 +74,8 @@
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="reservesList"
-                (selectEvent)="selectedSection($event)"></app-list>
+              <dxc-claims-list [currentselection]="currentSelectionSection" [list]="reservesList"
+                (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -110,9 +110,9 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card claims-content-section h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="paymentList"
-                (selectEvent)="selectedSection($event)"></app-list>
+            <div class="card claims-content-section  h-100 card-body-padding">
+              <dxc-claims-list [currentselection]="currentSelectionSection" [list]="paymentList"
+                (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -172,8 +172,8 @@
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
             <div class="card h-100 card-body-padding">
-              <app-list [currentselection]="currentSelectionSection" [list]="fundsList"
-                (selectEvent)="selectedSection($event)"></app-list>
+              <dxc-claims-list [currentselection]="currentSelectionSection" [list]="fundsList"
+                (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
           </div>
           <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">

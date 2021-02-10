@@ -1,0 +1,39 @@
+::ng-deep .CodeMirror {
+  font-family: monospace;
+  height: 80vh !important;
+  font-size: 1.0rem;
+  color: black;
+  direction: ltr;
+}
+
+.example-container {
+  position: absolute;
+  top: 50px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #eee;
+}
+
+.editor-flex-container {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.editor-button-row {
+  display: table-cell;
+  width: 100px;
+}
+
+.sidenav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 106px;
+  background: #ffffff;
+}
+
+.icon-line-height {
+  line-height: 2.8rem;
+}
