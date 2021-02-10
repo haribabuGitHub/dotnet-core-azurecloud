@@ -101,6 +101,7 @@ namespace Claims.Application.RMUtilities
 		const string TASK_UPDATERECENTEVENTS = "UpdateRecentEvents";
         const string TASK_DOCTORTF = "DocToRtf";
         const string TASK_MERGE_RTFTODOC = "Merge_RtfToDoc";
+        const string TASK_IMPORT_TOOLS = "ImportTools";
         # endregion
         string sClmStatusLst = string.Empty;
         string sClmTypeLst = string.Empty;
@@ -386,7 +387,7 @@ namespace Claims.Application.RMUtilities
                                 break;
 
                             default:
-                                if (!object.ReferenceEquals(p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask"), null) && p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != "ImportPackage" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText!= TASK_WordMergeDocToDocx)
+                                if (!object.ReferenceEquals(p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask"), null) && p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != "ImportPackage" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText!= TASK_WordMergeDocToDocx && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_IMPORT_TOOLS)
                                 {
                                     int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
 
@@ -739,6 +740,13 @@ namespace Claims.Application.RMUtilities
                                     objArgElement.InnerText = "-nn" + Conversion.GetDate(Conversion.GetDateInServerFormat(p_objXmlDoc.SelectSingleNode("//UToDate").InnerText, m_langCode, m_iClientId, configKeys, connectionStrings));
                                     objTmpElement.AppendChild(objArgElement);
 
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
                                     objSchedule.Config = objXmlDoc.OuterXml;
                                 }
                                 else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_CURRENCY_EXCHANGE_INTERFACE)
@@ -2315,6 +2323,14 @@ namespace Claims.Application.RMUtilities
                                 {
                                     UpdateGmailSyncTask(p_objXmlDoc, ref objXmlDoc, objArgElement, objTmpElement, true);
                                 }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
                                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
                                 objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
                                 objXmlDoc.DocumentElement.AppendChild(objTmpElement);
@@ -2685,7 +2701,7 @@ namespace Claims.Application.RMUtilities
                                 objSchedule.Config = objXmlDoc.OuterXml;
                                 break;
                             default:
-                                if (p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx)
+                                if (p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_IMPORT_TOOLS)
                                 {
                                     int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
 
@@ -2831,6 +2847,13 @@ namespace Claims.Application.RMUtilities
                                     objArgElement.InnerText = "-j jobid";
                                     objTmpElement.AppendChild(objArgElement);
 
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
                                     objSchedule.Config = objXmlDoc.OuterXml;
                                 }
                                 else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_FAS)
@@ -4543,6 +4566,14 @@ namespace Claims.Application.RMUtilities
                                 {
                                     UpdateGmailSyncTask(p_objXmlDoc, ref objXmlDoc, objArgElement, objTmpElement, true);
                                 }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
                                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
                                 objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
                                 objXmlDoc.DocumentElement.AppendChild(objTmpElement);
@@ -5070,7 +5101,7 @@ namespace Claims.Application.RMUtilities
 
                             default:
 
-                                if (!object.ReferenceEquals(p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask"), null) && p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx)
+                                if (!object.ReferenceEquals(p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask"), null) && p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_IMPORT_TOOLS)
                                 {
                                     
                                     int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
@@ -5218,6 +5249,13 @@ namespace Claims.Application.RMUtilities
                                     objArgElement.InnerText = "-j jobid";
                                     objTmpElement.AppendChild(objArgElement);
 
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
                                     objSchedule.Config = objXmlDoc.OuterXml;
                                 }
                                 
@@ -6929,6 +6967,14 @@ namespace Claims.Application.RMUtilities
                                 {
                                     UpdateGmailSyncTask(p_objXmlDoc, ref objXmlDoc, objArgElement, objTmpElement, true);
                                 }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
                                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
                                 objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
                                 objXmlDoc.DocumentElement.AppendChild(objTmpElement);
@@ -7322,7 +7368,7 @@ namespace Claims.Application.RMUtilities
 
                             default:
                                 
-                                if (p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx)
+                                if (p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_IMPORT_TOOLS)
                                 {
                                     int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
 
@@ -7473,6 +7519,13 @@ namespace Claims.Application.RMUtilities
                                     objSchedule.Config = objXmlDoc.OuterXml;
                                 }
                                 
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
                                 else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_FAS)
                                 {
                                     objTmpElement = objXmlDoc.CreateElement("Args");
@@ -9169,6 +9222,14 @@ namespace Claims.Application.RMUtilities
                                 {
                                     UpdateGmailSyncTask(p_objXmlDoc, ref objXmlDoc, objArgElement, objTmpElement, true);
                                 }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
                                  
                                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
                                 objTmpElement = objXmlDoc.CreateElement("EmailNotificationArgs");
@@ -10076,7 +10137,7 @@ namespace Claims.Application.RMUtilities
 
                             default:
                                 
-                                if (!object.ReferenceEquals(p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask"), null) && p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation &&  p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx)
+                                if (!object.ReferenceEquals(p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask"), null) && p_objXmlDoc.SelectSingleNode("//IsDataIntegratorTask").InnerText == "-1" && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_PRINT_SCH_CHECK_BATCH && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_POLICY_SYSTEM_UPDATE && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CLAIM_BALANCING && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_CURRENCY_EXCHANGE_INTERFACE && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_DateValidation &&  p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_ClaimDeletionTool && p_objXmlDoc.SelectSingleNode("//TaskNameLabel").InnerText != TASK_WordMergeDocToDocx && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText != TASK_IMPORT_TOOLS)
                                 
                                 {
                                     int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
@@ -10310,6 +10371,13 @@ namespace Claims.Application.RMUtilities
                                     objTmpElement.AppendChild(objArgElement);
 
 
+                                    objSchedule.Config = objXmlDoc.OuterXml;
+                                }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
                                     objSchedule.Config = objXmlDoc.OuterXml;
                                 }
                                 
@@ -11939,6 +12007,14 @@ namespace Claims.Application.RMUtilities
                                 else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_GMAILSYNC)
                                 {
                                     UpdateGmailSyncTask(p_objXmlDoc, ref objXmlDoc, objArgElement, objTmpElement, true);
+                                }
+                                else if (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_IMPORT_TOOLS)
+                                {
+                                    int iOptionsetId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//OptionsetId").InnerText);
+                                    objSchedule.OptionsetId = iOptionsetId;
+                                    objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//Args"));
+                                    this.ScheduleImportToolTask(objXmlDoc, p_objXmlDoc);
+                                    objSchedule.Config = objXmlDoc.OuterXml;
                                 }
                                  
                                 objXmlDoc.DocumentElement.RemoveChild(objXmlDoc.SelectSingleNode("//EmailNotificationArgs"));
@@ -20834,6 +20910,87 @@ namespace Claims.Application.RMUtilities
             return p_iUserId;
         }
         
+        private void ScheduleImportToolTask(XmlDocument objXmlDoc, XmlDocument inXML)
+        {
+            XmlElement objTmpElement = null;
+            XmlElement objArgElement = null;
+            SysSettings objSettings = null;
+            string sTemp = string.Empty;
+            try
+            {
+                objSettings = new SysSettings(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
+                objTmpElement = objXmlDoc.CreateElement("Args");
+                objXmlDoc.DocumentElement.AppendChild(objTmpElement);
+
+                //silent mode
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = "false";
+                objTmpElement.AppendChild(objArgElement);
+
+                //dsn name
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = m_sDataSourceName;
+                objTmpElement.AppendChild(objArgElement);
+
+                //login name
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = m_sLoginName;
+                objTmpElement.AppendChild(objArgElement);
+
+                //password
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = m_sPassword;
+                objTmpElement.AppendChild(objArgElement);
+
+                //clientid
+                objArgElement = objXmlDoc.CreateElement("arg");
+                string sClientId = m_iClientId > 0 ? RMCryptography.EncryptString(Convert.ToString(m_iClientId)) : Convert.ToString(m_iClientId);
+                objArgElement.InnerText = sClientId;
+                objTmpElement.AppendChild(objArgElement);
+
+                //import tool remote file config info
+                objArgElement = objXmlDoc.CreateElement("arg");
+                if (objSettings.ImportToolFileLocSelection.Equals("SFTP", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;
+                }
+                else
+                {
+                    sTemp = objSettings.ImportToolSharedLocation;
+                }
+                objArgElement.InnerText = sTemp;
+                objArgElement.InnerText = "some-shared-loc";
+                objTmpElement.AppendChild(objArgElement);
+
+                //import tool file loc section
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = objSettings.ImportToolFileLocSelection;
+                objTmpElement.AppendChild(objArgElement);
+
+                //jobid
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.SetAttribute("type", "AutoMerge");
+                objArgElement.InnerText = "-j jobid";
+                objTmpElement.AppendChild(objArgElement);
+
+
+                //stagingconnectionstr
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = objSettings.ImportToolStagingConnectionStr;
+                objTmpElement.AppendChild(objArgElement);
+
+                //optionsetid
+                objArgElement = objXmlDoc.CreateElement("arg");
+                objArgElement.InnerText = inXML.SelectSingleNode("//OptionsetId").InnerText;
+                objTmpElement.AppendChild(objArgElement);
+
+
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
     }
 
     public struct ScheduleDetails
