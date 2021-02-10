@@ -139,7 +139,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     let supplementalurl = '';
     supplementalurl = this.helper.getUtilityPath(supplementalfieldsURL.replace('{gridId}', '0'));
     this.supplementalGridRequest.url = supplementalurl;
-    this.supplementalGridRequest.body = { "TableType": "6", "SysFieldName": "test", "SysTableName": "CLAIM_SUPP", "UserPrompt": "test1", "FieldType": "26", "Lob": "241", "RowId": 0 };
+    this.supplementalGridRequest.body = { "TableType": "6", "SysFieldName": "", "SysTableName": this.sysTableName, "UserPrompt": "", "FieldType": "26", "Lob": "", "RowId": 0 };
    
 
   }

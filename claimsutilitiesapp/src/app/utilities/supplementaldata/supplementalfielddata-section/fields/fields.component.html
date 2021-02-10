@@ -49,7 +49,7 @@
 	           <dxc-claims-crud-table  #crudgridcomponent dataNodeName="fieldlist" name="fieldList"  formControlName="fieldList" [sourceRequest]="kSourceRquest"
 	             [createRequest]="kCreateRequest" [isPopupVisible]="true" [editRequest]="kCreateRequest" [dateColumns]="[]" [columns]="columns"
 	             [editableColumns]="editableColumnsArray" [isAddRequired]="addRequired" [searchable]="true" [notification]=""
-	             [maxChar]="23" uniqueIdentifier="rowId" (customColumnRenderer)="customColumnRenderer($event)"
+	             [maxChar]="23" uniqueIdentifier="rowId" [label]="message.supplementalGridName" (customColumnRenderer)="customColumnRenderer($event)"
 	             (formControlUpdater)="formControlUpdater($event)" [resource]="message" [isEditRequired]="true"
 	             [parentForm]="claimsForm" [requiredField]="['fieldType', 'sysFieldName', 'userPrompt']">
 	           </dxc-claims-crud-table>

@@ -71,7 +71,7 @@
                 </dxc-claims-button>
               </div>
             </div>
-            <div *ngIf="this.editableFields.viewmode != 'TAB'"  class="row col-md-12">
+            <div *ngIf="this.editableFields.viewmode != viewMode"  class="row col-md-12">
               <ng-container *ngFor="let editField of editableFields">
                 <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
                   <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
@@ -250,7 +250,7 @@
   (onCloseClick)="showPopup = !showPopup">
   <div class="modal-content modal-position">
     <div class="modal-header">
-      <dxc-claims-label id="lblActivationCode" [text]="'Supplemental History Grid'"></dxc-claims-label>
+      <dxc-claims-label id="lblActivationCode" [text]="label"></dxc-claims-label>
     </div>
   </div>
   <form [formGroup]="suppgridForm">
@@ -258,13 +258,13 @@
       <div>
         <div class="col-md-12">
           <dxc-claims-button iconname="save" matTooltip="save" tabindex="0" class="save-icon"
-           (onclick)="rowsave(suppdata)" ></dxc-claims-button>
+           (onclick)="rowsave(suppgridForm)" ></dxc-claims-button>
         </div>
       </div>
       <div class="">
         <div  class="col-md-12">
 		 
-      <div *ngIf="this.editableFields.viewmode === 'TAB'" class="row col-md-12">
+      <div *ngIf="this.editableFields.viewmode === viewMode" class="row col-md-12">
         <ng-container *ngFor="let editField1 of editableFields.section ">
      
 					

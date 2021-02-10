@@ -79,6 +79,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() notification: any;
   @Input() searchable: boolean = true;
   @Input() multiple: boolean;
+  
   @Input() maxChar: number;
   @Input() sourceRequest: IRequest;
   @Input() deleteRequest: IRequest;
@@ -86,6 +87,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() createRequest: IRequest;
   @Input() allowserverSideRequest = false;
   @Input() isAddRequired = false;
+  @Input() label: string;
   @Input() isPopupVisible = false;
   @Input() isEditRequired = false;
   @Input() isDeleteRequired = false;
@@ -130,7 +132,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   loaded = false;
   dataSource = new MatTableDataSource(null);
   fieldsType = EFieldsType;
-  viewMode = ViewMode;
+  viewMode = ViewMode[ViewMode.TAB];
   globalResource: { [key: string]: string };
   isUnSavedData = false;
   gridStateRequest: IRequest = GridStateRequest;
