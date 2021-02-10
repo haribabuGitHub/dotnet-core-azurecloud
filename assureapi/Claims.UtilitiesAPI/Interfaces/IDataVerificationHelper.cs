@@ -20,7 +20,7 @@
         /// <param name="importType">Import type.</param>
         /// /// <param name="jobid">Job Id.</param>
         /// <returns>List of records.</returns>
-        public ImportToolList GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int? jobid);
+        public ImportToolList GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid = 0);
 
         /// <summary>
         /// Update records in mongodb.
@@ -40,8 +40,7 @@
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="importType">Import type.</param>
         /// <param name="record">record id.</param>
-        /// <param name="jobid">job id.</param>
         /// <returns>Number of records deleted.</returns>
-        public long DeleteRecord(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, string record, int jobid);
+        public long DeleteRecord(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, string record);
     }
 }

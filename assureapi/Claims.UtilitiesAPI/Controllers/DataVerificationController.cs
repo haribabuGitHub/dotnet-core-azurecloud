@@ -17,7 +17,7 @@
     /// <summary>
     /// ImportTool Controller.
     /// </summary>
-    [Route("dataverification")]
+    [Route("[controller]")]
     [ApiController]
     [Authorize]
     public class DataVerificationController : ControllerBase
@@ -173,8 +173,8 @@
         /// <param name="jobid">Job Id.</param>
         /// <returns>List of records.</returns>
         [HttpGet]
-        [Route("", Name = "Get_ImportToolErroredRecords")]
-        public async Task<IActionResult> GetErrorRecords([FromQuery] string importtype, int? jobid)
+        [Route("{importtype}/{jobid?}", Name = "Get_ImportToolErroredRecords")]
+        public async Task<IActionResult> GetErrorRecords(string importtype, int jobid = 0)
         {
             var records = this.dataVerificationHelper.GetErroredRecords(this.UserLogin, this.configKeys, this.connectionStrings, importtype, jobid);
             return await Task.Run(() => this.Ok(records));
@@ -197,13 +197,12 @@
         /// </summary>
         /// <param name="importtype">Import Type.</param>
         /// <param name="record">record id.</param>
-        /// <param name="jobid">job id.</param>
         /// <returns>A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.</returns>
         [HttpDelete]
-        [Route("", Name = "Delete_ImportToolErroredRecords")]
-        public async Task<IActionResult> DeleteRecord([FromQuery] string importtype, [FromQuery] string record = "", [FromQuery] int jobid = 0)
+        [Route("{importtype}/{record}", Name = "Delete_ImportToolErroredRecords")]
+        public async Task<IActionResult> DeleteRecord(string importtype, string record)
         {
-            return await Task.Run(() => this.Ok(this.dataVerificationHelper.DeleteRecord(this.UserLogin, this.configKeys, this.connectionStrings, importtype, record, jobid)));
+            return await Task.Run(() => this.Ok(this.dataVerificationHelper.DeleteRecord(this.UserLogin, this.configKeys, this.connectionStrings, importtype, record)));
         }
     }
 }

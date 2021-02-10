@@ -43,12 +43,12 @@
         }
 
         /// <inheritdoc/>
-        public ImportToolList GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int? jobid)
+        public ImportToolList GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid = 0)
         {
             List<ImportTool> records = null;
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportTool> mongoDb = new MongoDbHelper<ImportTool>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
-            if (jobid > 0 && jobid != null)
+            if (jobid > 0)
             {
                 records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone && x.JobId == jobid);
             }
@@ -94,21 +94,12 @@
         }
 
         /// <inheritdoc/>
-        public long DeleteRecord(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, string record, int jobid)
+        public long DeleteRecord(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, string record)
         {
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportTool> mongoDb = new MongoDbHelper<ImportTool>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
             long deleteCount = 0;
-
-            if (jobid > 0)
-            {
-                deleteCount = mongoDb.DeleteRecords(importType, x => x.JobId == jobid);
-            }
-            else
-            {
-                deleteCount = mongoDb.DeleteRecords(importType, x => x.Id == record);
-            }
-
+            deleteCount = mongoDb.DeleteRecords(importType, x => x.Id == record);
             return deleteCount;
         }
 
@@ -219,33 +210,9 @@
                 }
 
                 #endregion
-
-
-                //#region Offline Hours check
-
-                //string sOfflineHoursStart;
-                //bool bSuccess = false;
-                //DateTime dtOfflineHoursStart;
-                //sOfflineHoursStart = RMConfigurationManager.GetAppSetting(this.configKeys, "ExecSummaryOfflineHours", this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId);
-
-                //bSuccess = DateTime.TryParse(sOfflineHoursStart, out dtOfflineHoursStart);
-                //if (bSuccess)
-                //{
-                //    //when the Offline Hours are defined
-                //    objSchedule.TimeToRun = Conversion.GetTime(dtOfflineHoursStart.ToString());
-                //    objSchedule.NextRunDTTM = Conversion.ToDbDateTime(dtOfflineHoursStart);
-                //}
-                //else
-                //{
-                //when the Offline Hours are Not defined. 25 sec are added to curretn DT and the task is scheduled to it.
                 objSchedule.TimeToRun = Conversion.GetTime(DateTime.Now.TimeOfDay.Add(new TimeSpan(25000)).ToString());
                 objSchedule.NextRunDTTM = Conversion.ToDbDateTime(DateTime.Now);
-                //}
-
                 objSchedule.DayOfMonth = 0;
-
-                //#endregion
-
                 objTaskManager.SaveSettings(objSchedule);
 
             }
@@ -269,7 +236,6 @@
         {
             bool isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
             var updateurl = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, "Update_ImportToolErroredRecords", null);
-            var deleteurl = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, "Delete_ImportToolErroredRecords", null);
 
             List<Link> lstLink = new List<Link>();
             lstLink.Add(new Link()
@@ -277,13 +243,6 @@
                 Href = CommonFunctions.FormatHref(updateurl, configKeys, isHttps),
                 Method = "POST",
                 Rel = "SAVE",
-            });
-
-            lstLink.Add(new Link()
-            {
-                Href = CommonFunctions.FormatHref(deleteurl, configKeys, isHttps),
-                Method = "DELETE",
-                Rel = "DELETE",
             });
 
             return lstLink;
