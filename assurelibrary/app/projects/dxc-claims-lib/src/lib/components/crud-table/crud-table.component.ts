@@ -86,12 +86,14 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() createRequest: IRequest;
   @Input() allowserverSideRequest = false;
   @Input() isAddRequired = false;
+  @Input() isPopupVisible = false;
   @Input() isEditRequired = false;
   @Input() isDeleteRequired = false;
   @Input() uniqueIdentifier = '';
   @Input() resource: { [key: string]: string };
   @Input() dataNodeName: string;
   @Input() parentForm: FormGroup;
+  public suppgridForm: FormGroup;
 
   //Child to Parent
   @Output() action = new EventEmitter<any>();
@@ -140,6 +142,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   lookupType = ELookupType;
   distributionValue: Code = { id: 0, desc: '', shortCode: '', table: '' };
   isEditForm = false;
+  showPopup = false;
   objDataToEmit: IFormUpdateEventFormat;
   fieldOptions = [];
   tableHeight: string;
@@ -327,7 +330,10 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   writeValue(val: any): void {
     this.displayedColumns = this.columns;
     this.editableFields = this.editableColumns;
-    this.claimsForm = this.fb.group({});
+	   this.claimsForm = this.fb.group({});
+    this.suppgridForm = this.fb.group({
+		});
+	  
     if (this.sourceRequest) {
       this.getData();
     } else {
@@ -364,6 +370,9 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   onChangeRegister = (val) => { }
 
   addRow = () => {
+	  if (this.isPopupVisible) {
+            this.showPopup = true;
+			}
     if (this.isAddRequired) {
       if (Object.keys(this.claimsForm.controls).length) {
         return;
@@ -394,16 +403,41 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.expandedElement = crudFormModel;
       this.dataSource.data = [...data];
       this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
-      const dataToEmit: IFormUpdateEventFormat = {
+      let dataToEmit: IFormUpdateEventFormat;
+    
+
+	this.columnsarray = [];
+	if (this.editableColumns.viewmode === "TAB") {
+	this.editableFields.section.forEach((col1) => {
+		  col1.fields.forEach((col) => {
+			  this.columnsarray.push(col);
+		  });
+	});
+	dataToEmit =  {
+                action: EAction.ONLOAD,
+                columns: this.columnsarray,
+                data: this.dataSource.data,
+                error: { isError: false, msg: "" },
+                form: this.claimsForm,
+                control: this.columnsarray[0]
+            }; 
+	}
+	else
+	{
+		
+		dataToEmit = {
         action: EAction.ONLOAD,
         columns: this.editableFields,
         data: this.dataSource.data,
         error: { isError: false, msg: "" },
         form: this.claimsForm,
         control: this.editableFields.get(0)
-      };
+    };
+	}
       this.formControlUpdater.emit(dataToEmit);
     }
+
+    this.suppgridForm = this.claimsForm;
     this.setFocus();
   }
 
@@ -544,7 +578,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
         let selectedRowIndex = this.selectedRowIndex;
         this.helper.saveData(serverRequest, this.expandedElement).subscribe(
           (response) => {
-            if (response == true || response.msgStatus.msgStatusCd === 'Success') {
+            if (response || response == true || response.msgStatus.msgStatusCd === 'Success') {
               this.claimsForm.markAsPristine();
               this.claimsForm.markAsUntouched();
 
@@ -555,7 +589,9 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               selectedRowIndex = -1;
               // After save Event Emitter
               this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableFields, data: this.expandedElement });
-              this.setFocus('searchInput');
+              this.showPopup = false;
+	      this.setFocus('searchInput');
+
             } else {
               this.messageService.Error(response);
             }
@@ -612,6 +648,10 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   }
 
   expandRow = (index, row) => {
+	  if (this.isPopupVisible) {
+          this.showPopup = true;
+	}
+	
     if (Object.keys(this.claimsForm.controls).length) {
       let dataDef = [...this.dataSource.data];
       dataDef.splice(0, 1);
@@ -681,6 +721,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 	}
 	
     this.formControlUpdater.emit(objDataToEmit);
+	this.suppgridForm = this.claimsForm;
     this.setFocus();
   }
 
@@ -737,7 +778,36 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   onBlur = (data) => { }
 
   registerFormValueChange(formGroup: FormGroup) {
-    formGroup.valueChanges.subscribe(() => {
+	  if(this.isPopupVisible && this.editableColumns.viewmode === "TAB")
+		  
+		  {
+			  this.columnsarray = [];
+			  
+	this.editableFields.section.forEach((col1) => {
+		  col1.fields.forEach((col) => {
+			  this.columnsarray.push(col);
+		  });
+	});
+			  formGroup.valueChanges.subscribe(() => {
+      let objDataToEmit: IFormUpdateEventFormat = {
+        action: EAction.FORMDIRTY,
+        columns: this.columnsarray,
+        data: this.suppgridForm.getRawValue(),
+        error: { isError: false, msg: "" },
+        form: this.suppgridForm,
+        control: this.columnsarray[0]
+      };
+      this.formControlUpdater.emit(objDataToEmit);
+      this.parentForm.markAsDirty();
+    });
+  }
+	
+		  
+		  
+		  else
+		  {
+			  
+	formGroup.valueChanges.subscribe(() => {
       let objDataToEmit: IFormUpdateEventFormat = {
         action: EAction.FORMDIRTY,
         columns: this.editableFields,
@@ -749,6 +819,8 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.formControlUpdater.emit(objDataToEmit);
       this.parentForm.markAsDirty();
     });
+		  }
+
   }
 
   isToShowRow = (index: number, row: any) => {

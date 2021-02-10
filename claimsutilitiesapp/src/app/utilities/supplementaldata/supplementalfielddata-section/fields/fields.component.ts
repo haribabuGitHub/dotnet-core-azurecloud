@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath } from 'dxc-claims-lib';
+import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL, baseGridStatePath } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../../helper.service';
 import { FormBuilder, FormGroup, FormControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
@@ -13,9 +13,21 @@ const CodeRequest: IRequest = {
   methodtype: EMethod.GET
 };
 
+
 const GridStateRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
+};
+
+const SupplementalStateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+const SupplementalGridRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.POST,
+  body: []
 };
 
 const ResRequest: IRequest = {
@@ -78,6 +90,8 @@ export class FieldsComponent implements OnInit, OnChanges {
   codeRequest: IRequest = CodeRequest;
   resourceRequest: IRequest = ResRequest;
   gridStateRequest: IRequest = GridStateRequest;
+  supplementalStateRequest: IRequest = SupplementalStateRequest;
+  supplementalGridRequest: IRequest = SupplementalGridRequest;
   kCreateRequest: IRequest = kCreateReq;
   kSourceRquest: IRequest = kSourceReq;
   columns: Array<string>;
@@ -117,6 +131,16 @@ export class FieldsComponent implements OnInit, OnChanges {
     let url = '';
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE'));
     this.codeRequest.url = url;
+
+    let supplementalgridstateurl = '';
+    supplementalgridstateurl = this.helper.getResourcePath(baseGridStatePath.replace('{gridid}', 'supplementalgrid'));
+    this.supplementalStateRequest.url = supplementalgridstateurl;
+
+    let supplementalurl = '';
+    supplementalurl = this.helper.getUtilityPath(supplementalfieldsURL.replace('{gridId}', '0'));
+    this.supplementalGridRequest.url = supplementalurl;
+    this.supplementalGridRequest.body = { "TableType": "6", "SysFieldName": "test", "SysTableName": "CLAIM_SUPP", "UserPrompt": "test1", "FieldType": "26", "Lob": "241", "RowId": 0 };
+   
 
   }
 
@@ -186,7 +210,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         codeLookupField1: this.resources.codeLookupField1Msg.description,
         gridLookupField1: this.resources.lblgridfields.description,
         sourceField: this.resources.sourceFieldMsg.description,
-        ddUsersGroups: this.resources.sourceFieldMsg.description,
+        ddUsersGroups: this.resources.lblUsersGroups.description,
         ddInputformat: this.resources.lblInputFormat.description,
         adminTrackTableName: this.resources.lbladmintrack.description,
         displayField: this.resources.lbldisplayfield.description,
@@ -194,7 +218,8 @@ export class FieldsComponent implements OnInit, OnChanges {
         codeFileId: this.resources.lblcodefile.description,
         chkhtmltextconfig: this.resources.lblhtmltext.description,
         multiSelect: this.resources.lblmultiselect.description,
-        fasReportable: this.resources.lblfasfield.description
+        fasReportable: this.resources.lblfasfield.description,
+        supplementalGridName: "Supplemental History Grid"
 
 
       };
@@ -336,6 +361,26 @@ export class FieldsComponent implements OnInit, OnChanges {
     fieldType: EFieldsType.crudLookup,
     isApplyChangeEvent: true
   }
+
+  supplementalGridLookupField: ICodeLookupProperties = {
+    lookupType: ELookupType.MULTI,
+    mode: Mode.GRID,
+    gridMode: GridMode.MODAl,
+    key: "id",
+    codeRequest: this.supplementalGridRequest,
+    supplementalgridstateRequest: this.supplementalStateRequest,
+    disabled: false,
+    readonly: false,
+    label: 'supplementalGridName',
+    style: '',
+    visible: true,
+    required: false,
+    name: 'supplementalgrid',
+    valueProperty: 'supplementalgrid',
+    fieldType: EFieldsType.supplementalGrid,
+    isApplyChangeEvent: true
+  }
+
   displaySeq: ITextInputProperties = {
     theme: 'light',
     valueProperty: 'selecteddisplaySeq',
@@ -468,7 +513,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     readonly: false,
     label: 'fasReportable',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'fasReportable',
     fieldType: EFieldsType.checkbox,
@@ -485,7 +530,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     margin: '',
     size: '',
     id: '',
-    disabled: false,
+    disabled: true,
     readonly: false,
     label: 'delete',
     style: '',
@@ -752,6 +797,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.userPrompt,
     this.sysFieldName,
     this.gridLookupField1,
+    this.supplementalGridLookupField,
     this.adminTrackTableName,
     this.displayField,
     this.lobField,
@@ -819,6 +865,80 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.router.navigate(['utilities/' + this.pagetitle]);
   }
 
+
+  savefields = (fieldcontrols, obj) => {
+
+    var fieldTypeVaue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "FieldType"))[0];
+    fieldTypeVaue.text = obj.data.selectedfieldType;
+
+    var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
+    userpromptValue.text = obj.data.userPrompt;
+    fieldcontrols.userPrompt = obj.data.userPrompt;
+
+    var sysfieldValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "SysFieldName"))[0];
+    sysfieldValue.text = obj.data.sysFieldName;
+    fieldcontrols.sysFieldName = obj.data.sysFieldName;
+
+    var deleteflagValue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "DeleteFlag"))[0];
+    deleteflagValue.text = obj.data.delete ? '-1' : '0';
+    fieldcontrols.deleteFlag = obj.data.delete;
+
+    var requiredflagValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "RequiredFlag"))[0];
+    requiredflagValue.text = obj.data.required ? 'true' : 'false';
+    fieldcontrols.requiredFlag = obj.data.required;
+
+    if (obj.data.selectedfieldType == '25') {
+      var htmltextValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "chkhtmltextconfig"))[0];
+      htmltextValue.text = obj.data.chkhtmltextconfig ? 'true' : 'false';
+      fieldcontrols.chkHtmlTextConfig = obj.data.chkhtmltextconfig;
+    }
+
+    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '6' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23') {
+      var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
+      codefileValue.text = obj.data.codeFileId;
+      fieldcontrols.codeFileId = obj.data.codeFileId;
+    }
+
+    if (obj.data.selectedfieldType == '22') {
+      var multiselectValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "MultiSelect"))[0];
+      multiselectValue.text = obj.data.multiSelect ? 'true' : 'false';
+      fieldcontrols.multiSelect = obj.data.multiSelect;
+
+      var userValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "ddUsersGroups"))[0];
+      userValue.text = obj.data.ddUsersGroups;
+      fieldcontrols.ddUsersGroupsSelectedValue = obj.data.ddUsersGroups;
+
+    }
+
+    if (obj.data.selectedfieldType == '0') {
+      var fieldsizeValue = fieldcontrols.group.displaycolumn[6].control.filter((x) => (x.name === "FieldSize"))[0];
+      fieldsizeValue.text = obj.data.size;
+      fieldcontrols.fieldSize = obj.data.size;
+
+    }
+
+    if (obj.data.selectedfieldType == '41') {
+      var admintableValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackTableName"))[0];
+      admintableValue.text = obj.data.adminTrackTableName;
+
+      var displayValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackDisplayFld"))[0];
+      displayValue.text = obj.data.displayField;
+    }
+
+    if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14') {
+      var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
+      codefileValue.text = obj.data.codeFileId;
+      fieldcontrols.codeFileId = obj.data.codeFileId;
+
+      var chksearchValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "chkBoxSearchable"))[0];
+      chksearchValue.text = obj.data.chkBoxSearchable ? 'true' : 'false';
+      fieldcontrols.chkBoxSearchable = obj.data.chkBoxSearchable;
+
+    }
+
+
+
+  }
 
   showhidefields = (editableColumns, obj) => {
 
@@ -1031,7 +1151,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           adminName.get(0).disabled = true;
           lobFieldName.get(0).disabled = true;
           displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = true;
+          requiredFlag.get(0).disabled = false;
           break;
 
         case '17':
@@ -1052,7 +1172,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           adminName.get(0).disabled = true;
           lobFieldName.get(0).disabled = true;
           displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          requiredFlag.get(0).disabled = true;
           break;
 
         case '26':
@@ -1129,7 +1249,7 @@ export class FieldsComponent implements OnInit, OnChanges {
             codelookupType.get(0).disabled = false;
           }
           codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = true;
+          chksearchable.get(0).disabled = false;
           htmlconfig.get(0).disabled = true;
           multiselectvalue.get(0).disabled = true;
           usergroup.get(0).disabled = true;
@@ -1504,6 +1624,16 @@ export class FieldsComponent implements OnInit, OnChanges {
         break;
 
       case EAction.BEFORESAVE:
+        if (obj.data.rowId > 0) {
+          this.kCreateRequest.methodtype = EMethod.PUT;
+          this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName).replace('{controlId}', obj.data.rowId));
+
+        }
+        else {
+          this.kCreateRequest.url = this.kSourceRquest.url;
+        }
+
+        this.savefields(this.fieldsdata, obj);
         this.kCreateRequest.body = this.fieldsdata;
         break;
 
@@ -1519,6 +1649,17 @@ export class FieldsComponent implements OnInit, OnChanges {
         if (this.pagetitle != 'supplementaldata') {
           this.editableColumnsArray.section.splice(1, 1);
         }
+
+
+        if (obj.data.rowId > 0) {
+
+          this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, obj.data.rowId).subscribe((response) => {
+
+            this.fieldsdata = response;
+          });
+        }
+
+
 
         break;
 
