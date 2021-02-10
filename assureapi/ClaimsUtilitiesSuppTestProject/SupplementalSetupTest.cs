@@ -19,6 +19,7 @@ namespace ClaimsUtilitiesSuppTestProject
     public class SupplementalSetupTest
     {
         private SupplementalsController controller;
+        private AdminTablesController adminTrackingController;
         private Mock<IConfiguration> mockConfiguration;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
         private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
@@ -175,7 +176,7 @@ namespace ClaimsUtilitiesSuppTestProject
             AdminTrackingParams AdminTrackingParams = new AdminTrackingParams();
             AdminTrackingParams.SysTableName = string.Empty;
             AdminTrackingParams.UserTableName = "test_supp";
-            OkObjectResult result = controller.CreateTable(AdminTrackingParams) as OkObjectResult;
+            OkObjectResult result = adminTrackingController.CreateTable(AdminTrackingParams) as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
