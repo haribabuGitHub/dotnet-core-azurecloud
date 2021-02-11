@@ -82,7 +82,8 @@ export class IndexesComponent implements OnInit, OnChanges {
       indexList: [[]],
       fieldList: [[]],
       listrow: [[]],
-      indexField: [[]]
+      indexField: [[]],
+      indexName: ''
     });
     return this.claimsForm;
   }
@@ -107,7 +108,6 @@ export class IndexesComponent implements OnInit, OnChanges {
       saveSuccess: this.resources.saveSuccessMsg.description,
       indexName: this.resources.indexNameMsg.description,
       indexField: this.resources.indexFieldMsg.description,
-      rowId: this.resources.rowIdMsg.description,
       unique: this.resources.rowIdMsg.description,
       Actions: this.resources.actionsMsg.description
     };
@@ -156,39 +156,22 @@ export class IndexesComponent implements OnInit, OnChanges {
 
   indexName: ITextInputProperties = {
     theme: 'light',
-    valueProperty: 'selectedindexName',
+    valueProperty: 'indexName',
     margin: '',
-    size: '',
     disabled: false,
     readonly: false,
-    multiline: false,
     label: 'indexName',
     style: '',
     visible: true,
     required: true,
     name: 'indexName',
     fieldType: EFieldsType.textInput,
-    assistiveText: 'selectedindexName'
+    invalid: false,
+    multiline:false
 
   };
 
-  rowId: ITextInputProperties = {
-    theme: 'light',
-    valueProperty: 'selectedrowId',
-    multiline: true,
-    margin: '',
-    size: '',
-    disabled: false,
-    readonly: false,
-    label: 'rowId',
-    style: '',
-    visible: false,
-    required: false,
-    name: 'rowId',
-    fieldType: EFieldsType.textInput,
-    assistiveText: 'selectedrowId'
-  };
-  
+
     unique: ITextInputProperties = {
     theme: 'light',
     valueProperty: 'unique',
@@ -222,7 +205,7 @@ export class IndexesComponent implements OnInit, OnChanges {
     data.indexName = scope.fkCreateRequest.body.IndexName;
     data.indexField = data.indexName;
     data.SelectedFieldList = data.selectindexField.map(function (a) { return a.text }).join(',');
-    data.rowId = data.SelectedFieldList;
+    
 
   }
 
