@@ -24,7 +24,6 @@ export class TempAccessComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    debugger;
     this.tempAccessMode = this.parentFormGroup.get('useTempAccess').value;
     var txt = this.parentFormGroup.get('tempAccessCount').value.split(':')[0] + ' ' + this.resources.lblOf.description + ' ' + this.parentFormGroup.get('tempAccessCount').value.split(':')[1];
     this.helper.licenceOptions.forEach(hlo => {
