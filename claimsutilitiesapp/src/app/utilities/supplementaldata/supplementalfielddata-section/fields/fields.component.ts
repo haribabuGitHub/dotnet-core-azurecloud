@@ -283,7 +283,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       this.helper.markFasFields(this.sysTableName, this.tabletype, val).subscribe((response) => {
         this.crudGridComponent.bindOptions(); 
-        
+        this.claimsForm.markAsPristine();
+        this.claimsForm.markAsUntouched();
+        this.messageService.Success(this.resources.saveSuccessMsg.description);
       });
     });
 
@@ -849,15 +851,19 @@ export class FieldsComponent implements OnInit, OnChanges {
   }
 
   saveSupp = () => {
+ if(this.claimsForm.dirty)
+ {
 
-    this.helper.saveSupplementals(this.sysTableName, this.tabletype).subscribe((response) => {
-      if (response !== undefined && response !== null &&
-        response.msgStatus !== undefined) {
-        this.claimsForm.markAsPristine(); 
-        this.claimsForm.markAsUntouched();
-        this.messageService.Success(this.resources.saveSuccessMsg.description);
-      }
-    })
+  this.helper.saveSupplementals(this.sysTableName, this.tabletype).subscribe((response) => {
+    if (response !== undefined && response !== null &&
+      response.msgStatus !== undefined) {
+      this.claimsForm.markAsPristine(); 
+      this.claimsForm.markAsUntouched();
+      this.messageService.Success(this.resources.saveSuccessMsg.description);
+    }
+  })
+ }
+  
 
   }
 
