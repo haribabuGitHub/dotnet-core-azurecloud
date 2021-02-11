@@ -23,13 +23,33 @@ export class TokenAccessSectionComponent implements OnInit {
   startTokenCount = '';
   endTokenCount = '';
   licenceOptions: List<any>;
+  cpylicenceOptions: List<any>;
   tokenMode = '';
+  modevalue = 0;
+  imageposition: string = 'after';
+  iconsrc = 'assets/insights-black-18dp.svg'
+
   constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
     this.startTokenCount = this.parentFormGroup.get('tokenApiHitCount').value.split(':')[0];
     this.endTokenCount = this.parentFormGroup.get('tokenApiHitCount').value.split(':')[1];
     this.tokenMode = this.parentFormGroup.get('useToken').value;
     this.isInfiniteText = (this.parentFormGroup.get('tokenApiHitCount').value !== '' && this.parentFormGroup.get('tokenApiHitCount').value.split(':')[1] === '-1') ? true : false;
+    this.helper.licenceOptions.forEach(hlo => {
+      hlo.label = hlo.label.split(' ')[0];
+      hlo.iconSrc = '';
+    });
+    this.licenceOptions = this.helper.licenceOptions;
+    this.licenceOptions.forEach(lo => {
+      lo.iconSrc = this.iconsrc;
+      if (this.isInfiniteText) {
+        lo.label = lo.label + ' ' + this.resources.lstItmInfinite.description;
+      }
+      else {
+        lo.label = lo.label + ' [' + this.startTokenCount + ' ' + this.resources.lblOf.description + ' ' + this.endTokenCount + ']';
+      }
+    })
+
     this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
       if (val == -2) {
         this.isVisible = true;
@@ -46,8 +66,8 @@ export class TokenAccessSectionComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.licenceOptions = this.helper.licenceOptions;
     }
+
   }
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + ActivationCode;
@@ -57,10 +77,19 @@ export class TokenAccessSectionComponent implements OnInit {
       this.parentFormGroup.get('tokenApiHit').setValue(parseFloat(val.activationValue));
       if (val.activationValue !== '' && val.activationValue === '-1') {
         this.isInfiniteText = true;
+        this.licenceOptions.forEach(loi => {
+          loi.label = loi.label.split(' ')[0] + ' ' + this.resources.lstItmInfinite.description;
+        });
+
+
       } else {
         this.startTokenCount = val.activationValue;
         this.endTokenCount = val.activationValue;
         this.isInfiniteText = false;
+        this.licenceOptions.forEach(loc => {
+          loc.label = loc.label.split(' ')[0] + ' [' + this.startTokenCount + ' ' + this.resources.lblOf.description + ' ' + this.endTokenCount + ']';
+        });
+
       }
     } else {
       this.parentFormGroup.get(this.moduleName).setValue(this.tokenMode);
