@@ -108,6 +108,7 @@ export class IndexesComponent implements OnInit, OnChanges {
       indexName: this.resources.indexNameMsg.description,
       indexField: this.resources.indexFieldMsg.description,
       rowId: this.resources.rowIdMsg.description,
+      unique: this.resources.rowIdMsg.description,
       Actions: this.resources.actionsMsg.description
     };
     });
@@ -188,10 +189,27 @@ export class IndexesComponent implements OnInit, OnChanges {
     assistiveText: 'selectedrowId'
   };
   
+    unique: ITextInputProperties = {
+    theme: 'light',
+    valueProperty: 'unique',
+    multiline: true,
+    margin: '',
+    size: '',
+    disabled: false,
+    readonly: false,
+    label: 'unique',
+    style: '',
+    visible: false,
+    required: false,
+    name: 'unique',
+    fieldType: EFieldsType.textInput,
+    assistiveText: 'unique'
+  };
+  
   upsertFields: List<IFieldsBaseProperties> = List([
     this.indexName,
     this.indexField,
-    this.rowId
+    this.unique
 
   ]);
 

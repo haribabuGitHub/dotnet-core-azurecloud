@@ -58,7 +58,7 @@
 
                         // Add rowid name
                         objColumn = objXmlDocument.CreateElement("RowId");
-                        objColumn.InnerText = objRow["INDEX_KEYS"].ToString();
+                        objColumn.InnerText = objRow["INDEX_NAME"].ToString();
                         objListRow.AppendChild(objColumn);
 
                         // Add index name
@@ -68,13 +68,14 @@
 
                         // Add field list
                         objColumn = objXmlDocument.CreateElement("IndexField");
-                        objColumn.InnerText = objRow["INDEX_NAME"].ToString();
+                        objColumn.InnerText = objRow["INDEX_KEYS"].ToString();
                         objListRow.AppendChild(objColumn);
 
                         // Add Unique
                         objColumn = objXmlDocument.CreateElement("Unique");
-                        objListRow.AppendChild(objColumn);
                         objColumn.InnerText = (objRow["INDEX_DESCRIPTION"].ToString().ToUpper().IndexOf("UNIQUE") > 0) ? "Yes" : "No";
+                        objListRow.AppendChild(objColumn);
+
                     }
                 }
 
