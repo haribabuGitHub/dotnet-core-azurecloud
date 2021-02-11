@@ -1,16 +1,26 @@
-﻿
-namespace Claims.UtilitiesAPI.Helpers.Scripts
+﻿namespace Claims.UtilitiesAPI.ExtensionMethods.Scripts
 {
     using System;
     using System.Linq;
     using System.Reflection;
     using System.Text;
+    using Claims.UtilitiesAPI.Models.Scripts;
     using Newtonsoft.Json.Linq;
-    
+
+    /// <summary>
+    /// Model Property Discover.
+    /// </summary>
     public static class Discover
     {
 
-        public static string GetProperties(string path, string classname)
+        /// <summary>
+        /// Get Properties.
+        /// </summary>
+        /// <param name="scriptDiscover">scriptDiscover.</param>
+        /// <param name="path">path.</param>
+        /// <param name="classname">classname.</param>
+        /// <returns>Get Property.</returns>
+        public static string GetProperties(this ScriptModelDiscover scriptDiscover, string path, string classname)
         {
             var me = Assembly.GetExecutingAssembly().Location;
             var theClasses = path;
@@ -18,20 +28,24 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
             var props = assembly.GetTypes().First(c => c.Name == classname).GetProperties();
             JObject oprops = JObject.FromObject(new
             {
-
                 properties = new
                 {
                     property = props.Select(s => new
                     {
-
                         name = s.Name,
                         type = s.PropertyType.Name
-                    })
-
-                }
+                    }),
+                },
             });
             return oprops.ToString();
         }
+
+        /// <summary>
+        /// GetMethodsinfo.
+        /// </summary>
+        /// <param name="path">path.</param>
+        /// <param name="classname">classname.</param>
+        /// <returns>Get Methods Infos.</returns>
         public static string GetMethodsinfo(string path, string classname)
         {
             var me = Assembly.GetExecutingAssembly().Location;
@@ -43,16 +57,12 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
 
                 items = new
                 {
-                    item = methods.Where(s => s.IsPublic && !s.Name.StartsWith("get_") && !s.Name.StartsWith("set_")).Select(s => new
-                    {
+                    item = methods.Where(s => s.IsPublic && !s.Name.StartsWith("get_") && !s.Name.StartsWith("set_")).Select(s => (
 
-                        name = s.Name,
-                        info = s.GetMethodSignature(),
-                        type = "Method"
-
-                    })
-
-                }
+                        name: s.Name,
+                        info: s.GetMethodSignature(),
+                        type: "Method")),
+                },
             });
             var props = assembly.GetTypes().First(c => c.Name == classname).GetProperties();
             JObject oprops = JObject.FromObject(new
@@ -60,19 +70,22 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
 
                 properties = new
                 {
-                    property = props.Where(s => s.PropertyType.IsPublic).Select(s => new
-                    {
-
-                        name = s.Name,
-                        info = s.PropertyType.Name,
-                        type = "Property"
-                    })
-
-                }
+                    property = props.Where(s => s.PropertyType.IsPublic).Select(s => (
+                        name: s.Name,
+                        info: s.PropertyType.Name,
+                        type: "Property")),
+                },
             });
             oprops.Merge(omethods);
             return oprops.ToString();
         }
+
+        /// <summary>
+        /// GetMethodSignature.
+        /// </summary>
+        /// <param name="method">method.</param>
+        /// <param name="withNamespace">withNamespace.</param>
+        /// <returns>Get Method Signature.</returns>
         public static string GetMethodSignature(this MethodInfo method, bool withNamespace = false)
         {
             StringBuilder sb = new StringBuilder();
@@ -101,7 +114,9 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
 
             // Member or static
             if (method.IsStatic)
+            {
                 sb.Append("static ");
+            }
 
             // Abstract or virtual
             if (method.IsAbstract)
@@ -136,6 +151,13 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
 
             return sb.ToString();
         }
+
+        /// <summary>
+        /// GetDisplayName.
+        /// </summary>
+        /// <param name="type">type.</param>
+        /// <param name="withNamespace">withNamespace.</param>
+        /// <returns>Get Display Name.</returns>
         public static string GetDisplayName(this Type type, bool withNamespace = false)
         {
             StringBuilder sb = new StringBuilder();
@@ -190,6 +212,13 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
                 return typeName;
             }
         }
+
+        /// <summary>
+        /// GetDisplayName.
+        /// </summary>
+        /// <param name="type">type.</param>
+        /// <param name="withNamespace">withNamespace.</param>
+        /// <returns>Get Display Name.</returns>
         public static string GetDisplayName(this Attribute type, bool withNamespace = false)
         {
             StringBuilder sb = new StringBuilder();
@@ -208,12 +237,15 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
                 case "Void": return "void";
                 default: break;
             }
-
-
-
             return typeName;
-
         }
+
+        /// <summary>
+        /// GetDisplayName.
+        /// </summary>
+        /// <param name="parameterInfo">parameterInfo.</param>
+        /// <param name="withNamespace">withNamespace.</param>
+        /// <returns>Get Display Name.</returns>
         public static string GetDisplayName(this ParameterInfo parameterInfo, bool withNamespace)
         {
             var sb = new StringBuilder();
@@ -229,7 +261,15 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
 
             return sb.ToString();
         }
-        public static string GetMethods(string path, string classname)
+
+        /// <summary>
+        /// GetMethods.
+        /// </summary>
+        /// <param name="scriptDiscover">scriptDiscover.</param>
+        /// <param name="path">path.</param>
+        /// <param name="classname">classname.</param>
+        /// <returns>Get Methods.</returns>
+        public static string GetMethods(this ScriptModelDiscover scriptDiscover, string path, string classname)
         {
             var me = Assembly.GetExecutingAssembly().Location;
             var theClasses = path;
@@ -237,21 +277,27 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
             var methods = assembly.GetTypes().First(c => c.Name == classname).GetMethods();
             JObject oprops = JObject.FromObject(new
             {
-
                 methods = new
                 {
                     method = methods.Where(m => m.IsPublic).Select(s => new
                     {
 
                         name = s.Name,
-                        type = s.ReturnParameter
-                    })
+                        type = s.ReturnParameter,
+                    }),
 
-                }
+                },
             });
             return oprops.ToString();
         }
-        public static string GetClasses(string path)
+
+        /// <summary>
+        /// Get Classes.
+        /// </summary>
+        /// <param name="scriptDiscover">scriptDiscover.</param>
+        /// <param name="path">path.</param>
+        /// <returns>Get Classes Name.</returns>
+        public static string GetClasses(this ScriptModelDiscover scriptDiscover, string path)
         {
             var me = Assembly.GetExecutingAssembly().Location;
             var theClasses = path;
@@ -261,9 +307,9 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
             {
                 classes = new
                 {
-                    classname = types.Select(s => new { name = s.Name })
+                    classname = types.Select(s => new { name = s.Name }),
 
-                }
+                },
             });
             return oclasses.ToString();
         }

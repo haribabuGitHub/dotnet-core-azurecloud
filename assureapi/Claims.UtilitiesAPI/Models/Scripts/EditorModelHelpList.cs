@@ -8,7 +8,7 @@
     public class EditorModelHelpList
     {
         /// <summary>
-        /// Gets or sets helps
+        /// Gets or sets helps.
         /// </summary>
         public List<ScriptEditorModel> Helps { get; set; }
     }

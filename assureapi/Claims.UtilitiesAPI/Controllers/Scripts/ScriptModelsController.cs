@@ -8,8 +8,7 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Helpers.Scripts;
+    using Claims.UtilitiesAPI.ExtensionMethods.Scripts;
     using Claims.UtilitiesAPI.Models.Scripts;
     using Claims.UtilitiesAPI.Scripts.Interfaces;
     using Microsoft.AspNetCore.Hosting;
@@ -208,7 +207,7 @@
         {
             ScriptModelDiscover property = new ScriptModelDiscover();
 
-            property = JsonConvert.DeserializeObject<ScriptModelDiscover>(Discover.GetProperties(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "Riskmaster.DataModel.dll")), tableName));
+            property = JsonConvert.DeserializeObject<ScriptModelDiscover>(property.GetProperties(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "Riskmaster.DataModel.dll")), tableName));
             ScriptModelDiscoverList scriptModelDiscoverList = new ScriptModelDiscoverList();
             scriptModelDiscoverList.Embedded = new Properties
             {
@@ -232,17 +231,18 @@
 
             ScriptEditorModel model = await this.scriptModel.GetModelKey(tableName, this.UserLogin, this.AuthenticationToken);
 
-            if (!string.IsNullOrEmpty(model.Value))
+            if (model != null && !string.IsNullOrEmpty(model.Value))
             {
-                property = JsonConvert.DeserializeObject<ScriptModelDiscover>(Discover.GetProperties(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "Riskmaster.DataModel.dll")), model.Value));
+                property = JsonConvert.DeserializeObject<ScriptModelDiscover>(property.GetProperties(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "Riskmaster.DataModel.dll")), model.Value));
                 scriptModelDiscoverList.Embedded = new Properties
                 {
                     Property = property.Properties.Property,
                 };
+
+                propertyDict = scriptModelDiscoverList.Embedded.Property.Select((x) =>
+                  new PropertyAutoComplete { DisplayText = string.Format("{0} {1}", x.Name, x.Type), Text = x.Name }).ToList();
             }
 
-            propertyDict = scriptModelDiscoverList.Embedded.Property.Select((x) =>
-              new PropertyAutoComplete { DisplayText = string.Format("{0} {1}", x.Name, x.Type), Text = x.Name }).ToList();
 
             return this.Ok(propertyDict);
         }

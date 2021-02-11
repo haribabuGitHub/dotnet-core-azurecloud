@@ -10,34 +10,17 @@
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Models.Scripts;
     using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
 
     [Route("[controller]")]
     [ApiController]
-    public class ScriptsController : ControllerBase
+    public class ScriptsController : NonFDMBaseController
     {
-
-
-        /// <summary>
-        /// Gets AuthenticationToken.
-        /// </summary>
-        protected string AuthenticationToken
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.authToken))
-                {
-                    this.Request.Headers.TryGetValue("Authorization", out StringValues value);
-                    this.authToken = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
-
-                return this.authToken;
-            }
-        }
-
         /// <summary>
         /// Script Editor Interface.
         /// </summary>
@@ -70,84 +53,6 @@
         private ConnectionStrings connectionStringKeys;
         private string authToken;
 
-
-        /// <summary>
-        /// Gets DSNName.
-        /// </summary>
-        private string DSNName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.dsnName))
-                {
-                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
-                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
-
-                return this.dsnName;
-            }
-        }
-
-        /// <summary>
-        /// Gets UserName.
-        /// </summary>
-        private string UserName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userName))
-                {
-                    this.Request.Headers.TryGetValue("userName", out StringValues value);
-                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
-                }
-
-                return this.userName;
-            }
-        }
-
-
-        /// <summary>
-        /// Gets the user login.
-        /// </summary>
-        /// <value>
-        /// The user login.
-        /// </value>
-        private UserLogin UserLogin
-        {
-            get
-            {
-                if (object.ReferenceEquals(this.userLogin, null))
-                {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ??
-                        new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
-                }
-
-                return this.userLogin;
-            }
-        }
-
-        /// <summary>
-        /// Gets the client identifier.
-        /// </summary>
-        /// <value>
-        /// The client identifier.
-        /// </value>
-        private int ClientId
-        {
-            get
-            {
-                if (!this.clientId.HasValue)
-                {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ?
-                        (this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
-                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
-                }
-
-                return this.clientId.Value;
-            }
-        }
-
-
         /// <summary>
         /// Initializes a new instance of the <see cref="ScriptsController"/> class.
         /// Constructor to Intialize.
@@ -155,7 +60,11 @@
         /// <param name="script">Script Message.</param>
         /// <param name="configuration">Configuration.</param>
         /// <param name="connectionStringProvider">Connectionstring Provider.</param>
-        public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
+        /// <param name="hostingEnv">The hostingEnv.</param>
+        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
+        public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
         {
             this.scriptEditor = script;
             this.configKeys = configuration;
@@ -167,7 +76,7 @@
         /// </summary>
         /// <param name="scriptId">Script Id.</param>
         /// <returns>Script Record.</returns>
-        [Route("{scriptId:int}", Name = "scripts_get")]
+        [Route("{scriptId:int}", Name = "scripts_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetScript(int scriptId)
@@ -175,6 +84,7 @@
             int scriptType = this.Request.Query.TryGetValue("type", out StringValues type) ? Convert.ToInt32(type) : -1;
             string scriptModel = this.Request.Query.TryGetValue("model", out StringValues model) ? Convert.ToString(model) : string.Empty;
             Script script = this.scriptEditor.GetScript(scriptId, scriptType, scriptModel, this.UserLogin);
+            script.Options = this.CreateAccessLinks(string.Empty);
             return new OkObjectResult(script);
         }
 
@@ -183,13 +93,27 @@
         /// </summary>
         /// <param name="script">Script Message.</param>
         /// <returns>Return Script.</returns>
-        [Route("", Name = "scripts_save")]
-        [HttpPost]
+        [Route("", Name = "scripts_update")]
+        [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
         public async Task<IActionResult> SaveScript([FromBody]Script script)
         {
             Script script1 = await this.scriptEditor.SaveScript(script, this.UserLogin, this.AuthenticationToken);
             return new OkObjectResult(script);
+        }
+
+        /// <summary>
+        /// Save Scripts.
+        /// </summary>
+        /// <param name="script">Script Message.</param>
+        /// <returns>Return Script.</returns>
+        [Route("", Name = "scripts_create")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "create")]
+        public async Task<IActionResult> CreateScript([FromBody]Script script)
+        {
+            Script script1 = await this.scriptEditor.SaveScript(script, this.UserLogin, this.AuthenticationToken);
+            return new OkObjectResult(script1);
         }
 
         /// <summary>
@@ -213,11 +137,14 @@
         /// <returns>list.</returns>
         [Route("", Name = "scripteditorlist_get")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view")]
-        public ActionResult<List<Script>> GetScripts()
+        [ModuleAuthorize(permissionType: "view", SMSFunctionName = "scripts_save")]
+        public ActionResult<ScriptEditorList> GetScripts()
         {
-            List<Script> list = this.scriptEditor.GetScripts(this.UserLogin);
-            return new OkObjectResult(list);
+            ScriptEditorList scriptEditorList = new ScriptEditorList();
+            scriptEditorList.Embedded = new EditorList();
+            scriptEditorList.Embedded.List = this.scriptEditor.GetScripts(this.UserLogin);
+            scriptEditorList.Options = this.CreateAccessLinks(string.Empty);
+            return new OkObjectResult(scriptEditorList);
         }
 
     }

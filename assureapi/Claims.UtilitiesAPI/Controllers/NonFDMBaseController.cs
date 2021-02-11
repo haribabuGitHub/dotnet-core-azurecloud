@@ -1343,7 +1343,7 @@ namespace Claims.UtilitiesAPI.Controllers
                             link = new Link();
                             link.Href = CommonFunctions.FormatHref(this.Url.Link(entry.Key, null), this.configKeys, this.isHttps);
                             link.Method = httpVerb;
-                            link.Rel = httpVerb == "GET" ? Enums.RelType.FETCH.ToString() : Enums.RelType.SAVE.ToString();
+                            link.Rel = GetRel(httpVerb);
                             links.Add(link);
                         }
                     }
@@ -1356,6 +1356,28 @@ namespace Claims.UtilitiesAPI.Controllers
             }
 
             return options;
+        }
+
+        private string GetRel(string httpVerb)
+        {
+            string httpVerbValue = Enums.RelType.SAVE.ToString();
+            switch (httpVerb)
+            {
+                case "GET":
+                    httpVerbValue = Enums.RelType.FETCH.ToString();
+                    break;
+                case "POST":
+                    httpVerbValue = Enums.RelType.SAVE.ToString();
+                    break;
+                case "DELETE":
+                    httpVerbValue = Enums.RelType.DELETE.ToString();
+                    break;
+                case "CREATE":
+                    httpVerbValue = Enums.RelType.CREATE.ToString();
+                    break;
+            }
+
+            return httpVerbValue;
         }
     }
 }
