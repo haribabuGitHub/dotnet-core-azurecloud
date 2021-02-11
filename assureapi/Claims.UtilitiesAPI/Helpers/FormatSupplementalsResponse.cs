@@ -5,6 +5,7 @@
 namespace Claims.UtilitiesAPI.Helpers
 {
     using System.Collections.Generic;
+    using System.Linq;
     using Claims.UtilitiesAPI.Models.Supplements;
 
     /// <summary>
@@ -20,7 +21,7 @@ namespace Claims.UtilitiesAPI.Helpers
         public static ListSuppRow SupplementListResponse(List<Listrow> listrow)
         {
             ListSuppRow listSuppRow = new ListSuppRow();
-            listSuppRow.Listrow = listrow;
+            listSuppRow.Listrow = listrow.OrderBy(x => x.UserTableName).ToList();
             return listSuppRow;
         }
 
