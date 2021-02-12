@@ -6,6 +6,7 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Interfaces;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
@@ -173,6 +174,7 @@
         /// <returns>List of records.</returns>
         [HttpGet]
         [Route("{importtype}", Name = "Get_ImportToolErroredRecordsList")]
+        [ModuleAuthorize(permissionType: "view")]
         public async Task<IActionResult> GetErrorRecordsList(string importtype)
         {
             var records = this.dataVerificationHelper.GetErroredRecordList(this.UserLogin, this.configKeys, this.connectionStrings, importtype);
@@ -187,6 +189,7 @@
         /// <returns>List of records.</returns>
         [HttpGet]
         [Route("{importtype}/{jobid}", Name = "Get_ImportToolErroredRecords")]
+        [ModuleAuthorize(permissionType: "view")]
         public async Task<IActionResult> GetErroredRecord(string importtype, int jobid)
         {
             var records = this.dataVerificationHelper.GetErroredRecords(this.UserLogin, this.configKeys, this.connectionStrings, importtype, jobid);
@@ -200,6 +203,7 @@
         /// <returns>A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.</returns>
         [HttpPost]
         [Route("", Name = "Update_ImportToolErroredRecords")]
+        [ModuleAuthorize(permissionType: "update")]
         public async Task<IActionResult> UpdateRecords([FromBody] List<ImportTool> records)
         {
             return await Task.Run(() => this.Ok(this.dataVerificationHelper.UpdateRecords(this.UserLogin, this.configKeys, this.connectionStrings, records)));
@@ -213,6 +217,7 @@
         /// <returns>A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.</returns>
         [HttpDelete]
         [Route("{importtype}/{id}", Name = "Delete_ImportToolErroredRecords")]
+        [ModuleAuthorize(permissionType: "delete")]
         public async Task<IActionResult> DeleteRecord(string importtype, string id)
         {
             return await Task.Run(() => this.Ok(this.dataVerificationHelper.DeleteRecord(this.UserLogin, this.configKeys, this.connectionStrings, importtype, id)));
