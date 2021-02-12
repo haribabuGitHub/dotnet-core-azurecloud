@@ -1,8 +1,8 @@
 <modal-form [formName]="claimsForm" novalidate>	
 <form aria-describedby="header1">
-	<div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
+	
 
-	   <div class="row">
+	    <div class="content_wrapper card-body-main-padding">
 		<div id="header1" class="col-md-11" role="heading"
 		[attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
 
@@ -12,6 +12,11 @@
 		<h5 *ngIf="pagetitle==='systemadmintables'">{{resources | resource: 'headingSystemAdministrativeData'}} [ {{usertablename}} ]</h5>
 
 	  </div>
+	  <div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
+	   <div class="mat-tab-body-wrapper">
+	            <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+            id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+            <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
 		<div class="col-12  mb-4 card-body-right-content">
 	       <div class="card  claims-content-section card-content-align sys-content-main">
 
@@ -35,8 +40,14 @@
 	         </div>
 	       </div>
 	     </div>
+		 </div>
+		 </div>
+		 </div>
+		 
+		 
 
-	   </div>
+	   
+	 </div>
 	 </div>
 	   </form>
 </modal-form>

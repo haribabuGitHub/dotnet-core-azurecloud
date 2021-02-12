@@ -184,3 +184,17 @@
 {
   margin-top: 10px;
 }
+
+.card-body-main-padding {
+  padding: 1.2em;
+}
+
+.supplemental-card-body
+{
+  transform: none;
+}
+
+.sys-content-main {
+  height: calc(100vh - 200px);
+  overflow: auto;
+}
