@@ -216,7 +216,7 @@
         /// </summary>
         /// <param name="tableName">tableName.</param>
         /// <returns>Script Discover Model.</returns>
-        [Route("discover/{tableName}", Name = "GetScriptDiscover")]
+        [Route("{tableName}/discover", Name = "GetScriptDiscover")]
         [HttpGet]
         public IActionResult GetScriptDiscover(string tableName)
         {
@@ -236,7 +236,7 @@
         /// </summary>
         /// <param name="tableName">tableName.</param>
         /// <returns>Discover Search.</returns>
-        [Route("discover/{tableName}/search", Name = "GetTableNameProperty")]
+        [Route("{tableName}/discover/search", Name = "GetTableNameProperty")]
         [HttpGet]
         public async Task<ActionResult<List<PropertyAutoComplete>>> GetScriptDiscoverSearch(string tableName)
         {
@@ -257,7 +257,6 @@
                 propertyDict = scriptModelDiscoverList.Embedded.Property.Select((x) =>
                   new PropertyAutoComplete { DisplayText = string.Format("{0} {1}", x.Name, x.Type), Text = x.Name }).ToList();
             }
-
 
             return this.Ok(propertyDict);
         }

@@ -28,6 +28,11 @@
         private readonly IConfiguration configKeys;
 
         /// <summary>
+        /// onnectionstring Keys.
+        /// </summary>
+        private readonly ConnectionStrings connectionStringKeys;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ScriptTemplatesController"/> class.
         /// </summary>
         /// <param name="scriptTempalte">scriptTempalte.</param>
@@ -62,12 +67,6 @@
         private string dsnName = string.Empty;
 
         /// <summary>
-        /// onnectionstring Keys.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-
-        /// <summary>
         /// Gets DSNName.
         /// </summary>
         private string DSNName
@@ -83,7 +82,7 @@
                 return this.dsnName;
             }
         }
-        
+
         /// <summary>
         /// Gets UserName.
         /// </summary>
