@@ -239,6 +239,12 @@ export class IndexesComponent implements OnInit, OnChanges {
           obj.form.setErrors({ 'invalid': true });
           return false;
         }
+		
+	if (!isNaN(obj.form.value.indexName) || !isNaN(obj.form.value.indexName.charAt(0))) {
+          this.messageService.Error(this.resources.indexNameInvalidError.description);
+          obj.form.setErrors({ 'invalid': true });
+          return false;
+        }
         this.fkCreateRequest.body.IndexName = obj.form.value.indexName;
         this.fkCreateRequest.body.SysTableName = this.sysTableName;
         break;
