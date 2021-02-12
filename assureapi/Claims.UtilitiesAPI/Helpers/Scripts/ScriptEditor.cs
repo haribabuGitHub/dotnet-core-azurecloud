@@ -19,7 +19,7 @@
 
     public class ScriptEditor : IScript
     {
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
 
         // Event is the same as VB Key word, so need to use the Namespace.

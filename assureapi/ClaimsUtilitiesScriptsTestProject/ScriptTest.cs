@@ -57,11 +57,10 @@ namespace ScriptsEditorTestProject
         {
             return new ConnectionStrings()
             {
-                SessionDataSource = "Driver={SQL Server};Server=INPF0QJTDF;Database=Assure_SESSION;UID=sa;PWD=csc123@CSC;",
-                RMXSecurity = "Driver={SQL Server};Server=INPF0QJTDF;Database=Security;UID=sa;PWD=csc123@CSC;",
-                TaskManagerDataSource = "Driver={SQL Server};Server=INPF0QJTDF;Database=RMACDR_TM_UX;UID=sa;PWD=csc123@CSC;",
-                ViewDataSource = "Driver={SQL Server};Server=INPF0QJTDF;Database=Assure_VIEW;UID=sa;PWD=csc123@CSC;",
-
+                SessionDataSource = "",
+                RMXSecurity = "",
+                TaskManagerDataSource = "",
+                ViewDataSource = "",
             };
         }
 

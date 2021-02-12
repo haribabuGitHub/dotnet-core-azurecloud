@@ -23,6 +23,10 @@
 
     public class ScriptModel : IScriptModel
     {
+        /// <summary>
+        /// configKeys.
+        /// </summary>
+        private readonly IConfiguration configKeys;
 
         private enum ModelHelpType
         {
@@ -41,8 +45,11 @@
             DirectDB
         }
 
-        private IConfiguration configKeys;
+        /// <summary>
+        /// Xdoc.
+        /// </summary>
         private XDocument xDoc;
+
         /// <summary>
         /// Hosting Env.
         /// </summary>
