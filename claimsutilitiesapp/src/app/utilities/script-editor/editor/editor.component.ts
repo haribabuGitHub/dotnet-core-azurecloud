@@ -31,7 +31,7 @@ export class EditorComponent implements OnInit {
   sectionList = List<any>();
   searchValue = '';
   public modelRequest: IRequest = {
-    url: 'http://localhost/claimsapi/ScriptModels/discover/{word}/search',
+    url: '',
     methodtype: EMethod.GET
   }
   scriptEditor: ScriptEditor = {
@@ -82,6 +82,7 @@ export class EditorComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'UNDO', title: 'Back' }];
 

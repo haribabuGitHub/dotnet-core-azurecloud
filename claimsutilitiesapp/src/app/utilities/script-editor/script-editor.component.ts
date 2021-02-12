@@ -103,7 +103,7 @@ export class ScriptEditorComponent implements OnInit {
 
   selectedSection = (item: ScriptType) => {
     let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'undo');
-    this.toolbarList[index].visible = true;
+    this.toolbarList.get(index).visible = true;
     this.scriptEditor.type = -1;
     this.scriptTypeTab = false;
     this.scriptsTab = true;
@@ -203,7 +203,7 @@ export class ScriptEditorComponent implements OnInit {
 
   private backToScript = () => {
     let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'undo');
-    this.toolbarList[index].hidden = true;
+    this.toolbarList.get(index).hidden = true;
     this.currentScriptType = <ScriptType>({});
     this.scriptEditor.type = -1;
     this.scriptTypeTab = true;

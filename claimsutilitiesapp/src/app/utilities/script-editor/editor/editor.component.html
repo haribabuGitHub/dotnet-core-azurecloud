@@ -29,21 +29,16 @@
             </div>
           </mat-nav-list>
         </mat-sidenav>
-        <mat-sidenav-content style="overflow:unset;">
-          <div class="row" style="margin-left: 0;">
+        <mat-sidenav-content>
+          <div class="row">
             <div class="card h-100 card-body-padding col-md-11">
               <div class="row">
                 <div class="col-md-6">
 
                 </div>
               </div>
-              <a href="javascript:void(0);" target="_self" (click)="formatCode()" style="font-size: 50px;
-            z-index: 99999;
-            position: absolute;
-            color: #fff;
-            float: right;
-            right: 26px;">
-                <mat-icon class="material-icons left-material-icons-fdm" style="font-size: 32px;">format_align_left
+              <a href="javascript:void(0);" target="_self" (click)="formatCode()" class="format-icon">
+                <mat-icon class="material-icons left-material-icons-fdm">format_align_left
                 </mat-icon>
               </a>
               <app-code-editor #editor formControlName="scriptText" [modelRequest]="modelRequest"></app-code-editor>
@@ -109,7 +104,7 @@
   <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeTemplateDialog()">
     <div class="modal-content">
-      <div class="modal-header" style="justify-content: flex-start;">
+      <div class="modal-header">
         <dxc-claims-label id="lblActivationCode" [text]="$any(scriptTypeTemplates.get(0)).get('scriptTitle')">
         </dxc-claims-label>
       </div>
@@ -132,7 +127,7 @@
               <pre id="templateBody">{{template.get('template')}}</pre>
             </div>
           </div>
-          <div style="border-bottom: 1px solid #dee2e6;"></div>
+          <div class="line-border"></div>
         </ng-container>
       </div>
     </div>
@@ -144,7 +139,7 @@
   <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeHelpTemplateDialog()">
     <div class="modal-content">
-      <div class="modal-header" style="justify-content: flex-start;">
+      <div class="modal-header">
         <dxc-claims-label id="header" [text]="currentHelpSection.label"></dxc-claims-label>
       </div>
       <div class="modal-body">
@@ -172,7 +167,7 @@
       <b>
         <pre id="templateBody">{{helpTemplate.get('syntax')}}</pre></b>
     </div>
-    <div style="border-bottom: 1px solid #dee2e6;"></div>
+    <div class="line-border"></div>
   </ng-container>
 </ng-template>
 
@@ -206,7 +201,7 @@
         </div>
 
       </div>
-      <div style="border-bottom: 1px solid #dee2e6;"></div>
+      <div class="line-border"></div>
     </ng-container>
   </div>
 

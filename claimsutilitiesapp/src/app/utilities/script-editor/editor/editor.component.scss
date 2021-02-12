@@ -43,3 +43,12 @@
   height: 90vh !important;
   overflow-x: hidden !important;
 }
+
+.format-icon {
+  font-size: 50px;
+  z-index: 99999;
+  position: absolute;
+  color: #fff;
+  float: right;
+  right: 26px;
+}

@@ -1,4 +1,8 @@
 {
   "save": "save",
-  "SAVE": "save"
+  "SAVE": "save",
+  "UNDO": "undo",
+  "undo": "undo",
+  "create": "add",
+  "CREATE": "add"
 }

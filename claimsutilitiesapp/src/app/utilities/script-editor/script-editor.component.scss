@@ -3,7 +3,6 @@
 
 .script-card {
   max-width: 300px;
-  margin: 4px;
   cursor: pointer;
 
   &:hover {
@@ -15,4 +14,9 @@
 .example-header-image {
   background-size: cover;
 }
+
+.mat-card-header .mat-card-title{
+  font-size: 14px;
+}
+
 

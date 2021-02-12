@@ -71,7 +71,8 @@ export class ScriptEditorHelper {
       options.links.forEach(element => {
         if (element && element.rel && element.rel.toLowerCase() === 'save'
           && element.method == 'POST') {
-            toolBarOptions = toolBarOptions.push(element);
+            element.rel = 'CREATE'
+          toolBarOptions = toolBarOptions.push(element);
         }
       });
     }
@@ -141,7 +142,7 @@ export class ScriptEditorHelper {
 
   getModelProperty = (tableName: string): Observable<any> => {
     const request: IRequest = {
-      url: scriptModelsRoute.base + '/discover/' + tableName,
+      url: scriptModelsRoute.base + tableName + '/discover/',
       methodtype: EMethod.GET
     };
     return this.resource.utilityResource(request);
@@ -155,13 +156,10 @@ export class ScriptEditorHelper {
     return this.resource.utilityResource(request);
   }
 
-  // getScriptCategory = (): Observable<any> => {
-  //   const request: IRequest = {
-  //     url: scriptServiceRoute.base,
-  //     methodtype: EMethod.GET
-  //   };
-  //   return this.resource.utilityResource(request);
-  // }
+  createDiscoverAutoSearch(): string {
+    const href = scriptModelsRoute.base + '/discover/{word}/search';
+    return this.resource.createUtiltyPath(href);
+  }
 
   saveScript = (scriptEditor: ScriptEditor, action) => {
     let request: IRequest = {

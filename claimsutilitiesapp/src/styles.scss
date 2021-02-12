@@ -1276,3 +1276,12 @@ color: #499fea;
  z-index: 999 !Important;
   
 }
+
+.line-border {
+  border-bottom: 1px solid #dee2e6;
+}
+.mat-tab-body-content {
+  max-height: inherit;
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+}

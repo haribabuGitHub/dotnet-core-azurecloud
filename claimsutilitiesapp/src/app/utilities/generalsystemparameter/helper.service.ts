@@ -848,13 +848,13 @@ export class GeneralsystemparameterService {
 
     if (formgroup.controls.createClaim.value && formgroup.controls.claimLob.value == 0) {
       isValidFormObj.currentSelection = this.tabSectionFocus('claimLob', tabGroup, resources);
-      this.messageService.Error(resources.selectclaimLob.description, '','claimLob');
+      this.messageService.Error(resources.selectclaimLob.description, '', 'claimLob');
       isValidFormObj.isValidForm = false;
     }
 
     if (formgroup.controls.createClaim.value && formgroup.controls.policyLobCode.value.id <= 0) {
       isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCode', tabGroup, resources);
-      this.messageService.Error(resources.selectpolicyLobCode.description,'', 'policyLobCode');
+      this.messageService.Error(resources.selectpolicyLobCode.description, '', 'policyLobCode');
       isValidFormObj.isValidForm = false;
     }
 
@@ -999,7 +999,7 @@ export class GeneralsystemparameterService {
       case 'premonitionTPInd':
         tabGroup.selectedIndex = 4;
         selectedSectionName = 'premonitionsettingmodule';
-        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) {  return  obj.name === selectedSectionName; });
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
         break;
       case 'amaliClaimUrl':
       case 'amaliTokenUrl':
