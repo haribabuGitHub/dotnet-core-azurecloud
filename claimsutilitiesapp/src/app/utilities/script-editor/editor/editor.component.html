@@ -11,10 +11,6 @@
           <mat-icon class="material-icons left-material-icons-fdm">class</mat-icon>
           <span>{{currentModel.label}}</span>
         </h5>
-        <!-- <div class="col-md-6">
-          <span class="font-styling">Model</span>: {{scriptModel}}
-          <span class="font-styling">Type</span>: {{currentModel.title}}
-        </div> -->
       </div>
       <div class="iconPostionRght">
         <dxc-claims-toolbar [allowSearch]="false" [toolBarList]="toolbarList" (onclick)="submit($event)">
@@ -23,7 +19,7 @@
     </div>
     <div class="row">
       <mat-sidenav-container class="example-container">
-        <mat-sidenav mode="side" opened="true" class="sidenav">
+        <mat-sidenav mode="side" opened="true" class="sidenav editor-help">
           <mat-nav-list>
             <div class="editor-button-row">
               <div class="editor-flex-container">
@@ -90,7 +86,7 @@
                 </div>
               </div>
             </div>
-            <div class="card h-100 card-body-padding" style="width: 8%;margin-left: 1px; height: 100vh !important;">
+            <div class="card h-100 card-body-padding col-md-1 editor-help">
               <mat-nav-list>
                 <div class="editor-button-row">
                   <div class="editor-flex-container">
@@ -100,157 +96,10 @@
                   </div>
                 </div>
               </mat-nav-list>
-              <!-- <div class="header">
-                  <div id="header1" tabindex="" class="iconPostionLft" role="heading" [attr.aria-label]="'Templates'">
-                    <h5>Templates</h5>
-                  </div>
-                </div>
-                <ng-container *ngFor="let template of scriptTemplates">
-                  <mat-card class="script-card col-md-12" (click)="scriptTemplateSelection(template)">
-                    <mat-card-header>
-                      <div mat-card-avatar class="example-header-image">
-                        <mat-icon class="material-icons left-material-icons-fdm">table_view
-                        </mat-icon>
-                      </div>
-                      <mat-card-title>
-                        <h6>{{template.templateName}}</h6>
-                      </mat-card-title>
-                      <mat-card-subtitle>{{template.templateDescription}}</mat-card-subtitle>
-
-                    </mat-card-header>
-                    <mat-card-actions>
-                      <a href="javascript:void(0);" target="_self" (click)="expandTemplate(template)">
-                        <mat-icon class="material-icons left-material-icons-fdm" role="img" aria-hidden="true">
-                          more_horiz
-                        </mat-icon>
-                      </a>
-                    </mat-card-actions>
-                  </mat-card>
-                </ng-container> -->
             </div>
           </div>
         </mat-sidenav-content>
-
-
       </mat-sidenav-container>
-      <!-- <div class="card h-100 card-body-padding col-md-2">
-          <div class="header">
-            <div id="header1" tabindex="" class="iconPostionLft" role="heading" [attr.aria-label]="'Templates'">
-              <h5>Help</h5>
-            </div>
-          </div>
-          <ng-container *ngFor="let helpSection of scriptEditorHelp">
-            <mat-card class="script-card col-md-12" (click)="helpTemplateSelection(helpSection)"
-              style="padding: 10px; padding-bottom: 0px;">
-              <mat-card-header style="margin: 0;">
-                <mat-card-title>
-                  <h6>
-                    {{helpSection.label}}
-                  </h6>
-                </mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <div>
-                  <mat-card-subtitle>
-                    <dxc-claims-label id="lbl_createdon" [text]="helpSection.value">
-                    </dxc-claims-label>
-                  </mat-card-subtitle>
-                </div>
-              </mat-card-content>
-              <mat-card-actions>
-                <a href="javascript:void(0);" target="_self" (click)="expandHelpSection(helpSection)">
-                  <mat-icon class="material-icons left-material-icons-fdm" role="img" aria-hidden="true">more_horiz
-                  </mat-icon>
-                </a>
-              </mat-card-actions>
-            </mat-card>
-          </ng-container>
-        </div>
-        <div class="col-md-8 card h-100 card-body-padding">
-          <div class="row">
-            <div class="col-md-6">
-              <span class="font-styling">Model</span>: {{scriptModel}}
-              <span class="font-styling">Type</span>: {{currentModel.title}}
-            </div>
-          </div>
-          <a href="javascript:void(0);" target="_self" (click)="formatCode()" style="font-size: 50px;
-      z-index: 99999;
-      position: absolute;
-      color: #fff;
-      float: right;
-      right: 26px;">
-            <mat-icon class="material-icons left-material-icons-fdm" style="font-size: 32px;">format_align_left
-            </mat-icon>
-          </a>
-          <app-code-editor #editor formControlName="scriptText"></app-code-editor>
-          <div class="row">
-            <div class="col-md-3">
-              <dxc-claims-label id="lbl_author" [text]="resources | resource: 'lblAuthor'">
-              </dxc-claims-label>
-              <div>
-                <dxc-claims-textinput labelPosition="after" id="author" arialabelledby="lbl_author"
-                  formControlName="author">
-                </dxc-claims-textinput>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <dxc-claims-label id="lbl_createdon" [text]="resources | resource: 'lblCreatedon'">
-              </dxc-claims-label>
-              <div>
-                <dxc-claims-datepicker labelPosition="after" id="createdOn" arialabelledby="lbl_createdon"
-                  formControlName="createdOn">
-                </dxc-claims-datepicker>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <dxc-claims-label id="lbl_modifiedby" [text]="resources | resource: 'lblModifiedBy'">
-              </dxc-claims-label>
-              <div>
-                <dxc-claims-textinput labelPosition="after" id="modifiedBy" arialabelledby="lbl_modifiedby"
-                  formControlName="modifiedBy">
-                </dxc-claims-textinput>
-              </div>
-            </div>
-            <div class="col-md-3">
-              <dxc-claims-label id="lbl_modifiedon" [text]="resources | resource: 'lblmodifiedon'">
-              </dxc-claims-label>
-              <div>
-                <dxc-claims-datepicker labelPosition="after" id="modifiedOn" arialabelledby="lbl_modifiedon"
-                  formControlName="modifiedOn">
-                </dxc-claims-datepicker>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="card h-100 card-body-padding col-md-2 sys-content-section list-card">
-          <div class="header">
-            <div id="header1" tabindex="" class="iconPostionLft" role="heading" [attr.aria-label]="'Templates'">
-              <h5>Templates</h5>
-            </div>
-          </div>
-          <ng-container *ngFor="let template of scriptTemplates">
-            <mat-card class="script-card col-md-12" (click)="scriptTemplateSelection(template)">
-              <mat-card-header>
-                <div mat-card-avatar class="example-header-image">
-                  <mat-icon class="material-icons left-material-icons-fdm">table_view
-                  </mat-icon>
-                </div>
-                <mat-card-title>
-                  <h6>{{template.templateName}}</h6>
-                </mat-card-title>
-                <mat-card-subtitle>{{template.templateDescription}}</mat-card-subtitle>
-
-              </mat-card-header>
-              <mat-card-actions>
-                <a href="javascript:void(0);" target="_self" (click)="expandTemplate(template)">
-                  <mat-icon class="material-icons left-material-icons-fdm" role="img" aria-hidden="true">more_horiz
-                  </mat-icon>
-                </a>
-              </mat-card-actions>
-            </mat-card>
-          </ng-container>
-        </div> -->
-
     </div>
   </div>
 </modal-form>

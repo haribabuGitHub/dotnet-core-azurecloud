@@ -1,6 +1,6 @@
 ::ng-deep .CodeMirror {
   font-family: monospace;
-  height: 80vh !important;
+  height: 72vh !important;
   font-size: 1.0rem;
   color: black;
   direction: ltr;
@@ -36,4 +36,10 @@
 
 .icon-line-height {
   line-height: 2.8rem;
+}
+
+.editor-help {
+  overflow-y: auto !important;
+  height: 90vh !important;
+  overflow-x: hidden !important;
 }

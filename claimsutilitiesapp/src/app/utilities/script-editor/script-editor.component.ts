@@ -112,7 +112,7 @@ export class ScriptEditorComponent implements OnInit {
 
   modelTypeSelection = (item) => {
     let script = this.scripts.filter((x: any) => x.type === this.currentScriptType.id
-    && x.name === item.value);
+      && x.name === item.value);
     let scriptJS = fromJS(script);
     if (scriptJS && scriptJS.count() > 0) {
       const options = {
@@ -139,7 +139,7 @@ export class ScriptEditorComponent implements OnInit {
   scriptTypeSelection = (item: ScriptType) => {
     this.currentScriptType = item;
     let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'undo');
-    this.toolbarList[index].hidden = false;
+    this.toolbarList.get(index).hidden = false;
     this.scriptEditor.type = item.id;
     this.scriptTypeTab = false;
     this.modelsTab = true;
@@ -154,6 +154,8 @@ export class ScriptEditorComponent implements OnInit {
         break;
       case 'create':
       case 'CREATE':
+      case 'save':
+      case 'SAVE':
         this.scriptEditor.type = -1;
         this.scriptTypeTab = true;
         this.scriptsTab = false;
