@@ -1,3 +1,4 @@
+import { ScrollService } from './../../services/scroll.service';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material';
 import { SortModule } from './../../directives/pipes/sort/sort.module';
@@ -12,6 +13,7 @@ import { ListComponent } from './list.component';
     MatIconModule,
     SortModule
   ],
+  providers:[ScrollService],
   exports: [ListComponent]
 })
 export class ListModule {

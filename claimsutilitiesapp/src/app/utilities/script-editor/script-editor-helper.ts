@@ -66,7 +66,17 @@ export class ScriptEditorHelper {
     });
   }
 
-
+  createToolBarOptions = (options, toolBarOptions: List<any>): List<any> => {
+    if (options && options.links) {
+      options.links.forEach(element => {
+        if (element && element.rel && element.rel.toLowerCase() === 'save'
+          && element.method == 'POST') {
+            toolBarOptions = toolBarOptions.push(element);
+        }
+      });
+    }
+    return toolBarOptions;
+  }
   getSectionList = (): List<ScriptType> => {
     return List([
       { id: -1, name: 'create', label: 'Create Script', iconName: 'add' },

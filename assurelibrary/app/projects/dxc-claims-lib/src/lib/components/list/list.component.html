@@ -1,14 +1,13 @@
 <div class="card-body list-card p-1">
   <ul class="list-unstyled mb-0" role="tablist">
-    <li id="{{item.name || item.id}}" role="tab" [attr.aria-label]="item.title || item.label" class="leftMenuItem"
-      [class.highlightsection]="currentselection.name === item.name" *ngFor="let item of list  | sortBy: sortOrder: sortField"
+    <ng-container *ngFor="let item of list  | sortBy: sortOrder: sortField">
+      <li id="{{item?.name || item?.id}}" role="tab" [attr.aria-label]="item?.title || item?.label" class="leftMenuItem"
+      [class.highlightsection]="currentselection?.name === item?.name"
       (click)="selected(item)">
-      <mat-icon *ngIf="item.iconname !== '' || item.iconName !== ''" class="material-icons left-material-icons-fdm">{{item.iconname || item.iconName}}</mat-icon>
-
-      <a *ngIf="hrefContent === ''" [routerLink]='"."' [fragment]="item.name || item.id" href="javascript:void(0);" target="_self" class="btn-link-list"
-        [class.highlightext]="currentselection.name === item.name">{{item.title || item.label}}</a>
-        <a *ngIf="hrefContent !== ''" [attr.href]="'#'+item[hrefContent]" target="_self" class="btn-link-list"
-        [class.highlightext]="currentselection.name === item.name">{{item.title || item.label}}</a>
+      <mat-icon *ngIf="item?.iconname !== '' || item?.iconName !== ''" class="material-icons left-material-icons-fdm">{{item?.iconname || item?.iconName}}</mat-icon>
+      <a  href="javascript:void(0);" target="_self" class="btn-link-list"
+        [class.highlightext]="currentselection?.name === item?.name">{{item?.title || item?.label}}</a>
     </li>
+    </ng-container>
   </ul>
 </div>

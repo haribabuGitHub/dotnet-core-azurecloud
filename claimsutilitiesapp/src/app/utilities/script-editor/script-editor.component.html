@@ -112,7 +112,7 @@
 
 <ng-template #scriptTemplate let-scriptId="scriptId" let-scriptSection="scriptSection">
   <a [attr.name]="scriptSection.name"></a>
-  <div [attr.id]="scriptSection.name" style="padding-bottom: 2.5rem;">
+  <div [attr.id]="'scroll_'+scriptSection.name" style="padding-bottom: 2.5rem;">
     <h6>
       <mat-icon class="material-icons left-material-icons-fdm">
         {{scriptSection.iconName}}</mat-icon>

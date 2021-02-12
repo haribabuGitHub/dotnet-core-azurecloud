@@ -57,8 +57,7 @@ export class ScriptEditorComponent implements OnInit {
   postSaveCount = 0;
   preDeleteCount = 0;
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
-  toolbarList: Array<any> = [{ rel: 'UNDO', title: 'Back', hidden: true },
-  { rel: 'CREATE', title: 'Create', hidden: false }];
+  toolbarList: List<any> = List<any>([{ rel: 'UNDO', title: 'Back', hidden: true }]);
   hideSection = false;
   sectionList = List<any>();
 
@@ -91,30 +90,24 @@ export class ScriptEditorComponent implements OnInit {
     });
 
     this.helper.getScriptList().subscribe((response) => {
-      this.scripts = response;
-      this.validationCount = this.scriptCount(1, response);
-      this.calcCount = this.scriptCount(2, response);
-      this.initializationCount = this.scriptCount(3, response);
-      this.preSaveCount = this.scriptCount(4, response);
-      this.postSaveCount = this.scriptCount(5, response);
-      this.preDeleteCount = this.scriptCount(6, response);
+      this.scripts = response._embedded.list;
+      this.toolbarList = this.helper.createToolBarOptions(response._options, this.toolbarList);
+      this.validationCount = this.scriptCount(1, response._embedded.list);
+      this.calcCount = this.scriptCount(2, response._embedded.list);
+      this.initializationCount = this.scriptCount(3, response._embedded.list);
+      this.preSaveCount = this.scriptCount(4, response._embedded.list);
+      this.postSaveCount = this.scriptCount(5, response._embedded.list);
+      this.preDeleteCount = this.scriptCount(6, response._embedded.list);
     });
   }
 
   selectedSection = (item: ScriptType) => {
-    // this.viewportScroller.scrollToAnchor('beforedelete');
-    // window.scrollTo(0, 0)
-// debugger;
-//     var aTag = $("a[name='"+ item.name +"']");
-//     $('html,body').animate({scrollBottom: aTag.offset().top},'slow');
-
     let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'undo');
     this.toolbarList[index].visible = true;
     this.scriptEditor.type = -1;
     this.scriptTypeTab = false;
     this.scriptsTab = true;
     this.modelsTab = false;
-
   }
 
   modelTypeSelection = (item) => {
