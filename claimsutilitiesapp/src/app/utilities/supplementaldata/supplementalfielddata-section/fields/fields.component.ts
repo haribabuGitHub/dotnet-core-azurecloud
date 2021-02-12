@@ -228,16 +228,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle === 'juristables') {
       this.addRequired = false;
     }
-    this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'action'];
+    this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs','fasReportable', 'action'];
 
     this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0).subscribe((response) => {
 
       this.fieldsdata = response;
-      if (this.isFasEnabledFlag) {
-
-        this.columns.push("fasReportable");
-
-      }
 
       this.claimsForm.get('fieldType').setValue(response.group.displaycolumn[0].control[1].option);
       this.selectedfieldType.options = [...this.claimsForm.value.fieldType];
@@ -265,7 +260,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     })
     if (this.fieldsdata != undefined && this.isFasEnabledFlag) {
 
-      this.columns.push("fasReportable");
       this.upsertFields = this.upsertFields.push(this.fasReportable);
     }
 
@@ -1647,8 +1641,10 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         }
         this.enableFas();
-
-
+         if(this.crudGridComponent != null && !this.isFasEnabledFlag)
+		 {
+			 this.crudGridComponent.displayedColumns =  this.crudGridComponent.displayedColumns.filter(item => item !== 'fasReportable');
+		 }
         break;
       case EAction.BEFORESAVE:
         if (obj.data.rowId > 0) {
