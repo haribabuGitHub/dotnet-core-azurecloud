@@ -26,7 +26,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="refernceid">Assure claims ref id.</param>
         /// <param name="parenttable">Assure Claim parent table.</param>
         /// <returns>Meeting response from 360.</returns>
-        public string GetMeetingFrom360(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string refernceid, string parenttable);
+        public dynamic GetMeetingFrom360(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string refernceid, string parenttable);
 
         /// <summary>
         /// Create Meeting.
@@ -49,7 +49,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="meetinghref">Meeting Link.</param>
         /// <param name="tablename">Assure Claims table.</param>
         /// <returns>List of templates.</returns>
-        public string Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename);
+        public dynamic Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename);
 
         /// <summary>
         /// Get assure claim field list.
@@ -108,7 +108,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="configuration">configuration object.</param>
         /// <param name="connectionStrings">connections string object.</param>
         /// <returns>Template schema.</returns>
-        public string RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings);
+        public dynamic RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings);
 
 
         /// <summary>
