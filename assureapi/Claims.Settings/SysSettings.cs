@@ -1922,7 +1922,17 @@ namespace Claims.Settings
         private int m_NotifyAdjusterOption;
         private string m_DocAttachEmailBodyFormat;
         private string m_DocAttachEmailSubjectFormat;
-		
+
+        private string importToolFileLocSelection;
+        private string importToolSharedLocation;
+        private string importToolServer;
+        private string importToolUserId;
+        private string importToolPassword;
+        private string importToolFolder;
+        private string importToolStagingConnectionStr;
+        private string importToolStagingDatabase;
+        private bool enableImportTool;
+
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -5692,6 +5702,164 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
+
+        /// <summary>
+        ///Property to access m_sImportToolFileLocSelection.
+        /// </summary>
+        public string ImportToolFileLocSelection
+        {
+            get
+            {
+                try
+                {
+                    importToolFileLocSelection = (Convert.ToString(RetrieveSystemSettings("IT_FILE_LOCATION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_FILE_LOCATION")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolFileLocSelection;
+            }
+        }
+
+        /// <summary>
+        ///Property to access m_sImportToolSharedLocation.
+        /// </summary>
+        public string ImportToolSharedLocation
+        {
+            get
+            {
+                try
+                {
+                    importToolSharedLocation = (Convert.ToString(RetrieveSystemSettings("IT_SHARED_LOCATION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SHARED_LOCATION")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolSharedLocation;
+            }
+        }
+
+        /// <summary>
+        ///Property to access m_sImportToolServer.
+        /// </summary>
+        public string ImportToolServer
+        {
+            get
+            {
+                try
+                {
+                    importToolServer = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_SERVER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_SERVER")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolServer;
+            }
+        }
+
+        /// <summary>
+        ///Property to access m_sImportToolUserId.
+        /// </summary>
+        public string ImportToolUserId
+        {
+            get
+            {
+                try
+                {
+                    importToolUserId = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_USER_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_USER_ID")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolUserId;
+            }
+        }
+
+        /// <summary>
+        ///Property to access m_sImportToolPassword.
+        /// </summary>
+        public string ImportToolPassword
+        {
+            get
+            {
+                try
+                {
+                    importToolPassword = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD")) : string.Empty;
+                    if (!string.IsNullOrEmpty(importToolPassword))
+                    { importToolPassword = RMCryptography.DecryptString(importToolPassword); }
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolPassword;
+            }
+        }
+
+
+        /// <summary>
+        ///Property to access m_sImportToolFolder.
+        /// </summary>
+        public string ImportToolStagingConnectionStr
+        {
+            get
+            {
+                try
+                {
+                    importToolStagingConnectionStr = (Convert.ToString(RetrieveSystemSettings("IT_STAG_CONN"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_CONN")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolStagingConnectionStr;
+            }
+        }
+
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sImportToolFolder.
+        /// </summary>
+        public string ImportToolFolder
+        {
+            get
+            {
+                try
+                {
+                    importToolFolder = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_FOLDER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_FOLDER")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolFolder;
+            }
+        }
+
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sImportToolStagingDatabase.
+        /// </summary>
+        public string ImportToolStagingDatabase
+        {
+            get
+            {
+                try
+                {
+                    importToolStagingDatabase = (Convert.ToString(RetrieveSystemSettings("IT_STAG_DB"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_DB")) : string.Empty;
+                }
+                catch (Exception ee)
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
+                }
+                return importToolStagingDatabase;
+            }
+        }
+
 
         public string EvaluationModeTime
         {

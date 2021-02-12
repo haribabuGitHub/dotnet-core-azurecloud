@@ -378,6 +378,15 @@ namespace Claims.Application.RMUtilities
 			arrSystemFields.Add("DocAttachNotficationDefaultUser", "DOC_ATT_NTY_DLT_USR");
             arrSystemFields.Add("DocAttachEmailSubjectFormat", "DOC_ATT_EML_SUB_FMT");
             arrSystemFields.Add("DocAttachEmailBodyFormat", "DOC_ATT_EML_BDY_FMT");
+
+            arrSystemFields.Add("ImportToolFileLocSelection", "IT_FILE_LOCATION");
+            arrSystemFields.Add("ImportToolSharedLocation", "IT_SHARED_LOCATION");
+            arrSystemFields.Add("ImportToolServer", "IT_SFTP_SERVER");
+            arrSystemFields.Add("ImportToolUserId", "IT_SFTP_USER_ID");
+            arrSystemFields.Add("ImportToolPassword", "IT_SFTP_PASSWORD");
+            arrSystemFields.Add("ImportToolStagingConnectionStr", "IT_STAG_CONN");
+            arrSystemFields.Add("ImportToolFolder", "IT_SFTP_FOLDER");
+            arrSystemFields.Add("ImportToolStagingDatabase", "IT_STAG_DB");
         }
 
         /// <summary>

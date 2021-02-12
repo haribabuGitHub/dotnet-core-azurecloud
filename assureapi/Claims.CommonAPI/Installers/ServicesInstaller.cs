@@ -13,6 +13,8 @@ namespace Claims.CommonAPI.Installers
     using Claims.ResourceAPI.Resources;
 using Claims.UtilitiesAPI.Global360;
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
+	using Claims.UtilitiesAPI.Interfaces;
+    using Claims.UtilitiesAPI.Helpers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +32,7 @@ using Claims.UtilitiesAPI.Global360;
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddTransient<IResources, ResourceProvider>();
+            services.AddTransient<IDataVerificationHelper, DataVerificationHelper>();
             services.AddControllers().AddNewtonsoftJson();
             services.AddCors(options =>
             {
