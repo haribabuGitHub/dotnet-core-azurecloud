@@ -18,36 +18,37 @@
     <mat-card class="example-card matcard-list"
       *ngFor="let list of this.tableList | searchBy : 'userTableName' : this.parentFormGroup.get('query').value : 'sysTableName'">
       <mat-card-header>
-        <mat-card-title class="card-title">{{list.userTableName}}</mat-card-title>
-        <mat-card-subtitle class="card-subtitle">{{list.sysTableName}}</mat-card-subtitle>
+        <mat-card-title  id="id_{{list.userTableName}}" class="card-title">{{list.userTableName}}</mat-card-title>
+        <mat-card-subtitle id="id_{{list.sysTableName}}"  class="card-subtitle">{{list.sysTableName}}</mat-card-subtitle>
       </mat-card-header>
 
       <mat-card-actions class="cardaction">
         <div>
 
           <a name="indexes" id="indexes" class="txt-none" [routerLink]="['indexes']"
-          [matTooltip]="resources.lblIndexes.description"  [attr.aria-label]="resources.lblIndexes.description"
-          skipLocationChange="true" 
+          [matTooltip]="resources.lblIndexes.description"  attr.aria-label="{{list.userTableName + resources.lblIndexes.description}}"
+          skipLocationChange="true" attr.aria-describedby="id_{{list.sysTableName}}"
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName, 'isUpdatePermission': isUpdatePermission  }">
 
             <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-              role="img">playlist_add</mat-icon>
+              role="button">playlist_add</mat-icon>
           </a>
 
          
           <a name="fields" id="fields" class="txt-none" [routerLink]="['fields']" 
-            [matTooltip]="resources.lblFields.description"  [attr.aria-label]="resources.lblFields.description"
-			skipLocationChange="true" 
+            [matTooltip]="resources.lblFields.description"  attr.aria-label="{{list.userTableName + resources.lblFields.description}}"
+			 attr.aria-describedby="id_{{list.sysTableName}}" skipLocationChange="true"  
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName , 'isUpdatePermission': isUpdatePermission , 'isFasEnabled': isFasEnabled }">
 
 
             <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-               role="img">post_add</mat-icon>
+               role="button">post_add</mat-icon>
           </a>
-          <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  [attr.aria-label]="resources.btndeletetable.description"
+          <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  
+		  attr.aria-label="{{list.userTableName + resources.btndeletetable.description}}" attr.aria-describedby="id_{{list.sysTableName}}"
             (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative'">
             <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
-             role="img">delete</mat-icon>
+             role="button">delete</mat-icon>
           </a>
 
         </div>
