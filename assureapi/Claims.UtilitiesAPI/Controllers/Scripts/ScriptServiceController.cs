@@ -12,7 +12,10 @@
     [ApiController]
     public class ScriptServiceController : ControllerBase
     {
-        private IScriptService scriptServiceHelp;
+        /// <summary>
+        /// scriptServiceHelp.
+        /// </summary>
+        private readonly IScriptService scriptServiceHelp;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScriptServiceController"/> class.

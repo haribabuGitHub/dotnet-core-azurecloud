@@ -24,10 +24,25 @@
     [ApiController]
     public class ScriptModelsController : ControllerBase
     {
-        private IScriptModel scriptModel;
-        private IConfiguration configKeys;
-        private ConnectionStrings connectionStringKeys;
-        private IWebHostEnvironment hostingEnv;
+        /// <summary>
+        /// Script Model.
+        /// </summary>
+        private readonly IScriptModel scriptModel;
+
+        /// <summary>
+        /// Config Keys.
+        /// </summary>
+        private readonly IConfiguration configKeys;
+
+        /// <summary>
+        /// Connectionstring keys.
+        /// </summary>
+        private readonly ConnectionStrings connectionStringKeys;
+
+        /// <summary>
+        /// Hosting Env.
+        /// </summary>
+        private readonly IWebHostEnvironment hostingEnv;
 
         /// <summary>
         /// The client identifier.
@@ -176,7 +191,7 @@
         /// </summary>
         /// <param name="type">type.</param>
         /// <returns>Return Help Model.</returns>
-        [Route("helps/{type}", Name = "scriptmodel_help")]
+        [Route("{type}/helps", Name = "scriptmodel_help")]
         [HttpGet]
         public IActionResult GetScriptModelHelp(int type)
         {

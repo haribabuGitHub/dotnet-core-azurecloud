@@ -48,15 +48,6 @@ namespace ScriptsEditorTestProject
             };
         }
 
-        [Test]
-        public void ScriptModelsGet_Test()
-        {
-            ////OkObjectResult result = controller.GetScriptModels() as OkObjectResult;
-            ////ScriptEditorModelList models = result.Value as ScriptEditorModelList;
-            ////Assert.AreEqual(200, result.StatusCode);
-            ////Assert.IsNotNull(result, "the response is not ok");
-        }
-
 
         public static ConnectionStrings connectionStrings()
         {

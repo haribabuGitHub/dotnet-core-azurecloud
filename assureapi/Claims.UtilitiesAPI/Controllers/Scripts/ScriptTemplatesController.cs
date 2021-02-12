@@ -17,9 +17,22 @@
     [ApiController]
     public class ScriptTemplatesController : ControllerBase
     {
-        private IScriptTemplate scriptTemplate;
-        private IConfiguration configKeys;
+        /// <summary>
+        /// scriptTemplate.
+        /// </summary>
+        private readonly IScriptTemplate scriptTemplate;
 
+        /// <summary>
+        /// configKeys.
+        /// </summary>
+        private readonly IConfiguration configKeys;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ScriptTemplatesController"/> class.
+        /// </summary>
+        /// <param name="scriptTempalte">scriptTempalte.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
         public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration, 
             IConnectionStringProvider connectionStringProvider)
         {
@@ -51,7 +64,7 @@
         /// <summary>
         /// onnectionstring Keys.
         /// </summary>
-        private ConnectionStrings connectionStringKeys;
+        private readonly ConnectionStrings connectionStringKeys;
 
 
         /// <summary>

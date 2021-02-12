@@ -52,14 +52,6 @@ namespace ScriptsEditorTestProject
             Assert.IsNotNull(result, "the response is not ok");
         }
 
-        [Test]
-        public void ScriptsGet_Test()
-        {
-            //OkObjectResult result = controller.GetScripts() as OkObjectResult;
-            //List<Script> templates = result.Value as List<Script>;
-            //Assert.AreEqual(200, result.StatusCode);
-            //Assert.IsNotNull(result, "the response is not ok");
-        }
 
         public static ConnectionStrings connectionStrings()
         {

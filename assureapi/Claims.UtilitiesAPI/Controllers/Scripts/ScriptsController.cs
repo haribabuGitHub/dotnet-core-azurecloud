@@ -32,6 +32,11 @@
         private readonly IConfiguration configKeys;
 
         /// <summary>
+        /// connectionStringKeys.
+        /// </summary>
+        private readonly ConnectionStrings connectionStringKeys;
+
+        /// <summary>
         /// The client identifier.
         /// </summary>
         private int? clientId;
@@ -50,8 +55,7 @@
         /// The DSN name.
         /// </summary>
         private string dsnName = string.Empty;
-        private ConnectionStrings connectionStringKeys;
-        private string authToken;
+
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScriptsController"/> class.
