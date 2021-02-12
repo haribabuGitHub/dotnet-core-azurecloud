@@ -71,9 +71,15 @@ namespace ClaimsUtilitiesDataVerificationTestProject
         [Test]
         public async Task Test_GetRecords()
         {
-            List<ImportTool> records = new List<ImportTool>();
-            
-            OkObjectResult result = await controller.GetErrorRecords("FUNDS", 0) as OkObjectResult;
+            OkObjectResult result = await controller.GetErrorRecords("FUNDS") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public async Task Test_GetRecordsJobId()
+        {
+            OkObjectResult result = await controller.GetErrorRecords("FUNDS", 100) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);
         }
@@ -92,7 +98,7 @@ namespace ClaimsUtilitiesDataVerificationTestProject
         [Test]
         public async Task Test_DeleteRecords()
         {
-            OkObjectResult result = await controller.DeleteRecord("FUNDS", "a", 0) as OkObjectResult;
+            OkObjectResult result = await controller.DeleteRecord("FUNDS", "a") as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.AreEqual(0, result.Value);
         }
