@@ -774,6 +774,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
       this.dataSource.data = response._embedded[this.dataNodeName];
 			}
       this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+	  this.formControlUpdater.emit({ action: EAction.ONRENDER, data: this.dataSource.data });
     });
   }
 

@@ -278,8 +278,16 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle != 'supplementaldata') {
       this.editableColumnsArray.section.splice(1, 1);
     }
+    
+	this.enableFas();
 
-    this.enableFasSubscription = this.claimsForm.get('enableFasFlag').valueChanges.subscribe((val) => {
+  }
+
+
+  enableFas()
+  {
+	  
+	  this.enableFasSubscription = this.claimsForm.get('enableFasFlag').valueChanges.subscribe((val) => {
 
       this.helper.markFasFields(this.sysTableName, this.tabletype, val).subscribe((response) => {
         this.crudGridComponent.bindOptions(); 
@@ -287,11 +295,8 @@ export class FieldsComponent implements OnInit, OnChanges {
         this.claimsForm.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccessMsg.description);
       });
-    });
-
+    });  
   }
-
-
 
 
   ngOnChanges(changes: SimpleChanges) {
@@ -1629,6 +1634,22 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         break;
 
+      case EAction.ONRENDER:
+
+        if (this.enableFasSubscription != null) {
+          this.enableFasSubscription.unsubscribe();
+        }
+        let fasColumns = obj.data.filter((x) => (x.fasReportable == "Yes"));
+
+        if (fasColumns.length > 0 && obj.data.length === fasColumns.length) {
+
+          this.claimsForm.get('enableFasFlag').setValue(true);
+
+        }
+        this.enableFas();
+
+
+        break;
       case EAction.BEFORESAVE:
         if (obj.data.rowId > 0) {
           this.kCreateRequest.methodtype = EMethod.PUT;
