@@ -43,16 +43,26 @@
         }
 
         /// <inheritdoc/>
-        public ImportToolList<ImportTool> GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid = 0)
+        public ImportToolList<ImportTool> GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid)
         {
             List<ImportTool> records = null;
+            List<Link> links = null;
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportTool> mongoDb = new MongoDbHelper<ImportTool>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
             records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone && x.JobId == jobid);
 
+            foreach (var record in records)
+            {
+                links = new List<Link>();
+                links.Add(this.GenerateLink(configKeys, "DELETE", "DELETE", "Delete_ImportToolErroredRecords", new { importtype = importType, id = record.Id }));
+                record.Options.Links = links;
+            }
+
+            links = new List<Link>();
+            links.Add(this.GenerateLink(configKeys, "POST", "SAVE", "Update_ImportToolErroredRecords"));
             ImportToolList<ImportTool> importToolList = new ImportToolList<ImportTool>();
+            importToolList.Embedded.Options.Links = links;
             importToolList.Embedded.Records = records;
-            importToolList.Embedded.Options.Links = this.GenerateLinks(configKeys);
 
             return importToolList;
         }
@@ -61,6 +71,7 @@
         public ImportToolList<ImportToolJob> GetErroredRecordList(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType)
         {
             List<ImportToolJob> records = new List<ImportToolJob>();
+            List<Link> links = null;
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportToolJob> mongoDb = new MongoDbHelper<ImportToolJob>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
 
@@ -71,14 +82,16 @@
                 var importToolRecord = mongoDb.GetSingleRecord(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone && x.JobId == record);
                 if (!object.ReferenceEquals(importToolRecord, null))
                 {
+                    links = new List<Link>();
                     importToolRecord.DateOfExecution = Conversion.GetUIDate(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(connectionStrings.TaskManagerDataSource, "SELECT START_DTTM FROM TM_JOBS_HIST WHERE JOB_ID = " + record)), Conversion.ConvertObjToStr(userLogin.objUser.NlsCode), userLogin.ClientId, configKeys, connectionStrings);
+                    links.Add(this.GenerateLink(configKeys, "GET", "FETCH", "Get_ImportToolErroredRecords", new { importtype=importType, jobid=record }));
+                    importToolRecord.Options.Links = links;
                     records.Add(importToolRecord);
                 }
             }
 
             ImportToolList<ImportToolJob> importToolList = new ImportToolList<ImportToolJob>();
             importToolList.Embedded.Records = records;
-            importToolList.Embedded.Options.Links = this.GenerateLinks(configKeys);
 
             return importToolList;
         }
@@ -251,14 +264,15 @@
             return sysSettings.ImportToolSharedLocation;
         }
 
-        private List<Link> GenerateLinks(IConfiguration configKeys)
+        private Link GenerateLink(IConfiguration configKeys, string method, string rel, string routeName, object routeValue = null)
         {
             bool isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
-            var updateurl = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, "Update_ImportToolErroredRecords", null);
-
-            List<Link> lstLink = new List<Link>();
-
-            return lstLink;
+            var route = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, routeName, routeValue);
+            Link link = new Link();
+            link.Href = route;
+            link.Method = method;
+            link.Rel = rel;
+            return link;
         }
 
         #endregion

@@ -170,22 +170,27 @@
         /// Get records with errors.
         /// </summary>
         /// <param name="importtype">Import Type.</param>
+        /// <returns>List of records.</returns>
+        [HttpGet]
+        [Route("{importtype}", Name = "Get_ImportToolErroredRecordsList")]
+        public async Task<IActionResult> GetErrorRecordsList(string importtype)
+        {
+            var records = this.dataVerificationHelper.GetErroredRecordList(this.UserLogin, this.configKeys, this.connectionStrings, importtype);
+            return await Task.Run(() => this.Ok(records));
+        }
+
+        /// <summary>
+        /// Get records with errors.
+        /// </summary>
+        /// <param name="importtype">Import Type.</param>
         /// <param name="jobid">Job Id.</param>
         /// <returns>List of records.</returns>
         [HttpGet]
-        [Route("{importtype}/{jobid?}", Name = "Get_ImportToolErroredRecords")]
-        public async Task<IActionResult> GetErrorRecords(string importtype, int jobid = 0)
+        [Route("{importtype}/{jobid}", Name = "Get_ImportToolErroredRecords")]
+        public async Task<IActionResult> GetErroredRecord(string importtype, int jobid)
         {
-            if (jobid > 0)
-            {
-                var records = this.dataVerificationHelper.GetErroredRecords(this.UserLogin, this.configKeys, this.connectionStrings, importtype, jobid);
-                return await Task.Run(() => this.Ok(records));
-            }
-            else
-            {
-                var records = this.dataVerificationHelper.GetErroredRecordList(this.UserLogin, this.configKeys, this.connectionStrings, importtype);
-                return await Task.Run(() => this.Ok(records));
-            }
+            var records = this.dataVerificationHelper.GetErroredRecords(this.UserLogin, this.configKeys, this.connectionStrings, importtype, jobid);
+            return await Task.Run(() => this.Ok(records));
         }
 
         /// <summary>
@@ -204,13 +209,13 @@
         /// Delete records in mongodb.
         /// </summary>
         /// <param name="importtype">Import Type.</param>
-        /// <param name="record">record id.</param>
+        /// <param name="id">record id.</param>
         /// <returns>A <see cref="Task{TResult}"/> representing the result of the asynchronous operation.</returns>
         [HttpDelete]
-        [Route("{importtype}/{record}", Name = "Delete_ImportToolErroredRecords")]
-        public async Task<IActionResult> DeleteRecord(string importtype, string record)
+        [Route("{importtype}/{id}", Name = "Delete_ImportToolErroredRecords")]
+        public async Task<IActionResult> DeleteRecord(string importtype, string id)
         {
-            return await Task.Run(() => this.Ok(this.dataVerificationHelper.DeleteRecord(this.UserLogin, this.configKeys, this.connectionStrings, importtype, record)));
+            return await Task.Run(() => this.Ok(this.dataVerificationHelper.DeleteRecord(this.UserLogin, this.configKeys, this.connectionStrings, importtype, id)));
         }
     }
 }

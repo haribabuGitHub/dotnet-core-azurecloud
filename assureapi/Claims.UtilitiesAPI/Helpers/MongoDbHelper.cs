@@ -5,6 +5,7 @@
     using System.Linq;
     using System.Linq.Expressions;
     using MongoDB.Bson.Serialization;
+    using MongoDB.Bson.Serialization.Conventions;
     using MongoDB.Driver;
 
     /// <summary>
@@ -23,17 +24,12 @@
         /// <param name="database">MongoDb database.</param>
         public MongoDbHelper(string connstring, string database)
         {
-            if (!BsonClassMap.IsClassMapRegistered(typeof(T)))
-            {
-                BsonClassMap.RegisterClassMap<T>(x =>
-                {
-                    x.AutoMap();
-                    x.SetIgnoreExtraElements(true);
-                });
-            }
 
             if (object.ReferenceEquals(client, null))
             {
+                var pack = new ConventionPack();
+                pack.Add(new IgnoreExtraElementsConvention(true));
+                ConventionRegistry.Register("Solution Conventions", pack, t => true);
                 client = new MongoClient(connstring);
             }
 

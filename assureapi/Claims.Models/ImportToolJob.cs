@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using Newtonsoft.Json;
 
 namespace Claims.Models
 {
@@ -89,5 +90,15 @@ namespace Claims.Models
         /// </summary>
         [BsonIgnore]
         public string DateOfExecution { get; set; }
+
+        /// <summary>
+        /// Gets or sets the options.
+        /// </summary>
+        /// <value>
+        /// The errors.
+        /// </value>
+        [BsonIgnore]
+        [JsonProperty("_options")]
+        public Options Options { get; set; } = new Options();
     }
 }
