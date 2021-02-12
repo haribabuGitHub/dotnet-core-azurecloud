@@ -5,12 +5,13 @@
     /// <summary>
     /// ImportToolList.
     /// </summary>
-    public class ImportToolList
+    /// <typeparam name="T">Class Type.</typeparam>
+    public class ImportToolList<T>
     {
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
         [JsonProperty("_embedded")]
-        public ImportToolRecords Embedded { get; set; } = new ImportToolRecords();
+        public ImportToolRecords<T> Embedded { get; set; } = new ImportToolRecords<T>();
     }
 }

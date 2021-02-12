@@ -53,6 +53,40 @@
         }
 
         /// <summary>
+        /// Get records from mongodb.
+        /// </summary>
+        /// <param name="collection">collection to use.</param>
+        /// <param name="predicate">filter predicate.</param>
+        /// <returns>List<typeparamref name="T"/>.</returns>
+        public T GetSingleRecord(string collection, Expression<Func<T, bool>> predicate)
+        {
+            var dbcollection = this.database.GetCollection<T>(collection);
+            return dbcollection.Find(predicate).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Get distinct records (single field).
+        /// </summary>
+        /// <param name="collection">collection to use.</param>
+        /// <param name="predicate">filter predicate.</param>
+        /// <param name="field">Unique field.</param>
+        /// <param name="fieldtype">Field type.</param>
+        /// <returns>List of field records.</returns>
+        public object GetDistinctRecords(string collection, Expression<Func<T, bool>> predicate, string field, Type fieldtype)
+        {
+            var dbcollection = this.database.GetCollection<T>(collection);
+            switch (fieldtype.Name)
+            {
+                case "Int32":
+                    {
+                        return dbcollection.Distinct<int>(field, predicate).ToList();
+                    }
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Update mongodb document.
         /// </summary>
         /// <param name="collection">collection to use.</param>

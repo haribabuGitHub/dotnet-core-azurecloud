@@ -7,12 +7,13 @@
     /// <summary>
     /// ImportToolRecords.
     /// </summary>
-    public class ImportToolRecords
+    /// <typeparam name="T">Class Type.</typeparam>
+    public class ImportToolRecords<T>
     {
         /// <summary>
         /// Gets or sets Records.
         /// </summary>
-        public List<ImportTool> Records { get; set; }
+        public List<T> Records { get; set; }
 
         /// <summary>
         /// Gets or sets the options.

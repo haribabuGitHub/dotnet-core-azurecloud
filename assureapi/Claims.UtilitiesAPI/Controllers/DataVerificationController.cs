@@ -176,8 +176,16 @@
         [Route("{importtype}/{jobid?}", Name = "Get_ImportToolErroredRecords")]
         public async Task<IActionResult> GetErrorRecords(string importtype, int jobid = 0)
         {
-            var records = this.dataVerificationHelper.GetErroredRecords(this.UserLogin, this.configKeys, this.connectionStrings, importtype, jobid);
-            return await Task.Run(() => this.Ok(records));
+            if (jobid > 0)
+            {
+                var records = this.dataVerificationHelper.GetErroredRecords(this.UserLogin, this.configKeys, this.connectionStrings, importtype, jobid);
+                return await Task.Run(() => this.Ok(records));
+            }
+            else
+            {
+                var records = this.dataVerificationHelper.GetErroredRecordList(this.UserLogin, this.configKeys, this.connectionStrings, importtype);
+                return await Task.Run(() => this.Ok(records));
+            }
         }
 
         /// <summary>

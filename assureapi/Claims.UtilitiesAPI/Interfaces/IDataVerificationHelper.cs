@@ -12,7 +12,7 @@
     public interface IDataVerificationHelper
     {
         /// <summary>
-        /// Get errored records from mongodb.
+        /// Get errored records on basis of job id from mongodb.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configKeys">configKeys.</param>
@@ -20,7 +20,18 @@
         /// <param name="importType">Import type.</param>
         /// /// <param name="jobid">Job Id.</param>
         /// <returns>List of records.</returns>
-        public ImportToolList GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid = 0);
+        public ImportToolList<ImportTool> GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid);
+
+        /// <summary>
+        /// Get unique errored records list from mongodb.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configKeys">configKeys.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="importType">Import type.</param>
+        /// <returns>List of records.</returns>
+        public ImportToolList<ImportToolJob> GetErroredRecordList(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType);
+
 
         /// <summary>
         /// Update records in mongodb.

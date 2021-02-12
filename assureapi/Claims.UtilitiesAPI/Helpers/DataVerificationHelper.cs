@@ -43,21 +43,40 @@
         }
 
         /// <inheritdoc/>
-        public ImportToolList GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid = 0)
+        public ImportToolList<ImportTool> GetErroredRecords(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType, int jobid = 0)
         {
             List<ImportTool> records = null;
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportTool> mongoDb = new MongoDbHelper<ImportTool>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
-            if (jobid > 0)
+            records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone && x.JobId == jobid);
+
+            ImportToolList<ImportTool> importToolList = new ImportToolList<ImportTool>();
+            importToolList.Embedded.Records = records;
+            importToolList.Embedded.Options.Links = this.GenerateLinks(configKeys);
+
+            return importToolList;
+        }
+
+        /// <inheritdoc/>
+        public ImportToolList<ImportToolJob> GetErroredRecordList(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStrings, string importType)
+        {
+            List<ImportToolJob> records = new List<ImportToolJob>();
+            SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
+            MongoDbHelper<ImportToolJob> mongoDb = new MongoDbHelper<ImportToolJob>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
+
+            var distinctRecords = (List<int>)mongoDb.GetDistinctRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone, "JobId", typeof(int));
+
+            foreach (var record in distinctRecords)
             {
-                records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone && x.JobId == jobid);
-            }
-            else
-            {
-                records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone);
+                var importToolRecord = mongoDb.GetSingleRecord(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && !x.ValidationDone && x.JobId == record);
+                if (!object.ReferenceEquals(importToolRecord, null))
+                {
+                    importToolRecord.DateOfExecution = Conversion.GetUIDate(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(connectionStrings.TaskManagerDataSource, "SELECT START_DTTM FROM TM_JOBS_HIST WHERE JOB_ID = " + record)), Conversion.ConvertObjToStr(userLogin.objUser.NlsCode), userLogin.ClientId, configKeys, connectionStrings);
+                    records.Add(importToolRecord);
+                }
             }
 
-            ImportToolList importToolList = new ImportToolList();
+            ImportToolList<ImportToolJob> importToolList = new ImportToolList<ImportToolJob>();
             importToolList.Embedded.Records = records;
             importToolList.Embedded.Options.Links = this.GenerateLinks(configKeys);
 
@@ -238,12 +257,6 @@
             var updateurl = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, "Update_ImportToolErroredRecords", null);
 
             List<Link> lstLink = new List<Link>();
-            lstLink.Add(new Link()
-            {
-                Href = CommonFunctions.FormatHref(updateurl, configKeys, isHttps),
-                Method = "POST",
-                Rel = "SAVE",
-            });
 
             return lstLink;
         }
