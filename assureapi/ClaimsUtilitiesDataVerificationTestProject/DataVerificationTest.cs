@@ -71,7 +71,7 @@ namespace ClaimsUtilitiesDataVerificationTestProject
         [Test]
         public async Task Test_GetRecords()
         {
-            OkObjectResult result = await controller.GetErrorRecords("FUNDS") as OkObjectResult;
+            OkObjectResult result = await controller.GetErrorRecordsList("FUNDS") as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);
         }
@@ -79,7 +79,7 @@ namespace ClaimsUtilitiesDataVerificationTestProject
         [Test]
         public async Task Test_GetRecordsJobId()
         {
-            OkObjectResult result = await controller.GetErrorRecords("FUNDS", 100) as OkObjectResult;
+            OkObjectResult result = await controller.GetErroredRecord("FUNDS", 100) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);
         }
