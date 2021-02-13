@@ -22,7 +22,7 @@
   min-width: 1px;
   min-height: 1px;
   height: 100vh;
-  top: calc(100% - -3px);
+  top: calc(100% - 1px);
   left: 10px !important;
   // height: 308px;
   width: 98%;
@@ -370,4 +370,15 @@
 .menuclose :hover{
   color: #fff;
   text-decoration-line: none;
+}
+
+.menu-arrow-up
+{
+  width: 13px;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 12px solid #232f3e!Important;
+  position: absolute;
+  bottom: -3px;
+  right: 8px;
 }
