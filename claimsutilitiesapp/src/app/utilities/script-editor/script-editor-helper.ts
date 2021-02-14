@@ -1,11 +1,12 @@
 import { CategoryItem } from './script-editor-helper';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { ScriptEditor } from './script-editor.component';
-import { List } from 'immutable';
+import { List, } from 'immutable';
 import { Observable, BehaviorSubject, AsyncSubject } from 'rxjs';
 import {
   ResourceRequestService, EMethod, scriptEditorRoute, scriptServiceRoute, scriptModelsRoute, scriptEditorTemplateRoute,
-  IRequest
+  IRequest,
+  baseResourcePath
 } from 'dxc-claims-lib';
 import { Injectable } from '@angular/core';
 import { METHODS } from 'http';
@@ -44,9 +45,12 @@ export enum Category {
   property = 'property'
 }
 
+const toolbarList: List<any> = List<any>([{ rel: 'UNDO', title: 'Back', hidden: true }]);
+
 @Injectable()
 export class ScriptEditorHelper {
   editorForm: FormGroup;
+  scriptListResources: { [key: string]: { description: string, type: string } } = {};
   private modelList: BehaviorSubject<[]>;
   constructor(private resource: ResourceRequestService, private fb: FormBuilder) {
     this.modelList = new BehaviorSubject<[]>([]);
@@ -67,33 +71,61 @@ export class ScriptEditorHelper {
   }
 
   createToolBarOptions = (options, toolBarOptions: List<any>): List<any> => {
+    toolBarOptions = List([{ rel: 'UNDO', title: 'Back', hidden: true }]);
     if (options && options.links) {
       options.links.forEach(element => {
         if (element && element.rel && element.rel.toLowerCase() === 'save'
           && element.method == 'POST') {
-            element.rel = 'CREATE'
+          element.rel = 'CREATE'
           toolBarOptions = toolBarOptions.push(element);
         }
       });
     }
     return toolBarOptions;
   }
+
+  setResource = (resources: { [key: string]: { description: string, type: string } }) => {
+    this.scriptListResources = resources;
+  }
+
   getSectionList = (): List<ScriptType> => {
     return List([
-      { id: -1, name: 'create', label: 'Create Script', iconName: 'add' },
-      { id: 1, name: 'validation', label: 'Validation', iconName: 'integration_instructions' },
-      { id: 2, name: 'calculation', label: 'Calculation', iconName: 'calculate' },
-      { id: 3, name: 'initialization', label: 'Initialization', iconName: 'settings_input_svideo' },
-      { id: 4, name: 'beforesave', label: 'Before Save', iconName: 'turned_in' },
-      { id: 5, name: 'aftersave', label: 'After Save', iconName: 'turned_in_not' },
-      { id: 6, name: 'beforedelete', label: 'Before Delete', iconName: 'delete_outline' }
+      { id: -1, name: 'create', label: this.scriptListResources.createscript.description, iconName: 'add' },
+      { id: 1, name: 'validation', label: this.scriptListResources.validation.description, iconName: 'integration_instructions' },
+      { id: 2, name: 'calculation', label: this.scriptListResources.calculation.description, iconName: 'calculate' },
+      { id: 3, name: 'initialization', label: this.scriptListResources.initialization.description, iconName: 'settings_input_svideo' },
+      { id: 4, name: 'beforesave', label: this.scriptListResources.beforesave.description, iconName: 'turned_in' },
+      { id: 5, name: 'aftersave', label: this.scriptListResources.aftersave.description, iconName: 'turned_in_not' },
+      { id: 6, name: 'beforedelete', label: this.scriptListResources.beforedelete.description, iconName: 'delete_outline' }
     ]);
+  }
+
+  getPageResource = (pageId: number):
+    Observable<{
+      _embedded: {
+        pageResources:
+        { [key: string]: { description: string, type: string } }
+      }
+    }> => {
+    const _request: IRequest = {
+      url: baseResourcePath.replace('{pageid}', pageId.toString()),
+      methodtype: EMethod.GET
+    }
+    return this.resource.multiLingualResource(_request)
   }
 
   getScriptModels = (): Observable<any> => {
     const request: IRequest = {
       url: scriptModelsRoute.base,
       methodtype: EMethod.GET
+    };
+    return this.resource.utilityResource(request);
+  }
+
+  deleteScript = (script: ScriptEditor): Observable<any> => {
+    const request: IRequest = {
+      url: scriptEditorRoute.base + '/' + script.scriptId,
+      methodtype: EMethod.DELETE
     };
     return this.resource.utilityResource(request);
   }

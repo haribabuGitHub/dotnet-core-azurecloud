@@ -2,7 +2,7 @@
   <item>
     <name>getshortcode</name>
 	<type>1</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Riskmaster.Settings.SysParms.GetShortCode returns the SHORT_CODE for a particular CODE_ID in the CODES table.
 		<br/> iCode CODE_ID for which the SHORT_CODE return.	
 	</description>
@@ -13,7 +13,7 @@
     <item>
     <name>setglobalstroage</name>
 	<type>2</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Allocates (if necessary) and sets a global value with the name sItemName and the value vValue. <br/> 
 		The name should be in string/text format but the value may be any data type 
 		(although it is stored internally as a string). 
@@ -28,7 +28,7 @@
     <item>
     <name>getglobalstroage</name>
 	<type>2</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Retrieves a global value with the name sItemName. If no global value exists with that name, an empty string (“”) is returned. 
 		Values are always returned in string format.
 		Example:
@@ -41,7 +41,7 @@
      <item>
     <name>deleteglobalstroage</name>
 	<type>2</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Deletes a global value with the name sItemName.
 	
 		Example:
@@ -54,7 +54,7 @@
   <item>
     <name>getcodeinfo</name>
 	<type>1</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		 Riskmaster.Settings.SysParms.GetCodeInfo returns the SHORT_CODE, CODE_DESC
         for a particular CODE_ID in the CODES,CODES_TEXT table.
 	</description>
@@ -65,7 +65,7 @@
    <item>
     <name>gettablename</name>
 	<type>1</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		 Riskmaster.Settings.SysParms.GetCodeInfo returns the SHORT_CODE, CODE_DESC
 		 for a particular CODE_ID in the CODES,CODES_TEXT table. 
 		"p_iCode" CODE_ID for which the SHORT_CODE, CODE_DESC is required.
@@ -79,7 +79,7 @@
   <item>
     <name>gettablename</name>
 	<type>1</type>
-	<description nlscode="1033">
+	<description langcode="1033">
         The data of the parent of the entity record specified by the given EntityID (lEntityID parameter). 
 		The lLevelID parameter specifies the level of the org. hierarchy that the parent resides at:
 		 1012 -> Department
@@ -97,7 +97,7 @@
   </item>
   <item>
     <name>createdatamodelobject</name>
-	<description nlscode="1033">
+	<description langcode="1033">
 		DataModel Access: Load Model
 	</description>
 	<type>3</type>
@@ -110,7 +110,7 @@
   </item>
   <item>
     <name>getparentobject</name>
-	<description nlscode="1033">
+	<description langcode="1033">
 		DataModel Access: Load Parent
 	</description>
     <type>3</type>
@@ -123,7 +123,7 @@
   <item>
     <name>getchildobject</name>
 	<type>3</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		DataModel Access: Load Child
 	</description>
     <syntax>
@@ -139,7 +139,7 @@
   <item>
     <name>fetchupdaterecord</name>
 	<type>3</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		DataModel Access: Fetch Record.
 	</description>
     <syntax>
@@ -161,7 +161,7 @@
   <item>
     <name>accesstosupplemntalfields</name>
 	<type>4</type>
-	<description  nlscode="1033">
+	<description  langcode="1033">
 		Supplementals Field Access
 	</description>
     <syntax>
@@ -178,7 +178,7 @@
   <item>
     <name>accesstodbread</name>
 	<type>3</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Direct DB: Fetch Record.
 	</description>
     <syntax>
@@ -193,7 +193,7 @@
   <item>
     <name>accesstodbupdate</name>
 	<type>3</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Direct DB: Update Record.
 	</description>
     <syntax>
@@ -208,7 +208,7 @@
   <item>
     <name>getdbdateformat</name>
 	<type>5</type>
-	<description nlscode="1033">
+	<description langcode="1033">
        This method will convert a valid date string in the specified date format		
        "p_sDataValue" Valid date string that will be formatted.
        "p_sFormat" The format in which the date string will be converted.
@@ -222,7 +222,7 @@
   <item>
     <name>getdbtimeformat</name>
 	<type>5</type>
-	<description nlscode="1033">
+	<description langcode="1033">
 		This method will return a valid time in the specified format.
         "p_sDataValue" A valid date time string that will be formatted.	
         "p_sFormat" The format in which the time part will be converted.
@@ -235,7 +235,7 @@
   </item>
   <item>
     <name>getcurrencyformat</name>
-	<description nlscode="1033">
+	<description langcode="1033">
 		Provides string formatting for currency
         "dblCurrency" double containing the amount to be formatted as currency.
         currency format specific to the current server Globalization settings.

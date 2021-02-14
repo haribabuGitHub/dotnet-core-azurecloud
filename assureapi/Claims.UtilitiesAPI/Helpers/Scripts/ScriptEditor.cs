@@ -167,6 +167,11 @@ End Sub";
             return script;
         }
 
+        /// <summary>
+        /// Get Scripts.
+        /// </summary>
+        /// <param name="userLogin">userLogin</param>
+        /// <returns>GetScripts.</returns>
         public List<Script> GetScripts(UserLogin userLogin)
         {
             List<Script> scriptList = null;
@@ -200,7 +205,7 @@ End Sub";
                         {
                             script.ModifiedOn = description[3];
                         }
-
+                        script.Options.Links = this.CreateAccessLinks(string.Empty);
                         scriptList.Add(script);
                     }
                 }

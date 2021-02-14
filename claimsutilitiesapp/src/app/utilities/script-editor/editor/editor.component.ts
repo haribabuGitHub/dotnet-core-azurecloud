@@ -44,13 +44,7 @@ export class EditorComponent implements OnInit {
   isCloseVisible = true;
   scriptModel: string;
   currentModel: ScriptType = <ScriptType>{};
-  resources: { [key: string]: { description: string, type: string } } =
-    {
-      lblAuthor: { description: 'Author', type: '2' }, lblCreatedon:
-        { description: 'Created on', type: '2' },
-      lblModifiedBy: { description: 'Modified By', type: '2' },
-      lblmodifiedon: { description: 'Modified on', type: '2' }
-    };
+  resources: { [key: string]: { description: string, type: string } } = {};
   scriptId: number;
   scriptTemplates = List<Template>();
   scriptTypeTemplates = List<Template>();
@@ -60,7 +54,7 @@ export class EditorComponent implements OnInit {
   helpModelTemplates: List<ScriptModelDetail>;
   isTemplateExpanded = false;
   isHelpExpanded = false;
-  modelsV = [{label: 'ee', value: 2}];
+  modelsV = [{ label: 'ee', value: 2 }];
   editorForm: FormGroup;
   categoryItems: Array<CategoryItem> = [];
   currentHelpSection: CategoryItem = {} as CategoryItem;
@@ -85,7 +79,9 @@ export class EditorComponent implements OnInit {
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'UNDO', title: 'Back' }];
-
+    this.helper.getPageResource(19011).subscribe((response) => {
+      this.resources = response._embedded.pageResources;
+    });
     this.helper.getScriptTemplates().subscribe((response) => {
       this.scriptTemplates = response;
 
@@ -193,7 +189,8 @@ export class EditorComponent implements OnInit {
   private backToScript = () => {
     const url = '../../../scripteditor';
     this.router.navigate([url], {
-      relativeTo: this.route
+      relativeTo: this.route,
+      skipLocationChange: true
     });
   }
 

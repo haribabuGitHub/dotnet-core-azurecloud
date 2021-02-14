@@ -21,6 +21,9 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
+    /// <summary>
+    /// Script Model.
+    /// </summary>
     public class ScriptModel : IScriptModel
     {
         /// <summary>
@@ -36,13 +39,7 @@
             Supplemental,
             General,
             Debug,
-            Property
-        }
-
-        private enum ModelDBType
-        {
-            DataModel = 8,
-            DirectDB
+            Property,
         }
 
         /// <summary>
@@ -69,14 +66,14 @@
             ScriptEditorModelHelpList helpItems = new ScriptEditorModelHelpList();
             helpItems.Embedded = new EditorModelHelpList();
             helpItems.Embedded.Helps = new List<ScriptEditorModel>();
-            var parentNode = this.ScriptHelperDoc.Descendants("item").ToList();
+            ////var parentNode = this.ScriptHelperDoc.Descendants("item").ToList();
             ScriptEditorModel helpItem = new ScriptEditorModel
             {
                 Name = "db",
                 Value = ModelHelpType.DB.ToString(),
-                Label = GetModelLabel(ModelHelpType.DB),
+                Label = this.GetModelLabel(ModelHelpType.DB),
                 IconName = "storage",
-                Type = (int)ModelHelpType.DB
+                Type = (int)ModelHelpType.DB,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
@@ -85,9 +82,9 @@
             {
                 Name = "general",
                 Value = ModelHelpType.General.ToString(),
-                Label = GetModelLabel(ModelHelpType.General),
+                Label = this.GetModelLabel(ModelHelpType.General),
                 IconName = "line_style",
-                Type = (int)ModelHelpType.General
+                Type = (int)ModelHelpType.General,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
@@ -96,9 +93,9 @@
             {
                 Name = "property",
                 Value = ModelHelpType.Property.ToString(),
-                Label = GetModelLabel(ModelHelpType.Property),
+                Label = this.GetModelLabel(ModelHelpType.Property),
                 IconName = "nfc",
-                Type = (int)ModelHelpType.Property
+                Type = (int)ModelHelpType.Property,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
@@ -107,9 +104,9 @@
             {
                 Name = "debug",
                 Value = ModelHelpType.Debug.ToString(),
-                Label = GetModelLabel(ModelHelpType.Debug),
+                Label = this.GetModelLabel(ModelHelpType.Debug),
                 IconName = "dns",
-                Type = (int)ModelHelpType.Debug
+                Type = (int)ModelHelpType.Debug,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
@@ -118,9 +115,9 @@
             {
                 Name = "globalstroage",
                 Value = ModelHelpType.GlobalStroage.ToString(),
-                Label = GetModelLabel(ModelHelpType.GlobalStroage),
+                Label = this.GetModelLabel(ModelHelpType.GlobalStroage),
                 IconName = "dns",
-                Type = (int)ModelHelpType.GlobalStroage
+                Type = (int)ModelHelpType.GlobalStroage,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
@@ -128,9 +125,9 @@
             {
                 Name = "lookup",
                 Value = ModelHelpType.Lookup.ToString(),
-                Label = GetModelLabel(ModelHelpType.Lookup),
+                Label = this.GetModelLabel(ModelHelpType.Lookup),
                 IconName = "plagiarism",
-                Type = (int)ModelHelpType.Lookup
+                Type = (int)ModelHelpType.Lookup,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
@@ -138,15 +135,14 @@
             {
                 Name = "supplemental",
                 Value = ModelHelpType.Supplemental.ToString(),
-                Label = GetModelLabel(ModelHelpType.Supplemental),
+                Label = this.GetModelLabel(ModelHelpType.Supplemental),
                 IconName = "text_fields",
-                Type = (int)ModelHelpType.Supplemental
+                Type = (int)ModelHelpType.Supplemental,
             };
 
             helpItems.Embedded.Helps.Add(helpItem);
 
             helpItems.Embedded.Helps = helpItems.Embedded.Helps.OrderBy((x) => x.Label).ToList();
-
 
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             helpItems.Links = Utility.GetNavigationLinks(requestParams, 0, helpItems.Embedded.Helps.Count(),
@@ -254,6 +250,9 @@
             return scriptEditorModelList;
         }
 
+        /// <summary>
+        /// Gets script Helper Doc.
+        /// </summary>
         private XDocument ScriptHelperDoc
         {
             get

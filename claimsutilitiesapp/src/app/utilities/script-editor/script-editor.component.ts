@@ -1,12 +1,11 @@
 import { Router, ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
-import { ResizeService, scriptEditorRoute, ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
+import { ResizeService, scriptEditorRoute, ConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-claims-lib';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { ScriptEditorHelper } from './script-editor-helper';
 import { Component, OnInit } from '@angular/core';
 import { fromJS, List } from 'immutable';
 import { AsyncSubject } from 'rxjs';
-import { ViewportScroller } from '@angular/common';
 export interface ScriptEditor {
   scriptId: number;
   type: number;
@@ -47,6 +46,7 @@ export class ScriptEditorComponent implements OnInit {
   currentScriptType: ScriptType;
   private modelList: AsyncSubject<[]>;
   size;
+  resources: { [key: string]: { description: string, type: string } } = {};
   scriptTypeTab = false;
   modelsTab = false;
   scriptsTab = true;
@@ -63,7 +63,7 @@ export class ScriptEditorComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private router: Router,
     private route: ActivatedRoute,
-    private viewportScroller: ViewportScroller,
+    private messageService: MessageService,
     private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService,
     private helper: ScriptEditorHelper, private resizeSvc: ResizeService) {
@@ -79,26 +79,20 @@ export class ScriptEditorComponent implements OnInit {
           this.hideSection = true;
         }
       });
+      this.helper.getPageResource(19010).subscribe((response: any) => {
+        this.resources = response._embedded.pageResources;
+        this.helper.setResource(this.resources);
+        this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
+      });
+
   }
 
   ngOnInit() {
-    this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
-
     this.helper.getScriptModels().subscribe((response: any) => {
       this.models = response._embedded.models;
       this.helper.setModel$(<[]>response._embedded.models);
     });
-
-    this.helper.getScriptList().subscribe((response) => {
-      this.scripts = response._embedded.list;
-      this.toolbarList = this.helper.createToolBarOptions(response._options, this.toolbarList);
-      this.validationCount = this.scriptCount(1, response._embedded.list);
-      this.calcCount = this.scriptCount(2, response._embedded.list);
-      this.initializationCount = this.scriptCount(3, response._embedded.list);
-      this.preSaveCount = this.scriptCount(4, response._embedded.list);
-      this.postSaveCount = this.scriptCount(5, response._embedded.list);
-      this.preDeleteCount = this.scriptCount(6, response._embedded.list);
-    });
+    this.loadScriptList();
   }
 
   selectedSection = (item: ScriptType) => {
@@ -179,6 +173,38 @@ export class ScriptEditorComponent implements OnInit {
     this.hideSection = !this.hideSection;
   }
 
+  deleteScript = (script) => {
+    const options = {
+      title: this.config.configservice.Resource.confirmation,
+      message: this.config.configservice.Resource.confirmDeleteMsg,
+      cancelText: this.config.configservice.Resource.cancelButtonText,
+      confirmText: this.config.configservice.Resource.okayButtonText,
+      dialogwidth: '60vw'
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe((response) => {
+      if (response) {
+        this.helper.deleteScript(script).subscribe((response) => {
+          this.messageService.Success("Deleted Successfully");
+          this.loadScriptList();
+        })
+      }
+    })
+  }
+
+  private loadScriptList() {
+    this.helper.getScriptList().subscribe((response) => {
+      this.scripts = response._embedded.list;
+      this.toolbarList = this.helper.createToolBarOptions(response._options, this.toolbarList);
+      this.validationCount = this.scriptCount(1, response._embedded.list);
+      this.calcCount = this.scriptCount(2, response._embedded.list);
+      this.initializationCount = this.scriptCount(3, response._embedded.list);
+      this.preSaveCount = this.scriptCount(4, response._embedded.list);
+      this.postSaveCount = this.scriptCount(5, response._embedded.list);
+      this.preDeleteCount = this.scriptCount(6, response._embedded.list);
+    });
+
+  }
   private navigateToCreate = (item) => {
     this.router.navigate(['../script/-1'], {
       relativeTo: this.route, queryParams:
