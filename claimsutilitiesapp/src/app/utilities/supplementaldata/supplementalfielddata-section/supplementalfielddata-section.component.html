@@ -27,7 +27,7 @@
 
           <a name="indexes" id="indexes" class="txt-none" [routerLink]="['indexes']"
           [matTooltip]="resources.lblIndexes.description"  attr.aria-label="{{list.userTableName + resources.lblIndexes.description}}"
-          skipLocationChange="true" attr.aria-describedby="id_{{list.sysTableName}}"
+          attr.aria-describedby="id_{{list.sysTableName}}" skipLocationChange="true"
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName, 'isUpdatePermission': isUpdatePermission  }">
 
             <mat-icon class="material-icons material-icons-clr material-icons-content-main"

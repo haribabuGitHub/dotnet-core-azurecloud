@@ -230,7 +230,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
     this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs','fasReportable', 'action'];
 
-    this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0).subscribe((response) => {
+    this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0, this.pagetitle).subscribe((response) => {
 
       this.fieldsdata = response;
 
@@ -264,12 +264,12 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
 
 
-    this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName));
+    this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}',this.pagetitle).replace('{tablename}', this.sysTableName));
     this.kCreateRequest.url = this.kCreateRequest.url.replace('{type}', this.tabletype);
     this.kCreateRequest.body = this.fieldsdata;
-    this.kSourceRquest.url = this.helper.getUtilityPath(fieldListUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName));
+    this.kSourceRquest.url = this.helper.getUtilityPath(fieldListUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
 
-    if (this.pagetitle != 'supplementaldata') {
+    if (this.pagetitle != 'supplementaltables') {
       this.editableColumnsArray.section.splice(1, 1);
     }
     
@@ -853,7 +853,7 @@ export class FieldsComponent implements OnInit, OnChanges {
  if(this.claimsForm.dirty)
  {
 
-  this.helper.saveSupplementals(this.sysTableName, this.tabletype).subscribe((response) => {
+    this.helper.saveSupplementals(this.sysTableName, this.tabletype, this.pagetitle).subscribe((response) => {
     if (response !== undefined && response !== null &&
       response.msgStatus !== undefined) {
       this.claimsForm.markAsPristine(); 
@@ -975,7 +975,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -996,7 +996,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = false;
             codelookupType.get(0).disabled = false;
@@ -1017,7 +1017,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1038,7 +1038,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1059,7 +1059,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1080,7 +1080,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1101,7 +1101,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1122,7 +1122,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1143,7 +1143,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1164,7 +1164,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1185,7 +1185,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1206,7 +1206,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1227,7 +1227,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1248,7 +1248,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1269,7 +1269,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1290,7 +1290,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1311,7 +1311,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1332,7 +1332,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1353,7 +1353,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1374,7 +1374,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = false;
           inputFormat.get(0).disabled = false;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1395,7 +1395,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1416,7 +1416,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1437,7 +1437,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1458,7 +1458,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1479,7 +1479,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1500,7 +1500,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1522,7 +1522,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).disabled = true;
           patternType.get(0).disabled = true;
           inputFormat.get(0).disabled = true;
-          if (this.pagetitle === 'supplementaldata') {
+          if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).disabled = false;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = false;
@@ -1649,7 +1649,7 @@ export class FieldsComponent implements OnInit, OnChanges {
       case EAction.BEFORESAVE:
         if (obj.data.rowId > 0) {
           this.kCreateRequest.methodtype = EMethod.PUT;
-          this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName).replace('{controlId}', obj.data.rowId));
+          this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName).replace('{controlId}', obj.data.rowId));
 
         }
         else {
@@ -1669,14 +1669,14 @@ export class FieldsComponent implements OnInit, OnChanges {
         obj.data.required = obj.data.required ? 'True' : 'False';
         obj.data.delete = obj.data.delete ? 'True' : 'False';
         obj.data.fasReportable = obj.data.fasReportable ? 'Yes' : 'No';
-        if (this.pagetitle != 'supplementaldata') {
+        if (this.pagetitle != 'supplementaltables') {
           this.editableColumnsArray.section.splice(1, 1);
         }
 
 
         if (obj.data.rowId > 0) {
 
-          this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, obj.data.rowId).subscribe((response) => {
+          this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, obj.data.rowId, this.pagetitle).subscribe((response) => {
 
             this.fieldsdata = response;
           });

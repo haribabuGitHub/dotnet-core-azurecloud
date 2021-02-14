@@ -63,14 +63,14 @@ export class SupplementalDataService {
     };
 
     if (title === 'jurisdictional') {
-      _request.url += '/juristables';
+      _request.url = 'juristables';
     }
     if (title === 'administrative') {
-      _request.url += '/admintables';
+      _request.url = 'admintables';
     }
 
     if (title === 'sadministrative') {
-      _request.url += '/systemadmintables?IsSystemTable=true';
+      _request.url = 'systemadmintables';
     }
     return this._reqResource.utilityResource(_request);
   }
@@ -79,7 +79,7 @@ export class SupplementalDataService {
   deleterAdminTable(usertable, systable): Observable<any> {
     const _request: IRequest = {
 
-      url: 'supplementaltables/admintrackingtables/' + usertable + '/' + systable,
+      url: 'admintables/' + usertable + '/' + systable,
 
       methodtype: EMethod.DELETE
     };
@@ -91,9 +91,9 @@ export class SupplementalDataService {
     return this._reqResource.createUtiltyPath(href);
   }
 
-  getFieldData(tablename, controlId): Observable<any> {
+  getFieldData(tablename, controlId, title): Observable<any> {
     const _request: IRequest = {
-      url: 'supplementaltables/' + tablename + '/controls/' + controlId,
+      url: title + '/' + tablename + '/controls/' + controlId,
       methodtype: EMethod.GET
 
     };
@@ -138,18 +138,21 @@ export class SupplementalDataService {
     return this._reqResource.createEnitiyPath(href);
   }
 
-  saveSupplementals(tablename, tabletype): Observable<any> {
+  saveSupplementals(tablename, tabletype, title): Observable<any> {
     const _request: IRequest = {
       url: 'supplementaltables/tables/' + tablename + '/tabletype/' + tabletype + '/powerview',
       methodtype: EMethod.POST
 
     };
+    if (title != 'supplementaltables') {
+      _request.url = title + '/' + tablename + '/powerview';
+    }
     return this._reqResource.utilityResource(_request);
   }
 
   addTables(tabledetails, type): Observable<any> {
     const _request: IRequest = {
-      url: 'supplementaltables/tabletype/' + type + '/tables',
+      url: 'admintables',
       methodtype: EMethod.POST,
       body: tabledetails
     };

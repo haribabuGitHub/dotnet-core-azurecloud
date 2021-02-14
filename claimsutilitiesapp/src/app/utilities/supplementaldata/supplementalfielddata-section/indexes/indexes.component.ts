@@ -119,8 +119,8 @@ export class IndexesComponent implements OnInit, OnChanges {
 
     })
     
-    this.fkCreateRequest.url = this.helper.getUtilityPath(indexCreateUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName));
-    this.fkSourceRquest.url = this.helper.getUtilityPath(indexListUrl.replace('{formname}', 'supplementaltables').replace('{tablename}', this.sysTableName));
+    this.fkCreateRequest.url = this.helper.getUtilityPath(indexCreateUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
+    this.fkSourceRquest.url = this.helper.getUtilityPath(indexListUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
   
   }
 
