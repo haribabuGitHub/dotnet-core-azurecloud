@@ -10,6 +10,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Global360;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Models.Global360;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
@@ -137,8 +138,9 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="meeting">Input object.</param>
         /// <returns>Meeting object.</returns>
-        [Route("meetings", Name = "360meeting_create")]
+        [Route("{recordtype}/{recordnumber}/meetings", Name = "360meeting_create")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "Createmeeting", smsFunctionName: "global360", tableName: "")]
         public IActionResult CreateMeeting([FromBody] Meeting meeting)
         {
             return new OkObjectResult(this.global360.CreateMeeting(this.UserLogin, this.configKeys, this.connectionStringKeys, meeting.ExternalId, meeting.Href, meeting.Parentname));
@@ -158,27 +160,13 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// GetMeetingFrom360.
-        /// </summary>
-        /// <param name="recordtype">parentname can be claim or event.</param>
-        /// <param name="refernceid">claim number or event number.</param>
-        /// <returns>Meeting response from 360.</returns>
-        [Route("meetings/{recordtype}/{recordname}/configuration", Name = "360templatesteps_view")]
-        [HttpGet]
-        public IActionResult GetTemplateStepsFromm360()
-        {
-            string recordtype = (string)this.Request.RouteValues["recordtype"];
-            string recordname = (string)this.Request.RouteValues["recordname"];
-            return new OkObjectResult(this.global360.GetMeetingFrom360(this.UserLogin, this.configKeys, this.connectionStringKeys, recordname, recordtype));
-        }
-
-        /// <summary>
         /// Get360Templates.
         /// </summary>
         /// <param name="brand">brand.</param>
         /// <returns>template list.</returns>
         [Route("360templates", Name = "360template_update")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "new", smsFunctionName: "global360")]
         public IActionResult Get360Templates(Digital360Brand brand)
         {
 
@@ -201,11 +189,42 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="templateStepsRequest">templateStepsRequest.</param>
         /// <returns>Request for evidence Template description.</returns>
+        [ModuleAuthorize(permissionType: "new", smsFunctionName: "global360")]
         [Route("RequestForEvidence", Name = "360RequestForEvidence_submit")]
         [HttpPost]
         public IActionResult SubmitRequestForEvidence(RequestForEvidence templateStepsRequest)
         {
             return new OkObjectResult(this.global360.RequestForEvidence(this.UserLogin, templateStepsRequest, this.configKeys, this.connectionStringKeys));
+        }
+
+        /// <summary>
+        /// SubmitRequestForEvidence.
+        /// </summary>
+        /// <param name="templateStepsRequest">templateStepsRequest.</param>
+        /// <returns>Request for evidence Template description.</returns>
+        [ModuleAuthorize(permissionType: "requestforevidence", smsFunctionName: "global360", tableName: "")]
+        [Route("{recordtype}/{recordnumber}/RequestForEvidence", Name = "360RequestForEvidencegc_submit")]
+        [HttpPost]
+        public IActionResult SubmitRequestForEvidenceforRecord(RequestForEvidence templateStepsRequest)
+        {
+            string recordtype = this.Request.RouteValues["recordtype"].ToString();
+            string recordnumber = this.Request.RouteValues["recordnumber"].ToString();
+            return new OkObjectResult(this.global360.RequestForEvidence(this.UserLogin, templateStepsRequest, this.configKeys, this.connectionStringKeys, recordtype, recordnumber));
+        }
+
+        /// <summary>
+        /// SubmitRequestForEvidenceforGC.
+        /// </summary>
+        /// <param name="templateStepsRequest">templateStepsRequest.</param>
+        /// <returns>Request for evidence Template description.</returns>
+        [ModuleAuthorize(permissionType: "requestforevidence", smsFunctionName: "global360", tableName: "")]
+        [Route("{recordtype}/{recordnumber}/Templates", Name = "TemplateListforRecordgc_submit")]
+        [HttpGet]
+        public IActionResult TemplateListforRecord()
+        {
+            string recordtype = this.Request.RouteValues["recordtype"].ToString();
+            string recordnumber = this.Request.RouteValues["recordnumber"].ToString();
+            return new OkObjectResult(this.global360.TemplatelistForRecord(this.UserLogin, this.configKeys, this.connectionStringKeys, recordtype, recordnumber));
         }
 
         /// <summary>
@@ -226,6 +245,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Template object.</returns>
         [Route("templates/{templateid}", Name = "template_get")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "global360")]
         public IActionResult GetTemplate()
         {
             int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
@@ -239,23 +259,11 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Template object.</returns>
         [Route("templates", Name = "template_create")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "new", smsFunctionName: "global360")]
         public IActionResult SaveTemplate(Template template)
         {
             this.global360.SaveTemplateConfiguration(this.UserLogin, template);
             return new OkObjectResult(true);
-        }
-
-        /// <summary>
-        /// templateconfigurations.
-        /// </summary>
-        /// <param name="templateid">template id.</param>
-        /// <returns>Template configuration.</returns>
-        [Route("templateconfigurations/{templateid}", Name = "templateconf_get")]
-        [HttpGet]
-        public IActionResult GetTemplateconfigurationFrom360()
-        {
-            int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
-            return new OkObjectResult(this.global360.GetTemplateconfigurationFrom360(templateid, this.UserLogin, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -265,6 +273,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Assure Claims Field List.</returns>
         [Route("fields/{parentname}", Name = "fields_get")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view", smsFunctionName: "global360")]
         public IActionResult GetAssureClaimFieldList()
         {
             string parentname = (string)this.Request.RouteValues["parentname"];
@@ -278,6 +287,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Template object.</returns>
         [Route("templates/{templateid}", Name = "template_update")]
         [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
         public IActionResult UpdateTemplate(Template template)
         {
             int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
@@ -292,6 +302,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Template object.</returns>
         [Route("templates/{templateid}", Name = "template_Delete")]
         [HttpDelete]
+        [ModuleAuthorize(permissionType: "delete", smsFunctionName: "global360")]
         public IActionResult DeleteTemplate(int templateid)
         {
             this.global360.DeleteTemplate(this.UserLogin, templateid);

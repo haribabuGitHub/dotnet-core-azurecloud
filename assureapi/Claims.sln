@@ -85,6 +85,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SecurityTestProject", "Secu
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesSuppTestProject", "ClaimsUtilitiesSuppTestProject\ClaimsUtilitiesSuppTestProject.csproj", "{9770153C-4037-4330-A442-603918D486C8}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesGlobal360TestProject", "ClaimsUtilitiesGlobal360TestProject\ClaimsUtilitiesGlobal360TestProject.csproj", "{91A54663-2CB2-417A-90B4-F79462156763}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

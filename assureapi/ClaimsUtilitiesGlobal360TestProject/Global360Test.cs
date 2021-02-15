@@ -76,6 +76,8 @@ namespace ClaimsUtilitiesGlobal360TestProject
             meeting.Parentname = "claim";
             meeting.Href = "/services/v3/meeting/?brandId=TbZnKJDft8yHmTtGjN2S3YFD";
 
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordtype", "claim");
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordnumber", "rmaclaim66653");
             OkObjectResult result = controller.CreateMeeting(meeting) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
@@ -93,14 +95,15 @@ namespace ClaimsUtilitiesGlobal360TestProject
 
 
         [Test]
-        public void Test_GetTemplateStepsFromm360()
+        public void Test_TemplateListforRecord()
         {
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordtype", "claim");
-            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordname", "rmaclaim66653");
-            OkObjectResult result = controller.GetTemplateStepsFromm360() as OkObjectResult;
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordnumber", "rmaclaim66653");
+            OkObjectResult result = controller.TemplateListforRecord() as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
         }
 
+       
 
 
         [Test]
@@ -128,12 +131,29 @@ namespace ClaimsUtilitiesGlobal360TestProject
         }
 
         [Test]
+        public void Test_SubmitRequestForEvidenceforRecord()
+        {
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordtype", "claim");
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("recordnumber", "rmaclaim66653");
+
+            RequestForEvidence templateStepsRequest = new RequestForEvidence();
+            templateStepsRequest.Href = "/services/v3/meeting/Lh8T4XdYwwrhLn3bkmN5M7mX/requestForEvidence/?template=BK92F4jdwxLddgWSS853zqmf&version=Yg-hk3VqJusShrCPtfb6Hw";
+            templateStepsRequest.Method = "POST";
+            templateStepsRequest.Inputobject = null;
+
+            OkObjectResult result = controller.SubmitRequestForEvidenceforRecord(templateStepsRequest) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value, "the response is  null.");
+        }
+
+
+        [Test]
         public void Test_SubmitRequestForEvidence()
         {
             RequestForEvidence templateStepsRequest = new RequestForEvidence();
             templateStepsRequest.Href = "/services/v3/meeting/Lh8T4XdYwwrhLn3bkmN5M7mX/requestForEvidence/?template=BK92F4jdwxLddgWSS853zqmf&version=Yg-hk3VqJusShrCPtfb6Hw";
             templateStepsRequest.Method = "POST";
-            templateStepsRequest.Inputobject = "{\"contacts\":[{\"label\":\"Policyholder\",\"name\":\"Amitosh\",\"email\":\"abahl3@dxc.com\"}]}";
+            templateStepsRequest.Inputobject =null;
             OkObjectResult result = controller.SubmitRequestForEvidence(templateStepsRequest) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value, "the response is  null.");
@@ -169,16 +189,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
         }
 
 
-        [Test]
-        public void Test_GetTemplateconfigurationFrom360()
-        {
-            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("templateid", "1");
-            OkObjectResult result = controller.GetTemplateconfigurationFrom360() as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNull(result.Value, "the response is null.");
-
-
-        }
         [Test]
         public void Test_GetAssureClaimFieldList()
         {

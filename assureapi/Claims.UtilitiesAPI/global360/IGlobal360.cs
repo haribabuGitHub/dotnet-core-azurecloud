@@ -49,7 +49,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="meetinghref">Meeting Link.</param>
         /// <param name="tablename">Assure Claims table.</param>
         /// <returns>List of templates.</returns>
-        public dynamic Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename);
+        public Digital360Templates Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename);
 
         /// <summary>
         /// Get assure claim field list.
@@ -68,14 +68,15 @@ namespace Claims.UtilitiesAPI.Global360
         public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid);
 
         /// <summary>
-        /// Get template configuratin from global 360.
+        /// TemplatelistForRecord.
         /// </summary>
-        /// <param name="templateid">Assure claims template id.</param>
-        /// <param name="userLogin">user login object.</param>
+        /// <param name="userLogin">user login object</param>
         /// <param name="configuration">configuration object.</param>
-        /// <param name="connectionStrings">connection strings object.</param>
-        /// <returns>Template object.</returns>
-        public string GetTemplateconfigurationFrom360(int templateid, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings);
+        /// <param name="connectionStrings">connections string object.</param>
+        /// <param name="parenttable">parenttable.</param>
+        /// <param name="refernceid">refernceid.</param>
+        /// <returns>Template schema.</returns>
+        public dynamic TemplatelistForRecord(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string parenttable, string refernceid);
 
         /// <summary>
         /// delete template information for specific template id.
@@ -110,7 +111,6 @@ namespace Claims.UtilitiesAPI.Global360
         /// <returns>Template schema.</returns>
         public dynamic RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings);
 
-
         /// <summary>
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
@@ -128,5 +128,17 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="templateid">Assure claims template id.</param>
         /// <returns>Template object.</returns>
         public Template GetTemplate(UserLogin userLogin, int templateid);
+
+        /// <summary>
+        /// RequestForEvidence.
+        /// </summary>
+        /// <param name="userLogin">user login object</param>
+        /// <param name="templateStepsRequest">Request for Evidence object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connections string object.</param>
+        /// <param name="parenttable">parenttable.</param>
+        /// <param name="refernceid">refernceid.</param>
+        /// <returns>Template schema.</returns>
+        public dynamic RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string parenttable, string refernceid);
     }
 }
