@@ -256,6 +256,19 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.claimsForm.get('pattern').setValue(response.group.displaycolumn[5].control[4].controls[1].option);
       this.pattern.options = [...this.claimsForm.value.pattern];
 
+	  
+	   let enhPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "EnhPolFlag"))[0];
+	   let trackPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "TrackPolFlag"))[0];
+	   
+	   if(enhPolFlag.text === "0")
+	   {
+		    this.selectedfieldType.options =  this.selectedfieldType.options.filter(item => item.value !== '19');
+	   }
+   
+       if(trackPolFlag.text === "0")
+	   {
+		    this.selectedfieldType.options =  this.selectedfieldType.options.filter(item => item.value !== '18');
+	   }
 
     })
     if (this.fieldsdata != undefined && this.isFasEnabledFlag) {
@@ -288,6 +301,8 @@ export class FieldsComponent implements OnInit, OnChanges {
         this.claimsForm.markAsPristine();
         this.claimsForm.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccessMsg.description);
+        this.router.navigateByUrl(this.router.url);
+        
       });
     });  
   }
