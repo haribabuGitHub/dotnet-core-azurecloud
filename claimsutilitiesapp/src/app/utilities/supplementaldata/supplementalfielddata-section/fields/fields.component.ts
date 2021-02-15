@@ -867,7 +867,17 @@ export class FieldsComponent implements OnInit, OnChanges {
   }
 
   backScreen = () => {
-    this.router.navigate(['utilities/' + this.pagetitle]);
+  if(this.pagetitle === 'supplementaltables')
+  {
+	  
+	  this.router.navigate(['utilities/supplementaldata']);
+  }
+  
+  else
+  {
+	  this.router.navigate(['utilities/' + this.pagetitle]);
+  }
+
   }
 
 
