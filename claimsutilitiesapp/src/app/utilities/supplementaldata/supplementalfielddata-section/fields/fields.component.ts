@@ -865,10 +865,8 @@ export class FieldsComponent implements OnInit, OnChanges {
   }
 
   saveSupp = () => {
- if(this.claimsForm.dirty)
- {
 
-    this.helper.saveSupplementals(this.sysTableName, this.tabletype, this.pagetitle).subscribe((response) => {
+  this.helper.saveSupplementals(this.sysTableName, this.tabletype, this.pagetitle).subscribe((response) => {
     if (response !== undefined && response !== null &&
       response.msgStatus !== undefined) {
       this.claimsForm.markAsPristine(); 
@@ -876,8 +874,6 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.messageService.Success(this.resources.saveSuccessMsg.description);
     }
   })
- }
-  
 
   }
 
