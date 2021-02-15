@@ -71,4 +71,8 @@ piqpatient.xml,piwitness.xml</SystemTable>
   <SystemTable name="CASE_MANAGEMENT_SUPP">casemanagement.xml</SystemTable>
   <SystemTable name="OHM_EMP_DRUG_ENCOUNTERS_SUPP">medicalmanagement.xml</SystemTable>
   <SystemTable name="EHC_APPOINTMENT_SUPP">entityappointment.xml</SystemTable>
+  <SystemTable name="CLIENT_PROGRAM_SUPP">clientprog.xml</SystemTable>
+  <SystemTable name="CLIENTPROG_SYNDICATE_SUPP">syndicate.xml</SystemTable>
+  <SystemTable name="SYNDICATE_UMR_SUPP">umr.xml</SystemTable>
+  <SystemTable name="QUOTATION_SUPP">vehiclequotation.xml,propertylossquotation.xml</SystemTable>
 </SystemTableNameMapping>
