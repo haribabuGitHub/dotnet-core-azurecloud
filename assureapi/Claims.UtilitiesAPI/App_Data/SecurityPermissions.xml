@@ -2092,10 +2092,10 @@
     <item id="update" funcid="660002" />
   </juristables>
   <scripts funcid="680000">
-	<item id="create" funcid="680004" />
+    <item id="create" funcid="680002" />
     <item id="view" funcid="680001" />
     <item id="update" funcid="680002" />
-	<item id="delete" funcid="680003" />
+    <item id="delete" funcid="680002" />
   </scripts>
   <supplementals funcid="630000">
     <item id="view" funcid="630001" />

@@ -20,6 +20,7 @@
     public class ScriptEditor : IScript
     {
         private readonly IConfiguration configKeys;
+        private readonly ConnectionStrings connectionStringKeys;
 
 
         // Event is the same as VB Key word, so need to use the Namespace.
@@ -46,9 +47,10 @@ End Sub";
         /// Constructor Call.
         /// </summary>
         /// <param name="configKeys">Configuration Keys.</param>
-        public ScriptEditor(IConfiguration configKeys)
+        public ScriptEditor(IConfiguration configKeys, IConnectionStringProvider connectionStringProvider)
         {
             this.configKeys = configKeys;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
@@ -136,21 +138,15 @@ End Sub";
                         script.Name = rd.GetString("NAME");
                         string[] description = rd.GetString("DESCRIPTION").Split("|");
                         script.Author = description[0];
-                        if (description.Length == 2)
-                        {
-                            script.CreatedOn = description[1];
-                        }
-
-                        if (description.Length == 3)
-                        {
-                            script.ModifiedBy = description[2];
-                        }
-
-                        if (description.Length == 3)
-                        {
-                            script.ModifiedOn = description[3];
-                        }
-
+                        string createdOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[1], "MM/dd/yyyy", null));
+                        createdOn = createdOn.Substring(0, 8);
+                        string createdOnDate = Conversion.GetUIDate(createdOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                        script.CreatedOn = createdOnDate;
+                        script.ModifiedBy = description[2];
+                        string modifiedOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[1], "MM/dd/yyyy", null));
+                        modifiedOn = modifiedOn.Substring(0, 8);
+                        string modifiedOnDate = Conversion.GetUIDate(modifiedOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                        script.ModifiedOn = modifiedOnDate;
                     }
                 }
                 if (scriptId <= 0)
@@ -205,7 +201,8 @@ End Sub";
                         {
                             script.ModifiedOn = description[3];
                         }
-                        script.Options.Links = this.CreateAccessLinks(string.Empty);
+
+                        ////script.Options.Links = this.CreateAccessLinks(string.Empty);
                         scriptList.Add(script);
                     }
                 }
@@ -276,7 +273,17 @@ End Sub";
             sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
                 "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~rowid~");
 
-            string description = string.Format("{0}|{1}|{2}|{3})", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
+            string dateFormat = Conversion.GetDateFormatForLanguageCode(userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+
+            ////string createdOnDate = Conversion.ToDbDateTime(DateTime.ParseExact(script.CreatedOn, dateFormat, null));
+            ////createdOnDate = createdOnDate.Substring(0, 8);
+            string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+
+            ////string modifiedOnDate = Conversion.ToDbDateTime(DateTime.ParseExact(script.CreatedOn, dateFormat, null));
+            ////modifiedOnDate = modifiedOnDate.Substring(0, 8);
+            string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+
+            string description = string.Format("{0}|{1}|{2}|{3})", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
             dictParams.Add("rowid", script.ScriptId);
             dictParams.Add("type", script.Type);

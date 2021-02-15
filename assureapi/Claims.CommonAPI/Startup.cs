@@ -4,6 +4,7 @@ namespace Claims.CommonAPI
     using Claims.CodesAPI.UserGroupList;
     using Claims.CommonAPI.Handlers;
     using Claims.CommonAPI.Installers;
+    using Claims.Models;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
@@ -45,7 +46,7 @@ namespace Claims.CommonAPI
         {
             services.InstallServicesInAssembly(Configuration);
             services.AddScoped<IScript>(x =>
-                       new ScriptEditor(x.GetRequiredService<IConfiguration>()));
+                       new ScriptEditor(x.GetRequiredService<IConfiguration>(), x.GetRequiredService<IConnectionStringProvider>()));
             services.AddScoped<IScriptTemplate, ScriptTemplate>();
             services.AddScoped<IScriptModel>(x => new ScriptModel(x.GetRequiredService<IConfiguration>(),
                 x.GetRequiredService<IWebHostEnvironment>(), x.GetRequiredService<IHttpContextAccessor>()));

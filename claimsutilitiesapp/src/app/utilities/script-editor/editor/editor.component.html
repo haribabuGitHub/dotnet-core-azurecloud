@@ -29,7 +29,7 @@
           </mat-nav-list>
         </mat-sidenav>
         <mat-sidenav-content>
-          <div class="row">
+          <div class="row ml-0">
             <div class="card h-100 card-body-padding col-md-11">
               <a href="javascript:void(0);" target="_self" (click)="formatCode()" class="format-icon">
                 <mat-icon class="material-icons left-material-icons-fdm">format_align_left
@@ -51,7 +51,7 @@
                   </dxc-claims-label>
                   <div>
                     <dxc-claims-datepicker labelPosition="after" id="createdOn" arialabelledby="lbl_createdon"
-                      formControlName="createdOn">
+                      formControlName="createdOn" [format]="dataFormat">
                     </dxc-claims-datepicker>
                   </div>
                 </div>

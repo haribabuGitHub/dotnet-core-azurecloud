@@ -117,10 +117,10 @@
             </mat-card-title>
           </mat-card-header>
           <mat-card-actions>
-            <dxc-claims-button iconname="create" [border]="false" [title]="resources | resource: 'edit'"
+            <dxc-claims-button *ngIf="isAllowUpdate" iconname="create" [border]="false" [title]="resources | resource: 'edit'"
               (onclick)="scriptSelection(script)">
             </dxc-claims-button>
-            <dxc-claims-button iconname="delete" [border]="false" [title]="resources | resource: 'delete'"
+            <dxc-claims-button *ngIf="isAllowUpdate" iconname="delete" [border]="false" [title]="resources | resource: 'delete'"
               (onclick)="deleteScript(script)">
             </dxc-claims-button>
           </mat-card-actions>

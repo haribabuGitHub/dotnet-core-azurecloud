@@ -58,7 +58,7 @@ export class EditorComponent implements OnInit {
   editorForm: FormGroup;
   categoryItems: Array<CategoryItem> = [];
   currentHelpSection: CategoryItem = {} as CategoryItem;
-
+  dataFormat = '';
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private config: ConfigurationsetupService,
     private router: Router,
@@ -76,6 +76,7 @@ export class EditorComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"]
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'UNDO', title: 'Back' }];
@@ -84,9 +85,7 @@ export class EditorComponent implements OnInit {
     });
     this.helper.getScriptTemplates().subscribe((response) => {
       this.scriptTemplates = response;
-
     });
-
     this.helper.model$.pipe(take(1)).subscribe((model) => { this.models = model });
 
     this.currentModel = this.helper.getSectionList().filter((x) => { return x.id === this.scriptType }).first();

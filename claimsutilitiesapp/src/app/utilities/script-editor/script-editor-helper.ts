@@ -50,6 +50,7 @@ const toolbarList: List<any> = List<any>([{ rel: 'UNDO', title: 'Back', hidden: 
 @Injectable()
 export class ScriptEditorHelper {
   editorForm: FormGroup;
+  private allowUpdate = false;
   scriptListResources: { [key: string]: { description: string, type: string } } = {};
   private modelList: BehaviorSubject<[]>;
   constructor(private resource: ResourceRequestService, private fb: FormBuilder) {
@@ -71,17 +72,23 @@ export class ScriptEditorHelper {
   }
 
   createToolBarOptions = (options, toolBarOptions: List<any>): List<any> => {
+    this.allowUpdate = false;
     toolBarOptions = List([{ rel: 'UNDO', title: 'Back', hidden: true }]);
     if (options && options.links) {
       options.links.forEach(element => {
         if (element && element.rel && element.rel.toLowerCase() === 'save'
           && element.method == 'POST') {
+          this.allowUpdate = true;
           element.rel = 'CREATE'
           toolBarOptions = toolBarOptions.push(element);
         }
       });
     }
     return toolBarOptions;
+  }
+
+  isUpdateAllowed = () => {
+    return this.allowUpdate;
   }
 
   setResource = (resources: { [key: string]: { description: string, type: string } }) => {

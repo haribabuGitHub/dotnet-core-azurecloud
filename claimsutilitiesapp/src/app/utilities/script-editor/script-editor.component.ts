@@ -56,6 +56,7 @@ export class ScriptEditorComponent implements OnInit {
   preSaveCount = 0;
   postSaveCount = 0;
   preDeleteCount = 0;
+  isAllowUpdate = false;
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
   toolbarList: List<any> = List<any>([{ rel: 'UNDO', title: 'Back', hidden: true }]);
   hideSection = false;
@@ -196,6 +197,7 @@ export class ScriptEditorComponent implements OnInit {
     this.helper.getScriptList().subscribe((response) => {
       this.scripts = response._embedded.list;
       this.toolbarList = this.helper.createToolBarOptions(response._options, this.toolbarList);
+      this.isAllowUpdate = this.helper.isUpdateAllowed();
       this.validationCount = this.scriptCount(1, response._embedded.list);
       this.calcCount = this.scriptCount(2, response._embedded.list);
       this.initializationCount = this.scriptCount(3, response._embedded.list);
