@@ -414,11 +414,15 @@
                 case "26":
                     return "Supplemental History Grid";
                 case "35":
-                    return "Attachment Incident Collection";
+                    return "Attachment Data Collection";
                 case "36":
-                    return "Person Involved Incindent Collection";
+                    return "Person Involved Data Collection";
+                case "40":
+                    return "Notes Data Collection";
                 case "41":
                     return "Admin Tracking Lookup";
+                case "42":
+                    return "Email";
                 default:
                     return "<unknown>";
             }

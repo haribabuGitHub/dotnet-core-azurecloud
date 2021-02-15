@@ -1684,6 +1684,7 @@
                                     textFieldSize = 100;
                                     break;
                                 case 39:
+                                case 42:
                                     textFieldSize = 50;
                                     break;
                                 default:
@@ -2290,6 +2291,8 @@
                 case 18:
                 case 19:
                     return fieldName.Substring(0, fieldLength) + "_TEXT";
+                case 42:
+                    return fieldName.Substring(0, fieldLength) + "_EMAIL";
                 case 11:
                     return fieldName.Substring(0, fieldLength) + "_MEMO";
                 case 17:

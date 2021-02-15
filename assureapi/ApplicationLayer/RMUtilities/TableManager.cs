@@ -336,6 +336,7 @@ namespace Claims.Application.RMUtilities
 
                 case 18:
                 case 19:
+                case 42:
                     switch (objConnection.DatabaseType)
                     {
                         case eDatabaseType.DBMS_IS_SQLSRVR:
