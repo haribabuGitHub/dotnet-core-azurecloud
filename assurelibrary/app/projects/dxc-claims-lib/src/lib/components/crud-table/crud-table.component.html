@@ -258,9 +258,10 @@
   <form [formGroup]="suppgridForm">
     <div class="modal-body">
       <div>
-        <div class="col-md-12">
-          <dxc-claims-button iconname="save" matTooltip="save" tabindex="0" class="save-icon"
-           (onclick)="rowsave(suppgridForm)" ></dxc-claims-button>
+        <div class="mb-2 mt-2">
+
+		   <dxc-claims-button id="rowsave" iconname="save" [title]="globalResource.save" (onclick)="rowsave(suppgridForm)">
+      </dxc-claims-button>
         </div>
       </div>
       <div class="">
