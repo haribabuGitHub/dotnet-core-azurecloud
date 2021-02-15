@@ -204,3 +204,9 @@ td.mat-cell:last-of-type, td.mat-footer-cell:last-of-type, th.mat-header-cell:la
   top: 1.7rem;
 }
 
+.supp-grid-scroll
+{
+  height: calc(100vh - 150px) !Important;
+  overflow-y: auto;
+}
+
