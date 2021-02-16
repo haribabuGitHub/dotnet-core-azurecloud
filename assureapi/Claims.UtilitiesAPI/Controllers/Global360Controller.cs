@@ -277,7 +277,7 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetAssureClaimFieldList()
         {
             string parentname = (string)this.Request.RouteValues["parentname"];
-            return new OkObjectResult(this.global360.GetrmAFieldList(this.UserLogin, parentname));
+            return new OkObjectResult(this.global360.GetrmAFieldList(this.UserLogin, parentname, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
