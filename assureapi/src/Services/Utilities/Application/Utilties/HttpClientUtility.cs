@@ -8,7 +8,6 @@
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
-    using System.Net.Http.Formatting;
 
     /// <summary>
     /// A class can used to send a http request based on verbs 
@@ -55,7 +54,8 @@
                 {
                     ReasonPhrase = ex.Message,
                     RequestMessage = new HttpRequestMessage(httpMethod, (baseAddress + "/" + route)),
-                    Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
+                    //todo
+                    //Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
                 };
             }
             return response;
@@ -107,7 +107,8 @@
                 {
                     ReasonPhrase = ex.Message,
                     RequestMessage = new HttpRequestMessage(HttpMethod.Post, (baseAddress + "/" + route)),
-                    Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
+                    //todo
+                    //Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
                 };
             }
             return response;

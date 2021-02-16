@@ -14,7 +14,6 @@
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using System.Net.Http.Formatting;
 
     /// <summary>
     /// A class can be used to manage user session and access other RMA api route
@@ -208,7 +207,8 @@
                                     {
                                         ReasonPhrase = sMessage,
                                         RequestMessage = new HttpRequestMessage(HttpMethod.Post, (GetBasePath() + "/RiskmasterAPI/attachments")),
-                                        Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
+                                        //todo
+                                        //Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
                                     };
                                 }
                             }
