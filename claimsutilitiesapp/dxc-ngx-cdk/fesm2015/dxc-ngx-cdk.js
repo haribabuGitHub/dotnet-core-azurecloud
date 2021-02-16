@@ -11,6 +11,7 @@ import '@angular/material/datepicker';
 import { MdePopoverTrigger, MdePopoverModule } from '@material-extended/mde';
 import { MAT_MOMENT_DATE_FORMATS, MatMomentDateModule, MomentDateAdapter } from '@angular/material-moment-adapter';
 import { ClickOutsideModule } from 'ng-click-outside';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { isArray } from 'util';
 import '@angular/material/select';
 import { EventEmitter as EventEmitter$1 } from 'events';
@@ -3072,14 +3073,35 @@ class DxcDialogComponent {
         this.overlay = true;
         this.isCloseVisible = true;
         this.closeTitle = 'Close';
+        this.minimizeTitle = 'Minimize';
+        this.maximizeTitle = 'Maximize';
         this.onCloseClick = new EventEmitter();
         this.onBackgroundClick = new EventEmitter();
+        this.isMinimize = false;
+        this.cdkDragDisabled = false;
         this.defaultInputs = new BehaviorSubject({
             overlay: true,
             isCloseVisible: true,
-            padding: null
+            padding: null,
+            dragtop: '350px',
+            dragleft: '200px'
+        });
+        this.cdkDragEnded = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        (event) => {
+            /** @type {?} */
+            const element = event.source.getRootElement();
+            /** @type {?} */
+            const coordinate = element.getBoundingClientRect();
+            /** @type {?} */
+            const inputs = { dragtop: (300 + (coordinate.y)) + 'px', dragleft: (110 + (coordinate.x) + 'px') };
+            this.defaultInputs.next(Object.assign({}, this.defaultInputs.getValue(), inputs));
+            this.className = `${this.getDynamicStyle(this.defaultInputs.getValue())}`;
         });
     }
+    ;
     /**
      * @return {?}
      */
@@ -3115,6 +3137,22 @@ class DxcDialogComponent {
      * @param {?} $event
      * @return {?}
      */
+    onMinimizeHandler($event) {
+        this.isMinimize = true;
+        this.cdkDragDisabled = true;
+    }
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
+    onMaxmimizeHandler($event) {
+        this.isMinimize = false;
+        this.cdkDragDisabled = false;
+    }
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
     onBackgroundClickHandler($event) {
         this.onBackgroundClick.emit($event);
     }
@@ -3140,9 +3178,16 @@ class DxcDialogComponent {
      */
     getDynamicStyle(inputs) {
         return css `
-      .dialog {
+    .minimizedialog{
+      position: absolute !important;
+      left: calc(100vw - ${inputs.dragleft});
+      top: calc(100vh - ${inputs.dragtop});
+      width: 12% !important;
+      z-index: 99999;
+    }
+    .dialog {
         position: fixed;
-        z-index: 3300;
+        z-index: 200;
         right: 0px;
         bottom: 0px;
         top: 0px;
@@ -3194,6 +3239,30 @@ class DxcDialogComponent {
                 height: 34px;
               }
             }
+            .miniIcon {
+              display: flex;
+              justify-content: flex-end;
+              position: absolute;
+              top: 4px;
+              right: 32px;
+              svg {
+                cursor: pointer;
+                width: 34px;
+                height: 34px;
+              }
+            }
+            .maxIcon {
+              display: flex;
+              justify-content: flex-end;
+              position: absolute;
+              top: 6px;
+              right: 6px;
+              svg {
+                cursor: pointer;
+                width: 28px;
+                height: 26px;
+              }
+            }
             .content {
               overflow-y: auto;
               &::-webkit-scrollbar {
@@ -3228,7 +3297,7 @@ class DxcDialogComponent {
 DxcDialogComponent.decorators = [
     { type: Component, args: [{
                 selector: "dxc-dialog",
-                template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span role=\"link\" tabindex=\"0\" [attr.aria-label]=\"closeTitle\" class=\"closeIcon\" [matTooltip]=\"closeTitle\"  *ngIf=\"isCloseVisible\" (click)=\"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click)=\"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\">\r\n  </div>\r\n  <div class=\"container\" [class.minimizedialog]=\"isMinimize\" mat-dialog-title cdkDrag\r\n    cdkDragRootElement=\".cdk-overlay-pane\" (cdkDragEnded)=\"cdkDragEnded($event)\"\r\n    cdkDragBoundary=\".form-root-boundary\" [cdkDragDisabled]=\"cdkDragDisabled\" cdkDragHandle>\r\n    <div class=\"dialogContainer\">\r\n      <span *ngIf=\"!isMinimize\" role=\"link\" tabindex=\"0\" [attr.aria-label]=\"minimizeTitle\" class=\"miniIcon\"\r\n        [matTooltip]=\"minimizeTitle\" (click)=\"onMinimizeHandler($event)\">\r\n        <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"black\" width=\"18px\" height=\"18px\">\r\n          <path d=\"M0 0h24v24H0V0z\" fill=\"none\" />\r\n          <path d=\"M6 19h12v2H6z\" /></svg>\r\n      </span>\r\n      <span *ngIf=\"isMinimize\" role=\"link\" tabindex=\"0\" [attr.aria-label]=\"maximizeTitle\" class=\"maxIcon\"\r\n        [matTooltip]=\"maximizeTitle\" (click)=\"onMaxmimizeHandler($event)\">\r\n        <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"black\" width=\"18px\" height=\"18px\">\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n          <path\r\n            d=\"M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z\" />\r\n          </svg>\r\n      </span>\r\n      <span role=\"link\" tabindex=\"0\" [attr.aria-label]=\"closeTitle\" class=\"closeIcon\" [matTooltip]=\"closeTitle\"\r\n        *ngIf=\"isCloseVisible\" (click)=\"onCloseHandler($event)\">\r\n        <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\" />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n\r\n      <div class=\"content\" [hidden]=\"isMinimize\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                 providers: [CssUtils]
             }] }
 ];
@@ -3240,6 +3309,8 @@ DxcDialogComponent.propDecorators = {
     overlay: [{ type: Input }],
     isCloseVisible: [{ type: Input }],
     closeTitle: [{ type: Input }],
+    minimizeTitle: [{ type: Input }],
+    maximizeTitle: [{ type: Input }],
     padding: [{ type: Input }],
     onCloseClick: [{ type: Output }],
     onBackgroundClick: [{ type: Output }],
@@ -3253,6 +3324,10 @@ if (false) {
     /** @type {?} */
     DxcDialogComponent.prototype.closeTitle;
     /** @type {?} */
+    DxcDialogComponent.prototype.minimizeTitle;
+    /** @type {?} */
+    DxcDialogComponent.prototype.maximizeTitle;
+    /** @type {?} */
     DxcDialogComponent.prototype.padding;
     /** @type {?} */
     DxcDialogComponent.prototype.onCloseClick;
@@ -3261,12 +3336,19 @@ if (false) {
     /** @type {?} */
     DxcDialogComponent.prototype.className;
     /** @type {?} */
+    DxcDialogComponent.prototype.isMinimize;
+    /** @type {?} */
+    DxcDialogComponent.prototype.cdkDragDisabled;
+    /** @type {?} */
     DxcDialogComponent.prototype.defaultInputs;
+    /** @type {?} */
+    DxcDialogComponent.prototype.cdkDragEnded;
     /**
      * @type {?}
      * @private
      */
     DxcDialogComponent.prototype.utils;
+    /* Skipping unhandled member: ;*/
 }
 
 /**
@@ -3281,7 +3363,8 @@ DXCDialogModule.decorators = [
                 declarations: [DxcDialogComponent],
                 imports: [
                     CommonModule,
-                    MatTooltipModule
+                    MatTooltipModule,
+                    DragDropModule
                 ],
                 exports: [DxcDialogComponent]
             },] }
