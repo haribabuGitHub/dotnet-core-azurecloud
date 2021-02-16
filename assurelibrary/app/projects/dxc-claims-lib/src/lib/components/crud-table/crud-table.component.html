@@ -37,7 +37,7 @@
         <div class="example-button-row float-right cell-position">
           <div class="example-flex-container display-flex-d" *ngIf="last">
             <div class="example-button-container mr-2"
-              *ngIf="isEditRequired && element[uniqueIdentifier] != '' && !isEditForm">
+              *ngIf="isEditRequired && element[uniqueIdentifier] != '' && (!isEditForm || !showPopup)">
               <dxc-claims-button iconname="create" [title]="globalResource.lookupTooltipEdit"
                 (onclick)="expandRow(j, element)"></dxc-claims-button>
             </div>
@@ -55,7 +55,7 @@
 
     <ng-container matColumnDef="expandedDetail">
       <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="pr-3">
-        <div class="example-element-detail" *ngIf="element == expandedElement"
+        <div class="example-element-detail" *ngIf="element == expandedElement && !isPopupVisible"
           [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
           <form [formGroup]="claimsForm" #crudForm (ngSubmit)="rowsave(element)"
             class="form-width form-height crud-scroll">
