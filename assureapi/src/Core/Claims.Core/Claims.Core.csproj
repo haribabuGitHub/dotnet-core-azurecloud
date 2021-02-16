@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
@@ -25,21 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Claims.Db">
-      <HintPath>..\Lib\Claims.Db.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.ExceptionTypes">
-      <HintPath>..\Lib\Claims.ExceptionTypes.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.JwtAuthenticator">
-      <HintPath>..\Lib\Claims.JwtAuthenticator.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Models">
-      <HintPath>..\Lib\Claims.Models.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Security.Encryption">
-      <HintPath>..\Lib\Claims.Security.Encryption.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
   </ItemGroup>
 
 </Project>
