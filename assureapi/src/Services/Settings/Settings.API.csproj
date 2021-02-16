@@ -23,18 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Claims.Core">
-      <HintPath>..\Lib\Claims.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Models">
-      <HintPath>..\Lib\Claims.Models.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Security">
-      <HintPath>..\Lib\Claims.Security.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Security.Encryption">
-      <HintPath>..\Lib\Claims.Security.Encryption.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\Core\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 
   <ItemGroup>

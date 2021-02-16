@@ -39,31 +39,15 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-
   <ItemGroup>
-    <Reference Include="Claims.Common">
-      <HintPath>..\Lib\Claims.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Common.Cache">
-      <HintPath>..\Lib\Claims.Common.Cache.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Core">
-      <HintPath>..\Lib\Claims.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Db">
-      <HintPath>..\Lib\Claims.Db.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.JwtAuthenticator">
-      <HintPath>..\Lib\Claims.JwtAuthenticator.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Models">
-      <HintPath>..\Lib\Claims.Models.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Security">
-      <HintPath>..\Lib\Claims.Security.dll</HintPath>
-    </Reference>
-    <Reference Include="Claims.Security.Encryption">
-      <HintPath>..\Lib\Claims.Security.Encryption.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\Core\Claims.Common.Cache\Claims.Common.Cache.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
+    <ProjectReference Include="..\..\Core\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 </Project>
