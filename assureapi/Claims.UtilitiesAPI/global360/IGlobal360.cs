@@ -51,13 +51,16 @@ namespace Claims.UtilitiesAPI.Global360
         /// <returns>List of templates.</returns>
         public Digital360Templates Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, string tablename);
 
+
         /// <summary>
         /// Get assure claim field list.
         /// </summary>
         /// <param name="userLogin">user login object.</param>
         /// <param name="tablename">event or claim.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connectionStrings object.</param>
         /// <returns>list of global 360 mapped fields.</returns>
-        public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename);
+        public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename, IConfiguration configuration, ConnectionStrings connectionStrings);
 
         /// <summary>
         /// SaveTemplateMapping.

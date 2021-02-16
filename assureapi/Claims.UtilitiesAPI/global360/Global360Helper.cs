@@ -334,6 +334,7 @@ namespace Claims.UtilitiesAPI.Global360
                     dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
                     dbWriter.Tables.Add("GLOBAL360_MAPPING");
                     dbWriter.Fields.Add("FIELD_ID", templateMapping.FieldId);
+                    dbWriter.Fields.Add("IS_SUPPLEMENTAL", Conversion.ConvertBoolToInt(templateMapping.IsSupplemental, userLogin.ClientId));
                     dbWriter.Fields.Add("TEMPLATE_ID", templateid);
                     dbWriter.Fields.Add("DEFAULT_VALUE", templateMapping.Value);
                     dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.Global360Step);
@@ -467,25 +468,53 @@ namespace Claims.UtilitiesAPI.Global360
         /// </summary>
         /// <param name="userLogin">user login object.</param>
         /// <param name="tablename">event or claim.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connectionStrings object.</param>
         /// <returns>list of global 360 mapped fields.</returns>
-        public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename)
+        public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             AssureClaimFields assureClaimFields = null;
             List<AssureClaimFields> lstfiellist = null;
+            LocalCache localCache = null;
             try
             {
                 lstfiellist = new List<AssureClaimFields>();
+                localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
                 using (DbReader objrdr = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_DICTIONARY WHERE PARENT_NAME='" + tablename.ToUpper() + "'"))
                 {
 
                     while (objrdr.Read())
                     {
                         assureClaimFields = new AssureClaimFields();
-                        assureClaimFields.CodeTable = objrdr.GetString("CODE_TABLE");
+                        assureClaimFields.IsSupplemental = false;
+                        assureClaimFields.CodeTable = localCache.GetTableName(objrdr.GetInt("CODE_TABLE_ID"));
                         assureClaimFields.DisplayName = objrdr.GetString("DISPLAY_NAME");
                         assureClaimFields.FieldId = objrdr.GetInt("FIELD_ID");
                         assureClaimFields.ControlType = objrdr.GetString("CONTROL_TYPE");
                         assureClaimFields.Required = objrdr.GetBoolean("IS_REQUIRED");
+                        lstfiellist.Add(assureClaimFields);
+                    }
+                }
+
+                using (DbReader objrdr = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME='" + tablename.ToUpper() + "_SUPP' AND FIELD_TYPE IN (0,3,6,9,31) AND DELETE_FLAG<>-1"))
+                {
+                    while (objrdr.Read())
+                    {
+                        assureClaimFields = new AssureClaimFields();
+                        if (objrdr.GetInt("FIELD_TYPE") == 6)
+                        {
+                            assureClaimFields.CodeTable = localCache.GetTableName(objrdr.GetInt("CODE_FILE_ID"));
+                        }
+                        else if (objrdr.GetInt("FIELD_TYPE") == 9)
+                        {
+                            assureClaimFields.CodeTable = "STATES";
+                        }
+
+                        assureClaimFields.IsSupplemental = true;
+                        assureClaimFields.DisplayName = objrdr.GetString("USER_PROMPT");
+                        assureClaimFields.FieldId = objrdr.GetInt("FIELD_ID");
+                        assureClaimFields.ControlType = this.GetFieldTypeForSupp(objrdr.GetInt("FIELD_TYPE"));
+                        assureClaimFields.Required = objrdr.GetBoolean("REQUIRED_FLAG");
                         lstfiellist.Add(assureClaimFields);
                     }
                 }
@@ -498,6 +527,27 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
+        private string GetFieldTypeForSupp(int fieldtype)
+        {
+            switch (fieldtype)
+            {
+                case 0:
+                    return "TEXT";
+                    break;
+                case 3:
+                    return "DATE";
+                    break;
+                case 6:
+                case 9:
+                    return "CODE";
+                    break;
+                case 31:
+                    return "CHECKBOX";
+                    break;
+
+            }
+            return string.Empty;
+        }
         private string Call360API(UserLogin userLogin, string apiurl, string sJsonString, string httpVerb, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             using (HttpClient client = new HttpClient())

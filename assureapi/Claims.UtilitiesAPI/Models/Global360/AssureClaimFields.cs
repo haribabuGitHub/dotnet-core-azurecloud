@@ -15,6 +15,11 @@ namespace Claims.UtilitiesAPI.Models.Global360
         public int FieldId { get; set; }
 
         /// <summary>
+        /// Gets or sets if field is supplemental or not.
+        /// </summary>
+        public bool IsSupplemental { get; set; }
+
+        /// <summary>
         ///  Gets or sets DisplayName.
         /// </summary>
         public string DisplayName { get; set; }
