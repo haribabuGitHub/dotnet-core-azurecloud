@@ -920,6 +920,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 new ListItem() { Text = "Code", Value = "6" },
                 new ListItem() { Text = "Currency", Value = "2" },
                 new ListItem() { Text = "Date", Value = "3" },
+                new ListItem() { Text = "Email", Value = "42" },
                 new ListItem() { Text = "Entity", Value = "8" },
                 new ListItem() { Text = "Event Number Lookup", Value = "12" },
                 new ListItem() { Text = "Free Text", Value = "11" },
