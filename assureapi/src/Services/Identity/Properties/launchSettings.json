@@ -32,11 +32,16 @@
     },
     "IIS": {
       "commandName": "IIS",
-      "launchBrowser": false,
       "launchUrl": "http://localhost/ClaimsAPI",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT ": "Development"
       }
+    },
+    "Docker": {
+      "commandName": "Docker",
+      "launchBrowser": true,
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/weatherforecast",
+      "publishAllPorts": true
     }
   }
 }
