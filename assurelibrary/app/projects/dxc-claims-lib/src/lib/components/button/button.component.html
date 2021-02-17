@@ -1,6 +1,16 @@
-<button type="button" id="{{name}}" [class.disabled]="disabled" mat-mini-fab class="icon-dxc icon-dxc-border icon-primary"
-  [ngStyle]="{'border': !border? 'none': ''}" attr.aria-label="{{title}}" [matTooltip]="title" [matTooltipPosition]="position" (click)="onClick()"
+<button *ngIf="border" type="button" id="{{name}}" [class.disabled]="disabled" mat-mini-fab
+class="icon-dxc icon-dxc-border icon-primary"
+   attr.aria-label="{{title}}" [matTooltip]="title" [matTooltipPosition]="position" (click)="onClick()"
   [disabled]="disabled">
+  <span class="icon-dxc-wrapper">
+    <mat-icon class="mat-icon material-icons">{{iconname}}</mat-icon>
+  </span>
+</button>
+<button *ngIf="!border" type="button" id="{{name}}"
+[class.disabled]="disabled" mat-mini-fab
+class="icon-dxc icon-dxc-border icon-primary"
+   attr.aria-label="{{title}}" [matTooltip]="title" [matTooltipPosition]="position" (click)="onClick()"
+  [disabled]="disabled" style="border: none !important;">
   <span class="icon-dxc-wrapper">
     <mat-icon class="mat-icon material-icons">{{iconname}}</mat-icon>
   </span>

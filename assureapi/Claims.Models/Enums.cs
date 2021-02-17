@@ -5,7 +5,9 @@
         public enum RelType
         {
             FETCH,
+            CREATE,
             SAVE,
+            DELETE
         }
 
         /// <summary>

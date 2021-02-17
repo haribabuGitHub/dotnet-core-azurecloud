@@ -6,16 +6,20 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class SearchPipe implements PipeTransform {
   transform(items: List<any>, searchelement: string, term: string, searchelementstring?: string): any {
-    if(searchelementstring != undefined && searchelementstring != '')
-    {
-      return items.filter(item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1) || (item[searchelementstring].toLowerCase().indexOf(term.toLowerCase()) !== -1));
-  
+    let valueArray;
+    if (List.isList(items)) {
+      valueArray = items.toJS();
+    } else {
+      valueArray = items;
     }
-    else
-    {
-      return items.filter(item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1) );
-  
+
+    if (searchelementstring != undefined && searchelementstring != '' && valueArray && valueArray.length > 0) {
+      return valueArray.filter(item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1) || (item[searchelementstring].toLowerCase().indexOf(term.toLowerCase()) !== -1));
     }
-   
+    else {
+      if (valueArray && valueArray.length > 0)
+        return valueArray.filter(item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1));
+    }
+
   }
 }

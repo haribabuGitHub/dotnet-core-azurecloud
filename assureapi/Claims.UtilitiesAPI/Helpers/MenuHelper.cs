@@ -131,6 +131,11 @@ namespace Claims.UtilitiesAPI.Helpers
         private const int CRFUNCID = 59150;
 
         /// <summary>
+        /// Script Editor.
+        /// </summary>
+        private const int SCRIPTEDITOR = 680000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -257,6 +262,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "coderelationships":
                     isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "scripteditor":
+                    isAllowed = objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin);
                     break;
                 default:
                     isAllowed = true;

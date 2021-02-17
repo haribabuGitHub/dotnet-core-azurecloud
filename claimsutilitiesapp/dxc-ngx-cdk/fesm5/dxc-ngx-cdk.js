@@ -12,6 +12,7 @@ import '@angular/material/datepicker';
 import { MdePopoverTrigger, MdePopoverModule } from '@material-extended/mde';
 import { MAT_MOMENT_DATE_FORMATS, MatMomentDateModule, MomentDateAdapter } from '@angular/material-moment-adapter';
 import { ClickOutsideModule } from 'ng-click-outside';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { isArray } from 'util';
 import '@angular/material/select';
 import { EventEmitter as EventEmitter$1 } from 'events';
@@ -2878,18 +2879,40 @@ var DxcDateModule = /** @class */ (function () {
  */
 var DxcDialogComponent = /** @class */ (function () {
     function DxcDialogComponent(utils) {
+        var _this = this;
         this.utils = utils;
         this.overlay = true;
         this.isCloseVisible = true;
         this.closeTitle = 'Close';
+        this.minimizeTitle = 'Minimize';
+        this.maximizeTitle = 'Maximize';
         this.onCloseClick = new EventEmitter();
         this.onBackgroundClick = new EventEmitter();
+        this.isMinimize = false;
+        this.cdkDragDisabled = false;
         this.defaultInputs = new BehaviorSubject({
             overlay: true,
             isCloseVisible: true,
-            padding: null
+            padding: null,
+            dragtop: '350px',
+            dragleft: '200px'
+        });
+        this.cdkDragEnded = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        function (event) {
+            /** @type {?} */
+            var element = event.source.getRootElement();
+            /** @type {?} */
+            var coordinate = element.getBoundingClientRect();
+            /** @type {?} */
+            var inputs = { dragtop: (300 + (coordinate.y)) + 'px', dragleft: (110 + (coordinate.x) + 'px') };
+            _this.defaultInputs.next(__assign({}, _this.defaultInputs.getValue(), inputs));
+            _this.className = "" + _this.getDynamicStyle(_this.defaultInputs.getValue());
         });
     }
+    ;
     /**
      * @return {?}
      */
@@ -2936,6 +2959,30 @@ var DxcDialogComponent = /** @class */ (function () {
      * @param {?} $event
      * @return {?}
      */
+    DxcDialogComponent.prototype.onMinimizeHandler = /**
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        this.isMinimize = true;
+        this.cdkDragDisabled = true;
+    };
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
+    DxcDialogComponent.prototype.onMaxmimizeHandler = /**
+     * @param {?} $event
+     * @return {?}
+     */
+    function ($event) {
+        this.isMinimize = false;
+        this.cdkDragDisabled = false;
+    };
+    /**
+     * @param {?} $event
+     * @return {?}
+     */
     DxcDialogComponent.prototype.onBackgroundClickHandler = /**
      * @param {?} $event
      * @return {?}
@@ -2969,12 +3016,12 @@ var DxcDialogComponent = /** @class */ (function () {
      * @return {?}
      */
     function (inputs) {
-        return css(templateObject_5$3 || (templateObject_5$3 = __makeTemplateObject(["\n      .dialog {\n        position: fixed;\n        z-index: 3300;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white, white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 4px;\n              right: 7px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "], ["\n      .dialog {\n        position: fixed;\n        z-index: 3300;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white, white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 4px;\n              right: 7px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "])), this.overlayStyle(inputs.overlay), inputs.isCloseVisible ? css(templateObject_3$7 || (templateObject_3$7 = __makeTemplateObject(["min-height: 72px;"], ["min-height: 72px;"]))) : css(templateObject_4$4 || (templateObject_4$4 = __makeTemplateObject([""], [""]))), this.utils.getPaddings(inputs.padding));
+        return css(templateObject_5$3 || (templateObject_5$3 = __makeTemplateObject(["\n    .minimizedialog{\n      position: absolute !important;\n      left: calc(100vw - ", ");\n      top: calc(100vh - ", ");\n      width: 12% !important;\n      z-index: 99999;\n    }\n    .dialog {\n        position: fixed;\n        z-index: 200;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white, white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 4px;\n              right: 7px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .miniIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 4px;\n              right: 32px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .maxIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 6px;\n              right: 6px;\n              svg {\n                cursor: pointer;\n                width: 28px;\n                height: 26px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "], ["\n    .minimizedialog{\n      position: absolute !important;\n      left: calc(100vw - ", ");\n      top: calc(100vh - ", ");\n      width: 12% !important;\n      z-index: 99999;\n    }\n    .dialog {\n        position: fixed;\n        z-index: 200;\n        right: 0px;\n        bottom: 0px;\n        top: 0px;\n        left: 0px;\n        .backOverlay {\n          top: 0;\n          left: 0;\n          right: 0;\n          bottom: 0;\n          position: fixed;\n          opacity: 1;\n          ", "\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n        }\n        .container {\n          display: flex;\n          align-items: center;\n          justify-content: center;\n          height: 100%;\n          outline: none;\n          opacity: 1;\n          transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n          .dialogContainer {\n            overflow: unset;\n            max-width: 80%;\n            min-width: 800px;\n            ", "\n            box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;\n            ", "\n            display: flex;\n            max-height: calc(100% - 96px);\n            flex-direction: column;\n            margin: 48px;\n            position: relative;\n            overflow-y: auto;\n            border-radius: 4px;\n            color: rgba(0, 0, 0, 0.87);\n            transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;\n            background-color: var(--white, white);\n            .closeIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 4px;\n              right: 7px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .miniIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 4px;\n              right: 32px;\n              svg {\n                cursor: pointer;\n                width: 34px;\n                height: 34px;\n              }\n            }\n            .maxIcon {\n              display: flex;\n              justify-content: flex-end;\n              position: absolute;\n              top: 6px;\n              right: 6px;\n              svg {\n                cursor: pointer;\n                width: 28px;\n                height: 26px;\n              }\n            }\n            .content {\n              overflow-y: auto;\n              &::-webkit-scrollbar {\n                width: 3px;\n              }\n              &::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              &::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar {\n                width: 3px;\n              }\n              ::-webkit-scrollbar-track {\n                background-color: var(--lightGrey, #D9D9D9);\n                border-radius: 3px;\n              }\n              ::-webkit-scrollbar-thumb {\n                background-color: var(--darkGrey, #666666);\n                border-radius: 3px;\n              }\n            }\n          }\n        }\n      }\n    "])), inputs.dragleft, inputs.dragtop, this.overlayStyle(inputs.overlay), inputs.isCloseVisible ? css(templateObject_3$7 || (templateObject_3$7 = __makeTemplateObject(["min-height: 72px;"], ["min-height: 72px;"]))) : css(templateObject_4$4 || (templateObject_4$4 = __makeTemplateObject([""], [""]))), this.utils.getPaddings(inputs.padding));
     };
     DxcDialogComponent.decorators = [
         { type: Component, args: [{
                     selector: "dxc-dialog",
-                    template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click) = \"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\"></div>\r\n  <div class=\"container\">\r\n    <div class=\"dialogContainer\">\r\n      <span role=\"link\" tabindex=\"0\" [attr.aria-label]=\"closeTitle\" class=\"closeIcon\" [matTooltip]=\"closeTitle\"  *ngIf=\"isCloseVisible\" (click)=\"onCloseHandler($event)\">\r\n        <svg\r\n          xmlns=\"http://www.w3.org/2000/svg\"\r\n          width=\"24\"\r\n          height=\"24\"\r\n          viewBox=\"0 0 24 24\"\r\n        >\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"\r\n          />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n      <div class=\"content\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                    template: "<div class=\"dialog\">\r\n  <div class=\"backOverlay\" role=\"overlay\" (click)=\"onBackgroundClickHandler($event)\" [class.backVisible]=\"overlay\">\r\n  </div>\r\n  <div class=\"container\" [class.minimizedialog]=\"isMinimize\" mat-dialog-title cdkDrag\r\n    cdkDragRootElement=\".cdk-overlay-pane\" (cdkDragEnded)=\"cdkDragEnded($event)\"\r\n    cdkDragBoundary=\".form-root-boundary\" [cdkDragDisabled]=\"cdkDragDisabled\" cdkDragHandle>\r\n    <div class=\"dialogContainer\">\r\n      <span *ngIf=\"!isMinimize\" role=\"link\" tabindex=\"0\" [attr.aria-label]=\"minimizeTitle\" class=\"miniIcon\"\r\n        [matTooltip]=\"minimizeTitle\" (click)=\"onMinimizeHandler($event)\">\r\n        <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"black\" width=\"18px\" height=\"18px\">\r\n          <path d=\"M0 0h24v24H0V0z\" fill=\"none\" />\r\n          <path d=\"M6 19h12v2H6z\" /></svg>\r\n      </span>\r\n      <span *ngIf=\"isMinimize\" role=\"link\" tabindex=\"0\" [attr.aria-label]=\"maximizeTitle\" class=\"maxIcon\"\r\n        [matTooltip]=\"maximizeTitle\" (click)=\"onMaxmimizeHandler($event)\">\r\n        <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"black\" width=\"18px\" height=\"18px\">\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n          <path\r\n            d=\"M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z\" />\r\n          </svg>\r\n      </span>\r\n      <span role=\"link\" tabindex=\"0\" [attr.aria-label]=\"closeTitle\" class=\"closeIcon\" [matTooltip]=\"closeTitle\"\r\n        *ngIf=\"isCloseVisible\" (click)=\"onCloseHandler($event)\">\r\n        <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\r\n          <path\r\n            d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\" />\r\n          <path d=\"M0 0h24v24H0z\" fill=\"none\" />\r\n        </svg>\r\n      </span>\r\n\r\n      <div class=\"content\" [hidden]=\"isMinimize\">\r\n        <ng-content></ng-content>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                     providers: [CssUtils]
                 }] }
     ];
@@ -2986,6 +3033,8 @@ var DxcDialogComponent = /** @class */ (function () {
         overlay: [{ type: Input }],
         isCloseVisible: [{ type: Input }],
         closeTitle: [{ type: Input }],
+        minimizeTitle: [{ type: Input }],
+        maximizeTitle: [{ type: Input }],
         padding: [{ type: Input }],
         onCloseClick: [{ type: Output }],
         onBackgroundClick: [{ type: Output }],
@@ -3001,6 +3050,10 @@ if (false) {
     /** @type {?} */
     DxcDialogComponent.prototype.closeTitle;
     /** @type {?} */
+    DxcDialogComponent.prototype.minimizeTitle;
+    /** @type {?} */
+    DxcDialogComponent.prototype.maximizeTitle;
+    /** @type {?} */
     DxcDialogComponent.prototype.padding;
     /** @type {?} */
     DxcDialogComponent.prototype.onCloseClick;
@@ -3009,12 +3062,19 @@ if (false) {
     /** @type {?} */
     DxcDialogComponent.prototype.className;
     /** @type {?} */
+    DxcDialogComponent.prototype.isMinimize;
+    /** @type {?} */
+    DxcDialogComponent.prototype.cdkDragDisabled;
+    /** @type {?} */
     DxcDialogComponent.prototype.defaultInputs;
+    /** @type {?} */
+    DxcDialogComponent.prototype.cdkDragEnded;
     /**
      * @type {?}
      * @private
      */
     DxcDialogComponent.prototype.utils;
+    /* Skipping unhandled member: ;*/
 }
 var templateObject_1$9, templateObject_2$8, templateObject_3$7, templateObject_4$4, templateObject_5$3;
 
@@ -3031,7 +3091,8 @@ var DXCDialogModule = /** @class */ (function () {
                     declarations: [DxcDialogComponent],
                     imports: [
                         CommonModule,
-                        MatTooltipModule
+                        MatTooltipModule,
+                        DragDropModule
                     ],
                     exports: [DxcDialogComponent]
                 },] }

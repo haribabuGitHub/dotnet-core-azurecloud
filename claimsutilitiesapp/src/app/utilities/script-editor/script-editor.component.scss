@@ -1,0 +1,22 @@
+@import "~codemirror/lib/codemirror.css";
+@import "~codemirror/theme/material.css";
+
+.script-card {
+  max-width: 300px;
+  cursor: pointer;
+
+  // &:hover {
+  //   opacity: 0.5;
+  //   filter: alpha(opacity=40);
+  // }
+}
+
+.example-header-image {
+  background-size: cover;
+}
+
+.mat-card-header .mat-card-title{
+  font-size: 14px;
+}
+
+

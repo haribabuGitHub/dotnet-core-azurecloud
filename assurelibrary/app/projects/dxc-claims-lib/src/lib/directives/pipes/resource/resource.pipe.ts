@@ -8,7 +8,9 @@ export class ResourcePipe implements PipeTransform {
     ...key: string[]): any {
     if (value !== undefined && value !== null) {
       if (key.length === 1) {
-        return value[key[0]].description;
+        if(value[key[0]]){
+          return value[key[0]].description;
+        }
       } else {
         let result = '';
         key.forEach(element => {

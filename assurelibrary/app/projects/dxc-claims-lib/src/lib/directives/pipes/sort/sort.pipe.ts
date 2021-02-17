@@ -6,7 +6,7 @@ import { orderBy } from 'lodash';
 export class SortByPipe implements PipeTransform {
 
   transform(value: List<any>, order = '', column: string = ''): List<any> {
-    if (value === undefined || !value || order === '' || !order) { return value; } // no array
+    if (value === undefined || !value || order === '' || order === 'none' || !order) { return value; } // no array
     let valueArray;
     if (List.isList(value)) {
       valueArray = value.toArray();

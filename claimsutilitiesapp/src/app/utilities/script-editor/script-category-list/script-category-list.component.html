@@ -1,0 +1,8 @@
+<div class="editor-button-container">
+  <button mat-fab color="#3a3a3a" style="box-shadow: none;"
+  (click)="onItemSelected(item)" [matTooltip]="item.label"
+    [attr.aria-label]="item.label">
+    <mat-icon class="routeIcon">{{item.iconName}}</mat-icon>
+  </button>
+</div>
+<hr>

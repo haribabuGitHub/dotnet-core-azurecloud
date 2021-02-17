@@ -4,7 +4,7 @@
 @import '~@angular/material/prebuilt-themes/deeppurple-amber.css';
 @import '~@mdi/font/css/materialdesignicons.css';
 
-
+@import "~codemirror/addon/hint/show-hint.css";
 @import './assets/fonts/fonts.scss';
 
 html {
@@ -1100,7 +1100,7 @@ input::-webkit-input-placeholder {
 }
 
 
-.mat-tab-label .mat-tab-label-content{
+.mat-tab-label .mat-tab-label-content {
   font-weight: 700;
 }
 
@@ -1131,6 +1131,7 @@ input::-webkit-input-placeholder {
   padding: 0 !important;
   border: 0 !important;
 }
+
 .mat-input-element {
   animation: cdk-text-field-autofill-end 0s 1ms;
   margin-top: -0.0625em;
@@ -1150,59 +1151,62 @@ input::-webkit-input-placeholder {
 }
 
 @media only screen and (max-width: 600px) {
-  .dialogContainer{
+  .dialogContainer {
     min-width: 320px !important;
   }
 }
 
-.mat-option-text{
+.mat-option-text {
   white-space: normal;
 }
 
-.mat-option{
+.mat-option {
   height: unset !important;
 }
 
-.mat-select-panel .mat-optgroup-label, .mat-select-panel .mat-option{
-  height:unset !important;
+.mat-select-panel .mat-optgroup-label,
+.mat-select-panel .mat-option {
+  height: unset !important;
 }
 
-.mat-standard-chip{
+.mat-standard-chip {
   min-height: 27px !important;
 }
 
-@media only screen and (max-width: 600px) { 
+@media only screen and (max-width: 600px) {
   .mat-option-text {
-  white-space: normal;
+    white-space: normal;
   }
-  }
-  
-  @media only screen and (max-width: 600px) {
-  .mat-select-panel .mat-optgroup-label, .mat-select-panel .mat-option {
-  height: unset;
-  }
-  }
-  
-  @media only screen and (max-width: 600px) {
-  .valDrop {
-      transform-origin: 50% 7px 0px;
-      font-size: 12px;
-      opacity: 1;
-      min-width: calc(100% + 32px);
-      transform: scaleY(1);
-  }
-  }
-  
-th.mat-header-cell{ 
- box-shadow: 0px 0px 0px 1px #f1efef;
 }
 
-td.mat-cell{ 
-  box-shadow: 0px 0px 0px 1px #f1efef;
- }
+@media only screen and (max-width: 600px) {
 
-.mat-header-cell { 
-  color: rgba(0,0,0,100) !important;
+  .mat-select-panel .mat-optgroup-label,
+  .mat-select-panel .mat-option {
+    height: unset;
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .valDrop {
+    transform-origin: 50% 7px 0px;
+    font-size: 12px;
+    opacity: 1;
+    min-width: calc(100% + 32px);
+    transform: scaleY(1);
+  }
+}
+
+th.mat-header-cell {
+  box-shadow: 0px 0px 0px 1px #f1efef;
+}
+
+td.mat-cell {
+  box-shadow: 0px 0px 0px 1px #f1efef;
+}
+
+.mat-header-cell {
+  color: rgba(0, 0, 0, 100) !important;
 }
 
 .mat-header-cell {
@@ -1210,23 +1214,24 @@ td.mat-cell{
 }
 
 .gridHeaderClr {
-  background: rgb(255,255,255); 
-  background: -moz-linear-gradient(top,  rgba(255,255,255,1) 0%, rgba(241,241,241,1) 50%, rgba(246,246,246,1) 100%); 
-  background: -webkit-linear-gradient(top,  rgba(255,255,255,1) 0%,rgba(241,241,241,1) 50%,rgba(246,246,246,1) 100%); 
-  background: linear-gradient(to bottom,  rgba(255,255,255,1) 0%,rgba(241,241,241,1) 50%,rgba(246,246,246,1) 100%); 
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffffff', endColorstr='#f6f6f6',GradientType=0 ); 
+  background: rgb(255, 255, 255);
+  background: -moz-linear-gradient(top, rgba(255, 255, 255, 1) 0%, rgba(241, 241, 241, 1) 50%, rgba(246, 246, 246, 1) 100%);
+  background: -webkit-linear-gradient(top, rgba(255, 255, 255, 1) 0%, rgba(241, 241, 241, 1) 50%, rgba(246, 246, 246, 1) 100%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 1) 0%, rgba(241, 241, 241, 1) 50%, rgba(246, 246, 246, 1) 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ffffff', endColorstr='#f6f6f6', GradientType=0);
 }
+
 #relationshipType .dxc-light {
-width:100% !important ;
+  width: 100% !important;
 }
 
 
 #claimTypeCode .dxc-light {
-width:100% !important ;
+  width: 100% !important;
 }
 
 #relationshipSubType .dxc-light {
-width:100% !important ;
+  width: 100% !important;
 }
 .license-counts
 {
@@ -1240,27 +1245,26 @@ color: #499fea;
 }
 
 .virtual-hidden-msg {
-    border: 0px;
-    padding: 0px;
-    height: 25px;
-    position: absolute;
-    left: 0px;
-    top: 10px;
-    background-color: transparent;
+  border: 0px;
+  padding: 0px;
+  height: 25px;
+  position: absolute;
+  left: 0px;
+  top: 10px;
+  background-color: transparent;
 }
 
 .fundsHead {
-    color: black;
-    padding-left: 0%;
-    font-weight: 700;
-    float: left;
-    padding-right: 0%;
-    line-height: 1.156;
+  color: black;
+  padding-left: 0%;
+  font-weight: 700;
+  float: left;
+  padding-right: 0%;
+  line-height: 1.156;
 }
 
-.sectionCss
-{
-float:left;
+.sectionCss {
+  float: left;
 }
 
 .header-iconCss
@@ -1271,4 +1275,13 @@ float:left;
 .dialog {
  z-index: 999 !Important;
   
+}
+
+.line-border {
+  border-bottom: 1px solid #dee2e6;
+}
+.mat-tab-body-content {
+  max-height: inherit;
+  overflow: hidden !important;
+  overflow-y: hidden !important;
 }
