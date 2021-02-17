@@ -39,8 +39,17 @@
         /// </summary>
         /// <param name="tableName">tableName.</param>
         /// <param name="userLogin">userLogin.</param>
-        /// <param name="authToken">userLogin.</param>
+        /// <param name="authToken">authToken.</param>
         /// <returns>GetModelKey.</returns>
         Task<ScriptEditorModel> GetModelKey(string tableName, UserLogin userLogin, string authToken);
+
+        /// <summary>
+        /// Get Model Discover.
+        /// </summary>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="authToken">authToken.</param>
+        /// <returns>GetModelDiscover.</returns>
+        Task<List<Property>> GetModelDiscover(string tableName, UserLogin userLogin, string authToken);
     }
 }

@@ -105,7 +105,7 @@
       <div class="modal-body">
         <ng-container *ngFor="let template of scriptTypeTemplates">
           <div class="d-flex">
-            <a href="javascript:void(0);" target="_self" (click)="copyTemplate(template)" class="icon-line-height">
+            <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))" class="icon-line-height">
               <mat-icon class="mat-icon material-icons">content_copy
               </mat-icon>
             </a>
@@ -148,7 +148,7 @@
 <ng-template #helpTemplatesConatiner>
   <ng-container *ngFor="let helpTemplate of helpTemplates">
     <div class="d-flex">
-      <a href="javascript:void(0);" target="_self" (click)="copyHelp(helpTemplate)" class="icon-line-height">
+      <a href="javascript:void(0);" target="_self" (click)="copyText(helpTemplate.get('syntax'))" class="icon-line-height">
         <mat-icon class="mat-icon material-icons">content_copy
         </mat-icon>
       </a>
@@ -183,17 +183,16 @@
   <div class="row">
     <ng-container *ngFor="let helpModelTemplate of helpModelTemplates | searchBy: 'name': searchValue">
       <div class="d-flex col-md-4">
-        <a href="javascript:void(0);" target="_self" (click)="copyHelp(helpModelTemplate)" class="icon-line-height">
+        <a href="javascript:void(0);" target="_self" (click)="copyText(helpModelTemplate.name)" class="icon-line-height">
           <mat-icon class="mat-icon material-icons">content_copy
           </mat-icon>
         </a>
         <div class="d-flex mt-2">
           <b>
-            <pre id="templateBody">{{helpModelTemplate.get('name')}}</pre></b>
-          <mat-card-subtitle class="ml-2" [innerHtml]="helpModelTemplate.get('type')">
+            <pre id="templateBody">{{helpModelTemplate.name}}</pre></b>
+          <mat-card-subtitle class="ml-2" [innerHtml]="helpModelTemplate.type">
           </mat-card-subtitle>
         </div>
-
       </div>
       <div class="line-border"></div>
     </ng-container>

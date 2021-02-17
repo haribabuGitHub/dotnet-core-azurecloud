@@ -142,11 +142,8 @@ export class EditorComponent implements OnInit {
     this.isHelpExpanded = false;
   }
 
-  copyTemplate = (event) => {
-    copyStrFunction(this.template.template);
-  }
-  copyHelp = (event) => {
-    // copyStrFunction(this.helpTemplate.value);
+  copyText = (event) => {
+    copyStrFunction(event);
   }
 
   modelChange = (event: string) => {

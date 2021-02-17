@@ -218,15 +218,16 @@
         /// <returns>Script Discover Model.</returns>
         [Route("{tableName}/discover", Name = "GetScriptDiscover")]
         [HttpGet]
-        public IActionResult GetScriptDiscover(string tableName)
+        public async Task<ActionResult<ScriptModelDiscoverList>> GetScriptDiscover(string tableName)
         {
             ScriptModelDiscover property = new ScriptModelDiscover();
 
-            property = JsonConvert.DeserializeObject<ScriptModelDiscover>(property.GetProperties(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "Riskmaster.DataModel.dll")), tableName));
-            ScriptModelDiscoverList scriptModelDiscoverList = new ScriptModelDiscoverList();
-            scriptModelDiscoverList.Embedded = new Properties
+            ScriptModelDiscoverList scriptModelDiscoverList = new ScriptModelDiscoverList
             {
-                Property = property.Properties.Property,
+                Embedded = new Properties
+                {
+                    Property = await this.scriptModel.GetModelDiscover(tableName, this.userLogin, this.AuthenticationToken),
+                },
             };
             return new OkObjectResult(scriptModelDiscoverList);
         }
@@ -248,14 +249,13 @@
 
             if (model != null && !string.IsNullOrEmpty(model.Value))
             {
-                property = JsonConvert.DeserializeObject<ScriptModelDiscover>(property.GetProperties(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "Riskmaster.DataModel.dll")), model.Value));
                 scriptModelDiscoverList.Embedded = new Properties
                 {
-                    Property = property.Properties.Property,
+                    Property = await this.scriptModel.GetModelDiscover(model.Value, this.userLogin, this.AuthenticationToken),
                 };
 
                 propertyDict = scriptModelDiscoverList.Embedded.Property.Select((x) =>
-                  new PropertyAutoComplete { DisplayText = string.Format("{0} {1}", x.Name, x.Type), Text = x.Name }).ToList();
+                  new PropertyAutoComplete { DisplayText = string.Format("{0} - [{1}]", x.Name, x.Type), Text = string.Format(".{0}", x.Name) }).ToList();
             }
 
             return this.Ok(propertyDict);

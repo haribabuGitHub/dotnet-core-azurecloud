@@ -47,7 +47,7 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
     this.options = {
       lineNumbers: true,
       lineWrapping: true,
-      theme: 'material',
+      theme: 'base16-light',
       mode: { name: 'text/x-vb' },
       hintOptions: { hint: this.synonyms.bind(this) },
       extraKeys: {
@@ -55,22 +55,16 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
         modelRequest: this.modelRequest,
         'Ctrl-Space': 'autocomplete',
         'Cmd-E': function (option) {
-          // snippet(option)
         },
         'Ctrl-E': function (option) {
-          // snippet(option)
         }
       },
       autoCloseBrackets: true,
       matchBrackets: true,
       lint: true,
-      // configureMouse: function (cm, repeat, event) {
-      //   return { moveOnDrag: false }
-      // }
+
       dragDrop: true,
-      //     change: function(instance: any, event: Event){
-      // debugger
-      //     }
+
     };
   }
 
@@ -125,12 +119,7 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
       });
       this.editor = this.codeEditor.codeMirror;
 
-      // debugger;
-      // console.log(CodeMirror.Editor.autoFormatRange);
-
-      // debugger;
       const doc = this.editor.getDoc();
-      // console.log(doc.autoFormatRange);
       this.editor.on('change', (editor: CodeMirror.Editor, event: Event) => {
         this.content = editor.getDoc().getValue();
         this.contentChange.emit(this.content);
@@ -140,10 +129,8 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
         editor.getDoc().getValue();
       });
       this.editor.on('dragover', (editor: CodeMirror.Editor, event: Event) => {
-        // editor.getDoc().getValue();
       });
       this.editor.on('dragenter', (editor: CodeMirror.Editor, event: Event) => {
-        // editor.getDoc().getValue();
       });
       this.editor.on('dragleave', (editor: CodeMirror.Editor, event: Event) => {
         editor.getDoc().getValue();
@@ -170,16 +157,6 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
       const end: number = cursor.ch
       const line: number = cursor.line
       const currentWord: string = token.string
-
-      // const list: any[] = snippets.filter(function (item): boolean {
-      //   return item.text.indexOf(currentWord) >= 0
-      // })
-
-      // return {
-      //   list: list.length ? list : snippets,
-      //   from: CodeMirror.Pos(line, start),
-      //   to: CodeMirror.Pos(line, end)
-      // }
     }, { completeSingle: false })
   }
 
@@ -206,101 +183,35 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
     return new Promise(
       function (accept) {
 
-        // var cursor = cm.getCursor()
-        // line = cm.getLine(cursor.line)
-        // var start = cursor.ch, end = cursor.ch
         const cursor = cm.getCursor()
         const token = cm.getTokenAt(cursor)
         const start: number = token.start
         const end: number = cursor.ch
         const line: number = cursor.line
 
-        // while (start && /\w/.test(line.charAt(start - 1))) --start
-        // while (end < line.length && /\w/.test(line.charAt(end))) ++end
-        // var word = line.slice(start, end).toLowerCase()
-        const word: string = token.string
+        let word: string = token.string;
+        word = word.replace('.', '')
+        word = word.toLowerCase().replace('obj', '');
+        if(word.length == 0){return;}
 
-        // for (var i = 0; i < comp.length; i++) if (comp[i].indexOf(word) != -1)
-        let url = cm.options.extraKeys.modelRequest.url.replace('{word}', word.replace('.', ''));
+        let url = cm.options.extraKeys.modelRequest.url.replace('{word}', word);
         cm.options.extraKeys.getCall.getData(url).toPromise().then(
           (res) => {
-            debugger;
             let autoList = [];
             if (res && res.length > 0) {
               autoList = res;
             }
+            const iStart = start + end;
+            const iEnd = iStart +1;
             return accept({
               list: autoList,
-              from: CodeMirror.Pos(line, start),
-              to: CodeMirror.Pos(line, end)
+              from: CodeMirror.Pos(line, iStart),
+              to: CodeMirror.Pos(line, iEnd)
             })
             return accept(null)
           })
-
-        //   setTimeout(function() {
-
-        // }, 1000)
       }
 
     )
   }
-
-  // getCall = () =>{
-
-  //   return this.codeEditorService.getData(this.modelRequest)
-  //     .pipe(
-  //       map((response: any) => response._embedded['models'].filter(option => {
-  //         return {
-  //           list:  snippets,
-  //           from: CodeMirror.Pos(line, start),
-  //           to: CodeMirror.Pos(line, end)
-  //         }
-  //       }))
-  //     );
-  // }
-
 }
-
-
-// function snippet(option) {
-//   CodeMirror.showHint(option, function (): any {
-//     // setTimeout(() => {
-//     const cursor = option.getCursor()
-//     const token = option.getTokenAt(cursor)
-//     const start: number = token.start
-//     const end: number = cursor.ch
-//     const line: number = cursor.line
-//     const currentWord: string = token.string
-
-//     const list: any[] = snippets.filter(function (item): boolean {
-//       return item.text.indexOf(currentWord) >= 0
-//     });
-//     return {
-//       list: snippets,
-//       from: CodeMirror.Pos(line, start),
-//       to: CodeMirror.Pos(line, end)
-//     }
-
-//     // })
-
-//   });
-
-//   // return new Promise(function (accept) {
-//   //   setTimeout(function () {
-//   //     var cursor = option.getCursor(), line = option.getLine(cursor.line)
-//   //     var start = cursor.ch, end = cursor.ch
-//   //     while (start && /\w/.test(line.charAt(start - 1))) --start
-//   //     while (end < line.length && /\w/.test(line.charAt(end))) ++end
-//   //     var word = line.slice(start, end).toLowerCase()
-//   //     for (var i = 0; i < comp.length; i++) if (comp[i].indexOf(word) != -1)
-//   //       return accept({
-//   //         list: comp[i],
-//   //         from: CodeMirror.Pos(cursor.line, start),
-//   //         to: CodeMirror.Pos(cursor.line, end)
-//   //       })
-//   //     return accept(null)
-//   //   }, 100)
-//   // })
-// }
-
-

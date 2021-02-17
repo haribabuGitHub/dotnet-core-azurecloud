@@ -325,12 +325,53 @@
             List<ScriptEditorModel> scriptEditorModelListFilter = scriptEditorModelList.Embedded.
                 Models.Where((x) => x.Value.Equals(tableName, StringComparison.InvariantCultureIgnoreCase)).ToList();
 
-            if(scriptEditorModelListFilter.Count == 1)
+            if (scriptEditorModelListFilter.Count == 1)
             {
                 return scriptEditorModelListFilter.First();
             }
 
             return new ScriptEditorModel();
         }
+
+        /// <summary>
+        /// GetModelDiscover.
+        /// </summary>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="authToken">authToken.</param>
+        /// <returns>Get Model Discover.</returns>
+        public async Task<List<Property>> GetModelDiscover(string tableName, UserLogin userLogin, string authToken)
+        {
+            List<Property> properrty = new List<Property>();
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(this.configKeys.GetValue<string>("BaseUrl"));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
+                }
+
+                var response = httpClient.GetAsync(string.Format("riskmasterapi/scriptmodel/{0}/discover", tableName));
+                {
+                    if (response.Result.IsSuccessStatusCode)
+                    {
+                        properrty = JsonConvert.DeserializeObject<List<Property>>(response.Result.Content.ReadAsStringAsync().Result);
+                    }
+                    else
+                    {
+                        string errorMsg = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ?
+                            Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " +
+                            response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                        throw new RMAppException(errorMsg);
+                    }
+                }
+            }
+
+            return properrty;
+        }
+
     }
 }

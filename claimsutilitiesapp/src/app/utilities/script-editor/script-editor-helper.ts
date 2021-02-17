@@ -173,7 +173,7 @@ export class ScriptEditorHelper {
 
   getScriptHelp = (categoryItem: CategoryItem): Observable<ScriptEditor> => {
     const request: IRequest = {
-      url: scriptModelsRoute.base + '/helps/' + categoryItem.type,
+      url: scriptModelsRoute.base + '/' + categoryItem.type + '/helps',
       methodtype: EMethod.GET
     };
     return this.resource.utilityResource(request);
@@ -181,7 +181,7 @@ export class ScriptEditorHelper {
 
   getModelProperty = (tableName: string): Observable<any> => {
     const request: IRequest = {
-      url: scriptModelsRoute.base + tableName + '/discover/',
+      url: scriptModelsRoute.base + '/' + tableName + '/discover/',
       methodtype: EMethod.GET
     };
     return this.resource.utilityResource(request);
@@ -196,7 +196,7 @@ export class ScriptEditorHelper {
   }
 
   createDiscoverAutoSearch(): string {
-    const href = scriptModelsRoute.base + '/discover/{word}/search';
+    const href = scriptModelsRoute.base + '/{word}/discover/search';
     return this.resource.createUtiltyPath(href);
   }
 
