@@ -17,13 +17,14 @@
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 
+    /// <summary>
+    /// Script Ediot.
+    /// </summary>
     public class ScriptEditor : IScript
     {
         private readonly IConfiguration configKeys;
         private readonly ConnectionStrings connectionStringKeys;
 
-
-        // Event is the same as VB Key word, so need to use the Namespace.
         private const string DEFAULT_SUB_CODE = @"Sub {0}{1}( obj{1} As Riskmaster.Datamodel.{1} )
 
 	' Write your code here.
@@ -273,16 +274,8 @@ End Sub";
             sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
                 "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~rowid~");
 
-            string dateFormat = Conversion.GetDateFormatForLanguageCode(userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-
-            ////string createdOnDate = Conversion.ToDbDateTime(DateTime.ParseExact(script.CreatedOn, dateFormat, null));
-            ////createdOnDate = createdOnDate.Substring(0, 8);
             string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-
-            ////string modifiedOnDate = Conversion.ToDbDateTime(DateTime.ParseExact(script.CreatedOn, dateFormat, null));
-            ////modifiedOnDate = modifiedOnDate.Substring(0, 8);
             string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-
             string description = string.Format("{0}|{1}|{2}|{3})", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
             dictParams.Add("rowid", script.ScriptId);
@@ -398,7 +391,7 @@ End Sub";
                         new KeyValuePair<string, string>("CreatedOn", script.CreatedOn),
                         new KeyValuePair<string, string>("ModifiedBy", script.ModifiedBy),
                         new KeyValuePair<string, string>("ModifiedOn", script.ModifiedOn),
-                    });
+                });
 
                 var response = httpClient.PostAsync("riskmasterapi/scripteditor/execute", content);
                 {
@@ -415,9 +408,16 @@ End Sub";
                     }
                 }
             }
+
             return apiMessage;
         }
 
+        /// <summary>
+        /// Default Script.
+        /// </summary>
+        /// <param name="iScriptType">iScriptType.</param>
+        /// <param name="model">model.</param>
+        /// <returns>Gets Default Script.</returns>
         private string DefaultScript(int iScriptType, string model)
         {
             string sInitial = string.Empty;
