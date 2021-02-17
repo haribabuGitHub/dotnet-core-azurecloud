@@ -169,6 +169,15 @@
                         }
                     }
 
+                    objNodeList = objXmlDocument.SelectNodes("//listrow//FASReportable");
+                    foreach (XmlNode objNodes in objNodeList)
+                    {
+                        if (objNodes != null)
+                        {
+                            objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
+                        }
+                    }
+
                     objNodeList = objXmlDocument.SelectNodes("//listrow//Delete");
                     foreach (XmlNode objNodes in objNodeList)
                     {

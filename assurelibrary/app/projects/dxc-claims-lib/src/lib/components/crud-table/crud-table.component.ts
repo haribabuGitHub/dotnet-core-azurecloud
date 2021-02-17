@@ -665,7 +665,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
                row.selectedfieldType = row.fieldType.value; 
 			 row.required = row.required =='True' ? true: false;
 			row.delete = row.delete =='True' ? true: false;
-			row.fasReportable = row.fasReportable =='Yes' ? true: false; 
+			row.fasReportable = row.fasReportable =='True' ? true: false; 
 					   
           
                 }
@@ -843,7 +843,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   
   rowSaveFields(col: any)
   {
-	          if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase() && col.visible != false) {
+	          if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase()) {
           let row = this.claimsForm.getRawValue();
           if (col.fieldType == EFieldsType.dropdown) {
             let dropdownFieldProp = (col as IDropdownProperties);
@@ -901,7 +901,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   
   expandRowFields(col: any)
   {
-	         if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
+	         if (col && col.name.toLowerCase() !== 'action') {
           if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
             this.expandedElement[col.valueProperty] = 0;
             this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name],
@@ -939,7 +939,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   
   addRowFields(col: any , crudFormModel: any)
   {
-	  if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
+	  if (col && col.name.toLowerCase() !== 'action') {
           if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
             crudFormModel[col.valueProperty] = 0;
             this.claimsForm.addControl(col.name, new FormControl(0,

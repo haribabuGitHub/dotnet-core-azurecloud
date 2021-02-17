@@ -104,16 +104,16 @@ export class FieldsComponent implements OnInit, OnChanges {
   enableFasSubscription: Subscription;
   isUpdatePermission: boolean;
   isFasEnabled: boolean;
-  isFasEnabledFlag: boolean; 
-  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: AssureCrudTableComponent;
+  isFasEnabledFlag: boolean;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
-  
+
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
       return false;
     }
-	this.isFasEnabledFlag = false;
+    this.isFasEnabledFlag = false;
     this.isFasEnabled = false;
     this.dataloaded = false;
     this.addRequired = false;
@@ -123,8 +123,8 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.usertablename = params.get('usertablename');
       this.sysTableName = params.get('sysTableName');
       this.tablename = this.usertablename + '|' + this.sysTableName;
-	  this.isUpdatePermission = params.get('isUpdatePermission')=="true" ? true : false;
-	  this.isFasEnabled = params.get('isFasEnabled')=="true" ? true : false;
+      this.isUpdatePermission = params.get('isUpdatePermission') == "true" ? true : false;
+      this.isFasEnabled = params.get('isFasEnabled') == "true" ? true : false;
     });
 
 
@@ -140,7 +140,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     supplementalurl = this.helper.getUtilityPath(supplementalfieldsURL.replace('{gridId}', '0'));
     this.supplementalGridRequest.url = supplementalurl;
     this.supplementalGridRequest.body = { "TableType": "6", "SysFieldName": "", "SysTableName": this.sysTableName, "UserPrompt": "", "FieldType": "26", "Lob": "", "RowId": 0 };
-   
+
 
   }
 
@@ -176,16 +176,15 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     this.tabletype = this.route.snapshot.routeConfig.data.tabletype;
     this.pagetitle = this.route.snapshot.routeConfig.data.pagetitle;
-  
-    if(this.isUpdatePermission){
-		this.addRequired = true;
-  }
 
-	if (this.isFasEnabled && (this.helper.getFasReportableList.toString().includes(this.sysTableName)))
-                {
-                    this.isFasEnabledFlag = true;
-                }
-	
+    if (this.isUpdatePermission) {
+      this.addRequired = true;
+    }
+
+    if (this.isFasEnabled && (this.helper.getFasReportableList.toString().includes(this.sysTableName))) {
+      this.isFasEnabledFlag = true;
+    }
+
     this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.dataloaded = true;
@@ -228,7 +227,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle === 'juristables') {
       this.addRequired = false;
     }
-    this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs','fasReportable', 'action'];
+    this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'fasReportable', 'action'];
 
     this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0, this.pagetitle).subscribe((response) => {
 
@@ -256,19 +255,22 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.claimsForm.get('pattern').setValue(response.group.displaycolumn[5].control[4].controls[1].option);
       this.pattern.options = [...this.claimsForm.value.pattern];
 
+
+      let enhPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "EnhPolFlag"))[0];
+      let trackPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "TrackPolFlag"))[0];
+	  let dataCollectionFlag = this.fieldsdata.internal.filter((x) => (x.name === "UseIncidentCollection"))[0];
+
+      if (enhPolFlag.text === "0") {
+        this.selectedfieldType.options = this.selectedfieldType.options.filter(item => item.value !== '19');
+      }
+
+      if (trackPolFlag.text === "0") {
+        this.selectedfieldType.options = this.selectedfieldType.options.filter(item => item.value !== '18');
+      }
 	  
-	   let enhPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "EnhPolFlag"))[0];
-	   let trackPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "TrackPolFlag"))[0];
-	   
-	   if(enhPolFlag.text === "0")
-	   {
-		    this.selectedfieldType.options =  this.selectedfieldType.options.filter(item => item.value !== '19');
-	   }
-   
-       if(trackPolFlag.text === "0")
-	   {
-		    this.selectedfieldType.options =  this.selectedfieldType.options.filter(item => item.value !== '18');
-	   }
+	  if (dataCollectionFlag.text === "0") {
+        this.selectedfieldType.options = this.selectedfieldType.options.filter(item => (item.value !== '35' && item.value !== '36' && item.value !== '40') );
+      }
 
     })
     if (this.fieldsdata != undefined && this.isFasEnabledFlag) {
@@ -277,7 +279,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
 
 
-    this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}',this.pagetitle).replace('{tablename}', this.sysTableName));
+    this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
     this.kCreateRequest.url = this.kCreateRequest.url.replace('{type}', this.tabletype);
     this.kCreateRequest.body = this.fieldsdata;
     this.kSourceRquest.url = this.helper.getUtilityPath(fieldListUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
@@ -285,26 +287,25 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle != 'supplementaltables') {
       this.editableColumnsArray.section.splice(1, 1);
     }
-    
-	this.enableFas();
+
+    this.enableFas();
 
   }
 
 
-  enableFas()
-  {
-	  
-	  this.enableFasSubscription = this.claimsForm.get('enableFasFlag').valueChanges.subscribe((val) => {
+  enableFas() {
+
+    this.enableFasSubscription = this.claimsForm.get('enableFasFlag').valueChanges.subscribe((val) => {
 
       this.helper.markFasFields(this.sysTableName, this.tabletype, val).subscribe((response) => {
-        this.crudGridComponent.bindOptions(); 
+        this.crudGridComponent.bindOptions();
         this.claimsForm.markAsPristine();
         this.claimsForm.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccessMsg.description);
         this.router.navigateByUrl(this.router.url);
-        
+
       });
-    });  
+    });
   }
 
 
@@ -326,14 +327,14 @@ export class FieldsComponent implements OnInit, OnChanges {
     gridMode: GridMode.MODAl,
     key: "test",
     topnode: [],
-    disabled: true,
+    disabled: false,
     readonly: false,
     treerequest: this.treeRequest,
     orghresourceRequest: this.orghresourceRequest,
     orghStateRequest: this.orghStateRequest,
     label: 'useorghTypeColumn',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'useorghTypeColumn',
     valueProperty: 'useorghType',
@@ -363,11 +364,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     mode: Mode.GRID,
     gridMode: GridMode.MODAl,
     key: "test",
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'gridLookupField1',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     addrequired: true,
     autosearchrequired: false,
@@ -389,7 +390,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     readonly: false,
     label: 'supplementalGridName',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'supplementalgrid',
     valueProperty: 'supplementalgrid',
@@ -482,12 +483,12 @@ export class FieldsComponent implements OnInit, OnChanges {
     valueProperty: 'size',
     margin: '',
     size: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     multiline: false,
     label: 'size',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'size',
     fieldType: EFieldsType.textInput,
@@ -570,11 +571,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'pattern',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'pattern',
     options: [],
@@ -590,11 +591,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'ddInputformat',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'ddInputformat',
     options: [],
@@ -651,11 +652,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'adminTrackTableName',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'adminTrackTableName',
     options: [],
@@ -671,11 +672,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'displayField',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'displayField',
     options: [],
@@ -691,11 +692,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'lobField',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'lobField',
     options: [],
@@ -711,11 +712,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'codeFileId',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'codeFileId',
     options: [],
@@ -730,11 +731,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     margin: '',
     size: '',
     id: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'chkBoxSearchable',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'chkBoxSearchable',
     fieldType: EFieldsType.checkbox,
@@ -751,11 +752,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     margin: '',
     size: '',
     id: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'chkhtmltextconfig',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'chkhtmltextconfig',
     fieldType: EFieldsType.checkbox,
@@ -772,11 +773,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     margin: '',
     size: '',
     id: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'multiSelect',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'multiSelect',
     fieldType: EFieldsType.checkbox,
@@ -794,11 +795,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     disableRipple: false,
     iconPosition: '',
     margin: '',
-    disabled: true,
+    disabled: false,
     readonly: false,
     label: 'ddUsersGroups',
     style: '',
-    visible: true,
+    visible: false,
     required: false,
     name: 'ddUsersGroups',
     options: [],
@@ -824,8 +825,9 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.ddUsersGroups,
     this.required,
     this.fasReportable,
-    this.pattern,
     this.ddInputformat,
+    this.pattern,
+
     this.size
 
   ]);
@@ -855,39 +857,37 @@ export class FieldsComponent implements OnInit, OnChanges {
         "class": "col-md-2"
       }
     ]
-    };
+  };
 
   customColumnRenderer = (data) => {
 
     data.required = data.required ? 'True' : 'False';
     data.delete = data.delete ? 'True' : 'False';
-    data.fasReportable = data.fasReportable ? 'Yes' : 'No';
+    data.fasReportable = data.fasReportable ? 'True' : 'False';
   }
 
   saveSupp = () => {
 
-  this.helper.saveSupplementals(this.sysTableName, this.tabletype, this.pagetitle).subscribe((response) => {
-    if (response !== undefined && response !== null &&
-      response.msgStatus !== undefined) {
-      this.claimsForm.markAsPristine(); 
-      this.claimsForm.markAsUntouched();
-      this.messageService.Success(this.resources.saveSuccessMsg.description);
-    }
-  })
+    this.helper.saveSupplementals(this.sysTableName, this.tabletype, this.pagetitle).subscribe((response) => {
+      if (response !== undefined && response !== null &&
+        response.msgStatus !== undefined) {
+        this.claimsForm.markAsPristine();
+        this.claimsForm.markAsUntouched();
+        this.messageService.Success(this.resources.saveSuccessMsg.description);
+      }
+    })
 
   }
 
   backScreen = () => {
-  if(this.pagetitle === 'supplementaltables')
-  {
-	  
-	  this.router.navigate(['utilities/supplementaldata']);
-  }
-  
-  else
-  {
-	  this.router.navigate(['utilities/' + this.pagetitle]);
-  }
+    if (this.pagetitle === 'supplementaltables') {
+
+      this.router.navigate(['utilities/supplementaldata']);
+    }
+
+    else {
+      this.router.navigate(['utilities/' + this.pagetitle]);
+    }
 
   }
 
@@ -986,577 +986,627 @@ export class FieldsComponent implements OnInit, OnChanges {
     let usergroup = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddUsersGroups');
     let requiredFlag = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'required');
     let deleteFlag = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'delete');
+    let supplementalgridfield = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'supplementalgrid');
 
 
-    if (obj.data != '') {
+    if (obj != '') {
 
-      switch (obj.data) {
+      switch (obj) {
         case '41':
-          fieldsize.get(0).disabled = true; //admintracking lookup
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //admintracking lookup
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = true;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = true;
+            sourceFieldValue.get(0).visible = false;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = false;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = false;
-          displayFieldName.get(0).disabled = false;
-          lobFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = true;
+          displayFieldName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '31':
-          fieldsize.get(0).disabled = true; //checkbox
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //checkbox
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = false;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '10':
-          fieldsize.get(0).disabled = true; //claimnumber lookup
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //claimnumber lookup
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '6':
-          fieldsize.get(0).disabled = true; //code
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //code
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = true;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '2':
-          fieldsize.get(0).disabled = true; //currency
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //currency
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '3':
-          fieldsize.get(0).disabled = true; //date
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //date
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
+          break;
+
+        case '42':
+          fieldsize.get(0).visible = false; //email
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
+          if (this.pagetitle === 'supplementaltables') {
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
+          }
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '8':
-          fieldsize.get(0).disabled = true; //entity
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //entity
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '12':
-          fieldsize.get(0).disabled = true; //event number lookup
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //event number lookup
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '11':
-          fieldsize.get(0).disabled = true; //free text
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //free text
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '17':
-          fieldsize.get(0).disabled = true; //grid
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //grid
+          gridfield.get(0).visible = true;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = true;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = true;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = true;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '26':
-          fieldsize.get(0).disabled = true; //Supplemental History Grid
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //Supplemental History Grid
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = true;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = true;
+            sourceFieldValue.get(0).visible = false;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = false;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = false;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = true;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = true;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = false;
+          supplementalgridfield.get(0).visible = true;
           break;
 
         case '25':
-          fieldsize.get(0).disabled = true; //html text
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //html text
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = false;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = true;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '23':
-          fieldsize.get(0).disabled = true; //hyper link
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //hyper link
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '5':
-          fieldsize.get(0).disabled = true; //multitext/codes
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //multitext/codes
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = false;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = true;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '14':
-          fieldsize.get(0).disabled = true; //multicode
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //multicode
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = false;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = true;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '16':
-          fieldsize.get(0).disabled = true; //multientity
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //multientity
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = false;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '15':
-          fieldsize.get(0).disabled = true; //multi state
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //multi state
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '1':
-          fieldsize.get(0).disabled = true; //number
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //number
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '9':
-          fieldsize.get(0).disabled = true; //state
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //state
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '0':
-          fieldsize.get(0).disabled = false; //string
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = false;
-          inputFormat.get(0).disabled = false;
+          fieldsize.get(0).visible = true; //string
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = true;
+          inputFormat.get(0).visible = true;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '4':
-          fieldsize.get(0).disabled = true; //time
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //time
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '22':
-          fieldsize.get(0).disabled = true;  //user lookup
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false;  //user lookup
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = false;
-          usergroup.get(0).disabled = false;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = true;
+          usergroup.get(0).visible = true;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '13':
-          fieldsize.get(0).disabled = true; //vehicle lookup
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //vehicle lookup
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '35':
-          fieldsize.get(0).disabled = true; //attachment data collection
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //attachment data collection
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = true;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = true;
+            sourceFieldValue.get(0).visible = false;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = false;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '40':
-          fieldsize.get(0).disabled = true; //notes data collection
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //notes data collection
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = true;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = true;
+            sourceFieldValue.get(0).visible = false;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = false;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
         case '36':
-          fieldsize.get(0).disabled = true; //multi entity data collection
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false; //multi entity data collection
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = true;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = true;
+            sourceFieldValue.get(0).visible = false;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = false;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = true;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
 
 
         default:
-          fieldsize.get(0).disabled = true;
-          gridfield.get(0).disabled = true;
-          patternType.get(0).disabled = true;
-          inputFormat.get(0).disabled = true;
+          fieldsize.get(0).visible = false;
+          gridfield.get(0).visible = false;
+          patternType.get(0).visible = false;
+          inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).disabled = false;
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            sourceFieldValue.get(0).visible = true;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
           }
-          codeId.get(0).disabled = true;
-          chksearchable.get(0).disabled = true;
-          htmlconfig.get(0).disabled = true;
-          multiselectvalue.get(0).disabled = true;
-          usergroup.get(0).disabled = true;
-          adminName.get(0).disabled = true;
-          lobFieldName.get(0).disabled = true;
-          displayFieldName.get(0).disabled = true;
-          requiredFlag.get(0).disabled = false;
+          codeId.get(0).visible = false;
+          chksearchable.get(0).visible = false;
+          htmlconfig.get(0).visible = false;
+          multiselectvalue.get(0).visible = false;
+          usergroup.get(0).visible = false;
+          adminName.get(0).visible = false;
+          lobFieldName.get(0).visible = false;
+          displayFieldName.get(0).visible = false;
+          requiredFlag.get(0).visible = true;
+          supplementalgridfield.get(0).visible = false;
           break;
       }
 
@@ -1568,7 +1618,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.resourceSubscription.unsubscribe();
     this.getSupplementalFieldsSubscription.unsubscribe();
     this.enableFasSubscription.unsubscribe();
-    
+
   }
 
   formControlUpdater = (obj) => {
@@ -1614,7 +1664,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 
           });
-          this.showhidefields(editableColumns, obj);
+          this.showhidefields(editableColumns, obj.data);
         }
 
         if (obj.control && obj.control.name === this.adminTrackTableName.name) {
@@ -1632,17 +1682,49 @@ export class FieldsComponent implements OnInit, OnChanges {
           let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
           if (obj.data != '') {
             if (obj.data === 'DEPARTMENT*Department') {
-              orghType.get(0).disabled = false;
-              codelookupType.get(0).disabled = true;
+              orghType.get(0).visible = true;
+              codelookupType.get(0).visible = false;
             }
             else {
-              orghType.get(0).disabled = true;
-              codelookupType.get(0).disabled = false;
+              orghType.get(0).visible = false;
+              codelookupType.get(0).visible = true;
             }
           }
           else {
-            orghType.get(0).disabled = true;
-            codelookupType.get(0).disabled = false;
+            orghType.get(0).visible = false;
+            codelookupType.get(0).visible = true;
+          }
+
+        }
+
+        if (obj.control && obj.control.name === this.ddInputformat.name) {
+          let patternType = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'pattern');
+          let inputFormat = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddInputformat');
+          let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
+
+          if (obj.data != '') {
+            if (obj.data === 'FreeForm') {
+              fieldsize.get(0).visible = true;
+              patternType.get(0).visible = false;
+            }
+            else {
+              fieldsize.get(0).visible = false;
+              patternType.get(0).visible = true;
+            }
+          }
+
+        }
+
+        if (obj.control && obj.control.name === this.adminTrackTableName.name) {
+          let displayFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'displayField');
+
+          if (obj.data != '') {
+            displayFieldName.get(0).visible = true;
+
+
+          }
+          else {
+            displayFieldName.get(0).visible = false;
           }
 
         }
@@ -1662,10 +1744,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         }
         this.enableFas();
-         if(this.crudGridComponent != null && !this.isFasEnabledFlag)
-		 {
-			 this.crudGridComponent.displayedColumns =  this.crudGridComponent.displayedColumns.filter(item => item !== 'fasReportable');
-		 }
+        if (this.crudGridComponent != null && !this.isFasEnabledFlag) {
+          this.crudGridComponent.displayedColumns = this.crudGridComponent.displayedColumns.filter(item => item !== 'fasReportable');
+        }
         break;
       case EAction.BEFORESAVE:
         if (obj.data.rowId > 0) {
@@ -1689,7 +1770,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         fieldtype.get(0).disabled = true;
         obj.data.required = obj.data.required ? 'True' : 'False';
         obj.data.delete = obj.data.delete ? 'True' : 'False';
-        obj.data.fasReportable = obj.data.fasReportable ? 'Yes' : 'No';
+        obj.data.fasReportable = obj.data.fasReportable ? 'True' : 'False';
         if (this.pagetitle != 'supplementaltables') {
           this.editableColumnsArray.section.splice(1, 1);
         }
@@ -1703,7 +1784,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           });
         }
 
-
+         this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
         break;
 

@@ -73,7 +73,7 @@
 
                         // Add Unique
                         objColumn = objXmlDocument.CreateElement("Unique");
-                        objColumn.InnerText = (objRow["INDEX_DESCRIPTION"].ToString().ToUpper().IndexOf("UNIQUE") > 0) ? "Yes" : "No";
+                        objColumn.InnerText = (objRow["INDEX_DESCRIPTION"].ToString().ToUpper().IndexOf("UNIQUE") > 0) ? "True" : "False";
                         objListRow.AppendChild(objColumn);
 
                     }
