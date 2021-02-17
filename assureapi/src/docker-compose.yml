@@ -1,49 +1,43 @@
 version: '3.4'
 
 services:
-  claims.organisationhierarchyapi:
-    image: ${DOCKER_REGISTRY-}claimsorganisationhierarchyapi
-    build:
-      context: .
-      dockerfile: organisationhierarchyapi/Dockerfile
-    env_file:
-      - web-variables.env 
-    ports:
-      - "8080:80"
-  claims.codesapi:
+  codes.api:
     image: ${DOCKER_REGISTRY-}codesapi
     build:
       context: .
-      dockerfile: Claims.CodesAPI/Dockerfile
-    env_file:
-      - web-variables.env
-    ports:
-      - "4000:80"
-  claims.resourceapi:
+      dockerfile: Services/Codes/Dockerfile
+
+  identity.api:
+    image: ${DOCKER_REGISTRY-}identityapi
+    build:
+      context: .
+      dockerfile: Services/Identity/Dockerfile
+
+
+  organisationhierarchy.api:
+    image: ${DOCKER_REGISTRY-}organisationhierarchyapi
+    build:
+      context: .
+      dockerfile: Services/OrganisationHierarchy/Dockerfile
+
+
+  resource.api:
     image: ${DOCKER_REGISTRY-}resourceapi
     build:
       context: .
-      dockerfile: Claims.ResourceAPI/Dockerfile
-    env_file:
-      - web-variables.env
-    ports:
-      - "4001:80"
-  claims.utilitiesapi:
-    image: ${DOCKER_REGISTRY-}utilitiesapi
-    build:
-      context: .
-      dockerfile: Claims.UtilitiesAPI/Dockerfile
-    env_file:
-      - web-variables.env
-    ports:
-      - "4002:80"
-  claims.settingsapi:
+      dockerfile: Services/Resource/Dockerfile
+
+
+  settings.api:
     image: ${DOCKER_REGISTRY-}settingsapi
     build:
       context: .
-      dockerfile: Claims.SettingsAPI/Dockerfile
-    env_file:
-      - web-variables.env
-    ports:
-      - "4003:80"
-   
+      dockerfile: Services/Settings/Dockerfile
+
+
+  utilities.api:
+    image: ${DOCKER_REGISTRY-}utilitiesapi
+    build:
+      context: .
+      dockerfile: Services/Utilities/Dockerfile
+
