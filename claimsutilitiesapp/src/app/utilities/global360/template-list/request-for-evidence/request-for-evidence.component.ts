@@ -1,0 +1,394 @@
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Global360DataService } from './../../helper.service';
+import { MessageService } from './../../../../message.service';
+import {​​​​​​​​ Router,ActivatedRoute}​​​​​​​​ from'@angular/router';
+
+
+
+
+import {
+  IRequest, EMethod, baseResourcePath,
+  ConfigurationsetupService, ConfirmationDialogService
+} from 'dxc-claims-lib';
+import { isNullOrUndefined } from 'util';
+
+@Component({
+  selector: 'app-request-for-evidence',
+  templateUrl: './request-for-evidence.component.html',
+  styleUrls: ['./request-for-evidence.component.scss'],
+  providers: [Global360DataService]
+})
+export class RequestForEvidenceComponent implements OnInit {
+  evidenceForm: FormGroup;
+  confirmationDialogSubscription: Subscription;
+  resources: any;
+  isDisable = false;
+  schemaObj = [];
+  allSchema = [];
+  templateList = [];
+  brandList = [];
+  allOneOfSchema = [];
+  requestEvidenceObj = {
+    href: '',
+    Inputobject : {}
+  }
+  claimNumber : string;
+  eventNumber : string;
+  parentFormName: string;
+  IsComponentOpenFromClaims = false;
+  IsBrandListDropdownVisible = false;
+  referenceId : string;
+
+  constructor(private formBuilder: FormBuilder,
+    private config: ConfigurationsetupService,
+    private global360DataService: Global360DataService,
+    private confirmationDialogService: ConfirmationDialogService,
+    private messageService: MessageService,
+    private router: Router,
+    private route: ActivatedRoute) { 
+      this.route.queryParams.subscribe(
+        x => {
+          this.claimNumber = x['rmAClaimNumber'];
+          this.parentFormName = x['parentFormName'];
+          this.eventNumber = x['rmAEventNumber'];
+        }
+      )
+      if(this.parentFormName !== undefined){
+        this.IsComponentOpenFromClaims = true;
+        if(this.parentFormName.toUpperCase() == 'CLAIM'){
+            this.referenceId = this.claimNumber;
+        }else if(this.parentFormName.toUpperCase() == 'EVENT'){
+            this.referenceId = this.eventNumber;
+        }
+      }
+    }
+
+  ngOnInit() {
+    if(this.IsComponentOpenFromClaims){
+      this.getMeetingFrom360(this.parentFormName,this.referenceId);
+    }
+    else{
+      this.IsBrandListDropdownVisible = true;
+      this.isDisable = true;
+      this.getBrandList();
+    }
+    this.global360DataService.getResource().subscribe((response: any) => {
+      this.resources = response._embedded.pageResources;
+    });
+    this.global360DataService.getSettings().subscribe((response: any) => {
+      this.config.configservice.Resource = response.commonValidations;
+    });
+    
+
+    this.evidenceForm = this.formBuilder.group({
+      brand: new FormControl('', Validators.required),
+      template: new FormControl('', Validators.required),
+      schemaArray: new FormArray([])
+
+    })
+  }
+
+  getMeetingFrom360(FormName,ReferenceId){
+    this.global360DataService.getMeetingFrom360(FormName,ReferenceId).subscribe((response : any) =>
+    {
+      if(isNullOrUndefined(response.externalId)){
+        this.IsBrandListDropdownVisible = true;
+        this.evidenceForm.get('brand').setValidators([Validators.required]);
+        this.evidenceForm.get('brand').updateValueAndValidity();
+        this.isDisable = true;
+        this.getBrandList();
+      }else{
+        this.IsBrandListDropdownVisible = false;
+        this.evidenceForm.get('brand').setValidators(null);
+        this.evidenceForm.get('brand').updateValueAndValidity();
+        this.templateListforRecord(this.parentFormName,this.referenceId);
+      }
+    })
+  }
+
+  templateListforRecord(FormName,ReferenceId){
+    this.global360DataService.getTemplateListforRecord(FormName,ReferenceId).subscribe((response : any) =>
+    {
+      this.populateTemplateDropdown(response.links);
+    })
+  }
+
+  getBrandList(){
+    this.global360DataService.getBrandList().subscribe((response : any) =>
+    {
+      this.populateBrandListDropdown(response.links);
+    })
+  }
+  populateBrandListDropdown(brandObj){
+    for (let contact of brandObj) {
+      this.brandList.push({ label: contact.title, value: contact })
+    }
+  }
+
+  get360TemplateList(brandObj){
+    this.global360DataService.get360TemplateList(brandObj).subscribe((response : any) =>
+    {
+      this.populateTemplateDropdown(response.links);
+    })
+  }
+
+  createMeeting(meetingInputObj){
+   this.global360DataService.createMeeting(meetingInputObj,this.parentFormName,this.referenceId).subscribe((response :any) =>
+   {
+    if (response !== undefined && response !== null) {
+      this.templateListforRecord(this.parentFormName,this.referenceId);
+    }
+   })
+  }
+
+  populateTemplateDropdown(templateListObj){
+    for (let contact of templateListObj) {
+      this.templateList.push({ label: contact.title, value: contact })
+    }
+  }
+
+  submitRequestForEvidenceforRecord(evidenceInpObj){
+    this.global360DataService.submitRequestForEvidenceforRecord(this.parentFormName, this.referenceId ,evidenceInpObj).subscribe((response : any) =>
+    {
+      if (response !== undefined && response !== null) {
+        this.evidenceForm.markAsPristine(); 
+        this.evidenceForm.markAsUntouched();
+        this.messageService.Success(this.resources.lblSavedSuccessfully.description);
+      }
+    })
+  }
+
+  brandOnChanged(e) {
+     this.isDisable = false;
+    if(this.IsComponentOpenFromClaims){
+        let meetingInputObj = {
+          externalId : this.referenceId,
+          parentname : this.parentFormName,
+          href : e.href
+        };
+       this.createMeeting(meetingInputObj);
+    }else{
+      this.get360TemplateList(e);
+    }
+    
+    
+
+  };
+
+  private unsubscribe(subscriber: Subscription) {
+    if (subscriber != null) {
+      subscriber.unsubscribe();
+    }
+  }
+
+  templateOnChanged(e) {
+    if (this.allSchema.length > 0) {
+      const options = {
+        title: this.resources.lblConfirmationTitle.description,
+        message: this.resources.lblConfirmationmessage.description,
+        cancelText: this.resources.lblConfirmationcancelText.description,
+        confirmText: this.resources.lblConfirmationText.description
+      };
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogSubscription = this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        this.unsubscribe(this.confirmationDialogSubscription);
+        if (confirmed)
+          this.rendarControls(e);
+        else
+          this.evidenceForm.get('template').setValue(true);
+      });
+    }
+    else {
+      this.rendarControls(e);
+    }
+
+  }
+
+  rendarControls(e) {
+    this.allSchema = []
+    this.schemaObj = [];
+    this.allOneOfSchema = [];
+
+    for (var scmObj in e.schema.properties) {
+      if (e.schema.properties[scmObj].type == "array") {
+        let SchemaArray = {};
+        let vaidation = {};
+        let OneOfArr = {};
+        let OneOf = [];
+        let title = "";
+        let scmObjArr = [];
+        let oneOfCollection = [];
+
+        for (var itmIndx in e.schema.properties[scmObj].items) {
+
+          SchemaArray = [e.schema.properties[scmObj].items[itmIndx].properties]
+          vaidation = [e.schema.properties[scmObj].items[itmIndx].required];
+          OneOfArr = [e.schema.properties[scmObj].items[itmIndx].oneOf]
+          title = e.schema.properties[scmObj].items[itmIndx].title;
+
+          for (let o in OneOfArr[0]) {
+            OneOf.push(OneOfArr[0][o].required);
+
+          }
+          this.createProperty(scmObj, SchemaArray, vaidation, OneOf, title)
+          scmObjArr.push(this.schemaObj);
+          this.schemaObj = [];
+          if (OneOf.length > 0)
+            oneOfCollection.push(OneOf);
+          OneOf = [];
+        }
+        this.allSchema.push({ [scmObj]: [scmObjArr] });
+        this.schemaObj = [];
+
+        if (oneOfCollection.length > 0)
+          this.allOneOfSchema.push({ [scmObj]: [oneOfCollection] });
+        oneOfCollection = [];
+
+      }
+    }
+
+    this.initializeFormArray();
+
+  }
+
+
+  get f() { return this.evidenceForm.controls; }
+
+  createProperty(scmObj, SchemaArray, vaidation, OneOf, title) {
+    var ArrObj = {};
+
+    for (var index in SchemaArray) {
+
+      ArrObj = SchemaArray[index];
+      for (var PropName in ArrObj) {
+        var propObj = {};
+        if (PropName == "id" && scmObj != "data"){
+          //Nothing to do
+        }else{
+           propObj["name"] = PropName;
+        
+        if (scmObj == "data")
+          propObj["title"] = title;
+        else
+          propObj["title"] = scmObj;
+
+        if (ArrObj[PropName].hasOwnProperty('const'))
+          propObj["const"] = ArrObj[PropName].const;
+
+        propObj["type"] = ArrObj[PropName].type;
+
+        if (vaidation[0] != undefined && vaidation[0].some(x => x == PropName))
+          propObj["required"] = true;
+        else
+          propObj["required"] = false;
+
+        if (OneOf.length > 0 && OneOf.some(x => x == PropName) && !vaidation[0].some(x => x == PropName))
+          propObj["oneofRequired"] = true;
+        else
+          propObj["oneofRequired"] = false;
+
+        this.schemaObj.push(propObj);
+        }
+      }
+
+    }
+  }
+
+  initializeFormArray() {
+      this.f.schemaArray= new FormArray(this.allSchema.map(row => {
+        let formGroupParent = new FormGroup({});
+        Object.keys(row).forEach(key => {
+          var formGroup = new FormGroup({});
+          const ListArray = new FormArray([]);
+          for (var propValue of row[key]) {
+            for (var UpperObj of propValue) {
+              const formGroupC = new FormGroup({});
+              for (var innerObject of UpperObj) {
+                if (innerObject.const)
+                  formGroupC.addControl(innerObject.name, new FormControl(innerObject.const));
+                else {
+                  if (innerObject.required)
+                    formGroupC.addControl(innerObject.name, new FormControl('', Validators.required));
+                }
+              }
+              ListArray.push(formGroupC);
+            }
+            formGroup = new FormGroup({ [key]: ListArray });
+ 
+          }
+          formGroupParent = formGroup;
+        }
+ 
+        );
+        return formGroupParent;
+      }))
+  }
+
+  onFormSubmit() {
+    this.evidenceForm.updateValueAndValidity();
+    if (this.evidenceForm.valid) {
+      if (this.allOneOfSchema.length > 0) {
+        var OneOfIsvalid = this.IsValidOneOfList();
+        if (!OneOfIsvalid) {
+          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', '');
+          return;
+        }
+      }
+      this.requestEvidenceObj = {
+        Inputobject : Object.assign({}, ...this.evidenceForm.value.schemaArray),
+        href : this.evidenceForm.get('template').value.href
+      }
+      if(this.IsComponentOpenFromClaims){
+         this.submitRequestForEvidenceforRecord(this.requestEvidenceObj);
+      }else{
+        //this.router.navigate(['utilities/global360/global360templatesteps'],{state: {data: this.requestEvidenceObj}});
+      }
+    }
+    else {
+      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', '');
+      return;
+    }
+  }
+
+
+
+  IsValidOneOfList() {
+    var isValid = false;
+    var OnefObject = Object.assign({}, ...this.allOneOfSchema);
+    this.evidenceForm.value.schemaArray.map(row => {
+      for (let Name in row) {
+        Object.keys(OnefObject).every(key => {
+          if (key == Name) {
+            var inDx = 0;
+            for (let arr of row[key]) {
+              var OneOfCollect = [];
+              isValid = false;
+              for (let i in arr) {
+                if (OnefObject[key][0][inDx].some(x => x == i)) {
+                  OneOfCollect.push({ [i]: arr[i] });
+                }
+              }
+              var oneOfObj = Object.assign({}, ...OneOfCollect);
+              for (var j in oneOfObj) {
+                if (oneOfObj[j].length > 0)
+                  isValid = true;
+              }
+              if (!isValid) {
+                return isValid;
+              }
+              inDx = inDx + 1;
+            }
+
+          }
+        })
+      }
+
+    });
+    return isValid;
+  }
+
+
+
+}

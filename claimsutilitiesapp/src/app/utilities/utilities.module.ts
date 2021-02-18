@@ -34,12 +34,15 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgxMarkjsModule } from 'ngx-markjs';
 import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
 import { SupplementaldataComponent } from './supplementaldata/supplementaldata.component';
+import { Global360Component } from './global360/global360.component';
+import { TemplateListComponent } from './global360/template-list/template-list.component';
+import { RequestForEvidenceComponent } from './global360/template-list/request-for-evidence/request-for-evidence.component';
 
 @NgModule({
   declarations: [
     UtilitiesComponent,
     SupplementaldataComponent, SupplementalfielddataSectionComponent, IndexesComponent, FieldsComponent, AdmintablesComponent,
-    CodeRelationshipComponent
+    CodeRelationshipComponent,Global360Component,TemplateListComponent,RequestForEvidenceComponent
   ],
   imports: [
     CommonModule,

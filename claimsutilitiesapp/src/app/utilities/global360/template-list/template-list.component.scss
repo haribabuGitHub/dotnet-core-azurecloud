@@ -1,0 +1,117 @@
+.example-card {
+
+  width: 330px;
+
+}
+
+.card-list {
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+}
+
+.card-material-span {
+  color: black !important;
+  top: 3px;
+  cursor: pointer;
+}
+
+.material-icons-content-main {
+  color: black;
+  font-size: 27px !important;
+  top: 41px;
+  cursor: pointer;
+}
+
+.card-content-usertable {
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.card-content-systable {
+  text-align: center;
+  font-size: 10px;
+  margin-top: 13px;
+}
+
+.global360-row
+{
+  margin-left: 0px;
+    margin-top: 11px;
+}
+
+.matcard-list
+{
+  height: 100px; 
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+
+.card-title
+{
+  display: inline-block;
+  width: 300px;
+  white-space: nowrap;
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  //word-break: break-all;
+}
+
+.card-subtitle
+{
+  word-break: break-all;
+}
+
+.cardaction
+{
+  margin-left: 15px;
+}
+
+.addbtn
+{
+  margin-bottom: 20px;
+}
+
+
+.card-body {
+  max-height: inherit;
+}
+.card-body-main-content {
+  padding: 10px 0px 5px;
+  height: 100% !important;
+}
+
+.card-body-left-content {
+  padding: 0px;
+  margin: 0px !important;
+  max-height: 100%;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.card-body-right-content {
+  padding-left: 15px;
+  padding-right: 0px;
+  overflow-y: auto;
+  margin: 0px !important;
+  height: 100%;
+}
+
+.card-body-padding {
+  padding: 0px !important;
+}
+
+.card-content-align {
+  padding: 0px !important;
+  height: 100% !important;
+}
+
+
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+
+
+

@@ -6,6 +6,8 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
 import { UtilitiesComponent } from './utilities.component';
+import { Global360Component } from './global360/global360.component';
+import { RequestForEvidenceComponent } from './global360/template-list/request-for-evidence/request-for-evidence.component';
 
 const routes: Routes = [{
   path: '', component: UtilitiesComponent,
@@ -40,7 +42,9 @@ const routes: Routes = [{
     {
       path: 'scripteditor', data: { title: 'scripteditor' },
       loadChildren: () => import('./script-editor/script-editor.module').then(m => m.ScriptEditorModule)
-    }
+    },
+    { path: 'global360', component: Global360Component, data: { title: 'global360parm' }},
+    { path: 'global360/requestforevidence' , component: RequestForEvidenceComponent , data: { title: 'requestforevidence' }}
   ]
 }];
 
