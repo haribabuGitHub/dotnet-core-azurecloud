@@ -1,7 +1,6 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import { ActivationCode } from 'dxc-claims-lib';
-
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 @Component({
   selector: 'app-client-program-section',
   templateUrl: './client-program-section.component.html',
@@ -33,7 +32,7 @@ export class ClientProgramSectionComponent implements OnInit {
 
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

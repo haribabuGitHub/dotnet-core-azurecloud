@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ActivationCode } from 'dxc-claims-lib';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 @Component({
   selector: 'app-evaluation-duration',
