@@ -133,7 +133,7 @@ namespace Claims.UtilitiesAPI.Helpers
         /// <summary>
         /// Script Editor.
         /// </summary>
-        private const int SCRIPTEDITOR = 680000;
+        private const int SCRIPTEDITOR = 690000;
 
         /// <summary>
         /// Lock Object.
