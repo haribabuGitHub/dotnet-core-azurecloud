@@ -18,11 +18,6 @@ namespace Claims.UtilitiesAPI.Models.Global360
         public string Href { get; set; }
 
         /// <summary>
-        /// Gets or sets httpverb.
-        /// </summary>
-        public string Method { get; set; }
-
-        /// <summary>
         /// Gets or sets inputobject.
         /// </summary>
         public RequestForEvidence360 Inputobject { get; set; }

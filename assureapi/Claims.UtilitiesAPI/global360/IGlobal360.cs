@@ -71,6 +71,16 @@ namespace Claims.UtilitiesAPI.Global360
         public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid);
 
         /// <summary>
+        /// Get template configuratin from global 360.
+        /// </summary>
+        /// <param name="templateid">Assure claims template id.</param>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
+        /// <returns>Template object.</returns>
+        public string GetTemplateconfigurationFrom360(int templateid, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings);
+
+        /// <summary>
         /// TemplatelistForRecord.
         /// </summary>
         /// <param name="userLogin">user login object</param>
@@ -79,7 +89,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="parenttable">parenttable.</param>
         /// <param name="refernceid">refernceid.</param>
         /// <returns>Template schema.</returns>
-        public dynamic TemplatelistForRecord(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string parenttable, string refernceid);
+        public Digital360Templates TemplatelistForRecord(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string parenttable, string refernceid);
 
         /// <summary>
         /// delete template information for specific template id.
