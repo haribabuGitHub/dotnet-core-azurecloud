@@ -1,5 +1,6 @@
 ﻿namespace Claims.UtilitiesAPI.Controllers.Scripts
 {
+    using System;
     using System.Collections.Generic;
     using Claims.UtilitiesAPI.Models.Scripts;
     using Claims.UtilitiesAPI.Scripts.Interfaces;
@@ -24,7 +25,7 @@
         /// <param name="scriptService">scriptService.</param>
         public ScriptServiceController(IScriptService scriptService)
         {
-            this.scriptServiceHelp = scriptService;
+            this.scriptServiceHelp = scriptService ?? throw new ArgumentNullException(nameof(scriptService));
         }
 
         /// <summary>
