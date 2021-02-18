@@ -1,7 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
-import {ActivationCode} from 'dxc-claims-lib';
 
 @Component({
   selector: 'app-entity-cleanup-utility',
@@ -49,7 +49,7 @@ export class EntityCleanupUtilityComponent implements OnInit {
 
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

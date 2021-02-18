@@ -1,6 +1,6 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import { ActivationCode } from 'dxc-claims-lib';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 @Component({
   selector: 'app-document-section',
@@ -118,7 +118,7 @@ export class DocumentSectionComponent implements OnInit {
       else if(value>100)
       {
       this.parentFormGroup.get('elasticSearchFileReIndexLimit').setValue(100);
-
+        
       }
     }
     if(name==='elasticSearchLimit')
@@ -157,7 +157,7 @@ export class DocumentSectionComponent implements OnInit {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

@@ -4,8 +4,7 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
-import { ActivationCode } from 'dxc-claims-lib';
-
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 const NoteTypeRequest: IRequest = {
   url: '',
@@ -174,7 +173,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

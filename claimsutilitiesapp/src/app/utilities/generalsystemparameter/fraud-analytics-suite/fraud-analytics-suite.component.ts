@@ -1,10 +1,9 @@
-import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild }
- from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ActivationCode } from 'dxc-claims-lib';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
   selector: 'app-fraud-analytics-suite',
@@ -13,9 +12,8 @@ import { ActivationCode } from 'dxc-claims-lib';
 })
 export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
 
-  @ViewChild('lbl_enableFAS', {static: true}) enableFAS: any;
-  @ViewChild('lbl_fileLocationSelection', {static: false})
-  fileLocationSelection: LabelComponent;
+  @ViewChild('lbl_enableFAS', {static: true}) enableFAS: LabelComponent;
+  @ViewChild('lbl_fileLocationSelection', {static: false}) fileLocationSelection: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
@@ -61,8 +59,8 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
     });
     this.parentFormGroup.get('enableFAS').valueChanges.subscribe((val) => {
       if (val) {
-        this.enableFAS.infoShow();
-
+        this.enableFAS.infoShow();  
+        
       } else {
         this.enableFAS.infoHide();
       }
@@ -99,7 +97,7 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(1);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

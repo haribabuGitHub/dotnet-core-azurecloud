@@ -2,8 +2,7 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
-import { ActivationCode } from 'dxc-claims-lib';
-
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
@@ -92,7 +91,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if(this.moduleName == 'useIncidentCollection'){
       if (val.isValidCode) {
         this.parentFormGroup.get(this.moduleName).setValue(-2);
@@ -119,7 +118,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       this.activateValue = false;
       this.isVisible = false;
     }
-
+   
   }
 
   onChange = () => {

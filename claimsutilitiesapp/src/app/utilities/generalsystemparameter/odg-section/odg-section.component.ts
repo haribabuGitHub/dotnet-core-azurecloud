@@ -1,7 +1,7 @@
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import { ActivationCode } from 'dxc-claims-lib';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 
 @Component({
   selector: 'app-odg-section',
@@ -109,7 +109,7 @@ export class OdgSectionComponent implements OnInit {
 
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

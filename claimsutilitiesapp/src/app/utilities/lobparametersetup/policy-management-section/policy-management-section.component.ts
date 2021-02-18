@@ -2,6 +2,7 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges , ViewChild} from '@
 import { FormGroup } from '@angular/forms';
 import {LobparametersetupService} from './../helper.service';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -18,7 +19,7 @@ export class PolicyManagementSectionComponent implements OnInit {
   @Input() lobCodeValue : string;
 
   policyDuplicateCriteriaSubscription:Subscription;
-
+  
   @ViewChild('lbl_policyClaimDuplicate', {static: true}) lbl_policyClaimDuplicate: LabelComponent;
   isVisible = false;
   label = '';
@@ -49,7 +50,7 @@ export class PolicyManagementSectionComponent implements OnInit {
       else
       {
         this.parentFormGroup.get('policyDuplicateCriteria').disable();
-        this.parentFormGroup.get('polClaimDupNoOfDays').disable();
+        this.parentFormGroup.get('polClaimDupNoOfDays').disable(); 
         this.parentFormGroup.get('polClaimDupNoOfDays').setValue(0);
         this.parentFormGroup.get('policyDuplicateCriteria').setValue(-1);
         this.lbl_policyClaimDuplicate.infoHide();
@@ -72,7 +73,7 @@ export class PolicyManagementSectionComponent implements OnInit {
       }
     }
   }
-
+  
   ngOnDestroy(){
     this.policyDuplicateCriteriaSubscription.unsubscribe();
   }
