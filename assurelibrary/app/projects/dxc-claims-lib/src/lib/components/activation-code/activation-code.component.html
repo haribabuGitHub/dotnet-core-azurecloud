@@ -1,7 +1,10 @@
 <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="isCloseVisible" (onCloseClick)="closeActivationDialog()">
-  <div class="modal-content" style="position: inherit;">
-    <div class="modal-header">
-      <dxc-claims-label id="lblActivationCode" [text]="'Activation Code -'+ label"></dxc-claims-label>
+  <div>
+    
+    <div class="modal-header pb-2 pt-2">
+      <h6 class="modal-title ml-2">
+        <dxc-claims-label id="lblActivationCode" [text]="'Activation Code -'+ label"></dxc-claims-label>
+      </h6>
     </div>
     <form [formGroup]="licenceActivationForm">
       <div class="modal-body">

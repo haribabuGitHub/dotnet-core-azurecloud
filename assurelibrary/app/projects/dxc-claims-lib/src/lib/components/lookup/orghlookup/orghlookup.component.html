@@ -6,13 +6,16 @@
 </dxc-claims-baselookup>
 <dxc-claims-dialog #activationdialog arialabelledby="lblOrgDialogHeader" *ngIf="isPanelOpen1" isCloseVisible="true"
   (onCloseClick)="isPanelOpen1 = !isPanelOpen1">
-  <div class="modal-content" style="position: inherit;">
-    <div class="modal-header">
-      <dxc-claims-label id="lblOrgDialogHeader" [text]="label"></dxc-claims-label>
+  
+   <div>
+    <div class="modal-header pb-2 pt-2">
+      <h6 class="modal-title ml-2">
+       <dxc-claims-label id="lblOrgDialogHeader" [text]="label"></dxc-claims-label>
+      </h6>
     </div>
   </div>
   <div class="modal-body">
-    <div [ngClass]="isSearch === true ? 'mb-2 mt-2 btnhieghthdn':'mb-2 mt-2 btnhieght'">
+    <div [ngClass]="isSearch === true ? 'mb-2 mt-2 btnhieghthdn float-right mr-1 ml-1':'mb-2 mt-2 btnhieght float-right mr-1 ml-1'">
       <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch.description" (onclick)="search()">
       </dxc-claims-button>
       <div class="float-md-right">
@@ -27,7 +30,7 @@
       </div>
     </div>
     <div>
-      <mat-drawer-container class="example-container org-search-model" [hasBackdrop]="true">
+      <mat-drawer-container class="example-container org-search-model clear-both" [hasBackdrop]="true">
         <mat-drawer #drawer class="example-sidenav sidenavwidth" mode="over" (openedChange)="openedChange($event)">
           <div class="container-fluid">
             <div class="row mb-4">

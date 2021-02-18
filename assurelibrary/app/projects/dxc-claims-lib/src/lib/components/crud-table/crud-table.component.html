@@ -248,8 +248,8 @@
 </mat-paginator>
 <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" *ngIf="showPopup" isCloseVisible="true"
   (onCloseClick)="showPopup = !showPopup">
-  <div class="modal-content" class="p-2">
-    <div class="modal-header">
+  <div>
+    <div class="modal-header pb-2 pt-2">
 	<h6 class="modal-title ml-2">
       <dxc-claims-label id="lblActivationCode" [text]="label"></dxc-claims-label>
     </h6>
@@ -258,23 +258,23 @@
   <form [formGroup]="suppgridForm">
     <div class="modal-body supp-grid-scroll">
       <div>
-        <div class="mb-2 mt-2 ml-3">
+        <div class="row float-right mr-1 mb-2">
 
 		   <dxc-claims-button id="rowsave" iconname="save" [title]="globalResource.save" (onclick)="rowsave(suppgridForm)">
       </dxc-claims-button>
         </div>
       </div>
       <div class="">
-        <div  class="col-md-12">
+        <div  class="row float-left mx-2">
 		 
-      <div *ngIf="this.editableFields.viewmode === viewMode" class="row col-md-12">
+      <div *ngIf="this.editableFields.viewmode === viewMode" class="row">
         <ng-container *ngFor="let editField1 of editableFields.section ">
      
 					
 					
-					 <div  class="form-group col-sm-12 col-md-12  ml-0 mr-0 subsection-heading">
-                      <div class="ml-5 mt-2 mb-2 link--btn-next">
-                          <h6 class="mb-0 font-weight-bold mt-0 ml-2" tabindex="0" role="heading">{{editField1.title}}
+					 <div  class="row col-md-12 ml-0 mr-0 mb-2 codrelhdrbg">
+                      <div class="ml-4 mt-2 mb-2 link--btn-next">
+                          <h6 class="mb-0 font-weight-bold mt-0 ml-3" tabindex="0" role="heading">{{editField1.title}}
                             </h6>
                       </div>
                     </div>

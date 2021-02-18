@@ -11,6 +11,8 @@
 
 .closeStyle{
   z-index: 999;
+  top: 9px !Important;
+  right: 5px !Important;
 }
 ::ng-deep .dialogContainer {
   max-height: calc(100% - 32px) !important;

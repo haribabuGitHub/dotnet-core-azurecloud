@@ -1742,7 +1742,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         if (this.enableFasSubscription != null) {
           this.enableFasSubscription.unsubscribe();
         }
-        let fasColumns = obj.data.filter((x) => (x.fasReportable == "Yes"));
+        let fasColumns = obj.data.filter((x) => (x.fasReportable == "True"));
 
         if (fasColumns.length > 0 && obj.data.length === fasColumns.length) {
 

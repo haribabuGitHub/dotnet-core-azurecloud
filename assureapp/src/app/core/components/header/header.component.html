@@ -19,8 +19,9 @@
           <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
             class="mat-icon material-icons mat-icon-no-color admin-font notranslate" role="img" aria-hidden="true">
             list </mat-icon>
+			
         </button>
-       
+        <div class="menu-arrow-up" *ngIf="isMenuOpen"></div>
       </div>
     </div>
     <div class="user d-sm-inline-block">
@@ -48,7 +49,7 @@
     </div>
   </div>
   <div class="menupanel" *ngIf="isMenuOpen">
-    <div class="menu-arrow-up"></div>
+   
     <a href="javascript:void(0);" role="link" target="_self" class="mr-2 view-icon closeIcon menuclose"
       matTooltip="Close" (click)="open()">
       <mat-icon class="mat-icon material-icons mat-icon-no-color">
