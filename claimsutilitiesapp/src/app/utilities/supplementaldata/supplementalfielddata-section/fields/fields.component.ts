@@ -1792,6 +1792,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 		 
 		 let patternType = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'pattern');
          let inputFormat = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddInputformat');
+		 let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
+    
+	     fieldsize.get(0).disabled = true;
 		 patternType.get(0).disabled = true;
 		 inputFormat.get(0).disabled = true;
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
