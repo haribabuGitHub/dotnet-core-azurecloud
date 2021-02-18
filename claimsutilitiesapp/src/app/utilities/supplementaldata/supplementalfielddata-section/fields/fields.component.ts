@@ -1784,6 +1784,16 @@ export class FieldsComponent implements OnInit, OnChanges {
           });
         }
 
+		 let deleteFlag = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'delete');
+         deleteFlag.get(0).disabled = false;
+  
+         let systemFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'sysFieldName');
+         systemFieldName.get(0).disabled = true;
+		 
+		 let patternType = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'pattern');
+         let inputFormat = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddInputformat');
+		 patternType.get(0).disabled = true;
+		 inputFormat.get(0).disabled = true;
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
         break;

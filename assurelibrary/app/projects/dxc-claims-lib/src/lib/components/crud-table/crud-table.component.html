@@ -81,7 +81,7 @@
                     <div>
                       <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
                         formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled"
-                        multiline="{{editField.multiline}}" size="fillParent"
+                        [disabled]="editField.disabled" multiline="{{editField.multiline}}" size="fillParent"
                         [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
                       </dxc-claims-textinput>
                       <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
@@ -92,7 +92,7 @@
                       [id]="editField.name"></dxc-claims-label>
                     <div>
                       <dxc-claims-dropdown arialabelledby="cl_{{editField.name}}" sizes="fitContent" margin="small"
-                        [attr.aria-disabled]="editField.disabled" [options]="editField.options"
+                        [attr.aria-disabled]="editField.disabled" [options]="editField.options" [disabled]="editField.disabled"
                         formControlName="{{editField.name}}" [multiple]="editField.multiple"
                         [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
                       </dxc-claims-dropdown>
@@ -284,7 +284,7 @@
                     <div>
                       <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
                         formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled"
-                        multiline="{{editField.multiline}}" size="fillParent"
+                        [disabled]="editField.disabled" multiline="{{editField.multiline}}" size="fillParent"
                         [className]="suppgridForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
                       </dxc-claims-textinput>
                       <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>
@@ -295,7 +295,7 @@
                       [id]="editField.name"></dxc-claims-label>
                     <div>
                       <dxc-claims-dropdown arialabelledby="cl_{{editField.name}}" sizes="fitContent" margin="small"
-                        [attr.aria-disabled]="editField.disabled" [options]="editField.options"
+                        [attr.aria-disabled]="editField.disabled" [options]="editField.options" [disabled]="editField.disabled"
                         formControlName="{{editField.name}}" [multiple]="editField.multiple"
                         [className]="suppgridForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
                       </dxc-claims-dropdown>
