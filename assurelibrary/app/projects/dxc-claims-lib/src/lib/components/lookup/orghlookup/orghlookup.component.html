@@ -12,11 +12,8 @@
     </div>
   </div>
   <div class="modal-body">
-    <div class="mb-2 mt-2 btnhieght">
+    <div [ngClass]="isSearch === true ? 'mb-2 mt-2 btnhieghthdn':'mb-2 mt-2 btnhieght'">
       <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch.description" (onclick)="search()">
-      </dxc-claims-button>
-      <dxc-claims-button id="resetsearch" *ngIf="sidenav?.opened" [title]="resource?.ttreset.description" iconname="restore"
-        (onclick)="resetSearch()">
       </dxc-claims-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left">
@@ -30,7 +27,7 @@
       </div>
     </div>
     <div>
-      <mat-drawer-container class="example-container" [hasBackdrop]="true">
+      <mat-drawer-container class="example-container org-search-model" [hasBackdrop]="true">
         <mat-drawer #drawer class="example-sidenav sidenavwidth" mode="over" (openedChange)="openedChange($event)">
           <div class="container-fluid">
             <div class="row mb-4">
@@ -41,7 +38,7 @@
                       [(searchSpecificBranch)]="searchSpecificBranch" [(sChkFilter)]="effdatefilter"
                       [(orghLevelSearch)]="orghLevelSearch" [(textSearch)]="textSearch" [(orghCity)]="orghCity"
                       [(state)]="state" [resource]="resource" [(orghZipCode)]="orghZipCode"
-                      (searchClick)="searchClickFn($event)"
+                      (searchClick)="searchClickFn($event)" (searchMainClick) ="search()" (escapeClose) ="escapefromChild()"
                       [searchSpecificBranchDisabled]="searchSpecificBranchDisabled"
                       [defaultOrghLevelDisabled]="defaultOrghLevelDisabled" [orghLevelSearchDisabled]="orghLevelSearchDisabled">
                     </dxc-claims-orghlookup-search>
