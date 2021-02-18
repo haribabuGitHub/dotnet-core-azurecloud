@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { ActivationCode } from 'dxc-claims-lib';
 
 @Component({
   selector: 'app-mediainterface-section',
@@ -35,7 +35,7 @@ export class MediainterfaceSectionComponent implements OnInit {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
