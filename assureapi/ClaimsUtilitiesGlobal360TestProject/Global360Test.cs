@@ -138,7 +138,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
 
             RequestForEvidence templateStepsRequest = new RequestForEvidence();
             templateStepsRequest.Href = "/services/v3/meeting/Lh8T4XdYwwrhLn3bkmN5M7mX/requestForEvidence/?template=BK92F4jdwxLddgWSS853zqmf&version=Yg-hk3VqJusShrCPtfb6Hw";
-            templateStepsRequest.Method = "POST";
             templateStepsRequest.Inputobject = null;
 
             OkObjectResult result = controller.SubmitRequestForEvidenceforRecord(templateStepsRequest) as OkObjectResult;
@@ -152,7 +151,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
         {
             RequestForEvidence templateStepsRequest = new RequestForEvidence();
             templateStepsRequest.Href = "/services/v3/meeting/Lh8T4XdYwwrhLn3bkmN5M7mX/requestForEvidence/?template=BK92F4jdwxLddgWSS853zqmf&version=Yg-hk3VqJusShrCPtfb6Hw";
-            templateStepsRequest.Method = "POST";
             templateStepsRequest.Inputobject =null;
             OkObjectResult result = controller.SubmitRequestForEvidence(templateStepsRequest) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
