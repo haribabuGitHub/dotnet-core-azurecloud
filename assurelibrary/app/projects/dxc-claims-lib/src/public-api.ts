@@ -54,3 +54,6 @@ export * from './lib/components/modal-form/modal-form.module';
 export * from './lib/directives/pipes/safe/safe.pipe';
 export * from './lib/directives/pipes/safe/safe.module';
 export * from './lib/components/list-search/list-search.module';
+export * from './lib/components/activation-code/activation-code.module';
+export * from './lib/components/activation-code/activation-code';
+export * from './lib/components/show-errors/show-errors.module';
